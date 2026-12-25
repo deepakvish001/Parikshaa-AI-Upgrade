@@ -1,0 +1,685 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "diesel-hike-hits-old-contracts",
+  "version": 1,
+  "title": "The diesel hike hits only old contracts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "geometry",
+      "math"
+    ],
+    "patterns": [
+      "li-chao-tree",
+      "lazy-global-shift",
+      "coordinate-compression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a harvesting contract board where price rises touch only the contracts already posted, with our own numbers and tests; keeping lines under a global shift in a Li Chao tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines is one event: `1 f r`, `2 d e` or `3 h`.",
+  "output_format": "For every event of type 3, print its answer on its own line.",
+  "constraints": "- `1 ≤ q ≤ 4·10^4`\n- `0 ≤ f, e ≤ 10^9`\n- `0 ≤ r ≤ 10^6`\n- `0 ≤ d ≤ 10^4`\n- `1 ≤ h ≤ 10^9`\n- There is at least one event of type 3.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A question asked while the board is empty gets -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-loser-is-thrown-away.cpp"
+      },
+      "expect": "WA",
+      "why": "In each Li Chao node keeps only the line that wins at the middle and forgets the other one, which may still win on one side."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-side-by-slope.cpp"
+      },
+      "expect": "WA",
+      "why": "Always sends the losing line to the right child when its slope is larger, the direction used for a maximum."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rise-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total rate rise and the asked hours in int, so their product overflows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-contract.py"
+      },
+      "expect": "TLE",
+      "why": "Updates every contract at each price rise and reads every contract at each question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 100 10\n3 5\n2 5 20\n1 90 20\n3 5\n",
+          "expected": "150\n190\n",
+          "explanation": "First the only contract costs 100 + 50. After the rise it is (120, 15) and costs 195. The new contract (90, 20) missed the rise and costs 190."
+        },
+        {
+          "input": "6\n3 4\n2 3 3\n1 0 7\n3 2\n1 5 1\n3 2\n",
+          "expected": "-1\n14\n7\n",
+          "explanation": "The first question meets an empty board. The rise finds no contract, so it changes nothing. Then 14 is the only price, and later 5 + 2 = 7 is lower."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n",
+          "note": "one question, empty board"
+        },
+        {
+          "input": "2\n1 0 0\n3 1000000000\n",
+          "note": "one contract and one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1000000000 1000000\n2 10000 1000000000\n3 1000000000\n",
+          "note": "largest numbers in one contract"
+        },
+        {
+          "input": "4\n1 4 4\n2 0 0\n3 3\n3 1\n",
+          "note": "a rise of zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 7 7\n1 1 1\n3 10\n",
+          "note": "a rise before any contract"
+        },
+        {
+          "input": "8\n1 0 9\n2 0 0\n1 30 1\n3 1\n3 3\n3 4\n3 8\n3 100\n",
+          "note": "the newest contract is the cheapest only for long work"
+        },
+        {
+          "input": "5\n1 10 2\n2 1 1\n1 10 2\n3 5\n3 1\n",
+          "note": "two identical contracts pinned before and after a rise"
+        },
+        {
+          "input": "7\n1 0 5\n1 40 1\n3 3\n2 0 100\n1 30 4\n3 3\n3 20\n",
+          "note": "the old cheapest stops being cheapest after rises"
+        },
+        {
+          "input": "6\n1 50 3\n2 2 0\n1 45 5\n3 1\n3 4\n3 9\n",
+          "note": "same stored slope from different moments"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1000000000 1000000\n2 10000 1000000000\n2 10000 1000000000\n2 10000 1000000000\n3 1000000000\n3 999999999\n",
+          "note": "an answer above 4 * 10^12"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          7,
+          "small"
+        ],
+        [
+          3,
+          9,
+          "small"
+        ],
+        [
+          4,
+          12,
+          "small"
+        ],
+        [
+          5,
+          16,
+          "small"
+        ],
+        [
+          6,
+          20,
+          "small"
+        ],
+        [
+          7,
+          30,
+          "small"
+        ],
+        [
+          8,
+          40,
+          "small"
+        ],
+        [
+          9,
+          50,
+          "small"
+        ],
+        [
+          10,
+          60,
+          "small"
+        ],
+        [
+          11,
+          8,
+          "nohike"
+        ],
+        [
+          12,
+          20,
+          "nohike"
+        ],
+        [
+          13,
+          40,
+          "nohike"
+        ],
+        [
+          14,
+          8,
+          "zero"
+        ],
+        [
+          15,
+          15,
+          "zero"
+        ],
+        [
+          16,
+          30,
+          "zero"
+        ],
+        [
+          17,
+          50,
+          "zero"
+        ],
+        [
+          18,
+          6,
+          "late"
+        ],
+        [
+          19,
+          12,
+          "late"
+        ],
+        [
+          20,
+          30,
+          "late"
+        ],
+        [
+          21,
+          60,
+          "small"
+        ],
+        [
+          22,
+          45,
+          "small"
+        ],
+        [
+          23,
+          25,
+          "nohike"
+        ],
+        [
+          24,
+          35,
+          "zero"
+        ],
+        [
+          25,
+          80,
+          "small"
+        ],
+        [
+          26,
+          3,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random"
+        ],
+        [
+          32,
+          40000,
+          "random"
+        ],
+        [
+          33,
+          40000,
+          "waves"
+        ],
+        [
+          34,
+          30000,
+          "waves"
+        ],
+        [
+          35,
+          40000,
+          "huge"
+        ],
+        [
+          36,
+          40000,
+          "tangent"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "flat"
+        ],
+        [
+          42,
+          40000,
+          "flat"
+        ],
+        [
+          43,
+          39999,
+          "flat"
+        ],
+        [
+          44,
+          40000,
+          "huge"
+        ],
+        [
+          45,
+          40000,
+          "tangent"
+        ],
+        [
+          46,
+          40000,
+          "tangent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep two running totals: how much the hourly rate has gone up so far, and how much the fixed charge has.",
+    "A contract pinned now missed all earlier rises. Can you store it as if it had received them, so that one common amount fits every contract?",
+    "Store the line `(r - R, f - F)`, where `R` and `F` are the totals at pinning. The answer is the lowest stored line at `h`, plus `R * h + F` with the current totals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep every contract with its present numbers, raise each one at a price rise, and check all of them at a question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Store each contract shifted back by the totals at its arrival, keep the shifted lines in a Li Chao tree over the asked hours, and add the current totals to the minimum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "diesel-hike-hits-old-contracts-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A contract is stored, asked, raised, then a second contract is stored shifted by the rise, and the second question picks it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "x",
+          "y",
+          "i",
+          "m",
+          "c",
+          "add_rate",
+          "add_fee",
+          "answers"
+        ],
+        "steps": {
+          "pin": {
+            "caption": "A contract is stored as rate {m} and charge {c}, the totals taken away.",
+            "focus": {
+              "layer": "vars",
+              "at": "'add_rate'"
+            }
+          },
+          "hike": {
+            "caption": "Prices rise: the totals are now rate +{add_rate}, charge +{add_fee}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'add_fee'"
+            }
+          },
+          "ask": {
+            "caption": "The farmer asks for {x[i]} hours: the answer is {answers[len(answers)-1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far |",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "add_rate",
+              "add_fee"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Lines are added one by one; \"add d to every slope and e to every intercept present now\"; min at x. How?",
+    "back": "Keep totals R and F. Store a new line as (m - R, c - F). Answer = min stored at x, plus R*x + F. Li Chao handles any order of lines and queries."
+  },
+  "related": [
+    "product-mod-billion",
+    "handshakes-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Diesel ka daam sirf purane contracts par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har ek me ek event hai: `1 f r`, `2 d e` ya `3 h`.",
+      "output_format": "Type 3 ke har event ka jawab apni alag line me print karo.",
+      "constraints": "- `1 ≤ q ≤ 4·10^4`\n- `0 ≤ f, e ≤ 10^9`\n- `0 ≤ r ≤ 10^6`\n- `0 ≤ d ≤ 10^4`\n- `1 ≤ h ≤ 10^9`\n- There is at least one event of type 3.",
+      "statement_rules": {
+        "output_when_empty": "Board khaali hone par poochhe gaye sawaal ka jawab -1 hai."
+      },
+      "hints": [
+        "Do cheezon ka running total rakho: ab tak hourly rate kul kitna badh chuka hai, aur fixed charge kul kitna badh chuka hai.",
+        "Abhi lagne wale contract ne pehle ki saari badhotri miss ki hai. Kya use aise store kar sakte ho jaise use bhi mili ho, taaki ek hi rakam har contract par lage?",
+        "Line `(r - R, f - F)` store karo, jahan `R` aur `F` lagate waqt ke totals hain. Jawab hai `h` par sabse neechi stored line, plus abhi ke totals se `R * h + F`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har contract ko uske abhi ke numbers ke saath rakho, daam badhne par har ek badhao, aur sawaal par sabko check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har contract ko aane ke waqt ke totals ghata kar store karo, poochhe gaye ghanton par Li Chao tree rakho, aur minimum me abhi ke totals jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle akele contract ka kharch 100 + 50 hai. Badhotri ke baad wo (120, 15) hai aur 195 ka padta hai. Naya contract (90, 20) badhotri se bacha, wo 190 ka hai."
+            },
+            {
+              "explanation": "Pehla sawaal khaali board par hai. Badhotri ke waqt koi contract nahi, to kuch nahi badalta. Phir ek hi daam 14 hai, baad me 5 + 2 = 7 sasta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "diesel-hike-hits-old-contracts-run",
+          "alt": "Pehla sample. Ek contract store hota hai, poochha jaata hai, mehenga hota hai, phir doosra contract badhotri ghata kar store hota hai, aur doosra sawaal use chunta hai.",
+          "data": {
+            "steps": {
+              "pin": {
+                "caption": "Contract rate {m} aur charge {c} bankar store hota hai, totals ghata kar."
+              },
+              "hike": {
+                "caption": "Daam badhe: totals ab rate +{add_rate}, charge +{add_fee} hain."
+              },
+              "ask": {
+                "caption": "Kisan {x[i]} ghante poochta hai: jawab {answers[len(answers)-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lines ek ek karke judti hain; \"abhi maujood har slope me d aur har intercept me e jodo\"; x par min. Kaise?",
+        "back": "Totals R aur F rakho. Nayi line (m - R, c - F) store karo. Jawab = x par stored minimum, plus R*x + F. Li Chao kisi bhi kram ki lines aur queries sambhalta hai."
+      }
+    }
+  }
+}

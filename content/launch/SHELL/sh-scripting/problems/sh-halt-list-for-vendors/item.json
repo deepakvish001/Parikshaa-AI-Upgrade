@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-halt-list-for-vendors",
+  "version": 1,
+  "title": "Where the tea seller can board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "shell-loops",
+      "shell-input"
+    ],
+    "patterns": [
+      "while-read",
+      "subshell-trap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reading lines in a loop and keeping totals.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `k`. Then `n` lines follow, each with a halt `h` and a station name. The words of a name are separated by single spaces.",
+  "output_format": "The names of the chosen stations, one per line, then a line with `count` and `total`.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ k ≤ 60`\n- `0 ≤ h ≤ 60`\n- a name has 1 to 4 words of English letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no halt is long enough, print only the line `0 0`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-piped-into-loop.sh"
+      },
+      "expect": "WA",
+      "why": "The loop runs after a pipe, in a subshell, so count and total stay zero outside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-strictly-more.sh"
+      },
+      "expect": "WA",
+      "why": "Takes only halts longer than k and misses a halt of exactly k minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-one-word-name.sh"
+      },
+      "expect": "WA",
+      "why": "Reads a spare variable after the name, so only the first word of a station name is printed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n2 Itarsi\n10 Bhopal\n7 Jhansi\n",
+          "expected": "Bhopal\nJhansi\n2 17\n",
+          "explanation": "The halts `10` and `7` are at least `5`; together they are `17` minutes."
+        },
+        {
+          "input": "3 4\n4 New Delhi\n3 Agra Cantt\n20 Kota Junction\n",
+          "expected": "New Delhi\nKota Junction\n2 24\n",
+          "explanation": "A halt of exactly `4` counts, and the whole name is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 Pune\n",
+          "note": "one station, chosen"
+        },
+        {
+          "input": "1 1\n0 Pune\n",
+          "note": "one station, not chosen"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 60\n60 Nagpur\n59 Wardha\n",
+          "note": "largest k met exactly"
+        },
+        {
+          "input": "2 1\n0 Daund\n1 Manmad\n",
+          "note": "halt of zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 10\n9 Surat\n10 Vadodara\n11 Ratlam\n",
+          "note": "exactly k"
+        },
+        {
+          "input": "2 2\n5 New Old City Halt\n6 Ram Ganj Mandi Road\n",
+          "note": "four word names"
+        },
+        {
+          "input": "3 30\n5 Katni\n29 Satna\n0 Rewa\n",
+          "note": "nothing chosen"
+        },
+        {
+          "input": "2 3\n3 Gaya\n3 Gaya\n",
+          "note": "same name twice"
+        },
+        {
+          "input": "3 12\n9 Mau\n8 Ara\n12 Buxar\n",
+          "note": "one digit halt and two digit k"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 60\n59 Akola\n",
+          "note": "only the totals line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          9,
+          9,
+          "exact"
+        ],
+        [
+          2,
+          4,
+          1,
+          "none"
+        ],
+        [
+          3,
+          2,
+          14,
+          "all"
+        ],
+        [
+          4,
+          5,
+          11,
+          "long"
+        ],
+        [
+          5,
+          4,
+          19,
+          "exact"
+        ],
+        [
+          6,
+          7,
+          13,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          12,
+          "exact"
+        ],
+        [
+          8,
+          5,
+          58,
+          "none"
+        ],
+        [
+          9,
+          8,
+          20,
+          "all"
+        ],
+        [
+          10,
+          2,
+          24,
+          "long"
+        ],
+        [
+          11,
+          8,
+          11,
+          "exact"
+        ],
+        [
+          12,
+          4,
+          17,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          22,
+          "exact"
+        ],
+        [
+          14,
+          6,
+          53,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          1,
+          "all"
+        ],
+        [
+          22,
+          2000,
+          30,
+          "mix"
+        ],
+        [
+          23,
+          2000,
+          15,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          20,
+          "exact"
+        ],
+        [
+          32,
+          2000,
+          1,
+          "long"
+        ],
+        [
+          33,
+          1500,
+          60,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read one line at a time until the input ends.",
+    "`read -r h name` puts the first word into `h` and the whole rest of the line into `name`.",
+    "Do not pipe into the loop: a loop after `|` runs in a separate shell and its variables are lost."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Store all lines first and walk over them again; the extra copy is not needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "A `while read` loop splits each line into the halt and the rest, and updates two totals."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why are totals zero after `cat file | while read ...; do ...; done`?",
+    "back": "Each part of a pipe runs in a subshell, so the loop changes copies. Feed the loop with `< file` instead."
+  },
+  "related": [
+    "sh-coach-position-counter",
+    "sh-ticket-counter-two-functions"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chai wala kahan chadh sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `k` hain. Phir `n` lines hain, har ek mein halt `h` aur station ka naam. Naam ke words ek ek space se alag hain.",
+      "output_format": "Chune gaye stations ke naam, har line mein ek, phir ek line mein `count` aur `total`.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ k ≤ 60`\n- `0 ≤ h ≤ 60`\n- naam mein English letters ke 1 se 4 words",
+      "statement_rules": {
+        "output_when_empty": "Agar koi halt kaafi lamba nahi, to sirf line `0 0` print karo."
+      },
+      "hints": [
+        "Input khatam hone tak ek ek line padho.",
+        "`read -r h name` pehla word `h` mein aur line ka baaki poora hissa `name` mein rakhta hai.",
+        "Loop mein pipe mat karo: `|` ke baad wala loop alag shell mein chalta hai aur uske variables kho jaate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle saari lines store karo aur phir dobara chalo; extra copy ki zaroorat nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "`while read` loop har line ko halt aur baaki hisse mein todta hai aur do totals update karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Halt `10` aur `7` kam se kam `5` hain; dono milkar `17` minute."
+            },
+            {
+              "explanation": "Bilkul `4` minute ka halt bhi gina jaata hai, aur poora naam print hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`cat file | while read ...; do ...; done` ke baad totals zero kyun hote hain?",
+        "back": "Pipe ka har hissa subshell mein chalta hai, to loop copies badalta hai. Loop ko `< file` se input do."
+      }
+    }
+  }
+}

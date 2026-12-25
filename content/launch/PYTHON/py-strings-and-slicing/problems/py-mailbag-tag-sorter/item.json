@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-mailbag-tag-sorter",
+  "version": 1,
+  "title": "Sorting the mailbag tags",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "strings",
+      "string-methods",
+      "tuples"
+    ],
+    "patterns": [
+      "startswith-endswith"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of matching a word against many beginnings and endings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Strings and slices",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `p` and `s`. The next `p` lines hold one prefix each, the next `s` lines one suffix each, and the last `n` lines one tag each. All strings are made of letters, digits and `-`.",
+  "output_format": "`n` lines, the word for each tag.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ p, s ≤ 20`\n- Every prefix, suffix and tag has 1 to 20 characters.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tag.",
+    "case": "Capital and small letters are different."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-matches-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "Uses `in`, which finds a prefix or suffix in the middle of the tag too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-choice-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the first prefix and the first suffix of the lists."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-case.py"
+      },
+      "expect": "WA",
+      "why": "Lowers everything before comparing, but capital and small letters are different here."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-label-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses if and elif for the two tests, so a tag that is both is called only urgent."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 1\nSP\nX-\n-G\nSPdelhi-G\nX-pune\nkota-G\nspagra\n",
+          "expected": "BOTH\nURGENT\nFRAGILE\nPLAIN\n",
+          "explanation": "`SP` and `X-` are urgent beginnings and `-G` is the fragile ending. `spagra` has small letters, so it is plain."
+        },
+        {
+          "input": "2 0 2\nbox\n9\nlunchbox\nbox9a\n",
+          "expected": "FRAGILE\nPLAIN\n",
+          "explanation": "There are no prefixes, so nothing is urgent. `box9a` holds both endings in the middle or elsewhere but ends with neither."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0\na\n",
+          "note": "no prefixes and no suffixes"
+        },
+        {
+          "input": "1 1 1\na\na\na\n",
+          "note": "one letter matches both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nabcdefghijklmnopqrst\nabcdefghijklmnopqrst\nabcdefghijklmnopqrst\n",
+          "note": "twenty letters, affix as long as the tag"
+        },
+        {
+          "input": "1 1 1\nabc\nabc\nab\n",
+          "note": "affix longer than the tag"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 1\nAA\nBB\nCC\nz\nCCx\nBBz\n",
+          "note": "the second prefix is the one that matches"
+        },
+        {
+          "input": "2 1 1\nab\ncd\nxabx\nxcdx\n",
+          "note": "prefix only in the middle"
+        },
+        {
+          "input": "2 1 1\nX\nX\nXqqX\nqXq\n",
+          "note": "the same word at both ends"
+        },
+        {
+          "input": "3 2 2\na\nabc\nc\nbc\nab\nabc\nbbc\n",
+          "note": "prefixes of each other"
+        },
+        {
+          "input": "2 1 0\nR\nRail\nrail\n",
+          "note": "no suffixes at all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 1\nq\nq\na\nb\nc\n",
+          "note": "every tag plain"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          5,
+          0,
+          0,
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          0,
+          2,
+          "tiny"
+        ],
+        [
+          4,
+          5,
+          2,
+          0,
+          "tiny"
+        ],
+        [
+          5,
+          6,
+          2,
+          2,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          8,
+          7,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          2,
+          3,
+          "tiny"
+        ],
+        [
+          11,
+          9,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          9,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          4,
+          4,
+          "tiny"
+        ],
+        [
+          14,
+          10,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          20,
+          20,
+          "long"
+        ],
+        [
+          23,
+          1999,
+          1,
+          20,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          20,
+          20,
+          "tiny"
+        ],
+        [
+          32,
+          2000,
+          20,
+          0,
+          "long"
+        ],
+        [
+          33,
+          2000,
+          0,
+          20,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The prefixes have different lengths, so cutting a fixed number of characters will not work.",
+    "`startswith` and `endswith` can take many choices in one call.",
+    "They want a `tuple`, not a list: convert each list once with `tuple(...)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * (p + s) * L)",
+      "space": "O(n)",
+      "summary": "Compare a slice of the tag with every prefix and every suffix, one at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * (p + s) * L)",
+      "space": "O(n)",
+      "summary": "Turn each list into a tuple once and give it to `startswith` and `endswith`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you test whether a string begins with any of several prefixes?",
+    "back": "`s.startswith(tuple_of_prefixes)`. A list raises `TypeError`; an empty tuple gives `False`."
+  },
+  "related": [
+    "py-station-notice-cut",
+    "py-night-telegraph-tape"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mailbag tags ki chhantai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `p` aur `s` hain. Agli `p` lines mein ek ek prefix, uske baad `s` lines mein ek ek suffix, aur aakhri `n` lines mein ek ek tag. Sab strings letters, digits aur `-` se bani hain.",
+      "output_format": "`n` lines, har tag ka word.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ p, s ≤ 20`\n- Har prefix, suffix aur tag mein 1 se 20 characters hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tag hamesha hota hai.",
+        "case": "Capital aur small letters alag hain."
+      },
+      "hints": [
+        "Prefixes ki length alag alag hai, isliye tay ginti ke characters kaatne se kaam nahi chalega.",
+        "`startswith` aur `endswith` ek hi call mein kai options le sakte hain.",
+        "Unhe `tuple` chahiye, list nahi: har list ko ek baar `tuple(...)` se badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tag ke slice ko har prefix aur har suffix se ek ek karke milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har list ko ek baar tuple banao aur `startswith` aur `endswith` ko de do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`SP` aur `X-` urgent shuruaat hain aur `-G` fragile ant. `spagra` small letters mein hai, isliye plain."
+            },
+            {
+              "explanation": "Koi prefix nahi hai, isliye kuch urgent nahi. `box9a` mein dono endings beech mein hain par wo kisi par khatam nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "String kai prefixes mein se kisi se shuru hoti hai, ye kaise check karte hain?",
+        "back": "`s.startswith(tuple_of_prefixes)`. List dene par `TypeError` aata hai; khaali tuple par `False`."
+      }
+    }
+  }
+}

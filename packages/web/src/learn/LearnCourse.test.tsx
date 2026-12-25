@@ -538,6 +538,36 @@ describe("a course's page", () => {
   });
 });
 
+describe("a language track's page (a course of a track of its own, with no stages)", () => {
+  it("lists its modules in the track's order with their problems, opened in the course, and names no stage", async () => {
+    const track: TrackView = {
+      slug: "learn-python",
+      title: "Python",
+      description: "Learn Python by solving.",
+      items: 3,
+      done: 1,
+      modules: [
+        // The base: a problem of the DSA course, in all five languages; then the track's own, in Python alone.
+        { title: "First programs and errors", done: 1, items: [problem("hello-name", "Say hello to a name", "done")] },
+        { title: "Strings and slices", done: 0, items: [problem("py-bus-pass", "The bus pass", null, ["python"]), problem("py-film-reel", "The film reel", null, ["python"])] },
+      ],
+    };
+    const detail = { ...courseDetail("learn-python"), live: true };
+    api.routes["GET /practice/demo/tracks/learn-python"] = () => ({ body: track });
+    api.routes["GET /practice/demo/catalog/courses/learn-python"] = () => ({ body: detail });
+    at("/course/learn-python");
+    const { container } = renderLearn(SITE, { launch: true });
+    expect(await screen.findByRole("heading", { level: 1, name: "Learn Python by solving" })).toBeInTheDocument();
+    expect(await screen.findByText("2 modules · 3 problems, in order.")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: en(C.stages) })).not.toBeInTheDocument();
+    const modules = screen.getByRole("region", { name: en(C.moduleList) });
+    expect(within(modules).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["First programs and errors", "Strings and slices"]);
+    const next = screen.getByRole("region", { name: en(C.next) });
+    expect(within(next).getByRole("link", { name: /Solve the problem/ })).toHaveAttribute("href", `/practice/${SITE}/problems/py-bus-pass?course=learn-python`);
+    expect((await axe.run(container, { rules: { "color-contrast": { enabled: false } } })).violations).toEqual([]);
+  });
+});
+
 describe("a course in the reading language (tracker row 142q, H6)", () => {
   afterEach(() => chooseTextLang("en"));
 

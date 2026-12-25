@@ -30,6 +30,7 @@ const SCREENS: Readonly<Record<LearnScreenId, readonly [name: string, group: str
   "ai-track": ["Working with AI", "Learn"],
   blog: ["Blog", "Learn"],
   practice: ["Practice", "Practice"],
+  "study-plans": ["Study plans", "Practice"],
   sheet: ["DSA sheet", "Practice"],
   sql: ["SQL", "Practice"],
   aptitude: ["Aptitude", "Practice"],

@@ -1,0 +1,518 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-duty-roster-turns",
+  "version": 1,
+  "title": "Turning the duty roster",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stl-algorithms"
+    ],
+    "patterns": [
+      "rotate",
+      "modulo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of rotating a list by many steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` doctor numbers. Then `q` lines follow, each `F k` (forward) or `B k` (backward).",
+  "output_format": "For every turn one line: the doctor now on duty and the returned position. At the end one more line with the whole list.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ doctor ≤ 10^6`\n- `0 ≤ k ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "doctor",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one doctor and one turn."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-end_position.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns what rotate returns as it is, which is the end of the list when a forward turn moves nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int_steps.cpp"
+      },
+      "expect": "WA",
+      "why": "Squeezes k into an int before taking the remainder, which changes large values."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-back_is_forward.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the same middle for the backward turn as for the forward one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one_step_at_a_time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Turns one step at a time, k times, which never ends for a large k."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n11 22 33 44\nF 1\nB 2\nF 7\n",
+          "expected": "22 3\n44 2\n33 1\n33 44 11 22\n",
+          "explanation": "One forward step sends doctor 11 to position 3. Two back steps move 22 to position 2. Seven forward steps equal three, so 44 ends at position 1."
+        },
+        {
+          "input": "3 2\n5 6 7\nB 0\nF 4\n",
+          "expected": "5 0\n6 2\n6 7 5\n",
+          "explanation": "Zero steps change nothing. Four forward steps equal one, and doctor 5 goes to the end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n9\nF 0\n",
+          "note": "one doctor, forward"
+        },
+        {
+          "input": "1 2\n9\nB 1000000000000000000\nF 1000000000000000000\n",
+          "note": "one doctor, huge backward"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 3\nF 1000000000000000000\nB 1000000000000000000\n",
+          "note": "largest k both ways"
+        },
+        {
+          "input": "7 2\n1 2 3 4 5 6 7\nF 4294967296\nF 2147483648\n",
+          "note": "k past the int limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n4 3 2 1\nF 0\n",
+          "note": "forward by zero"
+        },
+        {
+          "input": "4 2\n4 3 2 1\nF 4\nF 12\n",
+          "note": "forward by a whole round"
+        },
+        {
+          "input": "5 2\n1 2 3 4 5\nB 0\nB 5\n",
+          "note": "backward by zero and a whole round"
+        },
+        {
+          "input": "5 2\n1 2 3 4 5\nF 3\nB 3\n",
+          "note": "forth and back"
+        },
+        {
+          "input": "3 2\n8 8 8\nF 1\nB 2\n",
+          "note": "equal numbers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 2\nF 2\nB 2\nF 0\n",
+          "note": "the list never moves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          3,
+          5,
+          "small"
+        ],
+        [
+          4,
+          4,
+          6,
+          "small"
+        ],
+        [
+          5,
+          5,
+          6,
+          "whole"
+        ],
+        [
+          6,
+          6,
+          6,
+          "forward"
+        ],
+        [
+          7,
+          7,
+          8,
+          "back"
+        ],
+        [
+          8,
+          8,
+          8,
+          "small"
+        ],
+        [
+          9,
+          9,
+          8,
+          "same"
+        ],
+        [
+          10,
+          3,
+          10,
+          "whole"
+        ],
+        [
+          11,
+          5,
+          9,
+          "forward"
+        ],
+        [
+          12,
+          6,
+          7,
+          "back"
+        ],
+        [
+          13,
+          10,
+          10,
+          "small"
+        ],
+        [
+          14,
+          2,
+          8,
+          "forward"
+        ],
+        [
+          15,
+          7,
+          6,
+          "whole"
+        ],
+        [
+          16,
+          12,
+          9,
+          "small"
+        ],
+        [
+          17,
+          4,
+          12,
+          "back"
+        ],
+        [
+          18,
+          11,
+          11,
+          "forward"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "small",
+          "nobrute"
+        ],
+        [
+          23,
+          999,
+          2000,
+          "huge",
+          "nobrute"
+        ],
+        [
+          24,
+          1000,
+          2000,
+          "whole",
+          "nobrute"
+        ],
+        [
+          25,
+          1000,
+          2000,
+          "back",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "huge",
+          "nobrute"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "forward",
+          "nobrute"
+        ],
+        [
+          33,
+          7,
+          2000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          34,
+          1000,
+          2000,
+          "same",
+          "nobrute"
+        ],
+        [
+          35,
+          997,
+          2000,
+          "huge",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After as many steps as there are doctors, the list looks as before.",
+    "`std::rotate(first, middle, last)` makes `middle` the first item. It returns where the old first item went.",
+    "Reduce `k` by the size. Then think about `k` equal to `0` going forward: what does `rotate` return when `middle` is `first`?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k * n)",
+      "space": "O(1)",
+      "summary": "Move one doctor at a time, k times over."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(1)",
+      "summary": "Reduce k by the size, turn once with rotate, and fold the returned end position back to 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `std::rotate(first, middle, last)` do and return?",
+    "back": "`middle` becomes the first item. It returns where the old first item went: `first + (last - middle)`, which is `last` when `middle` is `first`."
+  },
+  "related": [
+    "cpp-next-locker-code",
+    "cpp-ready-parcels-first",
+    "cpp-queue-keeps-arrival-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Duty roster ghumana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` doctor numbers hain. Phir `q` lines, har ek `F k` (forward) ya `B k` (backward).",
+      "output_format": "Har turn ke liye ek line: ab duty wala doctor aur lautayi position. Ant mein ek aur line mein poori list.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ doctor ≤ 10^6`\n- `0 ≤ k ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek doctor aur ek turn hota hai."
+      },
+      "hints": [
+        "Jitne doctors hain utne steps ke baad list pehle jaisi dikhti hai.",
+        "`std::rotate(first, middle, last)` `middle` ko pehla item banata hai. Wo batata hai ki purana pehla item kahan gaya.",
+        "`k` ko size se chhota karo. Phir forward mein `k` barabar `0` ke baare mein socho: `middle` hi `first` ho to `rotate` kya lautata hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek doctor khiskao, k baar."
+        },
+        {
+          "name": "optimal",
+          "summary": "k ko size se chhota karo, rotate se ek baar ghumao, aur lautayi end position ko wapas 0 karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek forward step doctor 11 ko position 3 par bhejta hai. Do back steps 22 ko position 2 par le jaate hain. Saat forward steps teen ke barabar hain, to 44 position 1 par pahunchta hai."
+            },
+            {
+              "explanation": "Zero steps se kuch nahi badalta. Chaar forward steps ek ke barabar hain, aur doctor 5 aakhir mein jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`std::rotate(first, middle, last)` kya karta hai aur kya lautata hai?",
+        "back": "`middle` pehla item ban jaata hai. Wo purane pehle item ki nayi jagah lautata hai: `first + (last - middle)`, jo `middle` ke `first` hone par `last` hai."
+      }
+    }
+  }
+}

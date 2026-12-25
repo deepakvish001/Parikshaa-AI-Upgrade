@@ -1,0 +1,685 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "batch-sizes-no-repeat-turns",
+  "version": 1,
+  "title": "No courier repeats the last batch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "game-theory",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "winning-losing-states",
+      "state-compression",
+      "last-move-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own dispatch counter story where a batch size may not be repeated at once; the classic idea is the take-away game with a set of allowed takes, with the last move added to the state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sweep, search and new formats",
+      "position": 405
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `m` and `q`. The second line has the `m` sizes. Each of the next `q` lines has two integers `n` and `last`.",
+  "output_format": "Print `q` lines, one answer each: the smallest winning batch size, or `-1`.",
+  "constraints": "- `1 ≤ m ≤ 60`\n- `1 ≤ q ≤ 2 * 10^4`\n- `1 ≤ size ≤ 5 * 10^4`, all different\n- `1 ≤ n ≤ 5 * 10^4`\n- `0 ≤ last ≤ 5 * 10^4`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "last",
+      "type": "int",
+      "min": 0,
+      "max": 50000,
+      "note": "0 means nothing was taken yet"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no batch wins, or none is allowed, print -1.",
+    "ties": "If several batch sizes win, print the smallest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rule-ignored-in-table.py"
+      },
+      "expect": "WA",
+      "why": "Builds the usual win or lose table without the no-repeat rule and only skips the last size at the query."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-one-winner-kept.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores a single winning batch per pile, so a query whose last size equals it answers -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-winner-blocks-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Treats a pile with exactly one winning batch as winning even for the courier who may not use that batch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-again-for-every-query.py"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds the whole table from 0 for every query, about 10^10 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\n1 2\n2 0\n2 1\n3 0\n4 1\n",
+          "expected": "1\n2\n-1\n-1\n",
+          "explanation": "With 2 parcels, taking 1 leaves 1 parcel that the other may not take, and taking 2 empties the pile, so both win. After a size 1 only 2 is left. A pile of 3 has no winning batch, and from 4 only size 1 wins, which is banned."
+        },
+        {
+          "input": "3 4\n5 2 3\n5 0\n5 5\n4 2\n1 0\n",
+          "expected": "5\n-1\n3\n-1\n",
+          "explanation": "From 5 parcels only the batch of 5 wins. With 4 parcels after a 2, the courier takes 3. One parcel cannot be taken at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n2\n1 0\n",
+          "note": "nothing can be taken"
+        },
+        {
+          "input": "1 2\n1\n1 0\n1 1\n",
+          "note": "one size, exactly one parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 2\n50000 0\n50000 1\n50000 2\n",
+          "note": "the largest pile with the smallest sizes"
+        },
+        {
+          "input": "2 4\n50000 1\n50000 0\n50000 50000\n49999 0\n49999 1\n",
+          "note": "a size as large as the pile"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n3\n3 0\n6 0\n9 0\n3 3\n6 3\n",
+          "note": "one size only: taking it blocks the other courier"
+        },
+        {
+          "input": "3 12\n1 2 3\n1 0\n2 0\n3 0\n4 0\n4 1\n4 2\n4 3\n5 0\n6 1\n7 0\n8 2\n9 3\n",
+          "note": "every state of a small game"
+        },
+        {
+          "input": "2 3\n2 3\n5 4\n5 2\n5 3\n",
+          "note": "last is a number that is not a size"
+        },
+        {
+          "input": "3 5\n7 1 4\n8 0\n8 1\n8 4\n8 7\n12 4\n",
+          "note": "sizes given out of order"
+        },
+        {
+          "input": "3 4\n10 11 12\n9 0\n10 0\n21 10\n33 11\n",
+          "note": "only large sizes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n4 6\n1 0\n2 4\n3 6\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          8,
+          15,
+          "small"
+        ],
+        [
+          2,
+          2,
+          10,
+          25,
+          "small"
+        ],
+        [
+          3,
+          3,
+          10,
+          20,
+          "small"
+        ],
+        [
+          4,
+          3,
+          12,
+          30,
+          "small"
+        ],
+        [
+          5,
+          4,
+          12,
+          40,
+          "small"
+        ],
+        [
+          6,
+          1,
+          6,
+          20,
+          "one"
+        ],
+        [
+          7,
+          1,
+          8,
+          30,
+          "one"
+        ],
+        [
+          8,
+          3,
+          10,
+          30,
+          "odd"
+        ],
+        [
+          9,
+          4,
+          15,
+          50,
+          "odd"
+        ],
+        [
+          10,
+          2,
+          10,
+          30,
+          "low"
+        ],
+        [
+          11,
+          3,
+          15,
+          40,
+          "low"
+        ],
+        [
+          12,
+          4,
+          15,
+          60,
+          "low"
+        ],
+        [
+          13,
+          5,
+          20,
+          60,
+          "small"
+        ],
+        [
+          14,
+          6,
+          20,
+          80,
+          "small"
+        ],
+        [
+          15,
+          2,
+          20,
+          100,
+          "small"
+        ],
+        [
+          16,
+          5,
+          20,
+          40,
+          "big"
+        ],
+        [
+          17,
+          3,
+          15,
+          25,
+          "big"
+        ],
+        [
+          18,
+          4,
+          20,
+          90,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          20000,
+          50000,
+          "random"
+        ],
+        [
+          22,
+          60,
+          20000,
+          50000,
+          "big"
+        ],
+        [
+          23,
+          60,
+          20000,
+          50000,
+          "low"
+        ],
+        [
+          24,
+          40,
+          20000,
+          50000,
+          "odd"
+        ],
+        [
+          25,
+          60,
+          20000,
+          50000,
+          "gap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          20000,
+          50000,
+          "low"
+        ],
+        [
+          32,
+          60,
+          20000,
+          50000,
+          "odd"
+        ],
+        [
+          33,
+          2,
+          20000,
+          50000,
+          "low"
+        ],
+        [
+          34,
+          60,
+          20000,
+          50000,
+          "random"
+        ],
+        [
+          35,
+          60,
+          20000,
+          50000,
+          "gap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The same pile can be winning after one size and losing after another. What must the state remember?",
+    "A table over (parcels, last size) is large. But for one pile, how many winning batches do you need to know to answer for every possible last size?",
+    "Two. Store the smallest and the second smallest winning batch for every pile. The answer is the first one unless it equals last."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m * m)",
+      "space": "O(n * m)",
+      "summary": "Search every state (parcels, last size) with memory, trying every allowed batch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m + q)",
+      "space": "O(n)",
+      "summary": "Keep only the two smallest winning batches of every pile; the state (y, s) loses when y has no winning batch other than s."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "batch-sizes-no-repeat-turns-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The two smallest winning batches of piles 0 to 4 answer all four situations.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "order",
+          "one",
+          "two",
+          "n",
+          "last",
+          "pick",
+          "reply"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "{n} parcels after a batch of {last}: the answer is {reply}.",
+            "focus": {
+              "layer": "one",
+              "at": "n"
+            }
+          }
+        },
+        "end": {
+          "caption": "One answer per situation; -1 means no allowed batch wins."
+        },
+        "view": [
+          {
+            "id": "one",
+            "layer": "array",
+            "label": "smallest winning batch of each pile (0: none)",
+            "value": "one"
+          },
+          {
+            "id": "two",
+            "layer": "array",
+            "label": "second smallest winning batch",
+            "value": "two"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "last",
+              "reply"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A move may not repeat the previous move's size. The state (pile, last) is too big. What is enough?",
+    "back": "Per pile, store the two smallest winning moves. State (y, s) loses when y has no winning move other than s. O(n m)."
+  },
+  "related": [
+    "last-parcel-goes-in-rain",
+    "trolley-relay-with-reach-limits",
+    "stairs-to-loading-door-crates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichla batch dobara nahi uthega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `m` aur `q` hain. Doosri line me `m` sizes. Agli `q` lines me do integers `n` aur `last` hain.",
+      "output_format": "`q` lines print karo, har ek me ek jawab: sabse chhota jeetne wala batch size, ya `-1`.",
+      "constraints": "- `1 ≤ m ≤ 60`\n- `1 ≤ q ≤ 2 * 10^4`\n- `1 ≤ size ≤ 5 * 10^4`, sab alag\n- `1 ≤ n ≤ 5 * 10^4`\n- `0 ≤ last ≤ 5 * 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi batch nahi jitata, ya koi allowed nahi, -1 print karo.",
+        "ties": "Kai batch sizes jeetate ho to sabse chhota print karo."
+      },
+      "hints": [
+        "Ek hi dher ek size ke baad jeetne wala aur doosre ke baad haarne wala ho sakta hai. State ko kya yaad rakhna padega?",
+        "(parcels, last size) ki table badi hai. Par ek dher ke liye, har mumkin last size ka jawab dene ko kitne jeetne wale batch jaanne padenge?",
+        "Do. Har dher ke liye sabse chhota aur doosra sabse chhota jeetne wala batch rakho. Jawab pehla hai, jab tak wo last ke barabar na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har state (parcels, last size) ko memory ke saath search karo aur har allowed batch try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har dher ke sirf do sabse chhote jeetne wale batch rakho; state (y, s) tab haarti hai jab y ka s ke alawa koi jeetne wala batch nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 parcels par 1 lene se ek parcel bachta hai jo doosra nahi le sakta, aur 2 lene se dher khali hota hai, to dono jitate hain. Size 1 ke baad sirf 2 bachta hai. 3 ke dher me koi jeetne wala batch nahi, aur 4 se sirf size 1 jitata hai, jo mana hai."
+            },
+            {
+              "explanation": "5 parcels se sirf 5 wala batch jitata hai. 2 ke baad 4 parcels par courier 3 leta hai. Ek parcel koi le hi nahi sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "batch-sizes-no-repeat-turns-run",
+          "alt": "Pehla sample. Dher 0 se 4 ke do sabse chhote jeetne wale batch chaaron situations ka jawab dete hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "{n} parcels, pichla batch {last}: jawab {reply} hai."
+              }
+            },
+            "end": {
+              "caption": "Har situation ka ek jawab; -1 matlab koi allowed batch nahi jitata."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chaal pichli chaal ka size dobara nahi le sakti. State (dher, last) bahut badi hai. Kitna kaafi hai?",
+        "back": "Har dher ke do sabse chhote jeetne wale moves rakho. State (y, s) tab haarti hai jab y ka s ke alawa koi jeetne wala move nahi. O(n m)."
+      }
+    }
+  }
+}

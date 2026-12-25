@@ -1,0 +1,702 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fest-march-teams-smallest-lit-board",
+  "version": 1,
+  "title": "Lamps on the march-past board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "greedy",
+      "prefix"
+    ],
+    "patterns": [
+      "greedy-from-high-bit",
+      "prefix-xor",
+      "count-cut-points"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own fest march-past story with our own tests; fixing answer bits from the highest one and reading each team's XOR from prefix values are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has the `n` badge numbers `a[1], ..., a[n]` in the order of the line.",
+  "output_format": "Print one integer: the smallest number the board can show.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `0 ≤ a[i] < 2^30`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most n"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Never empty: k is at most n, so the line can always be cut into k teams. The board may show 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-team.py"
+      },
+      "expect": "WA",
+      "why": "Counts enough good places but forgets that the end of the line must be one of them, so the last team may break the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bits-from-the-low-end.py"
+      },
+      "expect": "WA",
+      "why": "Switches off bits from the lowest one, so it may save a small bit and lose a much bigger one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-codes-by-size.py"
+      },
+      "expect": "WA",
+      "why": "Cuts when a team's code is at most the limit as a number, but a smaller number can have bits that the limit does not have."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-students-alone.py"
+      },
+      "expect": "WA",
+      "why": "Makes each of the first k-1 students a team alone and puts everyone else in the last team."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-last-team.py"
+      },
+      "expect": "TLE",
+      "why": "For each limit it tries every start of the last team at every position, which is quadratic for each bit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n2 5 5 2\n",
+          "expected": "2\n",
+          "explanation": "Cut after the first student: the codes are `2` and `5 XOR 5 XOR 2 = 2`, so the board shows `2`. No cut gives less."
+        },
+        {
+          "input": "3 3\n5 2 7\n",
+          "expected": "7\n",
+          "explanation": "Three teams of three students means everyone is alone. The board shows `5 OR 2 OR 7 = 7`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n9\n",
+          "note": "one student"
+        },
+        {
+          "input": "1 1\n0\n",
+          "note": "one student with badge zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n8 3 6 1 2\n",
+          "note": "one team takes the whole line"
+        },
+        {
+          "input": "3 3\n1073741823 536870912 1\n",
+          "note": "as many teams as students with the largest badges"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n4 4 9 9 7 7\n",
+          "note": "everything cancels and the board is dark"
+        },
+        {
+          "input": "4 2\n1 1 1 8\n",
+          "note": "the end of the line is the problem"
+        },
+        {
+          "input": "4 2\n4 3 4 3\n",
+          "note": "a smaller number with a bit the limit does not have"
+        },
+        {
+          "input": "4 2\n1 6 1 6\n",
+          "note": "the high bit must go first"
+        },
+        {
+          "input": "3 2\n536870912 0 0\n",
+          "note": "the largest bit cannot be switched off"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1073741823 0\n",
+          "note": "the largest possible board"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "random",
+          3
+        ],
+        [
+          2,
+          5,
+          3,
+          "random",
+          3
+        ],
+        [
+          3,
+          6,
+          2,
+          "random",
+          4
+        ],
+        [
+          4,
+          7,
+          4,
+          "random",
+          3
+        ],
+        [
+          5,
+          8,
+          3,
+          "planted",
+          4
+        ],
+        [
+          6,
+          9,
+          4,
+          "planted",
+          5
+        ],
+        [
+          7,
+          10,
+          5,
+          "short",
+          4
+        ],
+        [
+          8,
+          11,
+          3,
+          "short",
+          5
+        ],
+        [
+          9,
+          12,
+          4,
+          "end_outside",
+          4
+        ],
+        [
+          10,
+          8,
+          2,
+          "end_outside",
+          3
+        ],
+        [
+          11,
+          9,
+          3,
+          "pairs",
+          4
+        ],
+        [
+          12,
+          10,
+          6,
+          "zeros",
+          4
+        ],
+        [
+          13,
+          12,
+          5,
+          "single_bits",
+          3
+        ],
+        [
+          14,
+          7,
+          7,
+          "random",
+          4
+        ],
+        [
+          15,
+          7,
+          1,
+          "random",
+          4
+        ],
+        [
+          16,
+          6,
+          3,
+          "equal",
+          3
+        ],
+        [
+          17,
+          13,
+          4,
+          "planted",
+          30
+        ],
+        [
+          18,
+          14,
+          6,
+          "short",
+          30
+        ],
+        [
+          19,
+          12,
+          3,
+          "random",
+          30
+        ],
+        [
+          20,
+          14,
+          7,
+          "pairs",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          300,
+          "planted",
+          30
+        ],
+        [
+          32,
+          100000,
+          50000,
+          "planted",
+          30
+        ],
+        [
+          33,
+          100000,
+          2,
+          "random",
+          30
+        ],
+        [
+          34,
+          100000,
+          1000,
+          "short",
+          30
+        ],
+        [
+          35,
+          100000,
+          500,
+          "end_outside",
+          30
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          50000,
+          "short",
+          30
+        ],
+        [
+          42,
+          100000,
+          99999,
+          "random",
+          30
+        ],
+        [
+          43,
+          100000,
+          100000,
+          "random",
+          30
+        ],
+        [
+          44,
+          100000,
+          1,
+          "random",
+          30
+        ],
+        [
+          45,
+          100000,
+          70000,
+          "planted",
+          30
+        ],
+        [
+          46,
+          100000,
+          40000,
+          "zeros",
+          30
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the question around: for a fixed number `M`, can the line be cut so that no code has a bit outside `M`? Then fix the bits of the answer from the highest one down.",
+    "With `p[i]` the XOR of the first `i` badges, a team's code is `p[r] ^ p[l]`. If no code has a bit outside `M`, what does that say about `p` at every cut?",
+    "Cuts are allowed exactly where `p[i]` has no bit outside `M`, and the last `p[n]` must be such a place too. Joining two good teams stays good, so you only need at least `k` good places among `1..n`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(n-1, k-1) · n)",
+      "space": "O(n)",
+      "summary": "Try every way of placing the k-1 cuts and compute the OR of the team codes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(30 · n)",
+      "space": "O(1)",
+      "summary": "Try to switch off bits from the highest. A limit works if the whole XOR fits in it and at least k prefix XORs fit in it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fest-march-teams-smallest-lit-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The answer starts at 7. Bit 2 is switched off, bit 1 must stay, and bit 0 is switched off, which leaves 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "a",
+          "bit",
+          "limit",
+          "prefix",
+          "places",
+          "answer"
+        ],
+        "steps": {
+          "try": {
+            "caption": "Try to switch off bit {bit}: the limit is {limit}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'limit'"
+            }
+          },
+          "keep": {
+            "caption": "Good places: {places}, needed {k}. The whole XOR is {prefix}. The answer is now {answer}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'answer'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only the middle bit stays lit."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "badge numbers",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "bit",
+              "limit",
+              "places",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cut a line into k parts so that the OR of the parts' XORs is smallest. How do you test one limit M?",
+    "back": "Every cut must be a place where the prefix XOR has no bit outside M, the end included. Need at least k such places. Fix the answer bits from high to low."
+  },
+  "related": [
+    "best-and-of-k-picks",
+    "circular-track-sums",
+    "distinct-count-sweets-box",
+    "closest-xor-pair"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "March-past board ke lamps",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me line ke kram me `n` badge numbers `a[1], ..., a[n]` hain.",
+      "output_format": "Ek integer print karo: board par aa sakne wala sabse chhota number.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `0 ≤ a[i] < 2^30`",
+      "statement_rules": {
+        "output_when_empty": "Kabhi khaali nahi: k zyada se zyada n hai, to line hamesha k teams me kat sakti hai. Board 0 dikha sakta hai."
+      },
+      "hints": [
+        "Sawaal ulta karo: fixed number `M` ke liye, kya line aise kat sakti hai ki kisi code me `M` ke bahar ka bit na ho? Phir jawab ke bits sabse bade se neeche fix karo.",
+        "`p[i]` pehle `i` badges ka XOR ho, to team ka code `p[r] ^ p[l]` hai. Agar kisi code me `M` ke bahar ka bit nahi, to har cut par `p` ke baare me ye kya batata hai?",
+        "Cut theek wahi ho sakta hai jahan `p[i]` me `M` ke bahar ka bit na ho, aur aakhri `p[n]` bhi aisi hi jagah honi chahiye. Do achhi teams jodne par bhi team achhi rehti hai, to `1..n` me bas kam se kam `k` achhi jagah chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k-1 cuts rakhne ka har tareeka aazmao aur team codes ka OR nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bade bit se shuru karke bits band karne ki koshish karo. Limit tab chalti hai jab poora XOR usme fit ho aur kam se kam k prefix XORs usme fit hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle student ke baad kaato: codes `2` aur `5 XOR 5 XOR 2 = 2` hain, to board `2` dikhata hai. Koi bhi cut isse kam nahi deta."
+            },
+            {
+              "explanation": "Teen students ki teen teams matlab har koi akela. Board `5 OR 2 OR 7 = 7` dikhata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fest-march-teams-smallest-lit-run",
+          "alt": "Pehla sample. Jawab 7 se shuru hota hai. Bit 2 band ho jaata hai, bit 1 ko rehna padta hai, aur bit 0 band ho jaata hai, to 2 bachta hai.",
+          "data": {
+            "steps": {
+              "try": {
+                "caption": "Bit {bit} band karne ki koshish: limit {limit} hai."
+              },
+              "keep": {
+                "caption": "Achhi jagah: {places}, chahiye {k}. Poora XOR {prefix} hai. Ab jawab {answer} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf beech wala bit jalta rehta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line ko k hisson me kaato ki hisson ke XORs ka OR sabse chhota ho. Ek limit M ko kaise test karoge?",
+        "back": "Har cut aisi jagah ho jahan prefix XOR me M ke bahar ka bit na ho, end bhi. Aisi kam se kam k jagah chahiye. Jawab ke bits bade se chhote fix karo."
+      }
+    }
+  }
+}

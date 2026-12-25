@@ -3,7 +3,10 @@
 #        miss (x random in 1..sum of weights), equal (every weight is lo; x is lo times 1..3),
 #        ternary (weights 1, 3, 9, ...: exactly one way for every x up to half their sum),
 #        even (even weights, odd x: no way), all (x is the sum: every weight on the right pan),
-#        few (weights from {lo, 2lo, 3lo}: many placings share a sum).
+#        few (weights from {lo, 2lo, 3lo}: many placings share a sum),
+#        dalpan (one weight of 10^9, the rest in lo..hi small; x is 10^9 minus half of the others, so weights
+#        must sit next to the dal), wrap (lo, hi near 10^9: x is one placing's total minus 2^32, so sums
+#        kept in 32 bits give a wrong count).
 import random
 import sys
 
@@ -20,6 +23,9 @@ elif mode == "even":
     w = [2 * rng.randint((lo + 1) // 2, hi // 2) for _ in range(n)]
 elif mode == "few":
     w = [lo * rng.randint(1, 3) for _ in range(n)]
+elif mode == "dalpan":
+    w = [rng.randint(lo, hi) for _ in range(n - 1)] + [10 ** 9]
+    rng.shuffle(w)
 else:
     w = [rng.randint(lo, hi) for _ in range(n)]
 total = sum(w)
@@ -34,6 +40,15 @@ elif mode == "all":
     x = total
 elif mode == "miss":
     x = rng.randint(1, total)
+elif mode == "dalpan":
+    rest = list(w)
+    rest.remove(10 ** 9)
+    x = 10 ** 9 - sum(rng.sample(rest, len(rest) // 2))
+    assert x >= 1
+elif mode == "wrap":
+    x = 0
+    while not 1 <= x < 2 ** 31:
+        x = sum(v * rng.choice((1, 1, 1, -1, 0)) for v in w) - 2 ** 32
 else:
     x = 0
     while x < 1:

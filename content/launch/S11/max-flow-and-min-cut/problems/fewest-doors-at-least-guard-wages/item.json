@@ -1,0 +1,752 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fewest-doors-at-least-guard-wages",
+  "version": 1,
+  "title": "Cheapest lock-up, fewest doors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "flows"
+    ],
+    "patterns": [
+      "min-cut",
+      "capacity-scaling-tiebreak"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a stage crew guarding doors before a show, with our own numbers and tests; breaking ties of a minimum cut by the number of arcs is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines has `u`, `v` and `c`: one door.",
+  "output_format": "Print two integers: the total pay and the number of locked doors.",
+  "constraints": "- `2 ≤ n ≤ 200`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`\n- two rooms may have several doors",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "doors",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If room n cannot be reached even now, print 0 0.",
+    "ties": "Among the cheapest choices, take the one with the fewest doors."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-one-of-the-end-cuts.py"
+      },
+      "expect": "WA",
+      "why": "Runs an ordinary flow and counts the doors of only the cut nearest the gate and the cut nearest the costume room."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-scale-by-rooms.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the pay by the number of rooms, but a cut can hold far more doors than there are rooms."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cut-value-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the scaled cut value in a 32-bit integer, which overflows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-side-of-rooms.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all 2^198 sets of rooms."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n1 2 5\n2 3 2\n2 3 3\n3 4 9\n",
+          "expected": "5 1\n",
+          "explanation": "Locking the door from 1 to 2 costs 5 with one door. Locking both doors between 2 and 3 also costs 5 but needs two."
+        },
+        {
+          "input": "3 1\n1 2 4\n",
+          "expected": "0 0\n",
+          "explanation": "No door leads to room 3, so nothing has to be locked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n",
+          "note": "no door at all"
+        },
+        {
+          "input": "2 1\n1 2 7\n",
+          "note": "one door"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n2 1 1000000\n",
+          "note": "the largest pay"
+        },
+        {
+          "input": "2 2\n1 2 1000000\n1 2 1000000\n",
+          "note": "two doors side by side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 7\n1 2 2\n1 2 2\n2 3 4\n3 4 2\n3 4 2\n4 6 2\n4 6 2\n",
+          "note": "the middle cut is the one with one door"
+        },
+        {
+          "input": "3 3\n1 2 1\n1 2 1\n2 3 3\n",
+          "note": "fewer doors but dearer must lose"
+        },
+        {
+          "input": "4 3\n1 2 5\n2 3 5\n2 4 1\n",
+          "note": "a room with no way onward"
+        },
+        {
+          "input": "3 8\n1 2 1\n1 2 1\n1 2 1\n1 2 1\n1 2 1\n2 3 2\n2 3 2\n2 3 2\n",
+          "note": "more doors in the cut than rooms"
+        },
+        {
+          "input": "3 3\n1 2 3\n2 3 3\n1 3 4\n",
+          "note": "a triangle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 2 1000000\n1 2 1000000\n2 3 1000000\n3 2 1000000\n",
+          "note": "two hundred doors of the largest pay in the middle room"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          3,
+          "random"
+        ],
+        [
+          2,
+          3,
+          4,
+          3,
+          "random"
+        ],
+        [
+          3,
+          4,
+          6,
+          2,
+          "random"
+        ],
+        [
+          4,
+          4,
+          8,
+          3,
+          "random"
+        ],
+        [
+          5,
+          5,
+          8,
+          3,
+          "random"
+        ],
+        [
+          6,
+          5,
+          10,
+          1,
+          "random"
+        ],
+        [
+          7,
+          6,
+          9,
+          4,
+          "random"
+        ],
+        [
+          8,
+          6,
+          12,
+          3,
+          "random"
+        ],
+        [
+          9,
+          7,
+          12,
+          2,
+          "random"
+        ],
+        [
+          10,
+          7,
+          14,
+          5,
+          "random"
+        ],
+        [
+          11,
+          8,
+          14,
+          3,
+          "random"
+        ],
+        [
+          12,
+          3,
+          9,
+          6,
+          "chain"
+        ],
+        [
+          13,
+          4,
+          9,
+          6,
+          "chain"
+        ],
+        [
+          14,
+          5,
+          12,
+          8,
+          "chain"
+        ],
+        [
+          15,
+          6,
+          14,
+          6,
+          "chain"
+        ],
+        [
+          16,
+          7,
+          14,
+          9,
+          "chain"
+        ],
+        [
+          17,
+          3,
+          12,
+          20,
+          "bundle",
+          8,
+          0
+        ],
+        [
+          18,
+          3,
+          12,
+          20,
+          "bundle",
+          9,
+          1
+        ],
+        [
+          19,
+          4,
+          12,
+          4,
+          "layers",
+          1
+        ],
+        [
+          20,
+          6,
+          12,
+          3,
+          "layers",
+          2
+        ],
+        [
+          21,
+          8,
+          14,
+          3,
+          "layers",
+          3
+        ],
+        [
+          22,
+          5,
+          12,
+          2,
+          "fan"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200,
+          1000,
+          1000000,
+          "random"
+        ],
+        [
+          42,
+          200,
+          1000,
+          3,
+          "random"
+        ],
+        [
+          43,
+          200,
+          1000,
+          1000000,
+          "chain"
+        ],
+        [
+          44,
+          200,
+          1000,
+          1000000,
+          "layers",
+          10
+        ],
+        [
+          45,
+          200,
+          1000,
+          5,
+          "layers",
+          40
+        ],
+        [
+          46,
+          100,
+          1000,
+          1000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          200,
+          999,
+          1000000,
+          "bundle",
+          998,
+          0
+        ],
+        [
+          52,
+          200,
+          1000,
+          1000000,
+          "bundle",
+          900,
+          1
+        ],
+        [
+          53,
+          200,
+          1000,
+          1000000,
+          "bundle",
+          600,
+          -1
+        ],
+        [
+          54,
+          200,
+          1000,
+          1000000,
+          "fan"
+        ],
+        [
+          55,
+          200,
+          1000,
+          1,
+          "fan"
+        ],
+        [
+          56,
+          200,
+          1000,
+          1000000,
+          "layers",
+          99
+        ],
+        [
+          57,
+          200,
+          1000,
+          999999,
+          "layers",
+          2
+        ],
+        [
+          58,
+          200,
+          600,
+          900000,
+          "chain"
+        ],
+        [
+          59,
+          200,
+          999,
+          1000000,
+          "bundle",
+          700,
+          1
+        ],
+        [
+          60,
+          200,
+          1000,
+          2500,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Without the second condition this is a smallest cut. Several cuts may have that same value.",
+    "Can you change the costs a little so that a cut with fewer doors becomes strictly cheaper, without changing which cuts are cheapest?",
+    "Give each door the capacity c * (m + 1) + 1. Then the cut value divided by m + 1 is the pay and the remainder is the number of doors."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · m)",
+      "space": "O(m)",
+      "summary": "Try every set of rooms that stays on the gate side; the doors leaving the set must be locked. Keep the smallest pair of pay and count."
+    },
+    {
+      "name": "optimal",
+      "time": "O(max flow)",
+      "space": "O(n + m)",
+      "summary": "Use capacity c · (m + 1) + 1 on every door, both ways. The minimum cut equals pay · (m + 1) + number of doors."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fewest-doors-at-least-guard-wa-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each of the four doors gets its new capacity.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "c",
+          "i",
+          "values",
+          "big"
+        ],
+        "steps": {
+          "door": {
+            "caption": "Door {u}-{v} with pay {c} gets capacity {c} * {big} + 1 = {values[i]}.",
+            "focus": {
+              "layer": "values",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The minimum cut is 26, which is 5 * 5 + 1: pay 5 with 1 door."
+        },
+        "view": [
+          {
+            "id": "values",
+            "layer": "array",
+            "label": "new capacity of every door",
+            "value": "values"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Among all minimum cuts, you want the one with the fewest arcs. How?",
+    "back": "Use capacity c * (m + 1) + 1. The cut value is pay * (m + 1) + count, and the count never reaches m + 1."
+  },
+  "related": [
+    "shutters-that-leave-one-way-out",
+    "cables-worth-upgrading-on-set"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse sasta band, sabse kam darwaze",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `m` lines me har ek me `u`, `v` aur `c`: ek darwaza.",
+      "output_format": "Do integers print karo: total pay aur locked darwazon ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 200`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`\n- two rooms may have several doors",
+      "statement_rules": {
+        "output_when_empty": "Agar room n tak abhi bhi nahi pahunch sakte, to 0 0 print karo.",
+        "ties": "Sabse saste choices me sabse kam darwazon wala lo."
+      },
+      "hints": [
+        "Doosri shart ke bina ye sabse chhota cut hai. Kai cuts ki value wahi ho sakti hai.",
+        "Kya costs ko thoda badal sakte ho taaki kam darwazon wala cut strictly sasta ho jaaye, aur sabse saste cuts wahi rahein?",
+        "Har darwaze ko capacity c * (m + 1) + 1 do. Tab cut value ko m + 1 se divide karne par pay milta hai aur remainder darwazon ki ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gate side par rehne wale rooms ka har set try karo; set se bahar jaane wale darwaze lock karo. Pay aur ginti ka sabse chhota jodaa rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har darwaze par dono taraf capacity c · (m + 1) + 1 rakho. Minimum cut pay · (m + 1) + darwazon ki ginti ke barabar hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 se 2 wala darwaza lock karne me 5 lagte hain, ek darwaza. 2 aur 3 ke dono darwaze bhi 5 ke hain par do lagte hain."
+            },
+            {
+              "explanation": "Room 3 tak koi darwaza nahi jaata, to kuch lock nahi karna."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fewest-doors-at-least-guard-wa-run",
+          "alt": "Pehla sample. Chaaron darwazon ko nayi capacity milti hai.",
+          "data": {
+            "steps": {
+              "door": {
+                "caption": "Darwaza {u}-{v}, pay {c}, ko capacity {c} * {big} + 1 = {values[i]} milti hai."
+              }
+            },
+            "end": {
+              "caption": "Minimum cut 26 hai, yaani 5 * 5 + 1: pay 5, 1 darwaza."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare minimum cuts me sabse kam arcs wala chahiye. Kaise?",
+        "back": "Capacity c * (m + 1) + 1 rakho. Cut value pay * (m + 1) + ginti hai, aur ginti kabhi m + 1 tak nahi pahunchti."
+      }
+    }
+  }
+}

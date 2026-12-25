@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-clinic-preemptive-priority-average",
+  "version": 1,
+  "title": "Urgent jobs cut in at a clinic",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "preemptive-priority",
+      "average-waiting-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A clinic's server uses **preemptive** priority scheduling, where a **smaller** number means a higher priority. Switching costs nothing and no process does I/O.\n\n| Process | Arrival (ms) | CPU burst (ms) | Priority |\n| --- | --- | --- | --- |\n| P1 | 0 | 8 | 3 |\n| P2 | 2 | 5 | 2 |\n| P3 | 4 | 3 | 4 |\n| P4 | 5 | 2 | 1 |\n\nWhat is the average waiting time?",
+  "options": [
+    "5.50 ms",
+    "5.00 ms",
+    "5.75 ms",
+    "9.50 ms"
+  ],
+  "correct": 1,
+  "explanation": "At every arrival, the highest-priority ready process takes the CPU.\n\n| Slot | 0-2 | 2-5 | 5-7 | 7-9 | 9-15 | 15-18 |\n| --- | --- | --- | --- | --- | --- | --- |\n| Runs | P1 | P2 | P4 | P2 | P1 | P3 |\n\nP2 preempts P1 at 2, and P4 preempts P2 at 5. P3 has the lowest priority and goes last.\n\nWaiting = finish − arrival − burst: P1 = 15 − 0 − 8 = 7, P2 = 9 − 2 − 5 = 2, P3 = 18 − 4 − 3 = 11, P4 = 7 − 5 − 2 = 0. Average 20 ÷ 4 = **5.00 ms**.\n\n\"5.50 ms\" is the non-preemptive schedule. \"5.75 ms\" reads the priorities in reverse. \"9.50 ms\" averages finish − arrival, which includes running time.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "let each process run to completion once started"
+    },
+    {
+      "option": 2,
+      "mistake": "treated a larger number as the higher priority"
+    },
+    {
+      "option": 3,
+      "mistake": "averaged turnaround time instead of waiting time"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ndef priority(jobs, preemptive, smaller_first=True):\n    left = {j[0]: j[2] for j in jobs}\n    done, t, cur = {}, 0, None\n    while len(done) < len(jobs):\n        ready = [j for j in jobs if j[1] <= t and j[0] not in done]\n        if not ready:\n            t += 1; continue\n        if preemptive or cur is None:\n            cur = min(ready, key=lambda j: (j[3] if smaller_first else -j[3], j[1]))[0]\n        t += 1\n        left[cur] -= 1\n        if left[cur] == 0:\n            done[cur] = t; cur = None\n    return done\njobs = [(\"P1\", 0, 8, 3), (\"P2\", 2, 5, 2), (\"P3\", 4, 3, 4), (\"P4\", 5, 2, 1)]\ndef wait(d):\n    return sum(d[j[0]] - j[1] - j[2] for j in jobs) / len(jobs)\nw = wait(priority(jobs, True))\nassert wait(priority(jobs, False)) == 5.5 and wait(priority(jobs, True, False)) == 5.75\nprint(json.dumps({\"answer\": f\"{w:.2f} ms\"}))\n",
+  "revision_card": {
+    "front": "What does preemptive priority scheduling do when a higher-priority process arrives?",
+    "back": "It takes the CPU from the running process at once."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Clinic me urgent jobs beech me aate hain",
+      "stem": "Ek clinic ka server **preemptive** priority scheduling use karta hai, jisme **chhota** number matlab unchi priority. Switching ka kharch zero hai aur koi process I/O nahi karta.\n\n| Process | Arrival (ms) | CPU burst (ms) | Priority |\n| --- | --- | --- | --- |\n| P1 | 0 | 8 | 3 |\n| P2 | 2 | 5 | 2 |\n| P3 | 4 | 3 | 4 |\n| P4 | 5 | 2 | 1 |\n\nAverage waiting time kitna hai?",
+      "options": [
+        "5.50 ms",
+        "5.00 ms",
+        "5.75 ms",
+        "9.50 ms"
+      ],
+      "explanation": "Har arrival par sabse unchi priority wala ready process CPU le leta hai.\n\n| Slot | 0-2 | 2-5 | 5-7 | 7-9 | 9-15 | 15-18 |\n| --- | --- | --- | --- | --- | --- | --- |\n| Chalta hai | P1 | P2 | P4 | P2 | P1 | P3 |\n\nP2 time 2 par P1 ko preempt karta hai, aur P4 time 5 par P2 ko. P3 ki priority sabse neeche hai, woh aakhir me chalta hai.\n\nWaiting = finish − arrival − burst: P1 = 15 − 0 − 8 = 7, P2 = 9 − 2 − 5 = 2, P3 = 18 − 4 − 3 = 11, P4 = 7 − 5 − 2 = 0. Average 20 ÷ 4 = **5.00 ms**.\n\n\"5.50 ms\" non-preemptive schedule hai. \"5.75 ms\" priorities ko ulta padhta hai. \"9.50 ms\" finish − arrival ka average hai, jisme chalne ka time bhi shaamil hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "shuru hue process ko poora chalne diya"
+        },
+        {
+          "option": 2,
+          "mistake": "bade number ko unchi priority maan liya"
+        },
+        {
+          "option": 3,
+          "mistake": "waiting time ki jagah turnaround time ka average le liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Preemptive priority me unchi priority wala process aaye to?",
+        "back": "Woh turant chalte process se CPU le leta hai."
+      }
+    }
+  }
+}

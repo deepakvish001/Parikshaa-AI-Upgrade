@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-courier-late-alert-sql",
+  "version": 1,
+  "title": "The late alert that writes SQL",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "solid-principles",
+  "tags": {
+    "topics": [
+      "solid-principles"
+    ],
+    "patterns": [
+      "dependency-inversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A courier company plans to move parcel data from a SQL database to a document store with no SQL. `LateParcelAlert` must not need any edit for this move. `alert` is a method of the class that is not shown.\n\n```java\ninterface ParcelStore {\n  ResultSet runSql(String sql);\n}\nclass LateParcelAlert {\n  private final ParcelStore store;\n  LateParcelAlert(ParcelStore s) { store = s; }\n  void check() throws SQLException {\n    ResultSet rows = store.runSql(\n      \"SELECT id FROM parcel WHERE hours > 48\");\n    while (rows.next()) alert(rows.getString(\"id\"));\n  }\n}\n```\n\nWhich change meets the requirement?",
+  "options": [
+    "Rename `ParcelStore` to `Database` and let both stores implement it",
+    "Inject the `ParcelStore` through a setter and not the constructor",
+    "Move the SQL text into a constant in the `LateParcelAlert` class",
+    "Replace `runSql` with `List<String> idsLateBy(int hours)`"
+  ],
+  "correct": 3,
+  "explanation": "The code already has an interface and injects it, but the interface is shaped by the detail: it takes SQL and returns a JDBC `ResultSet`. Dependency Inversion also asks that an abstraction should not depend on details. A method stated in the business's words, `idsLateBy(48)`, lets the alert ask its question without knowing how data is stored. The SQL implementation keeps the query and reads the `ResultSet`; the document store implementation uses its own query. The alert's loop then walks a list of ids and needs no later edit. A new interface name still demands SQL. Setter injection changes only the wiring. A constant leaves the query and the `ResultSet` handling inside the policy.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "changed the name, not what the contract exposes"
+    },
+    {
+      "option": 1,
+      "mistake": "changed how it is supplied, not what it is"
+    },
+    {
+      "option": 2,
+      "mistake": "tidied the string but kept SQL in the policy"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "An interface takes SQL and returns a ResultSet. Is DIP met?",
+    "back": "No. The abstraction leaks the detail; state it in the caller's terms."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "SQL likhne wala late alert",
+      "stem": "Ek courier company parcel data ko SQL database se bina SQL wale document store me le jaane wali hai. Is move ke liye `LateParcelAlert` me koi edit nahi hona chahiye. `alert` usi class ka method hai jo dikhaya nahi gaya.\n\n```java\ninterface ParcelStore {\n  ResultSet runSql(String sql);\n}\nclass LateParcelAlert {\n  private final ParcelStore store;\n  LateParcelAlert(ParcelStore s) { store = s; }\n  void check() throws SQLException {\n    ResultSet rows = store.runSql(\n      \"SELECT id FROM parcel WHERE hours > 48\");\n    while (rows.next()) alert(rows.getString(\"id\"));\n  }\n}\n```\n\nKaunsa badlaav yeh zaroorat poori karta hai?",
+      "options": [
+        "`ParcelStore` ka naam `Database` rakho aur dono stores se implement karao",
+        "`ParcelStore` ko constructor ke bajay setter se inject karo",
+        "SQL text ko `LateParcelAlert` class ke ek constant me le jao",
+        "`runSql` ki jagah `List<String> idsLateBy(int hours)` rakho"
+      ],
+      "explanation": "Code me interface bhi hai aur injection bhi, par interface detail ke aakar ka hai: SQL leta hai aur JDBC `ResultSet` lautata hai. Dependency Inversion yeh bhi kehta hai ki abstraction details par depend na kare. Business ki bhasha wala method, `idsLateBy(48)`, alert ko apna sawaal poochne deta hai bina yeh jaane ki data kaise rakha hai. SQL wali implementation query aur `ResultSet` apne paas rakhti hai; document store wali apni query use karti hai. Phir alert ka loop ids ki list par chalta hai aur aage koi edit nahi maangta. Naya interface naam phir bhi SQL maangta hai. Setter injection sirf wiring badalta hai. Constant se query aur `ResultSet` policy ke andar hi rehte hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "naam badla, contract jo dikhata hai woh nahi"
+        },
+        {
+          "option": 1,
+          "mistake": "dene ka tareeka badla, cheez nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "string saaf ki par SQL policy me hi raha"
+        }
+      ],
+      "revision_card": {
+        "front": "Interface SQL le aur ResultSet lautaye, to kya DIP hua?",
+        "back": "Nahi. Abstraction me detail leak hai; method caller ki bhasha me likho."
+      }
+    }
+  }
+}

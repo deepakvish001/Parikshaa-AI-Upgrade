@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-cricket-debut-and-latest-innings",
+  "version": 1,
+  "title": "Debut and latest innings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "first-and-last-row",
+      "sort-then-group"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of the earliest and the latest row of each group by date.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, then `n` lines `player date match_no runs`. A missing `runs` is written `NA`. `match_no` is different in every row of a case.",
+  "output_format": "For every case, one line `player first last` for each player, names in increasing order. A missing value is printed as `NA`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `0 ≤ runs ≤ 200`\n- `1 ≤ match_no ≤ 100000`\n- dates are real dates from `01-01-2023` to `31-12-2026`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "match_no",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one row, so there is always a line.",
+    "ties": "On the same date the smaller match_no is earlier."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-date-order.py"
+      },
+      "expect": "WA",
+      "why": "The date stays text, so the rows are ordered by day of the month first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-date-only-order.py"
+      },
+      "expect": "WA",
+      "why": "Two matches on one day keep the order of the input, the match number is not used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-missing.py"
+      },
+      "expect": "WA",
+      "why": "first() and last() return the first and last value that is not missing, not the value of the first and last row."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\nRavi 05-03-2025 12 40\nMeena 01-04-2025 20 7\nRavi 20-01-2025 3 15\nRavi 11-02-2025 8 90\n",
+          "expected": "Meena 7 7\nRavi 15 40\n",
+          "explanation": "Ravi's earliest date is 20 January (15 runs) and his latest is 5 March (40 runs). Meena has one row."
+        },
+        {
+          "input": "1\n4\nSonu 09-05-2025 31 22\nSonu 09-05-2025 30 NA\nSonu 28-04-2025 25 5\nSonu 02-05-2025 27 61\n",
+          "expected": "Sonu 5 22\n",
+          "explanation": "As dates, 28 April comes first. 9 May has two rows; match 31 is the later one, so the last value is 22."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nAman 01-01-2023 1 0\n",
+          "note": "one row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\nBela 31-12-2026 100000 200\nBela 01-01-2023 1 0\n",
+          "note": "largest runs and match number, oldest and newest date"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\nJai 01-06-2024 5 NA\nJai 02-06-2024 6 10\nJai 03-06-2024 7 20\n3\nJai 03-06-2024 5 NA\nJai 02-06-2024 6 10\nJai 01-06-2024 7 20\n",
+          "note": "the earliest row has no runs"
+        },
+        {
+          "input": "1\n3\nGita 01-02-2025 1 NA\nGita 02-02-2025 2 NA\nIsha 01-02-2025 3 NA\n",
+          "note": "every row is missing"
+        },
+        {
+          "input": "2\n3\nHarsh 10-10-2025 9 90\nHarsh 10-10-2025 4 40\nHarsh 10-10-2025 7 70\n2\nHarsh 10-10-2025 100 1\nHarsh 10-10-2025 99 2\n",
+          "note": "same day, match numbers against input order"
+        },
+        {
+          "input": "1\n4\nKiran 02-01-2026 1 11\nKiran 25-12-2023 2 22\nKiran 15-06-2024 3 33\nKiran 01-07-2026 4 44\n",
+          "note": "text order of dates differs from real order"
+        },
+        {
+          "input": "1\n3\nFarhan 05-05-2025 1 5\nDivya 05-05-2025 2 6\nAman 05-05-2025 3 7\n",
+          "note": "names given in reverse order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          6,
+          "sameday"
+        ],
+        [
+          3,
+          30,
+          6,
+          "holes"
+        ],
+        [
+          4,
+          40,
+          4,
+          "one"
+        ],
+        [
+          5,
+          40,
+          6,
+          "allna"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          120,
+          "full"
+        ],
+        [
+          22,
+          4,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          120,
+          "sameday"
+        ],
+        [
+          32,
+          100,
+          120,
+          "holes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The date is text. In which order does text `DD-MM-YYYY` sort?",
+    "Turn it into a real date, sort by date and `match_no`, and only then group.",
+    "`first()` and `last()` of a group jump over missing values; take whole rows with `head(1)` and `tail(1)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * p)",
+      "space": "O(n)",
+      "summary": "For every player, walk over all rows and keep the earliest and the latest one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the whole table once by real date and match number; then the first and last row of every group are the answers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the first and last row of each group by date?",
+    "back": "Convert the date, sort by date and a tie column, then `groupby(...).head(1)` and `tail(1)`. `first()` and `last()` skip missing values."
+  },
+  "related": [
+    "pd-cricket-team-innings-report",
+    "pd-hostel-late-night-rooms"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehli aur sabse nayi innings",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` se shuru hota hai, phir `n` lines `player date match_no runs`. Missing `runs` ko `NA` likha hai. Ek case mein har row ka `match_no` alag hai.",
+      "output_format": "Har case ke liye, har player ki ek line `player first last`, naam badhte order mein. Missing value `NA` print hoti hai.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `0 ≤ runs ≤ 200`\n- `1 ≤ match_no ≤ 100000`\n- dates are real dates from `01-01-2023` to `31-12-2026`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek row hai, to line hamesha aati hai.",
+        "ties": "Same date par chhota match_no pehle hai."
+      },
+      "hints": [
+        "Date text hai. `DD-MM-YYYY` wala text kis order mein sort hota hai?",
+        "Use asli date banao, date aur `match_no` se sort karo, uske baad hi group karo.",
+        "Group ka `first()` aur `last()` missing values ko chhod dete hain; `head(1)` aur `tail(1)` se poori row lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har player ke liye saari rows par chalo aur sabse purani aur sabse nayi row rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori table ko ek baar asli date aur match number se sort karo; phir har group ki pehli aur aakhri row hi answer hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi ki sabse purani date 20 January hai (15 runs) aur sabse nayi 5 March (40 runs). Meena ki ek hi row hai."
+            },
+            {
+              "explanation": "Date ke hisaab se 28 April sabse pehle hai. 9 May ki do rows hain; match 31 baad wala hai, to last value 22 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har group ki date ke hisaab se pehli aur aakhri row kaise nikalte ho?",
+        "back": "Date convert karo, date aur tie column se sort karo, phir `groupby(...).head(1)` aur `tail(1)`. `first()` aur `last()` missing values chhod dete hain."
+      }
+    }
+  }
+}

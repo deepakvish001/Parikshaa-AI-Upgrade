@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-ticket-counter-hidden-cause",
+  "version": 1,
+  "title": "The ticket counter's hidden cause",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "raise-from",
+      "custom-exceptions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of wrapping a low-level error in your own exception with raise from.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `m`. Then `n` lines follow, each with a station name and its fare. Then `m` request lines follow; a request line can be empty or have extra spaces.",
+  "output_format": "For every request one line: the total fare, or the message, then ` <- `, then the type name of the cause.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ m ≤ 3000`\n- `1 ≤ fare ≤ 10000`\n- `a request has at most 40 characters`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "fare",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "case": "Station names are compared exactly, capital and small letters differ."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-digits-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses isdigit to test the seat word, so signed numbers like +2 are refused and there is no ValueError as the cause."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-number-before-station.py"
+      },
+      "expect": "WA",
+      "why": "Reads the seat number before looking up the station, so a request with both mistakes reports the wrong one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-extra-words-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Never checks for a third word, so a long request is booked as if it were fine."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\nagra 120\npune 300\nagra 3\ndelhi 2\npune two\n",
+          "expected": "360\nunknown station <- KeyError\nbad seat count <- ValueError\n",
+          "explanation": "Three seats to agra cost 360. delhi is not in the table, so the dict lookup failed. `two` is not a number for `int()`."
+        },
+        {
+          "input": "1 4\nsurat 50\nsurat\nsurat 1 1\nsurat 0\nsurat +2\n",
+          "expected": "short request <- IndexError\nlong request <- NoneType\nno seats <- NoneType\n100\n",
+          "explanation": "One word is too few and three are too many. Zero seats is a number but not a booking. `int()` accepts `+2`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 1\na 1\n",
+          "note": "one good request"
+        },
+        {
+          "input": "1 2\na 1\n   \na 1\n",
+          "note": "one empty-looking request of spaces then nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 10000\na 100000000\n",
+          "note": "largest fare and a large seat count"
+        },
+        {
+          "input": "1 4\na 7\na 1\na 0\na -1\na -0\n",
+          "note": "seat counts around zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 5\nb two\n",
+          "note": "both station and number wrong"
+        },
+        {
+          "input": "1 1\na 5\nb x y\n",
+          "note": "three words and unknown station"
+        },
+        {
+          "input": "1 1\na 5\nzzz\n",
+          "note": "one word that is not a station"
+        },
+        {
+          "input": "1 2\ngoa 5\nGoa 1\ngoa 1\n",
+          "note": "capital letters differ"
+        },
+        {
+          "input": "1 5\na 2\na +3\na 007\na 1_0\na 2.0\na 1e3\n",
+          "note": "forms that int accepts and refuses"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\na 2\nb 1\nc 1\nd 1\n",
+          "note": "every request fails the same way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          8,
+          "words"
+        ],
+        [
+          4,
+          3,
+          8,
+          "lost"
+        ],
+        [
+          5,
+          2,
+          5,
+          "good"
+        ],
+        [
+          6,
+          4,
+          9,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          7,
+          "words"
+        ],
+        [
+          8,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          6,
+          "lost"
+        ],
+        [
+          10,
+          2,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          8,
+          "words"
+        ],
+        [
+          12,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          7,
+          "good"
+        ],
+        [
+          15,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          9,
+          "words"
+        ],
+        [
+          17,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          18,
+          2,
+          10,
+          "lost"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          3000,
+          "words"
+        ],
+        [
+          23,
+          900,
+          3000,
+          "good"
+        ],
+        [
+          24,
+          1000,
+          3000,
+          "lost"
+        ],
+        [
+          25,
+          1000,
+          3000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          3000,
+          "big"
+        ],
+        [
+          32,
+          1,
+          3000,
+          "words"
+        ],
+        [
+          33,
+          1,
+          3000,
+          "mix"
+        ],
+        [
+          34,
+          1000,
+          3000,
+          "mix"
+        ],
+        [
+          35,
+          2,
+          3000,
+          "lost"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each low-level mistake already raises its own Python error; catch it right where it happens.",
+    "Inside `except SomeError as e`, you can raise your own error and name `e` as its cause.",
+    "Use `raise BookingError(\"...\") from e`, and keep each `try` small so that the checks run in the given order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L) per request",
+      "space": "O(n)",
+      "summary": "Test every condition first with if statements and attach a freshly made error object as the cause."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L) per request",
+      "space": "O(n)",
+      "summary": "Let the list index, the dict lookup and int() fail on their own, and re-raise each as BookingError from the caught error."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you raise your own error without losing the original one?",
+    "back": "`raise MyError(\"...\") from e` inside the `except` block; the original is then in `__cause__`."
+  },
+  "related": [
+    "py-ward-alarm-ladder",
+    "py-fair-stall-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket counter ki chhupi wajah",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `m` hain. Phir `n` lines, har ek mein station ka naam aur kiraya. Phir `m` request lines; request line khaali bhi ho sakti hai ya usmein extra spaces ho sakte hain.",
+      "output_format": "Har request ke liye ek line: kul kiraya, ya message, phir ` <- `, phir wajah ke type ka naam.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ m ≤ 3000`\n- `1 ≤ fare ≤ 10000`\n- `a request has at most 40 characters`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "case": "Station ke naam bilkul waise hi compare hote hain, capital aur small letters alag hain."
+      },
+      "hints": [
+        "Har chhoti galti pehle se apna Python error deti hai; use wahin pakdo jahan wo hoti hai.",
+        "`except SomeError as e` ke andar tum apna error raise karke `e` ko uski wajah bata sakte ho.",
+        "`raise BookingError(\"...\") from e` use karo, aur har `try` chhota rakho taaki checks diye hue order mein chalein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har condition pehle if se check karo aur naya bana hua error object wajah ke roop mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "List index, dict lookup aur int() ko khud fail hone do, aur har ek ko pakde hue error se BookingError banakar raise karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "agra ki teen seats 360 ki. delhi table mein nahi hai, isliye dict lookup fail hua. `two` ko `int()` number nahi maanta."
+            },
+            {
+              "explanation": "Ek word kam hai aur teen zyada. Zero seats number to hai par booking nahi. `int()` `+2` le leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Asli error khoye bina apna error kaise raise karte ho?",
+        "back": "`except` block ke andar `raise MyError(\"...\") from e`; asli error `__cause__` mein rehta hai."
+      }
+    }
+  }
+}

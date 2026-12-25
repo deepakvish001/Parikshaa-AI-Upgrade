@@ -1,0 +1,528 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-harvest-basket-count-table",
+  "version": 1,
+  "title": "How many pickers brought how many baskets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "uniq",
+      "sort",
+      "pipes"
+    ],
+    "patterns": [
+      "frequency-table",
+      "uniq-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mango orchard story and tests; the classic idea of counting the counts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each with a name (letters only) and a tag number, separated by one space.",
+  "output_format": "One line `c p` for every basket count that occurs.",
+  "constraints": "- `0 ≤ n ≤ 50000`\n- `1 ≤ tag ≤ 100000`\n- `1 ≤ length of a name ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "tag",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no lines, print nothing.",
+    "ties": "For equal numbers of pickers, the smaller basket count comes first."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-counts-repeat-scans.sh"
+      },
+      "expect": "WA",
+      "why": "Repeated scans are counted as extra baskets."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-uniq-on-unsorted-counts.sh"
+      },
+      "expect": "WA",
+      "why": "uniq -c joins only neighbours, so one basket count appears on several lines."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-sorts-as-text.sh"
+      },
+      "expect": "WA",
+      "why": "The table is compared as text, so 10 comes before 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-tag-only-unique.sh"
+      },
+      "expect": "WA",
+      "why": "Removes lines with a repeated tag even when the pickers differ."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nravi 1\nmeena 1\nravi 2\nsonu 7\n",
+          "expected": "1 2\n2 1\n",
+          "explanation": "Meena and Sonu brought one basket each, so two pickers have 1. Ravi alone has 2."
+        },
+        {
+          "input": "6\nkiran 5\nkiran 5\nkiran 9\nHema 5\nHema 5\nHema 5\n",
+          "expected": "1 1\n2 1\n",
+          "explanation": "Kiran has the baskets 5 and 9, Hema has only basket 5. Both counts have one picker, so the smaller count is first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "empty log"
+        },
+        {
+          "input": "1\na 1\n",
+          "note": "one scan"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nabcdefghij 100000\nabcdefghij 1\n",
+          "note": "largest tag and longest name"
+        },
+        {
+          "input": "5\na 3\na 3\na 3\na 3\na 3\n",
+          "note": "the same line many times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na 1\nb 1\nc 1\nc 2\n",
+          "note": "same tag, different pickers"
+        },
+        {
+          "input": "14\nx 1\nx 2\nx 3\nx 4\nx 5\nx 6\nx 7\nx 8\nx 9\nx 10\ny 1\ny 2\nz 1\nz 2\n",
+          "note": "a count of ten against a count of two"
+        },
+        {
+          "input": "6\na 1\nb 1\nb 2\nc 1\nd 1\nd 2\n",
+          "note": "equal counts apart from each other in name order"
+        },
+        {
+          "input": "3\nRam 1\nram 1\nram 2\n",
+          "note": "names that differ only in case"
+        },
+        {
+          "input": "5\nm 1\nn 1\nm 2\nn 1\nm 1\n",
+          "note": "repeats far apart"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\na 1\nb 2\nc 3\nd 4\ne 5\nf 6\n",
+          "note": "one line of output although there are many pickers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          10,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          1,
+          5,
+          "one"
+        ],
+        [
+          7,
+          7,
+          4,
+          3,
+          "sametag"
+        ],
+        [
+          8,
+          15,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          5,
+          6,
+          "stairs"
+        ],
+        [
+          10,
+          30,
+          8,
+          4,
+          "stairs"
+        ],
+        [
+          11,
+          10,
+          10,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          14,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          25,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          7,
+          9,
+          "stairs"
+        ],
+        [
+          16,
+          16,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          18,
+          9,
+          2,
+          "sametag"
+        ],
+        [
+          18,
+          30,
+          6,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          5000,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          50000,
+          40000,
+          3,
+          "mix"
+        ],
+        [
+          23,
+          50000,
+          300,
+          1000,
+          "mix"
+        ],
+        [
+          24,
+          45000,
+          2000,
+          100000,
+          "mix"
+        ],
+        [
+          25,
+          50000,
+          4000,
+          30,
+          "stairs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          1,
+          100000,
+          "one"
+        ],
+        [
+          32,
+          50000,
+          20000,
+          1,
+          "sametag"
+        ],
+        [
+          33,
+          40000,
+          200,
+          15,
+          "mix"
+        ],
+        [
+          34,
+          2000,
+          80,
+          40,
+          "stairs"
+        ],
+        [
+          35,
+          50000,
+          25000,
+          2,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A repeated scan must be removed before anything is counted.",
+    "Count the lines of each picker, and then count how often each of these numbers occurs.",
+    "`uniq -c` only counts equal lines that are next to each other, so sort before each `uniq -c`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every picker, search the whole log again, then for every count search the list of pickers again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Remove repeated lines, count lines per picker, count those counts, and sort the table by two numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count how many items have each frequency?",
+    "back": "Count once with sort and uniq -c, keep only the numbers, then sort them and run uniq -c again."
+  },
+  "related": [
+    "sh-pumpkin-weigh-off-places",
+    "sh-parade-order-village-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne pickers kitni tokri laaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein naam (sirf letters) aur tag number, ek space se alag.",
+      "output_format": "Har maujood basket count ke liye ek line `c p`.",
+      "constraints": "- `0 ≤ n ≤ 50000`\n- `1 ≤ tag ≤ 100000`\n- `1 ≤ length of a name ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Koi line na ho to kuch print mat karo.",
+        "ties": "Pickers ki ginti barabar ho to chhota basket count pehle aata hai."
+      },
+      "hints": [
+        "Kuch bhi ginne se pehle repeat scan hataana padega.",
+        "Har picker ki lines gino, aur phir gino ki in numbers mein se har ek kitni baar aaya.",
+        "`uniq -c` sirf aas paas wali barabar lines ginta hai, isliye har `uniq -c` se pehle sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har picker ke liye poora log dobara khojo, phir har count ke liye pickers ki list dobara khojo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Repeat lines hatao, har picker ki lines gino, un counts ko gino, aur table ko do numbers se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meena aur Sonu ek ek tokri laaye, to do pickers ka count 1 hai. Akele Ravi ka 2 hai."
+            },
+            {
+              "explanation": "Kiran ki tokriyan 5 aur 9 hain, Hema ki sirf 5. Dono counts ka ek ek picker hai, isliye chhota count pehle."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har frequency wale items kitne hain, ye kaise ginte ho?",
+        "back": "sort aur uniq -c se ek baar gino, sirf numbers rakho, phir unhe sort karke dobara uniq -c chalao."
+      }
+    }
+  }
+}

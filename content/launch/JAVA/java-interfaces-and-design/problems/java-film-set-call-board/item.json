@@ -1,0 +1,524 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-film-set-call-board",
+  "version": 1,
+  "title": "The call board of a film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "interfaces"
+    ],
+    "patterns": [
+      "observer",
+      "state-machine",
+      "composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic observer idea, with listeners that leave or join while being told.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `in loyal`, `in nap`, `in temp k`, `in relay k`, `out id` or `call`.",
+  "output_format": "`in` prints the new number. `out` prints `gone` or `no`. `call` prints two numbers: how many heard, and a code. The code starts at 0 and, for each number heard in order, becomes `(code × 31 + number) mod 1000000007`.",
+  "constraints": "- `1 ≤ q ≤ 110000`\n- at most 20 lines are `call`\n- `1 ≤ k ≤ 100`\n- `1 ≤ id ≤ 10000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 110000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command. A call that nobody hears prints `0 0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-removes-while-walking.java"
+      },
+      "expect": "WA",
+      "why": "Removes a leaving member from the very list it walks by index, so the next member is skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-newcomer-hears-at-once.java"
+      },
+      "expect": "WA",
+      "why": "Tells the call to the replacements as well, although they joined during it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-naps-by-call-number.java"
+      },
+      "expect": "WA",
+      "why": "Lets every napper sleep on the even calls of the board instead of on its own turns."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-searches-the-line.java"
+      },
+      "expect": "TLE",
+      "why": "Finds the leaving member by walking the whole line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nin loyal\nin temp 1\ncall\ncall\nout 2\n",
+          "expected": "1\n2\n2 33\n1 1\nno\n",
+          "explanation": "Both hear the first call, code `1 × 31 + 2 = 33`. Member 2 then leaves, so only member 1 hears the second."
+        },
+        {
+          "input": "7\nin relay 2\nin nap\ncall\ncall\ncall\nout 1\nout 2\n",
+          "expected": "1\n2\n2 33\n1 1\n2 65\nno\ngone\n",
+          "explanation": "In call 2 the napper sleeps, and member 1 leaves and is replaced by member 3. Call 3 goes to 2 and then 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncall\n",
+          "note": "a call on an empty board"
+        },
+        {
+          "input": "1\nout 1\n",
+          "note": "leave from an empty board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nin temp 100\ncall\nout 10000000\ncall\n",
+          "note": "largest k and largest id"
+        },
+        {
+          "input": "4\nin relay 1\ncall\ncall\nout 3\n",
+          "note": "the only member is a relay of one call"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nin temp 1\nin temp 1\nin loyal\ncall\ncall\n",
+          "note": "two temps in a row leave together"
+        },
+        {
+          "input": "6\nin relay 1\nin loyal\nin loyal\ncall\ncall\ncall\n",
+          "note": "a relay in front of others"
+        },
+        {
+          "input": "7\nin loyal\ncall\nin nap\ncall\ncall\ncall\ncall\n",
+          "note": "a napper who joins after one call"
+        },
+        {
+          "input": "7\nin nap\nin nap\ncall\nout 1\nout 1\ncall\ncall\n",
+          "note": "leaving while asleep, then twice"
+        },
+        {
+          "input": "6\nin temp 1\ncall\ncall\nin loyal\nout 2\ncall\n",
+          "note": "everyone leaves, then a new one joins"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncall\nout 5\ncall\ncall\n",
+          "note": "nobody is ever there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          "naps"
+        ],
+        [
+          9,
+          10,
+          "naps"
+        ],
+        [
+          10,
+          12,
+          "naps"
+        ],
+        [
+          11,
+          16,
+          "naps"
+        ],
+        [
+          12,
+          8,
+          "relays"
+        ],
+        [
+          13,
+          10,
+          "relays"
+        ],
+        [
+          14,
+          12,
+          "relays"
+        ],
+        [
+          15,
+          16,
+          "relays"
+        ],
+        [
+          16,
+          20,
+          "relays"
+        ],
+        [
+          17,
+          8,
+          "temps"
+        ],
+        [
+          18,
+          10,
+          "temps"
+        ],
+        [
+          19,
+          12,
+          "temps"
+        ],
+        [
+          20,
+          16,
+          "temps"
+        ],
+        [
+          21,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          25,
+          "mix"
+        ],
+        [
+          23,
+          30,
+          "far"
+        ],
+        [
+          24,
+          30,
+          "relays"
+        ],
+        [
+          25,
+          40,
+          "mix"
+        ],
+        [
+          26,
+          40,
+          "naps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          67990,
+          "mix"
+        ],
+        [
+          32,
+          67980,
+          "naps"
+        ],
+        [
+          33,
+          67970,
+          "relays"
+        ],
+        [
+          34,
+          67960,
+          "temps"
+        ],
+        [
+          35,
+          67950,
+          "far"
+        ],
+        [
+          36,
+          67940,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          93990,
+          "ghost"
+        ],
+        [
+          42,
+          93980,
+          "ghost"
+        ],
+        [
+          43,
+          93970,
+          "ghost"
+        ],
+        [
+          44,
+          93960,
+          "ghost"
+        ],
+        [
+          45,
+          93950,
+          "ghost"
+        ],
+        [
+          46,
+          93940,
+          "ghost"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each member carries its own small memory: calls heard so far, or whether it is asleep.",
+    "You may not change a list while a for-each loop walks it. Walk a copy taken before the call starts.",
+    "A `LinkedHashMap` from number to member keeps the joining order and removes by number at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the members in a list and search the whole list for the number each time someone leaves."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) plus 20 walks over the line",
+      "space": "O(q)",
+      "summary": "Keep the line in a LinkedHashMap, walk a copy of it for each call, and let each member object update its own state."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can an observer that leaves during a notification break the loop?",
+    "back": "The list changes under the loop: for-each throws, and an index loop skips someone. Walk a copy taken before notifying."
+  },
+  "related": [
+    "java-film-diary-of-shots",
+    "java-restaurant-table-offers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set ka call board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `in loyal`, `in nap`, `in temp k`, `in relay k`, `out id` ya `call` hai.",
+      "output_format": "`in` naya number print karta hai. `out` `gone` ya `no` print karta hai. `call` do numbers print karta hai: kitno ne suna, aur ek code. Code 0 se shuru hota hai aur order mein har sunne wale number ke liye `(code × 31 + number) mod 1000000007` ban jaata hai.",
+      "constraints": "- `1 ≤ q ≤ 110000`\n- zyada se zyada 20 lines `call` hain\n- `1 ≤ k ≤ 100`\n- `1 ≤ id ≤ 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai. Jis call ko koi na sune wo `0 0` print karti hai."
+      },
+      "hints": [
+        "Har member apni chhoti yaaddasht rakhta hai: ab tak kitni calls sunin, ya so raha hai ya nahi.",
+        "Jis list par for-each chal raha ho use badal nahi sakte. Call shuru hone se pehle li gayi copy par chalo.",
+        "Number se member wala `LinkedHashMap` joining ka order rakhta hai aur number se turant hataata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Members ko list mein rakho aur jab koi jaaye to number ke liye poori list khojo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line ko LinkedHashMap mein rakho, har call par uski copy par chalo, aur har member object apni state khud badle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call dono sunte hain, code `1 × 31 + 2 = 33`. Phir member 2 chala jaata hai, to doosri sirf member 1 sunta hai."
+            },
+            {
+              "explanation": "Call 2 mein nap wala sota hai, aur member 1 jaata hai aur uski jagah member 3 aata hai. Call 3 pehle 2 ko phir 3 ko jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Notification ke beech observer jaaye to loop kyun toot sakta hai?",
+        "back": "Loop ke neeche list badal jaati hai: for-each exception deta hai, index wala loop kisi ko chhod deta hai. Notify se pehle li gayi copy par chalo."
+      }
+    }
+  }
+}

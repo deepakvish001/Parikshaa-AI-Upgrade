@@ -1,0 +1,740 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "suspicion-meter-smallest-starting-value",
+  "version": 1,
+  "title": "The meter that never leaves its dial",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "arrays"
+    ],
+    "patterns": [
+      "segment-tree",
+      "function-composition",
+      "clamp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an alertness meter at a screening line, with our own numbers and tests; composing clamped additions in a segment tree is a classic idea, asked backwards here.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n q H`. The second line has `d[1..n]`. Each of the next `q` lines is one operation, `1 i v` or `2 l r g`.",
+  "output_format": "For every type 2 operation print one integer on its own line.",
+  "constraints": "- `1 ≤ n, q ≤ 2 · 10^4`\n- `1 ≤ H ≤ 10^9`\n- `−H ≤ d[i], v ≤ H`\n- `1 ≤ i ≤ n`, `1 ≤ l ≤ r ≤ n`, `0 ≤ g ≤ H`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "between -H and H"
+    },
+    {
+      "name": "ops",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "type, then its numbers"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no type 2 operation, print nothing.",
+    "no_answer": "-1 when even a start of H ends below g."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-floor.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the floor of the dial but forgets that the ceiling H also cuts the meter."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-right-part-reversed.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins the blocks on the right side of the range in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Takes the target minus the plain sum of the scores, as if the dial had no ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-each-question.py"
+      },
+      "expect": "TLE",
+      "why": "Replays the bags of the range for every try of every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5 10\n4 -7 5 8\n2 1 3 6\n2 1 4 10\n2 2 2 4\n1 2 -1\n2 1 3 6\n",
+          "expected": "4\n0\n-1\n0\n",
+          "explanation": "For bags 1 to 3, a start of 4 goes 8, 1, 6, and a start of 3 ends at only 5. Bag 2 alone can show at most 3, so 4 is impossible. After the correction a start of 0 ends at 8."
+        },
+        {
+          "input": "2 2 5\n-5 3\n2 1 2 3\n2 1 1 1\n",
+          "expected": "0\n-1\n",
+          "explanation": "Whatever the start, bag 1 drops the meter to 0 and bag 2 lifts it to 3. After bag 1 alone it is always 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n2 1 1 1\n",
+          "note": "one bag, one question"
+        },
+        {
+          "input": "1 1 5\n2\n1 1 -2\n",
+          "note": "only a change, nothing to print"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 7\n-7 -7\n2 1 2 0\n",
+          "note": "target zero"
+        },
+        {
+          "input": "2 3 1000000000\n1000000000 -1000000000\n2 1 1 1000000000\n2 1 2 1\n2 2 2 0\n",
+          "note": "largest dial and scores"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 10\n10 10 -4\n2 1 3 7\n2 1 3 6\n",
+          "note": "the ceiling is hit before a fall"
+        },
+        {
+          "input": "3 1 10\n-10 -10 4\n2 1 3 4\n",
+          "note": "the floor is hit before a rise"
+        },
+        {
+          "input": "2 2 5\n5 -5\n2 1 2 1\n2 1 2 0\n",
+          "note": "the sum is positive but the order spoils it"
+        },
+        {
+          "input": "3 3 6\n1 1 1\n2 1 3 6\n1 3 -6\n2 1 3 1\n",
+          "note": "a change at the last bag"
+        },
+        {
+          "input": "2 2 8\n-3 2\n2 1 2 2\n2 1 2 3\n",
+          "note": "a start below the floor of the range"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 4\n0 0 -4\n2 1 3 1\n2 3 3 4\n2 1 3 4\n",
+          "note": "every start fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "mixed",
+          1
+        ],
+        [
+          101,
+          "tiny",
+          2
+        ],
+        [
+          102,
+          "small",
+          3
+        ],
+        [
+          103,
+          "ends",
+          4
+        ],
+        [
+          104,
+          "up",
+          5
+        ],
+        [
+          105,
+          "down",
+          6
+        ],
+        [
+          106,
+          "churn",
+          7
+        ],
+        [
+          107,
+          "short",
+          8
+        ],
+        [
+          108,
+          "big",
+          9
+        ],
+        [
+          109,
+          "mixed",
+          2
+        ],
+        [
+          110,
+          "tiny",
+          3
+        ],
+        [
+          111,
+          "small",
+          4
+        ],
+        [
+          112,
+          "ends",
+          5
+        ],
+        [
+          113,
+          "up",
+          6
+        ],
+        [
+          114,
+          "down",
+          7
+        ],
+        [
+          115,
+          "churn",
+          8
+        ],
+        [
+          116,
+          "short",
+          9
+        ],
+        [
+          117,
+          "big",
+          1
+        ],
+        [
+          118,
+          "mixed",
+          3
+        ],
+        [
+          119,
+          "tiny",
+          4
+        ],
+        [
+          120,
+          "small",
+          5
+        ],
+        [
+          121,
+          "ends",
+          6
+        ],
+        [
+          122,
+          "up",
+          7
+        ],
+        [
+          123,
+          "down",
+          8
+        ],
+        [
+          124,
+          "churn",
+          9
+        ],
+        [
+          125,
+          "short",
+          1
+        ],
+        [
+          126,
+          "big",
+          2
+        ],
+        [
+          127,
+          "mixed",
+          4
+        ],
+        [
+          128,
+          "tiny",
+          5
+        ],
+        [
+          129,
+          "small",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "mixed",
+          20000
+        ],
+        [
+          301,
+          "ends",
+          12000
+        ],
+        [
+          302,
+          "wide",
+          19999
+        ],
+        [
+          303,
+          "churn",
+          12000
+        ],
+        [
+          304,
+          "up",
+          19999
+        ],
+        [
+          305,
+          "down",
+          20000
+        ],
+        [
+          306,
+          "short",
+          19999
+        ],
+        [
+          307,
+          "ask",
+          20000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          "ask",
+          20000
+        ],
+        [
+          402,
+          "wide",
+          20000
+        ],
+        [
+          403,
+          "ends",
+          20000
+        ],
+        [
+          404,
+          "big",
+          12000
+        ],
+        [
+          405,
+          "ask",
+          19999
+        ],
+        [
+          406,
+          "mixed",
+          20000
+        ],
+        [
+          407,
+          "churn",
+          20000
+        ],
+        [
+          408,
+          "up",
+          20000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does the end value look like as a function of the start value, for one bag and then for two?",
+    "Every block of bags acts as \"add something, then clamp between a floor and a ceiling\". Two such blocks join into one of the same shape.",
+    "Keep (add, floor, ceiling) in a segment tree. For a question: -1 if g is above the ceiling, 0 if g is at most the floor, else g minus add, but not below 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · log H)",
+      "space": "O(n)",
+      "summary": "For each question binary search the start value and replay the bags from l to r for every try."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "A block of bags maps a start s to min(ceiling, max(floor, s + add)). Join blocks in a segment tree and read the answer from the block of the range."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "suspicion-meter-smallest-start-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each question joins the nodes of its range into one block.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "left",
+          "right",
+          "lo",
+          "hi",
+          "g",
+          "answers"
+        ],
+        "steps": {
+          "takel": {
+            "caption": "The left end takes a node: left part is {left} (add, floor, ceiling).",
+            "focus": {
+              "layer": "vars",
+              "at": "'lo'"
+            }
+          },
+          "taker": {
+            "caption": "The right end takes a node: right part is {right} (add, floor, ceiling).",
+            "focus": {
+              "layer": "vars",
+              "at": "'hi'"
+            }
+          },
+          "ans": {
+            "caption": "The target {g} lies between floor and ceiling, so the start is found: {answers[-1]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'g'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)} for the four questions."
+        },
+        "view": [
+          {
+            "id": "add",
+            "layer": "array",
+            "label": "total score of each tree node",
+            "value": "add"
+          },
+          {
+            "id": "floor",
+            "layer": "array",
+            "label": "floor of each tree node",
+            "value": "floor"
+          },
+          {
+            "id": "ceil",
+            "layer": "array",
+            "label": "ceiling of each tree node",
+            "value": "ceil"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "g",
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A value goes through many \"add d, then clamp to [0, H]\" steps. How to answer for any range with updates?",
+    "back": "Each block is clamp(x + add, floor, ceiling). Two blocks join into one, so a segment tree holds them. Smallest start reaching g: -1, 0 or max(0, g − add)."
+  },
+  "related": [
+    "coupon-stretches-exact-multiple-days",
+    "fault-codes-over-a-third",
+    "fault-slip-spike-pending-hours",
+    "lane-every-kth-live-meter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo meter jo dial se bahar nahi jaata",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n q H` hai. Doosri line me `d[1..n]` hain. Agli `q` lines me ek ek operation hai, `1 i v` ya `2 l r g`.",
+      "output_format": "Har type 2 operation ke liye ek integer alag line me print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 2 · 10^4`\n- `1 ≤ H ≤ 10^9`\n- `−H ≤ d[i], v ≤ H`\n- `1 ≤ i ≤ n`, `1 ≤ l ≤ r ≤ n`, `0 ≤ g ≤ H`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi type 2 operation nahi hai to kuch print mat karo.",
+        "no_answer": "-1 jab H se shuru karke bhi ant g se neeche rahe."
+      },
+      "hints": [
+        "Ek bag, phir do bags ke liye, ant ki value shuruaati value ka kaisa function hai?",
+        "Bags ka har block \"kuch jodo, phir floor aur ceiling ke beech clamp karo\" jaisa hai. Aise do block milkar isi shakal ka ek block bante hain.",
+        "Segment tree me (add, floor, ceiling) rakho. Sawal par: g ceiling se upar ho to -1, g floor tak ho to 0, warna g minus add, par 0 se kam nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawal par start value binary search karo aur har koshish ke liye l se r tak ke bags dobara chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bags ka block start s ko min(ceiling, max(floor, s + add)) par bhejta hai. Segment tree me blocks jodo aur range ke block se jawab padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bags 1 se 3 ke liye start 4 se meter 8, 1, 6 jaata hai, aur start 3 sirf 5 par khatam hota hai. Akela bag 2 zyada se zyada 3 dikha sakta hai, to 4 namumkin hai. Sudhaar ke baad start 0 bhi 8 par khatam hota hai."
+            },
+            {
+              "explanation": "Start kuch bhi ho, bag 1 meter ko 0 par girata hai aur bag 2 use 3 par le jaata hai. Sirf bag 1 ke baad ye hamesha 0 hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "suspicion-meter-smallest-start-run",
+          "alt": "Pehla sample. Har sawal apni range ke nodes jodkar ek block banata hai.",
+          "data": {
+            "steps": {
+              "takel": {
+                "caption": "Left sire ne ek node liya: left part {left} (add, floor, ceiling)."
+              },
+              "taker": {
+                "caption": "Right sire ne ek node liya: right part {right} (add, floor, ceiling)."
+              },
+              "ans": {
+                "caption": "Target {g} floor aur ceiling ke beech hai, to start mil gaya: {answers[-1]}."
+              }
+            },
+            "end": {
+              "caption": "Chaaron sawalon ke liye {join($out)} print hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Value par kai baar \"d jodo, phir [0, H] me clamp karo\" hota hai. Updates ke saath kisi range ka jawab kaise doge?",
+        "back": "Har block clamp(x + add, floor, ceiling) hai. Do block ek ban jaate hain, to segment tree unhe rakhta hai. g tak pahunchne wala sabse chhota start: -1, 0 ya max(0, g − add)."
+      }
+    }
+  }
+}

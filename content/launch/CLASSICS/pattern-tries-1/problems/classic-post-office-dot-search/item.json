@@ -1,0 +1,580 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-post-office-dot-search",
+  "version": 1,
+  "title": "Smudged names at the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "tries",
+      "strings",
+      "design"
+    ],
+    "patterns": [
+      "wildcard-search",
+      "trie-design"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a post office searching a name register with smudged letters, with our own words and tests; adding words and searching with dot wildcards is a classic design idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Tries and words",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `q`, the number of operations. Each of the next `q` lines is `add word` or `find pattern`.",
+  "output_format": "For each `find`, print `yes` or `no` on its own line.",
+  "constraints": "- `1 ≤ q ≤ 10^4`\n- The length of every name and pattern is in `[1, 25]`\n- Names use only the letters `a` to `z`\n- Patterns use `a` to `z` and at most `3` dots\n- There is at least one `find`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 25,
+      "note": "lowercase letters"
+    },
+    {
+      "name": "pattern",
+      "type": "string",
+      "min": 1,
+      "max": 25,
+      "note": "lowercase letters and at most 3 dots"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one find, so something is always printed.",
+    "ties": "The same name can be added again; nothing changes then.",
+    "no_answer": "If no name added before this find matches, print no. This also holds when no name has been added yet."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-dot-takes-the-first-child.cpp"
+      },
+      "expect": "WA",
+      "why": "At a dot it follows only the first child that exists and never comes back to try the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-of-a-name-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Answers yes when the whole pattern was walked, even if no name ends there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compare-with-every-name.py"
+      },
+      "expect": "TLE",
+      "why": "Compares each pattern with every name added so far, which is tens of millions of comparisons for 10000 operations."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd dal\nadd dam\nfind .am\nfind d.l\nfind r..\n",
+          "expected": "yes\nyes\nno\n",
+          "explanation": "`.am` matches `dam`. `d.l` matches `dal`. No name begins with `r`, so `r..` matches nothing."
+        },
+        {
+          "input": "6\nfind a..\nadd asha\nfind .s..\nfind a..a\nfind ...\nadd ram\n",
+          "expected": "no\nyes\nyes\nno\n",
+          "explanation": "The first search comes before any name. Later `asha` matches `.s..` and `a..a`, but `...` needs a name of 3 letters, and `ram` is added only after it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nfind a\n",
+          "note": "one search on an empty register"
+        },
+        {
+          "input": "2\nadd a\nfind .\n",
+          "note": "one name of one letter, one dot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd abcdefghijklmnopqrstuvwxy\nfind a.cdefghijk.mnopqrstuvwx.\nfind abcdefghijklmnopqrstuvwx\n",
+          "note": "a name of the largest length, searched with three dots"
+        },
+        {
+          "input": "4\nadd ab\nfind ...\nadd abc\nfind ...\n",
+          "note": "three dots are the whole pattern"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd ab\nadd cd\nfind .d\nfind .b\nfind .a\n",
+          "note": "the first branch under a dot fails and a later one succeeds"
+        },
+        {
+          "input": "5\nadd parcel\nfind par\nfind par...\nfind parce.\nfind parcel.\n",
+          "note": "the start of a name is not a name"
+        },
+        {
+          "input": "7\nadd ram\nadd ram\nadd ramesh\nfind ram\nfind ra.\nfind rames\nfind ramesh\n",
+          "note": "the same name added twice, and a name that begins another"
+        },
+        {
+          "input": "4\nfind m.la\nadd mala\nfind m.la\nfind m.l.\n",
+          "note": "a search gives no before the add and yes after it"
+        },
+        {
+          "input": "5\nadd om\nfind o.m\nfind .om\nfind om.\nfind o.\n",
+          "note": "the dot must stand for exactly one letter"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd zz\nfind a\nfind z\nfind zzz\n",
+          "note": "every answer is no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random"
+        ],
+        [
+          2,
+          "random"
+        ],
+        [
+          3,
+          "random"
+        ],
+        [
+          4,
+          "random"
+        ],
+        [
+          5,
+          "random"
+        ],
+        [
+          6,
+          "random"
+        ],
+        [
+          7,
+          "dots"
+        ],
+        [
+          8,
+          "dots"
+        ],
+        [
+          9,
+          "dots"
+        ],
+        [
+          10,
+          "dots"
+        ],
+        [
+          11,
+          "dots"
+        ],
+        [
+          12,
+          "prefix"
+        ],
+        [
+          13,
+          "prefix"
+        ],
+        [
+          14,
+          "prefix"
+        ],
+        [
+          15,
+          "prefix"
+        ],
+        [
+          16,
+          "branch"
+        ],
+        [
+          17,
+          "branch"
+        ],
+        [
+          18,
+          "branch"
+        ],
+        [
+          19,
+          "random"
+        ],
+        [
+          20,
+          "dots"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "mixed"
+        ],
+        [
+          22,
+          "mixed"
+        ],
+        [
+          23,
+          "mixed"
+        ],
+        [
+          24,
+          "mixed"
+        ],
+        [
+          25,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "scan"
+        ],
+        [
+          32,
+          "scan"
+        ],
+        [
+          33,
+          "scan"
+        ],
+        [
+          34,
+          "wide"
+        ],
+        [
+          35,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Without dots, how would you store the names so that one search costs only the length of the pattern?",
+    "Keep the names in a tree of letters with a mark where a name ends. A plain letter has only one way down.",
+    "At a dot, try every child of the current node with the rest of the pattern. Answer yes only if some path uses the whole pattern and ends on a mark."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · w · L), w is the number of names",
+      "space": "O(w · L)",
+      "summary": "Keep all names in a list and compare each pattern with every name, position by position."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L) for an add and for a search without dots; a search with dots visits at most the nodes of the trie",
+      "space": "O(total letters of the names)",
+      "summary": "Store the names in a trie; follow one child for a letter and all children for a dot. An interviewer may ask how to speed up many dots, for example with one trie for each length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-post-office-dot-search-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The names dal and dam are added. Each search keeps the list of tree nodes that match the letters read so far.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "pattern",
+          "i",
+          "ch",
+          "frontier"
+        ],
+        "steps": {
+          "letter": {
+            "caption": "Read {ch}: {len(frontier)} node(s) of the tree still match.",
+            "focus": {
+              "layer": "pattern",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "pattern",
+            "layer": "array",
+            "label": "the pattern being searched",
+            "value": "pattern"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "pattern",
+              "ch"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you search a word list when a dot may stand for any letter?",
+    "back": "Store the words in a trie with end marks. A letter follows one child; a dot tries all children with the rest of the pattern. Answer yes only on an end mark."
+  },
+  "related": [
+    "classic-post-office-short-codes",
+    "classic-mess-register-different-pieces"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office me dhundhle naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `q` hai, operations ki ginti. Agli har `q` line me `add word` ya `find pattern` hai.",
+      "output_format": "Har `find` ke liye apni line me `yes` ya `no` print karo.",
+      "constraints": "- `1 ≤ q ≤ 10^4`\n- Har naam aur pattern ki length `[1, 25]` me hai\n- Naam me sirf `a` se `z` tak ke letters hain\n- Pattern me `a` se `z` aur zyada se zyada `3` dots hain\n- Kam se kam ek `find` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek find hamesha hota hai, to kuch na kuch print hota hi hai.",
+        "ties": "Wahi naam dobara add ho sakta hai; tab kuch nahi badalta.",
+        "no_answer": "Agar is find se pehle add hua koi naam match nahi karta to no print karo. Ye tab bhi lagu hai jab abhi koi naam add hi nahi hua."
+      },
+      "hints": [
+        "Dots na hote to naam kaise rakhte ki ek search sirf pattern ki length jitna time le?",
+        "Naam letters ke ek tree me rakho aur jahan naam khatam ho wahan mark lagao. Saade letter ke liye neeche jaane ka ek hi raasta hai.",
+        "Dot par current node ke har child ko baaki pattern ke saath try karo. yes tabhi bolo jab koi raasta poora pattern use kare aur mark par khatam ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare naam ek list me rakho aur har pattern ko har naam se position-by-position milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam trie me rakho; letter par ek child aur dot par saare children par jao. Interviewer poochh sakta hai ki zyada dots ko tez kaise karein, jaise har length ke liye alag trie."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`.am`, `dam` se match karta hai. `d.l`, `dal` se. Koi naam `r` se shuru nahi hota, to `r..` kisi se match nahi karta."
+            },
+            {
+              "explanation": "Pehla search kisi naam se pehle aata hai. Baad me `asha`, `.s..` aur `a..a` se match karta hai, lekin `...` ko 3 letters ka naam chahiye, aur `ram` uske baad add hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-post-office-dot-search-run",
+          "alt": "Pehla sample. Naam dal aur dam add hote hain. Har search un tree nodes ki list rakhta hai jo ab tak padhe letters se match karte hain.",
+          "data": {
+            "steps": {
+              "letter": {
+                "caption": "{ch} padha: tree ke {len(frontier)} node abhi bhi match karte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hue jawab hain {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jab dot kisi bhi letter ki jagah ho, to word list me kaise dhoondhoge?",
+        "back": "Words ko end mark wale trie me rakho. Letter ek child par jaata hai; dot baaki pattern ke saath saare children try karta hai. yes sirf end mark par."
+      }
+    }
+  }
+}

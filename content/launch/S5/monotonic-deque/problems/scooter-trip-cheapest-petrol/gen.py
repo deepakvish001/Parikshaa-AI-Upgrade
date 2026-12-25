@@ -3,6 +3,7 @@
 #        behind, and only the tank size limits how much cheap petrol travels), falling, valley (a few
 #        very cheap pumps far apart), big (prices near 100000, so the total passes 2^31), max (every
 #        price 100000).
+# Mode stairs: a very cheap pump and then a slightly dearer one, which must take over when the first is out of range.
 import random
 import sys
 
@@ -12,7 +13,9 @@ mode = args[3] if len(args) > 3 else "random"
 rng = random.Random(seed)
 if k == 0:
     k = rng.randint(1, n)
-if mode == "small":
+if mode == "stairs":
+    c = [1 if i % (k + 2) == 0 else 2 if i % (k + 2) == 1 else rng.randint(50000, 100000) for i in range(n)]
+elif mode == "small":
     c = [rng.randint(1, 10) for _ in range(n)]
 elif mode == "rising":
     c = sorted(rng.randint(1, 100000) for _ in range(n))

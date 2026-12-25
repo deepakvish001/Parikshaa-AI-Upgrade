@@ -1,0 +1,724 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-slots-per-pass-quietest-plan",
+  "version": 1,
+  "title": "One dish, two chances for every pass",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "graphs",
+      "logic"
+    ],
+    "patterns": [
+      "two-sat",
+      "segment-tree-graph",
+      "binary-search-on-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a ground station with one dish, with our own numbers and tests; choosing one of two intervals for every job is a classic use of 2-SAT, here with many jobs and the worst noise minimised.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has five integers `d a p b q`: the length of the pass, the first start and its noise, the second start and its noise.",
+  "output_format": "Print one integer: the smallest possible largest noise level, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 4000`\n- `1 ≤ d, a, b ≤ 10^9`\n- `1 ≤ p, q ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "passes",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "d, a, p, b, q of each pass"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the passes cannot all be recorded, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quieter-window-first.py"
+      },
+      "expect": "WA",
+      "why": "Takes the passes one by one and keeps the quieter window if it is still free, never going back."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-way-edges.cpp"
+      },
+      "expect": "WA",
+      "why": "Draws the edges only from a window to the later ones and forgets the reverse direction."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-touching-is-a-clash.py"
+      },
+      "expect": "WA",
+      "why": "Lets a window use one minute more than it does, so windows that only touch are said to clash."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forced-off-ignored.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes noisy windows from the clash edges but never forces them off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-limit-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Tries the noise levels one by one from the smallest and solves 2-SAT for each, thousands of times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n2 1 5 10 1\n2 10 2 2 6\n2 20 3 30 4\n2 30 7 20 8\n",
+          "expected": "7\n",
+          "explanation": "Passes 3 and 4 want the same two times. The best split gives noise 3 and 7. Passes 1 and 2 can stay at 5 or less, so the largest noise is 7."
+        },
+        {
+          "input": "2\n5 1 1 2 1\n5 3 1 4 1\n",
+          "expected": "-1\n",
+          "explanation": "Every window of pass 1 shares a minute with every window of pass 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 10 9 20 4\n",
+          "note": "one pass, quieter window"
+        },
+        {
+          "input": "1\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "one pass, both windows equal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 1 2 1 2\n5 6 3 6 3\n",
+          "note": "windows that only touch"
+        },
+        {
+          "input": "2\n5 1 2 1 2\n5 5 3 5 3\n",
+          "note": "windows that share one minute"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 1 1 10 9\n4 2 2 3 2\n",
+          "note": "the quiet choice of pass 1 blocks pass 2"
+        },
+        {
+          "input": "4\n7 1 5 6 5\n7 11 5 16 5\n7 21 5 26 5\n7 31 9 36 5\n",
+          "note": "long chain of forced moves"
+        },
+        {
+          "input": "4\n100 1 3 200 8\n2 10 1 300 1\n2 20 1 310 1\n2 30 1 320 1\n",
+          "note": "a long window covering many small ones"
+        },
+        {
+          "input": "3\n5 1 1 10 2\n5 1 3 10 4\n5 1 5 10 6\n",
+          "note": "three passes and two places"
+        },
+        {
+          "input": "3\n4 1 7 1 2\n4 5 3 1 1\n4 9 2 5 2\n",
+          "note": "both sides of one pass at the same start"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1000000000 1 1000000000\n1 2 1000000000 2 1000000000\n",
+          "note": "the answer is the largest noise allowed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "tight"
+        ],
+        [
+          3,
+          4,
+          "tight"
+        ],
+        [
+          4,
+          5,
+          "tight"
+        ],
+        [
+          5,
+          6,
+          "tight"
+        ],
+        [
+          6,
+          7,
+          "random"
+        ],
+        [
+          7,
+          8,
+          "nested"
+        ],
+        [
+          8,
+          8,
+          "same"
+        ],
+        [
+          9,
+          7,
+          "same"
+        ],
+        [
+          10,
+          6,
+          "touch"
+        ],
+        [
+          11,
+          8,
+          "touch"
+        ],
+        [
+          12,
+          8,
+          "tight"
+        ],
+        [
+          13,
+          5,
+          "nested"
+        ],
+        [
+          14,
+          7,
+          "chain"
+        ],
+        [
+          15,
+          7,
+          "chainbad"
+        ],
+        [
+          16,
+          8,
+          "slots"
+        ],
+        [
+          17,
+          8,
+          "heap"
+        ],
+        [
+          18,
+          4,
+          "full"
+        ],
+        [
+          19,
+          8,
+          "spoiled"
+        ],
+        [
+          20,
+          6,
+          "pairs"
+        ],
+        [
+          21,
+          8,
+          "random"
+        ],
+        [
+          22,
+          6,
+          "same"
+        ],
+        [
+          23,
+          7,
+          "touch"
+        ],
+        [
+          24,
+          8,
+          "tight"
+        ],
+        [
+          25,
+          8,
+          "chainbad"
+        ],
+        [
+          26,
+          8,
+          "nested"
+        ],
+        [
+          27,
+          7,
+          "slots"
+        ],
+        [
+          28,
+          8,
+          "touch"
+        ],
+        [
+          29,
+          3,
+          "tight"
+        ],
+        [
+          30,
+          5,
+          "random"
+        ],
+        [
+          51,
+          8,
+          "same"
+        ],
+        [
+          52,
+          8,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4000,
+          "slots"
+        ],
+        [
+          32,
+          4000,
+          "random"
+        ],
+        [
+          33,
+          4000,
+          "touch"
+        ],
+        [
+          34,
+          4000,
+          "pairs"
+        ],
+        [
+          35,
+          3000,
+          "nested"
+        ],
+        [
+          36,
+          2000,
+          "tight"
+        ],
+        [
+          37,
+          4000,
+          "same"
+        ],
+        [
+          38,
+          3500,
+          "slots"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          4000,
+          "heap"
+        ],
+        [
+          42,
+          4000,
+          "chain"
+        ],
+        [
+          43,
+          4000,
+          "chainbad"
+        ],
+        [
+          44,
+          4000,
+          "spoiled"
+        ],
+        [
+          45,
+          4000,
+          "full"
+        ],
+        [
+          46,
+          3999,
+          "heap"
+        ],
+        [
+          47,
+          4000,
+          "slots"
+        ],
+        [
+          48,
+          3999,
+          "chain"
+        ],
+        [
+          49,
+          3000,
+          "touch"
+        ],
+        [
+          50,
+          4000,
+          "nested"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose only windows with noise at most `T` are allowed. What does picking one window force on the other passes?",
+    "That is 2-SAT: one variable for each pass, and each pair of overlapping windows is a clause. Binary search on `T`. There can be millions of pairs, so they cannot all be drawn.",
+    "Sort the windows by start. The later windows that clash with a window form one range. Point edges at a segment tree over the sorted order, and also add the reverse edges."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n^2)",
+      "space": "O(n)",
+      "summary": "Try both windows for every pass, check all pairs for a shared minute and keep the best largest noise."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n log n)",
+      "summary": "Binary search the noise limit; for each limit solve 2-SAT, where a segment tree over windows sorted by start carries the clash edges in both directions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-slots-per-pass-quietest-pl-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The noise limit is halved step by step, and each limit is tested with 2-SAT.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "mid",
+          "values",
+          "fine"
+        ],
+        "steps": {
+          "all": {
+            "caption": "First allow every window. Possible: {fine}.",
+            "focus": {
+              "layer": "values",
+              "at": "hi"
+            }
+          },
+          "try": {
+            "caption": "Allow noise up to {values[mid]}. Possible: {fine}.",
+            "focus": {
+              "layer": "values",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest limit that still has a valid choice."
+        },
+        "view": [
+          {
+            "id": "values",
+            "layer": "array",
+            "label": "noise levels in increasing order",
+            "value": "values"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each job takes one of two time windows on one machine. Minimise the worst cost.",
+    "back": "Binary search the cost limit, then 2-SAT. Clashes are O(n^2), so sort windows by start and send edges into a segment tree over that order (with reverse edges)."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "earliest-and-latest-gate-turn",
+    "ant-nest-least-late-room",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dish, har pass ke liye do mauke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me har ek me paanch integers `d a p b q` hain: pass ki length, pehla start aur uska noise, doosra start aur uska noise.",
+      "output_format": "Ek integer print karo: sabse bade noise level ki sabse chhoti value, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 4000`\n- `1 ≤ d, a, b ≤ 10^9`\n- `1 ≤ p, q ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar saare passes record nahi ho sakte, to -1 print karo."
+      },
+      "hints": [
+        "Maan lo sirf `T` tak noise wali windows allowed hain. Ek window chunne se baaki passes par kya majboori aati hai?",
+        "Ye 2-SAT hai: har pass ka ek variable, aur har overlapping windows ka pair ek clause. `T` par binary search karo. Pairs lakhon-karodon ho sakte hain, to sab edges nahi bana sakte.",
+        "Windows ko start se sort karo. Kisi window se takraane wali baad ki windows ek range banati hain. Sorted order par segment tree ki taraf edges do, aur ulti edges bhi jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pass ki dono windows try karo, saare pairs me common minute check karo aur sabse achha bada noise rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Noise limit par binary search; har limit ke liye 2-SAT, jisme start se sorted windows par segment tree dono directions ki clash edges sambhalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pass 3 aur 4 ko wahi do time chahiye. Sabse achha batwara noise 3 aur 7 deta hai. Pass 1 aur 2 5 ya kam par reh sakte hain, to sabse bada noise 7 hai."
+            },
+            {
+              "explanation": "Pass 1 ki har window pass 2 ki har window ke saath koi minute share karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-slots-per-pass-quietest-pl-run",
+          "alt": "Pehla sample. Noise limit step by step aadhi hoti hai, aur har limit 2-SAT se test hoti hai.",
+          "data": {
+            "steps": {
+              "all": {
+                "caption": "Pehle saari windows allow karo. Possible: {fine}."
+              },
+              "try": {
+                "caption": "Noise {values[mid]} tak allow karo. Possible: {fine}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse chhoti limit jisme valid choice hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har kaam ek machine par do windows me se ek leta hai. Sabse buri cost minimise karo.",
+        "back": "Cost limit par binary search, phir 2-SAT. Clashes O(n^2) hain, to windows start se sort karke us order ke segment tree par edges bhejo (ulti edges ke saath)."
+      }
+    }
+  }
+}

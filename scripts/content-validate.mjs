@@ -6,6 +6,7 @@
  *
  *   --no-run           schema and rule gates only: nothing in the bundle runs
  *   --only a,b         only these types (dsa-problem, sql-problem, mcq, lesson, project, system-design)
+ *   --references       of a DSA problem, run the reference solutions only: a quick look at their times
  *   --mutate           also mutate each DSA item's Python reference and report how many mutants the tests kill
  *   --json             print the report as JSON
  *   --pack out.json    write a single-file bundle (every $file inlined) after the checks pass
@@ -289,7 +290,7 @@ export async function loadContent(paths) {
         const item = resolveFiles(data, dirname(file), full, local, "", sources);
         items.push({ item, file, path: rel, assets, problems: local, sources, folder: p });
       }
-      if (count > BUNDLE_LIMITS.items) problems.push(`${p}: the bundle has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
+      if (count > BUNDLE_LIMITS.items) notes.push(`${p}: the folder has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload: ${asZip}`);
       continue;
     }
     if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
@@ -778,13 +779,18 @@ async function buildDsaTests(item, setIndex, runner, errors) {
   const gens = new Map((item.generators ?? []).map((g) => [g.name, g]));
   const tests = [];
   const wanted = new Map(); // generator name -> the tests it makes, in order
+  // As content-gates.ts numbers them: a group in parts goes on counting, so an id is unique in the problem.
+  const numbered = new Map();
+  const nextId = (group) => {
+    numbered.set(group, (numbered.get(group) ?? 0) + 1);
+    return `${group}-${numbered.get(group)}`;
+  };
   for (const g of item.test_plan) {
-    let n = 0;
     const brute = g.brute ?? ["samples", "minimal", "edge", "random_small", "output_edge"].includes(g.group);
-    for (const t of g.tests ?? []) tests.push({ id: `${g.group}-${++n}`, group: g.group, hidden: g.hidden, brute, input: t.input, given: t.expected, explanation: t.explanation });
+    for (const t of g.tests ?? []) tests.push({ id: nextId(g.group), group: g.group, hidden: g.hidden, brute, input: t.input, given: t.expected, explanation: t.explanation });
     if (g.gen !== undefined && gens.has(g.gen)) {
       for (const args of g.args ?? []) {
-        const t = { id: `${g.group}-${++n}`, group: g.group, hidden: g.hidden, brute, input: null, args };
+        const t = { id: nextId(g.group), group: g.group, hidden: g.hidden, brute, input: null, args };
         tests.push(t);
         if (!wanted.has(g.gen)) wanted.set(g.gen, []);
         wanted.get(g.gen).push(t);
@@ -870,6 +876,10 @@ export async function visualGate(_context) {
  */
 const TL_SHARE = { c: 0.25, cpp: 0.25 };
 const tlShare = (lang) => TL_SHARE[lang] ?? 0.5;
+/** One Submit's budget on the runner (packages/api/src/practice.ts, SUBMIT_WALL_MS): a test starts only while its whole limit still fits. */
+const SUBMIT_BUDGET_MS = 60_000;
+/** The most of it a reference may need here, its last test's limit included, so a slower server still judges a right program to the end. */
+const BUDGET_SHARE = 0.6;
 
 async function runDsa(item, runner, report, options) {
   const times = new Map();
@@ -879,10 +889,10 @@ async function runDsa(item, runner, report, options) {
     const tests = await buildDsaTests(it, index, runner, errors);
     report.errors.push(...errors.map((e) => e + tag));
     if (errors.length > 0) continue;
-    await (options.visualGate ?? visualGate)({ item: it, set: index, tests, runner, report, tag });
+    if (!options.references) await (options.visualGate ?? visualGate)({ item: it, set: index, tests, runner, report, tag });
     const judge = (t) => ({ id: t.id, input: t.input, expected: t.expected });
     const timeOf = (lang) => it.limits.time_ms[lang] ?? 2000;
-    const jobs = it.solutions.map(async (s) => {
+    const jobs = it.solutions.filter((s) => !options.references || s.role === "reference").map(async (s) => {
       const subset = s.role === "brute" ? tests.filter((t) => t.brute) : tests;
       const r = await runner.run({ language: s.lang, source: s.src, tests: subset.map(judge), timeMs: s.role === "brute" ? Math.max(timeOf(s.lang), 5000) : timeOf(s.lang), memoryMb: it.limits.memory_mb, checker: runChecker(it.checker) });
       if (s.role === "wrong") {
@@ -894,11 +904,13 @@ async function runDsa(item, runner, report, options) {
         const slowest = Math.max(0, ...r.tests.map((t) => t.timeMs));
         report.stats.refsPassed = (report.stats.refsPassed ?? 0) + 1;
         const seen = times.get(s.lang);
-        if (seen === undefined || slowest > seen.slowestMs) times.set(s.lang, { lang: s.lang, slowestMs: slowest, limitMs: timeOf(s.lang) });
+        const totalMs = Math.round(r.tests.reduce((sum, t) => sum + t.timeMs, 0));
+        times.set(s.lang, { lang: s.lang, slowestMs: Math.max(slowest, seen?.slowestMs ?? 0), totalMs: Math.max(totalMs, seen?.totalMs ?? 0), limitMs: timeOf(s.lang) });
+        if (totalMs + timeOf(s.lang) > SUBMIT_BUDGET_MS * BUDGET_SHARE) report.warnings.push(`reference (${s.lang}) takes ${(totalMs / 1000).toFixed(1)} s over its ${r.tests.length} tests and the last one needs ${timeOf(s.lang) / 1000} s free: over ${BUDGET_SHARE * 100}% of a submission's ${SUBMIT_BUDGET_MS / 1000} s${tag}`);
         if (slowest > timeOf(s.lang) * tlShare(s.lang)) report.warnings.push(`reference (${s.lang}) slowest test ${slowest} ms is over ${tlShare(s.lang) * 100}% of its time limit${tag}`);
       }
     });
-    const starterJobs = Object.entries(it.starters).map(async ([lang, src]) => {
+    const starterJobs = Object.entries(options.references ? {} : it.starters).map(async ([lang, src]) => {
       const sample = tests.filter((t) => t.group === "samples" || t.group === "minimal");
       const r = await runner.run({ language: lang, source: src, tests: sample.map(judge), timeMs: timeOf(lang), memoryMb: it.limits.memory_mb, checker: runChecker(it.checker) });
       if (!r.compiled) report.errors.push(`starter (${lang}) does not compile: ${summarise(r)}${tag}`);
@@ -1251,7 +1263,7 @@ function format({ reports, global }) {
     if (r.skipped) continue;
     const stats = Object.entries(r.stats).map(([k, v]) => `${k} ${v}`).join(", ");
     lines.push(`${r.errors.length === 0 ? "PASS" : "FAIL"} ${r.type} ${r.slug}${stats ? ` (${stats})` : ""}`);
-    if ((r.times ?? []).length > 0) lines.push(`  time: ${r.times.map((t) => `${t.lang} ${t.slowestMs}/${t.limitMs} ms (${Math.round(t.share * 100)}% of ${Math.round(t.allowed * 100)}%${t.within ? "" : ", over"})`).join(", ")}`);
+    if ((r.times ?? []).length > 0) lines.push(`  time: ${r.times.map((t) => `${t.lang} ${t.slowestMs}/${t.limitMs} ms (${Math.round(t.share * 100)}% of ${Math.round(t.allowed * 100)}%${t.within ? "" : ", over"}; all tests ${(t.totalMs / 1000).toFixed(1)} s)`).join(", ")}`);
     for (const e of r.errors) lines.push(`  error: ${e}`);
     for (const w of r.warnings) lines.push(`  warning: ${w}`);
     for (const n of r.notes ?? []) lines.push(`  note: ${n}`);
@@ -1275,7 +1287,7 @@ function pack(result, out) {
   writeFileSync(out, JSON.stringify({ schema: "parikshaa.content/bundle@1", manifest, items: result.items.map((i) => i.item) }, null, 2) + "\n");
 }
 
-const USAGE = "usage: node scripts/content-validate.mjs <folder | bundle.json | bundle.zip | item.json>... [--no-run] [--only types] [--mutate] [--json] [--pack out.json] [--runner-url URL | --runner-image TAG | --unsafe-local]";
+const USAGE = "usage: node scripts/content-validate.mjs <folder | bundle.json | bundle.zip | item.json>... [--no-run] [--only types] [--references] [--mutate] [--json] [--pack out.json] [--runner-url URL | --runner-image TAG | --unsafe-local]";
 
 async function main(argv) {
   const options = { noRun: false, mutate: false, json: false, unsafeLocal: false };
@@ -1289,6 +1301,7 @@ async function main(argv) {
     };
     try {
       if (a === "--no-run") options.noRun = true;
+      else if (a === "--references") options.references = true;
       else if (a === "--mutate") options.mutate = true;
       else if (a === "--json") options.json = true;
       else if (a === "--unsafe-local") options.unsafeLocal = true;

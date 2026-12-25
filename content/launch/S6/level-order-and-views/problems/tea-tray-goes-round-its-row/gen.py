@@ -49,6 +49,33 @@ def path(kind, vals):
 
 n, kind = A[1], A[2]
 vals = rng.sample(range(1, 50001), n)
+# Args: seed n kind. kind: random, complete, left, right, comb; wide (full rows, huge k from the
+# bottom rows), rounds (k is a whole number of rounds, give or take one), near (bushy tree, k of 1 to 3)
+if kind in ("wide", "rounds", "near"):
+    a = level_order(n, "complete" if kind == "wide" else "random", vals=vals)
+    print(len(a))
+    print(*a)
+    rows, at, row = [], 1, [a[0]]
+    while row:
+        rows.append(row)
+        nxt = []
+        for _ in range(2 * len(row)):
+            if at < len(a) and a[at] != -1:
+                nxt.append(a[at])
+            at += 1
+        row = nxt
+    big = sorted(rows, key=len)[-3:]
+    print(20000)
+    for i in range(20000):
+        r = rng.choice(big)
+        if kind == "wide":
+            k = 10**9 - rng.randrange(1000)
+        elif kind == "rounds":
+            k = len(r) * rng.randint(1, 10**9 // len(r) - 1) + rng.choice([-1, 0, 1])
+        else:
+            k = rng.randint(1, 3)
+        print(rng.choice(r), k)
+    sys.exit()
 if kind in ("left", "right", "comb"):
     a = path(kind, vals)
 else:

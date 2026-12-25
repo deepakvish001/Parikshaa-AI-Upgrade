@@ -6,6 +6,11 @@
 #   small   skills in 1..20 with many repeats: equal totals everywhere
 #   edge    the window touches the smallest or the largest possible total
 #   none    the window lies outside every team total: the answer is 0
+#   top     L is the total of a strong team, R is the largest: the window sits high (aimed at
+#           a search that only prunes totals that are too high)
+#   atl     L is exactly the strongest team's total (aimed at cutting with <= L)
+#   atr     R is exactly the weakest team's total (aimed at cutting with >= R)
+#   twins   only two skill values: many different teams with equal skills
 # For tight, small and every n > 25, the centre team is usually the k - 1 weakest players
 # plus one random player, so the window sits low and the search stays small.
 # Every test is checked: the pruned search (the cheapest players left must keep the
@@ -57,6 +62,9 @@ w = width
 while True:
     if mode == "small":
         a = [rng.randint(1, 20) for _ in range(n)]
+    elif mode == "twins":
+        v = rng.sample(range(1, 1000), 2)
+        a = [rng.choice(v) for _ in range(n)]
     else:
         a = [rng.randint(1, 10 ** 6) for _ in range(n)]
     s = sorted(a)
@@ -68,6 +76,12 @@ while True:
     ww = w if w is not None else rng.choice([0, 10, 1000, 30000, 300000])
     if mode == "tight":
         L = R = mid
+    elif mode == "top":
+        L, R = sum(s[-k - 3:-3]), 8 * 10 ** 6
+    elif mode == "atl":
+        L, R = hi_all, hi_all + ww
+    elif mode == "atr":
+        L, R = 1, lo_all
     elif mode == "edge":
         if rng.random() < 0.5:
             L, R = 1, lo_all + ww

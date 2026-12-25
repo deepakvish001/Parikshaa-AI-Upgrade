@@ -1,0 +1,616 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-fair-banners-and-stalls",
+  "version": 1,
+  "title": "Stalls and banners at the fair",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "smart-pointers",
+      "classes",
+      "design"
+    ],
+    "patterns": [
+      "unique-ptr",
+      "shared-ptr",
+      "weak-ptr"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; a small design that mixes unique, shared and weak ownership.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `m` and `q`. Then `q` lines follow, each one of `open p s`, `close p`, `shift p r`, `sell p v`, `ask s`, `photo s` (the photographer takes `banner(s)`, letting go of what he had; an empty answer leaves him with nothing) or `done` (he lets go).",
+  "output_format": "For every command one line.\n\n- `open`, `shift`, `sell`: `1` or `0`. `close`: the returned number. `done`: `0`.\n- `ask s`: `serial holders total`, where holders counts the stalls and the photographer who hold the banner; `none` if there is no banner.\n- `photo s`: the serial held, or `0`.\n\nAfter the answer, on the same line, print the number of stalls alive and the number of banners alive.",
+  "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ p, r ≤ n`, `1 ≤ s ≤ m`\n- `1 ≤ v ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-table-owns-banners.cpp"
+      },
+      "expect": "WA",
+      "why": "The sponsor table holds shared_ptr, so no banner is ever destroyed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-always-new-banner.cpp"
+      },
+      "expect": "WA",
+      "why": "Every stall gets its own banner instead of sharing the living one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shift-over-a-stall.cpp"
+      },
+      "expect": "WA",
+      "why": "Moving onto a taken place destroys the stall that was there."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-sales.cpp"
+      },
+      "expect": "WA",
+      "why": "The sales of a stall are returned through an int and do not fit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 7\nopen 1 1\nopen 2 1\nsell 2 50\nask 1\nclose 1\nclose 2\nask 1\n",
+          "expected": "1 1 1\n1 2 1\n1 2 1\n1 2 50 2 1\n0 1 1\n50 0 0\nnone 0 0\n",
+          "explanation": "Both stalls share banner 1. When the second stall closes, nobody holds the banner, so it is destroyed."
+        },
+        {
+          "input": "2 1 7\nopen 1 1\nphoto 1\nclose 1\nask 1\nopen 2 1\ndone\nask 1\n",
+          "expected": "1 1 1\n1 1 1\n0 0 1\n1 1 0 0 1\n1 1 1\n0 1 1\n1 1 0 1 1\n",
+          "explanation": "The photographer keeps banner 1 alive with no stall, so the new stall gets the same banner."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nask 1\n",
+          "note": "ask before any stall"
+        },
+        {
+          "input": "1 1 5\nclose 1\nsell 1 5\nshift 1 1\nphoto 1\ndone\n",
+          "note": "everything on an empty place"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 6\nopen 1 1\nsell 1 1000000000\nsell 1 1000000000\nsell 1 1000000000\nask 1\nclose 1\n",
+          "note": "large sales need long long"
+        },
+        {
+          "input": "1000 1000 4\nopen 1000 1000\nshift 1000 1\nask 1000\nclose 1\n",
+          "note": "last place and last sponsor"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 6\nopen 1 2\nsell 1 7\nclose 1\nopen 1 2\nask 2\nclose 1\n",
+          "note": "a banner is made again with a new serial"
+        },
+        {
+          "input": "2 2 7\nopen 1 1\nopen 2 2\nsell 2 9\nshift 1 2\nask 1\nask 2\nclose 2\n",
+          "note": "shift onto a taken place"
+        },
+        {
+          "input": "1 1 4\nopen 1 1\nshift 1 1\nask 1\nclose 1\n",
+          "note": "shift to the same place"
+        },
+        {
+          "input": "1 2 5\nopen 1 1\nopen 1 2\nask 2\nclose 1\nopen 1 2\n",
+          "note": "open on a taken place makes no banner"
+        },
+        {
+          "input": "2 2 8\nopen 1 1\nopen 2 2\nphoto 1\nclose 1\nphoto 2\nask 1\nopen 1 1\nask 1\n",
+          "note": "photographer moves to another banner"
+        },
+        {
+          "input": "2 1 6\nopen 1 1\nopen 2 1\nsell 1 4\nsell 2 6\nclose 1\nask 1\n",
+          "note": "total stays when one of two stalls closes"
+        },
+        {
+          "input": "1 2 5\nopen 1 1\nphoto 1\nclose 1\nphoto 2\nask 1\n",
+          "note": "photographer asks an unknown sponsor and lets go"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 5\nclose 2\nsell 2 1\nshift 1 2\nask 2\ndone\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          1,
+          12,
+          "churn"
+        ],
+        [
+          3,
+          2,
+          2,
+          15,
+          "photo"
+        ],
+        [
+          4,
+          3,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          3,
+          20,
+          "shift"
+        ],
+        [
+          6,
+          2,
+          2,
+          25,
+          "churn"
+        ],
+        [
+          7,
+          4,
+          2,
+          30,
+          "full"
+        ],
+        [
+          8,
+          4,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          1,
+          30,
+          "money"
+        ],
+        [
+          10,
+          5,
+          3,
+          40,
+          "shift"
+        ],
+        [
+          11,
+          3,
+          2,
+          40,
+          "photo"
+        ],
+        [
+          12,
+          6,
+          3,
+          40,
+          "full"
+        ],
+        [
+          13,
+          4,
+          5,
+          45,
+          "churn"
+        ],
+        [
+          14,
+          8,
+          2,
+          50,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          3,
+          25,
+          "photo"
+        ],
+        [
+          16,
+          5,
+          1,
+          40,
+          "shift"
+        ],
+        [
+          17,
+          5,
+          5,
+          60,
+          "money"
+        ],
+        [
+          18,
+          10,
+          4,
+          60,
+          "full"
+        ],
+        [
+          19,
+          3,
+          3,
+          60,
+          "churn"
+        ],
+        [
+          20,
+          6,
+          6,
+          70,
+          "photo"
+        ],
+        [
+          21,
+          7,
+          3,
+          70,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          2,
+          70,
+          "shift"
+        ],
+        [
+          23,
+          3,
+          4,
+          50,
+          "photo"
+        ],
+        [
+          24,
+          9,
+          3,
+          80,
+          "churn"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          1000,
+          5000,
+          "mix"
+        ],
+        [
+          42,
+          1000,
+          10,
+          5000,
+          "churn"
+        ],
+        [
+          43,
+          50,
+          50,
+          5000,
+          "photo"
+        ],
+        [
+          44,
+          100,
+          5,
+          5000,
+          "shift"
+        ],
+        [
+          45,
+          20,
+          1000,
+          5000,
+          "churn"
+        ],
+        [
+          46,
+          1000,
+          3,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          1,
+          5000,
+          "money"
+        ],
+        [
+          52,
+          2,
+          2,
+          5000,
+          "money"
+        ],
+        [
+          53,
+          1000,
+          1,
+          5000,
+          "full"
+        ],
+        [
+          54,
+          3,
+          2,
+          5000,
+          "photo"
+        ],
+        [
+          55,
+          5,
+          3,
+          5000,
+          "shift"
+        ],
+        [
+          56,
+          1000,
+          1000,
+          4999,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who should keep a banner alive, and who should only know where it is?",
+    "Stalls hold `shared_ptr<Banner>`; the table from sponsor to banner holds `weak_ptr<Banner>`.",
+    "In `open`, `lock()` the table entry and make a new banner only if that gives nothing. To shift, `move` the `unique_ptr`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep plain records and, for every sponsor question, count the stalls that show its banner."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n + m)",
+      "summary": "unique_ptr for stalls, shared_ptr from stall to banner, weak_ptr in the sponsor table; lock() reuses a living banner."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which smart pointer fits an owner, a shared part and a lookup table?",
+    "back": "unique_ptr for the one owner, shared_ptr for the part many use, weak_ptr in the table so that it keeps nothing alive."
+  },
+  "related": [
+    "cpp-film-set-call-sheet",
+    "cpp-hospital-buddy-nurses",
+    "cpp-farm-planting-chart"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ke stalls aur banners",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `m` aur `q` hain. Phir `q` lines, har ek `open p s`, `close p`, `shift p r`, `sell p v`, `ask s`, `photo s` (photographer `banner(s)` le leta hai, pehle wala chhod kar; khaali jawab se uske paas kuch nahi rehta) ya `done` (wo chhod deta hai).",
+      "output_format": "Har command ke liye ek line.\n\n- `open`, `shift`, `sell`: `1` ya `0`. `close`: lautaya number. `done`: `0`.\n- `ask s`: `serial holders total`, jahan holders banner pakadne wale stalls aur photographer ki ginti hai; banner na ho to `none`.\n- `photo s`: pakda gaya serial, ya `0`.\n\nJawab ke baad usi line mein zinda stalls aur zinda banners ki ginti print hoti hai.",
+      "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ p, r ≤ n`, `1 ≤ s ≤ m`\n- `1 ≤ v ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Banner ko zinda kise rakhna chahiye, aur kise sirf uska pata?",
+        "Stalls `shared_ptr<Banner>` rakhein; sponsor se banner wali table `weak_ptr<Banner>` rakhe.",
+        "`open` mein table ki entry `lock()` karo aur kuch na mile tabhi naya banner banao. Shift ke liye `unique_ptr` ko `move` karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saade records rakho aur har sponsor ke sawaal par uska banner dikhane wale stalls gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stalls ke liye unique_ptr, stall se banner tak shared_ptr, sponsor table mein weak_ptr; lock() zinda banner dobara use karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono stalls banner 1 share karte hain. Doosra stall band hote hi banner ko koi nahi pakadta, isliye wo destroy hota hai."
+            },
+            {
+              "explanation": "Photographer bina stall ke bhi banner 1 ko zinda rakhta hai, isliye naye stall ko wahi banner milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Owner, shared hissa aur lookup table ke liye kaunsa smart pointer?",
+        "back": "Ek owner ke liye unique_ptr, kai users wale hisse ke liye shared_ptr, aur table mein weak_ptr taaki wo kuch zinda na rakhe."
+      }
+    }
+  }
+}

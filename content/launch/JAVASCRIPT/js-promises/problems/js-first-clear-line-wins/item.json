@@ -1,0 +1,566 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-first-clear-line-wins",
+  "version": 1,
+  "title": "The first answer at the junction",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "promises",
+      "asynchronous-javascript"
+    ],
+    "patterns": [
+      "promise-combinators",
+      "settle-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a race between promises, with every loser told to stop exactly once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` runner lines: `v x b` a runner whose job is the number `x`; `p b` a pending job; `f x b` / `r x b` a job already fulfilled / rejected with `x`. `b` is `1` if this runner's `stop()` throws and `0` if not. Then `q` lines, each `i ok x` or `i no x`: job `i` (from `1`) is told to fulfil or reject with `x`; a settled job ignores it.",
+  "output_format": "The first line is `ok s x` or `no s x`: how your promise settled, after `s` event lines, with value `x`; or `pending`. The second line is `stopped` followed by the positions (from `1`) on which `stop()` was called, in call order, or `stopped -`. The program does the printing.",
+  "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `-10^6 ≤ x ≤ 10^6`\n- `b` is `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no runners the two lines are `pending` and `stopped -`.",
+    "ties": "Among jobs settled before the call, the smallest position wins."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-flag.js"
+      },
+      "expect": "WA",
+      "why": "Without a flag every later job that settles stops the others again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stops-winner-too.js"
+      },
+      "expect": "WA",
+      "why": "It calls stop on every runner, also on the one that answered."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-success-wins.js"
+      },
+      "expect": "WA",
+      "why": "It waits for the first success, so a first answer of \"no\" does not decide."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-broken-stop-blocks.js"
+      },
+      "expect": "WA",
+      "why": "With no `try` around `stop()`, one broken button leaves the later runners running."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\np 0\np 0\np 0\n2 ok 5\n1 ok 9\n",
+          "expected": "ok 1 5\nstopped 1 3\n",
+          "explanation": "Cabin 2 answers first, so cabins 1 and 3 are stopped. Cabin 1 answering later changes nothing."
+        },
+        {
+          "input": "2 1\np 0\np 0\n1 no 4\n",
+          "expected": "no 1 4\nstopped 2\n",
+          "explanation": "A refusal is an answer too: the promise rejects with 4 and cabin 2 is stopped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n",
+          "note": "no runners"
+        },
+        {
+          "input": "1 0\nv 7 1\n",
+          "note": "one number, nobody to stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\np 0\n",
+          "note": "one pending job"
+        },
+        {
+          "input": "2 1\np 0\np 0\n2 ok -1000000\n",
+          "note": "extreme value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\np 1\np 0\np 0\n3 ok 1\n",
+          "note": "first stop button is broken"
+        },
+        {
+          "input": "3 0\np 0\nr 2 0\nv 8 0\n",
+          "note": "a ready rejection listed before a ready number"
+        },
+        {
+          "input": "3 1\np 0\nv 6 1\nf 2 0\n1 ok 3\n",
+          "note": "a number listed after a pending job wins at once"
+        },
+        {
+          "input": "2 3\np 0\np 0\n1 ok 1\n1 no 2\n2 ok 3\n",
+          "note": "the same winner is told again"
+        },
+        {
+          "input": "4 1\np 1\np 1\np 1\np 1\n2 no 0\n",
+          "note": "all buttons broken"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nr 0 0\n1 ok 5\n",
+          "note": "value zero from a ready rejection"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          5,
+          "open"
+        ],
+        [
+          5,
+          5,
+          4,
+          "open"
+        ],
+        [
+          6,
+          4,
+          0,
+          "ready"
+        ],
+        [
+          7,
+          5,
+          3,
+          "ready"
+        ],
+        [
+          8,
+          4,
+          4,
+          "late"
+        ],
+        [
+          9,
+          5,
+          6,
+          "late"
+        ],
+        [
+          10,
+          4,
+          3,
+          "stuck"
+        ],
+        [
+          11,
+          5,
+          3,
+          "stuck"
+        ],
+        [
+          12,
+          6,
+          6,
+          "mostly"
+        ],
+        [
+          13,
+          3,
+          4,
+          "no"
+        ],
+        [
+          14,
+          4,
+          2,
+          "no"
+        ],
+        [
+          15,
+          0,
+          0,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          17,
+          6,
+          0,
+          "open"
+        ],
+        [
+          18,
+          2,
+          5,
+          "open"
+        ],
+        [
+          19,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          20,
+          3,
+          1,
+          "stuck"
+        ],
+        [
+          21,
+          8,
+          9,
+          "mostly"
+        ],
+        [
+          22,
+          4,
+          5,
+          "open"
+        ],
+        [
+          23,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          24,
+          6,
+          2,
+          "no"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          26,
+          1000,
+          2000,
+          "open"
+        ],
+        [
+          27,
+          1000,
+          1000,
+          "stuck"
+        ],
+        [
+          28,
+          1000,
+          0,
+          "ready"
+        ],
+        [
+          29,
+          900,
+          1800,
+          "mostly"
+        ],
+        [
+          30,
+          1000,
+          0,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "late"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "stuck"
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "no"
+        ],
+        [
+          34,
+          1000,
+          2000,
+          "limits"
+        ],
+        [
+          35,
+          2,
+          2000,
+          "open"
+        ],
+        [
+          36,
+          1000,
+          1500,
+          "late"
+        ],
+        [
+          37,
+          500,
+          500,
+          "stuck"
+        ],
+        [
+          38,
+          1000,
+          1000,
+          "open"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rejection can win just as a success can, so listen for both on every job.",
+    "The outer promise ignores a second settle, but your stop calls do not: you need your own flag.",
+    "Attach handlers through `Promise.resolve(runner.job)`; the first handler sets the flag, stops the others inside `try`, then settles."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Poll the jobs after every event and keep the first one that has a result; it needs extra state that a promise already gives."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Every job reports to one finish function; a flag lets only the first report through, which stops the losers and settles."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a race between promises do with a first rejection, an empty list, and the losers?",
+    "back": "The first settle wins, rejection included; an empty race stays pending; losers keep running unless you stop them yourself, once."
+  },
+  "related": [
+    "js-coach-checks-before-departure",
+    "js-take-sheet-for-every-shot",
+    "js-pick-first-k-actors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Junction par pehla jawab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` runner lines: `v x b` jiska job number `x` hai; `p b` pending job; `f x b` / `r x b` pehle se `x` ke saath fulfilled / rejected job. `b` `1` hai agar is runner ka `stop()` throw karta hai, warna `0`. Phir `q` lines, har ek `i ok x` ya `i no x`: job `i` (`1` se) ko `x` ke saath fulfil ya reject karne ko kaha jaata hai; settled job ise ignore karta hai.",
+      "output_format": "Pehli line `ok s x` ya `no s x`: tumhara promise kaise settle hua, `s` event lines ke baad, value `x` ke saath; ya `pending`. Doosri line `stopped` aur uske baad wo positions (`1` se) jin par `stop()` call hua, call ke order mein, ya `stopped -`. Printing program karta hai.",
+      "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `-10^6 ≤ x ≤ 10^6`\n- `b` ya to `0` hai ya `1`",
+      "statement_rules": {
+        "output_when_empty": "Koi runner na ho to do lines `pending` aur `stopped -` hain.",
+        "ties": "Call se pehle settled jobs mein sabse chhoti position jeetti hai."
+      },
+      "hints": [
+        "Rejection bhi success ki tarah jeet sakta hai, isliye har job par dono suno.",
+        "Bahar wala promise doosra settle ignore karta hai, par stop calls nahi: tumhe apna flag chahiye.",
+        "`Promise.resolve(runner.job)` par handlers lagao; pehla handler flag set karta hai, `try` ke andar baakiyon ko rokta hai, phir settle karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event ke baad saare jobs dekho aur jiska result pehle mile use rakho; iske liye wo state rakhni padti hai jo promise pehle hi deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har job ek finish function ko report karta hai; flag sirf pehli report ko jaane deta hai, jo haarne walon ko rokta aur settle karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cabin 2 pehle jawab deta hai, isliye cabin 1 aur 3 roke jaate hain. Baad mein cabin 1 ka jawab kuch nahi badalta."
+            },
+            {
+              "explanation": "Mana karna bhi jawab hai: promise 4 se reject hota hai aur cabin 2 roka jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Promises ki race pehle rejection, khali list aur haarne walon ke saath kya karti hai?",
+        "back": "Pehla settle jeetta hai, rejection bhi; khali race pending rehti hai; haarne wale chalte rehte hain jab tak tum khud unhe ek baar na roko."
+      }
+    }
+  }
+}

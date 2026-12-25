@@ -1,0 +1,788 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "signal-through-the-cable-tree",
+  "version": 1,
+  "title": "From one dish to another",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of signals on the cables of a radio array; path queries on a tree with composed clamp functions are a classic idea, with our own rules and tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `q` and `C`. The second line has `parent[i]` for `i = 2..n`. The third line has the effect of the cable above dish `i`, for `i = 2..n`. Each of the next `q` lines is one request.",
+  "output_format": "Print one line for every request of type 2: the strength on arrival, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ s ≤ C ≤ 10^9`\n- `-10^9 ≤ w ≤ 10^9`\n- `1 ≤ parent[i] < i`, `2 ≤ i ≤ n` in type 1",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 19999
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no request of type 2, print nothing. If u equals v, the answer is s.",
+    "no_answer": "A lost signal is answered with -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ceiling-only-at-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Adds the effects and cuts to C only at the end, though a cut in the middle of the path changes what is left later."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-upward-read-downward.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the top-to-bottom summary also while the signal climbs, so those cables are met in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-update-one-direction.cpp"
+      },
+      "expect": "WA",
+      "why": "After a change it rebuilds only the downward summaries, so climbing signals use old values."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cable-by-cable.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole path for every signal, hundreds of millions of steps on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 10\n1 2 2\n-6 5 -3\n2 3 4 2\n1 4 -12\n2 3 4 2\n",
+          "expected": "4\n-1\n",
+          "explanation": "From 2, the cable above dish 3 gives 7 and the cable above dish 4 gives 4. After the change, 7 - 12 is below 0, so the signal is lost."
+        },
+        {
+          "input": "3 2 5\n1 1\n-2 3\n2 2 3 4\n2 1 1 3\n",
+          "expected": "5\n3\n",
+          "explanation": "The strength goes 4, then 2, then 5, which is exactly the limit. A signal that does not move keeps its strength 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0\n1\n-1000000000\n2 2 2 0\n",
+          "note": "same dish"
+        },
+        {
+          "input": "2 1 7\n1\n3\n1 2 -3\n",
+          "note": "only a change, nothing to print"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 0\n1 2\n0 0\n2 1 3 0\n1 3 -1\n2 1 3 0\n",
+          "note": "zero capacity"
+        },
+        {
+          "input": "3 3 1000000000\n1 2\n1000000000 -1000000000\n2 1 3 1000000000\n2 3 1 1000000000\n2 3 1 0\n",
+          "note": "very large effects"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 9\n1 2\n-4 -5\n2 1 3 9\n2 3 1 8\n",
+          "note": "arrives with exactly zero"
+        },
+        {
+          "input": "4 2 10\n1 2 3\n8 -5 -4\n2 1 4 9\n2 4 1 9\n",
+          "note": "the ceiling matters in the middle"
+        },
+        {
+          "input": "3 2 10\n1 1\n-6 6\n2 2 3 5\n2 3 2 5\n",
+          "note": "the order of travel matters"
+        },
+        {
+          "input": "4 2 100\n1 2 3\n-10 50 50\n2 1 4 5\n2 4 1 5\n",
+          "note": "lost then boosted stays lost"
+        },
+        {
+          "input": "5 3 6\n1 2 3 4\n3 -3 -4 9\n2 1 5 6\n2 1 3 6\n2 3 4 4\n",
+          "note": "a fall larger than the capacity"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 5\n1 1\n-9 -9\n2 2 3 5\n2 3 2 5\n2 1 2 0\n",
+          "note": "every answer is lost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          5,
+          "random",
+          "tiny"
+        ],
+        [
+          2,
+          5,
+          15,
+          3,
+          "random",
+          "tiny"
+        ],
+        [
+          3,
+          6,
+          20,
+          6,
+          "deep",
+          "tiny"
+        ],
+        [
+          4,
+          7,
+          20,
+          0,
+          "star",
+          "calm"
+        ],
+        [
+          5,
+          7,
+          25,
+          4,
+          "path",
+          "tiny"
+        ],
+        [
+          6,
+          8,
+          30,
+          10,
+          "binary",
+          "tiny"
+        ],
+        [
+          7,
+          9,
+          30,
+          8,
+          "random",
+          "mid"
+        ],
+        [
+          8,
+          10,
+          30,
+          100,
+          "random",
+          "mid"
+        ],
+        [
+          9,
+          12,
+          40,
+          7,
+          "deep",
+          "tiny"
+        ],
+        [
+          10,
+          12,
+          40,
+          9,
+          "path",
+          "mid"
+        ],
+        [
+          11,
+          15,
+          40,
+          5,
+          "binary",
+          "tiny"
+        ],
+        [
+          12,
+          15,
+          50,
+          1000000000,
+          "random",
+          "huge"
+        ],
+        [
+          13,
+          6,
+          20,
+          1000000000,
+          "path",
+          "huge"
+        ],
+        [
+          14,
+          20,
+          50,
+          12,
+          "random",
+          "tiny"
+        ],
+        [
+          15,
+          20,
+          50,
+          30,
+          "deep",
+          "mid"
+        ],
+        [
+          16,
+          25,
+          60,
+          4,
+          "star",
+          "tiny"
+        ],
+        [
+          17,
+          30,
+          60,
+          2,
+          "deep",
+          "calm"
+        ],
+        [
+          18,
+          30,
+          80,
+          50,
+          "random",
+          "boost"
+        ],
+        [
+          19,
+          10,
+          40,
+          1000000000,
+          "binary",
+          "boost"
+        ],
+        [
+          20,
+          40,
+          80,
+          20,
+          "random",
+          "mid"
+        ],
+        [
+          21,
+          18,
+          60,
+          6,
+          "path",
+          "tiny"
+        ],
+        [
+          22,
+          35,
+          90,
+          15,
+          "binary",
+          "mid"
+        ],
+        [
+          23,
+          3,
+          30,
+          3,
+          "path",
+          "tiny"
+        ],
+        [
+          24,
+          50,
+          90,
+          11,
+          "random",
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          20000,
+          1000000,
+          "random",
+          "mid"
+        ],
+        [
+          32,
+          20000,
+          20000,
+          1000000000,
+          "random",
+          "huge"
+        ],
+        [
+          33,
+          20000,
+          20000,
+          1000000000,
+          "binary",
+          "calm"
+        ],
+        [
+          34,
+          20000,
+          20000,
+          100000,
+          "deep",
+          "mid"
+        ],
+        [
+          35,
+          20000,
+          20000,
+          100,
+          "star",
+          "tiny"
+        ],
+        [
+          36,
+          20000,
+          20000,
+          1000000000,
+          "binary",
+          "boost"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          1000000000,
+          "path",
+          "calm"
+        ],
+        [
+          42,
+          20000,
+          20000,
+          1000000000,
+          "path",
+          "swing"
+        ],
+        [
+          43,
+          20000,
+          20000,
+          20000,
+          "path",
+          "calm"
+        ],
+        [
+          44,
+          20000,
+          20000,
+          1000000000,
+          "deep",
+          "calm"
+        ],
+        [
+          45,
+          20000,
+          20000,
+          1000000000,
+          "path",
+          "boost"
+        ],
+        [
+          46,
+          20000,
+          20000,
+          1000000000,
+          "binary",
+          "swing"
+        ],
+        [
+          47,
+          20000,
+          20000,
+          10000,
+          "path",
+          "swing"
+        ],
+        [
+          48,
+          20000,
+          20000,
+          1000,
+          "random",
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does one cable do to a strength `x`? What do two cables in a row do?",
+    "A whole stretch of cables needs only a few numbers: its total, its lowest and highest running sum, and its largest fall. The strength `x` passes if `x` plus the lowest sum is not below 0 and the fall is not above `C`.",
+    "Cut the path into heavy chains and keep a segment tree with those numbers for both directions of travel. Apply the pieces to `x` in the order the signal meets them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Find the path by parent pointers and pass the signal over it one cable at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q · log n) · log n)",
+      "space": "O(n)",
+      "summary": "A stretch of cables is summed up by total, lowest and highest prefix and largest fall; heavy chains turn any path into few such stretches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "signal-through-the-cable-tree-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first signal climbs one cable and goes down another. After the change the second signal is lost on the second cable.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "total",
+          "lo",
+          "hi",
+          "fall",
+          "u",
+          "v",
+          "C",
+          "w"
+        ],
+        "steps": {
+          "piece": {
+            "caption": "A stretch of total {total} is passed; the strength is now {x}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the first signal arrives with 4, the second is lost."
+        },
+        "view": [
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "cable effects above each dish (index 0 and dish 1 are not used)",
+            "value": "w"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "u",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A value passes steps \"add w, cut to C, die below 0\". How do you sum up a whole stretch of steps?",
+    "back": "Keep total S, lowest prefix lo, highest prefix hi, largest fall. x survives if x + lo >= 0 and fall <= C; result min(x + S, C + S - hi). Join like maximum subarray."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "whistle-relay-from-many-towers",
+    "three-sisters-least-travel-house",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dish se doosri dish tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `q` aur `C`. Doosri line me `i = 2..n` ke liye `parent[i]`. Teesri line me `i = 2..n` ke liye dish `i` ke upar wali cable ka effect. Agli `q` lines me ek ek request.",
+      "output_format": "Har type 2 request ke liye ek line print karo: pahunchne par strength, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ s ≤ C ≤ 10^9`\n- `-10^9 ≤ w ≤ 10^9`\n- `1 ≤ parent[i] < i`, `2 ≤ i ≤ n` in type 1",
+      "statement_rules": {
+        "output_when_empty": "Agar type 2 ki koi request nahi, to kuch print mat karo. u aur v same hon to jawab s hai.",
+        "no_answer": "Kho gaye signal ka jawab -1 hai."
+      },
+      "hints": [
+        "Ek cable strength `x` ke saath kya karti hai? Lagataar do cables kya karti hain?",
+        "Cables ke poore tukde ke liye kuch hi numbers chahiye: total, sabse neecha aur sabse ooncha running sum, aur sabse badi giravat. `x` tab paar hota hai jab `x` plus sabse neecha sum 0 se kam na ho aur giravat `C` se badi na ho.",
+        "Path ko heavy chains me kaato aur dono directions ke liye in numbers ka segment tree rakho. Tukde `x` par usi kram me lagao jisme signal unse milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Parent pointers se path nikalo aur signal ko ek ek cable se guzaro."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cables ke tukde ka saar total, sabse neeche aur oonche prefix aur sabse badi giravat hai; heavy chains har path ko aise thode tukdon me badal deti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 se shuru, dish 3 ke upar wali cable 7 deti hai aur dish 4 ke upar wali 4. Badlav ke baad 7 - 12, 0 se kam hai, to signal kho jaata hai."
+            },
+            {
+              "explanation": "Strength 4, phir 2, phir 5 hoti hai, jo theek limit hai. Jo signal chalta hi nahi uski strength 3 rehti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "signal-through-the-cable-tree-run",
+          "alt": "Pehla sample. Pehla signal ek cable chadhta hai aur doosri utarta hai. Badlav ke baad doosra signal doosri cable par kho jaata hai.",
+          "data": {
+            "steps": {
+              "piece": {
+                "caption": "{total} total wala tukda paar hua; strength ab {x} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pehla signal 4 ke saath pahunchta hai, doosra kho jaata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek value \"w jodo, C par kaato, 0 se neeche maro\" steps se guzarti hai. Poore tukde ka saar kaise rakhoge?",
+        "back": "Total S, sabse neecha prefix lo, sabse ooncha prefix hi, sabse badi giravat. x bachta hai agar x + lo >= 0 aur fall <= C; result min(x + S, C + S - hi). Jodna maximum subarray jaisa."
+      }
+    }
+  }
+}

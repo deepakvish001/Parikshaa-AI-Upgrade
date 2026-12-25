@@ -12,6 +12,7 @@
 #   cycle    - abc...zabc...: no mirror piece longer than 1 letter (the count is exactly n)
 #   blocks k - runs of 1..k equal letters from 3 letters (many even-length pieces)
 #   edges k  - a mirror piece of length k at the very start and another of length k at the very end
+#   thue     - Thue-Morse word over a, b: breaks a mirror check that hashes modulo 2^64
 import random
 import sys
 
@@ -87,6 +88,8 @@ elif mode == "edges":
     s = background(n)
     put(s, 0, mirror(k, AL[:2]))
     put(s, n - k, mirror(k, AL[2:4]))
+elif mode == "thue":
+    s = ["ab"[bin(i).count("1") % 2] for i in range(n)]
 else:
     raise SystemExit("unknown mode " + mode)
 

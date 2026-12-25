@@ -22,4 +22,4 @@ if len(w) != n:
     fail(f"expected {n} weights, got {len(w)}")
 for v in w:
     if not 1 <= int(v) <= 1000000:
-        fail(f"weight {v} is outside 1..2000000")
+        fail(f"weight {v} is outside 1..1000000")

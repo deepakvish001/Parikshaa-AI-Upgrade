@@ -7,7 +7,7 @@ import { chosenCodeLang, forLanguage, onCodeLang, type CodeLang } from "./code-l
  * (code-language.ts `forLanguage`). Outside a course the learner can still see every language: `note` says which one
  * is shown and has the way to the others, and is null where nothing was left out.
  */
-const NAME: Readonly<Record<CodeLang, string>> = { cpp: "C++", java: "Java" };
+const NAME: Readonly<Record<CodeLang, string>> = { c: "C", cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" };
 
 export interface ReadText {
   readonly text: string;

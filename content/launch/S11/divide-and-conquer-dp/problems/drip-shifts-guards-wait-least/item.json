@@ -1,0 +1,704 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "drip-shifts-guards-wait-least",
+  "version": 1,
+  "title": "Guards for the drip shifts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "divide-and-conquer",
+      "sorting"
+    ],
+    "patterns": [
+      "divide-and-conquer-dp",
+      "sort-then-partition",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of guards waiting through drip irrigation shifts, with our own numbers and tests; splitting a sorted row into groups with cost size times sum uses the classic monotone split idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `t[1], ..., t[n]`.",
+  "output_format": "Print one integer, the smallest total.",
+  "constraints": "- `1 ≤ n ≤ 15000`\n- `1 ≤ k ≤ min(n, 20)`\n- `1 ≤ t[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always an answer, because k is never larger than n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-given-order.py"
+      },
+      "expect": "WA",
+      "why": "Only lets neighbouring fields in the input share a shift, without sorting by minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-sized-shifts.py"
+      },
+      "expect": "WA",
+      "why": "Sorts and then gives every shift the same number of fields, the extra ones to the short fields."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merge-the-cheapest-pair.py"
+      },
+      "expect": "WA",
+      "why": "Starts with one field a shift and keeps merging the neighbouring pair that adds the least."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-costs.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies the sum by the count in 32 bits, so large shifts overflow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-cut-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all earlier cuts for every prefix, about two billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n1 1 2 2 2\n",
+          "expected": "20\n",
+          "explanation": "One best plan puts minutes 1, 1, 2 in one shift (3 fields × 4 = 12) and 2, 2 in the other (2 × 4 = 8)."
+        },
+        {
+          "input": "3 3\n4 1 9\n",
+          "expected": "14\n",
+          "explanation": "Every field gets its own shift, so the cost is 4 + 1 + 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n",
+          "note": "one field"
+        },
+        {
+          "input": "2 1\n3 5\n",
+          "note": "two fields, one shift"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n9 2 7 2 5 1\n",
+          "note": "as many shifts as fields"
+        },
+        {
+          "input": "6 1\n9 2 7 2 5 1\n",
+          "note": "one shift for everyone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n1 50 1 50 1 50\n",
+          "note": "the short fields are far apart in the list"
+        },
+        {
+          "input": "7 3\n4 4 4 4 4 4 4\n",
+          "note": "all equal"
+        },
+        {
+          "input": "6 2\n1000000 1 1 1 1 1\n",
+          "note": "one huge field goes alone"
+        },
+        {
+          "input": "8 3\n1 1 1 1 1 1 30 31\n",
+          "note": "equal sizes are wrong here"
+        },
+        {
+          "input": "7 3\n3 4 4 5 8 9 14\n",
+          "note": "greedy merging goes wrong"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12 1\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "twelve largest fields in one shift"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          "small"
+        ],
+        [
+          3,
+          7,
+          3,
+          "random"
+        ],
+        [
+          4,
+          8,
+          3,
+          "skew"
+        ],
+        [
+          5,
+          9,
+          3,
+          "powers"
+        ],
+        [
+          6,
+          9,
+          4,
+          "small"
+        ],
+        [
+          7,
+          8,
+          2,
+          "two"
+        ],
+        [
+          8,
+          9,
+          3,
+          "equal"
+        ],
+        [
+          9,
+          9,
+          5,
+          "random"
+        ],
+        [
+          10,
+          7,
+          4,
+          "desc"
+        ],
+        [
+          11,
+          8,
+          3,
+          "sorted"
+        ],
+        [
+          12,
+          9,
+          2,
+          "skew"
+        ],
+        [
+          13,
+          9,
+          3,
+          "random"
+        ],
+        [
+          14,
+          9,
+          4,
+          "powers"
+        ],
+        [
+          15,
+          6,
+          3,
+          "two"
+        ],
+        [
+          16,
+          9,
+          3,
+          "small"
+        ],
+        [
+          17,
+          9,
+          6,
+          "random"
+        ],
+        [
+          18,
+          8,
+          4,
+          "skew"
+        ],
+        [
+          19,
+          9,
+          2,
+          "powers"
+        ],
+        [
+          20,
+          9,
+          3,
+          "big"
+        ],
+        [
+          21,
+          4,
+          2,
+          "random"
+        ],
+        [
+          22,
+          9,
+          4,
+          "skew"
+        ],
+        [
+          23,
+          9,
+          3,
+          "desc"
+        ],
+        [
+          24,
+          9,
+          5,
+          "powers"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          15000,
+          20,
+          "random"
+        ],
+        [
+          42,
+          15000,
+          20,
+          "skew"
+        ],
+        [
+          43,
+          15000,
+          7,
+          "powers"
+        ],
+        [
+          44,
+          14999,
+          13,
+          "two"
+        ],
+        [
+          45,
+          15000,
+          20,
+          "sorted"
+        ],
+        [
+          46,
+          3000,
+          20,
+          "random"
+        ],
+        [
+          47,
+          15000,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          15000,
+          20,
+          "big"
+        ],
+        [
+          52,
+          15000,
+          20,
+          "equal"
+        ],
+        [
+          53,
+          15000,
+          20,
+          "desc"
+        ],
+        [
+          54,
+          15000,
+          1,
+          "big"
+        ],
+        [
+          55,
+          15000,
+          19,
+          "big"
+        ],
+        [
+          56,
+          15000,
+          20,
+          "small"
+        ],
+        [
+          57,
+          15000,
+          3,
+          "skew"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A shift costs (number of fields) times (sum of minutes). Which fields would you like to be in a crowded shift?",
+    "Swap two fields between shifts to see that after sorting the minutes, every shift can be a block of neighbours.",
+    "With sorted prefix sums, run `k` layers of a split DP. The best last cut never moves left when the prefix grows, so fill each layer by divide and conquer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · k) after sorting",
+      "space": "O(n)",
+      "summary": "Sort the minutes and try every last cut for every prefix and every number of shifts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n · k)",
+      "space": "O(n)",
+      "summary": "Sort the minutes; shifts become blocks. Fill each DP layer by divide and conquer, since the best last cut only moves right."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "drip-shifts-guards-wait-least-run",
+      "kind": "dry-run",
+      "alt": "The second layer fills the middle prefix first and then the two halves, each with a smaller range of cuts.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "layer",
+          "mid",
+          "cut",
+          "best"
+        ],
+        "steps": {
+          "fill": {
+            "caption": "With {layer} shifts, the first {mid} fields cost at least {best}; the last cut is after field {cut}.",
+            "focus": {
+              "layer": "cur",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, the best cost with all fields."
+        },
+        "view": [
+          {
+            "id": "cur",
+            "layer": "array",
+            "label": "best guard-minutes for each prefix of sorted fields",
+            "value": "cur"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "layer",
+              "mid",
+              "cut",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split items into k groups, group cost = size × sum. What two things make it fast?",
+    "back": "Sort first: groups become blocks. Then the cost is Monge, so the best cut is monotone and each DP layer takes O(n log n) by divide and conquer."
+  },
+  "related": [
+    "travel-kth-longest-tour",
+    "boat-nets-current-spoil-least"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Drip shifts ke chaukidaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `t[1], ..., t[n]` hain.",
+      "output_format": "Ek integer print karo, sabse chhota total.",
+      "constraints": "- `1 ≤ n ≤ 15000`\n- `1 ≤ k ≤ min(n, 20)`\n- `1 ≤ t[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jawab hamesha hota hai, kyunki k kabhi n se bada nahi hota."
+      },
+      "hints": [
+        "Ek shift ki cost (kheton ki ginti) guna (minutes ka sum) hai. Bheed wali shift me tum kaun se khet chahoge?",
+        "Do shifts ke beech do khet swap karke dekho: minutes sort karne ke baad har shift padosiyon ka ek block ho sakti hai.",
+        "Sorted prefix sums par split DP ki `k` layers chalao. Prefix badhne par best aakhri cut kabhi peeche nahi jaata, to har layer divide and conquer se bharo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Minutes sort karo aur har prefix aur har shift count ke liye har aakhri cut try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Minutes sort karo; shifts blocks ban jaati hain. Har DP layer divide and conquer se bharo, kyunki best aakhri cut sirf right jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek best plan minutes 1, 1, 2 ko ek shift me rakhta hai (3 khet × 4 = 12) aur 2, 2 ko doosri me (2 × 4 = 8)."
+            },
+            {
+              "explanation": "Har khet ki apni shift hai, to cost 4 + 1 + 9 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "drip-shifts-guards-wait-least-run",
+          "alt": "Doosri layer pehle beech wala prefix bharti hai, phir dono halves, har ek chhoti cut range ke saath.",
+          "data": {
+            "steps": {
+              "fill": {
+                "caption": "{layer} shifts me pehle {mid} khet kam se kam {best} lete hain; aakhri cut khet {cut} ke baad hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, saare kheton ka best cost."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Items ko k groups me baanto, group cost = size × sum. Kaun si do baatein ise fast banati hain?",
+        "back": "Pehle sort karo: groups blocks ban jaate hain. Phir cost Monge hai, to best cut monotone hai aur har DP layer divide and conquer se O(n log n) leti hai."
+      }
+    }
+  }
+}

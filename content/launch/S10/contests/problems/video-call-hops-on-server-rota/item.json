@@ -1,0 +1,853 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "video-call-hops-on-server-rota",
+  "version": 1,
+  "title": "Hops on a repeating server rota",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "matrices",
+      "math"
+    ],
+    "patterns": [
+      "matrix-exponentiation",
+      "periodic-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a video call moving between servers under a repeating link rota, with our own tests; counting walks by matrix powers is a classic idea, here with links that change every minute in a cycle.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `m`, `L` and `q`. Then come `L` tables, in rota order. Each table is `m` lines, and each line is a string of `m` characters `0` or `1`. Each of the last `q` lines has two integers `n t`.",
+  "output_format": "Print `q` lines: the answer of each question, modulo `1000000007`.",
+  "constraints": "- `1 ≤ m ≤ 8`\n- `1 ≤ L ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ n ≤ 10^18`\n- `1 ≤ t ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no route of n minutes ends on server t, print 0.",
+    "ties": "Two routes are different when they are on different servers after at least one minute."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leftover-first.py"
+      },
+      "expect": "WA",
+      "why": "Applies the leftover minutes before the whole rotas, but the leftover minutes come at the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-minutes-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of whole rotas in a 32-bit int although n can be 10^18."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-minutes-as-number.js"
+      },
+      "expect": "WA",
+      "why": "Reads n as a plain Number, which loses the last digits of values above 2^53."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minute-by-minute.py"
+      },
+      "expect": "TLE",
+      "why": "Walks minute by minute, which never ends for n near 10^18."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 3\n011\n100\n001\n100\n101\n010\n2 3\n4 1\n5 1\n",
+          "expected": "1\n2\n2\n",
+          "explanation": "The counts on servers 1, 2, 3 go (1,0,0), then (0,1,1), (1,1,1), (1,1,2), (2,2,1), (2,2,3). After 2 minutes server 3 has 1 route, after 4 and after 5 minutes server 1 has 2."
+        },
+        {
+          "input": "2 1 3\n11\n10\n5 1\n0 2\n5 2\n",
+          "expected": "8\n0\n5\n",
+          "explanation": "There is one table, used every minute. After 5 minutes 8 routes end on server 1 and 5 on server 2. With 0 minutes the call is still on server 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n1000 1\n",
+          "note": "one server that may stay"
+        },
+        {
+          "input": "1 1 2\n0\n0 1\n1 1\n",
+          "note": "one server with no link"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 5\n01\n00\n00\n10\n0 1\n1 2\n2 1\n3 2\n4 1\n",
+          "note": "rota of length 2 and n around it"
+        },
+        {
+          "input": "2 1 2\n11\n11\n1000 1\n999 2\n",
+          "note": "many routes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 4\n11\n00\n10\n10\n1 1\n2 1\n2 2\n3 2\n",
+          "note": "the order of the two tables matters"
+        },
+        {
+          "input": "3 4 4\n010\n001\n100\n001\n100\n010\n111\n111\n111\n100\n010\n001\n1 2\n2 3\n3 1\n3 3\n",
+          "note": "n smaller than the rota"
+        },
+        {
+          "input": "2 1 3\n01\n00\n1 2\n2 2\n1000 2\n",
+          "note": "routes die out"
+        },
+        {
+          "input": "3 1 3\n111\n111\n111\n30 1\n100 2\n1000 3\n",
+          "note": "counts pass the modulus"
+        },
+        {
+          "input": "2 1 2\n01\n10\n1000 1\n999 1\n",
+          "note": "one swap table, parity of n"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 3\n000\n000\n000\n111\n111\n111\n1 1\n2 2\n1000 3\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          8,
+          "random",
+          12
+        ],
+        [
+          2,
+          2,
+          1,
+          10,
+          "random",
+          20
+        ],
+        [
+          3,
+          2,
+          2,
+          12,
+          "random",
+          25
+        ],
+        [
+          4,
+          3,
+          2,
+          12,
+          "random",
+          30
+        ],
+        [
+          5,
+          3,
+          3,
+          15,
+          "random",
+          40
+        ],
+        [
+          6,
+          4,
+          3,
+          15,
+          "random",
+          40
+        ],
+        [
+          7,
+          2,
+          5,
+          15,
+          "random",
+          30
+        ],
+        [
+          8,
+          3,
+          7,
+          15,
+          "random",
+          50
+        ],
+        [
+          9,
+          4,
+          4,
+          15,
+          "thin",
+          60
+        ],
+        [
+          10,
+          5,
+          3,
+          15,
+          "thin",
+          60
+        ],
+        [
+          11,
+          6,
+          5,
+          15,
+          "thin",
+          60
+        ],
+        [
+          12,
+          3,
+          2,
+          15,
+          "perm",
+          60
+        ],
+        [
+          13,
+          4,
+          3,
+          15,
+          "perm",
+          60
+        ],
+        [
+          14,
+          5,
+          4,
+          15,
+          "perm",
+          60
+        ],
+        [
+          15,
+          8,
+          6,
+          12,
+          "perm",
+          50
+        ],
+        [
+          16,
+          4,
+          2,
+          10,
+          "full",
+          60
+        ],
+        [
+          17,
+          8,
+          3,
+          10,
+          "full",
+          40
+        ],
+        [
+          18,
+          5,
+          2,
+          15,
+          "mostly",
+          60
+        ],
+        [
+          19,
+          6,
+          8,
+          15,
+          "mostly",
+          60
+        ],
+        [
+          20,
+          8,
+          9,
+          15,
+          "random",
+          60
+        ],
+        [
+          21,
+          3,
+          6,
+          15,
+          "ring",
+          60
+        ],
+        [
+          22,
+          6,
+          4,
+          15,
+          "ring",
+          60
+        ],
+        [
+          23,
+          1,
+          3,
+          10,
+          "random",
+          20
+        ],
+        [
+          24,
+          8,
+          20,
+          15,
+          "random",
+          60
+        ],
+        [
+          25,
+          4,
+          10,
+          20,
+          "perm",
+          60
+        ],
+        [
+          26,
+          2,
+          3,
+          20,
+          "mostly",
+          100
+        ],
+        [
+          27,
+          7,
+          11,
+          15,
+          "thin",
+          60
+        ],
+        [
+          28,
+          3,
+          4,
+          20,
+          "thin",
+          80
+        ],
+        [
+          29,
+          5,
+          13,
+          15,
+          "random",
+          60
+        ],
+        [
+          30,
+          8,
+          1,
+          15,
+          "random",
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          8,
+          100,
+          2000,
+          "random",
+          1000000000000000000
+        ],
+        [
+          42,
+          8,
+          99,
+          2000,
+          "mostly",
+          1000000000000000000
+        ],
+        [
+          43,
+          8,
+          97,
+          2000,
+          "perm",
+          1000000000000000000
+        ],
+        [
+          44,
+          8,
+          100,
+          2000,
+          "thin",
+          1000000000000000000
+        ],
+        [
+          45,
+          7,
+          64,
+          2000,
+          "random",
+          1000000000000000000
+        ],
+        [
+          46,
+          5,
+          100,
+          2000,
+          "ring",
+          1000000000000000000
+        ],
+        [
+          47,
+          8,
+          37,
+          2000,
+          "full",
+          1000000000000000000
+        ],
+        [
+          48,
+          2,
+          100,
+          2000,
+          "perm",
+          1000000000000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          8,
+          100,
+          2000,
+          "full",
+          1000000000000000000
+        ],
+        [
+          52,
+          8,
+          1,
+          2000,
+          "full",
+          1000000000000000000
+        ],
+        [
+          53,
+          8,
+          100,
+          2000,
+          "perm",
+          1000000000000000000
+        ],
+        [
+          54,
+          8,
+          3,
+          2000,
+          "ring",
+          1000000000000000000
+        ],
+        [
+          55,
+          8,
+          99,
+          2000,
+          "thin",
+          1000000000000000000
+        ],
+        [
+          56,
+          3,
+          2,
+          2000,
+          "random",
+          1000000000000000000
+        ],
+        [
+          57,
+          8,
+          100,
+          2000,
+          "mostly",
+          1000000000000000000
+        ],
+        [
+          58,
+          6,
+          100,
+          2000,
+          "perm",
+          1000000000000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one minute, the new counts of routes come from the old counts and one table. That is a vector times a matrix.",
+    "The tables repeat, so the product of one whole rota is the same every time. The order of the tables inside it matters.",
+    "With `n = k·L + r`: apply the whole-rota product `k` times using repeated squaring, then the first `r` tables. Build the `r`-table products in advance."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · m²)",
+      "space": "O(L · m²)",
+      "summary": "For every question, move the route counts forward one minute at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((L + 60) · m³ + q · 60 · m²)",
+      "space": "O((L + 60) · m²)",
+      "summary": "Multiply the tables in order to get the products of the first r minutes and of one whole rota, square the rota product 60 times, and for each question push a vector through the needed powers and then the first r minutes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "video-call-hops-on-server-rota-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each question the route counts are pushed through powers of the whole rota and then through the leftover minutes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "k",
+          "r",
+          "t",
+          "vec"
+        ],
+        "steps": {
+          "jump": {
+            "caption": "n = {n} holds {k} whole rotas. A power of the rota product is applied, and vec becomes {join(vec)}.",
+            "focus": {
+              "layer": "vec",
+              "at": "t - 1"
+            }
+          },
+          "rest": {
+            "caption": "The {r} leftover minute(s) at the end are applied: vec becomes {join(vec)}.",
+            "focus": {
+              "layer": "vec",
+              "at": "t - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "vec",
+            "layer": "array",
+            "label": "routes ending on each server",
+            "value": "vec"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "k",
+              "r",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A step rule changes each minute but repeats every L minutes. How do you jump n = 10^18 minutes?",
+    "back": "Multiply the L matrices in order into one product P, apply P^(n // L) by squaring, then the first n % L matrices."
+  },
+  "related": [
+    "stretch-product-queries-mod",
+    "divisor-sum-from-factorization",
+    "repeated-squaring-steps",
+    "vegetable-truck-one-long-drive"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dohraate server rota par hops",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `m`, `L` aur `q` hain. Phir rota ke kram me `L` tables aati hain. Har table `m` lines ki hai, aur har line `0` ya `1` ke `m` characters ki string hai. Aakhri `q` lines me se har line me do integers `n t` hain.",
+      "output_format": "`q` lines print karo: har sawaal ka jawab, modulo `1000000007`.",
+      "constraints": "- `1 ≤ m ≤ 8`\n- `1 ≤ L ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ n ≤ 10^18`\n- `1 ≤ t ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "Agar n minute ka koi route server t par khatam nahi hota to 0 print karo.",
+        "ties": "Do routes alag hain agar kisi bhi minute ke baad wo alag servers par hon."
+      },
+      "hints": [
+        "Ek minute me routes ki nayi ginti purani ginti aur ek table se aati hai. Ye vector guna matrix hai.",
+        "Tables dohraati hain, to poore ek rota ka product har baar same hai. Uske andar tables ka kram matter karta hai.",
+        "`n = k·L + r` lo: poore rota ka product repeated squaring se `k` baar lagao, phir pehli `r` tables. `r` tables wale products pehle se bana lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye routes ki ginti ek-ek minute aage badhao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tables ko kram se guna karke pehle r minute ke aur poore rota ke products banao, rota product ko 60 baar square karo, aur har sawaal me ek vector ko zaroori powers aur phir pehle r minute se guzaro."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Servers 1, 2, 3 par ginti aise chalti hai: (1,0,0), phir (0,1,1), (1,1,1), (1,1,2), (2,2,1), (2,2,3). 2 minute baad server 3 par 1 route hai, 4 aur 5 minute baad server 1 par 2."
+            },
+            {
+              "explanation": "Ek hi table hai jo har minute use hoti hai. 5 minute baad 8 routes server 1 par aur 5 server 2 par khatam hote hain. 0 minute me call abhi server 1 par hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "video-call-hops-on-server-rota-run",
+          "alt": "Pehla sample. Har sawaal me routes ki ginti poore rota ki powers se aur phir bache minutes se guzarti hai.",
+          "data": {
+            "steps": {
+              "jump": {
+                "caption": "n = {n} me {k} poore rota hain. Rota product ki ek power lagi, aur vec ab {join(vec)} hai."
+              },
+              "rest": {
+                "caption": "Aakhir ke {r} bache minute lage: vec ab {join(vec)} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har minute ka rule alag hai par har L minute me dohraata hai. n = 10^18 minute kaise koodoge?",
+        "back": "L matrices ko kram se guna karke ek product P banao, squaring se P^(n // L) lagao, phir pehli n % L matrices."
+      }
+    }
+  }
+}

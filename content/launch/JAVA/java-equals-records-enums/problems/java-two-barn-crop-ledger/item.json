@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-two-barn-crop-ledger",
+  "version": 1,
+  "title": "Two barns, one crop list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "enums",
+      "enum-map"
+    ],
+    "patterns": [
+      "enum-map",
+      "declaration-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a map keyed by an enum that reports in declaration order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command: `add b CROP x`, `take b CROP x`, `clear b CROP`, `list b`, or `pour a b` (pour barn `a` into the other barn `b`).",
+  "output_format": "For every `take` print `OK` or `NO`. For every `list` print the report of that barn. Other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `b`, `a` are `1` or `2`, and `a ≠ b` in `pour`\n- `1 ≤ x ≤ 10^9`\n- There is at least one `take` or `list`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is reported as `EMPTY`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-zero-crop-removed.java"
+      },
+      "expect": "WA",
+      "why": "A crop is struck off the list as soon as its stock reaches zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-names-sorted.java"
+      },
+      "expect": "WA",
+      "why": "A TreeMap keyed by the name prints the crops alphabetically, not in declaration order."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-replay-the-ledger.java"
+      },
+      "expect": "TLE",
+      "why": "Stores every change in a ledger and adds the ledger up again for each take and report."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd 1 MAIZE 5\nadd 1 WHEAT 2\ntake 1 WHEAT 2\nlist 1\ntake 1 RICE 1\nlist 2\n",
+          "expected": "OK\nWHEAT=0 MAIZE=5\nNO\nEMPTY\n",
+          "explanation": "WHEAT is emptied but stays listed, and it comes before MAIZE because the enum says so. RICE is not listed, and barn 2 has nothing."
+        },
+        {
+          "input": "6\nadd 2 MUSTARD 4\nadd 1 GRAM 3\npour 2 1\nlist 1\nclear 1 GRAM\nlist 1\n",
+          "expected": "GRAM=3 MUSTARD=4\nMUSTARD=4\n",
+          "explanation": "Barn 2 pours its mustard into barn 1. Then gram is struck off."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlist 1\n",
+          "note": "only a report"
+        },
+        {
+          "input": "1\ntake 2 WHEAT 1\n",
+          "note": "only a refused take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd 1 RICE 1000000000\nadd 1 RICE 1000000000\nadd 1 RICE 1000000000\ntake 1 RICE 1000000000\nlist 1\n",
+          "note": "largest amounts add past int"
+        },
+        {
+          "input": "7\nadd 2 MUSTARD 1\nadd 2 GRAM 1\nadd 2 MAIZE 1\nadd 2 BAJRA 1\nadd 2 RICE 1\nadd 2 WHEAT 1\nlist 2\n",
+          "note": "every crop, added in reverse"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 1 GRAM 3\ntake 1 GRAM 4\nlist 1\ntake 1 GRAM 3\n",
+          "note": "take more than there is"
+        },
+        {
+          "input": "3\nclear 1 RICE\nadd 2 RICE 1\nlist 1\n",
+          "note": "clear an absent crop"
+        },
+        {
+          "input": "5\nadd 1 BAJRA 2\ntake 1 BAJRA 2\npour 1 2\nlist 2\nlist 1\n",
+          "note": "pour carries a zero crop"
+        },
+        {
+          "input": "4\nadd 2 WHEAT 1\npour 1 2\nlist 2\nlist 1\n",
+          "note": "pour an empty barn"
+        },
+        {
+          "input": "7\nadd 1 RICE 2\nadd 2 RICE 3\npour 1 2\nlist 2\npour 2 1\nlist 1\nlist 2\n",
+          "note": "pour adds to the same crop, there and back"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nlist 1\nlist 2\ntake 1 MAIZE 1\nlist 1\n",
+          "note": "every answer is EMPTY or NO"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "two"
+        ],
+        [
+          2,
+          8,
+          "two"
+        ],
+        [
+          3,
+          10,
+          "two"
+        ],
+        [
+          4,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          15,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          "pour"
+        ],
+        [
+          7,
+          20,
+          "pour"
+        ],
+        [
+          8,
+          20,
+          "two"
+        ],
+        [
+          9,
+          25,
+          "mix"
+        ],
+        [
+          10,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          "huge"
+        ],
+        [
+          12,
+          20,
+          "huge"
+        ],
+        [
+          13,
+          30,
+          "pour"
+        ],
+        [
+          14,
+          40,
+          "two"
+        ],
+        [
+          15,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          14,
+          "two"
+        ],
+        [
+          17,
+          18,
+          "pour"
+        ],
+        [
+          18,
+          22,
+          "mix"
+        ],
+        [
+          19,
+          35,
+          "huge"
+        ],
+        [
+          20,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "mix"
+        ],
+        [
+          32,
+          50000,
+          "pour"
+        ],
+        [
+          33,
+          40000,
+          "two"
+        ],
+        [
+          34,
+          40000,
+          "huge"
+        ],
+        [
+          35,
+          45000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          52000,
+          "ledger"
+        ],
+        [
+          42,
+          53000,
+          "ledger"
+        ],
+        [
+          43,
+          54000,
+          "ledger"
+        ],
+        [
+          44,
+          50000,
+          "ledger"
+        ],
+        [
+          45,
+          55000,
+          "ledger"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There is a map made only for enum keys, and it walks its keys in a fixed order.",
+    "A crop with stock `0` is still a key; a cleared crop is not a key at all.",
+    "Keep an `EnumMap<Crop, Long>`, use `merge` to add, and build the report by walking its entries."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * 6)",
+      "space": "O(6)",
+      "summary": "Keep two parallel arrays of six places, one for stock and one for whether the crop is listed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * 6)",
+      "space": "O(6)",
+      "summary": "An EnumMap holds only the listed crops and always walks them in declaration order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which map do you use when the keys are enum constants, and in what order does it walk them?",
+    "back": "`EnumMap`; it walks the keys in the order the enum declares them, and a key with value 0 is still a key."
+  },
+  "related": [
+    "java-hospital-bed-state-table",
+    "java-herd-ranking-two-sets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do godown, ek crop list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek ek command hai: `add b CROP x`, `take b CROP x`, `clear b CROP`, `list b`, ya `pour a b` (barn `a` ko doosre barn `b` mein daalo).",
+      "output_format": "Har `take` ke liye `OK` ya `NO` print karo. Har `list` ke liye us barn ki report. Baaki commands kuch print nahi karti.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `b`, `a` `1` ya `2` hain, aur `pour` mein `a ≠ b`\n- `1 ≤ x ≤ 10^9`\n- Kam se kam ek `take` ya `list` hai.",
+      "statement_rules": {
+        "output_when_empty": "Khali list ki report `EMPTY` hoti hai."
+      },
+      "hints": [
+        "Ek map sirf enum keys ke liye bana hai, aur wo apni keys fixed order mein chalta hai.",
+        "`0` stock wali crop abhi bhi key hai; clear ki hui crop key hi nahi hai.",
+        "`EnumMap<Crop, Long>` rakho, jodne ke liye `merge` use karo, aur uski entries par chal kar report banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chhe jagah ke do array rakho, ek stock ke liye aur ek ye batane ke liye ki crop listed hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "EnumMap sirf listed crops rakhta hai aur unhe hamesha declaration order mein chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "WHEAT khali ho gaya par list mein rehta hai, aur MAIZE se pehle aata hai kyunki enum ka order yahi hai. RICE list mein nahi, aur barn 2 mein kuch nahi."
+            },
+            {
+              "explanation": "Barn 2 apni mustard barn 1 mein daalta hai. Phir gram hata diya jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Keys enum constants hon to kaunsa map, aur wo kis order mein chalta hai?",
+        "back": "`EnumMap`; keys enum ke declaration order mein aati hain, aur value 0 wali key bhi key hi hai."
+      }
+    }
+  }
+}

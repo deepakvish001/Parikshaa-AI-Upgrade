@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-shunting-yard-undo-redo",
+  "version": 1,
+  "title": "Undo in the shunting yard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "interfaces"
+    ],
+    "patterns": [
+      "command"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of commands that can be undone and redone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow: `1 x` couple, `2` uncouple, `3` rotate, `4` undo, `5` redo.",
+  "output_format": "After every undo and redo, one line: `yes` or `no` (what the method returned), the number of coaches and, if the train is not empty, the front coach and the rear coach. An order (`1`, `2`, `3`) prints `no` if it is refused and nothing otherwise. After the last query, print one more line with the number of coaches and, if any, the front and rear coach.",
+  "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ x ≤ 999`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an empty train a line holds `0` and no coach numbers."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-redo-survives-new-order.java"
+      },
+      "expect": "WA",
+      "why": "A new order does not clear the redo stack, so an old order comes back later."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-refused-order-clears-redo.java"
+      },
+      "expect": "WA",
+      "why": "The redo stack is cleared before knowing whether the order succeeds."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-undo-by-replaying.java"
+      },
+      "expect": "TLE",
+      "why": "Undo empties the train and applies all remaining orders again from the first one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 4\n1 7\n3\n4\n5\n2\n",
+          "expected": "yes 2 4 7\nyes 2 7 4\n1 7 7\n",
+          "explanation": "Rotating turns `4 7` into `7 4`; undo gives `4 7` back and redo turns it again. Uncouple then removes coach 4."
+        },
+        {
+          "input": "5\n2\n1 5\n4\n3\n5\n",
+          "expected": "no\nyes 0\nno\nyes 1 5 5\n1 5 5\n",
+          "explanation": "Uncouple and rotate are refused on the empty train. The refused rotate keeps the redo, so coach 5 comes back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n",
+          "note": "undo with nothing done"
+        },
+        {
+          "input": "1\n5\n",
+          "note": "redo with nothing taken back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 999\n3\n4\n",
+          "note": "largest coach number"
+        },
+        {
+          "input": "4\n1 1\n3\n4\n4\n",
+          "note": "one coach rotates onto itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1\n4\n1 2\n5\n4\n",
+          "note": "new order throws the redo away"
+        },
+        {
+          "input": "6\n1 3\n1 8\n2\n2\n4\n4\n",
+          "note": "uncouple undone brings the same coach"
+        },
+        {
+          "input": "9\n1 1\n1 2\n3\n4\n4\n4\n5\n5\n5\n",
+          "note": "undo everything and redo everything"
+        },
+        {
+          "input": "4\n1 6\n4\n2\n5\n",
+          "note": "refused order keeps redo"
+        },
+        {
+          "input": "8\n1 1\n1 2\n2\n2\n4\n4\n5\n5\n",
+          "note": "several redos after several uncouples"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2\n3\n4\n5\n",
+          "note": "the train is always empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "empty"
+        ],
+        [
+          4,
+          10,
+          "empty"
+        ],
+        [
+          5,
+          10,
+          "redo"
+        ],
+        [
+          6,
+          12,
+          "redo"
+        ],
+        [
+          7,
+          12,
+          "turns"
+        ],
+        [
+          8,
+          14,
+          "turns"
+        ],
+        [
+          9,
+          14,
+          "mix"
+        ],
+        [
+          10,
+          16,
+          "empty"
+        ],
+        [
+          11,
+          16,
+          "redo"
+        ],
+        [
+          12,
+          18,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          "turns"
+        ],
+        [
+          14,
+          20,
+          "redo"
+        ],
+        [
+          15,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          "empty"
+        ],
+        [
+          17,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          "redo"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          100000,
+          "turns"
+        ],
+        [
+          23,
+          70000,
+          "redo"
+        ],
+        [
+          24,
+          100000,
+          "empty"
+        ],
+        [
+          25,
+          99999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "build"
+        ],
+        [
+          32,
+          99999,
+          "build"
+        ],
+        [
+          33,
+          90000,
+          "build"
+        ],
+        [
+          34,
+          80000,
+          "build"
+        ],
+        [
+          35,
+          100000,
+          "build"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each command must be able to put back exactly what it changed. What does `Uncouple` need to remember?",
+    "Keep two stacks: the orders done and the orders taken back.",
+    "Push a command only when `apply` returns `true`, and only then clear the redo stack. Make a new command object for every order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the list of orders in force and build the whole train again from empty after every change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Two stacks of command objects; each command reverts itself in constant time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a command object need so that it can be undone?",
+    "back": "An `apply`, a `revert`, and fields that remember what `apply` removed or changed; the invoker keeps a done stack and a redo stack."
+  },
+  "related": [
+    "java-signal-cabin-three-lights",
+    "java-station-board-and-its-riders"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shunting yard mein undo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain: `1 x` couple, `2` uncouple, `3` rotate, `4` undo, `5` redo.",
+      "output_format": "Har undo aur redo ke baad ek line: `yes` ya `no` (method ne jo return kiya), coaches ki ginti, aur train khali na ho to front coach aur rear coach. Order (`1`, `2`, `3`) refuse ho to `no` print hota hai, warna kuch nahi. Aakhri query ke baad ek aur line: coaches ki ginti aur, ho to, front aur rear coach.",
+      "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ x ≤ 999`",
+      "statement_rules": {
+        "output_when_empty": "Khali train ki line mein `0` hota hai aur koi coach number nahi."
+      },
+      "hints": [
+        "Har command ko wahi wapas karna aana chahiye jo usne badla. `Uncouple` ko kya yaad rakhna padega?",
+        "Do stacks rakho: kiye hue order aur wapas liye hue order.",
+        "Command tabhi push karo jab `apply` `true` de, aur tabhi redo stack saaf karo. Har order ke liye naya command object banta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lagu orders ki list rakho aur har badlav ke baad poori train khali se dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Command objects ke do stacks; har command khud ko constant time mein wapas karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rotate `4 7` ko `7 4` banata hai; undo `4 7` lautata hai aur redo phir ghumata hai. Phir uncouple coach 4 hata deta hai."
+            },
+            {
+              "explanation": "Khali train par uncouple aur rotate refuse hote hain. Refuse hua rotate redo ko bachaye rakhta hai, to coach 5 wapas aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Command object ko undo ho sakne ke liye kya chahiye?",
+        "back": "Ek `apply`, ek `revert`, aur fields jo yaad rakhein ki `apply` ne kya hataya ya badla; invoker done stack aur redo stack rakhta hai."
+      }
+    }
+  }
+}

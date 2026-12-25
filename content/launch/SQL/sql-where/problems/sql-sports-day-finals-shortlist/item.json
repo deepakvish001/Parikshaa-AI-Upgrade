@@ -1,0 +1,180 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-finals-shortlist",
+  "version": 1,
+  "title": "Sports day: the finals shortlist",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "in-and-brackets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 10
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Heats are over at the school sports day, and the sports teacher is making the shortlist for the finals.\n\n**Table** `heats`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `athlete` | TEXT, not null | |\n| `house` | TEXT, not null | `'Red'`, `'Blue'`, `'Green'`, `'Yellow'`, `'Black'` |\n| `event` | TEXT, not null | `'100m'`, `'200m'`, `'Long Jump'`, `'Shot Put'`, ... |\n| `heat_place` | INTEGER, not null | 1 means won the heat |\n| `points` | INTEGER, not null | Judges' score |\n\n**Task:** return `entry_id`, `athlete` and `event` of every entry that passes all three rules:\n\n1. `event` is `100m`, `200m` or `Long Jump`;\n2. `house` is neither `Yellow` nor `Black` (those two have their own final);\n3. the athlete won the heat (`heat_place` is 1) **or** has `points` of 80 or more.\n\nSort by `entry_id`, ascending.",
+  "schema_sql": "CREATE TABLE heats (\n  entry_id INTEGER PRIMARY KEY,\n  athlete TEXT NOT NULL,\n  house TEXT NOT NULL,\n  event TEXT NOT NULL,\n  heat_place INTEGER NOT NULL,\n  points INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO heats VALUES (1, 'Aman', 'Red', '100m', 1, 72), (2, 'Banu', 'Blue', '200m', 3, 85), (3, 'Chetan', 'Green', 'Long Jump', 2, 60), (4, 'Dev', 'Yellow', '100m', 2, 70), (5, 'Ela', 'Red', 'Shot Put', 3, 55);",
+      "expected": "1\tAman\t100m\n2\tBanu\t200m\n",
+      "explanation": "Aman won his heat and Banu has 85 points. Chetan has neither, Dev is in Yellow house, and Shot Put is not on the list."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "none-qualify",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO heats VALUES (1, 'Fahad', 'Red', '100m', 2, 79), (2, 'Gauri', 'Blue', '200m', 4, 0), (3, 'Hari', 'Green', 'Relay', 1, 99), (4, 'Ira', 'Black', '100m', 1, 95);"
+    },
+    {
+      "id": "same-athlete",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO heats VALUES (1, 'Jai', 'Red', '100m', 1, 90), (2, 'Jai', 'Red', '200m', 1, 90), (3, 'Jai', 'Red', 'Shot Put', 1, 90), (4, 'Jai', 'Red', '100m', 1, 90);"
+    },
+    {
+      "id": "exactly-eighty",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO heats VALUES (1, 'Kabir', 'Blue', '100m', 2, 80), (2, 'Lila', 'Green', '200m', 5, 81), (3, 'Manu', 'Red', 'Long Jump', 2, 79), (4, 'Nia', 'Red', 'Long Jump', 1, 0);"
+    },
+    {
+      "id": "excluded-houses",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO heats VALUES (1, 'Om', 'Yellow', '100m', 1, 99), (2, 'Pari', 'Black', '200m', 1, 99), (3, 'Qadir', 'Black', 'Long Jump', 2, 88), (4, 'Rani', 'Green', '100m', 1, 40);"
+    },
+    {
+      "id": "other-events",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO heats VALUES (9, 'Sai', 'Red', 'Shot Put', 1, 95), (4, 'Tia', 'Blue', 'High Jump', 2, 80), (7, 'Uday', 'Green', '400m', 1, 82), (2, 'Veer', 'Blue', '200m', 1, 80);"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 500"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "44 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-and-or.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-brackets.sql"
+      },
+      "why": "Without brackets, any entry with 80 points gets in, whatever its event or house."
+    },
+    {
+      "src": {
+        "$file": "wrong-over-80.sql"
+      },
+      "why": "> 80 drops athletes with exactly 80 points."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-house.sql"
+      },
+      "why": "Only Yellow is excluded; Black slips in."
+    }
+  ],
+  "starter": "-- Shortlisted entries: entry_id, athlete, event, sorted by entry_id.\nSELECT entry_id, athlete, event\nFROM heats;",
+  "hints": [
+    "Write one condition per rule first, then decide how to join them.",
+    "`IN` checks a list of values and `NOT IN` rejects a list. Which rule needs an `OR`, and what must go around it?",
+    "`event IN (...) AND house NOT IN (...) AND (heat_place = 1 OR points >= 80)`."
+  ],
+  "approaches": [
+    {
+      "name": "IN, NOT IN and brackets",
+      "summary": "Lists for the events and houses, with the either-or rule in brackets."
+    },
+    {
+      "name": "Only comparisons",
+      "summary": "Spell each list out with OR and AND; the bracketed OR becomes NOT (both fail)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: finals ki shortlist",
+      "stem": "School sports day ki heats khatam ho gayi hain, aur sports teacher finals ki shortlist bana rahe hain.\n\n**Table** `heats`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `athlete` | TEXT, not null | |\n| `house` | TEXT, not null | `'Red'`, `'Blue'`, `'Green'`, `'Yellow'`, `'Black'` |\n| `event` | TEXT, not null | `'100m'`, `'200m'`, `'Long Jump'`, `'Shot Put'`, ... |\n| `heat_place` | INTEGER, not null | 1 matlab heat jeeti |\n| `points` | INTEGER, not null | Judges ka score |\n\n**Kaam:** har us entry ka `entry_id`, `athlete` aur `event` do jo teeno niyam paas kare:\n\n1. `event` `100m`, `200m` ya `Long Jump` ho;\n2. `house` na `Yellow` ho na `Black` (in dono ka apna final hai);\n3. athlete ne heat jeeti ho (`heat_place` 1 ho) **ya** uske `points` 80 ya zyada hon.\n\n`entry_id` ke hisaab se chhote se bade kram mein sort karo.",
+      "hints": [
+        "Pehle har niyam ki ek condition likho, phir socho unhe kaise jodna hai.",
+        "`IN` values ki list check karta hai aur `NOT IN` list ko reject karta hai. Kis niyam mein `OR` chahiye, aur uske around kya lagana hoga?",
+        "`event IN (...) AND house NOT IN (...) AND (heat_place = 1 OR points >= 80)`."
+      ],
+      "approaches": [
+        {
+          "name": "IN, NOT IN and brackets",
+          "summary": "Events aur houses ke liye lists, aur ya-wala niyam brackets mein."
+        },
+        {
+          "name": "Only comparisons",
+          "summary": "Har list ko OR aur AND se poora likho; brackets wala OR, NOT (dono fail) ban jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

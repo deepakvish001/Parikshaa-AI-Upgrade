@@ -4,6 +4,7 @@
 # Modes: random (default), falling (falling prices, strictly when maxp >= n: every trade is a loss),
 #        rising, equal (one price), valley (a very cheap day early, then prices far above it:
 #        the cheap day is outside most windows), saw (prices go down and up in small teeth).
+# Mode second: the best buy is the second cheapest day, just after the cheapest one has spoiled (needs k <= n - 2).
 import random
 import sys
 
@@ -14,7 +15,13 @@ rng = random.Random(seed)
 
 
 def prices(n):
-    if mode == "falling":
+    if mode == "second":
+        mid = maxp // 2
+        p = [rng.randint(mid, mid + 20) for _ in range(n)]
+        s = rng.randint(0, n - k - 2)
+        p[s], p[s + 1], p[s + k + 1] = 1, 2, maxp
+        return p
+    elif mode == "falling":
         if maxp >= n:
             return sorted(rng.sample(range(1, maxp + 1), n), reverse=True)
         return sorted((rng.randint(1, maxp) for _ in range(n)), reverse=True)

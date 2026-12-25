@@ -8,6 +8,9 @@
 #   desc     prices that never rise: -1
 #   equal    only 3 different prices: equal prices must not count
 #   valley   falling, then rising: -1
+#   middle   an "avoid" list completed by one day in the middle, random prices after it: the answer is that
+#            day, the first one, not any later settle day
+#   drop     price 1, then prices that fall from maxv, then 2: only the last day settles, under an early peak
 import random
 import sys
 
@@ -52,6 +55,20 @@ def make(n):
             if b[j] - lo >= 2:
                 return b + [lo + 1]
         return b + [b[-1]]
+    if mode == "middle":
+        if n < 6:
+            return avoid(n)
+        b = avoid(n // 2)
+        lo = b[0]
+        for j in range(1, len(b)):
+            if b[j] - lo >= 2:
+                return b + [lo + 1] + [rng.randint(1, maxv) for _ in range(n - len(b) - 1)]
+            lo = min(lo, b[j])
+        return b + [rng.randint(1, maxv) for _ in range(n - len(b))]
+    if mode == "drop":
+        if n < 3 or maxv < n:
+            return avoid(n)
+        return [1] + sorted(rng.sample(range(3, maxv + 1), n - 2), reverse=True) + [2]
     if mode == "asc":
         return sorted(rng.randint(1, maxv) for _ in range(n))
     if mode == "desc":

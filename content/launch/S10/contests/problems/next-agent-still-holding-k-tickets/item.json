@@ -1,0 +1,702 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "next-agent-still-holding-k-tickets",
+  "version": 1,
+  "title": "The next agent who is still loaded",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "segment-tree"
+    ],
+    "patterns": [
+      "lazy-propagation",
+      "add-then-floor-composition",
+      "tree-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of ticket queues at an IT helpdesk, with our own tests; lazy segment trees are a classic idea, here with updates that clamp at zero and a search for the first large position.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers `t[1..n]`. Each of the next `q` lines is one event, as above.",
+  "output_format": "For every event of type `3`, print the seat number or `-1` on its own line.",
+  "constraints": "- `1 ≤ n ≤ 25000`\n- `1 ≤ q ≤ 25000`\n- `0 ≤ t[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`\n- `1 ≤ v ≤ 10^6`\n- `1 ≤ k ≤ 10^11`\n- There is at least one event of type `3`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no agent from seat p onwards has at least k open tickets, print -1 for that event.",
+    "ties": "The answer is the smallest such seat number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-floor-not-shifted.cpp"
+      },
+      "expect": "WA",
+      "why": "When two lazy tags meet, keeps the larger floor without moving the old floor by the new addition."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-add-only-tags.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only a sum as the lazy tag and clamps maxima at zero, so closed tickets come back to life after later additions."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-thirty-two-bit.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the maxima in 32-bit integers, which overflow after many large additions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-seat.py"
+      },
+      "expect": "TLE",
+      "why": "Changes and scans the seats one by one, about 600 million steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n2 7 4 1\n3 1 5\n2 1 3 5\n3 1 2\n1 3 4 6\n3 3 6\n",
+          "expected": "2\n2\n3\n",
+          "explanation": "Seat 2 is the first with 5. After closing 5, the seats hold 0, 2, 0, 1, so seat 2 is the first with 2. After the additions they hold 0, 2, 6, 7, and seat 3 is the first from seat 3 with 6."
+        },
+        {
+          "input": "3 3\n5 0 3\n2 1 3 4\n3 2 1\n3 1 1\n",
+          "expected": "-1\n1\n",
+          "explanation": "After closing 4 tickets the seats hold 1, 0, 0. Nobody from seat 2 has a ticket, but seat 1 does."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n3 1 1\n",
+          "note": "one agent, one question"
+        },
+        {
+          "input": "1 4\n2\n2 1 1 5\n1 1 1 3\n3 1 3\n3 1 4\n",
+          "note": "one agent, drained and filled again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1000000 1000000\n1 1 2 1000000\n3 1 2000000\n3 2 2000001\n",
+          "note": "largest values on two seats"
+        },
+        {
+          "input": "2 2\n1000000 0\n3 1 100000000000\n3 2 1\n",
+          "note": "k at its largest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 1 1 1\n2 1 4 100\n1 1 4 3\n3 1 3\n3 1 4\n",
+          "note": "closed tickets must not come back after a later addition"
+        },
+        {
+          "input": "8 7\n3 1 4 1 5 9 2 6\n2 1 8 4\n1 3 6 2\n2 2 7 3\n3 1 3\n3 4 3\n1 1 8 1\n3 1 5\n",
+          "note": "drain then add, then drain part of the range"
+        },
+        {
+          "input": "5 3\n9 9 9 9 9\n3 5 9\n3 3 9\n3 1 10\n",
+          "note": "the answer is exactly at p"
+        },
+        {
+          "input": "6 3\n8 7 6 0 0 0\n3 4 1\n3 3 6\n3 3 7\n",
+          "note": "p is past every loaded seat"
+        },
+        {
+          "input": "8 9\n0 0 0 0 0 0 0 0\n1 1 8 5\n2 1 4 7\n1 1 6 2\n2 3 8 3\n1 1 8 1\n3 1 3\n3 1 4\n3 5 2\n3 3 1\n",
+          "note": "many nested changes over the same seats"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n0 0 0 0\n3 1 1\n2 1 4 9\n3 2 1\n3 4 5\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          6,
+          "rnd"
+        ],
+        [
+          2,
+          "small",
+          8,
+          "rnd"
+        ],
+        [
+          3,
+          "small",
+          10,
+          "rnd"
+        ],
+        [
+          4,
+          "small",
+          12,
+          "rnd"
+        ],
+        [
+          5,
+          "small",
+          16,
+          "rnd"
+        ],
+        [
+          6,
+          "small",
+          20,
+          "rnd"
+        ],
+        [
+          7,
+          "small",
+          30,
+          "rnd"
+        ],
+        [
+          8,
+          "drain",
+          4,
+          "rnd"
+        ],
+        [
+          9,
+          "drain",
+          6,
+          "rnd"
+        ],
+        [
+          10,
+          "drain",
+          8,
+          "rnd"
+        ],
+        [
+          11,
+          "drain",
+          10,
+          "rnd"
+        ],
+        [
+          12,
+          "drain",
+          12,
+          "rnd"
+        ],
+        [
+          13,
+          "drain",
+          16,
+          "rnd"
+        ],
+        [
+          14,
+          "drain",
+          20,
+          "rnd"
+        ],
+        [
+          15,
+          "drain",
+          24,
+          "rnd"
+        ],
+        [
+          16,
+          "drain",
+          33,
+          "rnd"
+        ],
+        [
+          17,
+          "mixed",
+          9,
+          "rnd"
+        ],
+        [
+          18,
+          "mixed",
+          17,
+          "rnd"
+        ],
+        [
+          19,
+          "mixed",
+          33,
+          "rnd"
+        ],
+        [
+          20,
+          "long",
+          40,
+          "rnd"
+        ],
+        [
+          21,
+          "huge",
+          40,
+          "rnd"
+        ],
+        [
+          22,
+          "late",
+          20,
+          "rnd"
+        ],
+        [
+          23,
+          "drain",
+          5,
+          "rnd"
+        ],
+        [
+          24,
+          "drain",
+          9,
+          "rnd"
+        ],
+        [
+          25,
+          "small",
+          25,
+          "rnd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "mixed",
+          25000,
+          "max"
+        ],
+        [
+          32,
+          "mixed",
+          25000,
+          "max"
+        ],
+        [
+          33,
+          "drain",
+          25000,
+          "max"
+        ],
+        [
+          34,
+          "drain",
+          25000,
+          "max"
+        ],
+        [
+          35,
+          "small",
+          25000,
+          "max"
+        ],
+        [
+          36,
+          "late",
+          25000,
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "long",
+          25000,
+          "max"
+        ],
+        [
+          42,
+          "huge",
+          25000,
+          "max"
+        ],
+        [
+          43,
+          "late",
+          25000,
+          "max"
+        ],
+        [
+          44,
+          "late",
+          25000,
+          "max"
+        ],
+        [
+          45,
+          "long",
+          24999,
+          "max"
+        ],
+        [
+          46,
+          "huge",
+          25000,
+          "max"
+        ],
+        [
+          47,
+          "mixed",
+          25000,
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To search fast you want the largest number of open tickets in every block of seats.",
+    "Both kinds of change have the same shape: the new value is `max(old + a, b)`. What do two such changes in a row look like?",
+    "Doing `(a, b)` and then `(c, d)` is `(a + c, max(b + c, d))`. Keep this pair as the lazy tag, and to answer go down into the leftmost block, from seat `p` on, whose maximum reaches `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "Keep the numbers in an array, change every seat of the range and scan from seat p."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "A segment tree of maxima with a lazy pair (add, floor), which composes, and a descent for the first seat with enough tickets."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "next-agent-still-holding-k-tic-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each event changes the tree of maxima or searches it for the first seat with enough tickets.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "event",
+          "top",
+          "n",
+          "size",
+          "answers"
+        ],
+        "steps": {
+          "event": {
+            "caption": "Event {event} is done. The largest number of open tickets is now {top[1]}.",
+            "focus": {
+              "layer": "top",
+              "at": "1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer for each event of type 3."
+        },
+        "view": [
+          {
+            "id": "top",
+            "layer": "array",
+            "label": "largest open tickets of each tree node (node 1 is the root)",
+            "value": "top"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "event",
+              "answers"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range add, range \"subtract but not below zero\". What lazy tag holds both?",
+    "back": "The pair (a, b) meaning x -> max(x + a, b). Then (c, d) after it is (a + c, max(b + c, d)). Maxima follow the same rule, so a segment tree of maxima works."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "boss-chain-depths",
+    "bead-necklace-count",
+    "stock-days-queries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agla agent jis par abhi bhi bojh hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q`. Doosri line me `n` integers `t[1..n]`. Agli `q` lines me har ek me ek event, upar jaisa.",
+      "output_format": "Har type `3` event ke liye seat number ya `-1` apni alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 25000`\n- `1 ≤ q ≤ 25000`\n- `0 ≤ t[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`\n- `1 ≤ v ≤ 10^6`\n- `1 ≤ k ≤ 10^11`\n- Kam se kam ek type `3` event hota hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar seat p se aage kisi agent ke paas kam se kam k open tickets nahi hain, to us event ke liye -1 print karo.",
+        "ties": "Jawab aisi sabse chhoti seat number hai."
+      },
+      "hints": [
+        "Tez search ke liye seats ke har block me sabse zyada open tickets chahiye.",
+        "Dono tarah ke badlaav ki shakal ek hi hai: nayi value `max(old + a, b)`. Aise do badlaav lagataar ho to kya banta hai?",
+        "`(a, b)` ke baad `(c, d)` lagana `(a + c, max(b + c, d))` hai. Yahi pair lazy tag rakho, aur jawab ke liye seat `p` se aage us sabse left block me utro jiska maximum `k` tak pahunche."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Numbers array me rakho, range ki har seat badlo aur seat p se scan karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maxima ka segment tree, lazy pair (add, floor) jo jud jaata hai, aur kaafi tickets wali pehli seat ke liye descent."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 wali pehli seat 2 hai. 5 band hone ke baad seats par 0, 2, 0, 1 hain, to 2 wali pehli seat 2 hai. Additions ke baad 0, 2, 6, 7 hain, aur seat 3 se 6 wali pehli seat 3 hai."
+            },
+            {
+              "explanation": "4 tickets band hone ke baad seats par 1, 0, 0 hain. Seat 2 se kisi ke paas ticket nahi, par seat 1 ke paas hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "next-agent-still-holding-k-tic-run",
+          "alt": "Pehla sample. Har event maxima ke tree ko badalta hai ya usme kaafi tickets wali pehli seat dhoondhta hai.",
+          "data": {
+            "steps": {
+              "event": {
+                "caption": "Event {event} ho gaya. Ab sabse zyada open tickets {top[1]} hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har type 3 event ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range add aur range \"ghatao par zero se neeche nahi\". Kaunsa lazy tag dono rakhta hai?",
+        "back": "Pair (a, b), matlab x -> max(x + a, b). Uske baad (c, d) lagao to (a + c, max(b + c, d)). Maxima par bhi yahi niyam chalta hai, to maxima ka segment tree kaam karta hai."
+      }
+    }
+  }
+}

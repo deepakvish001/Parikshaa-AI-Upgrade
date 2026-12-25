@@ -1,0 +1,199 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-power-desk-call-order",
+  "version": 1,
+  "title": "Whom should the electricity desk call first?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting",
+      "conditional-logic"
+    ],
+    "patterns": [
+      "custom-sort-order"
+    ],
+    "extra": [
+      "null-handling",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Every morning the help desk of an electricity company calls consumers about their latest bills, most urgent first.\n\n**Table** `bills`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `consumer_no` | TEXT, not null | Like `'EB-204'` |\n| `status` | TEXT | `'disconnect'`, `'overdue'`, `'due'` or `'paid'`; **NULL if not checked yet** |\n| `amount` | INTEGER, not null | Rupees |\n\n**Task:** return `bill_id`, `consumer_no`, `status` and `amount` for **all** bills in the desk's call order:\n\n1. status in this order: `disconnect`, then `overdue`, then `due`, then `paid`, then NULL (not checked) last;\n2. within the same status, larger `amount` first;\n3. then smaller `bill_id` first.",
+  "schema_sql": "CREATE TABLE bills (\n  bill_id INTEGER PRIMARY KEY,\n  consumer_no TEXT NOT NULL,\n  status TEXT,\n  amount INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'EB-101', 'paid', 900), (2, 'EB-102', 'overdue', 450), (3, 'EB-103', 'disconnect', 300), (4, 'EB-104', 'overdue', 800);",
+      "explanation": "The disconnect bill comes first although it is the smallest. The two overdue bills follow, larger amount first, and the paid bill is last."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'EB-201', 'due', 600), (2, 'EB-202', 'due', 600), (3, 'EB-203', 'paid', 5000), (4, 'EB-204', 'disconnect', 100);",
+      "explanation": "EB-201 and EB-202 tie on status and amount, so bill 1 comes before bill 2."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unchecked",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'EB-1', NULL, 9000), (2, 'EB-2', 'paid', 100), (3, 'EB-3', NULL, 50), (4, 'EB-4', 'disconnect', 10);"
+    },
+    {
+      "id": "all-four",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'EB-1', 'due', 100), (2, 'EB-2', 'overdue', 100), (3, 'EB-3', 'paid', 100), (4, 'EB-4', 'disconnect', 100), (5, 'EB-5', 'due', 0), (6, 'EB-6', 'overdue', -20);"
+    },
+    {
+      "id": "equal-amounts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bills VALUES (3, 'EB-10', 'overdue', 500), (1, 'EB-30', 'overdue', 500), (2, 'EB-20', 'overdue', 500), (4, 'EB-05', 'due', 500);"
+    },
+    {
+      "id": "same-consumer",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'EB-7', 'due', 200), (2, 'EB-7', 'due', 200), (3, 'EB-7', 'overdue', 200), (4, 'EB-7', NULL, 200), (5, 'EB-7', NULL, 200);"
+    },
+    {
+      "id": "one-bill",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'EB-1', NULL, 0);"
+    },
+    {
+      "id": "district",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 400"
+      }
+    },
+    {
+      "id": "division",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 2000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-rank-table.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-alphabetical.sql"
+      },
+      "why": "Sorts the words alphabetically, which puts due before overdue."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-else.sql"
+      },
+      "why": "Without ELSE the unchecked bills get NULL, and SQLite puts NULL first."
+    },
+    {
+      "src": {
+        "$file": "wrong-tie-by-consumer.sql"
+      },
+      "why": "Breaks equal amounts by consumer number instead of bill_id."
+    }
+  ],
+  "starter": "-- All bills in the desk's call order.\nSELECT bill_id, consumer_no, status, amount\nFROM bills\nORDER BY status;",
+  "hints": [
+    "The order the desk wants is not the alphabetical order of the words.",
+    "Turn each status into a number inside `ORDER BY`, then sort by that number.",
+    "`ORDER BY CASE status WHEN 'disconnect' THEN 1 WHEN 'overdue' THEN 2 WHEN 'due' THEN 3 WHEN 'paid' THEN 4 ELSE 5 END, amount DESC, bill_id`."
+  ],
+  "approaches": [
+    {
+      "name": "CASE in ORDER BY",
+      "summary": "Map each status to a rank inside ORDER BY, with ELSE for the unchecked bills."
+    },
+    {
+      "name": "Join a rank table",
+      "summary": "List the statuses and ranks in a CTE, LEFT JOIN it and sort by the rank."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you sort by an order of your own, such as urgency?",
+    "back": "Put a CASE in ORDER BY that gives each value a number, with ELSE for unknown or NULL values, then add the other sort keys."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bijli desk pehle kise call kare?",
+      "stem": "Ek bijli company ka help desk har subah consumers ko unke latest bills ke baare mein call karta hai, sabse zaroori pehle.\n\n**Table** `bills`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `consumer_no` | TEXT, not null | Jaise `'EB-204'` |\n| `status` | TEXT | `'disconnect'`, `'overdue'`, `'due'` ya `'paid'`; **NULL agar abhi check nahi hua** |\n| `amount` | INTEGER, not null | Rupaye |\n\n**Kaam:** **saare** bills ke `bill_id`, `consumer_no`, `status` aur `amount` desk ke call order mein return karo:\n\n1. status is order mein: `disconnect`, phir `overdue`, phir `due`, phir `paid`, aur NULL (check nahi hua) sabse aakhir mein;\n2. same status mein bada `amount` pehle;\n3. phir chhota `bill_id` pehle.",
+      "hints": [
+        "Desk ko jo order chahiye wo shabdon ka alphabetical order nahi hai.",
+        "`ORDER BY` ke andar har status ko ek number banao, phir us number se sort karo.",
+        "`ORDER BY CASE status WHEN 'disconnect' THEN 1 WHEN 'overdue' THEN 2 WHEN 'due' THEN 3 WHEN 'paid' THEN 4 ELSE 5 END, amount DESC, bill_id`."
+      ],
+      "approaches": [
+        {
+          "name": "CASE in ORDER BY",
+          "summary": "ORDER BY ke andar har status ko rank do, aur bina check wale bills ke liye ELSE rakho."
+        },
+        {
+          "name": "Join a rank table",
+          "summary": "CTE mein statuses aur ranks likho, LEFT JOIN karo aur rank se sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Apne banaye order se, jaise urgency se, sort kaise karte hain?",
+        "back": "ORDER BY mein CASE rakho jo har value ko number de, unknown ya NULL ke liye ELSE ho, phir baaki sort keys jodo."
+      }
+    }
+  }
+}

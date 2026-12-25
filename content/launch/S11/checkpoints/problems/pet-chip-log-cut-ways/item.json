@@ -1,0 +1,731 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pet-chip-log-cut-ways",
+  "version": 1,
+  "title": "The scanner's run-on log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "strings",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "z-function",
+      "prefix-sums",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a microchip scanner at an animal hospital, with our own strings and tests; matching a text against the beginnings and endings of one word is a classic tool, the counting rule is ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the word `p`. The second line has the string `t`. Both use lowercase letters.",
+  "output_format": "Print one integer: the number of readings modulo `1000000007`.",
+  "constraints": "- `1 ≤ |p| ≤ 10^5`\n- `1 ≤ |t| ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "p",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "the word on the chip"
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "the log"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If t cannot be cut in this way, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-both-kinds-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds the ways by beginning pieces and by ending pieces, so a piece that is both is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-joins-without-a-separator.cpp"
+      },
+      "expect": "WA",
+      "why": "Runs the Z-function on p + t with no separator, so a piece can be longer than the chip word."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-forgets-old-starts.py"
+      },
+      "expect": "WA",
+      "why": "Never removes a start from the tree after its reach ends, so too-long beginning pieces are counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Uses the reach values but still tries every start for every end, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "aba\nabaa\n",
+          "expected": "3\n",
+          "explanation": "The allowed pieces are a, ab, aba and ba. The readings are a|ba|a, ab|a|a and aba|a."
+        },
+        {
+          "input": "cat\ncatca\n",
+          "expected": "3\n",
+          "explanation": "The readings are cat|ca, c|at|ca and ca|t|ca. The letter a alone is neither a beginning nor an ending."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\na\n",
+          "note": "one letter, the same"
+        },
+        {
+          "input": "a\nb\n",
+          "note": "one letter, different"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefgh\nh\n",
+          "note": "the log is shorter than the word"
+        },
+        {
+          "input": "z\nzzzzzzzzzzzzzzzzzzzz\n",
+          "note": "the word is one letter, long log"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcde\nbcd\n",
+          "note": "a middle part of the word is not allowed"
+        },
+        {
+          "input": "abc\ncbcc\n",
+          "note": "endings only"
+        },
+        {
+          "input": "aabaa\naabaaaabaa\n",
+          "note": "the word has a long border: pieces that are both"
+        },
+        {
+          "input": "ab\nabab\n",
+          "note": "longer than the word must not be one piece"
+        },
+        {
+          "input": "abc\nababx\n",
+          "note": "the last letter breaks it"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "note": "a count far above the modulus"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "random",
+          14,
+          5
+        ],
+        [
+          101,
+          "same",
+          14,
+          6
+        ],
+        [
+          102,
+          "period",
+          16,
+          7
+        ],
+        [
+          103,
+          "almost",
+          16,
+          6
+        ],
+        [
+          104,
+          "mid",
+          16,
+          7
+        ],
+        [
+          105,
+          "fib",
+          18,
+          8
+        ],
+        [
+          106,
+          "three",
+          12,
+          6
+        ],
+        [
+          107,
+          "broken",
+          14,
+          6
+        ],
+        [
+          108,
+          "noise",
+          14,
+          6
+        ],
+        [
+          109,
+          "full",
+          18,
+          4
+        ],
+        [
+          110,
+          "random",
+          14,
+          5
+        ],
+        [
+          111,
+          "same",
+          14,
+          6
+        ],
+        [
+          112,
+          "period",
+          16,
+          7
+        ],
+        [
+          113,
+          "almost",
+          16,
+          6
+        ],
+        [
+          114,
+          "mid",
+          16,
+          7
+        ],
+        [
+          115,
+          "fib",
+          18,
+          8
+        ],
+        [
+          116,
+          "three",
+          12,
+          6
+        ],
+        [
+          117,
+          "broken",
+          14,
+          6
+        ],
+        [
+          118,
+          "noise",
+          14,
+          6
+        ],
+        [
+          119,
+          "full",
+          18,
+          4
+        ],
+        [
+          120,
+          "random",
+          14,
+          5
+        ],
+        [
+          121,
+          "same",
+          14,
+          6
+        ],
+        [
+          122,
+          "period",
+          16,
+          7
+        ],
+        [
+          123,
+          "almost",
+          16,
+          6
+        ],
+        [
+          124,
+          "mid",
+          16,
+          7
+        ],
+        [
+          125,
+          "fib",
+          18,
+          8
+        ],
+        [
+          126,
+          "three",
+          12,
+          6
+        ],
+        [
+          127,
+          "broken",
+          14,
+          6
+        ],
+        [
+          128,
+          "noise",
+          14,
+          6
+        ],
+        [
+          129,
+          "full",
+          18,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          "random",
+          100000,
+          50
+        ],
+        [
+          201,
+          "period",
+          100000,
+          1000
+        ],
+        [
+          202,
+          "fib",
+          100000,
+          30000
+        ],
+        [
+          203,
+          "three",
+          100000,
+          20
+        ],
+        [
+          204,
+          "random",
+          100000,
+          50
+        ],
+        [
+          205,
+          "period",
+          100000,
+          1000
+        ],
+        [
+          206,
+          "fib",
+          100000,
+          30000
+        ],
+        [
+          207,
+          "three",
+          100000,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "same",
+          100000,
+          100000
+        ],
+        [
+          301,
+          "almost",
+          100000,
+          50000
+        ],
+        [
+          302,
+          "mid",
+          100000,
+          100000
+        ],
+        [
+          303,
+          "same",
+          100000,
+          317
+        ],
+        [
+          304,
+          "period",
+          100000,
+          100000
+        ],
+        [
+          305,
+          "full",
+          100000,
+          3
+        ],
+        [
+          306,
+          "same",
+          99999,
+          1
+        ],
+        [
+          307,
+          "broken",
+          100000,
+          100000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count the readings of every beginning of `t`. The only question is which last pieces are allowed.",
+    "For each start, the lengths that give a beginning of `p` are `1..z`. For each end, the lengths that give an ending of `p` are `1..y`. Both are ranges.",
+    "A start `a` is allowed for the end `b` if `a` is inside the window of `b`, or if its own reach gets to `b`. Sum the window directly, and keep the still-reaching starts in a tree to add only those left of the window."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(|t|^2 · |p|)",
+      "space": "O(|t| + |p|)",
+      "summary": "For every end, try every start and compare the piece with the beginning and the ending of p."
+    },
+    {
+      "name": "optimal",
+      "time": "O((|p| + |t|) log |t|)",
+      "space": "O(|p| + |t|)",
+      "summary": "Z-values give both ranges of allowed lengths. Prefix sums cover the ending pieces, and a Fenwick tree of starts that still reach adds the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pet-chip-log-cut-ways-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The numbers of readings for the beginnings of length 1 to 4 are 1, 1, 2 and 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "b",
+          "low",
+          "found",
+          "ways"
+        ],
+        "steps": {
+          "end": {
+            "caption": "The first {b} letters end a reading in {ways[b]} ways; ending pieces may start from place {low} on.",
+            "focus": {
+              "layer": "ways",
+              "at": "b"
+            }
+          }
+        },
+        "end": {
+          "caption": "The whole log has {join($out)} readings."
+        },
+        "view": [
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "readings of each beginning of the log",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "b",
+              "low"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the cuts of a text into pieces that are each a beginning or an ending of one word. What do Z-values give you?",
+    "back": "From a start the beginning lengths are 1..z, at an end the ending lengths are 1..y. Sum the window with prefix sums and add the other still-reaching starts from a Fenwick tree, so nothing is counted twice."
+  },
+  "related": [
+    "biggest-evidence-tag-from-every-start",
+    "bobbin-guide-thread-pairs-in-stretch",
+    "cash-bag-runs-the-van-can-clear",
+    "border-echo-motif-after-plain-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scanner ka juda hua log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me word `p` hai. Doosri line me string `t` hai. Dono me lowercase letters hain.",
+      "output_format": "Ek integer print karo: readings ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ |p| ≤ 10^5`\n- `1 ≤ |t| ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Agar t ko is tarah kaata hi nahi ja sakta, to 0 print karo."
+      },
+      "hints": [
+        "`t` ki har shuruaat ki readings gino. Sawaal bas ye hai ki aakhri tukda kaunsa ho sakta hai.",
+        "Har start ke liye `p` ki beginning dene wali lengths `1..z` hain. Har end ke liye `p` ki ending dene wali lengths `1..y` hain. Dono ranges hain.",
+        "End `b` ke liye start `a` chalta hai agar `a`, `b` ki window me ho, ya uski apni pahunch `b` tak ho. Window ka sum seedha lo, aur abhi tak pahunchne wale starts ek tree me rakho taaki window ke baayein wale hi jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har end ke liye har start try karo aur tukde ko p ki beginning aur ending se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Z-values se allowed lengths ki dono ranges milti hain. Prefix sums ending wale tukde sambhalte hain, aur pahunchne wale starts ka Fenwick tree baaki jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Allowed tukde a, ab, aba aur ba hain. Readings a|ba|a, ab|a|a aur aba|a hain."
+            },
+            {
+              "explanation": "Readings cat|ca, c|at|ca aur ca|t|ca hain. Akela a na beginning hai na ending."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pet-chip-log-cut-ways-run",
+          "alt": "Pehla sample. Length 1 se 4 tak ki shuruaat ki readings 1, 1, 2 aur 3 hain.",
+          "data": {
+            "steps": {
+              "end": {
+                "caption": "Pehle {b} letters ki {ways[b]} readings hain; ending wale tukde jagah {low} se shuru ho sakte hain."
+              }
+            },
+            "end": {
+              "caption": "Poore log ki {join($out)} readings hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Text ko aise tukdon me kaatne ke tareeke gino jo ek word ki beginning ya ending ho. Z-values kya dete hain?",
+        "back": "Start se beginning ki lengths 1..z, end par ending ki lengths 1..y. Window prefix sums se lo aur baaki pahunchne wale starts Fenwick tree se, taaki kuch do baar na gine."
+      }
+    }
+  }
+}

@@ -1,0 +1,803 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "settings-store-restore-and-expiry",
+  "version": 1,
+  "title": "Settings that expire and come back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "version-tree",
+      "offline-dfs-undo",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an app's settings store with restore and expiry; the classic idea of answering versions offline on a tree is combined with our own expiry rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `q`. Each of the next `q` lines has one command: `SET k v t`, `RESTORE x`, `GET k` or `COUNT`.",
+  "output_format": "Print one line for every `GET` and every `COUNT`.",
+  "constraints": "- `1 ≤ q ≤ 6 · 10^4`\n- `1 ≤ k ≤ 10^5`, `1 ≤ v ≤ 10^6`, `1 ≤ t ≤ 10^6`\n- `0 ≤ x < i` for a `RESTORE` at command `i`\n- at least one command is `GET` or `COUNT`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 59999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A GET of a missing or expired key prints NONE, and COUNT prints 0 when nothing is alive.",
+    "ties": "A new SET of a key replaces both its value and its expiry."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-expired-keys.py"
+      },
+      "expect": "WA",
+      "why": "COUNT reports every stored key and forgets that some have expired."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-alive-one-command-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Treats a value as alive at command i + t too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-restore-gives-fresh-life.cpp"
+      },
+      "expect": "WA",
+      "why": "Ignores that time never goes back and measures the age of a value in states along its history, so a restore makes old values young again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-restore-takes-the-state-before.py"
+      },
+      "expect": "WA",
+      "why": "Restores the state just before command x instead of just after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-back-for-every-question.py"
+      },
+      "expect": "TLE",
+      "why": "Walks back through the whole chain of states for every question, which is quadratic."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walks-back-with-stamps.cpp"
+      },
+      "expect": "TLE",
+      "why": "The same walk back in C++ with a stamp array for keys already seen, still quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nSET 1 50 3\nSET 2 70 9\nGET 1\nGET 1\nRESTORE 1\nCOUNT\n",
+          "expected": "50\nNONE\n0\n",
+          "explanation": "Key 1 is alive at commands 1 to 3. State 1 holds only key 1, and at command 6 it has expired, so COUNT is 0."
+        },
+        {
+          "input": "5\nSET 7 5 10\nRESTORE 0\nGET 7\nRESTORE 1\nGET 7\n",
+          "expected": "NONE\n5\n",
+          "explanation": "After going back to the empty state key 7 is missing; restoring state 1 brings it back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nCOUNT\n",
+          "note": "only a count"
+        },
+        {
+          "input": "1\nGET 1\n",
+          "note": "only a get of nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nSET 1 4 1\nGET 1\nCOUNT\n",
+          "note": "a life of one command"
+        },
+        {
+          "input": "3\nSET 100000 1000000 1000000\nGET 100000\nCOUNT\n",
+          "note": "largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nSET 1 1 100\nSET 1 2 1\nGET 1\nCOUNT\n",
+          "note": "overwrite shortens the life"
+        },
+        {
+          "input": "5\nSET 3 8 100\nSET 3 9 100\nRESTORE 1\nGET 3\nCOUNT\n",
+          "note": "restoring brings back the old value of the same key"
+        },
+        {
+          "input": "5\nSET 1 6 2\nGET 1\nRESTORE 1\nGET 1\nCOUNT\n",
+          "note": "a restored value is already expired"
+        },
+        {
+          "input": "8\nSET 1 1 100\nSET 2 2 100\nRESTORE 1\nSET 3 3 100\nCOUNT\nRESTORE 2\nGET 3\nCOUNT\n",
+          "note": "two branches that must not mix"
+        },
+        {
+          "input": "7\nSET 4 4 100\nRESTORE 0\nRESTORE 1\nRESTORE 2\nCOUNT\nRESTORE 3\nGET 4\n",
+          "note": "restore of a restore"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nSET 1 1 1\nGET 1\nRESTORE 0\nGET 1\nCOUNT\n",
+          "note": "every answer is NONE or 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          4,
+          "any"
+        ],
+        [
+          2,
+          8,
+          2,
+          3,
+          "any"
+        ],
+        [
+          3,
+          10,
+          3,
+          5,
+          "any"
+        ],
+        [
+          4,
+          12,
+          3,
+          20,
+          "any"
+        ],
+        [
+          5,
+          15,
+          4,
+          4,
+          "any"
+        ],
+        [
+          6,
+          20,
+          3,
+          6,
+          "any"
+        ],
+        [
+          7,
+          25,
+          5,
+          10,
+          "back"
+        ],
+        [
+          8,
+          30,
+          4,
+          30,
+          "back"
+        ],
+        [
+          9,
+          30,
+          3,
+          3,
+          "back"
+        ],
+        [
+          10,
+          40,
+          5,
+          15,
+          "back"
+        ],
+        [
+          11,
+          20,
+          3,
+          8,
+          "recent"
+        ],
+        [
+          12,
+          30,
+          4,
+          12,
+          "recent"
+        ],
+        [
+          13,
+          40,
+          2,
+          40,
+          "recent"
+        ],
+        [
+          14,
+          15,
+          3,
+          10,
+          "zero"
+        ],
+        [
+          15,
+          25,
+          4,
+          6,
+          "zero"
+        ],
+        [
+          16,
+          40,
+          6,
+          50,
+          "zero"
+        ],
+        [
+          17,
+          30,
+          2,
+          2,
+          "any"
+        ],
+        [
+          18,
+          50,
+          8,
+          25,
+          "any"
+        ],
+        [
+          19,
+          40,
+          3,
+          100,
+          "chain"
+        ],
+        [
+          20,
+          40,
+          10,
+          30,
+          "branch"
+        ],
+        [
+          21,
+          60,
+          5,
+          60,
+          "branch"
+        ],
+        [
+          22,
+          60,
+          10,
+          9,
+          "any"
+        ],
+        [
+          23,
+          35,
+          3,
+          4,
+          "back"
+        ],
+        [
+          24,
+          45,
+          4,
+          8,
+          "recent"
+        ],
+        [
+          25,
+          50,
+          2,
+          6,
+          "zero"
+        ],
+        [
+          26,
+          12,
+          1,
+          3,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          50,
+          2000,
+          "any"
+        ],
+        [
+          32,
+          30000,
+          5000,
+          30000,
+          "back"
+        ],
+        [
+          33,
+          30000,
+          100,
+          100000,
+          "recent"
+        ],
+        [
+          34,
+          30000,
+          3,
+          10,
+          "zero"
+        ],
+        [
+          35,
+          30000,
+          100000,
+          1000000,
+          "any"
+        ],
+        [
+          36,
+          30000,
+          20,
+          30000,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          100000,
+          1000000,
+          "chain"
+        ],
+        [
+          42,
+          29999,
+          100000,
+          1000000,
+          "chain"
+        ],
+        [
+          43,
+          30000,
+          100000,
+          1000000,
+          "branch"
+        ],
+        [
+          44,
+          30000,
+          100000,
+          20000,
+          "branch"
+        ],
+        [
+          45,
+          30000,
+          100000,
+          15000,
+          "branch"
+        ],
+        [
+          46,
+          30000,
+          99999,
+          1000000,
+          "chain"
+        ],
+        [
+          47,
+          60000,
+          9,
+          1000000,
+          "walk"
+        ],
+        [
+          48,
+          60000,
+          1000,
+          1000000,
+          "walk"
+        ],
+        [
+          49,
+          59999,
+          1,
+          1000000,
+          "walk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each state comes from exactly one earlier state. What shape do all the states form together?",
+    "They form a tree. Walk it depth first, applying a command on the way down and undoing it on the way back; then only one store is needed.",
+    "For COUNT keep a Fenwick tree over expiry times of the stored keys, and count those greater than the current command number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "For every question walk back through the chain of states and read the commands that made it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Build the tree of states, walk it depth first with undo, and count alive keys with a Fenwick tree over expiry times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "settings-store-restore-and-exp-run",
+      "kind": "dry-run",
+      "alt": "The first sample, walked over the tree of states: each branch is visited with its own settings and then undone.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "node",
+          "store",
+          "answers",
+          "a"
+        ],
+        "steps": {
+          "set": {
+            "caption": "Command {node} stores key {a}.",
+            "focus": {
+              "layer": "store",
+              "at": "a"
+            }
+          },
+          "get": {
+            "caption": "Command {node} asks for key {a} and gets {answers[node]}.",
+            "focus": {
+              "layer": "store",
+              "at": "a"
+            }
+          },
+          "count": {
+            "caption": "Command {node} counts {answers[node]} alive keys.",
+            "focus": {
+              "layer": "answers",
+              "at": "node"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, in the order of the commands."
+        },
+        "view": [
+          {
+            "id": "store",
+            "layer": "map",
+            "label": "stored keys with value and expiry",
+            "value": "store"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answer of each command (index 0 is not used)",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Commands can restore any old state. How do you answer all reads without copying states?",
+    "back": "The states form a tree. Walk it depth first, apply on entry, undo on exit; counts by time go in a Fenwick tree."
+  },
+  "related": [
+    "all-ferries-run-except-cancelled",
+    "best-borewells-three-pipes-apart",
+    "cheapest-pass-within-ride-limit",
+    "fewest-swaps-to-copy-bead-hanging"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Settings jo expire hoti aur laut aati hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `q` hai. Agli `q` lines me har ek me ek command hai: `SET k v t`, `RESTORE x`, `GET k` ya `COUNT`.",
+      "output_format": "Har `GET` aur har `COUNT` ke liye ek line print karo.",
+      "constraints": "- `1 ≤ q ≤ 6 · 10^4`\n- `1 ≤ k ≤ 10^5`, `1 ≤ v ≤ 10^6`, `1 ≤ t ≤ 10^6`\n- command `i` par `RESTORE` me `0 ≤ x < i`\n- kam se kam ek command `GET` ya `COUNT` hai",
+      "statement_rules": {
+        "output_when_empty": "Gayab ya expired key ka GET NONE print karta hai, aur kuch alive na ho to COUNT 0 print karta hai.",
+        "ties": "Kisi key ka naya SET uski value aur expiry dono badal deta hai."
+      },
+      "hints": [
+        "Har state theek ek purani state se banti hai. Saari states milkar kaisi shape banati hain?",
+        "Wo tree banati hain. Use depth first chalo, neeche jaate waqt command lagao aur lautte waqt undo karo; tab sirf ek store chahiye.",
+        "COUNT ke liye stored keys ki expiry times par Fenwick tree rakho, aur current command number se badi ginlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawal ke liye states ki chain me peeche chalo aur use banane wale commands padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "States ka tree banao, undo ke saath depth first chalo, aur expiry times par Fenwick tree se alive keys gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Key 1 commands 1 se 3 tak alive hai. State 1 me sirf key 1 hai, aur command 6 par wo expire ho chuki hai, to COUNT 0."
+            },
+            {
+              "explanation": "Khali state par lautne ke baad key 7 nahi hai; state 1 restore karne se wo wapas aa jati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "settings-store-restore-and-exp-run",
+          "alt": "Pehla sample, states ke tree par: har branch apni settings ke saath visit hoti hai aur phir undo.",
+          "data": {
+            "steps": {
+              "set": {
+                "caption": "Command {node} key {a} ko store karta hai."
+              },
+              "get": {
+                "caption": "Command {node} key {a} maangta hai aur {answers[node]} milta hai."
+              },
+              "count": {
+                "caption": "Command {node} {answers[node]} alive keys ginta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, commands ke kram me."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Commands koi bhi purani state restore kar sakte hain. States copy kiye bina saare reads kaise doge?",
+        "back": "States tree banati hain. Depth first chalo, andar aate waqt lagao, lautte waqt undo karo; time wali ginti Fenwick tree me."
+      }
+    }
+  }
+}

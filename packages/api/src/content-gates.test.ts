@@ -82,6 +82,16 @@ describe("a DSA problem's gates", () => {
     expect(projected.kind === "problem" && projected.problem.question.stem).toMatch(/The shop is a tea stall\.$/);
   });
 
+  it("numbers a group that comes in parts on from part to part, so every id is its own", async () => {
+    const parts = dsaItem({ test_plan: [...dsaItem().test_plan, { group: "random_small", hidden: true, brute: false, gen: "random_list", args: [[3, 7001], [3, 7002]] }] });
+    const { run } = fakeRunner();
+    const out = await runGates("dsa-problem", parts, run);
+    expect(messages(out)).toEqual([]);
+    const ids = out.built!.tests!.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(projectionProblems(project("dsa-problem", parts, out.built))).toEqual([]);
+  });
+
   it("splits a run into requests the runner takes", async () => {
     const many = dsaItem({ test_plan: [...dsaItem().test_plan, { group: "random_small", hidden: true, gen: "random_list", args: Array.from({ length: 150 }, (_, i) => [3, 100 + i]) }] });
     const { run, requests } = fakeRunner();

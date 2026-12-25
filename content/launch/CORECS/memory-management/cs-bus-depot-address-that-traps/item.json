@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-bus-depot-address-that-traps",
+  "version": 1,
+  "title": "The 16-bit address that traps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "memory-management",
+  "tags": {
+    "topics": [
+      "memory-management"
+    ],
+    "patterns": [
+      "segmentation-translation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A bus depot controller has 16-bit logical addresses: the top 4 bits give the segment number and the low 12 bits the offset. A limit is the segment's length in bytes.\n\n| Segment | Base | Limit |\n|---|---|---|\n| 0 | 0x4000 | 0x0800 |\n| 1 | 0x1000 | 0x0300 |\n| 2 | 0x6000 | 0x0C00 |\n| 3 | 0x8000 | 0x0100 |\n\nWhich of these logical addresses causes a trap?",
+  "options": [
+    "0x07FF",
+    "0x2BFF",
+    "0x30FF",
+    "0x1300"
+  ],
+  "correct": 3,
+  "explanation": "One hex digit is 4 bits, so the first digit is the segment and the other three are the offset. An offset is valid only when **offset < limit**, so the valid offsets run from 0 to limit − 1.\n\n- 0x1300: segment 1, offset 0x300. The limit is 0x300, and 0x300 is not less than it: **trap**.\n- 0x07FF: segment 0, offset 0x7FF < 0x800, the last valid byte, at 0x47FF.\n- 0x2BFF: segment 2, offset 0xBFF < 0xC00, maps to 0x6BFF.\n- 0x30FF: segment 3, offset 0x0FF < 0x100, maps to 0x80FF.\n\nThe last three are each the final byte of their segment. Only 0x1300 is one byte past the end.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "treated the last byte of segment 0 as outside it"
+    },
+    {
+      "option": 1,
+      "mistake": "compared offset 0xBFF with the limit of segment 0 or 1"
+    },
+    {
+      "option": 2,
+      "mistake": "took the whole lower byte 0xFF as past the limit 0x100"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nlimits = [0x800, 0x300, 0xC00, 0x100]\nvalid = {(s << 12) | d for s, n in enumerate(limits) for d in range(n)}\nbad = [a for a in (0x1300, 0x07FF, 0x2BFF, 0x30FF) if a not in valid]\nassert len(bad) == 1\nprint(json.dumps({\"answer\": f\"0x{bad[0]:04X}\"}))\n",
+  "revision_card": {
+    "front": "Is an offset equal to the segment limit valid?",
+    "back": "No. Valid offsets are 0 to limit − 1."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Trap karne wala 16-bit address",
+      "stem": "Ek bus depot controller ke logical address 16-bit ke hain: upar ke 4 bits segment number aur neeche ke 12 bits offset batate hain. Limit segment ki lambai bytes me hai.\n\n| Segment | Base | Limit |\n|---|---|---|\n| 0 | 0x4000 | 0x0800 |\n| 1 | 0x1000 | 0x0300 |\n| 2 | 0x6000 | 0x0C00 |\n| 3 | 0x8000 | 0x0100 |\n\nIn me se kaunsa logical address trap karega?",
+      "options": [
+        "0x07FF",
+        "0x2BFF",
+        "0x30FF",
+        "0x1300"
+      ],
+      "explanation": "Ek hex digit 4 bits ka hota hai, isliye pehla digit segment hai aur baaki teen offset. Offset tabhi valid hai jab **offset < limit**, yaani valid offsets 0 se limit − 1 tak.\n\n- 0x1300: segment 1, offset 0x300. Limit 0x300 hai, aur 0x300 usse chhota nahi: **trap**.\n- 0x07FF: segment 0, offset 0x7FF < 0x800, aakhri valid byte, 0x47FF par.\n- 0x2BFF: segment 2, offset 0xBFF < 0xC00, 0x6BFF par map.\n- 0x30FF: segment 3, offset 0x0FF < 0x100, 0x80FF par map.\n\nAakhri teen apne-apne segment ke antim byte hain. Sirf 0x1300 ant se ek byte aage hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "segment 0 ke aakhri byte ko bahar maan liya"
+        },
+        {
+          "option": 1,
+          "mistake": "offset 0xBFF ko segment 0 ya 1 ki limit se mila diya"
+        },
+        {
+          "option": 2,
+          "mistake": "offset 0xFF ko limit 0x100 se bahar maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Offset segment limit ke barabar ho to valid?",
+        "back": "Nahi. Valid offsets 0 se limit − 1 tak."
+      }
+    }
+  }
+}

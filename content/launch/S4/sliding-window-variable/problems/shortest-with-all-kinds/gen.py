@@ -14,6 +14,9 @@
 #   runs     - the sweets come in long runs of the same sweet
 #   tie      - the same k sweets repeat in shuffled rounds: many shortest blocks of equal length
 #   one      - every stall sells the same sweet
+#   middle   - every sweet appears once, far apart, early in the row; near the middle all k sweets
+#              stand next to each other: the first block that covers everything is not the answer
+
 import random
 import sys
 
@@ -63,6 +66,16 @@ elif mode == "tie":
     a = a[:n]
 elif mode == "one":
     a = [rng.randint(1, vmax)] * n
+elif mode == "middle":
+    kinds = pick(k)
+    filler = kinds[0]
+    a = [filler] * n
+    for i in range(1, len(kinds)):
+        a[i * (n // 3) // len(kinds)] = kinds[i]
+    block = kinds[:]
+    rng.shuffle(block)
+    at = n // 2
+    a[at:at + len(block)] = block
 else:
     raise SystemExit("unknown mode " + mode)
 

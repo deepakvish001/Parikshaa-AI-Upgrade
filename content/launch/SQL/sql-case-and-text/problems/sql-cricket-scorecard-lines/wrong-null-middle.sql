@@ -1,0 +1,11 @@
+SELECT batter_id,
+       printf('#%03d ', shirt_no)
+       || substr(first_name, 1, 1) || '.'
+       || substr(middle_name, 1, 1) || '.'
+       || ' ' || last_name || ' '
+       || CASE
+            WHEN runs IS NULL THEN 'DNB'
+            ELSE runs || CASE WHEN is_out = 0 THEN '*' ELSE '' END || ' (' || balls || ')'
+          END AS card_line
+FROM batters
+ORDER BY shirt_no;

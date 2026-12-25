@@ -1,0 +1,514 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-shop-front-shelf",
+  "version": 1,
+  "title": "The Shop's Front Shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "collections-ordereddict"
+    ],
+    "patterns": [
+      "ordereddict-move-to-end"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop story and tests; the classic recently-used cache with an added rule that pushes an item to the front.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Then `q` lines follow: `S item` (sold), `C item` (complaint) or `P` (print the shelf).",
+  "output_format": "For every `P`, one line with the items from front to back separated by spaces, or `-` if the shelf is empty.",
+  "constraints": "- `1 ≤ k ≤ 50`\n- `1 ≤ q ≤ 4000`\n- item names have `1` to `6` lowercase letters\n- there is at least one `P`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty shelf prints `-`. There is always at least one `P`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sale-does-not-move.py"
+      },
+      "expect": "WA",
+      "why": "Assigning to a key that exists keeps its old place in the order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-complaint-goes-back.py"
+      },
+      "expect": "WA",
+      "why": "move_to_end without last=False sends the item to the back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-newest.py"
+      },
+      "expect": "WA",
+      "why": "popitem() with no argument removes the last item, the one just added."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nS soap\nS milk\nS soap\nS rice\nP\nC milk\n",
+          "expected": "soap rice\n",
+          "explanation": "Selling soap again moves it behind milk. Rice then makes three items, so milk at the front leaves. The last complaint is about milk, which is gone."
+        },
+        {
+          "input": "3 6\nS tea\nS oil\nS salt\nC salt\nP\nP\n",
+          "expected": "salt tea oil\nsalt tea oil\n",
+          "explanation": "The complaint brings salt from the back to the front."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nC tea\nP\n",
+          "note": "complaint on an empty shelf"
+        },
+        {
+          "input": "1 2\nS tea\nP\n",
+          "note": "one sale"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nS tea\nS oil\nP\nP\n",
+          "note": "a shelf of one"
+        },
+        {
+          "input": "50 4\nS tea\nS oil\nS tea\nP\n",
+          "note": "the widest shelf, few items"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\nS tea\nS oil\nC oil\nS salt\nP\n",
+          "note": "a complaint then overflow drops that item"
+        },
+        {
+          "input": "2 5\nS tea\nS oil\nS tea\nS salt\nP\n",
+          "note": "a sale saves an item from leaving"
+        },
+        {
+          "input": "2 4\nS tea\nS tea\nS tea\nP\n",
+          "note": "same item again and again"
+        },
+        {
+          "input": "2 4\nS tea\nC oil\nS oil\nP\n",
+          "note": "complaint about a missing item"
+        },
+        {
+          "input": "3 5\nS tea\nS oil\nC tea\nS salt\nP\n",
+          "note": "complaint on the front item"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nP\nC tea\nP\n",
+          "note": "nothing was ever sold"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          14,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          15,
+          3,
+          "sales"
+        ],
+        [
+          5,
+          3,
+          15,
+          5,
+          "complaints"
+        ],
+        [
+          6,
+          1,
+          12,
+          2,
+          "complaints"
+        ],
+        [
+          7,
+          4,
+          20,
+          6,
+          "sales"
+        ],
+        [
+          8,
+          2,
+          16,
+          4,
+          "prints"
+        ],
+        [
+          9,
+          3,
+          18,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          20,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          20,
+          3,
+          "complaints"
+        ],
+        [
+          12,
+          3,
+          20,
+          6,
+          "prints"
+        ],
+        [
+          13,
+          4,
+          16,
+          5,
+          "complaints"
+        ],
+        [
+          14,
+          6,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          20,
+          3,
+          "sales"
+        ],
+        [
+          16,
+          3,
+          20,
+          4,
+          "sales"
+        ],
+        [
+          17,
+          2,
+          12,
+          6,
+          "prints"
+        ],
+        [
+          18,
+          5,
+          20,
+          8,
+          "complaints"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          4000,
+          80,
+          "mix"
+        ],
+        [
+          22,
+          50,
+          4000,
+          60,
+          "complaints"
+        ],
+        [
+          23,
+          10,
+          4000,
+          15,
+          "mix"
+        ],
+        [
+          24,
+          50,
+          4000,
+          500,
+          "sales"
+        ],
+        [
+          25,
+          1,
+          3000,
+          3,
+          "prints"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          4000,
+          51,
+          "sales"
+        ],
+        [
+          32,
+          50,
+          4000,
+          52,
+          "complaints"
+        ],
+        [
+          33,
+          2,
+          4000,
+          3,
+          "complaints"
+        ],
+        [
+          34,
+          50,
+          4000,
+          50,
+          "mix"
+        ],
+        [
+          35,
+          1,
+          3000,
+          2,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need to know both whether an item is there and the order of the items.",
+    "`OrderedDict` can move one of its keys to either end, and can remove the first key.",
+    "Use `move_to_end(item)` for a sale, `move_to_end(item, last=False)` for a complaint and `popitem(last=False)` when there are too many."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Keep a plain list and remove and insert the item by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "An OrderedDict finds a key and moves it to either end in constant time; only printing walks the shelf."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep keys in an order that you can change?",
+    "back": "OrderedDict: move_to_end(key) sends it last, move_to_end(key, last=False) first, popitem(last=False) removes the first."
+  },
+  "related": [
+    "py-last-balls-on-scoreboard",
+    "py-night-duty-circle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ki Aage wali Shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Phir `q` lines hain: `S item` (bika), `C item` (complaint) ya `P` (shelf print karo).",
+      "output_format": "Har `P` ke liye ek line: items front se back tak, space se alag, ya shelf khaali ho to `-`.",
+      "constraints": "- `1 ≤ k ≤ 50`\n- `1 ≤ q ≤ 4000`\n- item names have `1` to `6` lowercase letters\n- there is at least one `P`",
+      "statement_rules": {
+        "output_when_empty": "Khaali shelf `-` print karti hai. Kam se kam ek `P` hamesha hota hai."
+      },
+      "hints": [
+        "Tumhe jaanna hai ki item hai ya nahi, aur items ka order bhi.",
+        "`OrderedDict` apni kisi key ko dono siron mein se kahin bhi le ja sakta hai, aur pehli key hata sakta hai.",
+        "Sale par `move_to_end(item)`, complaint par `move_to_end(item, last=False)` aur items zyada hon to `popitem(last=False)` use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek sada list rakho aur item ko haath se hatao aur daalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "OrderedDict key dhoondhna aur kisi sire par le jaana constant time mein karta hai; sirf print poori shelf padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Soap dobara bikne par milk ke peeche jaata hai. Phir rice se teen items ho jaate hain, isliye front wala milk hat jaata hai. Aakhri complaint milk ki hai, jo ab hai hi nahi."
+            },
+            {
+              "explanation": "Complaint salt ko back se front par le aati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Keys ko aise order mein kaise rakhein jise badla ja sake?",
+        "back": "OrderedDict: move_to_end(key) use aakhir mein, move_to_end(key, last=False) shuru mein bhejta hai, popitem(last=False) pehli key hatata hai."
+      }
+    }
+  }
+}

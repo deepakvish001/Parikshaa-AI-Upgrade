@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-post-office-parcel-window-order",
+  "version": 1,
+  "title": "Which parcel goes next",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "priority-queue",
+      "comparators"
+    ],
+    "patterns": [
+      "custom-comparator",
+      "tie-breaking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a priority queue with several keys and a tie rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `A cls grams`, `S` or `R`. Parcels get the ids `1, 2, 3, ...` in the order they are added.",
+  "output_format": "For every `S` and `R` print the id of the next parcel, or `-1` if none waits. At the end print `left` and the number still waiting.",
+  "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ cls ≤ 3`\n- `1 ≤ grams ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "cls",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "grams",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line `left k` is always printed.",
+    "ties": "Equal class and weight: the smaller stamp goes first."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-id-breaks-ties.cpp"
+      },
+      "expect": "WA",
+      "why": "Breaks ties by the parcel id, so a parcel sent back keeps its old place."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-tie-rule.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares only class and weight, so equal parcels come out in whatever order the heap holds them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-weight-before-class.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks at the weight first, so a light ordinary parcel passes a heavy urgent one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nA 2 500\nA 1 900\nA 2 500\nS\nS\nS\n",
+          "expected": "2\n1\n3\nleft 0\n",
+          "explanation": "Parcel 2 has class 1 and goes first. Parcels 1 and 3 are equal in class and weight, so the earlier stamp, parcel 1, goes first."
+        },
+        {
+          "input": "5\nA 3 100\nA 3 100\nR\nS\nS\n",
+          "expected": "1\n2\n1\nleft 0\n",
+          "explanation": "Parcel 1 is next and is sent back with a new stamp, so parcel 2 is now ahead of it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nS\n",
+          "note": "serve from an empty line"
+        },
+        {
+          "input": "1\nA 1 1\n",
+          "note": "one parcel only added"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nA 3 1000000000\nA 3 1\nS\nS\n",
+          "note": "largest weight against smallest"
+        },
+        {
+          "input": "4\nA 2 7\nR\nR\nS\n",
+          "note": "send back the only parcel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nR\nS\nR\n",
+          "note": "send back on an empty line"
+        },
+        {
+          "input": "4\nA 3 1\nA 1 1000000000\nS\nS\n",
+          "note": "class beats weight"
+        },
+        {
+          "input": "7\nA 2 2\nA 2 2\nA 2 2\nR\nR\nR\nS\n",
+          "note": "three equal parcels turning round"
+        },
+        {
+          "input": "5\nA 1 5\nA 2 5\nR\nR\nS\n",
+          "note": "sent back but still alone in its class"
+        },
+        {
+          "input": "6\nA 2 9\nA 2 8\nS\nA 2 7\nS\nS\n",
+          "note": "a lighter parcel arrives later"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nA 1 3\nA 2 3\nA 3 3\n",
+          "note": "nothing is ever served"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "oneclass"
+        ],
+        [
+          3,
+          17,
+          "same"
+        ],
+        [
+          4,
+          43,
+          "back"
+        ],
+        [
+          5,
+          8,
+          "drain"
+        ],
+        [
+          6,
+          15,
+          "big"
+        ],
+        [
+          7,
+          46,
+          "wide"
+        ],
+        [
+          8,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          13,
+          "oneclass"
+        ],
+        [
+          10,
+          49,
+          "same"
+        ],
+        [
+          11,
+          4,
+          "back"
+        ],
+        [
+          12,
+          11,
+          "drain"
+        ],
+        [
+          13,
+          52,
+          "big"
+        ],
+        [
+          14,
+          25,
+          "wide"
+        ],
+        [
+          15,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          55,
+          "oneclass"
+        ],
+        [
+          17,
+          23,
+          "same"
+        ],
+        [
+          18,
+          7,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "mix"
+        ],
+        [
+          102,
+          29999,
+          "wide"
+        ],
+        [
+          103,
+          29998,
+          "back"
+        ],
+        [
+          104,
+          29997,
+          "big"
+        ],
+        [
+          105,
+          29996,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "same"
+        ],
+        [
+          202,
+          30000,
+          "back"
+        ],
+        [
+          203,
+          30000,
+          "oneclass"
+        ],
+        [
+          204,
+          30000,
+          "big"
+        ],
+        [
+          205,
+          30000,
+          "drain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`priority_queue` puts on top the item that no other item beats. Your function answers: must `a` come after `b`?",
+    "Compare one key at a time, and move to the next key only when this one is equal.",
+    "Return `a.cls > b.cls` if the classes differ, then the same for `grams`, then `a.stamp > b.stamp`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a plain list and search all of it for the next parcel every time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A priority queue with a comparator that compares class, then weight, then stamp."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does the comparator of a `priority_queue` answer?",
+    "back": "It answers \"must `a` come after `b`?\". The top is the item that comes after nobody. Compare key by key, and put a unique key last."
+  },
+  "related": [
+    "cpp-railway-waiting-board-order",
+    "cpp-hospital-ward-next-patient"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agla parcel kaunsa",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `A cls grams`, `S` ya `R` hota hai. Parcels ko jodne ke order mein ids `1, 2, 3, ...` milti hain.",
+      "output_format": "Har `S` aur `R` ke liye agle parcel ki id print karo, koi na ho to `-1`. Ant mein `left` aur bache hue parcels ki ginti print karo.",
+      "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ cls ≤ 3`\n- `1 ≤ grams ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri line `left k` hamesha print hoti hai.",
+        "ties": "Class aur weight barabar: chhota stamp pehle."
+      },
+      "hints": [
+        "`priority_queue` top par wo item rakhta hai jise koi hara nahi sakta. Tumhara function batata hai: kya `a` ko `b` ke baad aana hai?",
+        "Ek baar mein ek key compare karo, agli key tabhi dekho jab ye barabar ho.",
+        "Classes alag hon to `a.cls > b.cls` return karo, phir `grams` ke liye wahi, phir `a.stamp > b.stamp`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saadi list rakho aur har baar agla parcel poori list mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Priority queue jiska comparator pehle class, phir weight, phir stamp compare karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Parcel 2 ki class 1 hai, wo pehle. Parcel 1 aur 3 ki class aur weight same hain, isliye chhote stamp wala parcel 1 pehle."
+            },
+            {
+              "explanation": "Parcel 1 agla hai aur naye stamp ke saath wapas jaata hai, isliye ab parcel 2 uske aage hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`priority_queue` ka comparator kya batata hai?",
+        "back": "Wo batata hai \"kya `a` ko `b` ke baad aana hai?\". Top wo item hai jo kisi ke baad nahi aata. Ek ek key compare karo, aur unique key sabse aakhir mein rakho."
+      }
+    }
+  }
+}

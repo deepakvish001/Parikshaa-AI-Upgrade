@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-film-set-help-desk",
+  "version": 1,
+  "title": "The help desk on the film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "functions"
+    ],
+    "patterns": [
+      "docstrings",
+      "annotations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a program reading a function's docstring and annotations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Functions in depth",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `help <name>` or `call <name> <words...>`, with one word for each parameter.",
+  "output_format": "For `help`, two lines: the signature built from the annotations, then the docstring. For `call`, the returned value on one line.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ takes, minutes, crew, extras, take ≤ 1000`\n- `0 ≤ hours, limit ≤ 24`\n- `scene` is a word of up to `8` letters and digits; it may start with `0`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line to answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-comment-not-docstring.py"
+      },
+      "expect": "WA",
+      "why": "A comment is not a docstring, so the help text is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scene-as-number.py"
+      },
+      "expect": "WA",
+      "why": "Annotating the scene code as int drops its leading zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spare-rounds-down.py"
+      },
+      "expect": "WA",
+      "why": "A group smaller than ten gets no spare packet."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\ncall meal_packets 12 8\nhelp slate\n",
+          "expected": "22\nslate(scene: str, take: int) -> str\nText for the clapper board.\n",
+          "explanation": "`20` people need `2` spare packets, so `22`. The help shows the annotations and then the docstring of `slate`."
+        },
+        {
+          "input": "3\ncall slate 007 3\ncall ran_late 8.5 8\ncall shoot_minutes 12A 4 15\n",
+          "expected": "scene 007 take 3\nTrue\n12A: 60 min\n",
+          "explanation": "The scene stays `007` because it is annotated `str`. `8.5` is more than `8`, and `4` takes of `15` minutes are `60`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nhelp meal_packets\n",
+          "note": "one help line"
+        },
+        {
+          "input": "1\ncall meal_packets 0 0\n",
+          "note": "nobody to feed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ncall shoot_minutes ABCDEFGH 1000 1000\ncall meal_packets 1000 1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\ncall ran_late 24 24\ncall ran_late 24 0\n",
+          "note": "latest hours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nhelp shoot_minutes\nhelp meal_packets\nhelp slate\nhelp ran_late\n",
+          "note": "every help"
+        },
+        {
+          "input": "2\ncall slate 000 0\ncall shoot_minutes 05 2 3\n",
+          "note": "leading zeros"
+        },
+        {
+          "input": "2\ncall meal_packets 5 5\ncall meal_packets 10 1\n",
+          "note": "exactly ten and one more"
+        },
+        {
+          "input": "2\ncall meal_packets 1 0\ncall meal_packets 4 5\n",
+          "note": "fewer than ten"
+        },
+        {
+          "input": "2\ncall ran_late 8.0 8\ncall ran_late 8.5 9\n",
+          "note": "a tie in hours"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ncall shoot_minutes 1 0 500\ncall slate A 1000\n",
+          "note": "zero minutes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          4,
+          "zeros"
+        ],
+        [
+          3,
+          5,
+          "tie"
+        ],
+        [
+          4,
+          6,
+          "help"
+        ],
+        [
+          5,
+          7,
+          "calls"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          9,
+          "small"
+        ],
+        [
+          8,
+          10,
+          "zeros"
+        ],
+        [
+          9,
+          3,
+          "tie"
+        ],
+        [
+          10,
+          4,
+          "help"
+        ],
+        [
+          11,
+          5,
+          "calls"
+        ],
+        [
+          12,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          7,
+          "small"
+        ],
+        [
+          14,
+          8,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          2000,
+          "small"
+        ],
+        [
+          102,
+          2000,
+          "zeros"
+        ],
+        [
+          103,
+          2000,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          2000,
+          "zeros"
+        ],
+        [
+          202,
+          2000,
+          "tie"
+        ],
+        [
+          203,
+          2000,
+          "calls"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A comment is thrown away by Python; a string as the first line of a function body is kept.",
+    "Write each parameter as `name: type`, and the return type after `->`.",
+    "A scene code such as `007` must stay text, so its annotation is `str`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep your own table of help texts and types and pick the case by name with `if`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Each function carries its own annotations and docstring, so the one driver can serve them all."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Where does Python keep a function's help text and type notes?",
+    "back": "In `fn.__doc__` and `fn.__annotations__`. Annotations are only notes: Python does not convert or check by itself."
+  },
+  "related": [
+    "py-window-ticket-counters",
+    "py-farm-tank-controls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set ka help desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `help <name>` ya `call <name> <words...>` hai, har parameter ke liye ek word.",
+      "output_format": "`help` ke liye do lines: annotations se bana signature, phir docstring. `call` ke liye return hui value ek line mein.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ takes, minutes, crew, extras, take ≤ 1000`\n- `0 ≤ hours, limit ≤ 24`\n- `scene` is a word of up to `8` letters and digits; it may start with `0`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Comment ko Python phenk deta hai; function body ki pehli line wali string rakhi jaati hai.",
+        "Har parameter `name: type` likho, aur return type `->` ke baad.",
+        "Scene code jaise `007` text hi rehna chahiye, isliye uski annotation `str` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Help text aur types ki apni table rakho aur naam se `if` laga kar case chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har function apni annotations aur docstring saath rakhta hai, isliye ek hi driver sabko sambhal leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`20` logon ko `2` spare packets chahiye, to `22`. Help mein `slate` ki annotations aur phir docstring dikhti hai."
+            },
+            {
+              "explanation": "Scene `007` hi rehta hai kyunki annotation `str` hai. `8.5`, `8` se zyada hai, aur `15` minute ke `4` takes `60` hue."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Python function ka help text aur type notes kahan rakhta hai?",
+        "back": "`fn.__doc__` aur `fn.__annotations__` mein. Annotations sirf notes hain: Python khud convert ya check nahi karta."
+      }
+    }
+  }
+}

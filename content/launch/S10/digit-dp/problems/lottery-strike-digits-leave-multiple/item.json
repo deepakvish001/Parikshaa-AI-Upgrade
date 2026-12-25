@@ -1,0 +1,642 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lottery-strike-digits-leave-multiple",
+  "version": 1,
+  "title": "Strike out digits and win",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2040,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "bit-manipulation",
+      "automata"
+    ],
+    "patterns": [
+      "digit-dp",
+      "set-of-remainders-state",
+      "absorbing-win"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own lottery story with our own numbers and tests; keeping the set of reachable remainders as a state is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 311
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with two integers `N` and `k`.",
+  "output_format": "Print the number of lucky tickets.",
+  "constraints": "- `1 ≤ N ≤ 10^18`\n- `1 ≤ k ≤ 16`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no ticket is lucky, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-counts.py"
+      },
+      "expect": "WA",
+      "why": "Lets the single digit 0 count as a multiple of k, although 0 is not positive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cannot-start-later.py"
+      },
+      "expect": "WA",
+      "why": "Lets a kept number begin only while nothing has been kept, so later starting digits are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-must-extend.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a digit may be struck out and drops the old remainders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-zero-ticket.py"
+      },
+      "expect": "WA",
+      "why": "The losers include the ticket 0, which was never sold, and this is not corrected."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ticket-by-ticket.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every choice of digits for every ticket, far too slow for 10^18 tickets."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1000 5\n",
+          "expected": "416\n",
+          "explanation": "A ticket is lucky when it has a digit 5, or a 0 after another nonzero digit. The unlucky ones up to 1000 use only the other eight digits: 8 + 64 + 512 = 584 of them, and 1000 − 584 = 416."
+        },
+        {
+          "input": "30 7\n",
+          "expected": "6\n",
+          "explanation": "The lucky tickets are 7, 14, 17, 21, 27 and 28. Ticket 17 keeps the 7, and 14, 21 and 28 are multiples of 7 themselves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n",
+          "note": "one ticket, lucky"
+        },
+        {
+          "input": "1 2\n",
+          "note": "one ticket, not lucky"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 10\n",
+          "note": "first ticket with a zero"
+        },
+        {
+          "input": "16 16\n",
+          "note": "the first multiple of the largest k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "132 4\n",
+          "note": "only a kept subsequence that is not contiguous works"
+        },
+        {
+          "input": "1000 11\n",
+          "note": "zeros must not count alone"
+        },
+        {
+          "input": "100000 1\n",
+          "note": "every ticket is lucky"
+        },
+        {
+          "input": "12 13\n",
+          "note": "no ticket is lucky"
+        },
+        {
+          "input": "14 14\n",
+          "note": "the lucky ticket is N itself"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100000 2\n",
+          "note": "nearly all tickets are lucky"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          "tiny"
+        ],
+        [
+          3,
+          "tiny"
+        ],
+        [
+          4,
+          "tiny"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "small"
+        ],
+        [
+          9,
+          "prime"
+        ],
+        [
+          10,
+          "prime"
+        ],
+        [
+          11,
+          "prime"
+        ],
+        [
+          12,
+          "prime"
+        ],
+        [
+          13,
+          "even"
+        ],
+        [
+          14,
+          "even"
+        ],
+        [
+          15,
+          "even"
+        ],
+        [
+          16,
+          "zeros"
+        ],
+        [
+          17,
+          "zeros"
+        ],
+        [
+          18,
+          "zeros"
+        ],
+        [
+          19,
+          "nine"
+        ],
+        [
+          20,
+          "nine"
+        ],
+        [
+          21,
+          "nine"
+        ],
+        [
+          22,
+          "small"
+        ],
+        [
+          31,
+          "small"
+        ],
+        [
+          32,
+          "prime"
+        ],
+        [
+          33,
+          "even"
+        ],
+        [
+          34,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "random",
+          7
+        ],
+        [
+          42,
+          "random",
+          12
+        ],
+        [
+          43,
+          "random",
+          13
+        ],
+        [
+          44,
+          "random",
+          15
+        ],
+        [
+          45,
+          "random",
+          11
+        ],
+        [
+          46,
+          "random",
+          9
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "top",
+          16
+        ],
+        [
+          52,
+          "nines",
+          16
+        ],
+        [
+          53,
+          "top",
+          13
+        ],
+        [
+          54,
+          "nines",
+          14
+        ],
+        [
+          55,
+          "top",
+          10
+        ],
+        [
+          56,
+          "random",
+          16
+        ],
+        [
+          57,
+          "top",
+          1
+        ],
+        [
+          58,
+          "top",
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Reading a ticket from left to right, what do you need to remember about all the numbers you could have kept so far?",
+    "Only their remainders by `k`. That is a set of at most `k` values, which fits in the bits of one integer.",
+    "A new digit `d` turns the set `S` into `S`, plus `10r + d` for each `r` in `S`, plus `d` itself if `d > 0`. Once `0` is in the set the ticket has won, so stop tracking those and count the losers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N · D · k)",
+      "space": "O(2^D)",
+      "summary": "For each ticket try every choice of digits to keep and test the number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S · 10 · (k + D))",
+      "space": "O(S)",
+      "summary": "A digit DP whose state is the set of remainders of the positive numbers that can be kept; sets holding 0 have won, and only a few thousand losing sets can ever appear."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lottery-strike-digits-leave-mu-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The run reads the digits of N and keeps, for each set of remainders that has not won yet, how many prefixes lead to it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "k",
+          "ch",
+          "loose",
+          "tight"
+        ],
+        "steps": {
+          "digit": {
+            "caption": "After the digit {ch} of N, {len(loose)} remainder sets are still open below N.",
+            "focus": {
+              "layer": "vars",
+              "at": "'ch'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: all tickets minus the losing ones."
+        },
+        "view": [
+          {
+            "id": "loose",
+            "layer": "map",
+            "label": "losing sets below N: set number → how many prefixes",
+            "value": "loose"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "ch",
+              "tight"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count numbers with a subsequence divisible by small k. What is the state?",
+    "back": "The set of remainders of all subsequences, as a bit mask. Adding d: S ∪ (10·S + d) ∪ {d if d > 0}. A set with 0 has won, so track only the losers."
+  },
+  "related": [
+    "lottery-ticket-tear-equal-halves",
+    "two-pickers-on-one-tape"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Digits kaato aur jeeto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me do integers `N` aur `k`.",
+      "output_format": "Lucky tickets ki ginti print karo.",
+      "constraints": "- `1 ≤ N ≤ 10^18`\n- `1 ≤ k ≤ 16`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi ticket lucky nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "Ticket ko left se right padhte hue, ab tak bach sakne wale saare numbers ke baare me kya yaad rakhna hai?",
+        "Sirf unke `k` se remainders. Ye zyada se zyada `k` values ka set hai, jo ek integer ke bits me aa jaata hai.",
+        "Naya digit `d` set `S` se ye banata hai: `S`, `S` ke har `r` ke liye `10r + d`, aur agar `d > 0` to `d` khud. Set me `0` aate hi ticket jeet gaya, to un sets ko track mat karo aur haarne wale gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ticket ke liye rakhne wale digits ka har choice try karo aur number test karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Digit DP jiski state rakhe ja sakne wale positive numbers ke remainders ka set hai; 0 wale sets jeet chuke, aur kuch hazaar haarne wale sets hi kabhi bante hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ticket tab lucky hai jab usme digit 5 ho, ya kisi nonzero digit ke baad 0 ho. 1000 tak unlucky tickets sirf baaki aath digits se bante hain: 8 + 64 + 512 = 584, aur 1000 − 584 = 416."
+            },
+            {
+              "explanation": "Lucky tickets 7, 14, 17, 21, 27 aur 28 hain. Ticket 17 me 7 bachta hai, aur 14, 21, 28 khud 7 ke multiples hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lottery-strike-digits-leave-mu-run",
+          "alt": "Pehla sample. Run N ke digits padhta hai aur har abhi tak na jeete remainder set ke liye rakhta hai ki kitne prefixes wahan pahunchte hain.",
+          "data": {
+            "steps": {
+              "digit": {
+                "caption": "N ke digit {ch} ke baad N se neeche abhi {len(loose)} remainder sets khule hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare tickets me se haarne wale ghata diye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo numbers gino jinki koi subsequence chhote k se divisible ho. State kya?",
+        "back": "Saari subsequences ke remainders ka set, bit mask me. d jodne par: S ∪ (10·S + d) ∪ {d agar d > 0}. 0 wala set jeet chuka, to sirf haarne wale track karo."
+      }
+    }
+  }
+}

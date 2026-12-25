@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-metro-ticket-segment-table-check",
+  "version": 1,
+  "title": "Two references through a segment table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "memory-management",
+  "tags": {
+    "topics": [
+      "memory-management"
+    ],
+    "patterns": [
+      "segmentation-translation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A metro ticket program uses segmentation. A limit is the segment's length in bytes.\n\n| Segment | Base | Limit |\n|---|---|---|\n| 0 | 4300 | 600 |\n| 1 | 1200 | 900 |\n| 2 | 7000 | 450 |\n| 3 | 2600 | 300 |\n\nWhat happens for the logical addresses (segment 1, offset 640) and then (segment 3, offset 340)?",
+  "options": [
+    "1840, then 2940",
+    "1840, then a trap",
+    "A trap, then a trap",
+    "2100, then a trap"
+  ],
+  "correct": 1,
+  "explanation": "For (s, d) the hardware first checks `d < limit` of segment s. If it holds, physical address = base + d; if not, it traps to the operating system.\n\n- (1, 640): 640 < 900, so the address is 1200 + 640 = **1840**.\n- (3, 340): 340 is not less than 300, so it is a **trap**.\n\n\"1840, then 2940\" skips the check: 2940 lies beyond segment 3, in memory that may belong to someone else. \"A trap, then a trap\" uses the wrong row, since 640 is well within 900. \"2100, then a trap\" adds the limit, which gives the address just past the end of segment 1, not the byte asked for.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "added the base without checking the limit of segment 3"
+    },
+    {
+      "option": 2,
+      "mistake": "compared the first offset with the limit of another segment, such as 600"
+    },
+    {
+      "option": 3,
+      "mistake": "added the limit of segment 1 to its base and ignored the offset"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ntable = {0: (4300, 600), 1: (1200, 900), 2: (7000, 450), 3: (2600, 300)}\ndef go(s, d):\n    base, limit = table[s]\n    cells = range(base, base + limit)\n    return str(cells[d]) if d < len(cells) else \"a trap\"\nprint(json.dumps({\"answer\": f\"{go(1, 640)}, then {go(3, 340)}\"}))\n",
+  "revision_card": {
+    "front": "Segmentation address translation?",
+    "back": "Check offset < limit, then base + offset; otherwise trap."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Segment table se do references",
+      "stem": "Ek metro ticket program segmentation use karta hai. Limit segment ki lambai bytes me hai.\n\n| Segment | Base | Limit |\n|---|---|---|\n| 0 | 4300 | 600 |\n| 1 | 1200 | 900 |\n| 2 | 7000 | 450 |\n| 3 | 2600 | 300 |\n\nLogical address (segment 1, offset 640) aur phir (segment 3, offset 340) ke liye kya hoga?",
+      "options": [
+        "1840, phir 2940",
+        "1840, phir trap",
+        "Trap, phir trap",
+        "2100, phir trap"
+      ],
+      "explanation": "(s, d) ke liye hardware pehle check karta hai ki `d < limit` (segment s ki). Sahi ho to physical address = base + d; nahi to operating system ko trap.\n\n- (1, 640): 640 < 900, isliye address 1200 + 640 = **1840**.\n- (3, 340): 340, 300 se chhota nahi, isliye **trap**.\n\n\"1840, phir 2940\" check chhod deta hai: 2940 segment 3 ke bahar hai, aisi memory me jo kisi aur ki ho sakti hai. \"Trap, phir trap\" galat row leta hai, kyunki 640, 900 ke andar hai. \"2100, phir trap\" limit jodta hai, jo segment 1 ke ant ke theek baad ka address hai, maanga gaya byte nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "segment 3 ki limit check kiye bina base jod diya"
+        },
+        {
+          "option": 2,
+          "mistake": "pehle offset ko kisi aur segment ki limit, jaise 600, se mila diya"
+        },
+        {
+          "option": 3,
+          "mistake": "segment 1 ke base me offset ki jagah limit jod di"
+        }
+      ],
+      "revision_card": {
+        "front": "Segmentation me address translation?",
+        "back": "Offset < limit check karo, phir base + offset; warna trap."
+      }
+    }
+  }
+}

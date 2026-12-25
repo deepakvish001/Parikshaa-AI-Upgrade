@@ -1,0 +1,364 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-relay-two-leg-pairs",
+  "version": 1,
+  "title": "Picking the relay pair",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ufuncs"
+    ],
+    "patterns": [
+      "ufunc-outer",
+      "all-pairs-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a table of all pairs, with two different roles and no one used twice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of squads. Each squad takes three lines: `n mark`, then the `n` values of `first`, then the `n` values of `second`.",
+  "output_format": "For every squad print one line: `best i j good`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `2 ≤ n ≤ 600`\n- the sum of `n` over all squads is at most `3000`\n- `1 ≤ first[i], second[i] ≤ 100000`\n- `0 ≤ mark ≤ 200000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 600
+    },
+    {
+      "name": "mark",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With `n ≥ 2` there is always a team.",
+    "ties": "Smallest `i` first, then smallest `j`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-runner-twice.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the diagonal, so one runner can be picked for both legs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-unordered-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the upper triangle, so the later-numbered runner can never start."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-below.py"
+      },
+      "expect": "WA",
+      "why": "Counts only teams strictly below the mark, although a time equal to the mark is good."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 27\n10 12 11\n17 15 13\n",
+          "expected": "23 0 2 4\n",
+          "explanation": "The team times are `25 23` for runner 0 first, `29 25` for runner 1 and `28 26` for runner 2. The best is `23` with runners 0 and 2; four teams are at most `27`."
+        },
+        {
+          "input": "2\n2 100\n30 80\n20 70\n2 0\n1 1\n1 1\n",
+          "expected": "100 0 1 2\n2 0 1 0\n",
+          "explanation": "In the first squad runner 0 first gives `30 + 70` and runner 1 first gives `80 + 20`. Both take `100`, so the tie goes to the smaller `i`, and both are within the mark."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n1 2\n2 1\n",
+          "note": "two runners"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 200000\n100000 100000\n100000 100000\n",
+          "note": "largest times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 12\n1 9 9\n1 9 9\n",
+          "note": "one runner is best at both legs"
+        },
+        {
+          "input": "1\n4 6\n9 9 9 1\n5 9 9 9\n",
+          "note": "the best starter has a high number"
+        },
+        {
+          "input": "2\n3 10\n5 5 5\n5 5 5\n4 9\n5 5 5 5\n5 5 5 5\n",
+          "note": "every team ties"
+        },
+        {
+          "input": "1\n3 0\n4 5 6\n7 8 9\n",
+          "note": "nothing reaches the mark"
+        },
+        {
+          "input": "1\n3 200000\n4 5 6\n7 8 9\n",
+          "note": "every team reaches the mark"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          5,
+          "ties"
+        ],
+        [
+          2,
+          8,
+          6,
+          "star"
+        ],
+        [
+          3,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          4,
+          "ties"
+        ],
+        [
+          5,
+          8,
+          7,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          600,
+          "full"
+        ],
+        [
+          12,
+          200,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30,
+          100,
+          "star"
+        ],
+        [
+          22,
+          5,
+          600,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Think of an `n` by `n` table where row is the first-leg runner and column is the second-leg runner.",
+    "`np.add.outer(first, second)` builds that table. The diagonal is one runner doing both legs, so it must not count.",
+    "Put a huge value on the diagonal with `np.fill_diagonal`, take `argmin` (first in row order), split it with `divmod`, and count cells `<= mark`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(1)",
+      "summary": "Two loops over all ordered pairs of different runners, keeping the first smallest one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * n)",
+      "space": "O(n * n)",
+      "summary": "`np.add.outer` gives all team times at once; blocking the diagonal leaves only real teams."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `np.add.outer(a, b)` give?",
+    "back": "A table of shape `(len(a), len(b))` with `a[i] + b[j]` in cell `(i, j)`."
+  },
+  "related": [
+    "np-long-jump-running-best",
+    "np-meet-points-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Relay ki jodi chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, squads ki ginti. Har squad teen lines ki hai: `n mark`, phir `first` ki `n` values, phir `second` ki `n` values.",
+      "output_format": "Har squad ke liye ek line print karo: `best i j good`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `2 ≤ n ≤ 600`\n- the sum of `n` over all squads is at most `3000`\n- `1 ≤ first[i], second[i] ≤ 100000`\n- `0 ≤ mark ≤ 200000`",
+      "statement_rules": {
+        "output_when_empty": "`n ≥ 2` hai, isliye team hamesha banti hai.",
+        "ties": "Pehle sabse chhota `i`, phir sabse chhota `j`."
+      },
+      "hints": [
+        "Ek `n` by `n` table socho jisme row pehli leg ka runner ho aur column doosri leg ka.",
+        "`np.add.outer(first, second)` wahi table banata hai. Diagonal ka matlab ek hi runner dono leg daude, wo nahi ginna.",
+        "`np.fill_diagonal` se diagonal par bahut badi value rakho, `argmin` lo (row order mein pehla), `divmod` se todo, aur `<= mark` wale cells gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Alag runners ke saare ordered pairs par do loops, pehla sabse chhota yaad rakhte hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "`np.add.outer` saare team times ek saath deta hai; diagonal band karne par sirf asli teams bachti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Runner 0 pehle ho to times `25 23`, runner 1 ke liye `29 25` aur runner 2 ke liye `28 26` hain. Best `23` hai runners 0 aur 2 ke saath; chaar teams `27` ya kam hain."
+            },
+            {
+              "explanation": "Pehli squad mein runner 0 pehle ho to `30 + 70`, runner 1 pehle ho to `80 + 20`. Dono `100` hain, tie chhote `i` ko milta hai, aur dono mark ke andar hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`np.add.outer(a, b)` kya deta hai?",
+        "back": "Shape `(len(a), len(b))` ki table jiske cell `(i, j)` mein `a[i] + b[j]` hai."
+      }
+    }
+  }
+}

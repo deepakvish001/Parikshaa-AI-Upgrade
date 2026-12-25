@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mess-jugs-first-time-in-one-hand",
+  "version": 1,
+  "title": "Two jugs going round the mess",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "graphs",
+      "binary-lifting"
+    ],
+    "patterns": [
+      "functional-graph",
+      "binary-lifting",
+      "monotone-meeting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story with our own numbers and tests; it uses binary lifting on a graph with one way out of each node to find when two walkers first stand together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `nxt_1, ..., nxt_n`. Each of the next `q` lines has two integers `a` and `b`.",
+  "output_format": "For each question print one line: the second and the student, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ nxt_i, a, b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "nxt",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question, so at least one line is printed.",
+    "no_answer": "Print -1 if the two jugs are never with one student at the same second."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-jumps-too-short.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds jumps only up to 2^15, so a meeting after more than 65535 seconds is reported as never."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-after-a-while.py"
+      },
+      "expect": "WA",
+      "why": "Simulates only the first 2000 seconds and calls everything longer never."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-place-at-different-times.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the first student that both jugs ever visit, even when they get there at different seconds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-by-second.py"
+      },
+      "expect": "TLE",
+      "why": "Passes the jugs one second at a time, about 2 billion passes for all questions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 4\n3 3 4 5 4 4\n1 2\n1 6\n3 6\n2 2\n",
+          "expected": "1 3\n-1\n1 4\n0 2\n",
+          "explanation": "Students 1 and 2 both pass to 3. The jugs from 1 and 6 go 3, 4, 5, ... and 4, 5, 4, ... and are never at one student together. Students 3 and 6 both pass to 4."
+        },
+        {
+          "input": "3 2\n2 3 1\n1 2\n3 3\n",
+          "expected": "-1\n0 3\n",
+          "explanation": "In a round of three, the two jugs keep the same gap for ever. Two jugs that start together are together at second 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1\n",
+          "note": "one student"
+        },
+        {
+          "input": "2 1\n1 2\n1 2\n",
+          "note": "two students who keep their own jug"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n2 1\n1 2\n2 1\n",
+          "note": "two students who swap, never together"
+        },
+        {
+          "input": "2 2\n2 2\n1 2\n2 2\n",
+          "note": "both pass to student 2"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n2 3 3 3\n1 2\n1 4\n2 4\n",
+          "note": "tails of different length reach the same student at different times"
+        },
+        {
+          "input": "7 2\n2 3 7 5 6 7 7\n1 4\n2 4\n",
+          "note": "meeting only after several seconds"
+        },
+        {
+          "input": "5 3\n2 1 1 3 2\n3 4\n3 5\n4 5\n",
+          "note": "same circle from different tails, never"
+        },
+        {
+          "input": "6 3\n2 1 4 3 5 6\n1 3\n5 6\n2 2\n",
+          "note": "two separate loops"
+        },
+        {
+          "input": "5 3\n3 3 3 3 3\n1 2\n4 3\n5 5\n",
+          "note": "everyone passes to one student"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 2\n1 1 2 3 4 1 6 7 8\n5 9\n4 8\n",
+          "note": "the longest wait for nine students"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          10,
+          "random"
+        ],
+        [
+          2,
+          7,
+          15,
+          "random"
+        ],
+        [
+          3,
+          9,
+          20,
+          "random"
+        ],
+        [
+          4,
+          12,
+          30,
+          "random"
+        ],
+        [
+          5,
+          20,
+          30,
+          "random"
+        ],
+        [
+          6,
+          6,
+          10,
+          "loop"
+        ],
+        [
+          7,
+          8,
+          15,
+          "self"
+        ],
+        [
+          8,
+          7,
+          12,
+          "star"
+        ],
+        [
+          9,
+          10,
+          15,
+          "path"
+        ],
+        [
+          10,
+          15,
+          20,
+          "path"
+        ],
+        [
+          11,
+          9,
+          15,
+          "path2"
+        ],
+        [
+          12,
+          17,
+          25,
+          "path2"
+        ],
+        [
+          13,
+          33,
+          30,
+          "path2"
+        ],
+        [
+          14,
+          10,
+          20,
+          "tailloop"
+        ],
+        [
+          15,
+          16,
+          25,
+          "tailloop"
+        ],
+        [
+          16,
+          25,
+          30,
+          "tailloop"
+        ],
+        [
+          17,
+          12,
+          20,
+          "shallow"
+        ],
+        [
+          18,
+          30,
+          30,
+          "shallow"
+        ],
+        [
+          19,
+          1,
+          3,
+          "random"
+        ],
+        [
+          20,
+          2,
+          5,
+          "random"
+        ],
+        [
+          21,
+          40,
+          40,
+          "random"
+        ],
+        [
+          22,
+          64,
+          30,
+          "path"
+        ],
+        [
+          23,
+          77,
+          40,
+          "tailloop"
+        ],
+        [
+          24,
+          50,
+          30,
+          "path2"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          20000,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          20000,
+          "shallow"
+        ],
+        [
+          33,
+          100000,
+          20000,
+          "tailloop"
+        ],
+        [
+          34,
+          100000,
+          20000,
+          "star"
+        ],
+        [
+          35,
+          100000,
+          20000,
+          "self"
+        ],
+        [
+          36,
+          99999,
+          20000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          20000,
+          "loop"
+        ],
+        [
+          42,
+          100000,
+          20000,
+          "path"
+        ],
+        [
+          43,
+          100000,
+          20000,
+          "path2"
+        ],
+        [
+          44,
+          100000,
+          20000,
+          "tailloop"
+        ],
+        [
+          45,
+          70000,
+          20000,
+          "path"
+        ],
+        [
+          46,
+          100000,
+          20000,
+          "loop"
+        ],
+        [
+          47,
+          100000,
+          2000,
+          "path"
+        ],
+        [
+          48,
+          100000,
+          2000,
+          "path2"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Once the two jugs are with the same student, what happens in all the later seconds?",
+    "\"Together at second t\" is false for some time and then true for ever. If it happens at all, it happens within n seconds. So you can search for the last second at which they are apart.",
+    "Store where a jug from each student is after 1, 2, 4, 8, ... seconds. From large to small jumps, move both jugs only when the landing places differ. Then one more pass either joins them or they never meet."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For each question, pass both jugs second by second for n seconds and stop as soon as one student has both."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Being together never stops, so jump both jugs by powers of two while they stay apart. One more pass then decides."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mess-jugs-first-time-in-one-ha-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Jugs from 1 and 2 meet at student 3 after 1 second. Jugs from 1 and 6 never meet. Jugs from 3 and 6 meet at student 4 after 1 second. Jugs from 2 and 2 are together at second 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "second",
+          "meet",
+          "result"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Question {a} and {b}: the jumps covered {second} seconds, and the answer is {meet}.",
+            "focus": {
+              "layer": "result",
+              "at": "len(result)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one line for each question."
+        },
+        "view": [
+          {
+            "id": "result",
+            "layer": "array",
+            "label": "answers so far: (second, student), None means never",
+            "value": "result"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "second"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node has one next node. Two walkers move together. When do they first stand on the same node?",
+    "back": "Once together, always together, so binary search with lifting: jump both while the landings differ, then check the next step. If that differs, never. O(log n) each."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "close-one-lane-to-end-every-loop",
+    "whistle-relay-from-many-towers",
+    "fewest-night-shift-courier-hubs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess me ghoomte do jug",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `nxt_1, ..., nxt_n` hain. Agli har `q` line me do integers `a` aur `b` hain.",
+      "output_format": "Har sawaal ke liye ek line print karo: second aur student, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 2 · 10^4`\n- `1 ≤ nxt_i, a, b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai, to kam se kam ek line print hoti hai.",
+        "no_answer": "Agar dono jug kabhi ek hi second par ek student ke paas na hon to -1 print karo."
+      },
+      "hints": [
+        "Ek baar dono jug ek student ke paas aa jaayein, to baad ke saare seconds me kya hota hai?",
+        "\"Second t par saath hain\" kuch der jhooth hai aur phir hamesha sach. Agar hota hai to n seconds ke andar hota hai. To wo aakhri second dhoondo jab dono alag hain.",
+        "Har student se jug 1, 2, 4, 8, ... seconds baad kahan hota hai, ye store karo. Bade se chhote jump tak, dono ko tabhi aage badhao jab pahunchne ki jagah alag ho. Phir ek aur pass ya to unhe milata hai ya wo kabhi nahi milte."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal me n seconds tak dono jug ek-ek second pass karo aur ek student ke paas dono aate hi ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saath hona kabhi khatam nahi hota, to jab tak alag rahein tab tak powers of two se dono ko kudaao. Phir ek aur pass faisla karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Students 1 aur 2 dono 3 ko pass karte hain. 1 aur 6 wale jug 3, 4, 5, ... aur 4, 5, 4, ... chalte hain aur kabhi ek student par saath nahi hote. Students 3 aur 6 dono 4 ko pass karte hain."
+            },
+            {
+              "explanation": "Teen ke gol ghere me dono jug hamesha utni hi doori rakhte hain. Jo saath shuru hote hain wo second 0 par saath hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mess-jugs-first-time-in-one-ha-run",
+          "alt": "Pehla sample. 1 aur 2 wale jug 1 second baad student 3 par milte hain. 1 aur 6 wale kabhi nahi milte. 3 aur 6 wale 1 second baad student 4 par. 2 aur 2 second 0 par saath hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Sawaal {a} aur {b}: jumps ne {second} seconds cover kiye, aur jawab {meet}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawaal ki ek line."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node ka ek agla node hai. Do chalne wale saath chalte hain. Pehli baar ek node par kab honge?",
+        "back": "Ek baar saath to hamesha saath, isliye lifting se binary search: jab tak pahunchne ki jagah alag ho tab tak kudo, phir agla step check karo. Wo bhi alag ho to kabhi nahi. Har sawaal O(log n)."
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+import sys
+
+
+def standing_cones(flips, asks):
+    points = sorted([l for l, r in flips] + [r + 1 for l, r in flips])
+    starts = points[0::2]
+    total = [0]
+    for i in range(len(starts)):
+        total.append(total[-1] + points[2 * i + 1] - starts[i])  # viz: block
+    answers = []
+    for k in asks:
+        lo = 0
+        while lo < len(starts) and total[lo + 1] < k:
+            lo += 1
+        answers.append(starts[lo] + k - total[lo] - 1 if lo < len(starts) else -1)  # viz: ask
+    return answers
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n = data[0]
+    flips = [(data[2 + 2 * i], data[3 + 2 * i]) for i in range(n)]
+    print(*standing_cones(flips, data[2 + 2 * n:]))
+
+
+main()

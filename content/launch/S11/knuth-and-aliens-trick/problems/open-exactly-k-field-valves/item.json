@@ -1,0 +1,813 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "open-exactly-k-field-valves",
+  "version": 1,
+  "title": "Open exactly k pipes on the farm",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "binary-search"
+    ],
+    "patterns": [
+      "aliens-trick",
+      "tree-dp",
+      "degree-constrained-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a borewell pipe network with limited outlets; it uses the penalty search for an exact count over a tree DP of degree-limited edge choice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. The second line has `n` integers `c[1..n]`. Each of the next `n - 1` lines has `p[i]` and `w[i]`, for `i = 2..n` in order.",
+  "output_format": "Print the largest total gain with exactly `k` open pipes, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 30000`\n- `0 ≤ k ≤ n - 1`\n- `1 ≤ c[v] ≤ n`\n- `1 ≤ p[i] < i`\n- `1 ≤ w[i] ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 29999
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "smaller than i"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With k = 0 no pipe is open and the gain is 0.",
+    "no_answer": "Print -1 when no set of exactly k pipes obeys every valve box."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-pipes-first.py"
+      },
+      "expect": "WA",
+      "why": "Opens pipes from the largest gain down while both valve boxes have room, but one big pipe can block two better ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fee-never-negative.py"
+      },
+      "expect": "WA",
+      "why": "Searches only fees of zero or more, but forcing more pipes can lower the total gain."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parent-pipe-takes-no-place.py"
+      },
+      "expect": "WA",
+      "why": "Lets a field use all c[v] places for its children even when the pipe to its parent is also open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-with-the-count.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the best gain for every number of open pipes in every subtree, which grows with n times k."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n1 1 1 1\n1 9\n2 10\n3 9\n",
+          "expected": "18\n",
+          "explanation": "The fields form a line and each box allows one pipe. The two end pipes share no field, so they give 9 + 9 = 18. The pipe of 10 would block both."
+        },
+        {
+          "input": "3 2\n1 3 3\n1 4\n1 7\n",
+          "expected": "-1\n",
+          "explanation": "Both pipes touch field 1, and its box allows only one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n1 1\n1 5\n",
+          "note": "two fields, nothing open"
+        },
+        {
+          "input": "2 1\n1 1\n1 10000\n",
+          "note": "two fields, the only pipe open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n4 4 4 4\n1 3\n1 4\n1 5\n",
+          "note": "k is n - 1 and every box is large"
+        },
+        {
+          "input": "5 3\n2 5 5 5 5\n1 1\n1 1\n1 1\n1 1\n",
+          "note": "one more than the centre allows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 1 1 1\n1 1\n2 100\n3 1\n",
+          "note": "forced to the maximum, the gain drops"
+        },
+        {
+          "input": "4 1\n1 1 1 1\n1 1\n2 100\n3 1\n",
+          "note": "the same line, one pipe"
+        },
+        {
+          "input": "4 2\n4 2 4 4\n1 10\n2 8\n2 7\n",
+          "note": "the parent pipe uses a place"
+        },
+        {
+          "input": "6 2\n2 1 1 1 1 1\n1 3\n1 9\n1 2\n1 8\n1 4\n",
+          "note": "a star with two places"
+        },
+        {
+          "input": "5 0\n1 1 1 1 1\n1 4\n1 5\n2 6\n2 7\n",
+          "note": "nothing open on a larger tree"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n4 1 1 1 1\n1 10000\n1 10000\n1 10000\n1 10000\n",
+          "note": "all pipes of the largest gain"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "tiny",
+          "random"
+        ],
+        [
+          2,
+          5,
+          "any",
+          "random"
+        ],
+        [
+          3,
+          6,
+          "tiny",
+          "path",
+          "one",
+          "max"
+        ],
+        [
+          4,
+          7,
+          "any",
+          "path",
+          "one",
+          "max"
+        ],
+        [
+          5,
+          8,
+          "alt",
+          "path",
+          "one",
+          "near"
+        ],
+        [
+          6,
+          9,
+          "alt",
+          "path",
+          "one",
+          "half"
+        ],
+        [
+          7,
+          10,
+          "middle",
+          "path",
+          "two",
+          "max"
+        ],
+        [
+          8,
+          11,
+          "middle",
+          "path",
+          "one",
+          "near"
+        ],
+        [
+          9,
+          6,
+          "any",
+          "star",
+          "mix",
+          "max"
+        ],
+        [
+          10,
+          8,
+          "any",
+          "star",
+          "two",
+          "over"
+        ],
+        [
+          11,
+          9,
+          "tiny",
+          "star",
+          "mix",
+          "rand"
+        ],
+        [
+          12,
+          10,
+          "any",
+          "binary",
+          "two",
+          "max"
+        ],
+        [
+          13,
+          11,
+          "alt",
+          "binary",
+          "one",
+          "max"
+        ],
+        [
+          14,
+          12,
+          "middle",
+          "binary",
+          "one",
+          "near"
+        ],
+        [
+          15,
+          13,
+          "any",
+          "binary",
+          "mix",
+          "rand"
+        ],
+        [
+          16,
+          10,
+          "any",
+          "caterpillar",
+          "one",
+          "max"
+        ],
+        [
+          17,
+          12,
+          "alt",
+          "caterpillar",
+          "two",
+          "max"
+        ],
+        [
+          18,
+          13,
+          "middle",
+          "caterpillar",
+          "mix",
+          "near"
+        ],
+        [
+          19,
+          8,
+          "flat",
+          "random",
+          "one",
+          "max"
+        ],
+        [
+          20,
+          9,
+          "flat",
+          "random",
+          "two",
+          "over"
+        ],
+        [
+          21,
+          12,
+          "any",
+          "random",
+          "mix",
+          "max"
+        ],
+        [
+          22,
+          13,
+          "tiny",
+          "random",
+          "mix",
+          "near"
+        ],
+        [
+          23,
+          14,
+          "any",
+          "deep",
+          "one",
+          "max"
+        ],
+        [
+          24,
+          14,
+          "alt",
+          "deep",
+          "two",
+          "half"
+        ],
+        [
+          25,
+          12,
+          "any",
+          "random",
+          "free",
+          "rand"
+        ],
+        [
+          26,
+          9,
+          "any",
+          "random",
+          "one",
+          "over"
+        ],
+        [
+          27,
+          13,
+          "alt",
+          "random",
+          "mix",
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "any",
+          "random",
+          "mix",
+          "rand"
+        ],
+        [
+          42,
+          30000,
+          "any",
+          "deep",
+          "two",
+          "near"
+        ],
+        [
+          43,
+          30000,
+          "alt",
+          "binary",
+          "one",
+          "max"
+        ],
+        [
+          44,
+          30000,
+          "tiny",
+          "path",
+          "one",
+          "half"
+        ],
+        [
+          45,
+          29999,
+          "middle",
+          "caterpillar",
+          "mix",
+          "max"
+        ],
+        [
+          46,
+          30000,
+          "any",
+          "star",
+          "mix",
+          "rand"
+        ],
+        [
+          47,
+          30000,
+          "any",
+          "random",
+          "free",
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "any",
+          "path",
+          "one",
+          "max"
+        ],
+        [
+          52,
+          30000,
+          "alt",
+          "path",
+          "one",
+          "near"
+        ],
+        [
+          53,
+          30000,
+          "any",
+          "caterpillar",
+          "two",
+          "max"
+        ],
+        [
+          54,
+          30000,
+          "alt",
+          "deep",
+          "one",
+          "max"
+        ],
+        [
+          55,
+          30000,
+          "flat",
+          "binary",
+          "mix",
+          "half"
+        ],
+        [
+          56,
+          30000,
+          "any",
+          "star",
+          "free",
+          "max"
+        ],
+        [
+          57,
+          30000,
+          "middle",
+          "random",
+          "one",
+          "near"
+        ],
+        [
+          58,
+          30000,
+          "any",
+          "random",
+          "free",
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A tree table that also stores the number of open pipes is too big. What happens to the gain as k grows by one?",
+    "The extra gain of each new pipe never rises. So charge a fee for every open pipe and forget the count.",
+    "With a fee, each field takes the best positive improvements among its child pipes, at most c[v], or c[v] - 1 if the pipe to its parent is open. Binary search the fee."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of pipes, keep those with exactly k pipes that obey every valve box, and take the largest gain."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n log S), S is the largest total gain",
+      "space": "O(n)",
+      "summary": "Binary search a fee per open pipe; for one fee a tree DP takes the largest improvements at each field."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "open-exactly-k-field-valves-run",
+      "kind": "dry-run",
+      "alt": "The binary search tries fees. Each step counts how many pipes a best plan opens at that fee and moves towards 2 pipes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "low",
+          "high",
+          "mid",
+          "count"
+        ],
+        "steps": {
+          "fee": {
+            "caption": "With fee {mid} a best plan opens {count} pipes; we want 2, so the search narrows.",
+            "focus": {
+              "layer": "vars",
+              "at": "'count'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best gain with exactly 2 open pipes."
+        },
+        "view": [
+          {
+            "id": "c",
+            "layer": "array",
+            "label": "places in each valve box",
+            "value": "c"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Exactly k edges of a tree with a degree limit at every node, largest weight. Method?",
+    "back": "The answer is concave in k. Fee per edge; tree DP takes the top positive child gains (c, or c-1 if the parent edge is used). Binary search the fee."
+  },
+  "related": [
+    "wedding-table-exact-ribbons",
+    "cricket-circle-merge-gap-cost"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farm par theek k pipes kholo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Doosri line me `n` integers `c[1..n]` hain. Agli `n - 1` lines me `i = 2..n` ke kram se `p[i]` aur `w[i]` hain.",
+      "output_format": "Theek `k` khule pipes ke saath sabse bada total fayda print karo, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 30000`\n- `0 ≤ k ≤ n - 1`\n- `1 ≤ c[v] ≤ n`\n- `1 ≤ p[i] < i`\n- `1 ≤ w[i] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "k = 0 ho to koi pipe khula nahi aur fayda 0 hai.",
+        "no_answer": "Jab theek k pipes ka koi set saare valve box ki limit nahi maanta, to -1 print karo."
+      },
+      "hints": [
+        "Tree table me khule pipes ki ginti bhi rakhna bahut bada hai. k ek badhne par fayde ka kya hota hai?",
+        "Har naye pipe ka extra fayda kabhi badhta nahi. To har khule pipe par fee lagao aur ginti bhool jao.",
+        "Fee ke saath har field apne child pipes ke sabse acche positive sudhaar leta hai, zyada se zyada c[v], ya parent wala pipe khula ho to c[v] - 1. Fee par binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pipes ka har set try karo, theek k pipes wale aur har valve box ki limit maanne wale rakho, sabse bada fayda lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har khule pipe ki fee par binary search; ek fee ke liye tree DP har field par sabse bade sudhaar leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Fields ek line me hain aur har box ek pipe deta hai. Dono kinaare wale pipes koi field share nahi karte, to 9 + 9 = 18. 10 wala pipe dono ko rok deta."
+            },
+            {
+              "explanation": "Dono pipes field 1 se jude hain, aur uska box sirf ek khulne deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "open-exactly-k-field-valves-run",
+          "alt": "Binary search alag fees try karti hai. Har step dekhta hai ki us fee par best plan kitne pipes kholta hai aur 2 ki taraf badhta hai.",
+          "data": {
+            "steps": {
+              "fee": {
+                "caption": "Fee {mid} par best plan {count} pipes kholta hai; humein 2 chahiye, to search simatti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: theek 2 khule pipes ka sabse bada fayda."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ke theek k edges, har node par degree limit, sabse bada weight. Tareeka?",
+        "back": "Jawab k me concave hai. Har edge par fee; tree DP top positive child gains leta hai (c, ya parent edge ho to c-1). Fee par binary search."
+      }
+    }
+  }
+}

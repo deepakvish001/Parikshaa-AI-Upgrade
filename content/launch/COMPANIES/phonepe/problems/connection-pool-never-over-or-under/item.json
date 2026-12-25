@@ -1,0 +1,637 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "connection-pool-never-over-or-under",
+  "version": 1,
+  "title": "Orders a connection pool can survive",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "math"
+    ],
+    "patterns": [
+      "reflection-principle",
+      "modular-binomials"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a database connection pool with our own numbers and tests; counting lattice paths between two walls by repeated reflection is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with four integers: `cap`, `s`, `a` and `b`.",
+  "output_format": "Print one integer, the number of safe orders modulo `1000000007`.",
+  "constraints": "- `0 ≤ s ≤ cap ≤ 2 · 10^6`\n- `0 ≤ a ≤ 5 · 10^5`\n- `0 ≤ b ≤ 5 · 10^5`",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 0,
+      "max": 2000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 2000000,
+      "note": "at most cap"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 500000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 500000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no safe order, print 0. With a = 0 and b = 0 there is exactly one order, the empty one, so print 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-floor.py"
+      },
+      "expect": "WA",
+      "why": "Reflects only in the lower wall and ignores the limit of cap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-reflection-each-wall.py"
+      },
+      "expect": "WA",
+      "why": "Removes the paths that hit either wall once, and counts twice the ones that hit both."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wall-at-cap.py"
+      },
+      "expect": "WA",
+      "why": "Puts the walls at 0 and cap themselves, so the spacing is cap instead of cap + 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-over-counts.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a table over every busy count for every event, which is about a trillion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1 4 4\n",
+          "expected": "16\n",
+          "explanation": "One connection of two is busy. A busy count of 1 can go to 0 or 2, and from there it must come back to 1. So every pair of events has 2 choices, and there are 4 pairs: 16 orders."
+        },
+        {
+          "input": "3 0 1 2\n",
+          "expected": "0\n",
+          "explanation": "Nothing is busy at the start, and two connections are given back while only one is taken. The end value would be -1, so no order is safe."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 0 0\n",
+          "note": "nothing happens"
+        },
+        {
+          "input": "1 0 1 0\n",
+          "note": "one take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 1 1\n",
+          "note": "a pool of size zero with events"
+        },
+        {
+          "input": "2000000 0 500000 500000\n",
+          "note": "the largest sizes with a roomy pool"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 3 3\n",
+          "note": "the pool starts full"
+        },
+        {
+          "input": "10 3 7 0\n",
+          "note": "only takes, exactly filling the pool"
+        },
+        {
+          "input": "10 3 8 0\n",
+          "note": "only takes, one too many"
+        },
+        {
+          "input": "1 0 9 9\n",
+          "note": "both walls are hit often"
+        },
+        {
+          "input": "2 2 5 1\n",
+          "note": "end value above cap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "30 15 40 40\n",
+          "note": "the answer is reduced by the modulus"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "free"
+        ],
+        [
+          9,
+          "free"
+        ],
+        [
+          10,
+          "free"
+        ],
+        [
+          11,
+          "free"
+        ],
+        [
+          12,
+          "free"
+        ],
+        [
+          13,
+          "tight"
+        ],
+        [
+          14,
+          "tight"
+        ],
+        [
+          15,
+          "tight"
+        ],
+        [
+          16,
+          "tight"
+        ],
+        [
+          17,
+          "roomy"
+        ],
+        [
+          18,
+          "roomy"
+        ],
+        [
+          19,
+          "zero"
+        ],
+        [
+          20,
+          "zero"
+        ],
+        [
+          21,
+          "small"
+        ],
+        [
+          22,
+          "free"
+        ],
+        [
+          23,
+          "tight"
+        ],
+        [
+          24,
+          "small"
+        ],
+        [
+          25,
+          "roomy"
+        ],
+        [
+          26,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "narrow"
+        ],
+        [
+          32,
+          "mid"
+        ],
+        [
+          33,
+          "wide"
+        ],
+        [
+          34,
+          "other"
+        ],
+        [
+          35,
+          "narrow"
+        ],
+        [
+          36,
+          "mid"
+        ],
+        [
+          37,
+          "one"
+        ],
+        [
+          38,
+          "other"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "mid"
+        ],
+        [
+          42,
+          "wide"
+        ],
+        [
+          43,
+          "other"
+        ],
+        [
+          44,
+          "narrow"
+        ],
+        [
+          45,
+          "one"
+        ],
+        [
+          46,
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the busy count as a path: up for T, down for G. The path must stay between two walls, at `-1` and `cap + 1` it breaks.",
+    "Count all paths and remove the bad ones by reflecting a path in the wall it touches. With two walls, reflections go back and forth.",
+    "With `P = cap + 2`: add `C(a+b, x)` for every `x` in `[0, a+b]` with `x ≡ a (mod P)`, and subtract it for every `x ≡ b - s - 1 (mod P)`. Check that the end value is in range first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((a + b) · cap)",
+      "space": "O(cap)",
+      "summary": "Keep, for every busy count from 0 to cap, the number of ways to be there, and update it event by event."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a + b)",
+      "space": "O(a + b)",
+      "summary": "Precompute factorials and add and subtract one binomial for every reflected end point, spaced cap + 2 apart."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "connection-pool-never-over-or-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The program adds three binomials and subtracts two, spaced cap + 2 = 4 apart.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "period",
+          "x",
+          "total",
+          "fact"
+        ],
+        "steps": {
+          "plus": {
+            "caption": "Add the binomial of {n} choose {x}; the running total is {total}.",
+            "focus": {
+              "layer": "fact",
+              "at": "x"
+            }
+          },
+          "minus": {
+            "caption": "Subtract the binomial of {n} choose {x}; the running total is {total}.",
+            "focus": {
+              "layer": "fact",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: this many orders are safe."
+        },
+        "view": [
+          {
+            "id": "fact",
+            "layer": "array",
+            "label": "factorials up to a + b",
+            "value": "fact"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "period",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count strings of a ups and b downs from s whose walk stays in [0, cap].",
+    "back": "Reflect in both walls repeatedly. P = cap+2: sum C(a+b, x) for x = a mod P minus sum C(a+b, x) for x = b-s-1 mod P. O(a+b)."
+  },
+  "related": [
+    "divisor-sum-from-factorization",
+    "distinct-arrangements-with-repeats",
+    "fair-share-fraction-mod",
+    "friendly-seating-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Connection pool jin orders ko jhel le",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me chaar integers: `cap`, `s`, `a` aur `b`.",
+      "output_format": "Ek integer print karo, safe orders ki ginti modulo `1000000007`.",
+      "constraints": "- `0 ≤ s ≤ cap ≤ 2 · 10^6`\n- `0 ≤ a ≤ 5 · 10^5`\n- `0 ≤ b ≤ 5 · 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Koi safe order na ho to 0 print karo. a = 0 aur b = 0 ho to theek ek order hai, khaali wala, to 1 print karo."
+      },
+      "hints": [
+        "Busy ginti ko ek path ki tarah banao: T par upar, G par neeche. Path ko do deewaron ke beech rehna hai, `-1` aur `cap + 1` par wo toot jaata hai.",
+        "Saare paths gino aur kharab wale hatao, path ko jis deewar ko wo chhoota hai usme reflect karke. Do deewaron me reflections aage-peeche chalte hain.",
+        "`P = cap + 2` lo: har `x` in `[0, a+b]` jahan `x ≡ a (mod P)` ho, `C(a+b, x)` jodo, aur har `x ≡ b - s - 1 (mod P)` ke liye ghatao. Pehle dekho ki aakhri value range me hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "0 se cap tak har busy ginti ke liye wahan pahunchne ke tareeke rakho, aur event-dar-event update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Factorials pehle nikaalo aur har reflected end point ka ek binomial jodo ya ghatao, jo cap + 2 ki doori par hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do me se ek connection busy hai. 1 busy se ginti 0 ya 2 ja sakti hai, aur wahan se use 1 par lautna padta hai. To har do events ke 2 choices hain, aur aise 4 jode hain: 16 orders."
+            },
+            {
+              "explanation": "Shuru me kuch busy nahi hai, aur ek liya jaata hai par do wapas diye jaate hain. Aakhri value -1 hoti, to koi order safe nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "connection-pool-never-over-or-run",
+          "alt": "Pehla sample. Program teen binomials jodta hai aur do ghatata hai, jo cap + 2 = 4 ki doori par hain.",
+          "data": {
+            "steps": {
+              "plus": {
+                "caption": "{n} choose {x} wala binomial jodo; ab tak ka total {total} hai."
+              },
+              "minus": {
+                "caption": "{n} choose {x} wala binomial ghatao; ab tak ka total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: itne orders safe hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "s se a upar aur b neeche wale steps ki strings gino jinka walk [0, cap] me rahe.",
+        "back": "Dono deewaron me baar-baar reflect karo. P = cap+2: x = a mod P ke C(a+b, x) jodo aur x = b-s-1 mod P wale ghatao. O(a+b)."
+      }
+    }
+  }
+}

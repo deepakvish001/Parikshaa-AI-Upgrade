@@ -1,0 +1,204 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-batting-order-moves",
+  "version": 1,
+  "title": "Who was moved in the batting order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "null"
+    ],
+    "patterns": [
+      "lag",
+      "change-detection"
+    ],
+    "extra": [
+      "null-safe-comparison",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A league coach wants to see when a player was moved in the batting order.\n\n**Table** `lineups` (primary key: `match_id`, `player`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `match_id` | INTEGER, not null | Match number; not given in date order |\n| `player` | TEXT, not null | |\n| `match_date` | TEXT, not null | ISO date |\n| `batting_pos` | INTEGER | 1 to 11; **NULL when the player did not bat** |\n\n**Task:** compare each of a player's matches with that player's **previous match**, and return only the rows where `batting_pos` **changed**: `player`, `match_date`, `old_pos`, `new_pos`. Did not bat (NULL) counts as a value of its own: 4 to NULL and NULL to 4 are changes, NULL to NULL is not. A player's first match is never a change. Matches are ordered by `match_date`, and two on one date by `match_id`. Sort by `player`, `match_date`, `match_id`. If nothing changed, return no rows.",
+  "schema_sql": "CREATE TABLE lineups (\n  match_id INTEGER NOT NULL,\n  player TEXT NOT NULL,\n  match_date TEXT NOT NULL,\n  batting_pos INTEGER,\n  PRIMARY KEY (match_id, player)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO lineups VALUES (1, 'Asha', '2026-11-01', 3), (2, 'Asha', '2026-11-04', 3), (3, 'Asha', '2026-11-08', 5), (1, 'Meera', '2026-11-01', 1), (2, 'Meera', '2026-11-04', 2), (3, 'Meera', '2026-11-08', 2);",
+      "explanation": "Asha moved from 3 to 5 on 08 November. Meera moved from 1 to 2 on 04 November. Matches where the position stayed, and both first matches, are not listed."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO lineups VALUES (1, 'Kiran', '2026-11-02', NULL), (2, 'Kiran', '2026-11-05', NULL), (1, 'Lata', '2026-11-02', 6), (2, 'Lata', '2026-11-05', 7), (3, 'Lata', '2026-11-09', 7);",
+      "explanation": "Kiran did not bat twice in a row, which is not a change. Lata moved from 6 to 7 once."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "did-not-bat",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO lineups VALUES (1, 'Dev', '2026-10-01', NULL), (2, 'Dev', '2026-10-02', NULL), (3, 'Dev', '2026-10-03', 11), (4, 'Dev', '2026-10-04', NULL), (1, 'Ira', '2026-10-01', NULL), (2, 'Ira', '2026-10-02', NULL), (1, 'Om', '2026-10-01', NULL), (2, 'Om', '2026-10-02', 2);"
+    },
+    {
+      "id": "double-header",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO lineups VALUES (9, 'Ravi', '2026-10-10', 4), (5, 'Ravi', '2026-10-10', 1), (7, 'Ravi', '2026-10-10', 4), (12, 'Ravi', '2026-10-03', 1), (5, 'Sana', '2026-10-10', 2), (9, 'Sana', '2026-10-10', 2);"
+    },
+    {
+      "id": "same-slot-all-season",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO lineups VALUES (1, 'Tara', '2026-10-01', 1), (2, 'Tara', '2026-10-02', 1), (3, 'Tara', '2026-10-03', 1), (1, 'Uma', '2026-10-01', 1), (2, 'Uma', '2026-10-02', 1), (1, 'Vani', '2026-10-01', 2), (2, 'Vani', '2026-10-02', 3), (3, 'Vani', '2026-10-03', 2), (4, 'Vani', '2026-10-04', 3);"
+    },
+    {
+      "id": "debuts-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO lineups VALUES (1, 'Ajay', '2026-10-01', 1), (1, 'Bala', '2026-10-01', 2), (2, 'Chirag', '2026-10-05', NULL), (3, 'Dinesh', '2026-10-09', 9);"
+    },
+    {
+      "id": "numbers-against-dates",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO lineups VALUES (8, 'Esha', '2027-12-30', 6), (3, 'Esha', '2027-12-31', 6), (5, 'Esha', '2028-01-01', 8), (2, 'Esha', '2028-02-29', 8), (1, 'Esha', '2028-03-01', 6), (8, 'Farah', '2027-12-30', 6), (3, 'Farah', '2027-12-31', 9);"
+    },
+    {
+      "id": "league-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 40 2500"
+      }
+    },
+    {
+      "id": "small-squad",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 4 1600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-correlated.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-not-equal.sql"
+      },
+      "why": "<> is unknown when either side is NULL, so moves to or from 'did not bat' vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-drops-null-old.sql"
+      },
+      "why": "Skips first matches by testing old_pos, which also drops every move from 'did not bat' to a position."
+    },
+    {
+      "src": {
+        "$file": "wrong-match-number.sql"
+      },
+      "why": "Orders by match number, which does not follow the dates."
+    }
+  ],
+  "starter": "-- player, match_date, old_pos, new_pos where the position changed.\n-- Sorted by player, match_date, match_id.\nSELECT player, match_date, batting_pos AS old_pos, batting_pos AS new_pos\nFROM lineups\nORDER BY player, match_date, match_id;",
+  "hints": [
+    "Put each match next to the same player's match before it, then decide which pairs differ.",
+    "`<>` cannot answer when a side is NULL. And a first match also has nothing before it, so mark it separately.",
+    "In a CTE take `LAG(batting_pos)` and `LAG(match_id)`; keep `prev_match IS NOT NULL AND old_pos IS NOT new_pos`."
+  ],
+  "approaches": [
+    {
+      "name": "Compare with the previous row",
+      "summary": "LAG per player, then a NULL-safe filter that skips first matches. O(N log N)."
+    },
+    {
+      "name": "Find the previous match, then join",
+      "summary": "A subquery finds the previous match_id and an inner join reads its position."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Rows where a nullable status changed from the previous row?",
+    "back": "LAG(status) and LAG(id) per entity; keep prev_id IS NOT NULL AND old IS NOT new. <> loses NULL changes."
+  },
+  "related": [
+    "sql-cinema-hall-free-minutes",
+    "sql-cinema-ticket-launch-and-current-price"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Batting order me kisko hilaya gaya",
+      "stem": "League ka coach dekhna chahta hai ki kisi player ko batting order me kab hilaya gaya.\n\n**Table** `lineups` (primary key: `match_id`, `player`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `match_id` | INTEGER, not null | Match number; date ke order me nahi diya gaya |\n| `player` | TEXT, not null | |\n| `match_date` | TEXT, not null | ISO date |\n| `batting_pos` | INTEGER | 1 se 11; **player ne bat nahi kiya to NULL** |\n\n**Task:** har player ke har match ko usi player ke **pichhle match** se compare karo, aur sirf wo rows do jahan `batting_pos` **badla**: `player`, `match_date`, `old_pos`, `new_pos`. Bat na karna (NULL) apne aap me ek value hai: 4 se NULL aur NULL se 4 change hain, NULL se NULL nahi. Player ka pehla match kabhi change nahi hota. Matches ka order `match_date` se hai, aur ek date ke do match `match_id` se. Output ko `player`, `match_date`, `match_id` se sort karo. Kuch nahi badla to koi row nahi.",
+      "hints": [
+        "Har match ko usi player ke pichhle match ke saath rakho, phir dekho kaunse jode alag hain.",
+        "Koi side NULL ho to `<>` jawab nahi de sakta. Aur pehle match ke peeche bhi kuch nahi hota, to use alag se pehchano.",
+        "CTE me `LAG(batting_pos)` aur `LAG(match_id)` lo; `prev_match IS NOT NULL AND old_pos IS NOT new_pos` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Compare with the previous row",
+          "summary": "Har player me LAG, phir NULL-safe filter jo pehle match chhodta hai. O(N log N)."
+        },
+        {
+          "name": "Find the previous match, then join",
+          "summary": "Subquery pichhla match_id dhoondhti hai aur inner join uski position padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Wo rows jahan nullable status pichhli row se badla?",
+        "back": "Har entity me LAG(status) aur LAG(id); prev_id IS NOT NULL AND old IS NOT new rakho. <> NULL wale changes kho deta hai."
+      }
+    }
+  }
+}

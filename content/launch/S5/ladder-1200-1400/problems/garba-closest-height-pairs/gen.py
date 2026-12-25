@@ -5,6 +5,8 @@
 #   wave    heights that go up and down slowly (new neighbours often become the best pair)
 #   steps   a slowly rising row (rescanning the row is slow)
 #   far     close pairs separated by very different heights
+#   nest    pairs must be taken from the middle outwards; each next pair becomes neighbours only
+#           after the one inside it has left
 import random
 import sys
 
@@ -22,6 +24,15 @@ elif mode == "wave":
         h.append(cur)
 elif mode == "steps":
     h = [min(maxh, 1 + i * max(1, maxh // max(1, n)) + rng.randint(0, 1)) for i in range(n)]
+elif mode == "nest":
+    half = n // 2
+    top = maxh // 2
+    left, right = [], []
+    for t in range(half):
+        base = 1 + (t % 2) * top
+        left.append(min(maxh, base))
+        right.append(min(maxh, base + t))
+    h = left[::-1] + right + [maxh] * (n - 2 * half)
 elif mode == "far":
     h = []
     for i in range(n):

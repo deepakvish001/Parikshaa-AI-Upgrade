@@ -8,6 +8,8 @@
 #   mirror - random palindromes of length 1..12 over A letters, written one after another
 #   twin   - a random word w over A letters followed by w reversed, repeated: many stretches with
 #            every letter even, which a 'same mask only' count gets right but the rest it misses
+#   tail   - random among the LAST A letters (up to z): a mask that is too narrow for bit 25, or
+#            a loop over fewer than 26 flips, gets these wrong
 import random
 import sys
 
@@ -20,6 +22,8 @@ pool = "abcdefghijklmnopqrstuvwxyz"[:A]
 
 if mode == "rand":
     s = [rng.choice(pool) for _ in range(n)]
+elif mode == "tail":
+    s = [rng.choice("abcdefghijklmnopqrstuvwxyz"[-A:]) for _ in range(n)]
 elif mode == "same":
     s = ["a"] * n
 elif mode == "cycle":

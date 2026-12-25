@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ticket-counter-die-or-wound",
+  "version": 1,
+  "title": "Which tickets die and which get wounded",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "wait-die-wound-wait"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Four transactions have timestamps T1 = 10, T2 = 20, T3 = 30 and T4 = 40 (smaller means older). Each already holds one exclusive lock: T1 on A, T2 on B, T3 on C and T4 on D. Then these requests arrive in order: T3 asks for B, T1 asks for D, T2 asks for A. Nobody commits in between, and a rolled-back transaction does not restart during this time. Which transactions are rolled back under wait-die and under wound-wait?",
+  "options": [
+    "Wait-die: T2 and T3. Wound-wait: T4",
+    "Wait-die: T4. Wound-wait: T2 and T3",
+    "Wait-die: T2 and T3. Wound-wait: T2 and T3",
+    "Wait-die: T4. Wound-wait: T4"
+  ],
+  "correct": 0,
+  "explanation": "Both schemes let age decide, so that waits go only one way.\n\n- **Wait-die**: an older requester waits; a younger requester dies (rolls back).\n- **Wound-wait**: an older requester wounds (rolls back) the holder; a younger requester waits.\n\n| Request | Requester is | Wait-die | Wound-wait |\n|---|---|---|---|\n| T3 wants B (T2) | younger | T3 dies | T3 waits |\n| T1 wants D (T4) | older | T1 waits | T4 rolled back |\n| T2 wants A (T1) | younger | T2 dies | T2 waits |\n\nSo wait-die rolls back T2 and T3, and wound-wait rolls back only T4. Wait-die only ever rolls back the requester, and wound-wait only ever rolls back the holder. T1, the oldest, is never rolled back under either scheme.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "swapped the two schemes"
+    },
+    {
+      "option": 2,
+      "mistake": "rolled back the younger requester under wound-wait too"
+    },
+    {
+      "option": 3,
+      "mistake": "rolled back the younger holder under wait-die too"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nts = {\"T1\": 10, \"T2\": 20, \"T3\": 30, \"T4\": 40}\ndef run(scheme):\n    owner = {\"A\": \"T1\", \"B\": \"T2\", \"C\": \"T3\", \"D\": \"T4\"}\n    dead = set()\n    for t, item in [(\"T3\", \"B\"), (\"T1\", \"D\"), (\"T2\", \"A\")]:\n        h = owner.get(item)\n        if h is None:\n            owner[item] = t\n            continue\n        older = ts[t] < ts[h]\n        victim = (None if older else t) if scheme == \"wd\" else (h if older else None)\n        if victim:\n            dead.add(victim)\n            for k in [k for k, v in owner.items() if v == victim]:\n                del owner[k]\n            if victim == h:\n                owner[item] = t\n    return \" and \".join(sorted(dead))\nprint(json.dumps({\"answer\": f\"Wait-die: {run('wd')}. Wound-wait: {run('ww')}\"}))\n",
+  "revision_card": {
+    "front": "Wait-die vs wound-wait?",
+    "back": "Wait-die: older waits, younger dies. Wound-wait: older rolls back the holder, younger waits."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa die hota hai aur kaunsa wound",
+      "stem": "Chaar transactions ke timestamps hain T1 = 10, T2 = 20, T3 = 30 aur T4 = 40 (chhota matlab purana). Har ek ke paas pehle se ek exclusive lock hai: T1 ka A par, T2 ka B par, T3 ka C par aur T4 ka D par. Phir requests is order me aati hain: T3 B maangta hai, T1 D maangta hai, T2 A maangta hai. Beech me koi commit nahi karta, aur rollback hua transaction is dauraan restart nahi hota. Wait-die aur wound-wait me kaunse transactions rollback hote hain?",
+      "options": [
+        "Wait-die: T2 aur T3. Wound-wait: T4",
+        "Wait-die: T4. Wound-wait: T2 aur T3",
+        "Wait-die: T2 aur T3. Wound-wait: T2 aur T3",
+        "Wait-die: T4. Wound-wait: T4"
+      ],
+      "explanation": "Dono schemes umar se faisla karti hain, taaki wait sirf ek hi disha me ho.\n\n- **Wait-die**: purana requester wait karta hai; naya requester die (rollback) hota hai.\n- **Wound-wait**: purana requester holder ko wound (rollback) karta hai; naya requester wait karta hai.\n\n| Request | Requester | Wait-die | Wound-wait |\n|---|---|---|---|\n| T3 ko B chahiye (T2) | naya | T3 die | T3 wait |\n| T1 ko D chahiye (T4) | purana | T1 wait | T4 rollback |\n| T2 ko A chahiye (T1) | naya | T2 die | T2 wait |\n\nYaani wait-die me T2 aur T3 rollback hote hain, wound-wait me sirf T4. Wait-die hamesha requester ko hi rollback karta hai, aur wound-wait hamesha holder ko. Sabse purana T1 kisi bhi scheme me rollback nahi hota.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "dono schemes ko aapas me badal diya"
+        },
+        {
+          "option": 2,
+          "mistake": "wound-wait me bhi naye requester ko rollback kar diya"
+        },
+        {
+          "option": 3,
+          "mistake": "wait-die me bhi naye holder ko rollback kar diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Wait-die aur wound-wait?",
+        "back": "Wait-die: purana wait, naya die. Wound-wait: purana holder ko rollback karta hai, naya wait."
+      }
+    }
+  }
+}

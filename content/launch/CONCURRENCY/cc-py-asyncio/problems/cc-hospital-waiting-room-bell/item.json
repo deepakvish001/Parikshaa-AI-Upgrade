@@ -1,0 +1,528 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-hospital-waiting-room-bell",
+  "version": 1,
+  "title": "Called, or the ward bell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "asyncio"
+    ],
+    "patterns": [
+      "asyncio-event",
+      "timeout",
+      "task-cancellation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of waiting for whichever of two events comes first, with another event as the time limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `w` and `m`. The second line holds `n` numbers, the ward of each patient. Then `m` lines follow, one per moment: a number `k`, then `k` pairs `a x`. A pair with `a = 1` calls patient `x`; with `a = 2` it rings the bell of ward `x`.",
+  "output_format": "For each moment one line: the patients who left, smallest first, each as `x:seen` or `x:home`, or `-` if nobody left. Then `forgotten K` and `waiting W`.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ w ≤ 10`\n- `0 ≤ m ≤ 200`\n- `1 ≤ k ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no moments, only the `forgotten` and `waiting` lines are printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-bell.py"
+      },
+      "expect": "WA",
+      "why": "Waiting only for the call, a patient never leaves when the doctor goes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-the-loser.py"
+      },
+      "expect": "WA",
+      "why": "The losing wait is never cancelled and stays on its event after the patient has gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bell-beats-call.py"
+      },
+      "expect": "WA",
+      "why": "When the call and the bell come together the patient is wrongly sent home."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 3\n1 1 2\n1 1 2\n2 2 1 1 3\n1 1 1\n",
+          "expected": "2:seen\n1:home 3:seen\n-\nforgotten 0\nwaiting 0\n",
+          "explanation": "Patient 2 is called. Then the bell of ward 1 rings and patient 3 is called: patient 1 goes home, patient 3 is seen. The last call is for someone already gone."
+        },
+        {
+          "input": "2 1 1\n1 1\n2 1 1 2 1\n",
+          "expected": "1:seen 2:home\nforgotten 0\nwaiting 0\n",
+          "explanation": "Patient 1 is called at the very moment the bell rings, so patient 1 is seen; patient 2 goes home."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n1\n",
+          "note": "one patient, no moment"
+        },
+        {
+          "input": "1 1 1\n1\n1 1 1\n",
+          "note": "one patient called"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 10 1\n10 1\n1 2 10\n",
+          "note": "ten wards, last patient"
+        },
+        {
+          "input": "3 1 1\n1 1 1\n10 1 1 1 2 1 3 2 1 1 1 1 2 1 3 2 1 1 1 2 1\n",
+          "note": "ten actions in one moment"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 1\n1 1 1\n1 2 1\n",
+          "note": "only the bell"
+        },
+        {
+          "input": "2 1 2\n1 1\n1 2 1\n1 1 1\n",
+          "note": "call after the bell is too late"
+        },
+        {
+          "input": "2 1 2\n1 1\n1 1 2\n1 1 2\n",
+          "note": "the same name twice"
+        },
+        {
+          "input": "2 3 2\n1 1\n1 2 3\n1 1 1\n",
+          "note": "a bell of an empty ward"
+        },
+        {
+          "input": "1 1 1\n1\n2 1 1 2 1\n",
+          "note": "call and bell for the same patient, call written first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2\n1 1 1\n1 2 2\n1 2 2\n",
+          "note": "nothing happens to anyone"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          2,
+          3,
+          "tie"
+        ],
+        [
+          4,
+          3,
+          2,
+          4,
+          "calls"
+        ],
+        [
+          5,
+          4,
+          2,
+          4,
+          "late"
+        ],
+        [
+          6,
+          5,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          1,
+          3,
+          "oneward"
+        ],
+        [
+          8,
+          6,
+          2,
+          3,
+          "tie"
+        ],
+        [
+          9,
+          6,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          2,
+          2,
+          "tie"
+        ],
+        [
+          12,
+          8,
+          2,
+          4,
+          "calls"
+        ],
+        [
+          13,
+          7,
+          3,
+          8,
+          "late"
+        ],
+        [
+          14,
+          9,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          1,
+          5,
+          "tie"
+        ],
+        [
+          16,
+          5,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          3,
+          7,
+          "oneward"
+        ],
+        [
+          18,
+          2,
+          1,
+          4,
+          "calls"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          10,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          5,
+          100,
+          "calls"
+        ],
+        [
+          23,
+          100,
+          10,
+          200,
+          "late"
+        ],
+        [
+          24,
+          90,
+          10,
+          150,
+          "tie"
+        ],
+        [
+          25,
+          100,
+          3,
+          200,
+          "oneward"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          10,
+          200,
+          "tie"
+        ],
+        [
+          32,
+          100,
+          10,
+          30,
+          "calls"
+        ],
+        [
+          33,
+          100,
+          10,
+          200,
+          "mix"
+        ],
+        [
+          34,
+          100,
+          1,
+          200,
+          "late"
+        ],
+        [
+          35,
+          20,
+          2,
+          200,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`await called.wait()` alone sleeps for ever when only the bell rings.",
+    "Turn both waits into tasks and use `asyncio.wait` with `return_when=asyncio.FIRST_COMPLETED`.",
+    "Cancel the task that lost, then answer with `called.is_set()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * (n + k))",
+      "space": "O(n)",
+      "summary": "Without coroutines, mark the calls and bells of each moment and check every patient who is still there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * (n + k))",
+      "space": "O(n)",
+      "summary": "Race two waiting tasks, cancel the loser, and decide from the event itself so that a tie counts as seen."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you wait for an event, with another event as the time limit?",
+    "back": "Make a task of each `wait()`, use `asyncio.wait(..., FIRST_COMPLETED)`, cancel the loser, and check `is_set()` for ties."
+  },
+  "related": [
+    "cc-hospital-token-counters",
+    "cc-post-office-delivery-round-stops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bulawa ya ward ki ghanti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `w` aur `m` hain. Doosri line mein `n` numbers hain, har patient ka ward. Phir `m` lines hain, har pal ke liye ek: number `k`, phir `k` pairs `a x`. `a = 1` wala pair patient `x` ko pukarta hai; `a = 2` ward `x` ki ghanti bajata hai.",
+      "output_format": "Har pal ke liye ek line: jo patients gaye, chhote number pehle, har ek `x:seen` ya `x:home`, ya koi na gaya ho to `-`. Phir `forgotten K` aur `waiting W`.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ w ≤ 10`\n- `0 ≤ m ≤ 200`\n- `1 ≤ k ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Pal na hon to sirf `forgotten` aur `waiting` lines print hoti hain."
+      },
+      "hints": [
+        "Sirf `await called.wait()` hamesha sota rahega jab sirf ghanti baje.",
+        "Dono waits ko tasks banao aur `asyncio.wait` ko `return_when=asyncio.FIRST_COMPLETED` do.",
+        "Haare hue task ko cancel karo, phir `called.is_set()` se jawab do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina coroutines ke, har pal ke calls aur ghantiyan mark karo aur abhi baithe har patient ko check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do waiting tasks ki race karao, haarne wale ko cancel karo, aur event se hi faisla lo taaki tie mein seen gine."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patient 2 pukara jaata hai. Phir ward 1 ki ghanti bajti hai aur patient 3 pukara jaata hai: patient 1 ghar jaata hai, patient 3 dekha jaata hai. Aakhri pukar us patient ki hai jo ja chuka hai."
+            },
+            {
+              "explanation": "Patient 1 usi pal pukara jaata hai jab ghanti bajti hai, to patient 1 dekha jaata hai; patient 2 ghar jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek event ka wait kaise karo jisme doosra event time limit ho?",
+        "back": "Har `wait()` ka task banao, `asyncio.wait(..., FIRST_COMPLETED)` use karo, haare hue ko cancel karo, aur tie ke liye `is_set()` dekho."
+      }
+    }
+  }
+}

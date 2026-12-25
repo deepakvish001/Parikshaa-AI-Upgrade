@@ -1,0 +1,780 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "farm-tracks-cut-into-matching-plots",
+  "version": 1,
+  "title": "Cut the farm into matching plots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "trees",
+      "hashing",
+      "number-theory"
+    ],
+    "patterns": [
+      "tree-hashing",
+      "equal-size-partition",
+      "divisor-enumeration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cooperative dividing farm tracks, with our own numbers and tests; cutting a tree into equal-size parts is classic, extended here to require that all parts have the same rooted shape.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. If `n > 1`, the second line has `p_2, p_3, ..., p_n`.",
+  "output_format": "On the first line print how many values of `k` work. On the second line print them in increasing order.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ p_i < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "p_i is smaller than i"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always an answer: k = 1 and k = n always work. With one junction print 1 and then 1.",
+    "case": "Plots are compared as trees rooted at their gates; a plot cannot be matched by moving its gate elsewhere."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sizes-only.py"
+      },
+      "expect": "WA",
+      "why": "Accepts every size that splits the tree evenly and never compares the shapes of the plots."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-child-order-matters.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses a rolling hash over the children, so the same shape with another child order gets another code."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-junctions-per-depth.py"
+      },
+      "expect": "WA",
+      "why": "Compares only how many junctions each plot has at every depth below its gate."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-size-from-one-to-n.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every plot size from 1 to n instead of only the divisors, scanning the whole tree each time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 2 1 4 5\n",
+          "expected": "4\n1 2 3 6\n",
+          "explanation": "The tracks form two arms from the depot: 1-2-3 and 1-4-5-6. Closing 1-4 gives two lines of 3. Closing 1-2 and 4-5 gives the lines {2,3}, {1,4}, {5,6}. Single junctions always match."
+        },
+        {
+          "input": "6\n1 2 1 4 4\n",
+          "expected": "2\n1 6\n",
+          "explanation": "Closing 1-4 gives two plots of 3, but {1,2,3} is a line from its gate and {4,5,6} is a fork, so they do not match. Plots of 2 cannot be made."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n",
+          "note": "one junction"
+        },
+        {
+          "input": "2\n1\n",
+          "note": "two junctions"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 2 3\n",
+          "note": "a line of four"
+        },
+        {
+          "input": "5\n1 1 1 1\n",
+          "note": "a prime number of junctions in a star"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n1 1 2 3 1 6 6 7 8\n",
+          "note": "equal depth counts, different shapes"
+        },
+        {
+          "input": "8\n1 1 2 1 5 5 6\n",
+          "note": "the same shape written in another child order"
+        },
+        {
+          "input": "9\n1 2 3 3 5 5 7 7\n",
+          "note": "plots that hang from deep inside another plot"
+        },
+        {
+          "input": "8\n1 1 1 2 5 5 5\n",
+          "note": "the depot plot has a different shape"
+        },
+        {
+          "input": "6\n1 2 3 3 3\n",
+          "note": "gates would need to move for a match"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n1 2 3 4 5 6 7 8 9 10 11\n",
+          "note": "every divisor of twelve works"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "random",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          2,
+          8,
+          "random",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          3,
+          10,
+          "binary",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          4,
+          9,
+          "path",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          5,
+          8,
+          "star",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          6,
+          10,
+          "deep",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          7,
+          8,
+          "random",
+          "copies",
+          2,
+          "any"
+        ],
+        [
+          8,
+          9,
+          "random",
+          "copies",
+          3,
+          "any"
+        ],
+        [
+          9,
+          8,
+          "random",
+          "copies",
+          4,
+          "any"
+        ],
+        [
+          10,
+          10,
+          "random",
+          "copies",
+          5,
+          "any"
+        ],
+        [
+          11,
+          9,
+          "path",
+          "copies",
+          3,
+          "line"
+        ],
+        [
+          12,
+          9,
+          "star",
+          "copies",
+          3,
+          "star"
+        ],
+        [
+          13,
+          10,
+          "random",
+          "copies",
+          5,
+          "line"
+        ],
+        [
+          14,
+          8,
+          "random",
+          "copies",
+          4,
+          "star"
+        ],
+        [
+          15,
+          8,
+          "random",
+          "spoiled",
+          4,
+          "any"
+        ],
+        [
+          16,
+          9,
+          "random",
+          "spoiled",
+          3,
+          "any"
+        ],
+        [
+          17,
+          10,
+          "random",
+          "spoiled",
+          5,
+          "any"
+        ],
+        [
+          18,
+          10,
+          "random",
+          "sizes",
+          5,
+          "any"
+        ],
+        [
+          19,
+          9,
+          "random",
+          "sizes",
+          3,
+          "any"
+        ],
+        [
+          20,
+          10,
+          "random",
+          "look",
+          5,
+          "any"
+        ],
+        [
+          21,
+          10,
+          "random",
+          "look",
+          5,
+          "line"
+        ],
+        [
+          22,
+          10,
+          "random",
+          "look",
+          5,
+          "star"
+        ],
+        [
+          23,
+          9,
+          "binary",
+          "copies",
+          3,
+          "any"
+        ],
+        [
+          24,
+          10,
+          "random",
+          "sizes",
+          5,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "random",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          102,
+          30000,
+          "random",
+          "copies",
+          100,
+          "any"
+        ],
+        [
+          103,
+          27720,
+          "random",
+          "copies",
+          12,
+          "any"
+        ],
+        [
+          104,
+          30000,
+          "binary",
+          "copies",
+          6,
+          "any"
+        ],
+        [
+          105,
+          30000,
+          "deep",
+          "copies",
+          3000,
+          "line"
+        ],
+        [
+          106,
+          30000,
+          "random",
+          "spoiled",
+          50,
+          "any"
+        ],
+        [
+          107,
+          30000,
+          "random",
+          "sizes",
+          4,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          27720,
+          "path",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          202,
+          27720,
+          "star",
+          "copies",
+          4,
+          "star"
+        ],
+        [
+          203,
+          30000,
+          "star",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          204,
+          30000,
+          "random",
+          "look",
+          5,
+          "any"
+        ],
+        [
+          205,
+          27720,
+          "path",
+          "copies",
+          2,
+          "line"
+        ],
+        [
+          206,
+          30000,
+          "random",
+          "copies",
+          15000,
+          "any"
+        ],
+        [
+          207,
+          29989,
+          "path",
+          "plain",
+          1,
+          "any"
+        ],
+        [
+          208,
+          30000,
+          "random",
+          "spoiled",
+          6,
+          "line"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All plots have the same size, so k must divide n. For a fixed plot size s, which tracks would have to be closed?",
+    "A track must be closed exactly when the part below it has a number of junctions divisible by s. The cut works only if this gives k plots.",
+    "So for each size s there is at most one way. Check it, then compare the shapes of the plots with a hash that ignores child order. Only divisors of n need checking."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n²)",
+      "space": "O(n)",
+      "summary": "Try every set of closed tracks, write each plot as a canonical bracket string from its gate, and keep k when all strings are equal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · d(n)), where d(n) is the number of divisors of n",
+      "space": "O(n)",
+      "summary": "For every divisor s of n, the tracks to close are those above junctions whose branch size is a multiple of s. If that gives n/s plots, hash each plot bottom-up and compare."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "farm-tracks-cut-into-matching-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every divisor of 6 is tried; each time the gates are the junctions with a branch size divisible by the plot size, and all four sizes work.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "gates",
+          "size",
+          "good"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "Plot size {s}: the junctions whose branch size is a multiple of {s} are [{join(gates)}].",
+            "focus": {
+              "layer": "gates",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: how many values work, then the values."
+        },
+        "view": [
+          {
+            "id": "size",
+            "layer": "array",
+            "label": "junctions in the branch of each junction (index 0 is not used)",
+            "value": "size"
+          },
+          {
+            "id": "gates",
+            "layer": "array",
+            "label": "gates of the plots for this size",
+            "value": "gates"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "good"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Can a rooted tree be cut into k parts of the same size? Of the same shape?",
+    "back": "With s = n/k, cut above every node whose subtree size is a multiple of s; it works iff that gives k parts. Then compare part hashes. Only divisors of n."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "headworks-site-with-least-relining",
+    "three-sisters-least-travel-house"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farm ko ek jaise plots me kaato",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agar `n > 1` hai, to doosri line me `p_2, p_3, ..., p_n` hain.",
+      "output_format": "Pehli line me print karo ki `k` ki kitni values chalti hain. Doosri line me unhe badhte order me print karo.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ p_i < i`",
+      "statement_rules": {
+        "output_when_empty": "Jawab hamesha hota hai: k = 1 aur k = n hamesha chalte hain. Ek junction ho to 1 aur phir 1 print karo.",
+        "case": "Plots gate par rooted trees ki tarah milaaye jaate hain; gate ko kahin aur sarka kar match nahi kar sakte."
+      },
+      "hints": [
+        "Saare plots ka size barabar hai, to k, n ko divide karta hai. Plot size s tay ho to kaunse tracks band karne honge?",
+        "Track theek tab band hoga jab uske neeche ke hisse me junctions ki ginti s se divide ho. Katai tabhi chalti hai jab isse k plots banein.",
+        "To har size s ke liye zyada se zyada ek tareeka hai. Use check karo, phir plots ki shapes ko child order ignore karne wale hash se milao. Sirf n ke divisors check karne hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Band tracks ka har set try karo, har plot ko gate se canonical bracket string likho, aur sab strings barabar hon to k rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "n ke har divisor s ke liye wahi tracks band hote hain jinke neeche ki shaakh ka size s ka multiple hai. Agar n/s plots banein to har plot ko neeche se hash karo aur milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Depot se do bahein nikalti hain: 1-2-3 aur 1-4-5-6. 1-4 band karne par size 3 ki do lines banti hain. 1-2 aur 4-5 band karne par {2,3}, {1,4}, {5,6} lines banti hain. Akele junctions hamesha match karte hain."
+            },
+            {
+              "explanation": "1-4 band karne par 3 size ke do plots bante hain, par {1,2,3} gate se seedhi line hai aur {4,5,6} fork, to match nahi. 2 ke plots ban hi nahi sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "farm-tracks-cut-into-matching-run",
+          "alt": "Pehla sample. 6 ka har divisor try hota hai; har baar gates wo junctions hain jinki shaakh ka size plot size se divide hota hai, aur chaaron size chalte hain.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Plot size {s}: jin junctions ki shaakh ka size {s} ka multiple hai wo [{join(gates)}] hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: kitni values chalti hain, phir wo values."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya rooted tree ko k barabar size ke hisson me kaat sakte hain? Same shape ke?",
+        "back": "s = n/k lo, har us node ke upar kaato jiska subtree size s ka multiple ho; k hisse banein tabhi chalta hai. Phir hisson ke hash milao. Sirf n ke divisors."
+      }
+    }
+  }
+}

@@ -1,0 +1,968 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dry-canal-length-under-repair-orders",
+  "version": 1,
+  "title": "How much canal is closed right now",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "cover-count-segment-tree",
+      "union-of-paths"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of repair orders that close canal routes in a delta, with our own numbers and tests; counting covered length with a segment tree is a classic idea, used here on tree chains.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n - 1` integers `parent[2..n]`, with `parent[i] < i`. The third line has `n - 1` integers `length[2..n]`. Each of the next `q` lines is an event: `1 a b` or `2 t`.",
+  "output_format": "Print `q` lines: the total closed length after each event.",
+  "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ length[i] ≤ 10^6`\n- `1 ≤ a, b ≤ n`\n- in `2 t`, order `t` has been given and is still open",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "parent[i] < i"
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no canal is closed. An order with a = b closes nothing, but it still gets a number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-open-or-closed-flag.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores closed or not instead of a count, so finishing one order opens canals that another order still covers."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-end-recomputed.cpp"
+      },
+      "expect": "WA",
+      "why": "After a range change recomputes the ancestors of the left end only, so sums above the right end stay old."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the lengths in 32-bit integers, and the total of thirty thousand long canals does not fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-union-rebuilt-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Collects the canals of every open order again after each event."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 4\n1 1 2 2 3\n4 7 2 3 5\n1 4 5\n1 6 3\n2 1\n1 4 6\n",
+          "expected": "5\n10\n5\n18\n",
+          "explanation": "Order 1 closes the canals above 4 and 5: 2 + 3 = 5 m. Order 2 adds the canal above 6, 5 m. Order 1 ends and 5 m stay closed. Order 3 covers the canals above 4, 2, 3 and 6, and the last one is counted once: 2 + 4 + 7 + 5 = 18."
+        },
+        {
+          "input": "3 3\n1 2\n6 1\n1 3 1\n2 1\n1 2 1\n",
+          "expected": "7\n0\n6\n",
+          "explanation": "The junctions form one line with canals of 6 m and 1 m. The first order closes both, ending it opens both, and the next order closes only the 6 m canal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1\n9\n1 1 2\n2 1\n",
+          "note": "one canal, closed and opened"
+        },
+        {
+          "input": "2 2\n1\n9\n1 2 2\n2 1\n",
+          "note": "an order that closes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6\n1 1\n1000000 1000000\n1 2 3\n1 2 3\n1 3 2\n2 2\n2 1\n2 3\n",
+          "note": "the same route ordered three times"
+        },
+        {
+          "input": "3 4\n1 2\n4 5\n1 2 2\n1 3 2\n2 1\n2 2\n",
+          "note": "numbering counts empty orders"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n1 2 3 4 5\n1 2 4 8 16\n1 1 6\n1 3 4\n2 1\n1 2 5\n2 2\n2 3\n",
+          "note": "outer order finishes before inner order"
+        },
+        {
+          "input": "7 5\n1 2 3 3 4 5\n10 20 30 40 50 60\n1 6 1\n1 7 1\n2 1\n1 6 7\n2 2\n",
+          "note": "two routes share their top canals"
+        },
+        {
+          "input": "5 4\n1 1 1 1\n3 5 7 11\n1 2 3\n1 4 5\n2 1\n1 3 4\n",
+          "note": "routes touching at one junction"
+        },
+        {
+          "input": "5 4\n1 2 3 4\n5 5 5 5\n1 5 1\n1 3 2\n2 2\n2 1\n",
+          "note": "inner order finishes first"
+        },
+        {
+          "input": "4 7\n1 2 2\n100 1 2\n1 1 3\n1 1 4\n1 3 4\n2 1\n2 3\n2 2\n1 4 4\n",
+          "note": "many overlaps on one canal"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 1 1\n5 5 5\n1 2 2\n1 3 3\n2 1\n",
+          "note": "the total is always zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          15,
+          "random",
+          9,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          20,
+          "path",
+          9,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          20,
+          "star",
+          5,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          20,
+          "binary",
+          20,
+          "grow"
+        ],
+        [
+          5,
+          9,
+          25,
+          "deep",
+          9,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          25,
+          "random",
+          3,
+          "wave"
+        ],
+        [
+          7,
+          12,
+          30,
+          "comb",
+          9,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          30,
+          "broom",
+          9,
+          "mix"
+        ],
+        [
+          9,
+          13,
+          30,
+          "arms",
+          30,
+          "mix"
+        ],
+        [
+          10,
+          14,
+          30,
+          "binary",
+          2,
+          "wave"
+        ],
+        [
+          11,
+          15,
+          30,
+          "random",
+          100,
+          "mix"
+        ],
+        [
+          12,
+          16,
+          30,
+          "path",
+          100,
+          "wave"
+        ],
+        [
+          13,
+          20,
+          30,
+          "bush",
+          9,
+          "mix"
+        ],
+        [
+          14,
+          25,
+          30,
+          "random",
+          9,
+          "grow"
+        ],
+        [
+          15,
+          30,
+          30,
+          "arms",
+          9,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          30,
+          "comb",
+          1000,
+          "mix"
+        ],
+        [
+          17,
+          40,
+          30,
+          "binary",
+          9,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          30,
+          "deep",
+          50,
+          "wave"
+        ],
+        [
+          19,
+          50,
+          30,
+          "random",
+          1000000,
+          "mix"
+        ],
+        [
+          20,
+          3,
+          12,
+          "path",
+          5,
+          "mix"
+        ],
+        [
+          21,
+          4,
+          12,
+          "random",
+          5,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          12,
+          "star",
+          9,
+          "wave"
+        ],
+        [
+          23,
+          90,
+          40,
+          "bush",
+          9,
+          "mix"
+        ],
+        [
+          24,
+          80,
+          40,
+          "arms",
+          12,
+          "mix"
+        ],
+        [
+          1001,
+          5,
+          15,
+          "random",
+          9,
+          "mix"
+        ],
+        [
+          1002,
+          6,
+          20,
+          "path",
+          9,
+          "mix"
+        ],
+        [
+          1003,
+          7,
+          20,
+          "star",
+          5,
+          "mix"
+        ],
+        [
+          1004,
+          8,
+          20,
+          "binary",
+          20,
+          "grow"
+        ],
+        [
+          1005,
+          9,
+          25,
+          "deep",
+          9,
+          "mix"
+        ],
+        [
+          1006,
+          10,
+          25,
+          "random",
+          3,
+          "wave"
+        ],
+        [
+          1007,
+          12,
+          30,
+          "comb",
+          9,
+          "mix"
+        ],
+        [
+          1008,
+          12,
+          30,
+          "broom",
+          9,
+          "mix"
+        ],
+        [
+          1009,
+          13,
+          30,
+          "arms",
+          30,
+          "mix"
+        ],
+        [
+          1010,
+          14,
+          30,
+          "binary",
+          2,
+          "wave"
+        ],
+        [
+          1011,
+          15,
+          30,
+          "random",
+          100,
+          "mix"
+        ],
+        [
+          1012,
+          16,
+          30,
+          "path",
+          100,
+          "wave"
+        ],
+        [
+          1013,
+          20,
+          30,
+          "bush",
+          9,
+          "mix"
+        ],
+        [
+          1014,
+          25,
+          30,
+          "random",
+          9,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          30000,
+          "random",
+          1000000,
+          "mix"
+        ],
+        [
+          102,
+          30000,
+          30000,
+          "binary",
+          1000000,
+          "mix"
+        ],
+        [
+          103,
+          30000,
+          30000,
+          "deep",
+          1000000,
+          "grow"
+        ],
+        [
+          104,
+          30000,
+          30000,
+          "comb",
+          1000000,
+          "wave"
+        ],
+        [
+          105,
+          30000,
+          30000,
+          "broom",
+          1000000,
+          "mix"
+        ],
+        [
+          106,
+          30000,
+          30000,
+          "arms",
+          1000000,
+          "grow"
+        ],
+        [
+          107,
+          20000,
+          30000,
+          "random",
+          5,
+          "wave"
+        ],
+        [
+          1107,
+          20000,
+          30000,
+          "random",
+          5,
+          "wave"
+        ],
+        [
+          1106,
+          30000,
+          30000,
+          "arms",
+          1000000,
+          "grow"
+        ],
+        [
+          1105,
+          30000,
+          30000,
+          "broom",
+          1000000,
+          "mix"
+        ],
+        [
+          1104,
+          30000,
+          30000,
+          "comb",
+          1000000,
+          "wave"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          30000,
+          "path",
+          1000000,
+          "mix"
+        ],
+        [
+          202,
+          30000,
+          30000,
+          "path",
+          1000000,
+          "wave"
+        ],
+        [
+          203,
+          30000,
+          30000,
+          "arms",
+          1000000,
+          "grow"
+        ],
+        [
+          204,
+          30000,
+          30000,
+          "bush",
+          1000000,
+          "mix"
+        ],
+        [
+          205,
+          30000,
+          30000,
+          "comb",
+          1000000,
+          "mix"
+        ],
+        [
+          206,
+          30000,
+          30000,
+          "star",
+          1000000,
+          "grow"
+        ],
+        [
+          207,
+          30000,
+          30000,
+          "path",
+          1000000,
+          "grow"
+        ],
+        [
+          1207,
+          30000,
+          30000,
+          "path",
+          1000000,
+          "grow"
+        ],
+        [
+          1206,
+          30000,
+          30000,
+          "star",
+          1000000,
+          "grow"
+        ],
+        [
+          1205,
+          30000,
+          30000,
+          "comb",
+          1000000,
+          "mix"
+        ],
+        [
+          1204,
+          30000,
+          30000,
+          "bush",
+          1000000,
+          "mix"
+        ],
+        [
+          1203,
+          30000,
+          30000,
+          "arms",
+          1000000,
+          "grow"
+        ],
+        [
+          1202,
+          30000,
+          30000,
+          "path",
+          1000000,
+          "wave"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A canal covered by two orders must be counted once, and stays closed when only one of them ends.",
+    "Number the canals chain by chain so that a route is a few ranges. Now it is: add 1 on ranges, remove 1 on the same ranges, total weight with count above zero.",
+    "In a segment tree keep, per node, how many orders cover the whole node, and the covered length below. Never push the count down: if it is positive the node is fully covered, else add the two children."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q² · n)",
+      "space": "O(n + q)",
+      "summary": "After each event, take all open orders, collect the canals of their routes into one set and add up the lengths."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log² n)",
+      "space": "O(n + q)",
+      "summary": "Heavy-light numbering turns every route into a few ranges. A segment tree with a cover count per node keeps the covered length, with no pushing down."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "dry-canal-length-under-repair-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The closed length goes 5, 10, 5, 18.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "events",
+          "answers",
+          "kind",
+          "x",
+          "y"
+        ],
+        "steps": {
+          "event": {
+            "caption": "Event {kind} {x} is applied to its ranges. The closed length is now {answers[len(answers)-1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "closed length after each event",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "x",
+              "y"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Paths are added and later removed. How do you keep the total length covered by at least one?",
+    "back": "Heavy-light ranges plus a cover-count segment tree: cover[node] counts whole-node covers; value = full length if cover > 0, else sum of children. No push down, because every removal matches an earlier addition."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Abhi kitni nahar band hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n - 1` integers `parent[2..n]` hain, jahan `parent[i] < i`. Teesri line me `n - 1` integers `length[2..n]` hain. Agli `q` lines me ek-ek event hai: `1 a b` ya `2 t`.",
+      "output_format": "`q` lines print karo: har event ke baad band nahar ki kul lambai.",
+      "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ length[i] ≤ 10^6`\n- `1 ≤ a, b ≤ n`\n- `2 t` me order `t` diya ja chuka hai aur abhi khula hai",
+      "statement_rules": {
+        "output_when_empty": "Koi nahar band na ho to 0 print karo. a = b wala order kuch band nahi karta, par use number milta hai."
+      },
+      "hints": [
+        "Do orders se cover hui nahar ek hi baar ginni hai, aur sirf ek order khatam hone par bhi wo band rehti hai.",
+        "Naharon ko chain-wise number do taaki raasta kuch ranges ban jaaye. Ab sawaal hai: ranges par 1 jodo, unhi ranges se 1 hatao, aur count zero se upar wali kul weight batao.",
+        "Segment tree ke har node me rakho ki kitne orders poore node ko cover karte hain, aur neeche ki covered lambai. Count ko neeche push mat karo: positive ho to node poora covered hai, warna dono children jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event ke baad saare khule orders lo, unke raaston ki naharein ek set me daalo aur lambai jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heavy-light numbering se har raasta kuch ranges ban jaata hai. Har node par cover count wala segment tree covered lambai rakhta hai, bina push down ke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 1 junctions 4 aur 5 ke upar wali naharein band karta hai: 2 + 3 = 5 m. Order 2 junction 6 ke upar wali 5 m jodta hai. Order 1 khatam, 5 m band rehte hain. Order 3 junctions 4, 2, 3 aur 6 ke upar wali naharein cover karta hai, aur aakhri ek hi baar gini jaati hai: 2 + 4 + 7 + 5 = 18."
+            },
+            {
+              "explanation": "Junctions ek line me hain, naharein 6 m aur 1 m ki. Pehla order dono band karta hai, khatam hone par dono khul jaati hain, aur agla order sirf 6 m wali band karta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dry-canal-length-under-repair-run",
+          "alt": "Pehla sample. Band lambai 5, 10, 5, 18 hoti hai.",
+          "data": {
+            "steps": {
+              "event": {
+                "caption": "Event {kind} {x} uski ranges par laga. Band lambai ab {answers[len(answers)-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Paths judte aur hatte hain. Kam se kam ek path se covered kul lambai kaise rakhoge?",
+        "back": "Heavy-light ranges aur cover-count segment tree: cover[node] poore node wale covers ginta hai; cover > 0 ho to value poori lambai, warna children ka jod. Push down nahi, kyunki har removal kisi purane addition se match karta hai."
+      }
+    }
+  }
+}

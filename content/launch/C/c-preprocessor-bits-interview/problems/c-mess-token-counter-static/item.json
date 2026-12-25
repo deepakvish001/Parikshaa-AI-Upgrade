@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-mess-token-counter-static",
+  "version": 1,
+  "title": "Mess tokens that never restart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "storage-classes"
+    ],
+    "patterns": [
+      "static-local",
+      "global-variable"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a static local that remembers between calls.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `1 p` (a student asks for `p` plates) or `2` (the mess closes for the day).",
+  "output_format": "For every `1 p` line print what `serve` returned. For every `2` line print the plates served that day.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `-5 ≤ p ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": -5,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line to print."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-not-static.c"
+      },
+      "expect": "WA",
+      "why": "The counter is an ordinary local, so every call starts at 100 again."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-restarts-each-day.c"
+      },
+      "expect": "WA",
+      "why": "The token goes back to 101 whenever today's count is zero, which is every new day."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-wastes-a-number.c"
+      },
+      "expect": "WA",
+      "why": "The token is counted before the order is checked, so a refused order uses up a number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 2\n1 0\n1 3\n2\n1 1\n",
+          "expected": "101\n-1\n102\n5\n103\n",
+          "explanation": "The order of 0 plates is refused and uses no number. The day ends with 5 plates, and the next student still gets 103."
+        },
+        {
+          "input": "3\n2\n1 4\n2\n",
+          "expected": "0\n101\n4\n",
+          "explanation": "Closing before anyone came prints 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one order"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "only a closing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 100\n2\n",
+          "note": "largest order"
+        },
+        {
+          "input": "2\n1 -5\n2\n",
+          "note": "smallest refused order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2\n2\n1 2\n2\n",
+          "note": "many closings in a row"
+        },
+        {
+          "input": "3\n1 0\n1 -1\n1 7\n",
+          "note": "refused first, then valid"
+        },
+        {
+          "input": "6\n1 1\n2\n1 1\n2\n1 1\n2\n",
+          "note": "a new day keeps the numbers going"
+        },
+        {
+          "input": "4\n1 3\n1 -2\n1 3\n2\n",
+          "note": "refused between two valid orders"
+        },
+        {
+          "input": "4\n1 0\n1 0\n2\n1 -3\n",
+          "note": "nothing valid at all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0\n2\n1 -5\n",
+          "note": "every answer is -1 or 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "days"
+        ],
+        [
+          4,
+          7,
+          "bad"
+        ],
+        [
+          5,
+          9,
+          "bad"
+        ],
+        [
+          6,
+          5,
+          "closed"
+        ],
+        [
+          7,
+          12,
+          "open"
+        ],
+        [
+          8,
+          12,
+          "days"
+        ],
+        [
+          9,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          "bad"
+        ],
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          "days"
+        ],
+        [
+          13,
+          11,
+          "open"
+        ],
+        [
+          14,
+          14,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "big"
+        ],
+        [
+          22,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          2000,
+          "days"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "open"
+        ],
+        [
+          32,
+          2000,
+          "bad"
+        ],
+        [
+          33,
+          2000,
+          "days"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A normal local variable is born again at every call.",
+    "Which kind of local variable keeps its value after the function returns?",
+    "A `static int` set to `100` inside `serve`, increased only for a valid order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Remember every order and count the valid ones again at each call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A static local holds the last token given; a global holds today's plates."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is special about a static local variable?",
+    "back": "It is set once and keeps its value between calls, yet only its function can see it."
+  },
+  "related": [
+    "c-bus-ticket-even-digit-sum",
+    "c-hostel-gate-double-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ke token jo dobara shuru nahi hote",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Agli `q` lines mein har ek `1 p` (student `p` plates maangta hai) ya `2` (mess din ke liye band) hai.",
+      "output_format": "Har `1 p` line ke liye `serve` ki return value print karo. Har `2` line ke liye us din ki serve hui plates.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `-5 ≤ p ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Print karne ko hamesha kam se kam ek line hoti hai."
+      },
+      "hints": [
+        "Normal local variable har call par dobara paida hota hai.",
+        "Kaunsa local variable function return hone ke baad bhi apni value rakhta hai?",
+        "`serve` ke andar `static int`, shuru mein `100`, sirf valid order par badhao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order yaad rakho aur har call par valid orders dobara gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Static local aakhri diya gaya token rakhta hai; global aaj ki plates rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0 plates ka order mana hota hai aur koi number use nahi karta. Din 5 plates par khatam hota hai, aur agle student ko phir bhi 103 milta hai."
+            },
+            {
+              "explanation": "Kisi ke aane se pehle band karne par 0 print hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Static local variable mein kya khaas hai?",
+        "back": "Ek hi baar set hota hai aur calls ke beech value rakhta hai, par sirf uska function use dekh sakta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-kiosk-goodbye-gets-lost",
+  "version": 1,
+  "title": "The kiosk's goodbye gets lost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "time-wait"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A kiosk closes a TCP connection first. At time 0 s it sends the final ACK and enters TIME_WAIT, with MSL = 30 s. That ACK is lost. The server's retransmitted FIN reaches the kiosk at 12 s, and the kiosk's new ACK gets through. Nothing else arrives. The kiosk follows RFC 9293. When does it leave TIME_WAIT?",
+  "options": [
+    "At 60 s",
+    "At 42 s",
+    "At 72 s",
+    "At 12 s"
+  ],
+  "correct": 2,
+  "explanation": "The side that closes first waits in TIME_WAIT for twice the maximum segment lifetime, here 60 s. It waits for two reasons: its final ACK may be lost, and old segments of this connection must die before the same pair of addresses and ports is used again. A repeated FIN shows that the ACK did not arrive. The kiosk sends the ACK again and restarts the full 2 MSL timer at 12 s, so it leaves at 12 + 60 = 72 s.\n\n\"At 60 s\" keeps the first timer running, although a new ACK is now in the network. \"At 42 s\" uses only one MSL, too short for a lost ACK and a returning FIN. \"At 12 s\" leaves nobody to answer if the new ACK were also lost, and the server would then get a reset.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "did not restart the timer for the repeated FIN"
+    },
+    {
+      "option": 1,
+      "mistake": "restarted the timer with one MSL instead of two"
+    },
+    {
+      "option": 3,
+      "mistake": "thought resending the ACK ends the wait"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nmsl, expiry, t = 30, None, 0\nexpiry = 0 + 2 * msl\nwhile t < expiry:\n    if t == 12:\n        expiry = t + 2 * msl\n    t += 1\nprint(json.dumps({\"answer\": f\"At {t} s\"}))\n",
+  "revision_card": {
+    "front": "A repeated FIN arrives in TIME_WAIT. What happens?",
+    "back": "The ACK is sent again and the 2 MSL timer restarts."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kiosk ka aakhri jawab kho jaata hai",
+      "stem": "Ek kiosk TCP connection pehle band karta hai. Time 0 s par wo aakhri ACK bhej kar TIME_WAIT me jaata hai, MSL = 30 s. Wo ACK kho jaata hai. Server ka dobara bheja FIN 12 s par kiosk tak pahunchta hai, aur kiosk ka naya ACK pahunch jaata hai. Aur kuch nahi aata. Kiosk RFC 9293 maanta hai. Wo TIME_WAIT kab chhodta hai?",
+      "options": [
+        "60 s par",
+        "42 s par",
+        "72 s par",
+        "12 s par"
+      ],
+      "explanation": "Jo taraf pehle band karti hai, wo TIME_WAIT me maximum segment lifetime ke dugne tak rukti hai, yahan 60 s. Do wajah hain: uska aakhri ACK kho sakta hai, aur isi address-port jode ko dobara use karne se pehle is connection ke purane segments mar jaane chahiye. Dobara aaya FIN batata hai ki ACK nahi pahuncha. Kiosk ACK phir bhejta hai aur 12 s par poora 2 MSL timer dobara shuru karta hai, to wo 12 + 60 = 72 s par nikalta hai.\n\n\"60 s par\" pehla timer chalne deta hai, jabki ab ek naya ACK network me hai. \"42 s par\" sirf ek MSL leta hai, jo khoye ACK aur lautte FIN ke liye kam hai. \"12 s par\" ke baad naya ACK bhi kho jaaye to jawab dene wala koi nahi, aur server ko reset milta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dobara aaye FIN par timer restart nahi kiya"
+        },
+        {
+          "option": 1,
+          "mistake": "timer do ki jagah ek MSL se restart kiya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki ACK dobara bhejte hi intezaar khatam"
+        }
+      ],
+      "revision_card": {
+        "front": "TIME_WAIT me FIN dobara aaye to?",
+        "back": "ACK phir bheja jaata hai aur 2 MSL timer dobara shuru hota hai."
+      }
+    }
+  }
+}

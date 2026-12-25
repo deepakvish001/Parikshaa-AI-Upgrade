@@ -1,0 +1,814 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "seal-codes-over-every-crate-plan",
+  "version": 1,
+  "title": "Seal codes for every crate plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "dp",
+      "monotonic-stack",
+      "combinatorics"
+    ],
+    "patterns": [
+      "monotonic-deque",
+      "sum-of-segment-maximums",
+      "window-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of parcels packed into sealed crates at a delivery hub, with our own tests; summing over ways to cut a row with a sliding group of equal maximums is classic technique, here with a limit on the length that cuts into the oldest group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `K`. The second line has `n` integers `a_1, a_2, ..., a_n`.",
+  "output_format": "Print one integer: the number of plans modulo `998244353`.",
+  "constraints": "- `1 ≤ K ≤ n ≤ 70000`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 70000,
+      "note": "at most n"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one plan. The printed value can still be 0, because it is taken modulo 998244353.",
+    "multiple_answers": "There is exactly one correct value."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-whole-blocks-only.py"
+      },
+      "expect": "WA",
+      "why": "Removes the oldest block only when all its cuts are too old, so cuts past the limit K stay inside a merged block."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compare-after-modulo.cpp"
+      },
+      "expect": "WA",
+      "why": "Reduces a grade modulo 998244353 before comparing, so a huge grade looks tiny and the maximum is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets to add the modulus after a subtraction, so a remainder can turn negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-look-back-k-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Looks back over up to K parcels for every position, which is billions of steps when K is large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n3 1 2\n",
+          "expected": "18\n",
+          "explanation": "The crates can be [3][1][2], [3,1][2] or [3][1,2]. Each has 3 · 1 · 2, 3 · 2 or 3 · 2 codes, so 6 + 6 + 6 = 18."
+        },
+        {
+          "input": "3 3\n2 5 3\n",
+          "expected": "60\n",
+          "explanation": "The four cuts give 2 · 5 · 3 = 30, [2,5][3] = 15, [2][5,3] = 10 and [2,5,3] = 5. The sum is 60."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n",
+          "note": "one parcel"
+        },
+        {
+          "input": "1 1\n998244353\n",
+          "note": "one parcel with a grade equal to the modulus"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1000000000 1000000000\n",
+          "note": "two parcels, crates of one"
+        },
+        {
+          "input": "2 2\n1000000000 999999999\n",
+          "note": "two parcels, crates of two"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n1 2 3 4 5 9\n",
+          "note": "the oldest block is cut in the middle"
+        },
+        {
+          "input": "7 2\n5 5 5 5 5 5 5\n",
+          "note": "equal grades merge into one block that the limit keeps cutting"
+        },
+        {
+          "input": "5 3\n998244354 5 998244352 998244353 7\n",
+          "note": "grades just above the modulus beat grades just below it"
+        },
+        {
+          "input": "6 4\n100 6 5 4 3 2\n",
+          "note": "a high first grade followed by falling ones"
+        },
+        {
+          "input": "6 1\n3 1 4 1 5 9\n",
+          "note": "K is one, so only the product remains"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n998244353 2 3\n",
+          "note": "the count is zero modulo the prime"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          "random"
+        ],
+        [
+          2,
+          2,
+          2,
+          "random"
+        ],
+        [
+          3,
+          3,
+          2,
+          "small"
+        ],
+        [
+          4,
+          4,
+          2,
+          "small"
+        ],
+        [
+          5,
+          4,
+          3,
+          "random"
+        ],
+        [
+          6,
+          5,
+          2,
+          "inc"
+        ],
+        [
+          7,
+          5,
+          3,
+          "inc"
+        ],
+        [
+          8,
+          6,
+          3,
+          "dec"
+        ],
+        [
+          9,
+          6,
+          4,
+          "dec"
+        ],
+        [
+          10,
+          7,
+          3,
+          "equal"
+        ],
+        [
+          11,
+          8,
+          5,
+          "equal"
+        ],
+        [
+          12,
+          7,
+          2,
+          "one"
+        ],
+        [
+          13,
+          9,
+          9,
+          "one"
+        ],
+        [
+          14,
+          8,
+          4,
+          "saw"
+        ],
+        [
+          15,
+          10,
+          3,
+          "saw"
+        ],
+        [
+          16,
+          10,
+          6,
+          "saw"
+        ],
+        [
+          17,
+          9,
+          4,
+          "fall"
+        ],
+        [
+          18,
+          11,
+          3,
+          "fall"
+        ],
+        [
+          19,
+          8,
+          3,
+          "mod"
+        ],
+        [
+          20,
+          9,
+          5,
+          "mod"
+        ],
+        [
+          21,
+          10,
+          2,
+          "mod"
+        ],
+        [
+          22,
+          11,
+          11,
+          "mod"
+        ],
+        [
+          23,
+          9,
+          4,
+          "two"
+        ],
+        [
+          24,
+          12,
+          5,
+          "two"
+        ],
+        [
+          25,
+          10,
+          4,
+          "peak"
+        ],
+        [
+          26,
+          11,
+          6,
+          "peak"
+        ],
+        [
+          27,
+          9,
+          4,
+          "valley"
+        ],
+        [
+          28,
+          12,
+          7,
+          "valley"
+        ],
+        [
+          29,
+          10,
+          3,
+          "big"
+        ],
+        [
+          30,
+          12,
+          8,
+          "big"
+        ],
+        [
+          31,
+          12,
+          4,
+          "random"
+        ],
+        [
+          32,
+          12,
+          6,
+          "small"
+        ],
+        [
+          33,
+          12,
+          12,
+          "random"
+        ],
+        [
+          34,
+          12,
+          1,
+          "random"
+        ],
+        [
+          35,
+          12,
+          11,
+          "random"
+        ],
+        [
+          36,
+          11,
+          5,
+          "inc"
+        ],
+        [
+          37,
+          10,
+          9,
+          "dec"
+        ],
+        [
+          38,
+          12,
+          2,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          70000,
+          "random"
+        ],
+        [
+          42,
+          70000,
+          35000,
+          "random"
+        ],
+        [
+          43,
+          70000,
+          2,
+          "random"
+        ],
+        [
+          44,
+          70000,
+          300,
+          "peak"
+        ],
+        [
+          45,
+          70000,
+          1,
+          "big"
+        ],
+        [
+          46,
+          70000,
+          1000,
+          "mod"
+        ],
+        [
+          47,
+          70000,
+          69999,
+          "small"
+        ],
+        [
+          48,
+          70000,
+          700,
+          "two"
+        ],
+        [
+          49,
+          69999,
+          40000,
+          "peak"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          70000,
+          70000,
+          "inc"
+        ],
+        [
+          52,
+          70000,
+          35000,
+          "inc"
+        ],
+        [
+          53,
+          70000,
+          70000,
+          "dec"
+        ],
+        [
+          54,
+          70000,
+          35000,
+          "equal"
+        ],
+        [
+          55,
+          70000,
+          30000,
+          "saw"
+        ],
+        [
+          56,
+          70000,
+          100,
+          "fall"
+        ],
+        [
+          57,
+          70000,
+          20000,
+          "valley"
+        ],
+        [
+          58,
+          70000,
+          50000,
+          "mod"
+        ],
+        [
+          59,
+          70000,
+          65000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `f(i)` be the number of plans for the first `i` parcels. Which crate is the last one, and how many codes does it have?",
+    "`f(i)` is the sum of `f(j) · max(a_{j+1..i})` over `j` from `i-K` to `i-1`. When `i` moves on, the maximum changes for a whole block of the latest `j` at once.",
+    "Keep the values of `j` as blocks with the same maximum, newest at the back with the smallest one. A new parcel merges blocks at the back; the limit `K` takes one `j` at a time from the front block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of cut places, check that no crate is longer than K, and multiply the largest grades of the crates."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the possible last cuts in blocks that share the maximum of their last crate, with the sum of their counts from prefix sums. Merge blocks at the back and trim the oldest block at the front."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "seal-codes-over-every-crate-pl-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three grades arrive one by one. At the third parcel the oldest cut leaves because a crate may hold only two.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "K",
+          "i",
+          "grade",
+          "start",
+          "total",
+          "gone",
+          "ways",
+          "front",
+          "back"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Grade {grade} arrives. Cuts from {start} to {i-1} now have largest grade {grade}.",
+            "focus": {
+              "layer": "ways",
+              "at": "i-1"
+            }
+          },
+          "drop": {
+            "caption": "The cut at {gone} would make a crate longer than {K}, so it leaves.",
+            "focus": {
+              "layer": "ways",
+              "at": "gone"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum of the three ways to cut the row."
+        },
+        "view": [
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "plans for the first i parcels",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "grade",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum over all cuts of a row into pieces of length at most K of the product of the piece maximums. How in O(n)?",
+    "back": "f(i) = Σ f(j)·max(j+1..i). Keep the j in blocks of equal maximum (a monotonic deque) with sums from prefix sums. Merge at the back for a new value; trim one j from the front block for the limit K."
+  },
+  "related": [
+    "longest-shelf-of-pots-with-least-glaze",
+    "raise-the-railing-keeping-fixed-posts",
+    "campsite-hops-within-a-gain-range",
+    "flattest-fest-stage-plot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har crate plan ke seal codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `K` hain. Doosri line me `n` integers `a_1, a_2, ..., a_n` hain.",
+      "output_format": "Ek integer print karo: plans ki ginti modulo `998244353`.",
+      "constraints": "- `1 ≤ K ≤ n ≤ 70000`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek plan hamesha hota hai. Phir bhi print hone wali value 0 ho sakti hai, kyunki wo modulo 998244353 hai.",
+        "multiple_answers": "Sahi value sirf ek hai."
+      },
+      "hints": [
+        "`f(i)` ko pehle `i` parcels ke plans ki ginti maano. Aakhri crate kaunsa hai, aur uske kitne codes hain?",
+        "`f(i)` hai `f(j) · max(a_{j+1..i})` ka jod, `j` `i-K` se `i-1` tak. Jab `i` aage badhta hai to latest `j` ke ek poore block ka maximum ek saath badalta hai.",
+        "`j` ki values ko ek hi maximum wale blocks me rakho, sabse naya peeche aur sabse chhota maximum wahin. Naya parcel peeche ke blocks jodta hai; limit `K` aage wale block se ek-ek `j` hatati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cut ki jagahon ka har set try karo, check karo ki koi crate K se lamba nahi, aur crates ke sabse bade grades multiply karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sambhav aakhri cuts ko aise blocks me rakho jinke aakhri crate ka maximum ek hai, aur unki counts ka jod prefix sums se lo. Peeche blocks merge karo aur aage sabse purane block ko kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Crates [3][1][2], [3,1][2] ya [3][1,2] ho sakte hain. Inke 3 · 1 · 2, 3 · 2 aur 3 · 2 codes hain, to 6 + 6 + 6 = 18."
+            },
+            {
+              "explanation": "Chaar cuts se 2 · 5 · 3 = 30, [2,5][3] = 15, [2][5,3] = 10 aur [2,5,3] = 5 milte hain. Jod 60 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "seal-codes-over-every-crate-pl-run",
+          "alt": "Pehla sample. Teen grades ek-ek karke aate hain. Teesre parcel par sabse purana cut bahar hota hai kyunki crate me sirf do aa sakte hain.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Grade {grade} aaya. {start} se {i-1} tak ke cuts ka sabse bada grade ab {grade} hai."
+              },
+              "drop": {
+                "caption": "{gone} wala cut {K} se lamba crate banata, isliye wo bahar."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: line kaatne ke teeno tareekon ka jod."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Row ko K tak lambe tukdon me kaatne ke saare tareekon par tukdon ke maximum ke product ka jod. O(n) me kaise?",
+        "back": "f(i) = Σ f(j)·max(j+1..i). j ko barabar maximum wale blocks me rakho (monotonic deque), jod prefix sums se. Naye value par peeche merge karo; limit K ke liye aage wale block se ek j hatao."
+      }
+    }
+  }
+}

@@ -1,0 +1,809 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-dust-bead-inside",
+  "version": 1,
+  "title": "One dust bead inside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2410,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "fenwick-tree",
+      "offline-queries"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "reversed-string",
+      "offline-rectangle-counting",
+      "inclusion-exclusion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of dust that slips into a necklace pattern, with our own numbers and tests; counting pairs of positions as points of two suffix orders is the classic idea, used here for a pattern with one extra letter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 211
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has one integer `q`. Each of the next `q` lines has one design, a string of lowercase letters.",
+  "output_format": "Print `q` lines: the number of places for each design.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ q ≤ 5 * 10^4`\n- `2 ≤ |p|` for every design\n- the lengths of all designs together are at most `10^5`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "lowercase letters"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "p",
+      "type": "string",
+      "min": 2,
+      "max": 100000,
+      "note": "all designs together have at most 10^5 letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If a design has no dusty copy, for example because the strand is too short, print 0 for it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-every-split.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the places of all splits, so a place counts twice when the dust bead equals its neighbour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skip-equal-neighbours.py"
+      },
+      "expect": "WA",
+      "why": "Skips a split inside a run of equal design beads to avoid double counting, but then it misses dust of another type inside the run."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-subtract-one-split-too-many.cpp"
+      },
+      "expect": "WA",
+      "why": "Also subtracts the pair of the last split and the end of the design, though the last bead of a place can never be the dust."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-check-every-place.cpp"
+      },
+      "expect": "TLE",
+      "why": "Compares every design with every place from both sides, which is billions of steps for many short designs and for long equal runs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "cabacbabca\n2\ncabc\naca\n",
+          "expected": "2\n2\n",
+          "explanation": "`cabc`: the places `cabac` (take out the fourth bead) and `cbabc` (take out the second). `aca`: the places `acba` and `abca`, each without its `b`."
+        },
+        {
+          "input": "aabab\n3\nab\nba\nabab\n",
+          "expected": "1\n0\n1\n",
+          "explanation": "`ab`: only `aab` works. `ba`: no place of 3 beads starts with `b` and ends with `a`. `abab`: the whole strand without its second bead."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n1\naa\n",
+          "note": "the strand is too short"
+        },
+        {
+          "input": "aba\n1\naa\n",
+          "note": "the only inner bead is dust"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aba\n2\naa\nab\n",
+          "note": "exactly one place"
+        },
+        {
+          "input": "abc\n2\nabc\nbc\n",
+          "note": "the strand has exactly the length of the design"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaab\n3\naab\naa\nab\n",
+          "note": "the dust equals its neighbour and the place counts once"
+        },
+        {
+          "input": "aabaa\n2\naaaa\naaa\n",
+          "note": "dust of another type inside an equal run"
+        },
+        {
+          "input": "aaaaaaaa\n4\naa\naaa\naaaaaaa\naaaaaaaa\n",
+          "note": "all beads equal"
+        },
+        {
+          "input": "xabx\n2\nab\nxa\n",
+          "note": "dust at the end is no dusty copy"
+        },
+        {
+          "input": "ababab\n3\nabb\nabb\naab\n",
+          "note": "the same design twice"
+        },
+        {
+          "input": "abcabc\n3\nzz\naz\nac\n",
+          "note": "a design with letters that the strand does not have"
+        },
+        {
+          "input": "abaabaaba\n4\nabab\naaba\nabaaba\nbaaba\n",
+          "note": "overlapping places"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdef\n3\nab\ncb\nfa\n",
+          "note": "no design has a dusty copy"
+        },
+        {
+          "input": "kkkkkk\n2\nkk\nkkkkk\n",
+          "note": "every place is a dusty copy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          10,
+          "two",
+          "mix"
+        ],
+        [
+          2,
+          10,
+          14,
+          "two",
+          "mix"
+        ],
+        [
+          3,
+          12,
+          16,
+          "two",
+          "short"
+        ],
+        [
+          4,
+          14,
+          20,
+          "two",
+          "mix"
+        ],
+        [
+          5,
+          16,
+          24,
+          "two",
+          "long"
+        ],
+        [
+          6,
+          18,
+          24,
+          "two",
+          "short"
+        ],
+        [
+          1,
+          9,
+          12,
+          "three",
+          "mix"
+        ],
+        [
+          2,
+          12,
+          18,
+          "three",
+          "mix"
+        ],
+        [
+          3,
+          15,
+          24,
+          "three",
+          "short"
+        ],
+        [
+          4,
+          18,
+          24,
+          "three",
+          "mix"
+        ],
+        [
+          1,
+          8,
+          12,
+          "same",
+          "mix"
+        ],
+        [
+          2,
+          12,
+          24,
+          "same",
+          "ladder"
+        ],
+        [
+          3,
+          16,
+          20,
+          "same",
+          "mix"
+        ],
+        [
+          1,
+          12,
+          20,
+          "period",
+          "mix"
+        ],
+        [
+          2,
+          15,
+          24,
+          "period",
+          "long"
+        ],
+        [
+          3,
+          18,
+          30,
+          "period",
+          "mix"
+        ],
+        [
+          4,
+          20,
+          30,
+          "period",
+          "ladder"
+        ],
+        [
+          1,
+          14,
+          20,
+          "broken",
+          "mix"
+        ],
+        [
+          2,
+          18,
+          28,
+          "broken",
+          "long"
+        ],
+        [
+          3,
+          20,
+          30,
+          "broken",
+          "mix"
+        ],
+        [
+          1,
+          13,
+          20,
+          "fib",
+          "mix"
+        ],
+        [
+          2,
+          18,
+          30,
+          "fib",
+          "ladder"
+        ],
+        [
+          3,
+          20,
+          19,
+          "fib",
+          "whole"
+        ],
+        [
+          1,
+          15,
+          24,
+          "runs",
+          "mix"
+        ],
+        [
+          2,
+          18,
+          30,
+          "runs",
+          "mix"
+        ],
+        [
+          3,
+          20,
+          30,
+          "runs",
+          "long"
+        ],
+        [
+          4,
+          22,
+          20,
+          "runs",
+          "whole"
+        ],
+        [
+          1,
+          16,
+          24,
+          "steps",
+          "mix"
+        ],
+        [
+          2,
+          22,
+          30,
+          "steps",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          100000,
+          "two",
+          "mix"
+        ],
+        [
+          42,
+          100000,
+          100000,
+          "three",
+          "mid"
+        ],
+        [
+          43,
+          100000,
+          100000,
+          "wide",
+          "pair"
+        ],
+        [
+          44,
+          100000,
+          100000,
+          "period",
+          "long"
+        ],
+        [
+          45,
+          99999,
+          100000,
+          "broken",
+          "mid"
+        ],
+        [
+          46,
+          100000,
+          100000,
+          "runs",
+          "mix"
+        ],
+        [
+          47,
+          100000,
+          100000,
+          "twice",
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          100000,
+          "same",
+          "whole"
+        ],
+        [
+          52,
+          100000,
+          100000,
+          "same",
+          "ladder"
+        ],
+        [
+          53,
+          100000,
+          100000,
+          "two",
+          "five"
+        ],
+        [
+          54,
+          100000,
+          100000,
+          "fib",
+          "whole"
+        ],
+        [
+          55,
+          100000,
+          100000,
+          "fib",
+          "ladder"
+        ],
+        [
+          56,
+          100000,
+          100000,
+          "steps",
+          "whole"
+        ],
+        [
+          57,
+          100000,
+          100000,
+          "runs",
+          "whole"
+        ],
+        [
+          58,
+          100000,
+          100000,
+          "period",
+          "ladder"
+        ],
+        [
+          59,
+          100000,
+          100000,
+          "broken",
+          "whole"
+        ],
+        [
+          60,
+          100000,
+          100000,
+          "two",
+          "pair"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix how many beads of the design stand before the dust, say `j`. Then the first `j` beads must end somewhere, and the rest of the design must start two beads further.",
+    "For one place the good values of `j` are neighbours: they form one block of numbers. In such a block, the number of values minus the number of neighbouring pairs is 1. What does the strand look like when `j` and `j + 1` are both good?",
+    "Order the prefixes of the strand by their reversed text and the suffixes by their text. Every position is a point in this plane, and \"a given string ends here and a given string starts there\" is a rectangle. Count points in rectangles offline with a Fenwick tree, once for the values and once for the pairs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(|s| · total²) in the worst case",
+      "space": "O(|s|)",
+      "summary": "For every design and every place take out each inner bead and compare the rest with the design."
+    },
+    {
+      "name": "optimal",
+      "time": "O((|s| + total) log |s|)",
+      "space": "O(|s| + total)",
+      "summary": "Every split of a design gives a rectangle over two suffix orders. Add the rectangles of all splits and subtract those of two neighbouring splits, all counted offline with a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-dust-bead-inside-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Design cabc is split in three ways and design aca in two ways. Each design finds 2 dusty copies.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "p",
+          "j",
+          "k",
+          "many",
+          "u",
+          "w",
+          "size",
+          "size2"
+        ],
+        "steps": {
+          "split": {
+            "caption": "Design {k}: the first {j} beads stand before the dust and the other {many - j} after it. The front part ends at {size[u]} places of the strand and the back part starts at {size2[w]} places. The pairs that fit together are counted later.",
+            "focus": {
+              "layer": "p",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the counts of the two designs."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "the design (counted from 0)",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "j",
+              "many"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the places that become a design after you take out one inner bead, each place once.",
+    "back": "Split the design after j beads: a prefix ends at e and a suffix starts at e + 1. That is a rectangle over two suffix orders. The good j of a place are consecutive, so (good j) minus (good pairs j, j + 1) is 1. A pair means prefix j + 1 directly followed by the suffix from j."
+  },
+  "related": [
+    "probe-sites-that-bond",
+    "one-bead-in-a-new-colour",
+    "one-cut-for-two-labs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Andar ek dust bead",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai. Doosri line me ek integer `q` hai. Agli `q` lines me se har ek me ek design hai, lowercase letters ki string.",
+      "output_format": "`q` lines print karo: har design ke liye jagahon ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ q ≤ 5 * 10^4`\n- har design ke liye `2 ≤ |p|`\n- saare designs ki lengths milkar zyada se zyada `10^5` hain",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi design ki koi dusty copy nahi hai, jaise strand bahut chhota ho, to uske liye 0 print karo."
+      },
+      "hints": [
+        "Fix karo ki dust se pehle design ke kitne beads hain, maano `j`. Tab pehle `j` beads kahin khatam hone chahiye, aur design ka baaki hissa do bead aage shuru hona chahiye.",
+        "Ek jagah ke liye `j` ki achhi values padosi hoti hain: wo numbers ka ek block banati hain. Aise block me values ki ginti minus padosi pairs ki ginti 1 hoti hai. Jab `j` aur `j + 1` dono achhe hon to strand kaisa dikhta hai?",
+        "Strand ke prefixes ko ulte text se aur suffixes ko text se order karo. Har position is plane me ek point hai, aur \"ek di hui string yahan khatam hoti hai aur ek di hui string wahan shuru hoti hai\" ek rectangle hai. Rectangles me points Fenwick tree se offline gino, ek baar values ke liye aur ek baar pairs ke liye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har design aur har jagah ke liye har andar wala bead nikaalo aur baaki ko design se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Design ka har split do suffix orders par ek rectangle deta hai. Saare splits ke rectangles jodo aur do padosi splits wale ghatao, sab Fenwick tree se offline gin kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`cabc`: jagah `cabac` (chautha bead nikaalo) aur `cbabc` (doosra nikaalo). `aca`: jagah `acba` aur `abca`, dono apne `b` ke bina."
+            },
+            {
+              "explanation": "`ab`: sirf `aab` chalta hai. `ba`: 3 beads ki koi jagah `b` se shuru hokar `a` par khatam nahi hoti. `abab`: poora strand apne doosre bead ke bina."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-dust-bead-inside-run",
+          "alt": "Pehla sample. Design cabc teen tareekon se split hota hai aur design aca do tareekon se. Har design ko 2 dusty copies milti hain.",
+          "data": {
+            "steps": {
+              "split": {
+                "caption": "Design {k}: pehle {j} beads dust se pehle hain aur baaki {many - j} uske baad. Front part strand me {size[u]} jagah khatam hota hai aur back part {size2[w]} jagah shuru hota hai. Jo pairs saath fit hote hain wo baad me gine jaate hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do designs ki gintiyan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo jagah gino jo ek andar wala bead nikaalne par design ban jaati hain, har jagah ek baar.",
+        "back": "Design ko j beads ke baad todo: prefix e par khatam hota hai aur suffix e + 1 par shuru. Ye do suffix orders par ek rectangle hai. Ek jagah ke achhe j lagataar hote hain, to (achhe j) minus (achhe pairs j, j + 1) 1 hai. Pair ka matlab prefix j + 1 ke theek baad j se shuru hone wala suffix."
+      }
+    }
+  }
+}

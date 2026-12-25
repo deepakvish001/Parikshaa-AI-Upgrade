@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-coach-checks-before-departure",
+  "version": 1,
+  "title": "Coach checks before departure",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "promises",
+      "asynchronous-javascript"
+    ],
+    "patterns": [
+      "promise-combinators",
+      "settle-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of waiting for every promise, with our own rule for how a failure is reported.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines describe the entries: `v x` is the number `x`, `p` is a promise still pending, `f x` is a promise already fulfilled with `x`, `r x` is a promise already rejected with `x`. Then `q` lines follow, each `i ok x` or `i no x`: the promise at line `i` of the entries (from `1`) is now told to fulfil or reject with `x`. A promise that is already settled ignores it, and so does a number.",
+  "output_format": "If your promise fulfils: `ok s` on the first line and the values on the second (`-` if there are none). If it rejects: `fail s` and then `at reason`. `s` is the number of event lines played when it settled (`0` means before any event). If it never settles, print only `pending`. The program does the printing.",
+  "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `-10^6 ≤ x ≤ 10^6`\n- `1 ≤ i ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no entries the answer is `ok 0` and `-`.",
+    "ties": "Among entries rejected before the call, the smallest position is reported."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-arrival-order.js"
+      },
+      "expect": "WA",
+      "why": "Values are pushed as they arrive, so the array follows finishing order, not the order of the entries."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-one-finishes.js"
+      },
+      "expect": "WA",
+      "why": "It resolves when the last entry finishes, although earlier ones may still be pending."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-empty-forgotten.js"
+      },
+      "expect": "WA",
+      "why": "With no entries no handler ever runs, so the promise stays pending for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-await-in-order.js"
+      },
+      "expect": "WA",
+      "why": "Awaiting one by one sees a failure only when its turn comes, so it reports the wrong moment or the wrong entry."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\np\nv 7\np\n3 ok 9\n1 ok 4\n1 no 5\n",
+          "expected": "ok 2\n4 7 9\n",
+          "explanation": "After the second event nothing is missing, and the values follow the entries. The third event reaches a settled promise."
+        },
+        {
+          "input": "3 2\np\np\np\n2 no 8\n1 no 3\n",
+          "expected": "fail 1\n1 8\n",
+          "explanation": "The entry at position 1 fails first, so the answer is fixed after one event."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n",
+          "note": "no entries at all"
+        },
+        {
+          "input": "1 0\nv 0\n",
+          "note": "one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\np\n",
+          "note": "one pending promise that never settles"
+        },
+        {
+          "input": "2 2\np\np\n1 ok -1000000\n2 ok 1000000\n",
+          "note": "largest and smallest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\np\nr 4\nr 5\n",
+          "note": "two entries rejected before the call"
+        },
+        {
+          "input": "2 1\np\nr -2\n1 ok 3\n",
+          "note": "rejection ready beside a pending first entry"
+        },
+        {
+          "input": "3 2\np\np\np\n3 no 6\n1 ok 2\n",
+          "note": "failure of a later entry while the first is pending"
+        },
+        {
+          "input": "3 1\np\np\np\n3 ok 5\n",
+          "note": "the last entry finishes first and others never do"
+        },
+        {
+          "input": "2 3\np\np\n1 ok 1\n1 no 2\n2 ok 3\n",
+          "note": "a second settle of the same promise is ignored"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\nv 0\nf 0\np\n3 ok 0\n",
+          "note": "zero is a real value"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          4,
+          "allok"
+        ],
+        [
+          7,
+          5,
+          5,
+          "lastfirst"
+        ],
+        [
+          8,
+          4,
+          4,
+          "failearly"
+        ],
+        [
+          9,
+          5,
+          5,
+          "failtail"
+        ],
+        [
+          10,
+          4,
+          0,
+          "ready"
+        ],
+        [
+          11,
+          5,
+          3,
+          "mixready"
+        ],
+        [
+          12,
+          4,
+          2,
+          "pending"
+        ],
+        [
+          13,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          3,
+          "allok"
+        ],
+        [
+          15,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          0,
+          0,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          4,
+          "allok"
+        ],
+        [
+          18,
+          6,
+          6,
+          "mixready"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          19,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          20,
+          1000,
+          1000,
+          "allok"
+        ],
+        [
+          21,
+          1000,
+          0,
+          "ready"
+        ],
+        [
+          22,
+          800,
+          1600,
+          "mix"
+        ],
+        [
+          23,
+          1000,
+          900,
+          "pending"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          24,
+          1000,
+          1000,
+          "lastfirst"
+        ],
+        [
+          25,
+          1000,
+          1000,
+          "failtail"
+        ],
+        [
+          26,
+          1000,
+          1000,
+          "failearly"
+        ],
+        [
+          27,
+          1000,
+          999,
+          "allok"
+        ],
+        [
+          28,
+          1000,
+          1000,
+          "limits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Make one new promise yourself. Which handlers must you attach to each entry?",
+    "Put each value at its own position, and count how many are still missing.",
+    "`Promise.resolve(item)` treats numbers and promises alike; if the count is zero from the start, resolve at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Await the entries one by one in order; it gets the values right but notices a late entry's failure too late."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Attach handlers to every entry at once, store each value at its index, resolve when the missing count reaches zero and reject on the first failure."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you wait for many promises yourself and keep their order?",
+    "back": "Attach handlers to all at once, store by index, count the missing ones, handle the empty list, reject on the first failure."
+  },
+  "related": [
+    "js-take-sheet-for-every-shot",
+    "js-first-clear-line-wins",
+    "js-pick-first-k-actors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train chalne se pehle coach checks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines entries batati hain: `v x` number `x` hai, `p` abhi pending promise hai, `f x` pehle se `x` ke saath fulfilled promise hai, `r x` pehle se `x` ke saath rejected promise hai. Phir `q` lines hain, har ek `i ok x` ya `i no x`: entries ki `i`-th line (`1` se) wale promise ko ab `x` ke saath fulfil ya reject karne ko kaha jaata hai. Jo promise pehle hi settled hai wo ise ignore karta hai, number bhi.",
+      "output_format": "Agar tumhara promise fulfil ho: pehli line `ok s` aur doosri mein values (koi nahi to `-`). Reject ho to: `fail s` aur phir `at reason`. `s` wo ginti hai ki settle hone tak kitni event lines chal chuki thi (`0` matlab kisi event se pehle). Agar kabhi settle na ho to sirf `pending`. Printing program karta hai.",
+      "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `-10^6 ≤ x ≤ 10^6`\n- `1 ≤ i ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Koi entry na ho to answer `ok 0` aur `-` hai.",
+        "ties": "Call se pehle reject hui entries mein sabse chhoti position batayi jaati hai."
+      },
+      "hints": [
+        "Ek naya promise khud banao. Har entry par kaunse handlers lagane padenge?",
+        "Har value uski apni position par rakho, aur gino ki kitni abhi baaki hain.",
+        "`Promise.resolve(item)` number aur promise dono ko ek jaisa bana deta hai; ginti shuru se zero ho to turant resolve karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entries ko order mein ek ek karke await karo; values sahi aati hain par baad wali entry ka failure der se dikhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har entry par ek saath handlers lagao, har value uske index par rakho, baaki ginti zero ho to resolve karo aur pehle failure par reject."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre event ke baad kuch baaki nahi, aur values entries ke order mein hain. Teesra event ek settled promise tak pahunchta hai."
+            },
+            {
+              "explanation": "Position 1 wali entry pehle fail hoti hai, isliye ek event ke baad hi answer pakka ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai promises ka wait khud kaise karte ho aur order bachate ho?",
+        "back": "Sab par ek saath handlers lagao, index par value rakho, baaki ginti rakho, khali list sambhalo, pehle failure par reject karo."
+      }
+    }
+  }
+}

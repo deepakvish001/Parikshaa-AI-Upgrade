@@ -1,0 +1,486 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-film-set-call-sheet-order",
+  "version": 1,
+  "title": "The call sheet of the film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "operator-overloading",
+      "sets"
+    ],
+    "patterns": [
+      "operator-less-than",
+      "strict-weak-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an own type ordered by several keys inside a std::set.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n- `add day month year crew title`\n- `cancel day month year crew title`\n- `first`",
+  "output_format": "For `add` and `cancel` print `yes` or `no`, the value returned. For `first` print the shot as `day month year crew title`, or `none`. After all commands print the number of shots on one line, and then each shot in order, one per line, in the same form.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ day ≤ 28`, `1 ≤ month ≤ 12`, `2000 ≤ year ≤ 2100`\n- `1 ≤ crew ≤ 500`\n- a title has `1` to `8` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 28
+    },
+    {
+      "name": "month",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "year",
+      "type": "int",
+      "min": 2000,
+      "max": 2100
+    },
+    {
+      "name": "crew",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty sheet the last line is `0`.",
+    "ties": "Same date and crew are ordered by title."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-title-not-compared.cpp"
+      },
+      "expect": "WA",
+      "why": "The order stops at the crew, so a set takes two different titles for one shot."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-day-before-year.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares the date in the order it is written: day, month, year."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sorts-every-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps a vector and sorts all of it after each new shot."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nadd 5 3 2026 10 chase\nadd 5 3 2026 40 song\nadd 5 3 2026 10 chase\nfirst\n",
+          "expected": "yes\nyes\nno\n5 3 2026 40 song\n2\n5 3 2026 40 song\n5 3 2026 10 chase\n",
+          "explanation": "The third command repeats a shot. Both shots share a date, so the crew of `40` comes first."
+        },
+        {
+          "input": "5\nadd 9 8 2027 5 rain\ncancel 9 8 2027 6 rain\nfirst\ncancel 9 8 2027 5 rain\nfirst\n",
+          "expected": "yes\nno\n9 8 2027 5 rain\nyes\nnone\n0\n",
+          "explanation": "A crew of `6` is a different shot, so the first cancel fails. After the second the sheet is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nfirst\n",
+          "note": "first on an empty sheet"
+        },
+        {
+          "input": "1\ncancel 1 1 2000 1 a\n",
+          "note": "cancel on an empty sheet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd 28 12 2100 500 zzzzzzzz\nadd 1 1 2000 1 a\nfirst\n",
+          "note": "largest date and crew"
+        },
+        {
+          "input": "4\nadd 2 2 2026 7 beta\nadd 2 2 2026 7 alpha\nadd 2 2 2026 7 alphab\nfirst\n",
+          "note": "same date and crew, titles differ"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd 1 1 2027 1 late\nadd 28 12 2026 1 early\nfirst\n",
+          "note": "the year decides"
+        },
+        {
+          "input": "3\nadd 1 9 2026 1 sept\nadd 20 2 2026 1 feb\nfirst\n",
+          "note": "the month decides before the day"
+        },
+        {
+          "input": "4\nadd 3 3 2026 3 x\ncancel 3 3 2026 3 x\nadd 3 3 2026 3 x\nfirst\n",
+          "note": "add again after cancel"
+        },
+        {
+          "input": "3\nadd 3 3 2026 3 x\ncancel 3 3 2026 3 x\ncancel 3 3 2026 3 x\n",
+          "note": "cancel twice"
+        },
+        {
+          "input": "4\nadd 1 1 2026 9 a\nadd 1 1 2026 8 b\ncancel 1 1 2026 9 a\nfirst\n",
+          "note": "cancel the first one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nfirst\nfirst\nfirst\n",
+          "note": "nothing but none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small"
+        ],
+        [
+          2,
+          10,
+          "small"
+        ],
+        [
+          3,
+          14,
+          "small"
+        ],
+        [
+          4,
+          18,
+          "small"
+        ],
+        [
+          5,
+          25,
+          "small"
+        ],
+        [
+          6,
+          30,
+          "small"
+        ],
+        [
+          7,
+          12,
+          "onedate"
+        ],
+        [
+          8,
+          20,
+          "onedate"
+        ],
+        [
+          9,
+          30,
+          "onedate"
+        ],
+        [
+          10,
+          10,
+          "years"
+        ],
+        [
+          11,
+          20,
+          "years"
+        ],
+        [
+          12,
+          35,
+          "years"
+        ],
+        [
+          13,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          15,
+          "mix"
+        ],
+        [
+          15,
+          50,
+          "small"
+        ],
+        [
+          16,
+          40,
+          "onedate"
+        ],
+        [
+          17,
+          45,
+          "years"
+        ],
+        [
+          18,
+          60,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "small"
+        ],
+        [
+          23,
+          20000,
+          "onedate"
+        ],
+        [
+          24,
+          18000,
+          "years"
+        ],
+        [
+          25,
+          20000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "grow"
+        ],
+        [
+          32,
+          20000,
+          "grow"
+        ],
+        [
+          33,
+          19000,
+          "grow"
+        ],
+        [
+          34,
+          20000,
+          "grow"
+        ],
+        [
+          35,
+          18000,
+          "grow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `set` decides both the order and \"is it the same element\" using only `operator<`.",
+    "Compare the keys from the most important one: move to the next key only when the earlier one is equal. The year matters before the month.",
+    "Compare `year`, `month`, `day` smaller first, then `crew` bigger first, then `title`; keep the shots in a `set<Shot>`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2 log q)",
+      "space": "O(q)",
+      "summary": "Keep a vector and sort it again after every new shot; the repeated sorting is far too slow for a long list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A strict `operator<` over all keys lets a `set` keep the order and reject repeats on its own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a `std::set` treat two objects of your type as the same?",
+    "back": "When neither is less than the other under `operator<`. So the operator must compare every field that makes them different, in order of importance."
+  },
+  "related": [
+    "cpp-library-fine-register-brackets",
+    "cpp-mess-reading-spread-meter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set ki call sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek ek command hai:\n- `add day month year crew title`\n- `cancel day month year crew title`\n- `first`",
+      "output_format": "`add` aur `cancel` ke liye returned value `yes` ya `no` print karo. `first` ke liye shot ko `day month year crew title` ke roop mein print karo, ya `none`. Saari commands ke baad ek line mein shots ki ginti, aur phir har shot order mein ek ek line par, usi roop mein.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ day ≤ 28`, `1 ≤ month ≤ 12`, `2000 ≤ year ≤ 2100`\n- `1 ≤ crew ≤ 500`\n- a title has `1` to `8` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Sheet khaali ho to aakhri line `0` hoti hai.",
+        "ties": "Same date aur crew wale title se order hote hain."
+      },
+      "hints": [
+        "`set` order aur \"ye wahi element hai kya\" dono sirf `operator<` se tay karta hai.",
+        "Keys ko sabse important se compare karo: agli key par tabhi jao jab pichhli barabar ho. Year month se pehle aata hai.",
+        "`year`, `month`, `day` chhota pehle, phir `crew` bada pehle, phir `title`; shots ko `set<Shot>` mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Vector rakho aur har naye shot ke baad use phir sort karo; lambi list par baar baar sort karna bahut slow hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari keys par strict `operator<` ho to `set` khud order rakhta hai aur repeat ko reject karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesri command ek shot repeat karti hai. Dono shots ki date same hai, to `40` wala crew pehle aata hai."
+            },
+            {
+              "explanation": "`6` ka crew alag shot hai, to pehla cancel fail hota hai. Doosre ke baad sheet khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`std::set` aapke type ke do objects ko same kab maanta hai?",
+        "back": "Jab `operator<` se koi doosre se chhota na ho. Isliye operator ko har wo field importance ke order mein compare karna chahiye jo unhe alag banati hai."
+      }
+    }
+  }
+}

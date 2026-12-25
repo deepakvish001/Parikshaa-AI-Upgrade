@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-expired-hot-key-pileup",
+  "version": 1,
+  "title": "A hot key expires under traffic",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "nosql-and-scaling",
+  "tags": {
+    "topics": [
+      "nosql-and-scaling"
+    ],
+    "patterns": [
+      "caching",
+      "stampede"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A popular page is cached under one key, using cache-aside with no locking and no request merging. The key has just expired. Requests arrive at 0 ms, 2 ms, 4 ms and so on for one second. Each request that misses runs its own database query, which takes 99 ms, then stores the result in the cache. Ignore all other delays. How many database queries run?",
+  "options": [
+    "1",
+    "49",
+    "50",
+    "500"
+  ],
+  "correct": 2,
+  "explanation": "The first query starts at 0 ms and fills the cache at 99 ms. Every request before that finds nothing and starts its own query: arrivals at 0, 2, 4, ... 98 ms, which is 50 requests. From 100 ms onwards the value is there, so the rest are hits. This burst of identical queries is a cache stampede.\n\nOnly one query would run if there were a per-key lock or request merging, which the question rules out. Counting 49 misses the first arrival. All 500 requests would miss only if the cache were never filled. Refreshing a hot key shortly before it expires is another defence.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed later requests wait for the first query"
+    },
+    {
+      "option": 1,
+      "mistake": "forgot the request that arrives at 0 ms"
+    },
+    {
+      "option": 3,
+      "mistake": "thought every request in the second misses"
+    }
+  ],
+  "time_target_sec": 85,
+  "solver": "import json\nfilled = None\nqueries = 0\nfor t in range(0, 1000, 2):\n    if filled is None or t < filled:\n        queries += 1\n        if filled is None:\n            filled = t + 99\nprint(json.dumps({\"answer\": str(queries)}))\n",
+  "revision_card": {
+    "front": "Cache stampede and a fix?",
+    "back": "Many misses on one expired key hit the database; merge them with a per-key lock."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Traffic ke beech hot key expire",
+      "stem": "Ek popular page ek key par cache hai, cache-aside, bina locking aur bina request merging. Key abhi expire hui hai. Requests 0 ms, 2 ms, 4 ms aur aise hi ek second tak aati hain. Miss hone wali har request apni database query chalati hai, jo 99 ms leti hai, phir result cache me rakhti hai. Baaki delays chhod do. Kitni database queries chalti hain?",
+      "options": [
+        "1",
+        "49",
+        "50",
+        "500"
+      ],
+      "explanation": "Pehli query 0 ms par shuru hoti hai aur 99 ms par cache bharti hai. Usse pehle aane wali har request ko kuch nahi milta aur wo apni query chalati hai: 0, 2, 4, ... 98 ms wali, yaani 50 requests. 100 ms se value maujood hai, to baaki sab hits hain. Ek jaisi queries ka ye dher cache stampede hai.\n\nPer-key lock ya request merging hota to sirf ek query chalti, jise sawaal ne mana kiya hai. 49 ginne me pehli request chhoot gayi. Saari 500 tabhi miss hoti jab cache kabhi bharta hi nahi. Expire hone se thoda pehle hot key refresh karna bhi ek bachaav hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maana ki baad ki requests pehli query ka intezaar karti hain"
+        },
+        {
+          "option": 1,
+          "mistake": "0 ms wali request bhool gaye"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki second ki har request miss hoti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Cache stampede aur ilaaj?",
+        "back": "Expired key par bahut misses database par; per-key lock se jodo."
+      }
+    }
+  }
+}

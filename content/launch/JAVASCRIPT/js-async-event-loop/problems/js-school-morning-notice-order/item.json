@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-school-morning-notice-order",
+  "version": 1,
+  "title": "The morning notices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "event-loop"
+    ],
+    "patterns": [
+      "microtasks",
+      "timers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of the order of synchronous code, microtasks and timers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds the sender (`bus` or `school`), the kind (`now`, `soon` or `later`) and a word of small letters.",
+  "output_format": "The log, one word a line, in the order in which it is written. The word `bell` is one of the lines.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- a word has 1 to 8 small letters and is never `bell`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The log always has at least the line `bell`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-soon-as-timer.js"
+      },
+      "expect": "WA",
+      "why": "A soon notice is put on a timer, so it waits behind every earlier later notice."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-next-tick.js"
+      },
+      "expect": "WA",
+      "why": "process.nextTick runs before the microtasks, so a soon notice jumps ahead of an earlier soon notice of the office."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-now-deferred.js"
+      },
+      "expect": "WA",
+      "why": "Every notice is made asynchronous, so a now notice is written after the bell."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nbus later tea\nschool soon pen\nbus soon map\nbus now cap\n",
+          "expected": "cap\nbell\npen\nmap\ntea\n",
+          "explanation": "`cap` is written at once, then the bell. The two `soon` words follow in the order handed in, and the timer word `tea` is last."
+        },
+        {
+          "input": "5\nschool later ant\nbus soon bee\nschool soon cow\nbus now dog\nbus later eel\n",
+          "expected": "dog\nbell\nbee\ncow\nant\neel\n",
+          "explanation": "Although `ant` was handed in first, it is a `later` notice and waits for both `soon` ones."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbus now pen\n",
+          "note": "one now notice from the bus"
+        },
+        {
+          "input": "1\nbus later pen\n",
+          "note": "one later notice from the bus"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nbus soon a\nschool soon b\nbus soon c\nschool soon d\n",
+          "note": "only soon notices, mixed senders"
+        },
+        {
+          "input": "4\nschool later a\nbus later b\nschool later c\nbus later d\n",
+          "note": "only later notices, mixed senders"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nschool soon first\nbus soon second\n",
+          "note": "office soon before bus soon"
+        },
+        {
+          "input": "2\nschool later slow\nbus soon quick\n",
+          "note": "office later before bus soon"
+        },
+        {
+          "input": "2\nbus later slow\nschool soon quick\n",
+          "note": "bus later before office soon"
+        },
+        {
+          "input": "3\nschool later a\nschool soon b\nschool now c\n",
+          "note": "only office notices"
+        },
+        {
+          "input": "6\nbus later bag\nbus soon bag\nbus now bag\nschool later bag\nschool soon bag\nschool now bag\n",
+          "note": "the same word in all kinds"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nbus later x\nbus soon y\n",
+          "note": "bell comes first in the log"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "now"
+        ],
+        [
+          6,
+          6,
+          "soon"
+        ],
+        [
+          7,
+          6,
+          "later"
+        ],
+        [
+          8,
+          8,
+          "allbus"
+        ],
+        [
+          9,
+          8,
+          "office-first"
+        ],
+        [
+          10,
+          10,
+          "alternate"
+        ],
+        [
+          11,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          "alternate"
+        ],
+        [
+          14,
+          9,
+          "office-first"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          2999,
+          "allbus"
+        ],
+        [
+          23,
+          3000,
+          "office-first"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "alternate"
+        ],
+        [
+          32,
+          2000,
+          "soon"
+        ],
+        [
+          33,
+          40,
+          "alternate"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "JavaScript first finishes the code that is running. Only then does it look at what is waiting.",
+    "There are two waiting lines: one for small follow-up jobs and one for timers. The first one is emptied before a timer runs.",
+    "Call `log` directly for `now`, put it in the microtask queue for `soon`, and in a timer of 0 ms for `later`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Keep three lists by hand and print them one after another; this cannot work here, because the office notices are handed in outside your function."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Hand every notice to the queue that already has the right order: run it now, queue a microtask, or set a timer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which order do plain code, a microtask and a timer of 0 ms run?",
+    "back": "All plain code first, then all microtasks in the order queued, then timers one by one."
+  },
+  "related": [
+    "js-school-bus-boarding-rollcall",
+    "js-school-bus-route-minutes",
+    "js-school-notes-that-pass-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah ke notices",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein sender (`bus` ya `school`), kind (`now`, `soon` ya `later`) aur chhote letters ka ek word hai.",
+      "output_format": "Log, har line mein ek word, jis order mein likha gaya. Word `bell` bhi inhi lines mein se ek hai.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- har word mein 1 se 8 chhote letters hote hain aur wo kabhi `bell` nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Log mein kam se kam `bell` line hamesha hoti hai."
+      },
+      "hints": [
+        "JavaScript pehle chal raha code poora karta hai. Uske baad hi wo dekhta hai ki kya intezaar mein hai.",
+        "Intezaar ki do lines hain: ek chhote follow-up kaamon ki aur ek timers ki. Pehli line timer se pehle khaali hoti hai.",
+        "`now` ke liye seedha `log` call karo, `soon` ke liye use microtask queue mein daalo, aur `later` ke liye 0 ms ke timer mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teen lists haath se rakho aur ek ke baad ek print karo; yahan ye chal hi nahi sakta, kyunki office ke notices aapke function ke bahar diye jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har notice ko us queue ko do jiska order pehle se sahi hai: abhi chalao, microtask queue mein daalo, ya timer lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`cap` turant likha jaata hai, phir bell. Do `soon` words usi order mein aate hain jisme diye gaye, aur timer wala `tea` sabse ant mein."
+            },
+            {
+              "explanation": "`ant` sabse pehle diya gaya tha, phir bhi wo `later` notice hai aur dono `soon` walon ka intezaar karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saada code, microtask aur 0 ms ka timer kis order mein chalte hain?",
+        "back": "Pehle saara saada code, phir saare microtasks queue ke order mein, phir timers ek ek karke."
+      }
+    }
+  }
+}

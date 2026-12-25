@@ -1,0 +1,710 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-typing-runs-with-backspace",
+  "version": 1,
+  "title": "Two typists replay parts of one key log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1870,
+  "tags": {
+    "topics": [
+      "hashing",
+      "stack",
+      "binary-search",
+      "trees"
+    ],
+    "patterns": [
+      "hash-of-stack-versions",
+      "range-minimum",
+      "binary-search-on-prefix"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a typist's key log at a newspaper, with our own numbers and tests; hashing the versions of a stack to compare the texts left by parts of a typing log is built from classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has the `n` keys without spaces. Each of the next `q` lines has `l1 r1 l2 r2`.",
+  "output_format": "Print `q` lines, the length for each query in order.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 3 · 10^4`\n- `1 ≤ l1 ≤ r1 ≤ n`, `1 ≤ l2 ≤ r2 ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "keys",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "lowercase letters and -"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If one of the two texts is empty, or their first letters differ, print 0.",
+    "ties": "The two runs of a query may overlap or be the same run."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wrapping-hash.py"
+      },
+      "expect": "WA",
+      "why": "Lets the hash wrap around 2^64 with a fixed base, so two different Thue-Morse texts look equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-height-before-the-run.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the text at the height before the run, forgetting that backspaces inside the run can go lower and new letters come back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-backspace-on-blank-remembered.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a backspace pressed on a blank screen and lets it swallow the next letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-type-both-runs.py"
+      },
+      "expect": "TLE",
+      "why": "Types both runs again for every query, which is about 6 billion key presses."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 3\ncart--t\n1 3 1 7\n3 7 7 7\n5 7 1 2\n",
+          "expected": "2\n1\n0\n",
+          "explanation": "The runs of query 1 give `car` and `cat`. In query 2, the keys `rt--t` leave just `t`, like the single key `t`. In query 3, the keys `--t` give `t`, which shares nothing with `ca`."
+        },
+        {
+          "input": "5 2\nab-ac\n2 5 1 5\n4 5 2 5\n",
+          "expected": "1\n2\n",
+          "explanation": "The keys `b-ac` give `ac`, and the whole log gives `aac`: 1 letter is common. The keys `ac` and `b-ac` both give `ac`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\n1 1 1 1\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1 1\n-\n1 1 1 1\n",
+          "note": "one backspace"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\nabcdef\n1 6 1 6\n",
+          "note": "the whole log twice"
+        },
+        {
+          "input": "5 2\n-----\n1 5 2 3\n1 1 5 5\n",
+          "note": "only backspaces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\nabc---ab\n4 8 7 8\n1 8 4 8\n",
+          "note": "backspaces at the start of a run do nothing"
+        },
+        {
+          "input": "9 2\nxyzw--qrs\n5 9 7 9\n4 9 1 9\n",
+          "note": "the run goes lower than where it began and writes again"
+        },
+        {
+          "input": "11 3\nab--cd--ab-\n1 2 1 6\n1 6 1 10\n9 11 1 1\n",
+          "note": "the same height holds different letters at different times"
+        },
+        {
+          "input": "7 2\n---abab\n1 7 4 5\n2 5 6 7\n",
+          "note": "a blank screen backspace must be forgotten"
+        },
+        {
+          "input": "10 3\nabcab-----\n1 3 1 5\n1 5 4 5\n1 10 1 1\n",
+          "note": "one text is the start of the other"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1\naaaaaaaaaa\n1 10 1 10\n",
+          "note": "the longest possible common start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "all"
+        ],
+        [
+          2,
+          6,
+          8,
+          "all"
+        ],
+        [
+          3,
+          8,
+          10,
+          "all"
+        ],
+        [
+          4,
+          10,
+          12,
+          "all"
+        ],
+        [
+          5,
+          12,
+          12,
+          "rewrite"
+        ],
+        [
+          6,
+          14,
+          14,
+          "rewrite"
+        ],
+        [
+          7,
+          16,
+          14,
+          "same"
+        ],
+        [
+          8,
+          18,
+          16,
+          "blank"
+        ],
+        [
+          9,
+          20,
+          16,
+          "letters"
+        ],
+        [
+          10,
+          22,
+          18,
+          "all"
+        ],
+        [
+          11,
+          24,
+          18,
+          "rewrite"
+        ],
+        [
+          12,
+          26,
+          20,
+          "same"
+        ],
+        [
+          13,
+          28,
+          20,
+          "blank"
+        ],
+        [
+          14,
+          30,
+          20,
+          "deep"
+        ],
+        [
+          15,
+          32,
+          20,
+          "rewrite"
+        ],
+        [
+          16,
+          36,
+          24,
+          "all"
+        ],
+        [
+          17,
+          40,
+          24,
+          "same"
+        ],
+        [
+          18,
+          45,
+          25,
+          "blank"
+        ],
+        [
+          19,
+          50,
+          30,
+          "rewrite"
+        ],
+        [
+          20,
+          60,
+          30,
+          "all"
+        ],
+        [
+          21,
+          60,
+          30,
+          "letters"
+        ],
+        [
+          22,
+          60,
+          30,
+          "same"
+        ],
+        [
+          23,
+          5,
+          10,
+          "blank"
+        ],
+        [
+          24,
+          30,
+          30,
+          "letters"
+        ],
+        [
+          25,
+          9,
+          12,
+          "same"
+        ],
+        [
+          26,
+          48,
+          30,
+          "rewrite"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          30000,
+          "all"
+        ],
+        [
+          32,
+          100000,
+          30000,
+          "rewrite"
+        ],
+        [
+          33,
+          100000,
+          30000,
+          "same"
+        ],
+        [
+          34,
+          100000,
+          30000,
+          "blank"
+        ],
+        [
+          35,
+          100000,
+          30000,
+          "letters"
+        ],
+        [
+          36,
+          99999,
+          30000,
+          "rewrite"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          30000,
+          "deep"
+        ],
+        [
+          42,
+          100000,
+          30000,
+          "same"
+        ],
+        [
+          43,
+          100000,
+          30000,
+          "letters"
+        ],
+        [
+          44,
+          100000,
+          30000,
+          "thue"
+        ],
+        [
+          45,
+          8192,
+          500,
+          "thue"
+        ],
+        [
+          46,
+          100000,
+          30000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Press the whole log once. How is the text of a run related to the text on the screen after key `r`?",
+    "The run leaves the letters above the lowest height that the screen reached between key `l - 1` and key `r`.",
+    "Keep a hash for every screen state. The state of height `d` below the screen at time `r` is the last one of height `d` up to time `r`. Then binary search the common length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every query type both runs with a real stack and compare the two texts from the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q log² n)",
+      "space": "O(n log n)",
+      "summary": "Type the log once and hash every screen state. A run is the part of the state at time r above the lowest height in its range; binary search the common length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-typing-runs-with-backspace-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each query the run finds the lowest heights and then the common length.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "m1",
+          "m2",
+          "lo",
+          "res",
+          "r1",
+          "r2"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "The lowest screen heights of the two runs are {m1} and {m2}; letters below them do not belong to the runs.",
+            "focus": {
+              "layer": "vars",
+              "at": "'m1'"
+            }
+          },
+          "found": {
+            "caption": "The two texts share their first {lo} letters.",
+            "focus": {
+              "layer": "res",
+              "at": "len(res) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The three answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "res",
+            "layer": "array",
+            "label": "common lengths so far",
+            "value": "res"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "m1",
+              "m2",
+              "lo"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compare the texts left by two parts of a typing log with backspace?",
+    "back": "Type the whole log once. A part (l, r) is the stack at time r above the lowest height in [l-1, r]. Hash every stack state and binary search the common length."
+  },
+  "related": [
+    "headlines-from-old-clippings-in-order",
+    "typist-one-missed-letter",
+    "ink-blots-hide-the-misprints"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek key log ke do hisse phir se type karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` keys bina space ke hain. Agli har `q` lines me `l1 r1 l2 r2` hai.",
+      "output_format": "`q` lines print karo, har query ki length usi order me.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 3 · 10^4`\n- `1 ≤ l1 ≤ r1 ≤ n`, `1 ≤ l2 ≤ r2 ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar dono me se koi text khaali hai, ya pehle letters hi alag hain, to 0 print karo.",
+        "ties": "Ek query ke do runs overlap kar sakte hain ya same bhi ho sakte hain."
+      },
+      "hints": [
+        "Poora log ek baar type karo. Kisi run ka text key `r` ke baad screen ke text se kaise juda hai?",
+        "Run me wo letters bachte hain jo key `l - 1` aur key `r` ke beech screen ki sabse kam height ke upar hain.",
+        "Har screen state ka hash rakho. Time `r` ki screen ke neeche height `d` wali state wahi hai jo time `r` tak height `d` par aakhri baar bani. Phir common length binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query ke dono runs asli stack se type karo aur dono texts ko shuru se milaao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log ek baar type karo aur har screen state ka hash rakho. Run time r ki state ka wo hissa hai jo uski range ki sabse kam height ke upar hai; common length binary search karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Query 1 ke runs `car` aur `cat` dete hain. Query 2 me keys `rt--t` se sirf `t` bachta hai, jaise akeli key `t` se. Query 3 me keys `--t` se `t` banta hai, jiski `ca` se koi common shuruaat nahi."
+            },
+            {
+              "explanation": "Keys `b-ac` se `ac` banta hai, aur poore log se `aac`: 1 letter common hai. Keys `ac` aur `b-ac` dono se `ac` banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-typing-runs-with-backspace-run",
+          "alt": "Pehla sample. Har query me run sabse kam heights aur phir common length nikaalta hai.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Dono runs ki sabse kam screen height {m1} aur {m2} hai; usse neeche ke letters run ke nahi hain."
+              },
+              "found": {
+                "caption": "Dono texts ke pehle {lo} letters same hain."
+              }
+            },
+            "end": {
+              "caption": "Teeno jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Backspace wale typing log ke do hisson ke texts kaise milaaoge?",
+        "back": "Poora log ek baar type karo. Hissa (l, r) time r ke stack ka wo bhaag hai jo [l-1, r] ki sabse kam height ke upar hai. Har stack state ka hash rakho aur common length binary search karo."
+      }
+    }
+  }
+}

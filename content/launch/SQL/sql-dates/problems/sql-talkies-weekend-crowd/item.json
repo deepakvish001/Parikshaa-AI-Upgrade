@@ -1,0 +1,199 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-talkies-weekend-crowd",
+  "version": 1,
+  "title": "Weekend crowd or weekday crowd",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dates",
+      "aggregation"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": [
+      "strftime",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The manager of Deepmala Talkies wants to know which films fill the hall on weekends and which ones live on weekdays.\n\n**Table** `screenings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | One show |\n| `film` | TEXT, not null | Film name |\n| `show_date` | TEXT, not null | ISO date, `'2026-10-03'` |\n| `tickets` | INTEGER | Tickets sold; **NULL if the counter never sent the number** |\n\nA **weekend** show is one on a Saturday or a Sunday. Every other day is a weekday.\n\n**Task:** for every film in the table return `film`, `weekend_tickets` and `weekday_tickets`. A NULL `tickets` adds nothing. A film with no tickets on one side shows 0 there, never NULL. A film stays in the result even if it has only weekend shows, only weekday shows, or no known number at all. Sort by `weekend_tickets` from highest to lowest, then by `film` ascending.",
+  "schema_sql": "CREATE TABLE screenings (\n  show_id INTEGER PRIMARY KEY,\n  film TEXT NOT NULL,\n  show_date TEXT NOT NULL,\n  tickets INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO screenings VALUES (1, 'Chaand Ke Paar', '2026-10-03', 120), (2, 'Chaand Ke Paar', '2026-10-04', 140), (3, 'Chaand Ke Paar', '2026-10-07', 35), (4, 'Monsoon Mail', '2026-10-05', 90), (5, 'Monsoon Mail', '2026-10-07', 85), (8, 'Monsoon Mail', '2026-10-10', 20), (6, 'Gali Cricket', '2026-10-04', 75), (7, 'Gali Cricket', '2026-10-06', 60);",
+      "explanation": "3 October 2026 is a Saturday and 4 October a Sunday. Chaand Ke Paar has 260 weekend and 35 weekday tickets, Gali Cricket 75 and 60. Monsoon Mail has 20 from Saturday the 10th and 175 from Monday and Wednesday."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO screenings VALUES (1, 'Neeli Patang', '2026-11-01', 50), (2, 'Neeli Patang', '2026-11-02', 20), (3, 'Doosra Show', '2026-11-07', 50), (4, 'Doosra Show', '2026-11-09', 10);",
+      "explanation": "1 November is a Sunday and 7 November a Saturday. Both films have 50 weekend tickets, so the film name decides: Doosra Show comes first."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "counter-silent",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO screenings VALUES (1, 'Raat Ki Bus', '2026-10-03', NULL), (2, 'Raat Ki Bus', '2026-10-05', NULL), (3, 'Kite Street', '2026-10-04', 80), (4, 'Kite Street', '2026-10-06', NULL), (5, 'Old Harbour', '2026-10-10', NULL), (6, 'Old Harbour', '2026-10-12', 44), (7, 'Silent Reel', '2026-10-07', NULL);"
+    },
+    {
+      "id": "level-pegging",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO screenings VALUES (1, 'Zebra Lane', '2026-10-03', 60), (2, 'Amber Road', '2026-10-10', 60), (3, 'Mango Days', '2026-10-11', 30), (4, 'Mango Days', '2026-10-17', 30), (5, 'Zebra Lane', '2026-10-13', 5), (6, 'Amber Road', '2026-10-14', 500), (7, 'Mango Days', '2026-10-15', 1), (8, 'Blue Door', '2026-10-16', 900), (9, 'Red Door', '2026-10-19', 2);"
+    },
+    {
+      "id": "same-show-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO screenings VALUES (1, 'Lantern', '2026-10-03', 40), (2, 'Lantern', '2026-10-03', 40), (3, 'Lantern', '2026-10-09', 40), (4, 'Lantern', '2026-10-09', 40), (5, 'Lantern', '2026-10-09', 40), (6, 'Tiger Hill', '2026-10-04', 80), (7, 'Tiger Hill', '2026-10-08', 0);"
+    },
+    {
+      "id": "one-show",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO screenings VALUES (1, 'Only Matinee', '2026-10-09', 33);"
+    },
+    {
+      "id": "friday-and-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO screenings VALUES (1, 'Year End', '2027-12-31', 300), (2, 'Year End', '2028-01-01', 210), (3, 'Year End', '2028-01-02', 220), (4, 'Year End', '2028-01-03', 15), (5, 'Leap Night', '2028-02-29', 70), (6, 'Leap Night', '2028-02-26', 0), (7, 'Friday Only', '2026-10-02', 99), (8, 'Friday Only', '2026-10-09', 101);"
+    },
+    {
+      "id": "two-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 1500 40"
+      }
+    },
+    {
+      "id": "many-films",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 2500 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-julian-day.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-side.sql"
+      },
+      "why": "Leaves the weekday sum as NULL when a film has no weekday number, instead of 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join-halves.sql"
+      },
+      "why": "Joins a weekend half to a weekday half, so a film that has only one kind of show disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-drops-unknown.sql"
+      },
+      "why": "Filters NULL tickets out in WHERE, so a film with no known number vanishes."
+    }
+  ],
+  "starter": "-- film, weekend_tickets, weekday_tickets.\n-- Most weekend tickets first; equal numbers by film.\nSELECT film, 0 AS weekend_tickets, 0 AS weekday_tickets\nFROM screenings;",
+  "hints": [
+    "The table has no day name. What can the date itself tell you?",
+    "`strftime('%w', show_date)` gives the weekday as text, with `'0'` for Sunday and `'6'` for Saturday.",
+    "Group by `film` and make two sums, each with a `CASE` that adds the tickets only on its own side and 0 otherwise."
+  ],
+  "approaches": [
+    {
+      "name": "Two conditional sums",
+      "summary": "Read the weekday from the date, then add each show to the weekend or the weekday total in one grouped pass."
+    },
+    {
+      "name": "Julian day number",
+      "summary": "Turn the date into a day count, take it modulo 7 to get the weekday, and multiply the tickets by a 0/1 flag."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you split a total by weekend and weekday in SQLite?",
+    "back": "`strftime('%w', d)` returns text '0' (Sunday) to '6' (Saturday). Compare with strings, group once, and use two SUM(CASE ...) columns with ELSE 0."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Weekend ki bheed ya weekday ki",
+      "stem": "Deepmala Talkies ka manager jaanna chahta hai ki kaunsi films weekend par hall bharti hain aur kaunsi weekdays par chalti hain.\n\n**Table** `screenings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `show_id` | INTEGER, primary key | Ek show |\n| `film` | TEXT, not null | Film ka naam |\n| `show_date` | TEXT, not null | ISO date, `'2026-10-03'` |\n| `tickets` | INTEGER | Kitne tickets bike; **NULL agar counter ne number bheja hi nahi** |\n\n**Weekend** show wo hai jo Saturday ya Sunday ko ho. Baaki har din weekday hai.\n\n**Kaam:** table ki har film ke liye `film`, `weekend_tickets` aur `weekday_tickets` return karo. NULL `tickets` kuch nahi jodta. Jis film ke ek side par koi ticket nahi, wahan 0 aaye, NULL kabhi nahi. Film result me rehti hai chahe uske sirf weekend shows hon, sirf weekday shows hon, ya koi bhi number pata na ho. Pehle `weekend_tickets` zyada se kam, phir `film` ascending sort karo.",
+      "hints": [
+        "Table me din ka naam nahi hai. Date khud kya bata sakti hai?",
+        "`strftime('%w', show_date)` weekday ko text me deta hai, `'0'` Sunday aur `'6'` Saturday.",
+        "`film` par group karo aur do sum banao, har ek me `CASE` jo apni side ke tickets jode, warna 0."
+      ],
+      "approaches": [
+        {
+          "name": "Two conditional sums",
+          "summary": "Date se weekday nikalo, phir ek hi grouped pass me har show ko weekend ya weekday total me jodo."
+        },
+        {
+          "name": "Julian day number",
+          "summary": "Date ko din ki ginti me badlo, modulo 7 se weekday lo, aur tickets ko 0/1 flag se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "SQLite me total ko weekend aur weekday me kaise baantoge?",
+        "back": "`strftime('%w', d)` text '0' (Sunday) se '6' (Saturday) deta hai. Strings se compare karo, ek baar group karo, aur ELSE 0 wale do SUM(CASE ...) columns banao."
+      }
+    }
+  }
+}

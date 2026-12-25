@@ -1,0 +1,912 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-field-of-crop-on-canal",
+  "version": 1,
+  "title": "The k-th gate of one crop along the way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "trees",
+      "binary-search"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "positions-per-value",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an inspector counting gates that water one crop, with our own numbers and tests; splitting a tree path into position ranges and searching sorted positions are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n - 1` integers `parent[2..n]`, with `parent[i] < i`. The third line has `n` integers `crop[1..n]`. Each of the next `q` lines has `a b c k`.",
+  "output_format": "For every query, print the gate number or `-1` on its own line.",
+  "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ crop[i], c ≤ n`\n- `1 ≤ a, b, k ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "parent[i] < i"
+    },
+    {
+      "name": "crop",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 when the route has fewer than k gates of crop c, also when it has none."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-falling-blocks-in-climbing-order.py"
+      },
+      "expect": "WA",
+      "why": "Visits the blocks on the way down in the order they were found while climbing, which is bottom block first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rising-block-from-top.py"
+      },
+      "expect": "WA",
+      "why": "Counts inside a block from its smallest number even while travelling upward."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-meeting-gate-twice.py"
+      },
+      "expect": "WA",
+      "why": "Puts the meeting gate of the two sides into both, so it is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-route-every-query.py"
+      },
+      "expect": "TLE",
+      "why": "Lists the whole route in every query, which is too slow when routes are thousands of gates long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 5\n1 1 2 2 3 3\n2 1 1 1 2 1 3\n4 6 1 2\n4 6 2 1\n6 4 1 2\n5 5 2 1\n4 6 1 5\n",
+          "expected": "2\n1\n3\n5\n-1\n",
+          "explanation": "From 4 to 6 the gates are 4, 2, 1, 3, 6, and crop 1 grows at 4, 2, 3, 6. So the 2nd is gate 2 and there is no 5th. In the other direction, from 6 to 4, the 2nd gate of crop 1 is gate 3."
+        },
+        {
+          "input": "4 2\n1 2 3\n1 2 1 2\n1 4 1 2\n4 1 3 1\n",
+          "expected": "3\n-1\n",
+          "explanation": "The gates form one line. Going 1 to 4, crop 1 is at gates 1 and 3, so the 2nd is 3. No gate grows crop 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n1 1\n2 1 1 2\n",
+          "note": "two gates, found"
+        },
+        {
+          "input": "2 1\n1\n1 2\n2 2 1 1\n",
+          "note": "one gate route, wrong crop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 3\n4 4 4 4\n4 1 4 4\n1 4 4 4\n3 2 4 3\n",
+          "note": "all gates one crop, last one asked"
+        },
+        {
+          "input": "3 2\n1 1\n3 3 3\n2 3 3 3\n2 3 3 3\n",
+          "note": "crop number n, k = n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 4\n1 1 2 2 3 3\n1 1 1 1 1 1 1\n4 7 1 3\n7 4 1 3\n4 7 1 5\n7 4 1 1\n",
+          "note": "route bends at the top, counted both ways"
+        },
+        {
+          "input": "9 3\n1 2 3 4 3 6 7 2\n2 1 1 2 1 1 2 1 1\n9 8 1 2\n9 8 1 3\n9 5 1 2\n",
+          "note": "two blocks on the way down"
+        },
+        {
+          "input": "5 3\n1 2 3 4\n5 5 1 5 5\n5 2 5 1\n2 5 5 3\n3 3 1 1\n",
+          "note": "route ends at the meeting gate"
+        },
+        {
+          "input": "6 2\n1 1 2 2 3\n1 1 2 2 1 2\n2 4 2 1\n2 4 2 2\n",
+          "note": "crop only off the route"
+        },
+        {
+          "input": "6 3\n1 2 3 4 5\n3 1 3 1 3 1\n6 2 1 1\n5 1 3 1\n1 6 1 3\n",
+          "note": "start gate itself is the answer"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 1 1 1\n1 1 1 1 1\n2 3 2 1\n2 3 1 4\n5 5 1 2\n",
+          "note": "every query fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          20,
+          "random",
+          2
+        ],
+        [
+          2,
+          6,
+          20,
+          "path",
+          2
+        ],
+        [
+          3,
+          7,
+          20,
+          "star",
+          3
+        ],
+        [
+          4,
+          8,
+          25,
+          "binary",
+          2
+        ],
+        [
+          5,
+          9,
+          25,
+          "deep",
+          1
+        ],
+        [
+          6,
+          10,
+          25,
+          "random",
+          3
+        ],
+        [
+          7,
+          12,
+          30,
+          "comb",
+          2
+        ],
+        [
+          8,
+          12,
+          30,
+          "broom",
+          3
+        ],
+        [
+          9,
+          13,
+          30,
+          "arms",
+          2
+        ],
+        [
+          10,
+          14,
+          30,
+          "binary",
+          1
+        ],
+        [
+          11,
+          15,
+          30,
+          "random",
+          5
+        ],
+        [
+          12,
+          16,
+          30,
+          "path",
+          1
+        ],
+        [
+          13,
+          20,
+          30,
+          "bush",
+          3
+        ],
+        [
+          14,
+          25,
+          30,
+          "random",
+          2
+        ],
+        [
+          15,
+          30,
+          30,
+          "arms",
+          1
+        ],
+        [
+          16,
+          30,
+          30,
+          "comb",
+          3
+        ],
+        [
+          17,
+          40,
+          30,
+          "binary",
+          2
+        ],
+        [
+          18,
+          40,
+          30,
+          "deep",
+          4
+        ],
+        [
+          19,
+          50,
+          30,
+          "random",
+          2
+        ],
+        [
+          20,
+          3,
+          10,
+          "path",
+          1
+        ],
+        [
+          21,
+          4,
+          10,
+          "random",
+          2
+        ],
+        [
+          22,
+          4,
+          10,
+          "star",
+          2
+        ],
+        [
+          23,
+          90,
+          40,
+          "bush",
+          2
+        ],
+        [
+          24,
+          80,
+          40,
+          "arms",
+          3
+        ],
+        [
+          1001,
+          5,
+          20,
+          "random",
+          2
+        ],
+        [
+          1002,
+          6,
+          20,
+          "path",
+          2
+        ],
+        [
+          1003,
+          7,
+          20,
+          "star",
+          3
+        ],
+        [
+          1004,
+          8,
+          25,
+          "binary",
+          2
+        ],
+        [
+          1005,
+          9,
+          25,
+          "deep",
+          1
+        ],
+        [
+          1006,
+          10,
+          25,
+          "random",
+          3
+        ],
+        [
+          1007,
+          12,
+          30,
+          "comb",
+          2
+        ],
+        [
+          1008,
+          12,
+          30,
+          "broom",
+          3
+        ],
+        [
+          1009,
+          13,
+          30,
+          "arms",
+          2
+        ],
+        [
+          1010,
+          14,
+          30,
+          "binary",
+          1
+        ],
+        [
+          1011,
+          15,
+          30,
+          "random",
+          5
+        ],
+        [
+          1012,
+          16,
+          30,
+          "path",
+          1
+        ],
+        [
+          1013,
+          20,
+          30,
+          "bush",
+          3
+        ],
+        [
+          1014,
+          25,
+          30,
+          "random",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          20000,
+          "random",
+          3
+        ],
+        [
+          102,
+          30000,
+          20000,
+          "binary",
+          2
+        ],
+        [
+          103,
+          30000,
+          20000,
+          "deep",
+          5
+        ],
+        [
+          104,
+          30000,
+          20000,
+          "comb",
+          2
+        ],
+        [
+          105,
+          30000,
+          20000,
+          "broom",
+          1
+        ],
+        [
+          106,
+          30000,
+          20000,
+          "random",
+          300
+        ],
+        [
+          107,
+          20000,
+          20000,
+          "arms",
+          20000
+        ],
+        [
+          1107,
+          20000,
+          20000,
+          "arms",
+          20000
+        ],
+        [
+          1106,
+          30000,
+          20000,
+          "random",
+          300
+        ],
+        [
+          1105,
+          30000,
+          20000,
+          "broom",
+          1
+        ],
+        [
+          1104,
+          30000,
+          20000,
+          "comb",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          20000,
+          "path",
+          1
+        ],
+        [
+          202,
+          30000,
+          20000,
+          "arms",
+          2
+        ],
+        [
+          203,
+          30000,
+          20000,
+          "bush",
+          2
+        ],
+        [
+          204,
+          30000,
+          20000,
+          "comb",
+          1
+        ],
+        [
+          205,
+          30000,
+          20000,
+          "star",
+          1
+        ],
+        [
+          206,
+          30000,
+          20000,
+          "path",
+          10
+        ],
+        [
+          207,
+          30000,
+          20000,
+          "binary",
+          1
+        ],
+        [
+          1207,
+          30000,
+          20000,
+          "binary",
+          1
+        ],
+        [
+          1206,
+          30000,
+          20000,
+          "path",
+          10
+        ],
+        [
+          1205,
+          30000,
+          20000,
+          "star",
+          1
+        ],
+        [
+          1204,
+          30000,
+          20000,
+          "comb",
+          1
+        ],
+        [
+          1203,
+          30000,
+          20000,
+          "bush",
+          2
+        ],
+        [
+          1202,
+          30000,
+          20000,
+          "arms",
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Number the gates so that every route becomes a few blocks of consecutive numbers. In which order do you pass the blocks?",
+    "For each crop keep the sorted numbers of its gates. How many of them fall inside one block is two binary searches.",
+    "Visit the blocks in travel order, subtracting counts from `k`. On the way up you move from large numbers to small, so count from the far end of the block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For each query, write down the whole route by walking up parents, keep only the gates of crop c, and take the k-th."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log² n)",
+      "space": "O(n)",
+      "summary": "Number gates chain by chain, keep a sorted list of numbers per crop, and walk the route's blocks in travel order, binary searching each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "kth-field-of-crop-on-canal-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The answers are 2, 1, 3, 5 and -1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "queries",
+          "answers",
+          "a",
+          "b",
+          "c",
+          "k"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "From {a} to {b}, looking for gate number {k} of crop {c}: the answer is {answers[len(answers)-1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers printed so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "k"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k-th node of one value on a tree path, static values. How?",
+    "back": "Heavy-light numbering makes the path a few position blocks. Keep sorted positions per value, count each block by binary search, and visit blocks in travel order (upward blocks are read from the high end)."
+  },
+  "related": [
+    "three-sisters-least-travel-house",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raaste me ek fasal wala k-wa gate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n - 1` integers `parent[2..n]` hain, jahan `parent[i] < i`. Teesri line me `n` integers `crop[1..n]` hain. Agli `q` lines me `a b c k` hain.",
+      "output_format": "Har query ke liye gate number ya `-1` alag line me print karo.",
+      "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ crop[i], c ≤ n`\n- `1 ≤ a, b, k ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Raaste me fasal c ke k se kam gates hon (ya ek bhi na ho) to -1 print karo."
+      },
+      "hints": [
+        "Gates ko aise number do ki har raasta lagataar numbers ke kuch blocks ban jaaye. Blocks kis kram me paar hote hain?",
+        "Har fasal ke gates ke numbers sorted rakho. Ek block ke andar kitne aate hain, ye do binary search se pata chalta hai.",
+        "Blocks ko safar ke kram me dekho aur `k` se ginti ghatate jao. Upar chadhte waqt bade number se chhote ki taraf chalte ho, to block ke doosre sire se gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query me parents par chadhkar poora raasta likho, sirf fasal c wale gates rakho aur k-wa lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gates ko chain-wise number do, har fasal ki sorted number list rakho, aur raaste ke blocks ko safar ke kram me binary search se dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4 se 6 tak gates 4, 2, 1, 3, 6 hain, aur fasal 1 gates 4, 2, 3, 6 par hai. To 2nd gate 2 hai aur 5th hai hi nahi. Ulti disha me, 6 se 4 tak, fasal 1 ka 2nd gate 3 hai."
+            },
+            {
+              "explanation": "Gates ek line me hain. 1 se 4 jaate hue fasal 1 gates 1 aur 3 par hai, to 2nd gate 3 hai. Fasal 3 kisi gate par nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kth-field-of-crop-on-canal-run",
+          "alt": "Pehla sample. Jawab 2, 1, 3, 5 aur -1 hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "{a} se {b} tak fasal {c} ka {k} number gate dhoondha: jawab {answers[len(answers)-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree path par ek value wala k-wa node, values static. Kaise?",
+        "back": "Heavy-light numbering se path kuch position blocks ban jaata hai. Har value ki sorted positions rakho, har block ki ginti binary search se lo, aur blocks safar ke kram me dekho (upar wale blocks bade sire se padho)."
+      }
+    }
+  }
+}

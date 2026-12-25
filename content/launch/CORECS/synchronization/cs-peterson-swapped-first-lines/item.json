@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-peterson-swapped-first-lines",
+  "version": 1,
+  "title": "Peterson's lock with two lines swapped",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "critical-section",
+      "peterson",
+      "interleaving"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In this version of Peterson's lock the first two lines of `lock` have been swapped. `flag` starts as `{0, 0}`, two threads use `i = 0` and `i = 1`, and every read and write happens in program order (sequential consistency).\n\n```c\nvoid lock(int i) {\n    int j = 1 - i;\n    turn = j;\n    flag[i] = 1;\n    while (flag[j] && turn == j) { }\n}\nvoid unlock(int i) { flag[i] = 0; }\n```\n\nWhich statement is true?",
+  "options": [
+    "Both threads can be in the critical section together",
+    "Mutual exclusion holds, but both threads can spin for ever",
+    "It still works, as the order of the two writes does not matter",
+    "Mutual exclusion holds, but the threads must strictly alternate"
+  ],
+  "correct": 0,
+  "explanation": "Run these steps:\n\n1. Thread 0 sets `turn = 1`.\n2. Thread 1 sets `turn = 0`, then `flag[1] = 1`.\n3. Thread 1 tests the loop: `flag[0]` is still 0, so it **enters**.\n4. Thread 0 sets `flag[0] = 1` and tests: `flag[1]` is 1, but `turn` is 0, not 1, so it **enters** too.\n\nIn the correct lock a thread raises its flag first, so the other cannot miss it, and only then gives away the turn.\n\n\"Both threads can spin for ever\" cannot happen: `turn` has one value, so one loop condition is false. The order of writes does matter here. Alternation is not forced: a thread alone always finds the other flag 0.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought both can see turn pointing at the other one"
+    },
+    {
+      "option": 2,
+      "mistake": "assumed independent variables may be written in either order"
+    },
+    {
+      "option": 3,
+      "mistake": "confused it with a lock that uses only a turn variable"
+    }
+  ],
+  "time_target_sec": 180,
+  "solver": "import json\ndef step(state, i):\n    pc, flag, turn = list(state[0]), list(state[1]), state[2]\n    j = 1 - i\n    if pc[i] == 0: turn, pc[i] = j, 1\n    elif pc[i] == 1: flag[i], pc[i] = 1, 2\n    elif pc[i] == 2: pc[i] = 4 if not flag[j] else 3\n    elif pc[i] == 3: pc[i] = 4 if turn != j else 2\n    else: flag[i], pc[i] = 0, 0\n    return (tuple(pc), tuple(flag), turn)\nstart = ((0, 0), (0, 0), 0)\nseen, todo = {start}, [start]\nwhile todo:\n    s = todo.pop()\n    for i in (0, 1):\n        n = step(s, i)\n        if n not in seen:\n            seen.add(n)\n            todo.append(n)\nboth = (4, 4) in {s[0] for s in seen}\nassert both\nprint(json.dumps({\"answer\": \"Both threads can be in the critical section together\" if both else \"safe\"}))\n",
+  "revision_card": {
+    "front": "In Peterson's lock, what comes first: the flag or the turn?",
+    "back": "Raise your own flag first, then give the turn away; swapping them breaks mutual exclusion."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Peterson lock, do lines ulti",
+      "stem": "Peterson lock ke is version me `lock` ki pehli do lines adal-badal di gayi hain. `flag` `{0, 0}` se shuru hota hai, do threads `i = 0` aur `i = 1` use karte hain, aur har read aur write program order me hota hai (sequential consistency).\n\n```c\nvoid lock(int i) {\n    int j = 1 - i;\n    turn = j;\n    flag[i] = 1;\n    while (flag[j] && turn == j) { }\n}\nvoid unlock(int i) { flag[i] = 0; }\n```\n\nKaunsa statement sahi hai?",
+      "options": [
+        "Dono threads ek saath critical section me ho sakte hain",
+        "Mutual exclusion theek hai, par dono threads hamesha spin karte reh sakte hain",
+        "Ye ab bhi sahi chalta hai, kyunki do writes ka order matter nahi karta",
+        "Mutual exclusion theek hai, par threads ko sakht baari se hi chalna padta hai"
+      ],
+      "explanation": "Ye steps chalao:\n\n1. Thread 0 `turn = 1` karta hai.\n2. Thread 1 `turn = 0` karta hai, phir `flag[1] = 1`.\n3. Thread 1 loop check karta hai: `flag[0]` abhi 0 hai, to wo **andar** chala jata hai.\n4. Thread 0 `flag[0] = 1` karke check karta hai: `flag[1]` 1 hai, par `turn` 0 hai, 1 nahi, to wo bhi **andar**.\n\nSahi lock me thread pehle apna flag uthata hai, taaki doosra use miss na kare, aur tabhi turn deta hai.\n\n\"Both threads can spin for ever\" ho nahi sakta: `turn` ki ek hi value hai, to ek loop condition jhoothi hogi. Writes ka order yahan matter karta hai. Alternation zaroori nahi: akela thread doosre ka flag hamesha 0 paata hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki dono ko turn doosre ki taraf dikh sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "maan liya ki alag variables kisi bhi order me likhe ja sakte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "ise sirf turn variable wale lock se mila diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Peterson lock me pehle kya: flag ya turn?",
+        "back": "Pehle apna flag uthao, phir turn do; ulta karne se mutual exclusion toot-ta hai."
+      }
+    }
+  }
+}

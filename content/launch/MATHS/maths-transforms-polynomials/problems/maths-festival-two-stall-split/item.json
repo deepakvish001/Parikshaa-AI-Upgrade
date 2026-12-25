@@ -1,0 +1,761 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-festival-two-stall-split",
+  "version": 1,
+  "title": "Two stalls share the festival items",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "bitmask",
+      "dynamic-programming",
+      "combinatorics"
+    ],
+    "patterns": [
+      "subset-convolution",
+      "ranked-zeta-transform"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two stalls at a village festival, with our own numbers and tests; the classic idea of subset convolution, restricted to nearly equal halves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Transforms",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `k` and `d`. The second line has `2^k` integers `a[0], a[1], ...`. The third line has `2^k` integers `b[0], b[1], ...`.",
+  "output_format": "Print `2^k` integers on one line: the totals for `s = 0, 1, ..., 2^k - 1`.",
+  "constraints": "- `1 ≤ k ≤ 15`\n- `0 ≤ d ≤ k`\n- `0 ≤ a[t], b[t] ≤ 999`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 15
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A set with no fair split gets 0. The empty set has one split, two empty stalls, so its total is a[0] * b[0]."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sizes-may-differ-freely.cpp"
+      },
+      "expect": "WA",
+      "why": "Runs the usual subset convolution and never looks at d, so unfair splits are counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-asha-too-big-is-checked.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares i - j with d without the absolute value, so Bala may get far more items than Asha."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sums-kept-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores the tables in 32-bit integers, which overflow when the subset sums are multiplied."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-every-pair.cpp"
+      },
+      "expect": "TLE",
+      "why": "For every set s it looks at all 2^k values of t and counts bits each time, about 10^9 rounds."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1\n1 2 3 4\n5 6 7 8\n",
+          "expected": "5 16 22 32\n",
+          "explanation": "For both items (s = 3) only one item each is fair: a[1]·b[2] + a[2]·b[1] = 14 + 18 = 32. Giving both items to one stall differs by 2."
+        },
+        {
+          "input": "2 0\n2 1 1 3\n3 1 4 5\n",
+          "expected": "6 0 0 5\n",
+          "explanation": "With d = 0 the stalls need equal sizes, so sets of one item have no fair split. For s = 3 the total is 1·4 + 1·1 = 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5 7\n3 2\n",
+          "note": "one item, fair needs d at least 1"
+        },
+        {
+          "input": "1 1\n5 7\n3 2\n",
+          "note": "one item, both splits allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2 3 4\n5 6 7 8\n",
+          "note": "two items, any sizes allowed"
+        },
+        {
+          "input": "3 0\n9 8 7 6 5 4 3 2\n1 2 3 4 5 6 7 8\n",
+          "note": "three items, sizes differ by at least one, so d = 0 leaves odd sets empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 0 0 0 0 0 0 0\n0 0 0 9 0 9 9 9\n",
+          "note": "Bala's side is the only large one"
+        },
+        {
+          "input": "3 1\n0 0 0 9 0 9 9 9\n1 0 0 0 0 0 0 0\n",
+          "note": "Asha's side is the only large one"
+        },
+        {
+          "input": "3 2\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n",
+          "note": "all tables zero"
+        },
+        {
+          "input": "3 3\n999 999 999 999 999 999 999 999\n999 999 999 999 999 999 999 999\n",
+          "note": "all largest values"
+        },
+        {
+          "input": "4 2\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "d = 2 on four items"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n4 0 0 0 0 0 0 0\n6 0 0 0 0 0 0 0\n",
+          "note": "every total is zero except the empty set"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          0,
+          "random"
+        ],
+        [
+          2,
+          2,
+          0,
+          "random"
+        ],
+        [
+          3,
+          2,
+          1,
+          "random"
+        ],
+        [
+          4,
+          3,
+          0,
+          "random"
+        ],
+        [
+          5,
+          3,
+          1,
+          "bits"
+        ],
+        [
+          6,
+          3,
+          2,
+          "random"
+        ],
+        [
+          7,
+          4,
+          0,
+          "random"
+        ],
+        [
+          8,
+          4,
+          1,
+          "random"
+        ],
+        [
+          9,
+          4,
+          2,
+          "random"
+        ],
+        [
+          10,
+          4,
+          3,
+          "random"
+        ],
+        [
+          11,
+          4,
+          4,
+          "random"
+        ],
+        [
+          12,
+          5,
+          0,
+          "random"
+        ],
+        [
+          13,
+          5,
+          1,
+          "random"
+        ],
+        [
+          14,
+          5,
+          2,
+          "sparse"
+        ],
+        [
+          15,
+          5,
+          3,
+          "random"
+        ],
+        [
+          16,
+          5,
+          5,
+          "max"
+        ],
+        [
+          17,
+          6,
+          0,
+          "bits"
+        ],
+        [
+          18,
+          6,
+          1,
+          "random"
+        ],
+        [
+          19,
+          6,
+          2,
+          "random"
+        ],
+        [
+          20,
+          6,
+          3,
+          "sparse"
+        ],
+        [
+          21,
+          6,
+          4,
+          "random"
+        ],
+        [
+          22,
+          4,
+          1,
+          "zeros"
+        ],
+        [
+          23,
+          5,
+          1,
+          "bysize"
+        ],
+        [
+          24,
+          5,
+          2,
+          "bysize"
+        ],
+        [
+          25,
+          6,
+          1,
+          "large"
+        ],
+        [
+          26,
+          7,
+          0,
+          "random"
+        ],
+        [
+          27,
+          7,
+          1,
+          "random"
+        ],
+        [
+          28,
+          7,
+          2,
+          "random"
+        ],
+        [
+          29,
+          7,
+          3,
+          "sparse"
+        ],
+        [
+          30,
+          7,
+          7,
+          "random"
+        ],
+        [
+          31,
+          3,
+          1,
+          "max"
+        ],
+        [
+          32,
+          2,
+          0,
+          "bits"
+        ],
+        [
+          33,
+          4,
+          0,
+          "large"
+        ],
+        [
+          34,
+          5,
+          4,
+          "bysize"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          15,
+          0,
+          "random"
+        ],
+        [
+          42,
+          15,
+          1,
+          "random"
+        ],
+        [
+          43,
+          15,
+          3,
+          "random"
+        ],
+        [
+          44,
+          15,
+          7,
+          "random"
+        ],
+        [
+          45,
+          14,
+          2,
+          "sparse"
+        ],
+        [
+          46,
+          15,
+          15,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          15,
+          15,
+          "max"
+        ],
+        [
+          52,
+          15,
+          14,
+          "max"
+        ],
+        [
+          53,
+          15,
+          0,
+          "max"
+        ],
+        [
+          54,
+          15,
+          1,
+          "large"
+        ],
+        [
+          55,
+          15,
+          2,
+          "bysize"
+        ],
+        [
+          56,
+          15,
+          5,
+          "bysize"
+        ],
+        [
+          57,
+          15,
+          1,
+          "bits"
+        ],
+        [
+          58,
+          15,
+          9,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Trying every `t` inside every `s` is one way. Can you first work with \"all subsets of s\" sums, which multiply nicely?",
+    "Keep the values of each set size in a separate table. Sizes add up exactly when the two sets share no item.",
+    "Take the subset-sum of each size table, multiply table `i` with table `j` only when `|i - j| ≤ d`, collect into table `i + j`, undo the sums and read the sets of size `i + j`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(4^k)",
+      "space": "O(2^k)",
+      "summary": "For every set s, go over all t, keep those inside s, check the sizes and add a[t] * b[s - t]."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^k · k^2)",
+      "space": "O(2^k · k)",
+      "summary": "Put a[t] in table number |t|, b[u] in table |u|, and take subset sums (zeta) of every table. The product of zeta(A_i) and zeta(B_j) at s is the sum of a[t] b[u] over all t, u inside s of sizes i and j, which may overlap. Undoing the sums (Möbius) leaves, at s, exactly the pairs with t ∪ u = s. If also i + j = |s|, the two sets cannot overlap. So add the products for |i − j| ≤ d into table i + j and read it only at sets of size i + j."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-festival-two-stall-split-run",
+      "kind": "dry-run",
+      "alt": "The first sample with two items. The size pairs (0,0), (0,1), (1,0) and (1,1) are collected, and (0,2) and (2,0) are skipped because they differ by 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "d",
+          "k",
+          "total",
+          "a",
+          "b"
+        ],
+        "steps": {
+          "pair": {
+            "caption": "Asha's size {i} and Bala's size {j} differ by at most {d}, so their product goes into row {i + j}.",
+            "focus": {
+              "layer": "total",
+              "at": "i + j, 0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Undoing the subset sums gives {join($out)}."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "grid",
+            "label": "row r holds the collected products for split sizes adding to r",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you combine two tables over sets so that the two sets never share an item?",
+    "back": "Split by set size, take subset sums, multiply size i with size j into size i + j, undo the sums, read only sets of size i + j. O(2^k k^2). A rule on sizes is just a filter on (i, j)."
+  },
+  "related": [
+    "maths-bus-depot-no-two-long",
+    "maths-hostel-two-friend-gangs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ke items do stall me baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `k` aur `d` hain. Doosri line me `2^k` integers `a[0], a[1], ...`. Teesri line me `2^k` integers `b[0], b[1], ...`.",
+      "output_format": "Ek line me `2^k` integers print karo: `s = 0, 1, ..., 2^k - 1` ke totals.",
+      "constraints": "- `1 ≤ k ≤ 15`\n- `0 ≤ d ≤ k`\n- `0 ≤ a[t], b[t] ≤ 999`",
+      "statement_rules": {
+        "output_when_empty": "Jis set ka koi fair baantna nahi, uska total 0. Khali set ka ek hi baantna hai, do khali stall, to total a[0] * b[0] hai."
+      },
+      "hints": [
+        "Har `s` ke andar har `t` try karna ek raasta hai. Kya pehle \"s ke saare subsets ka jod\" wali tables par kaam ho sakta hai, jo aasani se multiply hoti hain?",
+        "Har set size ki values ek alag table me rakho. Size theek tabhi judte hain jab dono set me koi item common na ho.",
+        "Har size table ka subset-sum lo, table `i` ko table `j` se tabhi multiply karo jab `|i - j| ≤ d`, table `i + j` me jodo, sums wapas kholo aur size `i + j` wale sets padho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har set s ke liye saare t dekho, jo s ke andar hain unhe lo, size check karo aur a[t] * b[s - t] jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "a[t] ko table number |t| me aur b[u] ko table |u| me rakho, aur har table ka subset-sum (zeta) lo. zeta(A_i) aur zeta(B_j) ka s par product un sab a[t] b[u] ka jod hai jahan t, u dono s ke andar hain aur size i, j hain; wo overlap kar sakte hain. Sums wapas kholne (Möbius) par s par sirf t ∪ u = s wale joday bachte hain. Saath me i + j = |s| ho to overlap ho hi nahi sakta. Isliye |i − j| ≤ d wale products table i + j me jodo aur use sirf size i + j ke sets par padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono items (s = 3) ke liye ek-ek item dena hi fair hai: a[1]·b[2] + a[2]·b[1] = 14 + 18 = 32. Dono item ek stall ko dene me farak 2 hai."
+            },
+            {
+              "explanation": "d = 0 me dono stall ke size barabar hone chahiye, to ek item wale sets ka koi fair baantna nahi. s = 3 ka total 1·4 + 1·1 = 5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-festival-two-stall-split-run",
+          "alt": "Do items wala pehla sample. Size ke joday (0,0), (0,1), (1,0) aur (1,1) jude, aur (0,2), (2,0) chhod diye gaye kyunki unme farak 2 hai.",
+          "data": {
+            "steps": {
+              "pair": {
+                "caption": "Asha ka size {i} aur Bala ka size {j}, farak {d} se zyada nahi, to unka product row {i + j} me jata hai."
+              }
+            },
+            "end": {
+              "caption": "Subset sums wapas kholne par milta hai {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sets par do tables ko aise kaise jodoge ki dono sets me koi item common na ho?",
+        "back": "Set size se alag karo, subset sums lo, size i aur size j ka product size i + j me jodo, sums wapas kholo, sirf size i + j wale sets padho. O(2^k k^2). Size par niyam bas (i, j) ka filter hai."
+      }
+    }
+  }
+}

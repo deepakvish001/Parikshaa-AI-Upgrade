@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-mess-daily-waste-report",
+  "version": 1,
+  "title": "The mess waste report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "casts",
+      "operators"
+    ],
+    "patterns": [
+      "type-casting",
+      "integer-overflow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of casting before multiplying and dividing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Types, formats and operators",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of days. Then `q` lines follow, each with `made`, `wasted` and `price`.",
+  "output_format": "For every day one line: the money lost, the percent with two digits after the point, and the grade.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ made ≤ 1000000000`\n- `0 ≤ wasted ≤ made`\n- `1 ≤ price ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "made",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "wasted",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one day."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-late-cast.c"
+      },
+      "expect": "WA",
+      "why": "Multiplies in 32 bits and widens only the finished product."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-integer-percent.c"
+      },
+      "expect": "WA",
+      "why": "Divides whole numbers first, so the fraction of the percent is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-rounds-before-grade.c"
+      },
+      "expect": "WA",
+      "why": "Rounds the percent to the nearest whole number instead of dropping the fraction."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n200 37 4500\n8 8 100\n",
+          "expected": "166500 18.50 B\n800 100.00 K\n",
+          "explanation": "37 plates of 4500 paise are lost, which is 18.5 percent. On the second day everything is wasted."
+        },
+        {
+          "input": "1\n3 1 7\n",
+          "expected": "7 33.33 D\n",
+          "explanation": "One plate of three is a third, and the grade letter for 33 is `D`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\n",
+          "note": "nothing wasted"
+        },
+        {
+          "input": "1\n1 1 1\n",
+          "note": "the only plate wasted"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 1000000000 100000\n",
+          "note": "largest values"
+        },
+        {
+          "input": "2\n1000000000 1 100000\n1000000000 999999999 1\n",
+          "note": "one of a billion"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2000 199 5\n",
+          "note": "just under ten percent"
+        },
+        {
+          "input": "1\n2000 200 5\n",
+          "note": "exactly ten percent"
+        },
+        {
+          "input": "1\n1000 99 1\n",
+          "note": "rounds up to ten but stays under"
+        },
+        {
+          "input": "2\n50000 43000 50000\n100000 42950 100000\n",
+          "note": "product just over 32 bits"
+        },
+        {
+          "input": "1\n10000 9999 3\n",
+          "note": "almost everything"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 0 9\n7 0 2\n9 0 1\n",
+          "note": "three equal lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          9,
+          4,
+          "all"
+        ],
+        [
+          4,
+          8,
+          4,
+          "none"
+        ],
+        [
+          5,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          2000,
+          6,
+          "edge"
+        ],
+        [
+          7,
+          4000,
+          8,
+          "edge"
+        ],
+        [
+          8,
+          50,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          10,
+          100,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          6000,
+          9,
+          "edge"
+        ],
+        [
+          13,
+          200,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          16,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000000000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          1000000000,
+          2000,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000000000,
+          2000,
+          "max"
+        ],
+        [
+          32,
+          1000000000,
+          2000,
+          "edge"
+        ],
+        [
+          33,
+          2000,
+          2000,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`int * int` is computed as an `int`, even when you store the result in a `long long`.",
+    "`7 / 20` is `0` in C. One side of the division must already be a `double`.",
+    "Cast one operand before the operation: `(long long)wasted * price` and `100.0 * wasted / made`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Add the price once for every wasted plate and find the grade letter by subtracting ten again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Cast before multiplying, divide in `double`, and cast the percent to `int` for the letter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is `long long x = a * b;` not safe when `a` and `b` are `int`?",
+    "back": "The product is computed as `int` first. Cast an operand: `(long long)a * b`. The same holds for `(double)a / b`."
+  },
+  "related": [
+    "c-shop-shelf-stock-orders",
+    "c-bus-circle-route-stop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ki waste report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`, dinon ki ginti hai. Phir `q` lines hain, har ek mein `made`, `wasted` aur `price`.",
+      "output_format": "Har din ke liye ek line: barbaad paisa, point ke baad do digits wala percent, aur grade.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ made ≤ 1000000000`\n- `0 ≤ wasted ≤ made`\n- `1 ≤ price ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hamesha hota hai."
+      },
+      "hints": [
+        "`int * int` `int` mein hi compute hota hai, chahe result `long long` mein rakho.",
+        "C mein `7 / 20` `0` hai. Division ki ek side pehle se `double` honi chahiye.",
+        "Operation se pehle ek operand cast karo: `(long long)wasted * price` aur `100.0 * wasted / made`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har waste plate ke liye price ek baar jodo aur grade letter baar baar das ghata kar nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Multiply se pehle cast karo, `double` mein divide karo, aur letter ke liye percent ko `int` mein cast karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "4500 paise ki 37 plates gayi, jo 18.5 percent hai. Doosre din sab waste hua."
+            },
+            {
+              "explanation": "Teen mein se ek plate ek tihaai hai, aur 33 ka grade letter `D` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`a` aur `b` `int` hon to `long long x = a * b;` safe kyun nahi?",
+        "back": "Product pehle `int` mein banta hai. Operand cast karo: `(long long)a * b`. `(double)a / b` par bhi yahi niyam hai."
+      }
+    }
+  }
+}

@@ -1,7 +1,9 @@
 # Args: seed n k [mode]. Prints one test. k = 0 picks k at random in 2..n + 2.
 # Modes: random (1..10^6), small (1..10), same (one weight for all), big (near 10^6: totals pass 2^31),
 #        skew (a few heavy lumps and many light ones), pad (k chosen so that (n - 1) % (k - 1) != 0,
-#        when possible), exact (k chosen so that (n - 1) % (k - 1) == 0, when possible).
+#        when possible), exact (k chosen so that (n - 1) % (k - 1) == 0, when possible),
+#        spread (weights from 1 to 10^6 on a log scale: pressed lumps fall between untouched ones, so
+#        sorting once and pressing in that order is wrong).
 import random
 import sys
 
@@ -31,6 +33,8 @@ elif mode == "skew":
     w = [rng.randint(1, 20) for _ in range(n)]
     for _ in range(max(1, n // 20)):
         w[rng.randrange(n)] = rng.randint(10**5, 10**6)
+elif mode == "spread":
+    w = [int(10 ** (rng.random() * 6)) for _ in range(n)]
 else:
     w = [rng.randint(1, 10**6) for _ in range(n)]
 print(n, k)

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { LAUNCH_COURSES, type CatalogIndex } from "@parikshaa/core/browser";
-import type { CodeLang } from "./code-language.ts";
+import { isCodeLang, type CodeLang } from "./code-language.ts";
 import { useCatalogWhen, useLearnData } from "./data.tsx";
 import { langOfCourse } from "./launch.ts";
 
@@ -40,7 +40,7 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,40}$/;
 
 type Courses = ReadonlyMap<string, CodeLang | null>;
 
-const asCode = (lang: unknown): CodeLang | null => (lang === "cpp" || lang === "java" ? lang : null);
+const asCode = (lang: unknown): CodeLang | null => (isCodeLang(lang) ? lang : null);
 
 /** The built-in catalog's courses: what is known before the site's catalog has been read on this device. */
 const BUILT_IN: Courses = new Map(LAUNCH_COURSES.map((c) => [c.slug, asCode(c.codeLang)]));

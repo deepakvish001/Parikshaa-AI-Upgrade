@@ -1,0 +1,543 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-school-notes-that-pass-notes",
+  "version": 1,
+  "title": "Notes that pass on notes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "event-loop"
+    ],
+    "patterns": [
+      "microtasks",
+      "timers",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of microtasks and timers that schedule more of each other.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `a` and `b`. Each of the next `n` lines describes note `i` (from 1): its parent `p` (`0` for none, otherwise a smaller note number), its kind and its text. The notes of one `next` array are in the order of their numbers.",
+  "output_format": "Everything that is written, one entry a line, in the order in which it happens.",
+  "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ a ≤ 12`, `0 ≤ b ≤ 12`\n- `0 ≤ p < i`\n- a text has 1 to 8 small letters; two notes may share a text",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 12
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 12
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 299
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one note, so the output is never empty."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-pass-before-log.js"
+      },
+      "expect": "WA",
+      "why": "The child notes are passed on before the parent's text is written."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-next-tick.js"
+      },
+      "expect": "WA",
+      "why": "process.nextTick is another queue that runs ahead of the microtasks."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-pass-on-early.js"
+      },
+      "expect": "WA",
+      "why": "The children are passed on at the call of deliver, without waiting for the parent to be delivered."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 1 1\n0 later bus\n0 soon bell\n1 now late\n",
+          "expected": "script over\ntick 1\nbell\nminute 1\nbus\nlate\n",
+          "explanation": "The first tick was queued before the note `bell`. The timer of the clock was set before that of `bus`. `late` is a `now` child, so it is delivered inside the timer of `bus`."
+        },
+        {
+          "input": "4 2 0\n0 soon ink\n1 later pad\n0 now pen\n3 soon cap\n",
+          "expected": "pen\nscript over\ntick 1\nink\ncap\ntick 2\npad\n",
+          "explanation": "`pen` is delivered during the script and queues `cap`. The second tick is queued only when the first one runs, so it stands behind `ink` and `cap`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0\n0 now pen\n",
+          "note": "one now note"
+        },
+        {
+          "input": "1 1 1\n0 later pen\n",
+          "note": "one later note"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 12 12\n0 soon ink\n",
+          "note": "most ticks and minutes with one soon note"
+        },
+        {
+          "input": "5 3 7\n0 later a\n1 later b\n2 later c\n3 later d\n4 later e\n",
+          "note": "a chain of later notes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 1\n0 soon a\n1 now b\n1 soon c\n0 soon d\n",
+          "note": "a soon note with a now child and a soon child"
+        },
+        {
+          "input": "4 0 2\n0 later a\n0 later b\n1 soon c\n2 soon d\n",
+          "note": "a later note with a soon child before the next timer"
+        },
+        {
+          "input": "4 1 0\n0 now a\n1 now b\n2 now c\n0 now d\n",
+          "note": "now notes three deep"
+        },
+        {
+          "input": "5 2 2\n0 now a\n1 later b\n1 soon c\n1 now d\n4 soon e\n",
+          "note": "now parent with later and soon children"
+        },
+        {
+          "input": "4 1 1\n0 later x\n1 later x\n0 soon x\n3 later x\n",
+          "note": "same text everywhere"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 0\n0 now a\n1 now b\n2 now c\n",
+          "note": "script over is near the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          5,
+          0,
+          "quick"
+        ],
+        [
+          6,
+          6,
+          0,
+          5,
+          "timers"
+        ],
+        [
+          7,
+          5,
+          3,
+          3,
+          "flat"
+        ],
+        [
+          8,
+          6,
+          4,
+          4,
+          "chain"
+        ],
+        [
+          9,
+          7,
+          3,
+          3,
+          "star"
+        ],
+        [
+          10,
+          8,
+          6,
+          3,
+          "bushy"
+        ],
+        [
+          11,
+          7,
+          2,
+          2,
+          "nowchain"
+        ],
+        [
+          12,
+          9,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          6,
+          6,
+          "bushy"
+        ],
+        [
+          14,
+          4,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          0,
+          0,
+          "mix"
+        ],
+        [
+          16,
+          8,
+          8,
+          4,
+          "quick"
+        ],
+        [
+          17,
+          9,
+          4,
+          8,
+          "timers"
+        ],
+        [
+          18,
+          12,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          12,
+          12,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          12,
+          12,
+          "bushy"
+        ],
+        [
+          23,
+          299,
+          12,
+          12,
+          "quick"
+        ],
+        [
+          24,
+          300,
+          12,
+          12,
+          "flat"
+        ],
+        [
+          25,
+          300,
+          12,
+          12,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          12,
+          12,
+          "chain"
+        ],
+        [
+          32,
+          300,
+          12,
+          12,
+          "nowchain"
+        ],
+        [
+          33,
+          300,
+          12,
+          12,
+          "timers"
+        ],
+        [
+          34,
+          60,
+          12,
+          12,
+          "bushy"
+        ],
+        [
+          35,
+          60,
+          12,
+          12,
+          "quick"
+        ],
+        [
+          36,
+          40,
+          6,
+          6,
+          "flat"
+        ],
+        [
+          37,
+          40,
+          6,
+          6,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First write what \"delivering\" does, as its own small function. The kind only decides when it runs.",
+    "A `now` child of a `later` note runs inside that timer, and a `soon` child runs right after it, before the next timer.",
+    "Make `run = () => { log; for each child: deliver }` and call it directly, queue it, or give it to a timer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Arrange all notes of the tree at the start, each by its kind; the order is wrong, because a child must wait for its parent."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Build one function that logs and passes on, and run it directly, as a microtask or from a timer according to the kind."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A timer callback queues a microtask and there is another timer waiting. Which runs first?",
+    "back": "The microtask: the whole microtask queue is emptied after every timer callback."
+  },
+  "related": [
+    "js-school-morning-notice-order",
+    "js-school-bus-route-minutes",
+    "js-school-relay-messengers-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Note jo aur note bhejte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `a` aur `b` hain. Agli `n` lines mein note `i` (1 se) ka vivran hai: uska parent `p` (`0` matlab koi nahi, warna chhota note number), kind aur text. Ek `next` array ke notes apne numbers ke order mein hain.",
+      "output_format": "Jo kuch likha jaata hai, har line mein ek entry, jis order mein hota hai.",
+      "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ a ≤ 12`, `0 ≤ b ≤ 12`\n- `0 ≤ p < i`\n- text mein 1 se 8 chhote letters hote hain; do notes ka text ek ho sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek note hamesha hota hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Pehle \"deliver karna\" ko apne chhote function mein likho. Kind sirf ye tay karta hai ki wo kab chalega.",
+        "`later` note ka `now` child usi timer ke andar chalta hai, aur `soon` child uske turant baad, agle timer se pehle.",
+        "`run = () => { log; for each child: deliver }` banao aur use seedha chalao, queue karo, ya timer ko do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shuru mein hi tree ke saare notes apni kind ke hisaab se laga do; order galat hoga, kyunki child ko parent ka intezaar karna hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek function banao jo log kare aur aage bheje, aur kind ke hisaab se use seedha, microtask mein ya timer se chalao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla tick note `bell` se pehle queue hua tha. Clock ka timer `bus` ke timer se pehle laga tha. `late` `now` child hai, isliye wo `bus` ke timer ke andar hi deliver hota hai."
+            },
+            {
+              "explanation": "`pen` script ke dauraan deliver hota hai aur `cap` ko queue karta hai. Doosra tick pehle ke chalne par hi queue hota hai, isliye wo `ink` aur `cap` ke peeche hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek timer callback microtask queue karta hai aur ek aur timer intezaar mein hai. Pehle kaun chalega?",
+        "back": "Microtask: har timer callback ke baad poori microtask queue khaali hoti hai."
+      }
+    }
+  }
+}

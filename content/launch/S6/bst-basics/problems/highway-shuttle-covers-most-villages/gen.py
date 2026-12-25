@@ -1,3 +1,5 @@
+# Anti modes: tie = equally spaced villages (every full stretch ties, the first wins); last = the best
+# stretch is the final 50 villages, ends exactly d apart.
 import random
 import sys
 
@@ -42,9 +44,19 @@ def show(val, left, right):
         print(val[i], left[i], right[i])
 n, kind, mode = A[1], A[2], A[3]
 top = max(30, 4 * n) if mode != "wide" else 10**9
-val, left, right = build(sorted(rng.sample(range(1, top), n)), kind)
+keys = sorted(rng.sample(range(1, top), n))
+if mode == "tie":
+    keys = list(range(10**9 - 7 * n, 10**9, 7))
+elif mode == "last":
+    keys = list(range(1, 10 * (n - 50), 10))
+    keys += list(range(10**6, 10**6 + 50))
+val, left, right = build(keys, kind)
 show(val, left, right)
-if mode == "zero":
+if mode == "tie":
+    print(7 * 100)
+elif mode == "last":
+    print(49)
+elif mode == "zero":
     print(0)
 elif mode == "all":
     print(10**9)

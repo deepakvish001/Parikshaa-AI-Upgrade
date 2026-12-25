@@ -1,0 +1,518 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-typed-registry-after-erasure",
+  "version": 1,
+  "title": "The fair office's typed cupboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "generics"
+    ],
+    "patterns": [
+      "heterogeneous-container",
+      "class-token",
+      "type-erasure"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a container keyed by Class objects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Generics",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of: `int name x`, `num name x`, `str name w`, `words name w`, `nums name x`, `sneak t name`, `get t name`, `del t name` or `count t`. `t` is `int` (`Integer`), `num` (`Number`), `str` (`String`) or `list` (`List`); `count` also takes `any` (`Object`).",
+  "output_format": "`int`, `num`, `str`, `words` and `nums` store under `Integer`, `Number` (the value is an `Integer`), `String`, `List` (a one-item list of the word) and `List` (a one-item list of the number). Each prints `replaced` or `new`. `sneak` tries to store a wrong value under type `t` with a raw call (a word for `int` and `num`, a number for `str` and `list`) and prints `refused` or `stored`. `get` prints the value (a list as `[item]`) or `-`, `del` prints `yes` or `no`, `count` prints a number.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- names and words are 1 to 10 small letters\n- `-10^9 ≤ x ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`get` of a missing record prints `-` and `count` of nothing prints `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-cast-on-put.java"
+      },
+      "expect": "WA",
+      "why": "Stores the value without checking it, so a raw call puts a wrong value in."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-name-only-key.java"
+      },
+      "expect": "WA",
+      "why": "The type is left out of equals and hashCode, so records of one name overwrite each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-count-by-declared-type.java"
+      },
+      "expect": "WA",
+      "why": "Counts keys declared with exactly this type instead of values that are instances of it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-new-and-replaced-by-name.java"
+      },
+      "expect": "WA",
+      "why": "put says replaced whenever the name was seen before, under any type."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nint gate 40\nstr gate open\nget int gate\nsneak int gate\nget int gate\ncount any\n",
+          "expected": "new\nnew\n40\nrefused\n40\n2\n",
+          "explanation": "The two records named `gate` have different types. The raw call with a word is refused, so `40` is still there."
+        },
+        {
+          "input": "6\nnum cow 3\nwords bag hay\nnums bag 9\nget list bag\ncount num\ncount int\n",
+          "expected": "new\nnew\nreplaced\n[9]\n1\n1\n",
+          "explanation": "Both lists are stored as `List`, so the second replaces the first. The `Number` record holds an `Integer`, so it counts for both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncount any\n",
+          "note": "nothing stored"
+        },
+        {
+          "input": "1\nget str gate\n",
+          "note": "a missing record"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nint abcdefghij -1000000000\nnum abcdefghij 1000000000\nget int abcdefghij\nget num abcdefghij\n",
+          "note": "the ends of the number range"
+        },
+        {
+          "input": "3\nint a 0\nstr a abcdefghij\ncount any\n",
+          "note": "zero and the longest word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nsneak str cow\nget str cow\nsneak list cow\ncount any\n",
+          "note": "a sneak on a name with no record"
+        },
+        {
+          "input": "5\nint cow 1\nstr cow moo\ndel int cow\nget str cow\nget int cow\n",
+          "note": "delete one type only"
+        },
+        {
+          "input": "4\nnum gate 5\nget int gate\nget num gate\ndel int gate\n",
+          "note": "Number is not found as Integer"
+        },
+        {
+          "input": "7\nint a 1\nnum a 2\nstr a x\nwords a y\ncount int\ncount num\ncount list\n",
+          "note": "every type under one name"
+        },
+        {
+          "input": "5\nstr hut a\ndel str hut\ndel str hut\nstr hut b\nget str hut\n",
+          "note": "delete twice and put again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nget list a\ndel num a\ncount list\nsneak num a\n",
+          "note": "every answer is a dash, no or zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "sneaky"
+        ],
+        [
+          4,
+          12,
+          "sneaky"
+        ],
+        [
+          5,
+          10,
+          "counts"
+        ],
+        [
+          6,
+          14,
+          "counts"
+        ],
+        [
+          7,
+          12,
+          "gets"
+        ],
+        [
+          8,
+          16,
+          "gets"
+        ],
+        [
+          9,
+          14,
+          "dels"
+        ],
+        [
+          10,
+          18,
+          "dels"
+        ],
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          "counts"
+        ],
+        [
+          14,
+          30,
+          "sneaky"
+        ],
+        [
+          15,
+          12,
+          "wide"
+        ],
+        [
+          16,
+          20,
+          "wide"
+        ],
+        [
+          17,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          "dels"
+        ],
+        [
+          19,
+          9,
+          "mix"
+        ],
+        [
+          20,
+          7,
+          "counts"
+        ],
+        [
+          21,
+          35,
+          "gets"
+        ],
+        [
+          22,
+          22,
+          "sneaky"
+        ],
+        [
+          23,
+          15,
+          "mix"
+        ],
+        [
+          24,
+          28,
+          "counts"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          2000,
+          "wide"
+        ],
+        [
+          33,
+          2000,
+          "counts"
+        ],
+        [
+          34,
+          2000,
+          "sneaky"
+        ],
+        [
+          35,
+          2000,
+          "gets"
+        ],
+        [
+          36,
+          1999,
+          "dels"
+        ],
+        [
+          37,
+          1500,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          "wide"
+        ],
+        [
+          42,
+          2000,
+          "wide"
+        ],
+        [
+          43,
+          2000,
+          "counts"
+        ],
+        [
+          44,
+          2000,
+          "sneaky"
+        ],
+        [
+          45,
+          2000,
+          "dels"
+        ],
+        [
+          46,
+          2000,
+          "mix"
+        ],
+        [
+          47,
+          1000,
+          "wide"
+        ],
+        [
+          48,
+          1800,
+          "counts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One map key can be built from the name and the `Class` object.",
+    "`Class` can cast a value and test whether an object is an instance.",
+    "Call `type.cast(value)` before storing: it throws for a wrong value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep a map from name and type to the value; for `count`, look at every value and test it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "A map keyed by `(name, Class)`, `type.cast` on the way in and out, and `isInstance` over the values for `count`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can one map hold values of many types safely?",
+    "back": "Key it by a `Class<T>` token, check with `type.cast` on the way in, and return through `type.cast`."
+  },
+  "related": [
+    "java-erasure-safe-type-filter",
+    "java-generic-cache-small-capacity",
+    "java-generic-pair-of-anything"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela office ki typed almirah",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek in mein se hai: `int name x`, `num name x`, `str name w`, `words name w`, `nums name x`, `sneak t name`, `get t name`, `del t name` ya `count t`. `t` `int` (`Integer`), `num` (`Number`), `str` (`String`) ya `list` (`List`) hai; `count` `any` (`Object`) bhi leta hai.",
+      "output_format": "`int`, `num`, `str`, `words` aur `nums` value ko `Integer`, `Number` (value `Integer` hai), `String`, `List` (word ki ek item wali list) aur `List` (number ki ek item wali list) ke neeche rakhte hain. Har ek `replaced` ya `new` print karta hai. `sneak` raw call se type `t` ke neeche galat value rakhne ki koshish karta hai (`int` aur `num` ke liye ek word, `str` aur `list` ke liye ek number) aur `refused` ya `stored` print karta hai. `get` value (list `[item]` roop mein) ya `-` print karta hai, `del` `yes` ya `no`, aur `count` ek number.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- names and words are 1 to 10 small letters\n- `-10^9 ≤ x ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jo record nahi hai uska `get` `-` print karta hai aur kuch na ho to `count` `0`."
+      },
+      "hints": [
+        "Naam aur `Class` object se ek map key ban sakti hai.",
+        "`Class` value ko cast kar sakta hai aur instance hai ya nahi jaanch sakta hai.",
+        "Rakhne se pehle `type.cast(value)` call karo: galat value par ye throw karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naam aur type se value ka map rakho; `count` ke liye har value ko dekhkar jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`(name, Class)` key wala map, andar aur bahar `type.cast`, aur `count` ke liye values par `isInstance`."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`gate` naam ke do records ke types alag hain. Word wala raw call mana ho jaata hai, isliye `40` wahi rehta hai."
+            },
+            {
+              "explanation": "Dono lists `List` ke neeche rakhi jaati hain, isliye doosri pehli ko replace karti hai. `Number` wale record mein `Integer` hai, isliye wo dono mein gina jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek map kai types ki values ko safely kaise rakhe?",
+        "back": "`Class<T>` token ko key banao, andar aate waqt `type.cast` se jaancho aur bahar bhi `type.cast` se do."
+      }
+    }
+  }
+}

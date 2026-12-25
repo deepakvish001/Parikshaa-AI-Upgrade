@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-school-office-record-slip",
+  "version": 1,
+  "title": "The school office record slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "printf-format"
+    ],
+    "patterns": [
+      "format-specifiers",
+      "integer-types"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story and tests; the classic exercise of matching each C type with its printf letter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Types, formats and operators",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines holds `roll house name fund locker km`; `house` is one capital letter and `name` is one word.",
+  "output_format": "Two lines for every student, as described above.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ roll ≤ 2000000000`\n- `1 ≤ length of name ≤ 15`\n- `-1000000000000000000 ≤ fund ≤ 1000000000000000000`\n- `0 ≤ locker ≤ 4294967295`\n- `0 ≤ km ≤ 1000000000`, with up to 6 digits after the point",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 2000000000
+    },
+    {
+      "name": "house",
+      "type": "char"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "fund",
+      "type": "int64",
+      "min": -1000000000000000000,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "locker",
+      "type": "int64",
+      "min": 0,
+      "max": 4294967295
+    },
+    {
+      "name": "km",
+      "type": "float",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one student."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-fund-through-int.c"
+      },
+      "expect": "WA",
+      "why": "Converts the long long fund to int to print it with %d, which loses the high part of big values."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-locker-as-signed.c"
+      },
+      "expect": "WA",
+      "why": "Prints the unsigned locker code as a signed int, so large codes come out negative."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n17 R kabir 500 255 1.5\n",
+          "expected": "17 R kabir 500 255\nff 377 1.500000 1.500000e+00\n",
+          "explanation": "255 is `ff` in base 16 and `377` in base 8. The distance has 6 digits after the point in both forms."
+        },
+        {
+          "input": "1\n900 G meher -5000000000 3000000000 250\n",
+          "expected": "900 G meher -5000000000 3000000000\nb2d05e00 26264057000 250.000000 2.500000e+02\n",
+          "explanation": "The fund is too small for an `int` and the locker code too large for one, so `%lld` and `%u` are needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 A a 0 0 0\n",
+          "note": "smallest of everything"
+        },
+        {
+          "input": "1\n2 B b -1 8 0.5\n",
+          "note": "one small value each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2000000000 Z abcdefghijklmno 1000000000000000000 4294967295 1000000000\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1\n1 Z z -1000000000000000000 4294967295 0.000001\n",
+          "note": "most negative fund"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 C dia 2147483647 2147483647 1\n5 C dia 2147483648 2147483648 1\n",
+          "note": "around the int limit"
+        },
+        {
+          "input": "2\n6 D eshan -2147483648 16 10\n6 D eshan -2147483649 64 100\n",
+          "note": "fund below the int limit"
+        },
+        {
+          "input": "3\n7 E f 7 7 9.999999\n7 E f 8 15 10\n7 E f 9 16 99.5\n",
+          "note": "places where the bases change length"
+        },
+        {
+          "input": "2\n8 F g 10 1 0.000001\n8 F g 10 10 0.00015\n",
+          "note": "very small distances"
+        },
+        {
+          "input": "2\n9 H ria 1 4096 12.25\n10 H ria 2 4095 12.25\n",
+          "note": "two students with the same name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2000000000 W qqqqqqqqqqqqqqq -1000000000000000000 4294967295 999999999.999999\n",
+          "note": "longest output line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          3,
+          "zero"
+        ],
+        [
+          3,
+          4,
+          "big"
+        ],
+        [
+          4,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          2,
+          "small"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          "big"
+        ],
+        [
+          8,
+          7,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          "small"
+        ],
+        [
+          10,
+          4,
+          "big"
+        ],
+        [
+          11,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          "small"
+        ],
+        [
+          13,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          999,
+          "small"
+        ],
+        [
+          23,
+          800,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "big"
+        ],
+        [
+          32,
+          1000,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each type has its own letter after `%`. Read the six parameter types one by one.",
+    "`long` and `long long` need one and two letters `l`; an unsigned value has its own letter too.",
+    "Use `%ld %c %s %lld %u` on the first line and `%x %o %f %e` on the second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Turn every number into digits by hand with repeated division and print them one character at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Give `printf` the format letter that matches each type."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which `printf` letters print `long`, `long long`, `unsigned int`, and an unsigned value in base 16 and base 8?",
+    "back": "`%ld`, `%lld`, `%u`, `%x` and `%o`. A letter that does not match the type is undefined behaviour."
+  },
+  "related": [
+    "c-mess-bill-straight-columns",
+    "c-sports-day-time-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School office ki record slip",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein har ek par `roll house name fund locker km` hai; `house` ek capital letter hai aur `name` ek word.",
+      "output_format": "Har student ke liye do lines, jaise upar bataya gaya.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ roll ≤ 2000000000`\n- `1 ≤ length of name ≤ 15`\n- `-1000000000000000000 ≤ fund ≤ 1000000000000000000`\n- `0 ≤ locker ≤ 4294967295`\n- `0 ≤ km ≤ 1000000000`, with up to 6 digits after the point",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek student hamesha hota hai."
+      },
+      "hints": [
+        "Har type ka `%` ke baad apna letter hota hai. Chhe parameters ki types ek ek karke padho.",
+        "`long` aur `long long` ko ek aur do `l` chahiye; unsigned value ka bhi apna letter hai.",
+        "Pehli line mein `%ld %c %s %lld %u` aur doosri mein `%x %o %f %e` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har number ko baar baar divide karke haath se digits mein badlo aur ek ek character print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`printf` ko har type se milta hua format letter do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "255 base 16 mein `ff` aur base 8 mein `377` hai. Doori dono forms mein point ke baad 6 digits rakhti hai."
+            },
+            {
+              "explanation": "Fund `int` ke liye bahut chhota hai aur locker code bahut bada, isliye `%lld` aur `%u` chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`long`, `long long`, `unsigned int`, aur unsigned value ko base 16 aur 8 mein kin `printf` letters se print karte hain?",
+        "back": "`%ld`, `%lld`, `%u`, `%x` aur `%o`. Type se na milne wala letter undefined behaviour hai."
+      }
+    }
+  }
+}

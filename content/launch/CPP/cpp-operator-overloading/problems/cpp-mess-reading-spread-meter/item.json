@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-mess-reading-spread-meter",
+  "version": 1,
+  "title": "The mess fridge spread meter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "operator-overloading",
+      "function-objects"
+    ],
+    "patterns": [
+      "functor",
+      "monotonic-deque"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; a sliding window of largest and smallest values held inside a function object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. The second line holds `m` numbers, the `k` of each meter. Each of the next `q` lines is one command:\n- `1 i x`: give reading `x` to meter `i`;\n- `2 i`: ask meter `i` how many readings it took;\n- `3 i j`: replace meter `j` by a copy of meter `i`. There are at most `10` such commands.",
+  "output_format": "One line for each command of kind `1` (the value returned) and of kind `2`, in order. Then one last line with the total of readings taken over all meters as they stand.",
+  "constraints": "- `1 ≤ m ≤ 10`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ k ≤ 80000`\n- `-10^9 ≤ x ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line with the total is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shared-static-state.cpp"
+      },
+      "expect": "WA",
+      "why": "The deques and the counter are static, so all meters write into the same readings."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-window-one-too-long.cpp"
+      },
+      "expect": "WA",
+      "why": "A reading leaves only after it is more than k places old, so k + 1 readings are looked at."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scans-the-window.cpp"
+      },
+      "expect": "TLE",
+      "why": "Searches the whole window on every call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 5\n2\n1 1 4\n1 1 9\n1 1 7\n1 1 7\n2 1\n",
+          "expected": "0\n5\n2\n0\n4\n4\n",
+          "explanation": "The meter looks at two readings: {4}, {4, 9}, {9, 7}, {7, 7}. It took `4` readings."
+        },
+        {
+          "input": "2 4\n3 3\n1 1 10\n3 1 2\n1 2 4\n1 1 12\n",
+          "expected": "0\n6\n2\n4\n",
+          "explanation": "Meter `2` becomes a copy that already holds `10`, so reading `4` gives `6`. Meter `1` does not see that `4`: it holds `10` and `12`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1 0\n",
+          "note": "one reading"
+        },
+        {
+          "input": "1 1\n5\n2 1\n",
+          "note": "ask a meter that has nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n2\n1 1 -1000000000\n1 1 1000000000\n",
+          "note": "the largest spread"
+        },
+        {
+          "input": "1 3\n1\n1 1 5\n1 1 -5\n1 1 8\n",
+          "note": "k = 1 always gives zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n3\n1 1 100\n1 1 1\n1 1 2\n1 1 3\n1 1 4\n",
+          "note": "the largest value leaves the window"
+        },
+        {
+          "input": "2 4\n3 3\n1 1 50\n1 2 -50\n1 1 51\n1 2 -52\n",
+          "note": "two meters do not mix"
+        },
+        {
+          "input": "1 3\n2\n1 1 3\n3 1 1\n1 1 8\n",
+          "note": "a meter copied onto itself"
+        },
+        {
+          "input": "2 4\n4 2\n1 2 9\n3 1 2\n1 2 1\n2 2\n",
+          "note": "copy of an empty meter wipes the other"
+        },
+        {
+          "input": "1 5\n2\n1 1 6\n1 1 6\n1 1 6\n1 1 2\n1 1 6\n",
+          "note": "equal readings leave one at a time"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 3\n2 1\n2 2\n2 3\n",
+          "note": "only counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          15,
+          "mix"
+        ],
+        [
+          4,
+          1,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          2,
+          25,
+          "ends"
+        ],
+        [
+          6,
+          3,
+          30,
+          "ends"
+        ],
+        [
+          7,
+          1,
+          30,
+          "same"
+        ],
+        [
+          8,
+          2,
+          30,
+          "same"
+        ],
+        [
+          9,
+          1,
+          25,
+          "up"
+        ],
+        [
+          10,
+          3,
+          25,
+          "up"
+        ],
+        [
+          11,
+          2,
+          40,
+          "tiny"
+        ],
+        [
+          12,
+          4,
+          40,
+          "tiny"
+        ],
+        [
+          13,
+          5,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          50,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          50,
+          "mix"
+        ],
+        [
+          17,
+          4,
+          50,
+          "ends"
+        ],
+        [
+          18,
+          3,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          40000,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          40000,
+          "one"
+        ],
+        [
+          23,
+          5,
+          40000,
+          "ends"
+        ],
+        [
+          24,
+          3,
+          45000,
+          "up"
+        ],
+        [
+          25,
+          2,
+          45000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          80000,
+          "wide"
+        ],
+        [
+          32,
+          1,
+          50000,
+          "one"
+        ],
+        [
+          33,
+          1,
+          79999,
+          "wide"
+        ],
+        [
+          34,
+          1,
+          78000,
+          "wide"
+        ],
+        [
+          35,
+          3,
+          50000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An object with `operator()` can keep its readings as data members, so each meter remembers its own past.",
+    "Looking at all `k` readings on every call is too slow. A reading that is smaller than a newer one can never be the largest again.",
+    "Keep two `deque`s of (number of the reading, value): one with falling values for the largest, one with rising values for the smallest; drop old entries from the front."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(m * k)",
+      "summary": "Keep the last `k` readings and search all of them for the largest and the smallest on every call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(m * k)",
+      "summary": "Two deques keep only the readings that can still become the largest or the smallest, and they live inside the object."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What can a function object do that a plain function cannot do cleanly?",
+    "back": "It keeps state in its members: each object has its own memory, can be copied, and is called like a function through `operator()`."
+  },
+  "related": [
+    "cpp-library-fine-register-brackets",
+    "cpp-film-set-call-sheet-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess fridge ka spread meter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Doosri line mein `m` numbers hain, har meter ka `k`. Agli `q` lines mein har ek ek command hai:\n- `1 i x`: meter `i` ko reading `x` do;\n- `2 i`: meter `i` se poochho ki usne kitni readings li;\n- `3 i j`: meter `j` ki jagah meter `i` ki copy rakho. Aisi commands zyada se zyada `10` hain.",
+      "output_format": "Har kind `1` command (returned value) aur kind `2` command ke liye ek line, order mein. Phir ek aakhri line mein sabhi meters ki abhi ki readings ki ginti ka total.",
+      "constraints": "- `1 ≤ m ≤ 10`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ k ≤ 80000`\n- `-10^9 ≤ x ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Total wali aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "`operator()` wala object apni readings data members mein rakh sakta hai, to har meter apna past yaad rakhta hai.",
+        "Har call par saari `k` readings dekhna slow hai. Jo reading kisi nayi reading se chhoti hai wo phir kabhi sabse badi nahi ho sakti.",
+        "Do `deque` rakho (reading ka number, value): largest ke liye girti values wali, smallest ke liye badhti values wali; purani entries aage se hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aakhri `k` readings rakho aur har call par sabme se sabse badi aur sabse chhoti dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do deques sirf wahi readings rakhti hain jo aage sabse badi ya chhoti ban sakti hain, aur wo object ke andar rehti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meter do readings dekhta hai: {4}, {4, 9}, {9, 7}, {7, 7}. Usne `4` readings li."
+            },
+            {
+              "explanation": "Meter `2` aisi copy banta hai jismein `10` pehle se hai, to reading `4` se `6` milta hai. Meter `1` wo `4` nahi dekhta: uske paas `10` aur `12` hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Function object aisa kya karta hai jo simple function saaf tareeke se nahi kar sakta?",
+        "back": "Wo members mein state rakhta hai: har object ki apni memory hoti hai, copy ho sakta hai, aur `operator()` se function ki tarah call hota hai."
+      }
+    }
+  }
+}

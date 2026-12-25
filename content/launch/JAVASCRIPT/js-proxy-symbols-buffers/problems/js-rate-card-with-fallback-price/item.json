@@ -1,0 +1,499 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-rate-card-with-fallback-price",
+  "version": 1,
+  "title": "The rate card with a fallback price",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "proxy",
+      "reflect"
+    ],
+    "patterns": [
+      "default-value-proxy",
+      "proxy-traps",
+      "prototype-chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of a proxy that supplies default values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `base`, `m` and `q`. Then `m` lines follow: `h` (head office) or `b` (branch), a name and a value. Then `q` operations follow: `get name`, `set name value` (through the view), `head name value` (the head office writes into its own card), `del name` (through the view) or `has name`. A value is a whole number or `none`, which means `undefined`. The program's `fallback(name)` returns `base` times the length of the name.",
+  "output_format": "`get` prints the value, or `none` for `undefined`. `has` prints `yes` or `no`. The other operations print nothing. Then print the line `calls c`, the number of times the fallback ran, and the line `own` followed by the branch's own fields as `name=value`.",
+  "constraints": "- `1 ≤ base ≤ 1000`\n- `0 ≤ m ≤ 20`\n- `1 ≤ q ≤ 2000`\n- names are lowercase words of at most 12 letters; `0 ≤ value ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The lines `calls` and `own` are always printed; `own` stands alone when the branch has no field of its own."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-nullish-check.js"
+      },
+      "expect": "WA",
+      "why": "A stored `undefined` is taken for a missing name."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-own-fields-only.js"
+      },
+      "expect": "WA",
+      "why": "Prices inherited from the head office are treated as missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stores-the-fallback.js"
+      },
+      "expect": "WA",
+      "why": "The fallback price is written into the card, which changes later reads and the card itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 2 5\nh letter 5\nb parcel 40\nget letter\nget parcel\nget speed\nget speed\nhas speed\n",
+          "expected": "5\n40\n50\n50\nno\ncalls 2\nown parcel=40\n",
+          "explanation": "`letter` is inherited and `parcel` is the branch's own. `speed` is missing, so each read asks the fallback again (10 times 5 letters) and nothing is stored."
+        },
+        {
+          "input": "7 1 7\nh book 30\nset book 0\nget book\ndel book\nget book\nset gift none\nget gift\nget ink\n",
+          "expected": "0\n30\nnone\n21\ncalls 1\nown gift=none\n",
+          "explanation": "The branch price 0 hides the head office price until it is deleted. A stored `none` is a real value. Only `ink` is missing, so it costs 7 times 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\nget a\n",
+          "note": "nothing on either card"
+        },
+        {
+          "input": "1 0 1\nhas a\n",
+          "note": "one question only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 0 2\nget abcdefghijkl\nget abcdefghijkl\n",
+          "note": "the largest base and longest name"
+        },
+        {
+          "input": "1 1 2\nh air 1000000\nget air\nhas air\n",
+          "note": "the largest value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 2\nh seal none\nget seal\nhas seal\n",
+          "note": "undefined in the head office"
+        },
+        {
+          "input": "3 1 2\nh seal 0\nget seal\nhas seal\n",
+          "note": "zero in the head office"
+        },
+        {
+          "input": "4 0 3\nget tube\nhead tube 9\nget tube\n",
+          "note": "a price the head office adds after a fallback"
+        },
+        {
+          "input": "2 0 3\nget constructor\nhas constructor\nget constructor\n",
+          "note": "a name every plain object would inherit"
+        },
+        {
+          "input": "5 1 3\nh map 8\ndel map\nget map\nhas map\n",
+          "note": "delete of an inherited name does nothing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 2\nb map 8\nset map 9\ndel map\n",
+          "note": "nothing printed by the operations"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          4,
+          "miss"
+        ],
+        [
+          2,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          6,
+          "zero"
+        ],
+        [
+          4,
+          3,
+          7,
+          "none"
+        ],
+        [
+          5,
+          4,
+          8,
+          "inherit"
+        ],
+        [
+          6,
+          5,
+          8,
+          "few"
+        ],
+        [
+          7,
+          2,
+          9,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          9,
+          "miss"
+        ],
+        [
+          9,
+          4,
+          10,
+          "zero"
+        ],
+        [
+          10,
+          5,
+          10,
+          "none"
+        ],
+        [
+          11,
+          6,
+          11,
+          "inherit"
+        ],
+        [
+          12,
+          0,
+          11,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          12,
+          "few"
+        ],
+        [
+          14,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          12,
+          "none"
+        ],
+        [
+          16,
+          5,
+          12,
+          "zero"
+        ],
+        [
+          17,
+          6,
+          10,
+          "inherit"
+        ],
+        [
+          18,
+          4,
+          9,
+          "miss"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          20,
+          1999,
+          "miss"
+        ],
+        [
+          24,
+          0,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          20,
+          2000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6,
+          2000,
+          "zero"
+        ],
+        [
+          32,
+          6,
+          2000,
+          "none"
+        ],
+        [
+          33,
+          6,
+          2000,
+          "inherit"
+        ],
+        [
+          34,
+          20,
+          2000,
+          "miss"
+        ],
+        [
+          35,
+          6,
+          2000,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The names are only known while the program runs, so no object can be filled in advance.",
+    "A `Proxy` with a `get` trap decides what every read gives.",
+    "Ask `Reflect.has` (or `in`), not the value: a stored `0` or `undefined` is a real price."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(m)",
+      "summary": "Copying both cards into a new object and filling defaults needs every name in advance and misses later changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A get trap returns the card's value when the card has the name, else the fallback, and stores nothing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does an object give a default for any missing name without storing it?",
+    "back": "A Proxy get trap: if Reflect.has finds the name, Reflect.get it, else return the default."
+  },
+  "related": [
+    "js-parcel-slip-that-checks-writes",
+    "js-passbook-that-logs-every-touch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fallback price wali rate card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `base`, `m` aur `q` hain. Phir `m` lines: `h` (head office) ya `b` (branch), naam aur value. Phir `q` operations: `get name`, `set name value` (view se), `head name value` (head office apni card mein likhta hai), `del name` (view se) ya `has name`. Value ek whole number ya `none` hai, matlab `undefined`. Program ka `fallback(name)` `base` guna naam ki length deta hai.",
+      "output_format": "`get` value print karta hai, `undefined` ke liye `none`. `has` `yes` ya `no` print karta hai. Baaki operations kuch print nahi karte. Phir line `calls c` (fallback kitni baar chala), aur line `own` jiske baad branch ke apne fields `name=value` form mein.",
+      "constraints": "- `1 ≤ base ≤ 1000`\n- `0 ≤ m ≤ 20`\n- `1 ≤ q ≤ 2000`\n- names are lowercase words of at most 12 letters; `0 ≤ value ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Lines `calls` aur `own` hamesha print hoti hain; branch ke paas apna field na ho to `own` akela aata hai."
+      },
+      "hints": [
+        "Naam program chalte waqt hi pata chalte hain, isliye pehle se koi object nahi bhar sakte.",
+        "`get` trap wala `Proxy` tay karta hai ki har read kya de.",
+        "Value mat dekho, `Reflect.has` (ya `in`) se poochho: rakha hua `0` ya `undefined` asli price hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono cards ko naye object mein copy karke default bharne ke liye saare naam pehle chahiye aur baad ke badlaav chhoot jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "get trap card mein naam ho to uski value deta hai, warna fallback, aur kuch store nahi karta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`letter` inherited hai aur `parcel` branch ka apna. `speed` hai hi nahi, to har read fallback se poochhti hai (10 guna 5 letters) aur kuch store nahi hota."
+            },
+            {
+              "explanation": "Branch ki price 0 delete hone tak head office ki price ko chhupati hai. Rakha hua `none` asli value hai. Sirf `ink` missing hai, to uski price 7 guna 3 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi bhi missing naam ke liye store kiye bina default kaise doge?",
+        "back": "Proxy ka get trap: Reflect.has ko naam mile to Reflect.get, warna default return karo."
+      }
+    }
+  }
+}

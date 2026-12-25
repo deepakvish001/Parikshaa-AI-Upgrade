@@ -1,0 +1,680 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rally-canopy-remove-one-pole",
+  "version": 1,
+  "title": "One pole less for the rally canopy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "geometry",
+      "convex-hull"
+    ],
+    "patterns": [
+      "upper-hull",
+      "monotonic-stack",
+      "local-recompute"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own election rally story with our own tests; the upper convex hull is a classic idea, here asked for the best single point to delete.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `x` and `h`, for poles `1, 2, ..., n`. The positions are strictly increasing.",
+  "output_format": "Print two integers: the number of the removed pole and twice the area of the new side wall.",
+  "constraints": "- `3 ≤ n ≤ 50000`\n- `0 ≤ x ≤ 10^6`, strictly increasing\n- `0 ≤ h ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "strictly increasing"
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a pole to remove, since n is at least 3.",
+    "ties": "Among poles that give the same smallest area, the smallest number wins."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-the-neighbours.py"
+      },
+      "expect": "WA",
+      "why": "Joins the two neighbouring corners with one straight piece and forgets the poles under them that now stick out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-takes-later.py"
+      },
+      "expect": "WA",
+      "why": "Among equal areas it keeps the pole with the larger number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-local-bump.py"
+      },
+      "expect": "WA",
+      "why": "Greedily removes the pole that sticks out most above the line of its two direct neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-everything.py"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds the roof over all poles for every corner, which is n squared when every pole is a corner."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n0 2\n3 8\n5 5\n8 8\n10 0\n",
+          "expected": "4 86\n",
+          "explanation": "The roof bends on poles 2 and 4. Without pole 2 twice the area is 96, without pole 4 it is 86, and pole 3 changes nothing (126)."
+        },
+        {
+          "input": "3\n0 5\n1 1\n4 5\n",
+          "expected": "2 40\n",
+          "explanation": "Pole 2 is far below the roof, so removing it changes nothing: the area is 4 × 5 = 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0\n1 10\n2 0\n",
+          "note": "three poles, the middle one is the peak"
+        },
+        {
+          "input": "3\n0 0\n1 0\n2 0\n",
+          "note": "three poles flat on the ground"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 0\n5 100\n6 70\n10 0\n",
+          "note": "four poles, a hidden one comes up"
+        },
+        {
+          "input": "3\n0 1000000000\n500000 1000000000\n1000000 1000000000\n",
+          "note": "three poles at the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 0\n1 2\n2 4\n3 6\n4 8\n5 10\n",
+          "note": "all on one straight line"
+        },
+        {
+          "input": "4\n0 0\n2 6\n4 6\n6 0\n",
+          "note": "two equal peaks, tie goes to the smaller number"
+        },
+        {
+          "input": "5\n0 10\n1 30\n2 29\n3 28\n20 0\n",
+          "note": "the answer is not the tallest pole"
+        },
+        {
+          "input": "5\n0 50\n1 3\n2 9\n3 1\n4 50\n",
+          "note": "roof bends nowhere, every pole is below"
+        },
+        {
+          "input": "7\n0 0\n2 8\n3 10\n5 40\n7 10\n8 8\n10 0\n",
+          "note": "a bend pole with a whole second roof under it"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 1000000000\n1 0\n999999 1000000000\n1000000 1000000000\n",
+          "note": "the largest wall there is"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          4,
+          "random"
+        ],
+        [
+          3,
+          5,
+          "random"
+        ],
+        [
+          4,
+          6,
+          "random"
+        ],
+        [
+          5,
+          7,
+          "random"
+        ],
+        [
+          6,
+          8,
+          "random"
+        ],
+        [
+          7,
+          9,
+          "random"
+        ],
+        [
+          8,
+          10,
+          "random"
+        ],
+        [
+          9,
+          12,
+          "random"
+        ],
+        [
+          10,
+          5,
+          "low"
+        ],
+        [
+          11,
+          6,
+          "low"
+        ],
+        [
+          12,
+          7,
+          "low"
+        ],
+        [
+          13,
+          9,
+          "low"
+        ],
+        [
+          14,
+          11,
+          "low"
+        ],
+        [
+          15,
+          5,
+          "flat"
+        ],
+        [
+          16,
+          8,
+          "flat"
+        ],
+        [
+          17,
+          10,
+          "flat"
+        ],
+        [
+          18,
+          6,
+          "layers"
+        ],
+        [
+          19,
+          9,
+          "layers"
+        ],
+        [
+          20,
+          13,
+          "layers"
+        ],
+        [
+          21,
+          7,
+          "twins"
+        ],
+        [
+          22,
+          8,
+          "twins"
+        ],
+        [
+          23,
+          11,
+          "twins"
+        ],
+        [
+          24,
+          12,
+          "twins"
+        ],
+        [
+          25,
+          6,
+          "tent"
+        ],
+        [
+          26,
+          15,
+          "random"
+        ],
+        [
+          27,
+          16,
+          "low"
+        ],
+        [
+          28,
+          14,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random"
+        ],
+        [
+          42,
+          49999,
+          "random"
+        ],
+        [
+          43,
+          30000,
+          "random"
+        ],
+        [
+          44,
+          50000,
+          "layers"
+        ],
+        [
+          45,
+          50000,
+          "bumps"
+        ],
+        [
+          46,
+          40000,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "arc"
+        ],
+        [
+          52,
+          49999,
+          "arc"
+        ],
+        [
+          53,
+          50000,
+          "line"
+        ],
+        [
+          54,
+          50000,
+          "tent"
+        ],
+        [
+          55,
+          50000,
+          "far"
+        ],
+        [
+          56,
+          45000,
+          "arc"
+        ],
+        [
+          57,
+          47000,
+          "bumps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which poles does the tight roof actually touch at its bends? What happens if you remove any other pole?",
+    "Removing a bend pole changes the roof only between the bend just before it and the bend just after it.",
+    "Rebuild only that stretch with the poles inside it. Add up the sizes of all these stretches: how often can one pole appear?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Remove each inner pole in turn and build the whole roof again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Build the upper hull once; for each hull corner rebuild only the stretch between its two neighbouring corners."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rally-canopy-remove-one-pole-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The five poles are added to the chain, then removing pole 2 gives 96 and removing pole 4 gives 86.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "h",
+          "hull",
+          "best",
+          "pole",
+          "i",
+          "c"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Pole {i+1} is added to the roof chain, which now holds {len(hull)} poles.",
+            "focus": {
+              "layer": "hull",
+              "at": "0"
+            }
+          },
+          "better": {
+            "caption": "Removing pole {pole} gives twice area {best}, the best so far.",
+            "focus": {
+              "layer": "hull",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: pole 4 is the one to remove."
+        },
+        "view": [
+          {
+            "id": "hull",
+            "layer": "array",
+            "label": "poles the roof bends on (counted from 0)",
+            "value": "hull"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "best",
+              "pole"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A tight roof over points: which single point to delete shrinks the area under it most?",
+    "back": "Only hull corners matter. For each, rebuild between its two neighbouring corners; every point is rebuilt at most twice, so O(n)."
+  },
+  "related": [
+    "handshakes-big",
+    "retiring-room-nearest-wanted-number-queue",
+    "chessboard-squares-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rally ke shamiyane se ek khamba kam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me do integers `x` aur `h` hain, khambe `1, 2, ..., n` ke liye. Positions strictly badhti hain.",
+      "output_format": "Do integers print karo: hataye gaye khambe ka number aur nayi side wall ke area ka do guna.",
+      "constraints": "- `3 ≤ n ≤ 50000`\n- `0 ≤ x ≤ 10^6`, strictly increasing\n- `0 ≤ h ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Hatane ke liye khamba hamesha hota hai, kyunki n kam se kam 3 hai.",
+        "ties": "Same sabse chhota area dene wale khambon me sabse chhota number jeetta hai."
+      },
+      "hints": [
+        "Kasi hui chhat apne mod par asal me kin khambon ko chhooti hai? Baaki koi khamba hatao to kya hoga?",
+        "Mod wala khamba hatane se chhat sirf usse pehle wale mod aur baad wale mod ke beech badalti hai.",
+        "Sirf utne hisse ko andar ke khambon se dobara banao. Saare hisson ke size jodo: ek khamba kitni baar aa sakta hai?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har andar wala khamba bari-bari hatao aur poori chhat dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Upper hull ek baar banao; har hull corner ke liye sirf uske do padosi corners ke beech ka hissa dobara banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhat khambe 2 aur 4 par mudti hai. Khamba 2 hatane par area ka do guna 96, khamba 4 hatane par 86, aur khamba 3 se kuch nahi badalta (126)."
+            },
+            {
+              "explanation": "Khamba 2 chhat se bahut neeche hai, to use hatane se kuch nahi badalta: area 4 × 5 = 20 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rally-canopy-remove-one-pole-run",
+          "alt": "Pehla sample. Paanchon khambe chain me judte hain, phir khamba 2 hatane par 96 aur khamba 4 hatane par 86 aata hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Khamba {i+1} roof chain me juda, ab usme {len(hull)} khambe hain."
+              },
+              "better": {
+                "caption": "Khamba {pole} hatane par area ka do guna {best} aata hai, ab tak ka best."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: khamba 4 hatana hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Points ke upar kasi chhat: kaunsa ek point hatane se neeche ka area sabse zyada ghatega?",
+        "back": "Sirf hull corners maayne rakhte hain. Har ek ke liye padosi corners ke beech dobara banao; har point zyada se zyada do baar, to O(n)."
+      }
+    }
+  }
+}

@@ -1,0 +1,741 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "counter-cash-stays-ledger-rewind",
+  "version": 1,
+  "title": "Rewind the ledger, keep the cash",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "simulation",
+      "stacks",
+      "segment-trees",
+      "design"
+    ],
+    "patterns": [
+      "machine-coding",
+      "undo-log",
+      "max-segment-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a small co-operative's ledger with marks and rewinds, where counter cash is never rewound; savepoints with an undo log are a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`: the number of accounts and of commands. Each of the next `q` lines is one command, written as in the list above.",
+  "output_format": "Print exactly `q` lines, one for each command.",
+  "constraints": "- `1 ≤ n ≤ 10^6`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ a, b ≤ n`\n- `1 ≤ x ≤ 10^9`\n- `1 ≤ id ≤ 80000`\n- A name has `1` to `6` small letters.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no cash at all, RICH prints account 1 with balance 0.",
+    "ties": "RICH takes the smallest account number among the largest balances."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rewind-takes-the-cash.py"
+      },
+      "expect": "WA",
+      "why": "Writes cash into the undo log too, so a rewind takes real money out of the accounts."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reversal-not-logged.cpp"
+      },
+      "expect": "WA",
+      "why": "Logs only sends, so a rewind never brings a reversed transfer back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-removes-one-mark.py"
+      },
+      "expect": "WA",
+      "why": "DROP removes only the named mark from its name list and leaves the later marks alive."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rich-larger-number.cpp"
+      },
+      "expect": "WA",
+      "why": "Among equal balances it returns the larger account number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-for-rich.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at all accounts for every RICH command."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-touched.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps the accounts that ever had money and looks at all of them for every RICH."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cached-richest.cpp"
+      },
+      "expect": "TLE",
+      "why": "Remembers the richest account and scans all accounts again after it loses money."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 9\nCASH 1 100\nSEND 1 2 60\nMARK noon\nCASH 3 40\nSEND 2 3 50\nRICH\nBACK noon\nBALANCE 3\nRICH\n",
+          "expected": "100\nOK 1\nOK\n40\nOK 2\n3 90\nOK 1\n40\n2 60\n",
+          "explanation": "BACK noon undoes transfer 2 only, because transfer 1 is before the mark. The cash of 40 was given after the mark, but cash is never taken back."
+        },
+        {
+          "input": "2 8\nSEND 1 2 5\nCASH 2 7\nSEND 2 1 7\nREVERSE 1\nSEND 1 1 3\nREVERSE 1\nBACK x\nRICH\n",
+          "expected": "ERROR low_balance\n7\nOK 1\nOK\nERROR same_account\nERROR no_transfer\nERROR no_mark\n2 7\n",
+          "explanation": "The first send fails and takes no id, so the transfer of 7 is number 1. It can be reversed only once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nRICH\n",
+          "note": "only RICH"
+        },
+        {
+          "input": "1 4\nCASH 1 5\nSEND 1 1 5\nBACK a\nBALANCE 1\n",
+          "note": "one account, one deposit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\nCASH 1 1000000000\nCASH 1 1000000000\nCASH 1 1000000000\nSEND 1 2 1000000000\nCASH 2 1000000000\nRICH\n",
+          "note": "largest amounts need 64 bits"
+        },
+        {
+          "input": "100000 4\nCASH 100000 3\nRICH\nSEND 100000 99999 3\nRICH\n",
+          "note": "the largest account is the only rich one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 9\nCASH 1 10\nSEND 1 2 10\nMARK a\nREVERSE 1\nBALANCE 1\nBACK a\nBALANCE 2\nREVERSE 1\nBALANCE 1\n",
+          "note": "a rewind brings a reversed transfer back"
+        },
+        {
+          "input": "2 8\nCASH 1 10\nMARK a\nSEND 1 2 4\nBACK a\nREVERSE 1\nSEND 1 2 4\nBACK a\nBACK a\n",
+          "note": "an undone transfer is gone and its id is not reused"
+        },
+        {
+          "input": "2 11\nCASH 1 30\nMARK m\nSEND 1 2 1\nMARK m\nSEND 1 2 2\nDROP m\nBALANCE 2\nBACK m\nBALANCE 2\nDROP m\nBACK m\n",
+          "note": "same name twice: DROP shows the older mark again"
+        },
+        {
+          "input": "2 9\nCASH 1 9\nMARK a\nSEND 1 2 1\nMARK b\nSEND 1 2 1\nDROP a\nBACK b\nDROP b\nBALANCE 2\n",
+          "note": "DROP removes the later marks too"
+        },
+        {
+          "input": "3 8\nMARK s\nCASH 1 8\nSEND 1 2 8\nSEND 2 3 8\nRICH\nBACK s\nBALANCE 1\nRICH\n",
+          "note": "money sent after the mark, then cash spent before the rewind"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 9\nCASH 4 5\nCASH 2 5\nRICH\nCASH 3 5\nMARK t\nSEND 2 4 5\nRICH\nBACK t\nRICH\n",
+          "note": "equal balances: the smallest number, also after a rewind"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          10,
+          "random"
+        ],
+        [
+          2,
+          3,
+          14,
+          "random"
+        ],
+        [
+          3,
+          3,
+          20,
+          "marks"
+        ],
+        [
+          4,
+          4,
+          25,
+          "marks"
+        ],
+        [
+          5,
+          3,
+          25,
+          "reverse"
+        ],
+        [
+          6,
+          4,
+          30,
+          "reverse"
+        ],
+        [
+          7,
+          5,
+          30,
+          "ties"
+        ],
+        [
+          8,
+          6,
+          40,
+          "ties"
+        ],
+        [
+          9,
+          2,
+          30,
+          "marks"
+        ],
+        [
+          10,
+          3,
+          40,
+          "random"
+        ],
+        [
+          11,
+          5,
+          50,
+          "marks"
+        ],
+        [
+          12,
+          5,
+          50,
+          "reverse"
+        ],
+        [
+          13,
+          4,
+          60,
+          "random"
+        ],
+        [
+          14,
+          8,
+          60,
+          "ties"
+        ],
+        [
+          15,
+          3,
+          40,
+          "big"
+        ],
+        [
+          16,
+          2,
+          60,
+          "reverse"
+        ],
+        [
+          17,
+          6,
+          80,
+          "marks"
+        ],
+        [
+          18,
+          9,
+          80,
+          "random"
+        ],
+        [
+          19,
+          16,
+          100,
+          "ties"
+        ],
+        [
+          20,
+          3,
+          100,
+          "reverse"
+        ],
+        [
+          21,
+          7,
+          100,
+          "marks"
+        ],
+        [
+          22,
+          4,
+          30,
+          "big"
+        ],
+        [
+          23,
+          4,
+          45,
+          "marks"
+        ],
+        [
+          24,
+          5,
+          45,
+          "reverse"
+        ],
+        [
+          25,
+          3,
+          70,
+          "ties"
+        ],
+        [
+          26,
+          10,
+          90,
+          "random"
+        ],
+        [
+          27,
+          2,
+          50,
+          "marks"
+        ],
+        [
+          28,
+          5,
+          35,
+          "reverse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          30000,
+          "random"
+        ],
+        [
+          42,
+          50,
+          30000,
+          "marks"
+        ],
+        [
+          43,
+          100000,
+          30000,
+          "reverse"
+        ],
+        [
+          44,
+          1000,
+          30000,
+          "ties"
+        ],
+        [
+          45,
+          3,
+          30000,
+          "big"
+        ],
+        [
+          46,
+          100000,
+          30000,
+          "marks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          57,
+          1000000,
+          80000,
+          "wide"
+        ],
+        [
+          58,
+          1000000,
+          80000,
+          "wide"
+        ],
+        [
+          51,
+          1000000,
+          50000,
+          "scan"
+        ],
+        [
+          52,
+          1000000,
+          45000,
+          "scan"
+        ],
+        [
+          53,
+          100000,
+          40000,
+          "deep"
+        ],
+        [
+          54,
+          60000,
+          40000,
+          "scan"
+        ],
+        [
+          55,
+          100000,
+          40000,
+          "ties"
+        ],
+        [
+          56,
+          2,
+          40000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rewind only has to touch what changed after the mark. Do not copy the whole ledger.",
+    "Keep one log of successful sends and reversals; a mark is just the length of the log. Rewinding pops the log and applies each entry backwards.",
+    "Cash is never written in the log. For RICH, keep a max segment tree (or an ordered set) over the balances and update it on every change, rewinds included."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (n + q))",
+      "space": "O(n + q)",
+      "summary": "Keep a plain array and the log, rewind by popping the log, and answer RICH by scanning every account."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Log only sends and reversals, store a mark as a log length, and keep a max segment tree over the balances. Each entry is undone at most once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "counter-cash-stays-ledger-rewi-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Cash and two transfers change the balances. BACK noon reverses only the second transfer, so account 3 keeps its cash of 40.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "bal",
+          "a",
+          "by"
+        ],
+        "steps": {
+          "change": {
+            "caption": "Account {a} changes by {by} and now has {bal[a]}.",
+            "focus": {
+              "layer": "array",
+              "at": "a"
+            }
+          }
+        },
+        "end": {
+          "caption": "The rewind undid only the transfer of 50. The 40 rupees of cash stayed in account 3."
+        },
+        "view": [
+          {
+            "id": "bal",
+            "layer": "array",
+            "label": "balance of each account (index 0 is not used)",
+            "value": "bal"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "by"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A ledger must support savepoints, rollback and a \"who is richest\" query. What structures?",
+    "back": "An undo log of the reversible actions, a stack of marks holding log lengths, and a max segment tree (or ordered set) over balances. Actions that must survive a rollback are simply never logged."
+  },
+  "related": [
+    "pharmacy-stock-register-with-trial-changes",
+    "dish-counter-most-and-least",
+    "cyber-cafe-undo-redo",
+    "library-reading-points-bonus-for-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ledger peeche ghumao, cash wahi rahe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain: accounts aur commands ki ginti. Agli `q` lines me ek-ek command hai, upar ki list jaisa likha hua.",
+      "output_format": "Theek `q` lines print karo, har command ke liye ek.",
+      "constraints": "- `1 ≤ n ≤ 10^6`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ a, b ≤ n`\n- `1 ≤ x ≤ 10^9`\n- `1 ≤ id ≤ 80000`\n- Naam me `1` se `6` small letters.",
+      "statement_rules": {
+        "output_when_empty": "Koi cash na ho to RICH account 1 balance 0 ke saath print karta hai.",
+        "ties": "RICH sabse bade balances me sabse chhota account number leta hai."
+      },
+      "hints": [
+        "Rewind ko sirf wahi chhoona hai jo mark ke baad badla. Poora ledger copy mat karo.",
+        "Successful sends aur reversals ka ek log rakho; mark bas log ki length hai. Rewind log se pop karke har entry ulti lagata hai.",
+        "Cash log me kabhi nahi likha jaata. RICH ke liye balances par max segment tree (ya ordered set) rakho aur har badlaav par update karo, rewind me bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saada array aur log rakho, log pop karke rewind karo, aur RICH ke liye har account dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf sends aur reversals ka log rakho, mark ko log ki length maano, aur balances par max segment tree rakho. Har entry zyada se zyada ek baar undo hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "BACK noon sirf transfer 2 undo karta hai, kyunki transfer 1 mark se pehle hai. 40 cash mark ke baad diya gaya tha, par cash wapas nahi liya jaata."
+            },
+            {
+              "explanation": "Pehla send fail hota hai aur id nahi leta, to 7 wala transfer number 1 hai. Wo sirf ek baar reverse ho sakta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "counter-cash-stays-ledger-rewi-run",
+          "alt": "Pehla sample. Cash aur do transfers balances badalte hain. BACK noon sirf doosra transfer ulta karta hai, to account 3 ke paas 40 cash rehta hai.",
+          "data": {
+            "steps": {
+              "change": {
+                "caption": "Account {a} me {by} ka badlaav hua, ab {bal[a]} hai."
+              }
+            },
+            "end": {
+              "caption": "Rewind ne sirf 50 wala transfer undo kiya. 40 rupaye cash account 3 me hi rahe."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ledger me savepoints, rollback aur \"sabse ameer kaun\" query chahiye. Kaunse structures?",
+        "back": "Ulte ho sakne wale kaamon ka undo log, log ki length rakhne wala marks ka stack, aur balances par max segment tree (ya ordered set). Jo kaam rollback me bachna chahiye use log me likho hi mat."
+      }
+    }
+  }
+}

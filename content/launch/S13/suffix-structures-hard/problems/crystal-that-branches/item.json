@@ -1,0 +1,842 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "crystal-that-branches",
+  "version": 1,
+  "title": "The crystal that branches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2490,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "trees",
+      "ordered-set"
+    ],
+    "patterns": [
+      "suffix-automaton-on-a-tree",
+      "neighbours-in-suffix-order",
+      "depth-first-search-with-undo",
+      "sparse-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a crystal that grows from a seed like a tree, with our own numbers and tests; counting the different substrings of a string is the classic idea, changed to the string of every root path in a tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 214
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. If `n > 1`, the second line has `n - 1` integers: the parents of the atoms `2, 3, ..., n`. The last line has a string of `n` lowercase letters: the types of the atoms `1, 2, ..., n`.",
+  "output_format": "Print `n` integers in one line: the counts for the atoms `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 5 * 10^4`\n- `1 ≤ parent[v] < v`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "smaller than the atom itself"
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "min": 1,
+      "max": 50000,
+      "note": "n lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line of the seed has exactly one pattern, so its count is always 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-place-before.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares an atom only with the neighbour before it in the order, but the neighbour after it can have the longer common ending."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-the-nearer-place.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares only with the neighbour whose place number is nearer, but a small distance in the order does not mean a long common ending."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-other-branches-stay.cpp"
+      },
+      "expect": "WA",
+      "why": "Never takes an atom out of the set, so patterns that occur only in another branch are not counted as new."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-undo-the-automaton.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps the suffix automaton of the present line and undoes every step when it goes back. One step can cost as much as the whole line, and undoing lets many children pay it again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-set-of-each-line.py"
+      },
+      "expect": "TLE",
+      "why": "Writes out all substrings of every line, billions of strings for one long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n1 1 2 4 4 5\nbbbabba\n",
+          "expected": "1 2 2 5 8 8 11\n",
+          "explanation": "The lines are `b`, `bb`, `bb`, `bba`, `bbab`, `bbab` and `bbaba`. For example, `bba` has the patterns `b`, `a`, `bb`, `ba` and `bba`."
+        },
+        {
+          "input": "7\n1 2 3 3 4 6\naacabcc\n",
+          "expected": "1 2 5 8 9 11 16\n",
+          "explanation": "Atoms 4 and 5 grew on atom 3. Their lines are `aaca` with 8 patterns and `aacb` with 9. The line of atom 7 is `aacacc`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nq\n",
+          "note": "only the seed"
+        },
+        {
+          "input": "2\n1\naa\n",
+          "note": "two atoms of the same type"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 2 3 4 5 6 7\nabababab\n",
+          "note": "one long line without branches"
+        },
+        {
+          "input": "7\n1 1 1 1 1 1\naabcabz\n",
+          "note": "all atoms grew on the seed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 1 2 3 4 5 6 7\nabbaabbcc\n",
+          "note": "two equal branches: both must get the same counts"
+        },
+        {
+          "input": "7\n1 2 3 1 5 6\nzabcabc\n",
+          "note": "the same pattern in two branches is new in both"
+        },
+        {
+          "input": "6\n1 2 3 4 5\nabcbab\n",
+          "note": "the neighbour after is the better one"
+        },
+        {
+          "input": "8\n1 2 3 4 3 2 1\naaaabbbb\n",
+          "note": "deep branch first, short branch with larger numbers"
+        },
+        {
+          "input": "10\n1 2 3 4 5 5 7 8 8\nabcdefghij\n",
+          "note": "all atoms have different types"
+        },
+        {
+          "input": "11\n1 2 3 4 5 3 7 8 9 10\nabcabcabcab\n",
+          "note": "a line that repeats after a branch"
+        },
+        {
+          "input": "9\n1 1 2 2 3 3 4 4\nkkkkkkkkk\n",
+          "note": "one type and many branches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n1 2 3 4 5 6 7 8 9 10 11\nabcdefghijkl\n",
+          "note": "the largest possible counts for one line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random",
+          "random",
+          2
+        ],
+        [
+          2,
+          7,
+          "random",
+          "random",
+          2
+        ],
+        [
+          3,
+          9,
+          "random",
+          "random",
+          2
+        ],
+        [
+          4,
+          12,
+          "random",
+          "random",
+          2
+        ],
+        [
+          5,
+          16,
+          "random",
+          "random",
+          2
+        ],
+        [
+          6,
+          25,
+          "random",
+          "random",
+          2
+        ],
+        [
+          7,
+          12,
+          "deep",
+          "random",
+          2
+        ],
+        [
+          8,
+          16,
+          "deep",
+          "random",
+          2
+        ],
+        [
+          9,
+          20,
+          "deep",
+          "random",
+          2
+        ],
+        [
+          10,
+          26,
+          "deep",
+          "random",
+          3
+        ],
+        [
+          11,
+          30,
+          "deep",
+          "random",
+          3
+        ],
+        [
+          12,
+          12,
+          "path",
+          "random",
+          2
+        ],
+        [
+          13,
+          18,
+          "path",
+          "random",
+          2
+        ],
+        [
+          14,
+          24,
+          "path",
+          "random",
+          3
+        ],
+        [
+          15,
+          20,
+          "binary",
+          "random",
+          2
+        ],
+        [
+          16,
+          30,
+          "binary",
+          "random",
+          2
+        ],
+        [
+          17,
+          12,
+          "star",
+          "random",
+          3
+        ],
+        [
+          18,
+          16,
+          "comb",
+          "leaves",
+          4
+        ],
+        [
+          19,
+          24,
+          "comb",
+          "random",
+          2
+        ],
+        [
+          20,
+          20,
+          "deepfirst",
+          "leaves",
+          2
+        ],
+        [
+          21,
+          24,
+          "deepfirst",
+          "random",
+          2
+        ],
+        [
+          22,
+          24,
+          "bush",
+          "random",
+          2
+        ],
+        [
+          23,
+          30,
+          "bush",
+          "late",
+          3
+        ],
+        [
+          24,
+          20,
+          "deep",
+          "same",
+          1
+        ],
+        [
+          25,
+          24,
+          "deep",
+          "period",
+          2
+        ],
+        [
+          26,
+          30,
+          "deep",
+          "period",
+          3
+        ],
+        [
+          27,
+          24,
+          "bush",
+          "period",
+          2
+        ],
+        [
+          28,
+          30,
+          "deep",
+          "fib",
+          2
+        ],
+        [
+          29,
+          24,
+          "path",
+          "fib",
+          2
+        ],
+        [
+          30,
+          26,
+          "deep",
+          "late",
+          3
+        ],
+        [
+          31,
+          30,
+          "bush",
+          "fib",
+          2
+        ],
+        [
+          32,
+          28,
+          "random",
+          "late",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random",
+          "random",
+          2
+        ],
+        [
+          42,
+          50000,
+          "deep",
+          "random",
+          2
+        ],
+        [
+          43,
+          50000,
+          "deep",
+          "random",
+          26
+        ],
+        [
+          44,
+          50000,
+          "bush",
+          "random",
+          3
+        ],
+        [
+          45,
+          50000,
+          "binary",
+          "random",
+          2
+        ],
+        [
+          46,
+          50000,
+          "path",
+          "random",
+          4
+        ],
+        [
+          47,
+          49999,
+          "deep",
+          "period",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "comb",
+          "leaves",
+          26
+        ],
+        [
+          52,
+          50000,
+          "deepfirst",
+          "leaves",
+          2
+        ],
+        [
+          53,
+          50000,
+          "path",
+          "same",
+          1
+        ],
+        [
+          54,
+          50000,
+          "deep",
+          "same",
+          1
+        ],
+        [
+          55,
+          50000,
+          "path",
+          "fib",
+          2
+        ],
+        [
+          56,
+          50000,
+          "bush",
+          "fib",
+          2
+        ],
+        [
+          57,
+          50000,
+          "comb",
+          "random",
+          2
+        ],
+        [
+          58,
+          50000,
+          "bush",
+          "late",
+          4
+        ],
+        [
+          59,
+          50000,
+          "star",
+          "random",
+          26
+        ],
+        [
+          60,
+          50000,
+          "bush",
+          "period",
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Go from an atom to its child. Which patterns of the child's line are new? They all end at the child. If the longest ending of the child's line that already occurs in the parent's line has `x` letters, exactly the endings longer than `x` are new.",
+    "That `x` is the longest common ending of the child's line and the line of some atom above it. Sort all lines by their reversed strings. Which of the atoms above can give the longest common ending?",
+    "Only the two neighbours in this order among the atoms above. Walk through the tree, keep the places of the atoms of the present line in a sorted set, and take a place out when you leave its atom."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · h^2) strings, h is the longest line",
+      "space": "O(h^2)",
+      "summary": "Write out the line of every atom and put all its substrings into a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n log n)",
+      "summary": "Build one suffix automaton of all lines, layer by layer of the tree. Its link tree sorts the reversed lines. In a depth-first walk keep the places of the atoms above in a sorted set, and compare each atom with its two neighbours there."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "crystal-that-branches-run",
+      "kind": "dry-run",
+      "alt": "The first sample with 7 atoms. Atoms 5 and 6 grew on atom 4 with the same type, so both have the line bbab with 8 patterns.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "depth",
+          "old",
+          "total",
+          "x",
+          "a",
+          "b",
+          "parent"
+        ],
+        "steps": {
+          "atom": {
+            "caption": "Atom {v}: its line has {depth[v]} letters, and the longest ending seen above has {old}. So {depth[v] - old} patterns are new: {total[parent[v]]} + {depth[v] - old} = {total[v]}.",
+            "focus": {
+              "layer": "total",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: each atom was compared with at most two atoms above it."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "patterns of each line (index 0 is not used)",
+            "value": "total"
+          },
+          {
+            "id": "depth",
+            "layer": "array",
+            "label": "letters in each line",
+            "value": "depth"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "x",
+              "a",
+              "b",
+              "old"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count the different substrings of every root path in a tree with letters?",
+    "back": "New at an atom = depth minus the longest ending of its path that ended higher up. Sort all paths by reversed string (automaton built in BFS order, preorder of links). In a DFS with a sorted set of the ancestors only the two neighbours matter; LCA length by range minimum."
+  },
+  "related": [
+    "an-arm-for-every-size",
+    "just-missing-crystal-patterns",
+    "one-bead-in-a-new-colour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaakhaon wala crystal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agar `n > 1` hai, to doosri line me `n - 1` integers hain: atoms `2, 3, ..., n` ke parents. Aakhri line me `n` lowercase letters ki string hai: atoms `1, 2, ..., n` ke types.",
+      "output_format": "Ek line me `n` integers print karo: atoms `1, 2, ..., n` ke counts.",
+      "constraints": "- `1 ≤ n ≤ 5 * 10^4`\n- `1 ≤ parent[v] < v`",
+      "statement_rules": {
+        "output_when_empty": "Seed ki line me theek ek pattern hota hai, isliye uska count hamesha 1 hai."
+      },
+      "hints": [
+        "Ek atom se uske child par jao. Child ki line ke kaunse patterns naye hain? Wo sab child par khatam hote hain. Agar child ki line ka sabse lamba ending jo parent ki line me pehle se aata hai `x` letters ka hai, to theek `x` se lambe endings naye hain.",
+        "Ye `x` child ki line aur uske upar ke kisi atom ki line ka sabse lamba common ending hai. Saari lines ko unki reversed strings se sort karo. Upar ke kaunse atoms sabse lamba common ending de sakte hain?",
+        "Upar ke atoms me se sirf is order ke do padosi. Tree par chalo, abhi ki line ke atoms ki jagah ek sorted set me rakho, aur atom chhodte waqt uski jagah nikaal do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har atom ki line likho aur uske saare substrings ek set me daalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari lines ka ek suffix automaton banao, tree ki layer by layer. Uska link tree reversed lines ko sort karta hai. Depth-first walk me upar ke atoms ki jagah sorted set me rakho, aur har atom ko wahan ke do padosiyon se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lines `b`, `bb`, `bb`, `bba`, `bbab`, `bbab` aur `bbaba` hain. Jaise `bba` me patterns `b`, `a`, `bb`, `ba` aur `bba` hain."
+            },
+            {
+              "explanation": "Atom 4 aur 5 atom 3 par uge. Unki lines `aaca` (8 patterns) aur `aacb` (9 patterns) hain. Atom 7 ki line `aacacc` hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "crystal-that-branches-run",
+          "alt": "Pehla sample, 7 atoms ke saath. Atom 5 aur 6 atom 4 par same type ke saath uge, to dono ki line bbab hai jisme 8 patterns hain.",
+          "data": {
+            "steps": {
+              "atom": {
+                "caption": "Atom {v}: iski line me {depth[v]} letters hain, aur upar dekha hua sabse lamba ending {old} ka hai. To {depth[v] - old} patterns naye hain: {total[parent[v]]} + {depth[v] - old} = {total[v]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har atom ko upar ke zyada se zyada do atoms se compare kiya gaya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Letters wale tree me har root path ke alag substrings kaise ginoge?",
+        "back": "Atom par naye = depth minus path ka sabse lamba ending jo upar pehle khatam hua tha. Saare paths ko reversed string se sort karo (BFS order me bana automaton, links ka preorder). Ancestors ke sorted set wale DFS me sirf do padosi matter karte hain; LCA ki length range minimum se."
+      }
+    }
+  }
+}

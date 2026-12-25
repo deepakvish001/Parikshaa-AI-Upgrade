@@ -1,0 +1,877 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ropes-sharing-a-tunnel",
+  "version": 1,
+  "title": "How many ropes does the lift meet?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "trees",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "interval-intersection-count",
+      "inclusion-exclusion",
+      "path-intersection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of ropes laid along the tunnels of a mine and a lift that must pass them, with our own numbers and tests; that two routes of a tree meet in one unbroken piece is a classic fact.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n - 1` integers `p_2, p_3, ..., p_n`: cave `i` was dug from cave `p_i`. Each of the next `q` lines is `1 u v`, `2 i` or `3 u v`. At least one line is of kind `3`.",
+  "output_format": "For each line of kind `3`, print one line with the number of ropes in the way.",
+  "constraints": "- `2 ≤ n ≤ 6·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ p_i < i`\n- `1 ≤ u, v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 60000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 59999,
+      "note": "smaller than the number of the cave"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "an earlier line of kind 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line of kind 3. A lift with u = v drives through no tunnel, so its answer is 0.",
+    "no_answer": "When no rope is in the way, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-once-for-every-chain.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts a rope again on each heavy chain that it shares with the route, because the shared changes of chain are not subtracted."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-turn-at-the-top-forgotten.java"
+      },
+      "expect": "WA",
+      "why": "Forgets the highest cave of the route, where a rope can go up and down with the lift through the same two tunnels."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-turn-has-a-direction.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores the two tunnels at the highest cave in the order of the rope, so a lift that drives the other way does not find them."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-bend-below-the-top-counted.java"
+      },
+      "expect": "WA",
+      "why": "Also stores a change of chain when the route ends or turns at the cave above, so two routes that part there are taken for one shared change."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-along-every-rope.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every lift with every rope tunnel by tunnel."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 7\n1 2 2 1 5 5\n1 3 5\n1 3 4\n3 4 1\n3 6 7\n2 1\n3 1 3\n3 3 4\n",
+          "expected": "2\n0\n1\n1\n",
+          "explanation": "The first rope lies in the tunnels 3-2, 2-1 and 1-5, the second in 3-2 and 2-4. The lift from 4 to 1 uses 4-2 and 2-1 and meets both. The lift from 6 to 7 meets the first rope only inside cave 5, so 0. Then the first rope is taken away. The lift from 1 to 3 shares the tunnel 2-3 with the second rope. The last lift shares two tunnels with it, but it is one rope."
+        },
+        {
+          "input": "4 6\n1 2 3\n1 1 4\n1 2 2\n3 3 2\n3 2 2\n1 4 3\n3 4 1\n",
+          "expected": "1\n0\n2\n",
+          "explanation": "The second rope stays inside cave 2 and is never in the way. A lift that does not move drives through no tunnel. The last lift goes through all tunnels and meets the first and the third rope."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n3 1 2\n",
+          "note": "no rope at all"
+        },
+        {
+          "input": "2 2\n1\n1 2 1\n3 1 2\n",
+          "note": "one tunnel, one rope"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 1\n1 1 1\n1 2 3\n3 1 1\n3 2 1\n",
+          "note": "ropes and lifts inside one cave"
+        },
+        {
+          "input": "3 5\n1 2\n1 1 3\n1 1 3\n2 1\n3 3 1\n3 2 2\n",
+          "note": "the same rope twice, one of them taken away"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 4\n1 1 1 2 3 4\n1 5 6\n3 7 1\n3 7 6\n3 6 7\n",
+          "note": "routes that meet only in the highest cave"
+        },
+        {
+          "input": "5 4\n1 1 2 3\n1 4 5\n3 5 4\n3 4 5\n3 2 3\n",
+          "note": "up and down through the same two tunnels, driven both ways"
+        },
+        {
+          "input": "8 5\n1 2 3 2 5 1 4\n1 6 3\n1 6 1\n3 6 7\n3 5 4\n3 1 6\n",
+          "note": "a rope that leaves a side line at the cave above it"
+        },
+        {
+          "input": "9 7\n1 2 3 4 3 6 2 8\n1 7 9\n3 9 7\n2 1\n3 9 7\n1 9 7\n3 7 1\n3 9 1\n",
+          "note": "a rope over three chains is taken away and laid again"
+        },
+        {
+          "input": "7 5\n1 1 2 2 4 4\n1 6 5\n1 6 7\n1 6 3\n3 6 3\n3 5 3\n",
+          "note": "two ropes part at a cave where the lift goes on"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 7\n1 2 3 4 5\n1 1 6\n1 6 1\n1 2 5\n1 3 4\n1 4 3\n1 5 2\n3 6 1\n",
+          "note": "all ropes are in the way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "random",
+          "any"
+        ],
+        [
+          2,
+          4,
+          10,
+          "star",
+          "any"
+        ],
+        [
+          3,
+          5,
+          12,
+          "random",
+          "any"
+        ],
+        [
+          4,
+          6,
+          15,
+          "binary",
+          "any"
+        ],
+        [
+          5,
+          6,
+          20,
+          "path",
+          "any"
+        ],
+        [
+          6,
+          7,
+          20,
+          "random",
+          "few"
+        ],
+        [
+          7,
+          7,
+          20,
+          "binary",
+          "far"
+        ],
+        [
+          8,
+          8,
+          25,
+          "deep",
+          "any"
+        ],
+        [
+          9,
+          8,
+          25,
+          "random",
+          "near"
+        ],
+        [
+          10,
+          9,
+          25,
+          "comb",
+          "few"
+        ],
+        [
+          11,
+          10,
+          30,
+          "arms",
+          "far"
+        ],
+        [
+          12,
+          10,
+          30,
+          "bush",
+          "any"
+        ],
+        [
+          13,
+          12,
+          40,
+          "random",
+          "ask"
+        ],
+        [
+          14,
+          12,
+          40,
+          "binary",
+          "few"
+        ],
+        [
+          15,
+          14,
+          40,
+          "comb",
+          "leaf"
+        ],
+        [
+          16,
+          15,
+          50,
+          "deep",
+          "few"
+        ],
+        [
+          17,
+          15,
+          60,
+          "random",
+          "pairs"
+        ],
+        [
+          18,
+          16,
+          60,
+          "comb",
+          "far"
+        ],
+        [
+          19,
+          18,
+          60,
+          "star",
+          "few"
+        ],
+        [
+          20,
+          20,
+          80,
+          "binary",
+          "leaf"
+        ],
+        [
+          21,
+          24,
+          80,
+          "random",
+          "few"
+        ],
+        [
+          22,
+          25,
+          90,
+          "comb",
+          "ask"
+        ],
+        [
+          23,
+          30,
+          120,
+          "bush",
+          "few"
+        ],
+        [
+          24,
+          30,
+          120,
+          "random",
+          "far"
+        ],
+        [
+          25,
+          40,
+          150,
+          "binary",
+          "pairs"
+        ],
+        [
+          26,
+          40,
+          200,
+          "random",
+          "few"
+        ],
+        [
+          27,
+          36,
+          200,
+          "random",
+          "ask"
+        ],
+        [
+          28,
+          50,
+          300,
+          "binary",
+          "few"
+        ],
+        [
+          29,
+          60,
+          300,
+          "deep",
+          "leaf"
+        ],
+        [
+          30,
+          60,
+          300,
+          "random",
+          "leaf"
+        ],
+        [
+          31,
+          60,
+          300,
+          "bush",
+          "leaf"
+        ],
+        [
+          32,
+          64,
+          300,
+          "binary",
+          "far"
+        ],
+        [
+          33,
+          70,
+          300,
+          "random",
+          "pairs"
+        ],
+        [
+          34,
+          30,
+          300,
+          "star",
+          "leaf"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          45000,
+          "random",
+          "any"
+        ],
+        [
+          42,
+          50000,
+          45000,
+          "deep",
+          "any"
+        ],
+        [
+          43,
+          32000,
+          50000,
+          "binary",
+          "any"
+        ],
+        [
+          44,
+          50000,
+          45000,
+          "bush",
+          "any"
+        ],
+        [
+          45,
+          50000,
+          45000,
+          "comb",
+          "leaf"
+        ],
+        [
+          46,
+          50000,
+          45000,
+          "random",
+          "ask"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          45000,
+          "path",
+          "any"
+        ],
+        [
+          52,
+          60000,
+          42000,
+          "path",
+          "far"
+        ],
+        [
+          53,
+          50000,
+          45000,
+          "arms",
+          "far"
+        ],
+        [
+          54,
+          32000,
+          50000,
+          "binary",
+          "leaf"
+        ],
+        [
+          55,
+          50000,
+          45000,
+          "star",
+          "any"
+        ],
+        [
+          56,
+          60000,
+          42000,
+          "comb",
+          "far"
+        ],
+        [
+          57,
+          50000,
+          45000,
+          "random",
+          "few"
+        ],
+        [
+          58,
+          32000,
+          50000,
+          "binary",
+          "pairs"
+        ],
+        [
+          59,
+          50000,
+          45000,
+          "star",
+          "pairs"
+        ],
+        [
+          60,
+          50000,
+          45000,
+          "path",
+          "near"
+        ],
+        [
+          61,
+          50000,
+          45000,
+          "random",
+          "leaf"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count the ropes in each tunnel of the route and add up. A rope is counted once for each shared tunnel. What could you subtract so that exactly 1 is left?",
+    "The shared tunnels form one unbroken piece. So subtract, for each cave inside the route, the ropes that use the same two tunnels at this cave.",
+    "Along a heavy chain this difference is just the number of rope pieces that overlap the piece of the lift: pieces that start before its end minus pieces that end before its start. Only where a route changes chains do you need extra counters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q² · n)",
+      "space": "O(n + q)",
+      "summary": "For each lift mark the tunnels of its route, and walk along every rope until a marked tunnel is found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q · log² n)",
+      "space": "O(n + q)",
+      "summary": "Cut ropes and lifts at the heavy chains. Count overlapping pieces on each chain with two Fenwick trees, and subtract the ropes that make the same change of chain."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ropes-sharing-a-tunnel-run",
+      "kind": "dry-run",
+      "alt": "The first sample line by line. Two ropes are laid, one is taken away, and three lifts ask how many ropes are in the way.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "op",
+          "answers",
+          "ropes"
+        ],
+        "steps": {
+          "rope": {
+            "caption": "A rope from {op[1]} to {op[2]}. There are now {len(ropes)} ropes in the mine.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          },
+          "off": {
+            "caption": "The rope of line {op[1]} is taken away. {len(ropes)} ropes are left.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          },
+          "ask": {
+            "caption": "The lift drives from {op[1]} to {op[2]}: {answers[-1]} ropes share a tunnel with it.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one count for each lift."
+        },
+        "view": [
+          {
+            "id": "op",
+            "layer": "array",
+            "label": "the numbers of this line",
+            "value": "op"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "ropes in the way, lift by lift",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "op"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many routes in a tree come and go. How many of them share at least one tunnel with a given route?",
+    "back": "Shared tunnels are one unbroken piece, so tunnels − inner joints = 1. Per heavy chain count overlapping pieces: begins ≤ r minus ends < l. Then subtract the routes that make the same change of chain, one pair counter at the top. O(log² n)."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "smoke-follows-the-strongest-pull",
+    "dust-beside-the-drilled-route"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lift ko kitni rassiyan milengi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n - 1` integers `p_2, p_3, ..., p_n` hain: cave `i` cave `p_i` se khodi gayi. Agli `q` lines me har ek `1 u v`, `2 i` ya `3 u v` hai. Kam se kam ek line kind `3` ki hai.",
+      "output_format": "Kind `3` ki har line ke liye ek line me raaste me aane wali rassiyon ki ginti print karo.",
+      "constraints": "- `2 ≤ n ≤ 6·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ p_i < i`\n- `1 ≤ u, v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kind 3 ki kam se kam ek line hamesha hoti hai. u = v wali lift kisi tunnel se nahi jaati, to uska jawab 0 hai.",
+        "no_answer": "Jab koi rassi raaste me na aaye, to 0 print karo."
+      },
+      "hints": [
+        "Raaste ki har tunnel me rassiyan gino aur jodo. Rassi har shared tunnel ke liye ek baar ginti hai. Kya ghataoge ki theek 1 bache?",
+        "Shared tunnels ek hi lagataar tukda banati hain. To raaste ke andar ki har cave ke liye wo rassiyan ghatao jo is cave par wahi do tunnels use karti hain.",
+        "Heavy chain par ye antar bas un rassi ke tukdon ki ginti hai jo lift ke tukde se overlap karte hain: jo uske end se pehle shuru hue, minus jo uske start se pehle khatam hue. Sirf jahan raasta chain badalta hai wahan alag counters chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lift ke liye uske raaste ki tunnels mark karo, aur har rassi par tab tak chalo jab tak marked tunnel na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rassiyon aur lifts ko heavy chains par kaato. Har chain par overlap karne wale tukde do Fenwick trees se gino, aur wo rassiyan ghatao jo wahi chain change karti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli rassi tunnels 3-2, 2-1 aur 1-5 me hai, doosri 3-2 aur 2-4 me. 4 se 1 ki lift 4-2 aur 2-1 use karti hai aur dono se milti hai. 6 se 7 ki lift pehli rassi se sirf cave 5 ke andar milti hai, to 0. Phir pehli rassi hatayi jaati hai. 1 se 3 ki lift doosri rassi ke saath tunnel 2-3 share karti hai. Aakhri lift uske saath do tunnels share karti hai, par rassi ek hi hai."
+            },
+            {
+              "explanation": "Doosri rassi cave 2 ke andar rehti hai aur kabhi raaste me nahi aati. Jo lift hilti nahi, wo kisi tunnel se nahi jaati. Aakhri lift saari tunnels se jaati hai aur pehli aur teesri rassi se milti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ropes-sharing-a-tunnel-run",
+          "alt": "Pehla sample line by line. Do rassiyan bichhti hain, ek hatayi jaati hai, aur teen lifts poochhti hain ki kitni rassiyan raaste me hain.",
+          "data": {
+            "steps": {
+              "rope": {
+                "caption": "{op[1]} se {op[2]} tak ek rassi. Ab mine me {len(ropes)} rassiyan hain."
+              },
+              "off": {
+                "caption": "Line {op[1]} wali rassi hatayi gayi. {len(ropes)} rassiyan bachi hain."
+              },
+              "ask": {
+                "caption": "Lift {op[1]} se {op[2]} tak jaati hai: {answers[-1]} rassiyan uske saath tunnel share karti hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har lift ke liye ek ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me kai raaste aate jaate hain. Unme se kitne diye gaye raaste ke saath kam se kam ek tunnel share karte hain?",
+        "back": "Shared tunnels ek hi lagataar tukda hain, to tunnels − andar ke jod = 1. Har heavy chain par overlap karne wale tukde gino: begins ≤ r minus ends < l. Phir wo raaste ghatao jo wahi chain change karte hain, top par ek pair counter. O(log² n)."
+      }
+    }
+  }
+}

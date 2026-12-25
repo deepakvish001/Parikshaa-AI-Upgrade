@@ -1,0 +1,573 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hospital-single-doctor-clock",
+  "version": 1,
+  "title": "One doctor and a pretend clock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "optional",
+      "tuple",
+      "enum-class",
+      "simulation"
+    ],
+    "patterns": [
+      "simulated-clock",
+      "event-simulation",
+      "priority-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of simulating a single server by jumping from event to event.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` commands follow in order of time: `arrive t urgency minutes` or `look t`. Patients get the ids `1, 2, 3, ...` in the order they arrive.",
+  "output_format": "Every finished visit prints `finish id waited` on its own line, as soon as a command reaches its time. After those, `look t` also prints `waiting w`. After the last command all remaining visits are finished and printed, and then `idle` is printed.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ t ≤ 1000000000`, never smaller than the `t` before it\n- `1 ≤ urgency ≤ 3`\n- `1 ≤ minutes ≤ 10000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "urgency",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line `idle` is always printed, also when no patient ever came.",
+    "ties": "Higher urgency first, then earlier arrival. A visit that ends at `t` is finished before an arrival at `t`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-end-at-now-not-finished.cpp"
+      },
+      "expect": "WA",
+      "why": "A visit that ends exactly at the time of a command is treated as still running."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-next-starts-at-command-time.cpp"
+      },
+      "expect": "WA",
+      "why": "The next visit starts at the time of the command instead of the time the doctor became free."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-latest-first-among-equals.cpp"
+      },
+      "expect": "WA",
+      "why": "Among equal urgency the patient who came last is taken first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-urgency-ignored.cpp"
+      },
+      "expect": "WA",
+      "why": "Patients are served in the order they came, whatever their urgency."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\narrive 0 1 10\narrive 2 1 5\narrive 3 3 4\nlook 10\narrive 30 2 1\n",
+          "expected": "10 1 0\nwaiting 1\n14 3 7\n19 2 12\n31 4 0\nidle\n",
+          "explanation": "Patient 1 ends at 10, and urgent patient 3 starts then, having waited 7. Patient 2 is still waiting at time 10, starts at 14 and waited 12. Patient 4 finds the doctor free."
+        },
+        {
+          "input": "3\narrive 5 2 5\narrive 10 3 2\nlook 10\n",
+          "expected": "10 1 0\nwaiting 0\n12 2 0\nidle\n",
+          "explanation": "The first visit ends at 10, exactly when patient 2 comes, so patient 2 starts at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlook 0\n",
+          "note": "only a look"
+        },
+        {
+          "input": "1\narrive 0 1 1\n",
+          "note": "one patient"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\narrive 1000000000 3 10000000\narrive 1000000000 1 10000000\nlook 1000000000\n",
+          "note": "largest time and minutes"
+        },
+        {
+          "input": "3\narrive 0 1 1\narrive 1000000000 1 1\nlook 1000000000\n",
+          "note": "far jump between commands"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\narrive 0 1 10\narrive 1 2 3\narrive 1 2 3\narrive 1 2 3\n",
+          "note": "equal urgency keeps arrival order"
+        },
+        {
+          "input": "3\narrive 0 1 100\narrive 1 3 5\nlook 50\n",
+          "note": "higher urgency does not interrupt"
+        },
+        {
+          "input": "4\narrive 0 1 4\narrive 0 1 4\nlook 4\nlook 8\n",
+          "note": "finish exactly at a look"
+        },
+        {
+          "input": "4\narrive 0 1 2\nlook 5\narrive 9 2 2\nlook 20\n",
+          "note": "doctor idle between patients"
+        },
+        {
+          "input": "5\narrive 0 1 3\narrive 0 2 3\narrive 0 3 3\narrive 0 2 3\nlook 100\n",
+          "note": "late command after many finishes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nlook 1\nlook 2\nlook 2\n",
+          "note": "looks with no patient"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          6,
+          "burst"
+        ],
+        [
+          3,
+          10,
+          4,
+          "exact"
+        ],
+        [
+          4,
+          8,
+          10,
+          "gaps"
+        ],
+        [
+          5,
+          12,
+          5,
+          "same"
+        ],
+        [
+          6,
+          10,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          14,
+          3,
+          "exact"
+        ],
+        [
+          8,
+          9,
+          20,
+          "burst"
+        ],
+        [
+          9,
+          16,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          7,
+          "gaps"
+        ],
+        [
+          11,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          10,
+          "same"
+        ],
+        [
+          13,
+          18,
+          4,
+          "exact"
+        ],
+        [
+          14,
+          12,
+          15,
+          "burst"
+        ],
+        [
+          15,
+          25,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          11,
+          3,
+          "gaps"
+        ],
+        [
+          17,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          30,
+          "burst"
+        ],
+        [
+          19,
+          22,
+          2,
+          "exact"
+        ],
+        [
+          20,
+          13,
+          9,
+          "same"
+        ],
+        [
+          21,
+          24,
+          12,
+          "mix"
+        ],
+        [
+          22,
+          28,
+          7,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          1000,
+          "mix"
+        ],
+        [
+          32,
+          2000,
+          10000000,
+          "mix"
+        ],
+        [
+          33,
+          2000,
+          500000,
+          "gaps"
+        ],
+        [
+          34,
+          2000,
+          100,
+          "burst"
+        ],
+        [
+          35,
+          2000,
+          1000,
+          "exact"
+        ],
+        [
+          36,
+          2000,
+          100000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          10000000,
+          "huge"
+        ],
+        [
+          42,
+          2000,
+          10000000,
+          "burst"
+        ],
+        [
+          43,
+          2000,
+          10000000,
+          "gaps"
+        ],
+        [
+          44,
+          1500,
+          500000,
+          "exact"
+        ],
+        [
+          45,
+          2000,
+          1,
+          "burst"
+        ],
+        [
+          46,
+          2000,
+          10000000,
+          "same"
+        ],
+        [
+          47,
+          2000,
+          7,
+          "exact"
+        ],
+        [
+          48,
+          2000,
+          3,
+          "burst"
+        ],
+        [
+          49,
+          1200,
+          10000000,
+          "gaps"
+        ],
+        [
+          50,
+          2000,
+          50,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not tick minute by minute: the only moments that matter are arrivals and the ends of visits.",
+    "Keep the waiting patients in a `priority_queue` of tuples that orders urgency first and arrival second.",
+    "Remember `freeAt` as a `long long`; the next visit starts at the old `freeAt`, not at `upto`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the waiting patients in a list and scan all of it each time the doctor becomes free."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Jump from one finish to the next; a priority queue gives the next patient."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you simulate a queue over a very long time without ticking a clock?",
+    "back": "Jump from event to event: keep the time the server becomes free and handle every finish up to the next arrival."
+  },
+  "related": [
+    "cpp-cricket-free-hit-scoreboard",
+    "cpp-hostel-mess-sixty-day-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek doctor aur ek nakli ghadi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir time ke order mein `q` commands aati hain: `arrive t urgency minutes` ya `look t`. Patients ko aane ke order mein ids `1, 2, 3, ...` milti hain.",
+      "output_format": "Har khatam hui visit apni line mein `finish id waited` print karti hai, jaise hi koi command us time tak pahunchti hai. Uske baad `look t` `waiting w` bhi print karta hai. Aakhri command ke baad bachi saari visits khatam karke print hoti hain, aur phir `idle` print hota hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ t ≤ 1000000000`, never smaller than the `t` before it\n- `1 ≤ urgency ≤ 3`\n- `1 ≤ minutes ≤ 10000000`",
+      "statement_rules": {
+        "output_when_empty": "Line `idle` hamesha print hoti hai, koi patient na aaya ho tab bhi.",
+        "ties": "Pehle zyada urgency, phir pehle aane wala. `t` par khatam hone wali visit `t` ke arrival se pehle khatam hoti hai."
+      },
+      "hints": [
+        "Minute minute mat ginno: sirf arrivals aur visit ke ant wale pal matter karte hain.",
+        "Waiting patients ko tuples ki `priority_queue` mein rakho jo pehle urgency phir arrival dekhe.",
+        "`freeAt` `long long` mein rakho; agli visit purane `freeAt` par shuru hoti hai, `upto` par nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Waiting patients ek list mein rakho aur doctor ke khaali hote hi poori list scan karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek finish se agle finish par kood jao; priority queue agla patient deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patient 1 ka kaam 10 par khatam hota hai, aur urgent patient 3 tab shuru hota hai, 7 minute wait ke baad. Time 10 par patient 2 abhi wait kar raha hai, 14 par shuru hota hai aur 12 wait kiya. Patient 4 ko doctor khaali milta hai."
+            },
+            {
+              "explanation": "Pehli visit 10 par khatam hoti hai, theek jab patient 2 aata hai, to patient 2 turant shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut lambe time ki queue bina ghadi tick kiye kaise simulate karte ho?",
+        "back": "Event se event par kood jao: server kab khaali hoga wo time rakho aur agle arrival tak ke saare finish nipta do."
+      }
+    }
+  }
+}

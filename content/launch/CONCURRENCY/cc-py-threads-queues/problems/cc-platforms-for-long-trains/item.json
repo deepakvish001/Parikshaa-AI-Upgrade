@@ -1,0 +1,570 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-platforms-for-long-trains",
+  "version": 1,
+  "title": "Platforms for long trains",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "threading"
+    ],
+    "patterns": [
+      "semaphore",
+      "deadlock",
+      "fifo-turnstile"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of taking several semaphore permits without deadlock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Then `q` lines follow: `a w` a train needing `w` arrives, `t w` a special train tries, `d i` train number `i` departs. Trains are numbered 1, 2, … in the order of the `a` and `t` lines.",
+  "output_format": "After every line: the numbers of the trains that got in during this step, in the order they got in (`-` if none), then `|` and how many trains are waiting. A `d` line for a train that is not inside changes nothing.",
+  "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 600`\n- `1 ≤ w ≤ k`\n- `1 ≤ i ≤ 600`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-turnstile.py"
+      },
+      "expect": "WA",
+      "why": "Trains collect permits all at once, so two of them can each hold a part and wait forever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-part.py"
+      },
+      "expect": "WA",
+      "why": "A failed try keeps the permits it already took, so platforms are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-waits-in-line.py"
+      },
+      "expect": "WA",
+      "why": "try_enter blocks on the turnstile, so a train that must never wait stops the whole program."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turn-not-returned.py"
+      },
+      "expect": "WA",
+      "why": "A failed try returns without releasing the turnstile, so nobody can enter later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\na 2\na 2\na 1\nd 1\nd 2\n",
+          "expected": "1 | 0\n- | 1\n- | 2\n2 3 | 0\n- | 0\n",
+          "explanation": "Train 2 needs two platforms and only one is free; train 3 stands behind it. When train 1 leaves, both get in, train 2 first."
+        },
+        {
+          "input": "2 4\na 1\nt 2\nt 1\na 1\n",
+          "expected": "1 | 0\n- | 0\n3 | 0\n- | 1\n",
+          "explanation": "The first special train needs two and takes nothing. The second takes the free platform, so train 4 waits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 1\n",
+          "note": "one platform, one train"
+        },
+        {
+          "input": "1 1\nd 1\n",
+          "note": "a departure before any train"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 4\na 8\na 8\nd 1\nd 2\n",
+          "note": "a train that needs all eight"
+        },
+        {
+          "input": "8 4\nt 8\nt 1\nd 1\nt 8\n",
+          "note": "try for all platforms"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8\na 1\na 1\na 1\na 2\na 2\nd 1\nd 2\nd 3\n",
+          "note": "two half-holders"
+        },
+        {
+          "input": "3 4\na 1\nt 3\na 2\na 1\n",
+          "note": "failed try must give the part back"
+        },
+        {
+          "input": "2 5\na 1\na 2\nt 1\nd 1\nd 2\n",
+          "note": "try while a train waits"
+        },
+        {
+          "input": "2 5\na 2\nt 1\nd 1\na 1\na 1\n",
+          "note": "failed try, then normal trains"
+        },
+        {
+          "input": "2 4\na 2\na 2\nd 1\nd 1\n",
+          "note": "the same departure twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nd 3\nd 2\nd 1\nd 1\n",
+          "note": "nothing ever gets in"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "split"
+        ],
+        [
+          4,
+          3,
+          12,
+          "tries"
+        ],
+        [
+          5,
+          4,
+          12,
+          "rush"
+        ],
+        [
+          6,
+          2,
+          12,
+          "tries"
+        ],
+        [
+          7,
+          3,
+          12,
+          "big"
+        ],
+        [
+          8,
+          1,
+          10,
+          "one"
+        ],
+        [
+          9,
+          4,
+          12,
+          "split"
+        ],
+        [
+          10,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          12,
+          "split"
+        ],
+        [
+          13,
+          2,
+          9,
+          "rush"
+        ],
+        [
+          14,
+          4,
+          11,
+          "tries"
+        ],
+        [
+          15,
+          2,
+          12,
+          "big"
+        ],
+        [
+          16,
+          3,
+          12,
+          "one"
+        ],
+        [
+          17,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          11,
+          "tries"
+        ],
+        [
+          19,
+          5,
+          12,
+          "split"
+        ],
+        [
+          20,
+          2,
+          7,
+          "mix"
+        ],
+        [
+          21,
+          6,
+          12,
+          "rush"
+        ],
+        [
+          22,
+          8,
+          12,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          8,
+          600,
+          "mix"
+        ],
+        [
+          42,
+          8,
+          600,
+          "rush"
+        ],
+        [
+          43,
+          4,
+          600,
+          "tries"
+        ],
+        [
+          44,
+          8,
+          600,
+          "split"
+        ],
+        [
+          45,
+          2,
+          600,
+          "mix"
+        ],
+        [
+          46,
+          8,
+          600,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          3,
+          600,
+          "split"
+        ],
+        [
+          52,
+          3,
+          600,
+          "tries"
+        ],
+        [
+          53,
+          8,
+          600,
+          "tries"
+        ],
+        [
+          54,
+          2,
+          600,
+          "split"
+        ],
+        [
+          55,
+          1,
+          600,
+          "rush"
+        ],
+        [
+          56,
+          5,
+          600,
+          "split"
+        ],
+        [
+          57,
+          4,
+          600,
+          "big"
+        ],
+        [
+          58,
+          6,
+          600,
+          "mix"
+        ],
+        [
+          59,
+          8,
+          600,
+          "one"
+        ],
+        [
+          60,
+          3,
+          600,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A semaphore with `k` permits counts the free platforms. Taking `w` permits one by one is not one step.",
+    "Two trains that each hold a few permits can wait for each other forever. Let only one train collect at a time.",
+    "Keep a second semaphore with one permit as the queue; in `try_enter` take both without blocking and give back everything on failure."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Without threads, keep the free count and a waiting list, and after every step let the front of the list in while it fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(q)",
+      "summary": "A one-permit turnstile lets one train at a time collect platform permits, so no two trains hold half of what they need."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can taking several semaphore permits one by one deadlock, and how do you stop it?",
+    "back": "Two threads can each hold a part and wait for the rest; let only one thread collect at a time through a one-permit turnstile."
+  },
+  "related": [
+    "cc-stadium-gate-one-time-opening",
+    "cc-team-huddle-own-barrier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi trains ke platforms",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Phir `q` lines: `a w` ek train aati hai jise `w` chahiye, `t w` special train try karti hai, `d i` train number `i` jaati hai. Trains ko `a` aur `t` lines ke order mein 1, 2, … number milta hai.",
+      "output_format": "Har line ke baad: is step mein andar aayi trains ke numbers, aane ke order mein (koi nahi to `-`), phir `|` aur kitni trains wait kar rahi hain. Jo train andar nahi hai uski `d` line kuch nahi badalti.",
+      "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 600`\n- `1 ≤ w ≤ k`\n- `1 ≤ i ≤ 600`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "`k` permits wala semaphore free platforms ginta hai. `w` permits ek ek karke lena ek step nahi hai.",
+        "Do trains thode thode permits pakad kar hamesha ek dusre ka wait kar sakti hain. Ek waqt par ek hi train ko collect karne do.",
+        "Ek permit wala doosra semaphore queue ki tarah rakho; `try_enter` mein dono bina block kiye lo aur fail hone par sab wapas karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Threads ke bina free ginti aur waiting list rakho, aur har step ke baad list ke aage wale ko jab tak fit ho andar lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek permit wala turnstile ek waqt par ek train ko platform permits jodne deta hai, isliye do trains aadha aadha pakad kar nahi atakti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Train 2 ko do platforms chahiye aur sirf ek free hai; train 3 uske peeche hai. Train 1 ke jaate hi dono andar, pehle train 2."
+            },
+            {
+              "explanation": "Pehli special train ko do chahiye, wo kuch nahi leti. Doosri free platform le leti hai, isliye train 4 wait karti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Semaphore ke kai permits ek ek karke lene se deadlock kyun ho sakta hai, aur rokte kaise hain?",
+        "back": "Do threads aadha aadha pakad kar baaki ka wait karte hain; ek permit wale turnstile se ek waqt par ek hi thread ko collect karne do."
+      }
+    }
+  }
+}

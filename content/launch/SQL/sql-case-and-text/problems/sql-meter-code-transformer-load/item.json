@@ -1,0 +1,199 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-meter-code-transformer-load",
+  "version": 1,
+  "title": "Load on each transformer, read from the meter codes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "strings",
+      "aggregation"
+    ],
+    "patterns": [
+      "split-string"
+    ],
+    "extra": [
+      "grouping",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own electricity-board story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The electricity board wants to know how much load each transformer carries. It stores no town or transformer column: both are packed inside the meter code, for example `'PUNE-T07-451'`.\n\n**Table** `meters`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `meter_code` | TEXT, primary key | Three parts joined by `-`: town, transformer, serial |\n| `units` | INTEGER | Units used this month; NULL if the meter was not read |\n\nNo part contains a `-` of its own. The parts do **not** have a fixed length: `'GOA-T1-7'` and `'NASHIK-T104-2210'` are both valid. A transformer label is only unique inside its town, so `T1` in `GOA` and `T1` in `KOTA` are different transformers.\n\n**Task:** return one row per transformer with columns `town`, `transformer`, `meters` (all its meters, read or not) and `total_units` (sum of the units read; `0` if none were read). Sort by `total_units` from highest to lowest, then `town`, then `transformer` (both ascending).",
+  "schema_sql": "CREATE TABLE meters (\n  meter_code TEXT PRIMARY KEY,\n  units INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO meters VALUES ('PUNE-T01-451', 120), ('PUNE-T01-452', 80), ('PUNE-T02-9', 300), ('AGRA-T03-77', 150);",
+      "explanation": "PUNE transformer T02 has 300 units from one meter, PUNE T01 has 200 from two, and AGRA T03 has 150."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO meters VALUES ('KOTA-T11-1', 40), ('KOTA-T11-2', 60), ('AGRA-T12-3', 100);",
+      "explanation": "Both transformers total 100, so the town name decides: AGRA comes before KOTA."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unread",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO meters VALUES ('PUNE-T01-1', NULL), ('PUNE-T01-2', 50), ('PUNE-T02-3', NULL), ('PUNE-T02-4', NULL), ('AGRA-T01-5', 10);"
+    },
+    {
+      "id": "varying-widths",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO meters VALUES ('GOA-T1-7', 20), ('NASHIK-T104-2210', 90), ('NASHIK-T10-1', 30), ('UDAIPUR-T7-33', 60), ('GOA-T12-8', 5), ('NASHIK-T1-4', 15);"
+    },
+    {
+      "id": "same-label",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO meters VALUES ('PUNE-T07-1', 100), ('AGRA-T07-2', 200), ('KOTA-T07-3', 50), ('PUNE-T07-4', 25);"
+    },
+    {
+      "id": "all-level",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO meters VALUES ('KOTA-T02-1', 70), ('KOTA-T01-2', 70), ('AGRA-T09-3', 70), ('PUNE-T01-4', 35), ('PUNE-T01-5', 35);"
+    },
+    {
+      "id": "one-meter",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO meters VALUES ('UDAIPUR-T104-9999', 0);"
+    },
+    {
+      "id": "busy-grid",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 2000"
+      }
+    },
+    {
+      "id": "small-grid",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "27 400"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-json-split.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-fixed-width.sql"
+      },
+      "why": "Cuts at fixed positions, so towns or transformers of another length are sliced wrongly."
+    },
+    {
+      "src": {
+        "$file": "wrong-label-only.sql"
+      },
+      "why": "Groups by the transformer label alone, merging transformers that belong to different towns."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-units.sql"
+      },
+      "why": "COUNT(units) skips unread meters, so the meter count is too low."
+    }
+  ],
+  "starter": "-- town, transformer, meters, total_units\nSELECT meter_code AS town, '' AS transformer, 1 AS meters, units AS total_units\nFROM meters;",
+  "hints": [
+    "Where are the two dashes? Their positions change from code to code, so ask the database to find them.",
+    "`instr` gives the first dash. Cut the town off, then run the same search on what remains. Group by town and transformer together.",
+    "Two CTEs with `substr` and `instr`, then `GROUP BY town, transformer`, `COUNT(*)` and `COALESCE(SUM(units), 0)`."
+  ],
+  "approaches": [
+    {
+      "name": "instr and substr, twice",
+      "summary": "Peel off the town at the first dash, then the transformer at the next, and group by the pair."
+    },
+    {
+      "name": "Code as a JSON array",
+      "summary": "Replace the dashes to build a JSON array and read parts 0 and 1 with json_extract."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A code has parts of varying length joined by dashes. How do you pull out the second part?",
+    "back": "Find the first dash with instr, cut it off with substr, then run instr again on the remainder. Group by every part that identifies the thing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter codes se har transformer ka load",
+      "stem": "Bijli board ko janna hai ki har transformer par kitna load hai. Town ya transformer ka alag column nahi hai: dono meter code ke andar pack hain, jaise `'PUNE-T07-451'`.\n\n**Table** `meters`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `meter_code` | TEXT, primary key | `-` se jude teen hisse: town, transformer, serial |\n| `units` | INTEGER | Is mahine ke units; meter padha nahi gaya to NULL |\n\nKisi bhi hisse ke andar apna `-` nahi hota. Hisson ki length fix **nahi** hai: `'GOA-T1-7'` aur `'NASHIK-T104-2210'` dono valid hain. Transformer ka label sirf apne town ke andar unique hai, isliye `GOA` ka `T1` aur `KOTA` ka `T1` alag transformers hain.\n\n**Task:** har transformer ki ek row lautao, columns `town`, `transformer`, `meters` (uske saare meters, padhe gaye ho ya nahi) aur `total_units` (padhe gaye units ka sum; koi na padha ho to `0`). `total_units` ko sabse bade se chhota sort karo, phir `town`, phir `transformer` (dono ascending).",
+      "hints": [
+        "Do dash kahan hain? Unki position har code mein badalti hai, isliye database se dhoondhne ko kaho.",
+        "`instr` pehla dash deta hai. Town kaat do, phir bache text par wahi search chalao. Town aur transformer dono par saath group karo.",
+        "`substr` aur `instr` wale do CTE, phir `GROUP BY town, transformer`, `COUNT(*)` aur `COALESCE(SUM(units), 0)`."
+      ],
+      "approaches": [
+        {
+          "name": "instr and substr, twice",
+          "summary": "Pehle dash par town alag karo, agle dash par transformer, aur pair par group karo."
+        },
+        {
+          "name": "Code as a JSON array",
+          "summary": "Dash badal kar JSON array banao aur json_extract se hisse 0 aur 1 padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek code mein dash se jude alag-alag length ke hisse hain. Doosra hissa kaise nikaloge?",
+        "back": "instr se pehla dash dhoondho, substr se use kaat do, phir bache hue text par dobara instr chalao. Jo hisse milkar cheez ko pehchante hain, un sab par group karo."
+      }
+    }
+  }
+}

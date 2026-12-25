@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-fee-filter-on-versus-where",
+  "version": 1,
+  "title": "One filter in ON, then in WHERE",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "left-join",
+      "on-vs-where"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "| student.id |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n\n| fee.sid | fee.amount |\n|---|---|\n| 1 | 500 |\n| 1 | 900 |\n| 2 | 300 |\n| 3 | 1200 |\n\n```sql\n-- Query A\nSELECT * FROM student s\nLEFT JOIN fee f ON f.sid = s.id AND f.amount >= 800;\n\n-- Query B\nSELECT * FROM student s\nLEFT JOIN fee f ON f.sid = s.id\nWHERE f.amount >= 800;\n```\n\nHow many rows do A and B return?",
+  "options": [
+    "A: 2, B: 2",
+    "A: 4, B: 2",
+    "A: 5, B: 2",
+    "A: 4, B: 4"
+  ],
+  "correct": 1,
+  "explanation": "**ON** decides which rows match. A LEFT JOIN then keeps every left row, padding with NULL if nothing matched. **WHERE** filters the finished result.\n\nQuery A: only the 900 and 1200 fees can match. Student 1 gets one row, student 3 one row, and students 2 and 4 appear with NULLs: **4** rows.\n\nQuery B: the join first gives 5 rows (two for student 1, one each for 2, 3 and 4). WHERE then keeps 900 and 1200 only. For student 4, `NULL >= 800` is unknown, so that row goes too: **2** rows.\n\n\"A: 2, B: 2\" treats ON like WHERE. \"A: 5, B: 2\" ignores the extra ON test. \"A: 4, B: 4\" forgets that WHERE can remove padded rows.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a filter in ON removes unmatched students, like WHERE"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the amount test in ON does not stop any fee row from matching"
+    },
+    {
+      "option": 3,
+      "mistake": "thought WHERE also keeps every left row in a LEFT JOIN"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.executescript('''CREATE TABLE student(id INT); CREATE TABLE fee(sid INT, amount INT);\nINSERT INTO student VALUES (1),(2),(3),(4);\nINSERT INTO fee VALUES (1,500),(1,900),(2,300),(3,1200);''')\na = len(db.execute('SELECT * FROM student s LEFT JOIN fee f ON f.sid = s.id AND f.amount >= 800').fetchall())\nb = len(db.execute('SELECT * FROM student s LEFT JOIN fee f ON f.sid = s.id WHERE f.amount >= 800').fetchall())\nprint(json.dumps({\"answer\": f\"A: {a}, B: {b}\"}))\n",
+  "revision_card": {
+    "front": "LEFT JOIN: filter on the right table in ON or WHERE?",
+    "back": "ON keeps all left rows; WHERE drops the NULL-padded ones."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek filter ON me, phir WHERE me",
+      "stem": "| student.id |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n\n| fee.sid | fee.amount |\n|---|---|\n| 1 | 500 |\n| 1 | 900 |\n| 2 | 300 |\n| 3 | 1200 |\n\n```sql\n-- Query A\nSELECT * FROM student s\nLEFT JOIN fee f ON f.sid = s.id AND f.amount >= 800;\n\n-- Query B\nSELECT * FROM student s\nLEFT JOIN fee f ON f.sid = s.id\nWHERE f.amount >= 800;\n```\n\nA aur B kitni rows lautati hain?",
+      "options": [
+        "A: 2, B: 2",
+        "A: 4, B: 2",
+        "A: 5, B: 2",
+        "A: 4, B: 4"
+      ],
+      "explanation": "**ON** tay karta hai ki kaun si rows match hongi. Phir LEFT JOIN har left row rakhta hai, match na ho to NULL bhar kar. **WHERE** bane hue result ko filter karta hai.\n\nQuery A: sirf 900 aur 1200 wali fees match ho sakti hain. Student 1 ki ek row, student 3 ki ek, aur student 2 aur 4 NULL ke saath: **4** rows.\n\nQuery B: join pehle 5 rows deta hai (student 1 ki do; 2, 3, 4 ki ek-ek). Phir WHERE sirf 900 aur 1200 rakhta hai. Student 4 ke liye `NULL >= 800` unknown hai, wo row bhi jaati hai: **2** rows.\n\n\"A: 2, B: 2\" ON ko WHERE maanta hai. \"A: 5, B: 2\" ON ka extra test chhod deta hai. \"A: 4, B: 4\" bhoolta hai ki WHERE NULL wali rows hata sakta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki ON ka filter bhi WHERE ki tarah bina match wale students hata deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki ON ka amount test kisi fee row ko match hone se nahi rokta"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki LEFT JOIN me WHERE bhi har left row bachata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "LEFT JOIN: right table ka filter ON me ya WHERE me?",
+        "back": "ON saari left rows rakhta hai; WHERE NULL wali rows gira deta hai."
+      }
+    }
+  }
+}

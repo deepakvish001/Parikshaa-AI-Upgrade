@@ -2,7 +2,8 @@
 # mode: random (default), up (letters rising, repeated), down (letters falling, repeated), one (a single letter),
 #       late (random, but every letter's last copy is near the end), mixed (random lengths 1..n), pairs (each
 #       letter twice in a row, shuffled blocks), trap (letters k-1..1 once each, falling, then letter a repeated:
-#       every letter is forced, and trying a..z for each pick fails many times).
+#       every letter is forced, and trying a..z for each pick fails many times), lonea (random b.. and one a at the very
+#       end: no letter may be thrown out for the a), rare (two common letters, every other letter exactly once).
 import random
 import sys
 
@@ -34,6 +35,15 @@ def one(m):
     if mode == "trap":
         head = "".join(reversed(letters[1:]))[:m]
         return head + "a" * (m - len(head))
+    if mode == "lonea":
+        return "".join(rng.choice(letters[1:]) for _ in range(m - 1)) + "a"
+    if mode == "rare":
+        common = rng.sample(letters, 2)
+        s = [rng.choice(common) for _ in range(m)]
+        others = [c for c in letters if c not in common][:m]
+        for pos, c in zip(rng.sample(range(m), len(others)), others):
+            s[pos] = c
+        return "".join(s)
     return "".join(rng.choice(letters) for _ in range(m))
 
 

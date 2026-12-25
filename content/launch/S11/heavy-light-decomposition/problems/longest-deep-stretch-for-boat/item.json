@@ -1,0 +1,909 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-deep-stretch-for-boat",
+  "version": 1,
+  "title": "The longest stretch a boat can float",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "offline-by-threshold",
+      "merge-longest-run"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a survey boat in delta canals of different water depths, with our own numbers and tests; offline threshold sweeps and longest-run merging are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n - 1` integers `parent[2..n]`, with `parent[i] < i`. The third line has `n - 1` integers `depth[2..n]`. Each of the next `q` lines has `u v d`.",
+  "output_format": "For every query, print the number of canals on its own line.",
+  "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ depth[i], d ≤ 10^5`\n- `1 ≤ u, v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "parent[i] < i"
+    },
+    {
+      "name": "depth",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no canal on the route is deep enough, and also when u = v."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-runs-cut-between-blocks.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the run again at every chain block, so a run that goes from one chain into the next is cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rising-blocks-not-turned.py"
+      },
+      "expect": "WA",
+      "why": "Joins the blocks passed on the way up as if they were travelled from left to right."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strictly-deeper-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets the boat use only canals strictly deeper than d."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-route.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the route canal by canal for every query."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n1 1 2 2 3\n5 3 6 1 4\n5 6 4\n5 4 2\n1 6 2\n6 6 1\n3 6 5\n",
+          "expected": "1\n1\n2\n0\n0\n",
+          "explanation": "From 5 to 6 the canals have depths 1, 5, 3, 4, so for d = 4 the best run is a single canal. From 5 to 4 the depths are 1, 6. From 1 to 6 both canals (3, 4) are fine for d = 2. A route from a junction to itself has no canal, and depth 4 is too little for d = 5."
+        },
+        {
+          "input": "4 2\n1 2 3\n2 9 9\n1 4 5\n4 1 10\n",
+          "expected": "2\n0\n",
+          "explanation": "In a line with depths 2, 9, 9, a boat needing 5 floats through the last two canals in a row. A boat needing 10 floats nowhere."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n4\n1 2 4\n",
+          "note": "one canal, deep enough"
+        },
+        {
+          "input": "2 2\n1\n4\n2 1 5\n1 1 1\n",
+          "note": "one canal, too shallow"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2\n100000 100000\n1 3 100000\n3 1 100000\n2 2 1\n",
+          "note": "all deep, whole line"
+        },
+        {
+          "input": "3 3\n1 1\n1 100000\n2 3 1\n2 3 2\n3 2 100000\n",
+          "note": "runs on two arms of the headworks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 4\n1 1 2 3 4 5\n9 9 9 9 2 2\n6 7 3\n4 5 3\n6 7 1\n7 4 9\n",
+          "note": "run crosses the headworks"
+        },
+        {
+          "input": "10 4\n1 2 3 4 5 6 7 8 9\n8 8 8 8 1 8 8 8 8\n1 10 2\n10 1 1\n6 10 8\n3 8 8\n",
+          "note": "one shallow canal in a long line"
+        },
+        {
+          "input": "9 4\n1 2 2 3 3 5 5 7\n7 7 1 7 1 7 1 7\n9 4 7\n4 9 7\n8 6 7\n9 8 2\n",
+          "note": "run over many light canals"
+        },
+        {
+          "input": "6 5\n1 2 3 4 5\n1 2 3 4 5\n1 6 3\n1 6 1\n6 1 5\n1 6 6\n2 5 3\n",
+          "note": "thresholds given in mixed order"
+        },
+        {
+          "input": "7 3\n1 1 2 3 4 5\n5 5 5 5 1 1\n4 5 5\n6 7 5\n4 7 5\n",
+          "note": "the two halves join at the meeting junction"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 1 2 2\n1 1 1 1\n4 5 2\n3 4 100000\n2 2 1\n",
+          "note": "nothing floats anywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          20,
+          "random",
+          "small"
+        ],
+        [
+          2,
+          6,
+          25,
+          "path",
+          "small"
+        ],
+        [
+          3,
+          7,
+          25,
+          "star",
+          "small"
+        ],
+        [
+          4,
+          8,
+          25,
+          "binary",
+          "small"
+        ],
+        [
+          5,
+          9,
+          30,
+          "deep",
+          "small"
+        ],
+        [
+          6,
+          10,
+          30,
+          "random",
+          "small"
+        ],
+        [
+          7,
+          12,
+          30,
+          "comb",
+          "small"
+        ],
+        [
+          8,
+          12,
+          30,
+          "broom",
+          "small"
+        ],
+        [
+          9,
+          13,
+          30,
+          "arms",
+          "small"
+        ],
+        [
+          10,
+          14,
+          30,
+          "binary",
+          "small"
+        ],
+        [
+          11,
+          15,
+          30,
+          "random",
+          "big"
+        ],
+        [
+          12,
+          16,
+          30,
+          "path",
+          "small"
+        ],
+        [
+          13,
+          20,
+          35,
+          "bush",
+          "small"
+        ],
+        [
+          14,
+          25,
+          35,
+          "random",
+          "small"
+        ],
+        [
+          15,
+          30,
+          35,
+          "arms",
+          "small"
+        ],
+        [
+          16,
+          30,
+          35,
+          "comb",
+          "small"
+        ],
+        [
+          17,
+          40,
+          40,
+          "binary",
+          "small"
+        ],
+        [
+          18,
+          40,
+          40,
+          "deep",
+          "small"
+        ],
+        [
+          19,
+          50,
+          40,
+          "random",
+          "big"
+        ],
+        [
+          20,
+          3,
+          15,
+          "path",
+          "small"
+        ],
+        [
+          21,
+          4,
+          15,
+          "random",
+          "same"
+        ],
+        [
+          22,
+          4,
+          15,
+          "star",
+          "small"
+        ],
+        [
+          23,
+          90,
+          40,
+          "bush",
+          "rare"
+        ],
+        [
+          24,
+          80,
+          40,
+          "arms",
+          "small"
+        ],
+        [
+          1001,
+          5,
+          20,
+          "random",
+          "small"
+        ],
+        [
+          1002,
+          6,
+          25,
+          "path",
+          "small"
+        ],
+        [
+          1003,
+          7,
+          25,
+          "star",
+          "small"
+        ],
+        [
+          1004,
+          8,
+          25,
+          "binary",
+          "small"
+        ],
+        [
+          1005,
+          9,
+          30,
+          "deep",
+          "small"
+        ],
+        [
+          1006,
+          10,
+          30,
+          "random",
+          "small"
+        ],
+        [
+          1007,
+          12,
+          30,
+          "comb",
+          "small"
+        ],
+        [
+          1008,
+          12,
+          30,
+          "broom",
+          "small"
+        ],
+        [
+          1009,
+          13,
+          30,
+          "arms",
+          "small"
+        ],
+        [
+          1010,
+          14,
+          30,
+          "binary",
+          "small"
+        ],
+        [
+          1011,
+          15,
+          30,
+          "random",
+          "big"
+        ],
+        [
+          1012,
+          16,
+          30,
+          "path",
+          "small"
+        ],
+        [
+          1013,
+          20,
+          35,
+          "bush",
+          "small"
+        ],
+        [
+          1014,
+          25,
+          35,
+          "random",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          30000,
+          "random",
+          "big"
+        ],
+        [
+          102,
+          30000,
+          30000,
+          "binary",
+          "small"
+        ],
+        [
+          103,
+          30000,
+          30000,
+          "deep",
+          "rare"
+        ],
+        [
+          104,
+          30000,
+          30000,
+          "comb",
+          "rare"
+        ],
+        [
+          105,
+          30000,
+          30000,
+          "broom",
+          "small"
+        ],
+        [
+          106,
+          30000,
+          30000,
+          "arms",
+          "rare"
+        ],
+        [
+          107,
+          20000,
+          30000,
+          "random",
+          "small"
+        ],
+        [
+          1107,
+          20000,
+          30000,
+          "random",
+          "small"
+        ],
+        [
+          1106,
+          30000,
+          30000,
+          "arms",
+          "rare"
+        ],
+        [
+          1105,
+          30000,
+          30000,
+          "broom",
+          "small"
+        ],
+        [
+          1104,
+          30000,
+          30000,
+          "comb",
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          30000,
+          "path",
+          "rare"
+        ],
+        [
+          202,
+          30000,
+          30000,
+          "path",
+          "same"
+        ],
+        [
+          203,
+          30000,
+          30000,
+          "arms",
+          "small"
+        ],
+        [
+          204,
+          30000,
+          30000,
+          "bush",
+          "rare"
+        ],
+        [
+          205,
+          30000,
+          30000,
+          "comb",
+          "big"
+        ],
+        [
+          206,
+          30000,
+          30000,
+          "star",
+          "big"
+        ],
+        [
+          207,
+          30000,
+          30000,
+          "path",
+          "big"
+        ],
+        [
+          1207,
+          30000,
+          30000,
+          "path",
+          "big"
+        ],
+        [
+          1206,
+          30000,
+          30000,
+          "star",
+          "big"
+        ],
+        [
+          1205,
+          30000,
+          30000,
+          "comb",
+          "big"
+        ],
+        [
+          1204,
+          30000,
+          30000,
+          "bush",
+          "rare"
+        ],
+        [
+          1203,
+          30000,
+          30000,
+          "arms",
+          "small"
+        ],
+        [
+          1202,
+          30000,
+          30000,
+          "path",
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A route is a few chain blocks. What must a block remember so that two blocks side by side can be joined into the longest run?",
+    "For one fixed `d` each canal is just good or bad. A block then needs: its length, the run at its start, the run at its end, the best run inside.",
+    "`d` changes from query to query, but the queries can be answered in any order. Sort them by `d`, largest first, and switch canals on as `d` comes down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "Walk the route of every query and count the current run of deep canals, keeping the largest."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q log n) · log n)",
+      "space": "O(n + q)",
+      "summary": "Answer the queries from the largest d to the smallest, switching canals on in a segment tree that keeps start, end and best runs per block."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-deep-stretch-for-boat-run",
+      "kind": "dry-run",
+      "alt": "The first sample, answered from the largest d down. In the order asked, the answers are 1, 1, 2, 0 and 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "queries",
+          "answers",
+          "d",
+          "k"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "With d = {d}, canals of depth {d} or more are switched on. The longest run on this route is {answers[k]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "k"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers by query number",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest run of edges with value at least d on a tree path, many queries, no updates. How?",
+    "back": "Sort queries by d descending and switch edges on. Segment tree over heavy chains keeps (len, pre, suf, best); join blocks in travel order, turning the upward ones (swap pre and suf)."
+  },
+  "related": [
+    "longest-test-route-one-old-cable",
+    "trolley-visits-listed-stations-any-end"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naav sabse lamba kitna tair sakti hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n - 1` integers `parent[2..n]` hain, jahan `parent[i] < i`. Teesri line me `n - 1` integers `depth[2..n]` hain. Agli `q` lines me `u v d` hain.",
+      "output_format": "Har query ke liye naharon ki ginti alag line me print karo.",
+      "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ depth[i], d ≤ 10^5`\n- `1 ≤ u, v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Raaste ki koi nahar kaafi gehri na ho, ya u = v ho, to 0 print karo."
+      },
+      "hints": [
+        "Raasta kuch chain blocks hai. Ek block ko kya yaad rakhna hoga taaki do padosi blocks jodkar sabse lamba run mil sake?",
+        "Ek fixed `d` ke liye har nahar bas achhi ya kharab hai. Block ko chahiye: apni lambai, shuru ka run, aakhir ka run, andar ka best run.",
+        "`d` har query me badalta hai, par queries ka jawab kisi bhi kram me de sakte ho. Unhe `d` se sort karo, bada pehle, aur `d` ghatne par naharein on karte jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query ke raaste par chalkar gehri naharon ka chalta run gino aur sabse bada rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Queries ko sabse bade d se chhote ki taraf jawab do, aur har block ka start, end aur best run rakhne wale segment tree me naharein on karte jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 se 6 tak naharon ki gehrai 1, 5, 3, 4 hai, to d = 4 par sabse achha run ek hi nahar ka hai. 5 se 4 tak gehrai 1, 6 hai. 1 se 6 tak dono naharein (3, 4) d = 2 ke liye theek hain. Junction se usi junction tak koi nahar nahi, aur d = 5 ke liye gehrai 4 kam hai."
+            },
+            {
+              "explanation": "Line me gehrai 2, 9, 9 hai. 5 wali naav aakhri do naharon me lagataar tairti hai. 10 wali naav kahin nahi tairti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-deep-stretch-for-boat-run",
+          "alt": "Pehla sample, sabse bade d se neeche ki taraf. Poochhne ke kram me jawab 1, 1, 2, 0 aur 0 hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "d = {d} par {d} ya zyada gehri naharein on hain. Is raaste ka sabse lamba run {answers[k]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree path par d ya zyada value wale edges ka sabse lamba run, bahut queries, updates nahi. Kaise?",
+        "back": "Queries ko d ke ghatte kram me sort karo aur edges on karo. Heavy chains par segment tree (len, pre, suf, best) rakhta hai; blocks safar ke kram me jodo, upar wale ulte karke (pre aur suf swap)."
+      }
+    }
+  }
+}

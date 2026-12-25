@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-school-bus-route-minutes",
+  "version": 1,
+  "title": "Buses, stops and minutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "async-await",
+      "event-loop"
+    ],
+    "patterns": [
+      "promisified-timer",
+      "async-functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of turning a timer into an awaited promise.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `b` and `m`. Each of the next `b` lines holds the name of a bus and its route.",
+  "output_format": "Everything that is written, one entry a line, in the order in which it happens.",
+  "constraints": "- `1 ≤ b ≤ 100`\n- `0 ≤ m ≤ 12`\n- a route has 1 to 8 letters, each `T` or `S`\n- a bus name has 1 to 8 small letters; two buses may share a name",
+  "constraints_structured": [
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 12
+    },
+    {
+      "name": "route",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bus, so the output is never empty."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-await-set-timeout.js"
+      },
+      "expect": "WA",
+      "why": "Awaiting what setTimeout returns does not wait for the timer at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-always-timer.js"
+      },
+      "expect": "WA",
+      "why": "A clear road also waits for a timer, so such buses fall behind the clock."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-timers-all-at-once.js"
+      },
+      "expect": "WA",
+      "why": "All timers are set together and nothing is awaited, so one bus does not go stop by stop."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\nred TS\nblue S\n",
+          "expected": "flag down\nblue stop 1\nblue done\nminute 1\nred stop 1\nred stop 2\nred done\nminute 2\n",
+          "explanation": "Blue has a clear road, so it finishes before any timer. Red waits at a light whose timer was set after the clock's first one, so `minute 1` comes first."
+        },
+        {
+          "input": "1 1\ngold ST\n",
+          "expected": "flag down\ngold stop 1\nminute 1\ngold stop 2\ngold done\n",
+          "explanation": "The first stop needs no timer. The timer for the second stop is set after the clock's, so the minute comes before it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\nred S\n",
+          "note": "one clear stop, no clock"
+        },
+        {
+          "input": "1 0\nred T\n",
+          "note": "one light, no clock"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 12\nblue TTTTTTTT\n",
+          "note": "eight lights and twelve minutes"
+        },
+        {
+          "input": "1 12\nblue SSSSSSSS\n",
+          "note": "eight clear stops and twelve minutes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nred TT\nblue TT\n",
+          "note": "two buses with lights only"
+        },
+        {
+          "input": "2 2\nred T\nblue SSS\n",
+          "note": "clear bus listed after a light bus"
+        },
+        {
+          "input": "2 3\nred SSST\nblue TSSS\n",
+          "note": "light after clear stops"
+        },
+        {
+          "input": "2 2\npink TS\npink ST\n",
+          "note": "same name twice"
+        },
+        {
+          "input": "1 1\ngold TTT\n",
+          "note": "clock shorter than the route"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\nred SS\nblue S\ngold SSS\n",
+          "note": "nothing but clear roads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          6,
+          "lights"
+        ],
+        [
+          5,
+          3,
+          3,
+          "clear"
+        ],
+        [
+          6,
+          4,
+          5,
+          "alt"
+        ],
+        [
+          7,
+          3,
+          4,
+          "one-light"
+        ],
+        [
+          8,
+          2,
+          8,
+          "long"
+        ],
+        [
+          9,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          6,
+          "one-light"
+        ],
+        [
+          11,
+          2,
+          0,
+          "mix"
+        ],
+        [
+          12,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          8,
+          "alt"
+        ],
+        [
+          14,
+          5,
+          3,
+          "lights"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          12,
+          "mix"
+        ],
+        [
+          22,
+          99,
+          12,
+          "long"
+        ],
+        [
+          23,
+          100,
+          12,
+          "lights"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          12,
+          "alt"
+        ],
+        [
+          32,
+          100,
+          12,
+          "one-light"
+        ],
+        [
+          33,
+          100,
+          12,
+          "clear"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`setTimeout` gives no promise, so `await setTimeout(...)` does not wait at all.",
+    "Wrap the timer in `new Promise` and let the timer call `resolve`.",
+    "Loop over the letters: await the timer promise for `T` or `null` for `S`, then log the stop number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total stops)",
+      "space": "O(b)",
+      "summary": "Set one timer for every stop at once and write the line inside it; the clear stops and the order of one bus then go wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total stops)",
+      "space": "O(b)",
+      "summary": "Go stop by stop, awaiting a promise around a timer for a light and a plain await for a clear road."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you await a timer?",
+    "back": "Await new Promise((resolve) => setTimeout(resolve, ms)); setTimeout itself returns no promise."
+  },
+  "related": [
+    "js-school-bus-boarding-rollcall",
+    "js-school-morning-notice-order",
+    "js-school-notes-that-pass-notes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus, stops aur minutes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `b` aur `m` hain. Agli `b` lines mein bus ka naam aur uska route hai.",
+      "output_format": "Jo kuch likha jaata hai, har line mein ek entry, jis order mein hota hai.",
+      "constraints": "- `1 ≤ b ≤ 100`\n- `0 ≤ m ≤ 12`\n- route mein 1 se 8 letters hote hain, har ek `T` ya `S`\n- bus ke naam mein 1 se 8 chhote letters hote hain; do buses ka naam ek ho sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bus hamesha hoti hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "`setTimeout` koi promise nahi deta, isliye `await setTimeout(...)` bilkul intezaar nahi karta.",
+        "Timer ko `new Promise` mein lapeto aur timer se `resolve` call karwao.",
+        "Letters par loop chalao: `T` ke liye timer wale promise ko await karo, `S` ke liye `null` ko, phir stop number log karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stop ke liye ek saath timer laga do aur usi mein line likho; phir saaf stops aur ek bus ka apna order bigad jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stop dar stop chalo, light ke liye timer wale promise ko await karo aur saaf raaste ke liye saada await."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Blue ka raasta saaf hai, isliye wo kisi bhi timer se pehle khatam ho jaati hai. Red ki light ka timer clock ke pehle timer ke baad laga, isliye `minute 1` pehle aata hai."
+            },
+            {
+              "explanation": "Pehle stop ko timer nahi chahiye. Doosre stop ka timer clock ke timer ke baad lagta hai, isliye minute usse pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Timer ko await kaise karte hain?",
+        "back": "new Promise((resolve) => setTimeout(resolve, ms)) ko await karo; setTimeout khud promise nahi deta."
+      }
+    }
+  }
+}

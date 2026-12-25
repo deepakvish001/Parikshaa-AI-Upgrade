@@ -1,0 +1,638 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "canteen-counter-walk-away-if-crowded",
+  "version": 1,
+  "title": "Too crowded, I will skip it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "queues",
+      "simulation"
+    ],
+    "patterns": [
+      "queue-of-finish-times",
+      "event-simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a canteen counter where each student has a limit for the crowd, with our own numbers and tests; keeping a single-server line in a queue is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. Then `n` lines follow, one for each student, with `t[i]`, `d[i]` and `p[i]`. The arrival minutes are strictly increasing.",
+  "output_format": "Print `n` lines: for each student the minute at which the food is ready, or `-1`.",
+  "constraints": "- `1 <= n <= 40000`\n- `1 <= t[1] < t[2] < ... < t[n] <= 10^9`\n- `1 <= d[i] <= 10^4`\n- `0 <= p[i] <= n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one student, and the first one always joins, because nobody is at the counter.",
+    "ties": "A student whose food is ready exactly at minute `m` is not counted by a student arriving at minute `m`."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-when-equal.py"
+      },
+      "expect": "WA",
+      "why": "Walks away already when the count equals the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-waiting.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the waiting students and forgets the one being served."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finished-still-counted.py"
+      },
+      "expect": "WA",
+      "why": "Still counts a student whose food is ready exactly at the arrival minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-starts-after-last-even-if-free.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the last ready minute and starts from it even when the counter has been idle for long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-all-earlier.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every earlier student at each arrival, which is hundreds of millions of looks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 5 0\n2 3 1\n3 4 1\n6 2 1\n",
+          "expected": "6\n9\n-1\n11\n",
+          "explanation": "Student 1 is ready at 6. Student 2 sees 1 person and joins, ready at 9. Student 3 sees 2 people and walks away. At minute 6 student 1 has left, so student 4 sees 1 person and is ready at 11."
+        },
+        {
+          "input": "3\n2 3 0\n4 1 0\n5 2 0\n",
+          "expected": "5\n-1\n7\n",
+          "explanation": "Student 2 sees the first one still at the counter. At minute 5 the first one has just left, so student 3 joins."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 3 0\n",
+          "note": "one student"
+        },
+        {
+          "input": "2\n1 1 0\n1000000000 10000 0\n",
+          "note": "the second student comes long after"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 10000 1\n",
+          "note": "the largest minute and time"
+        },
+        {
+          "input": "4\n1 10000 4\n2 10000 4\n3 10000 4\n4 10000 4\n",
+          "note": "nobody ever minds the crowd"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2 0\n3 2 0\n5 2 0\n",
+          "note": "arrives exactly when the food is ready"
+        },
+        {
+          "input": "3\n1 2 3\n20 3 3\n40 1 3\n",
+          "note": "the counter is idle between students"
+        },
+        {
+          "input": "4\n1 10 0\n2 10 0\n3 10 0\n11 1 0\n",
+          "note": "one who walked away takes no time"
+        },
+        {
+          "input": "5\n1 9 3\n2 9 3\n3 9 3\n4 9 0\n5 9 3\n",
+          "note": "a low limit after several higher ones"
+        },
+        {
+          "input": "4\n1 20 0\n2 20 1\n3 20 2\n4 20 3\n",
+          "note": "the count equals the limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 10000 0\n2 1 0\n3 1 0\n4 1 0\n5 1 0\n6 1 0\n7 1 0\n8 1 0\n",
+          "note": "everyone after the first walks away"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mixed"
+        ],
+        [
+          2,
+          2,
+          "mixed"
+        ],
+        [
+          3,
+          3,
+          "edge"
+        ],
+        [
+          4,
+          4,
+          "edge"
+        ],
+        [
+          5,
+          5,
+          "strict"
+        ],
+        [
+          6,
+          6,
+          "strict"
+        ],
+        [
+          7,
+          7,
+          "mixed"
+        ],
+        [
+          8,
+          8,
+          "edge"
+        ],
+        [
+          9,
+          9,
+          "mixed"
+        ],
+        [
+          10,
+          10,
+          "strict"
+        ],
+        [
+          11,
+          12,
+          "mixed"
+        ],
+        [
+          12,
+          14,
+          "edge"
+        ],
+        [
+          13,
+          16,
+          "waves"
+        ],
+        [
+          14,
+          18,
+          "gaps"
+        ],
+        [
+          15,
+          20,
+          "mixed"
+        ],
+        [
+          16,
+          25,
+          "rush"
+        ],
+        [
+          17,
+          30,
+          "crowd"
+        ],
+        [
+          18,
+          30,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "mixed"
+        ],
+        [
+          32,
+          40000,
+          "gaps"
+        ],
+        [
+          33,
+          40000,
+          "waves"
+        ],
+        [
+          34,
+          40000,
+          "strict"
+        ],
+        [
+          35,
+          40000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "rush"
+        ],
+        [
+          42,
+          40000,
+          "crowd"
+        ],
+        [
+          43,
+          40000,
+          "late"
+        ],
+        [
+          44,
+          39999,
+          "rush"
+        ],
+        [
+          45,
+          40000,
+          "edge"
+        ],
+        [
+          46,
+          40000,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who can a new student see at the counter? Only students whose food is not ready yet.",
+    "Food is ready in the same order in which students joined, so those who have left are always at the front of the line.",
+    "Keep the ready minutes of joined students in a queue. Remove from the front while it is `<= t`, then the size is the count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For each arrival, count all earlier joined students whose food is not ready yet."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A queue holds the ready minutes of students still at the counter. Each one enters and leaves it once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "canteen-counter-walk-away-if-c-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A queue of ready minutes grows when a student joins and shrinks from the front when food is ready.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "line",
+          "i",
+          "t"
+        ],
+        "steps": {
+          "leave": {
+            "caption": "Minute {t[i]}: the food at the front is ready, so that student has left.",
+            "focus": {
+              "layer": "queue",
+              "at": "0"
+            }
+          },
+          "skip": {
+            "caption": "Minute {t[i]}: {len(line)} at the counter is more than the limit, so this student walks away.",
+            "focus": {
+              "layer": "vars",
+              "at": "'i'"
+            }
+          },
+          "join": {
+            "caption": "Minute {t[i]}: the student joins, food ready at {line[-1]}.",
+            "focus": {
+              "layer": "queue",
+              "at": "len(line) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Each student got a ready minute or -1."
+        },
+        "view": [
+          {
+            "id": "queue1",
+            "layer": "queue",
+            "label": "ready minutes of students at the counter",
+            "value": "list(line)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One counter serves in arrival order. How do you know how many people are there at minute `t`?",
+    "back": "Keep finish times in a queue. They only increase, so pop from the front while finish <= t. The size is the crowd."
+  },
+  "related": [
+    "carrom-turn-queue",
+    "mess-line-about-turn",
+    "roti-batch-gcd-queue",
+    "washing-machine-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut bheed hai, rehne do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Phir `n` lines aati hain, har student ki ek, jisme `t[i]`, `d[i]` aur `p[i]` hain. Aane ke minute strictly increasing hain.",
+      "output_format": "`n` lines print karo: har student ke liye khana ready hone ka minute, ya `-1`.",
+      "constraints": "- `1 <= n <= 40000`\n- `1 <= t[1] < t[2] < ... < t[n] <= 10^9`\n- `1 <= d[i] <= 10^4`\n- `0 <= p[i] <= n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek student hamesha hota hai, aur pehla hamesha line me lagta hai, kyunki counter par koi nahi hota.",
+        "ties": "Jiska khana theek minute `m` par ready hua, use minute `m` par aane wala student nahi ginta."
+      },
+      "hints": [
+        "Naya student counter par kise dekhta hai? Sirf unhe jinka khana abhi ready nahi hua.",
+        "Khana usi order me ready hota hai jisme students line me lage, isliye jaa chuke log hamesha line ke aage hote hain.",
+        "Line me lage students ke ready minute queue me rakho. Aage se tab tak nikalo jab tak wo `<= t` ho, phir size hi ginti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har aane wale ke liye pehle line me lage saare students gino jinka khana abhi ready nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Queue me counter par maujood students ke ready minute rehte hain. Har ek usme ek baar aata aur ek baar jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Student 1 ka khana 6 par ready hai. Student 2 ko 1 aadmi dikhta hai, wo lagta hai, ready 9. Student 3 ko 2 log dikhte hain, wo chala jaata hai. Minute 6 par student 1 ja chuka, to student 4 ko 1 aadmi dikhta hai, ready 11."
+            },
+            {
+              "explanation": "Student 2 ko pehla abhi counter par dikhta hai. Minute 5 par pehla abhi nikla hai, to student 3 lag jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canteen-counter-walk-away-if-c-run",
+          "alt": "Pehla sample. Ready minute ki queue student ke judne par badhti hai aur khana ready hone par aage se ghatti hai.",
+          "data": {
+            "steps": {
+              "leave": {
+                "caption": "Minute {t[i]}: aage wale ka khana ready hai, to wo ja chuka."
+              },
+              "skip": {
+                "caption": "Minute {t[i]}: counter par {len(line)} log limit se zyada hain, to ye student chala gaya."
+              },
+              "join": {
+                "caption": "Minute {t[i]}: student line me laga, khana {line[-1]} par ready."
+              }
+            },
+            "end": {
+              "caption": "Har student ko ready minute ya -1 mil gaya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek counter order me serve karta hai. Minute `t` par wahan kitne log hain, kaise pata karein?",
+        "back": "Finish times queue me rakho. Wo badhte hi hain, to finish <= t tak aage se pop karo. Size hi bheed hai."
+      }
+    }
+  }
+}

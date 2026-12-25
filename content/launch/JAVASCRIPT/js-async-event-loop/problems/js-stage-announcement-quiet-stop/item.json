@@ -1,0 +1,641 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-stage-announcement-quiet-stop",
+  "version": 1,
+  "title": "Silence on the festival stage",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "async-generators",
+      "promises",
+      "timers"
+    ],
+    "patterns": [
+      "async-generator",
+      "promise-race",
+      "cleanup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an idle timeout on a stream of values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and `ms`. Then for every stream: a line `k stop`, then `k` lines `d v c`, then a line `how e`.\n\n- The `i`-th answer comes `d` after it is asked, carries `v`, and the reader holds it for `c` before asking again.\n- `how` is `end`, `err` or `hang` for the ask after the last value: done or an error after `e`, or no answer ever (`e` is `0`).\n- If `stop` is not `0`, the reader leaves as soon as it gets value number `stop`.",
+  "output_format": "One line a stream: `got A ; H T ; returns R ; timers L`. `A` is `v@t` for each value and its time, joined by commas, or `-`. `H` is `done`, `error` or `left` and `T` the time. `R` counts `return()` calls, `L` the most timers you had left at any hand-over or at the end. A stream that never finishes shows `stuck`.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ ms ≤ 1000`\n- `0 ≤ k ≤ 20`, at most `3000` values in all\n- `0 ≤ stop ≤ 20`\n- `0 ≤ d, c, e ≤ 2000`\n- `1 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "ms",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "stop",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A stream with no values prints `-` in place of the list."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-timer-for-all.js"
+      },
+      "expect": "WA",
+      "why": "One timer is started for the whole stream, so the limit counts from the start and not from each ask."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-timer-left-on-error.js"
+      },
+      "expect": "WA",
+      "why": "The timer is cleared only after a good answer, so an error leaves it behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-return-only-on-silence.js"
+      },
+      "expect": "WA",
+      "why": "The source is closed only on silence, so a reader who leaves early leaves it open."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-always-return.js"
+      },
+      "expect": "WA",
+      "why": "The source is closed even when it had ended by itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 10\n2 0\n4 7 30\n10 8 0\nhang 0\n1 0\n3 5 0\nerr 2\n",
+          "expected": "got 7@4,8@44 ; done 54 ; returns 1 ; timers 0\ngot 5@3 ; error 5 ; returns 0 ; timers 0\n",
+          "explanation": "Stream 1 holds `7` for 30, which does not count; `8` comes exactly 10 after its ask; the third ask stays silent. Stream 2 ends by an error."
+        },
+        {
+          "input": "2 5\n3 1\n2 9 4\n1 6 0\n1 3 0\nend 1\n1 0\n6 4 0\nend 0\n",
+          "expected": "got 9@2 ; left 2 ; returns 1 ; timers 0\ngot - ; done 5 ; returns 1 ; timers 0\n",
+          "explanation": "The first reader leaves after one value. The second source answers after 6, later than 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 0\nend 0\n",
+          "note": "no values, source ends at once"
+        },
+        {
+          "input": "1 1\n0 0\nhang 0\n",
+          "note": "no values, source never answers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000\n2 0\n1000 5 2000\n1000 6 0\nend 1000\n",
+          "note": "answer exactly at the limit"
+        },
+        {
+          "input": "1 1000\n2 0\n1000 5 0\n1001 6 0\nend 0\n",
+          "note": "one past the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n3 0\n1 1 50\n1 2 50\n1 3 50\nend 1\n",
+          "note": "reader holds longer than the limit"
+        },
+        {
+          "input": "2 4\n0 0\nerr 0\n0 0\nerr 4\n",
+          "note": "error right away"
+        },
+        {
+          "input": "1 8\n2 2\n1 1 0\n1 2 0\nhang 0\n",
+          "note": "reader leaves after the last value"
+        },
+        {
+          "input": "1 8\n2 5\n1 1 0\n1 2 0\nend 2\n",
+          "note": "stop larger than the values"
+        },
+        {
+          "input": "1 4\n1 0\n1 9 0\nerr 5\n",
+          "note": "late error is silence"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 0\n3 1 0\nend 0\n0 1\nhang 0\n1 1\n2000 1000 2000\nerr 2000\n",
+          "note": "nothing is ever got"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1,
+          3,
+          3
+        ],
+        [
+          2,
+          "mix",
+          3,
+          5,
+          3
+        ],
+        [
+          3,
+          "leave",
+          3,
+          5,
+          3
+        ],
+        [
+          4,
+          "holds",
+          3,
+          4,
+          3
+        ],
+        [
+          5,
+          "err",
+          3,
+          4,
+          3
+        ],
+        [
+          6,
+          "end",
+          3,
+          4,
+          3
+        ],
+        [
+          7,
+          "hang",
+          3,
+          4,
+          3
+        ],
+        [
+          8,
+          "mix",
+          4,
+          1,
+          4
+        ],
+        [
+          9,
+          "mix",
+          5,
+          2,
+          4
+        ],
+        [
+          10,
+          "leave",
+          4,
+          9,
+          4
+        ],
+        [
+          11,
+          "holds",
+          2,
+          10,
+          5
+        ],
+        [
+          12,
+          "err",
+          4,
+          7,
+          2
+        ],
+        [
+          13,
+          "end",
+          2,
+          6,
+          5
+        ],
+        [
+          14,
+          "mix",
+          6,
+          6,
+          2
+        ],
+        [
+          15,
+          "hang",
+          5,
+          2,
+          1
+        ],
+        [
+          16,
+          "full",
+          2,
+          5,
+          4
+        ],
+        [
+          17,
+          "mix",
+          3,
+          8,
+          6
+        ],
+        [
+          18,
+          "leave",
+          5,
+          3,
+          5
+        ],
+        [
+          19,
+          "holds",
+          4,
+          1,
+          3
+        ],
+        [
+          20,
+          "mix",
+          8,
+          5,
+          3
+        ],
+        [
+          21,
+          "err",
+          6,
+          3,
+          0
+        ],
+        [
+          22,
+          "end",
+          6,
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          "mix",
+          300,
+          50,
+          20
+        ],
+        [
+          24,
+          "leave",
+          300,
+          100,
+          20
+        ],
+        [
+          25,
+          "holds",
+          200,
+          500,
+          15
+        ],
+        [
+          26,
+          "err",
+          300,
+          200,
+          10
+        ],
+        [
+          27,
+          "end",
+          300,
+          20,
+          12
+        ],
+        [
+          28,
+          "hang",
+          300,
+          30,
+          8
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          "full",
+          150,
+          1000,
+          20
+        ],
+        [
+          30,
+          "hugems",
+          150,
+          1000,
+          20
+        ],
+        [
+          31,
+          "holds",
+          150,
+          600,
+          20
+        ],
+        [
+          32,
+          "err",
+          300,
+          1,
+          10
+        ],
+        [
+          33,
+          "leave",
+          150,
+          1,
+          20
+        ],
+        [
+          34,
+          "full",
+          150,
+          2,
+          20
+        ],
+        [
+          35,
+          "hang",
+          300,
+          1,
+          3
+        ],
+        [
+          36,
+          "end",
+          300,
+          1000,
+          10
+        ],
+        [
+          37,
+          "err",
+          300,
+          1000,
+          5
+        ],
+        [
+          38,
+          "mix",
+          300,
+          5,
+          10
+        ],
+        [
+          39,
+          "holds",
+          300,
+          7,
+          10
+        ],
+        [
+          40,
+          "leave",
+          300,
+          1000,
+          10
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A timer can be turned into a promise, and two promises can compete.",
+    "Start a new timer for every ask and clear it in a `finally`, whatever wins.",
+    "Keep a flag \"the source is still open\"; an outer `finally` calls `source.return()` if it is still true, which also covers a reader who leaves early."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total values)",
+      "space": "O(1)",
+      "summary": "Compare each delay with the limit by hand, stream by stream, keeping a running time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total values)",
+      "space": "O(1)",
+      "summary": "Race every ask against a fresh timer, clear the timer in `finally`, and close the source in an outer `finally` only if it did not end itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you give every `next()` of a stream its own time limit without leaking timers or the source?",
+    "back": "Race each `next()` against a fresh timer, clear it in `finally`, and call `return()` in an outer `finally` only if the source did not end itself."
+  },
+  "related": [
+    "js-branch-library-book-retries",
+    "js-festival-power-seat-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival stage par khamoshi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur `ms`. Phir har stream ke liye: line `k stop`, phir `k` lines `d v c`, phir line `how e`.\n\n- `i`-wa jawab poochne ke `d` baad aata hai, `v` laata hai, aur reader use `c` der rakh kar agla maangta hai.\n- Aakhri value ke baad wali pooch ke liye `how` `end`, `err` ya `hang` hai: `e` baad done ya error, ya kabhi jawab nahi (`e` `0` hai).\n- `stop` `0` na ho to reader value number `stop` milte hi chala jaata hai.",
+      "output_format": "Har stream ki ek line: `got A ; H T ; returns R ; timers L`. `A` mein har value ka `v@t` (value aur time), comma se jude, ya `-`. `H` `done`, `error` ya `left` hai aur `T` time. `R` `return()` calls ki ginti, `L` kisi bhi hand-over ya end par tumhare sabse zyada bache timers. Jo stream kabhi khatam na ho uspar `stuck`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ ms ≤ 1000`\n- `0 ≤ k ≤ 20`, kul `3000` values tak\n- `0 ≤ stop ≤ 20`\n- `0 ≤ d, c, e ≤ 2000`\n- `1 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina values wali stream list ki jagah `-` print karti hai."
+      },
+      "hints": [
+        "Timer ko promise bana sakte ho, aur do promises ki race ho sakti hai.",
+        "Har pooch ke liye naya timer lagao aur jo bhi jeete, `finally` mein clear karo.",
+        "Ek flag rakho \"source abhi khula hai\"; bahar wala `finally` flag true ho to `source.return()` call kare, jo jaldi jaane wale reader ko bhi sambhal leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stream mein har delay ko limit se compare karo aur chalta hua time jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pooch ki naye timer se race karao, timer `finally` mein clear karo, aur bahar wale `finally` mein source sirf tab band karo jab wo khud khatam na hua ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stream 1 `7` ko 30 der rakhta hai, jo nahi ginta; `8` theek 10 par aata hai; teesri pooch par khamoshi. Stream 2 error se khatam hoti hai."
+            },
+            {
+              "explanation": "Pehla reader ek value ke baad chala jaata hai. Doosra source 6 par jawab deta hai, jo 5 se der hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Stream ke har `next()` ko apni time limit kaise do, bina timer ya source leak kiye?",
+        "back": "Har `next()` ki naye timer se race karao, `finally` mein clear karo, aur bahar wale `finally` mein `return()` tabhi call karo jab source khud khatam na hua ho."
+      }
+    }
+  }
+}

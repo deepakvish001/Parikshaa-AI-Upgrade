@@ -1,0 +1,42 @@
+import sys
+
+
+def camp_paths(n, e):
+    # e[i] is the board of tent i+1. Return a list of (tent, tent) pairs, or None.
+    top = max(e)
+    mid = (top + 1) // 2
+    if top >= n:
+        return None
+    with_number = [[tent for tent in range(1, n + 1) if e[tent - 1] == v] for v in range(top + 1)]
+    for v in range(top + 1):
+        have = len(with_number[v])
+        if v < mid and have:
+            return None
+        if v == mid and have != 1 + top % 2:
+            return None
+        if v > mid and have < 2:
+            return None
+    path = []
+    for i in range(top + 1):
+        path.append(with_number[max(i, top - i)].pop())  # viz: path
+    edges = [(path[i], path[i + 1]) for i in range(top)]
+    for v in range(mid + 1, top + 1):
+        for tent in with_number[v]:
+            edges.append((path[v - 1], tent))  # viz: hang
+    return edges
+
+
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    e = [int(x) for x in data[1:]]
+    edges = camp_paths(n, e)
+    if edges is None:
+        print("NO")
+    else:
+        print("YES")
+        for a, b in edges:
+            print(a, b)
+
+
+main()

@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-grant-now-which-request",
+  "version": 1,
+  "title": "Which request can be granted now",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "deadlocks",
+  "tags": {
+    "topics": [
+      "deadlocks"
+    ],
+    "patterns": [
+      "bankers-algorithm",
+      "request-granting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The banker's algorithm manages types A, B and C, with A = 3, B = 2, C = 2 units free. Taking each request alone from this state, which one is granted immediately?\n\n| Process | Allocation (A B C) | Maximum (A B C) |\n|---|---|---|\n| P0 | 1 0 1 | 5 3 3 |\n| P1 | 2 1 1 | 4 2 3 |\n| P2 | 3 1 2 | 8 2 3 |\n| P3 | 0 1 0 | 4 4 2 |",
+  "options": [
+    "P0 asks for (3, 2, 1)",
+    "P1 asks for (3, 0, 0)",
+    "P1 asks for (1, 0, 2)",
+    "P2 asks for (4, 0, 0)"
+  ],
+  "correct": 2,
+  "explanation": "Need = Maximum − Allocation: P0 (4,3,2), P1 (2,1,2), P2 (5,1,1), P3 (4,3,2). A request must be within need, within the free units, and leave a safe state.\n\nFor \"P1 asks for (1, 0, 2)\" both limits hold. Free becomes (2,2,0) and P1 needs (1,1,0), so P1 finishes: free (5,3,3). Then P0, P2 and P3 can finish. It is granted.\n\n\"P0 asks for (3, 2, 1)\" leaves (0,0,1), which covers nobody's need: unsafe, so P0 waits. \"P1 asks for (3, 0, 0)\" exceeds P1's need of 2 in A: an error. \"P2 asks for (4, 0, 0)\" exceeds the 3 free units of A, so P2 waits.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "checked only need and free units, not whether the new state is safe"
+    },
+    {
+      "option": 1,
+      "mistake": "compared with the free units and forgot the limit of the declared need"
+    },
+    {
+      "option": 3,
+      "mistake": "compared with the need and forgot that only 3 units of A are free"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom itertools import permutations\nA = [(1,0,1),(2,1,1),(3,1,2),(0,1,0)]\nM = [(5,3,3),(4,2,3),(8,2,3),(4,4,2)]\ndef grant(p, r):\n    free = [3,2,2]\n    if any(r[k] > M[p][k]-A[p][k] or r[k] > free[k] for k in range(3)):\n        return False\n    al = [list(x) for x in A]\n    al[p] = [al[p][k]+r[k] for k in range(3)]\n    for order in permutations(range(4)):\n        f = [free[k]-r[k] for k in range(3)]\n        for i in order:\n            if any(M[i][k]-al[i][k] > f[k] for k in range(3)):\n                break\n            f = [f[k]+al[i][k] for k in range(3)]\n        else:\n            return True\n    return False\nopts = [(1,(1,0,2)),(0,(3,2,1)),(1,(3,0,0)),(2,(4,0,0))]\ngood = [o for o in opts if grant(*o)]\nassert len(good) == 1\np, r = good[0]\nprint(json.dumps({\"answer\": f\"P{p} asks for {r}\"}))\n",
+  "revision_card": {
+    "front": "Three tests before the banker grants a request?",
+    "back": "Within need, within free units, and the new state is safe."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi request abhi di ja sakti hai",
+      "stem": "Banker's algorithm types A, B aur C sambhalta hai, aur A = 3, B = 2, C = 2 units free hain. Har request ko is state se alag-alag maan kar batao, kaunsi turant di jayegi?\n\n| Process | Allocation (A B C) | Maximum (A B C) |\n|---|---|---|\n| P0 | 1 0 1 | 5 3 3 |\n| P1 | 2 1 1 | 4 2 3 |\n| P2 | 3 1 2 | 8 2 3 |\n| P3 | 0 1 0 | 4 4 2 |",
+      "options": [
+        "P0 maangta hai (3, 2, 1)",
+        "P1 maangta hai (3, 0, 0)",
+        "P1 maangta hai (1, 0, 2)",
+        "P2 maangta hai (4, 0, 0)"
+      ],
+      "explanation": "Need = Maximum − Allocation: P0 (4,3,2), P1 (2,1,2), P2 (5,1,1), P3 (4,3,2). Request need ke andar ho, free units ke andar ho, aur safe state chhode.\n\n\"P1 asks for (1, 0, 2)\" me dono limits theek hain. Free (2,2,0) ho jaata hai aur P1 ki need (1,1,0) hai, to P1 khatam: free (5,3,3). Phir P0, P2 aur P3 khatam ho sakte hain. Request di jayegi.\n\n\"P0 asks for (3, 2, 1)\" ke baad (0,0,1) bachta hai, jo kisi ki need poori nahi karta: unsafe, P0 wait karega. \"P1 asks for (3, 0, 0)\" A me P1 ki need 2 se zyada hai: error. \"P2 asks for (4, 0, 0)\" A ke 3 free units se zyada hai, P2 wait karega.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf need aur free units dekhe, naya state safe hai ya nahi nahi dekha"
+        },
+        {
+          "option": 1,
+          "mistake": "free units se compare kiya aur declared need ki limit bhool gaye"
+        },
+        {
+          "option": 3,
+          "mistake": "need se compare kiya aur bhool gaye ki A ke sirf 3 units free hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Request dene se pehle banker ke teen test?",
+        "back": "Need ke andar, free units ke andar, aur naya state safe."
+      }
+    }
+  }
+}

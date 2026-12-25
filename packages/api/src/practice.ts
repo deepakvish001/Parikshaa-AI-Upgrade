@@ -377,14 +377,15 @@ export const OWN_CODE_LIMITS = { timeMs: 2_000, memoryMb: 256 } as const;
  * `StopRule.wallMs`): a test starts only while its whole time limit still fits, so the runner's part of the request ends
  * within it (but for a stopped program's last second of grace and a custom checker). The proxy in front of the API
  * answers 502 for a request that runs too long: it did for an endless loop over S3 passbook-commands' 39 tests at 3 s
- * each (about 120 s; staging T3, 8 Dec 2026), and not for 39 at 1 s (about 45 s); its own limit is not known closer
- * than that, so the budget stays at what was answered. Each test still has its own time limit; this bounds a program
+ * each (about 120 s; staging T3, 8 Dec 2026), and not for 39 at 1 s (about 45 s); Vercel ends
+ * a request it passes on after 120 s, so this and the longest wait in the judge's queue (judge-queue.ts, 45 s) stay well
+ * under it together; it was 45 s with a wait of 60 until 25 Dec 2026, when S9 to S13 came with 50 to 87 tests each. Each test still has its own time limit; this bounds a program
  * that passes each one just inside it. How long right programs take against it: tracker Faisle "Practice Submit kab
  * tak jaanche" (the reference solutions of the problems with the most tests, run here), and staging's T3, which times
  * them on the VM (judge.staging.ts). Not in it: the time a submission waits in the judge's queue (judge-queue.ts, up to
  * `waitMs`) or for a slot in the runner.
  */
-export const SUBMIT_WALL_MS = 45_000;
+export const SUBMIT_WALL_MS = 60_000;
 
 /**
  * How the practice judge's Submit stops (runner `StopRule`): at the first failing test, whose verdict is the

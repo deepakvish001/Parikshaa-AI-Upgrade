@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-chess-club-server-sockets",
+  "version": 1,
+  "title": "Counting a chess server's sockets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "listening-vs-connected"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A chess club's server program creates one TCP socket, binds it to port 9000 and calls `listen`. Six players then connect. The program calls `accept` six times and closes nothing. How many TCP sockets does the program now have open?",
+  "options": [
+    "6",
+    "1",
+    "7",
+    "12"
+  ],
+  "correct": 2,
+  "explanation": "A **listening socket** only waits for new connection requests. Each `accept` returns a new **connected socket** for one client. The listening socket stays open and keeps listening. So there is 1 listening socket plus 6 connected sockets: 1 + 6 = 7.\n\nAll seven use local port 9000. This is allowed because a connected socket is identified by the full set of source IP, source port, destination IP and destination port, and the players' ends differ.\n\n\"6\" is wrong because the listening socket is not used up by the first `accept`. \"1\" is wrong because a port number is shared by the listening socket and all sockets accepted from it. \"12\" is wrong because a TCP socket is full duplex: the same socket both sends and receives.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the listening socket turns into the first player's connection"
+    },
+    {
+      "option": 1,
+      "mistake": "thought one port can have only one socket"
+    },
+    {
+      "option": 3,
+      "mistake": "counted a separate socket for sending and for receiving"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json, socket\nsrv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nsrv.bind((\"127.0.0.1\", 0))\nsrv.listen(16)\nport = srv.getsockname()[1]\nclients = [socket.create_connection((\"127.0.0.1\", port), timeout=5) for _ in range(6)]\nconns = [srv.accept()[0] for _ in range(6)]\nserver_side = [srv] + conns\nassert all(s.getsockname()[1] == port for s in server_side)\ncount = len({s.fileno() for s in server_side if s.fileno() >= 0})\nprint(json.dumps({\"answer\": str(count)}))\nfor s in clients + server_side:\n    s.close()\n",
+  "revision_card": {
+    "front": "What does `accept` return on a TCP server?",
+    "back": "A new connected socket; the listening socket stays open on the same port."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chess server ke sockets ki ginti",
+      "stem": "Ek chess club ka server program ek TCP socket banata hai, use port 9000 par bind karke `listen` call karta hai. Phir chhe players connect karte hain. Program `accept` chhe baar call karta hai aur kuch bhi close nahi karta. Ab program ke kitne TCP sockets khule hain?",
+      "options": [
+        "6",
+        "1",
+        "7",
+        "12"
+      ],
+      "explanation": "**Listening socket** sirf naye connection request ka intezaar karta hai. Har `accept` ek client ke liye naya **connected socket** lautata hai. Listening socket khula rehta hai aur sunta rehta hai. To 1 listening socket aur 6 connected sockets hue: 1 + 6 = 7.\n\nSaaton ka local port 9000 hai. Yeh chalta hai kyunki connected socket ki pehchaan source IP, source port, destination IP aur destination port, chaaron se hoti hai, aur players wale sire alag hain.\n\n\"6\" galat hai kyunki pehla `accept` listening socket ko kharch nahi karta. \"1\" galat hai kyunki ek port number listening socket aur usse accept hue saare sockets me share hota hai. \"12\" galat hai kyunki TCP socket full duplex hai: wahi socket bhejta bhi hai aur paata bhi hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki listening socket hi pehle player ka connection ban jata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki ek port par ek hi socket ho sakta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "bhejne aur paane ke liye alag-alag socket gine"
+        }
+      ],
+      "revision_card": {
+        "front": "TCP server par `accept` kya lautata hai?",
+        "back": "Naya connected socket; listening socket usi port par khula rehta hai."
+      }
+    }
+  }
+}

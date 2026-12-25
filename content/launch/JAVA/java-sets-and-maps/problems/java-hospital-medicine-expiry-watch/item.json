@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hospital-medicine-expiry-watch",
+  "version": 1,
+  "title": "The medicine expiry watch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "collections",
+      "maps"
+    ],
+    "patterns": [
+      "treemap",
+      "sorted-map-views"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of head and tail views of a sorted map that stay linked to it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add day units`, `discard today`, `watch day` or `peek k`. Watches are numbered 1, 2, 3 in the order they appear, and `k` is a watch already made.",
+  "output_format": "For every `discard` print the number of units thrown. For every `peek` print `day units`, or `none` if that map is empty.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ day, today, units ≤ 1000000`\n- `1 ≤ k ≤` number of watches so far",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "today",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "units",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no `discard` and no `peek`, nothing is printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-returns-a-copy.java"
+      },
+      "expect": "WA",
+      "why": "A copy of the tail never sees later changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-today-thrown-too.java"
+      },
+      "expect": "WA",
+      "why": "headMap with true also throws the stock that expires today."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-watch-skips-its-day.java"
+      },
+      "expect": "WA",
+      "why": "tailMap with false leaves out the watched day itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-checks-every-day.java"
+      },
+      "expect": "TLE",
+      "why": "Every discard walks over the whole stock to find the old days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd 10 5\nwatch 8\npeek 1\nadd 9 2\npeek 1\ndiscard 10\n",
+          "expected": "10 5\n9 2\n2\n",
+          "explanation": "The watch from day 8 first sees day 10. Then stock of day 9 arrives and shows in the same watch. Discarding on day 10 throws only the 2 units of day 9."
+        },
+        {
+          "input": "5\nwatch 5\npeek 1\nadd 5 4\nadd 5 3\npeek 1\n",
+          "expected": "none\n5 7\n",
+          "explanation": "The watch is made on an empty store. Two deliveries for day 5 add up, and day 5 itself counts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ndiscard 1\n",
+          "note": "one discard on nothing"
+        },
+        {
+          "input": "1\nadd 1 1\n",
+          "note": "only an add"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 1000000 1000000\nwatch 1000000\ndiscard 1000000\npeek 1\n",
+          "note": "the largest day"
+        },
+        {
+          "input": "3\nadd 1 9\ndiscard 1\ndiscard 2\n",
+          "note": "first day thrown by day 2"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd 3 1\nadd 30 2\nwatch 2\ndiscard 20\npeek 1\nadd 1 5\n",
+          "note": "watch survives a discard that passes its day"
+        },
+        {
+          "input": "4\nwatch 10\nadd 9 1\npeek 1\ndiscard 100\n",
+          "note": "stock below the watched day never shows"
+        },
+        {
+          "input": "7\nwatch 1\nwatch 6\nadd 6 2\nadd 2 3\npeek 1\npeek 2\ndiscard 7\n",
+          "note": "two watches, one store"
+        },
+        {
+          "input": "7\nadd 4 4\nwatch 4\ndiscard 5\npeek 1\nadd 8 8\npeek 1\ndiscard 8\n",
+          "note": "empty again after discard, then refilled"
+        },
+        {
+          "input": "6\nadd 1 1000000\nadd 2 1000000\nadd 1 1000000\nwatch 1\npeek 1\ndiscard 3\n",
+          "note": "total past the int limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nwatch 1\nadd 2 2\nwatch 3\n",
+          "note": "nothing to print"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "tiny"
+        ],
+        [
+          2,
+          15,
+          "tiny"
+        ],
+        [
+          3,
+          20,
+          "tiny"
+        ],
+        [
+          4,
+          30,
+          "tiny"
+        ],
+        [
+          5,
+          30,
+          "mix"
+        ],
+        [
+          6,
+          30,
+          "mix"
+        ],
+        [
+          7,
+          40,
+          "mix"
+        ],
+        [
+          8,
+          40,
+          "mix"
+        ],
+        [
+          9,
+          50,
+          "mix"
+        ],
+        [
+          10,
+          30,
+          "rise"
+        ],
+        [
+          11,
+          40,
+          "rise"
+        ],
+        [
+          12,
+          50,
+          "rise"
+        ],
+        [
+          13,
+          60,
+          "rise"
+        ],
+        [
+          14,
+          8,
+          "tiny"
+        ],
+        [
+          15,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          "big"
+        ],
+        [
+          17,
+          60,
+          "mix"
+        ],
+        [
+          18,
+          60,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          45000,
+          "big"
+        ],
+        [
+          22,
+          45000,
+          "mix"
+        ],
+        [
+          23,
+          45000,
+          "rise"
+        ],
+        [
+          24,
+          45000,
+          "tiny"
+        ],
+        [
+          25,
+          60000,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "keep"
+        ],
+        [
+          32,
+          59999,
+          "keep"
+        ],
+        [
+          33,
+          58000,
+          "keep"
+        ],
+        [
+          34,
+          56000,
+          "keep"
+        ],
+        [
+          35,
+          60000,
+          "keep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A copy of part of the map is old as soon as the store changes.",
+    "A sorted map can give a window on itself: the part below a key and the part from a key on.",
+    "`tailMap(day)` includes `day`; `headMap(today)` excludes `today`, and clearing that view removes the entries from the real map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep plain pairs; search all days on every discard and peek."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n + q)",
+      "summary": "tailMap gives a live window; headMap gives exactly the expired part, which is summed and cleared."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Are headMap and tailMap copies?",
+    "back": "No, they are views of the same map: changes show on both sides, and clearing a view removes those entries. headMap(k) excludes k, tailMap(k) includes it."
+  },
+  "related": [
+    "java-fair-stall-nearest-finder",
+    "java-festival-contest-score-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dawai ki expiry par nazar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `add day units`, `discard today`, `watch day` ya `peek k` hai. Watches ka number 1, 2, 3 unke aane ke order mein hai, aur `k` pehle ban chuki watch hai.",
+      "output_format": "Har `discard` ke liye phenki gayi units print karo. Har `peek` ke liye `day units`, ya map khaali ho to `none`.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ day, today, units ≤ 1000000`\n- `1 ≤ k ≤` ab tak ki watches ki ginti",
+      "statement_rules": {
+        "output_when_empty": "Na `discard` ho na `peek`, to kuch print nahi hota."
+      },
+      "hints": [
+        "Map ke hisse ki copy store badalte hi purani ho jaati hai.",
+        "Sorted map apne upar ek khidki de sakta hai: kisi key se neeche wala hissa, aur key se aage wala.",
+        "`tailMap(day)` mein `day` shamil hai; `headMap(today)` mein `today` nahi, aur us view ko clear karne se asli map se entries hat jaati hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saade pairs rakho; har discard aur peek par saare days dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "tailMap ek live khidki deta hai; headMap theek expired hissa deta hai, jise jodo aur clear karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Day 8 wali watch pehle day 10 dekhti hai. Phir day 9 ka stock aata hai aur usi watch mein dikhta hai. Day 10 par discard sirf day 9 ki 2 units phenkta hai."
+            },
+            {
+              "explanation": "Watch khaali store par banti hai. Day 5 ki do deliveries jud jaati hain, aur day 5 khud gina jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kya headMap aur tailMap copy hain?",
+        "back": "Nahi, ye usi map ke view hain: badlav dono taraf dikhte hain, aur view clear karne se wo entries hat jaati hain. headMap(k) mein k nahi, tailMap(k) mein hai."
+      }
+    }
+  }
+}

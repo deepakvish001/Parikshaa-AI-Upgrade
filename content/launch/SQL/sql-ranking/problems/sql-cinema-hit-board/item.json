@@ -1,0 +1,199 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-hit-board",
+  "version": 1,
+  "title": "The hit board in every cinema",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "top-n-per-group",
+      "rank"
+    ],
+    "extra": [
+      "ties",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cinema chain prints a **hit board** in every cinema: the shows that finished in the first three places by tickets sold.\n\n**Table** `shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `cinema` | TEXT, not null | Cinema name |\n| `film` | TEXT, not null | |\n| `tickets` | INTEGER | Tickets sold; **NULL if the show was cancelled** |\n\nPlaces work like a race. A show's `place` is 1 plus the number of shows **in the same cinema** that sold more tickets. So shows with equal tickets share a place, and the places they use up are skipped: two shows in first place mean the next show is third. Every show with `place` 3 or better is on the board. Cancelled shows are never placed. A show with 0 tickets is not cancelled.\n\n**Task:** return `cinema`, `place`, `show_id`, `film` and `tickets`. Sort by `cinema`, then `place`, then `show_id`, all ascending.",
+  "schema_sql": "CREATE TABLE shows (\n  show_id INTEGER PRIMARY KEY,\n  cinema TEXT NOT NULL,\n  film TEXT NOT NULL,\n  tickets INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Galaxy', 'Red Kite', 210), (2, 'Galaxy', 'Chai Break', 120), (3, 'Galaxy', 'Monsoon Mail', 180), (4, 'Galaxy', 'Night Shift', 95), (5, 'Galaxy', 'The Last Ferry', 120), (6, 'Galaxy', 'Red Kite', NULL), (7, 'Regal', 'Chai Break', 75), (8, 'Regal', 'Red Kite', 140), (9, 'Regal', 'Night Shift', 60), (10, 'Regal', 'Monsoon Mail', 30);",
+      "explanation": "At Galaxy the two 120-ticket shows share place 3, and the cancelled show is ignored. Regal has places 1, 2 and 3.",
+      "expected": "Galaxy\t1\t1\tRed Kite\t210\nGalaxy\t2\t3\tMonsoon Mail\t180\nGalaxy\t3\t2\tChai Break\t120\nGalaxy\t3\t5\tThe Last Ferry\t120\nRegal\t1\t8\tRed Kite\t140\nRegal\t2\t7\tChai Break\t75\nRegal\t3\t9\tNight Shift\t60\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "cancellations",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Galaxy', 'Film A', NULL), (2, 'Galaxy', 'Film B', 50), (3, 'Galaxy', 'Film C', NULL), (4, 'Regal', 'Film A', NULL), (5, 'Regal', 'Film B', NULL), (6, 'Vista', 'Film C', 0), (7, 'Vista', 'Film A', NULL), (8, 'Vista', 'Film B', 9);"
+    },
+    {
+      "id": "shared-first",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Galaxy', 'Film A', 200), (2, 'Galaxy', 'Film B', 200), (3, 'Galaxy', 'Film C', 150), (4, 'Galaxy', 'Film A', 140), (5, 'Regal', 'Film B', 90), (6, 'Regal', 'Film C', 80), (7, 'Regal', 'Film A', 80), (8, 'Regal', 'Film B', 80), (9, 'Regal', 'Film C', 70);"
+    },
+    {
+      "id": "full-house-everywhere",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Galaxy', 'Film A', 100), (2, 'Galaxy', 'Film B', 100), (3, 'Galaxy', 'Film C', 100), (4, 'Galaxy', 'Film A', 100), (5, 'Galaxy', 'Film B', 100), (6, 'Galaxy', 'Film C', 100), (7, 'Regal', 'Film A', 100), (8, 'Regal', 'Film B', 100);"
+    },
+    {
+      "id": "small-cinemas",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Galaxy', 'Film A', 40), (2, 'Regal', 'Film B', 15), (3, 'Regal', 'Film C', 90);"
+    },
+    {
+      "id": "zero-sales",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Galaxy', 'Film A', 0), (2, 'Galaxy', 'Film B', 0), (3, 'Galaxy', 'Film C', 0), (4, 'Galaxy', 'Film A', 0), (5, 'Regal', 'Film B', 1), (6, 'Regal', 'Film C', 0), (7, 'Regal', 'Film A', 0), (8, 'Vista', 'Film B', 500), (9, 'Vista', 'Film C', 499), (10, 'Vista', 'Film A', 498), (11, 'Vista', 'Film B', 497);"
+    },
+    {
+      "id": "one-cinema-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Vista', 'Film A', 10), (2, 'Vista', 'Film B', 20), (3, 'Vista', 'Film C', 30), (4, 'Vista', 'Film A', 40), (5, 'Vista', 'Film B', 50), (6, 'Vista', 'Film C', 60), (7, 'Vista', 'Film A', 30), (8, 'Vista', 'Film B', 50);"
+    },
+    {
+      "id": "weekend",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 6 900 60"
+      }
+    },
+    {
+      "id": "festival",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 25 3000 300"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-ahead.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-dense-places.sql"
+      },
+      "why": "DENSE_RANK does not skip places after a tie, so extra shows get on the board."
+    },
+    {
+      "src": {
+        "$file": "wrong-places-cancelled.sql"
+      },
+      "why": "Cancelled shows are placed too and appear when a cinema has few real shows."
+    },
+    {
+      "src": {
+        "$file": "wrong-third-value-cutoff.sql"
+      },
+      "why": "A cinema with fewer than three shows has no third value, so it vanishes."
+    }
+  ],
+  "starter": "-- cinema, place, show_id, film, tickets for places 1 to 3 in each cinema.\nSELECT cinema, 1 AS place, show_id, film, tickets\nFROM shows;",
+  "hints": [
+    "The place starts again in every cinema, and cancelled shows take no part.",
+    "Equal tickets share a place and the next place is skipped, like a race result.",
+    "Use `RANK() OVER (PARTITION BY cinema ORDER BY tickets DESC)` in a CTE, then keep `place <= 3`."
+  ],
+  "approaches": [
+    {
+      "name": "RANK per cinema",
+      "summary": "Rank the shows inside each cinema and keep places up to 3."
+    },
+    {
+      "name": "Count the shows ahead",
+      "summary": "A show is on the board when fewer than three shows of its cinema sold more."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "RANK or DENSE_RANK for race-style places with ties?",
+    "back": "RANK: it is 1 plus the number of rows ahead, so places are skipped after a tie."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har cinema ka hit board",
+      "stem": "Ek cinema chain har cinema me **hit board** chhapti hai: wo shows jo tickets ke hisaab se pehle teen places par rahe.\n\n**Table** `shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `cinema` | TEXT, not null | Cinema ka naam |\n| `film` | TEXT, not null | |\n| `tickets` | INTEGER | Bike hue tickets; **NULL agar show cancel hua** |\n\nPlaces race jaise chalte hain. Kisi show ka `place` hai 1 plus **usi cinema** ke un shows ki ginti jinke tickets zyada bike. Yaani barabar tickets wale shows ek place share karte hain, aur unse bhare places skip ho jaate hain: pehle place par do shows hon to agla show teesre par hai. `place` 3 ya behtar wala har show board par aata hai. Cancel shows ko kabhi place nahi milta. 0 tickets wala show cancel nahi hai.\n\n**Task:** `cinema`, `place`, `show_id`, `film` aur `tickets` return karo. `cinema`, phir `place`, phir `show_id`, sab ascending sort karo.",
+      "hints": [
+        "Place har cinema me nayi shuru hoti hai, aur cancel shows hissa nahi lete.",
+        "Barabar tickets ek place share karte hain aur agli place skip hoti hai, race result jaise.",
+        "CTE me `RANK() OVER (PARTITION BY cinema ORDER BY tickets DESC)` lagao, phir `place <= 3` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "RANK per cinema",
+          "summary": "Har cinema ke andar shows ko rank do aur 3 tak ke places rakho."
+        },
+        {
+          "name": "Count the shows ahead",
+          "summary": "Show board par hai jab uske cinema ke teen se kam shows ke tickets usse zyada hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ties wale race-style places ke liye RANK ya DENSE_RANK?",
+        "back": "RANK: ye 1 plus aage wali rows hai, isliye tie ke baad places skip hote hain."
+      }
+    }
+  }
+}

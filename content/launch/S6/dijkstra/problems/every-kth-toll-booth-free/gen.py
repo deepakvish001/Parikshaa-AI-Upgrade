@@ -28,6 +28,38 @@ def edges(n, m, connected=False, directed=False):
     return out
 
 
+def stale(n, m):
+    # town 1 reaches a busy town by k ways, each found cheaper than the one before,
+    # so a search that does not skip old heap entries scans its d roads k times
+    k = min((n - 2) // 2, m // 3)
+    d = k
+    hub = k + 2
+    es = [(1, i + 1, i) for i in range(1, k + 1)]
+    es += [(i + 1, hub, 2 * (k - i) + 1) for i in range(1, k + 1)]
+    es += [(hub, hub + j, rng.randint(1, 9)) for j in range(1, d + 1)]
+    return hub + d, es
+
+
+# Args: seed then the sizes read below; kind (A[4]) may also be one of
+#   stale: old heap entries make a careless search very slow
+#   big: a long line of largest tolls with k = 10, the money passes 32 bits
+#   bounce: a dear last highway, he must drive to and fro so that its booth is free
+if A[4] in ('stale', 'big', 'bounce'):
+    n, m, kind = A[1], A[2], A[4]
+    k = A[3]
+    if kind == "stale":
+        n, es = stale(n, m)
+    elif kind == "big":
+        es = [(i, i + 1, 10**6) for i in range(1, n)]
+    else:
+        es = [(i, i + 1, rng.randint(1, 3)) for i in range(1, n - 1)] + [(n - 1, n, 10**6)]
+        rng.shuffle(es)
+    print(n, len(es), k)
+    for u, v, w in es:
+        print(u, v, w)
+    sys.exit()
+
+
 n, m, k, kind, top = A[1], A[2], A[3], A[4], A[5]
 if kind == "path":
     es = [(i, i + 1) for i in range(n - 1, 0, -1)]

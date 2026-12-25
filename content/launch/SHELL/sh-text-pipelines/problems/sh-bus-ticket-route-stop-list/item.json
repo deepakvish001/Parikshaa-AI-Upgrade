@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-bus-ticket-route-stop-list",
+  "version": 1,
+  "title": "Stops on the ticket roll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "sorting",
+      "text-processing"
+    ],
+    "patterns": [
+      "cut",
+      "sort-unique"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of cutting columns and removing repeated lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each `ticket,route,stop`. Ticket numbers are `T1`, `T2`, ... and stop names use small letters only.",
+  "output_format": "The different `route,stop` pairs in order, one a line, then the line `pairs: k`, where `k` is how many there are.",
+  "constraints": "- `0 ≤ n ≤ 20000`\n- `1 ≤ route ≤ 999`\n- `1 ≤ length of a stop name ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "route",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "stop",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no tickets, print only `pairs: 0`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-routes-in-text-order.sh"
+      },
+      "expect": "WA",
+      "why": "`sort -u` alone compares text, so route `42` comes before route `7`."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unique-by-route-only.sh"
+      },
+      "expect": "WA",
+      "why": "With `-u`, lines with equal keys count as repeats, and the only key is the route."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-uniq-before-sort.sh"
+      },
+      "expect": "WA",
+      "why": "`uniq` removes only repeats that are next to each other, and the lines are not sorted yet."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nT1,12,market\nT2,15,depot\nT3,12,market\nT4,12,lake\n",
+          "expected": "12,lake\n12,market\n15,depot\npairs: 3\n",
+          "explanation": "Two tickets were sold at `market` on route 12, so that pair is printed once."
+        },
+        {
+          "input": "5\nT1,42,gate\nT2,7,gate\nT3,42,gate\nT4,7,park\nT5,7,gate\n",
+          "expected": "7,gate\n7,park\n42,gate\npairs: 3\n",
+          "explanation": "Route 7 comes before route 42. `gate` is printed for both routes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "no tickets"
+        },
+        {
+          "input": "1\nT1,3,depot\n",
+          "note": "one ticket"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nT1,999,a\nT2,1,a\n",
+          "note": "smallest and largest route"
+        },
+        {
+          "input": "2\nT1,5,abcdefghij\nT2,5,a\n",
+          "note": "longest stop name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nT1,8,mill\nT2,8,mill\nT3,8,mill\nT4,8,mill\n",
+          "note": "every ticket the same"
+        },
+        {
+          "input": "5\nT1,2,b\nT2,2,c\nT3,3,b\nT4,2,b\nT5,2,c\n",
+          "note": "repeats far apart"
+        },
+        {
+          "input": "4\nT1,100,x\nT2,20,x\nT3,3,x\nT4,11,x\n",
+          "note": "routes of different lengths"
+        },
+        {
+          "input": "3\nT1,4,parking\nT2,4,park\nT3,4,par\n",
+          "note": "a stop name that starts another"
+        },
+        {
+          "input": "4\nT1,6,d\nT2,6,c\nT3,6,b\nT4,6,a\n",
+          "note": "one route many stops"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nT1,1,a\nT2,1,a\nT3,1,a\n",
+          "note": "many tickets give one line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "one"
+        ],
+        [
+          2,
+          5,
+          "stops"
+        ],
+        [
+          3,
+          6,
+          "routes"
+        ],
+        [
+          4,
+          7,
+          "many"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          "one"
+        ],
+        [
+          7,
+          10,
+          "stops"
+        ],
+        [
+          8,
+          11,
+          "routes"
+        ],
+        [
+          9,
+          3,
+          "many"
+        ],
+        [
+          10,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          "one"
+        ],
+        [
+          12,
+          6,
+          "stops"
+        ],
+        [
+          13,
+          7,
+          "routes"
+        ],
+        [
+          14,
+          8,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "many"
+        ],
+        [
+          23,
+          19999,
+          "stops"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "one"
+        ],
+        [
+          32,
+          20000,
+          "routes"
+        ],
+        [
+          33,
+          20000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First throw away the column you do not need.",
+    "`cut` picks fields of a line, and `sort` can remove repeated lines.",
+    "Keep fields 2 and 3 with `cut`, then sort by the first of them as a number and the second as text, with `-u`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep a list of pairs seen and search it for every ticket, then order the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Cut away the ticket number and let one sort with two keys and -u order the pairs and drop repeats."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you list the different values of some columns, in order?",
+    "back": "Pick the columns with `cut -d, -f2,3`, then `sort -u`; the keys given to `sort` decide what counts as a repeat."
+  },
+  "related": [
+    "sh-runs-board-lowest-first",
+    "sh-bus-boarding-back-rows-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket roll ke stops",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek `ticket,route,stop`. Ticket numbers `T1`, `T2`, ... hain aur stop names sirf small letters mein hain.",
+      "output_format": "Alag `route,stop` pairs order mein, har line par ek, phir line `pairs: k`, jahan `k` unki ginti hai.",
+      "constraints": "- `0 ≤ n ≤ 20000`\n- `1 ≤ route ≤ 999`\n- `1 ≤ length of a stop name ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Koi ticket na ho to sirf `pairs: 0` print karo."
+      },
+      "hints": [
+        "Pehle wo column hatao jiski zaroorat nahi.",
+        "`cut` line ke fields chunta hai, aur `sort` repeat hone wali lines hata sakta hai.",
+        "`cut` se field 2 aur 3 rakho, phir pehle ko number aur doosre ko text ki tarah sort karo, `-u` ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dekhe hue pairs ki list rakho, har ticket par usmein dhoondo, phir list order karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ticket number cut karo aur do keys aur -u wale ek sort se order bhi ho jaaye aur repeats bhi hat jaayein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Route 12 ke `market` par do tickets bike, isliye wo pair ek baar print hota hai."
+            },
+            {
+              "explanation": "Route 7, route 42 se pehle aata hai. `gate` dono routes ke liye print hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch columns ki alag alag values order mein kaise nikaalte ho?",
+        "back": "`cut -d, -f2,3` se columns chuno, phir `sort -u`; `sort` ko di gayi keys tay karti hain ki repeat kya hai."
+      }
+    }
+  }
+}

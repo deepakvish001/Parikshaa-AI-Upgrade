@@ -1,7 +1,7 @@
 {
   "schema": "parikshaa.content/dsa-problem@1",
   "slug": "next-bigger-same-digits",
-  "version": 2,
+  "version": 3,
   "title": "Next bigger with the same digits",
   "tier": "public",
   "text_language": "en",
@@ -43,7 +43,7 @@
   },
   "input_format": "The first line has one integer `t`: the number of token numbers.\n\nEach of the next `t` lines has one integer `n`.",
   "output_format": "Print `t` lines. Line `q` is the smallest number bigger than the `q`-th `n` that uses exactly the same digits, or `-1` if there is none.",
-  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`, written without leading zeros.\n- Every answer other than `-1` has as many digits as `n`, at most 18, so it fits in a signed 64-bit integer. In JavaScript, work on the digit string (`n` can pass `2^53`).",
+  "constraints": "- `1 \u2264 t \u2264 10^4`\n- `1 \u2264 n \u2264 10^18`, written without leading zeros.\n- Every answer other than `-1` has as many digits as `n`, at most 18, so it fits in a signed 64-bit integer. In JavaScript, work on the digit string (`n` can pass `2^53`).",
   "constraints_structured": [
     {
       "name": "t",
@@ -165,7 +165,34 @@
         "$file": "solutions/wrong-count-up.cpp"
       },
       "expect": "TLE",
-      "why": "Counts up from n + 1 and checks the sorted digits of each number: correct, but for 199999999999999999 the answer is about 7.2 · 10^17 steps away."
+      "why": "Counts up from n + 1 and checks the sorted digits of each number: correct, but for 199999999999999999 the answer is about 7.2 \u00b7 10^17 steps away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-pivot.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the pivot with > instead of >=, so equal digits count as a rise and the answer is wrong or unchanged."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-double.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads n as a double, which cannot hold 17 or 18 digits exactly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-permutations.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every arrangement of the digits: 18 digits have far too many."
     }
   ],
   "generators": [
@@ -198,7 +225,7 @@
         {
           "input": "4\n1432\n4321\n115\n12543\n",
           "expected": "2134\n-1\n151\n13245\n",
-          "explanation": "1432: the pivot is 1 (the first digit from the right that is smaller than the one after it); the smallest bigger digit to its right is 2; swap to 2431 and reverse the tail 431 to 134: 2134. 4321 never goes up from the right, so it is already the largest: -1. 115 → 151. 12543 → 13245."
+          "explanation": "1432: the pivot is 1 (the first digit from the right that is smaller than the one after it); the smallest bigger digit to its right is 2; swap to 2431 and reverse the tail 431 to 134: 2134. 4321 never goes up from the right, so it is already the largest: -1. 115 \u2192 151. 12543 \u2192 13245."
         },
         {
           "input": "3\n120\n210\n2147483647\n",
@@ -270,7 +297,7 @@
       "tests": [
         {
           "input": "4\n120\n210\n102\n201\n",
-          "note": "zeros: 120 → 201, 210 → -1"
+          "note": "zeros: 120 \u2192 201, 210 \u2192 -1"
         },
         {
           "input": "3\n1243\n1342\n2341\n",
@@ -465,7 +492,7 @@
       "tests": [
         {
           "input": "1\n199999999999999999\n",
-          "note": "one number whose answer is about 7.2 · 10^17 above it: counting up never ends"
+          "note": "one number whose answer is about 7.2 \u00b7 10^17 above it: counting up never ends"
         }
       ],
       "gen": "gen",
@@ -518,6 +545,34 @@
           16,
           19,
           "tail"
+        ],
+        [
+          401,
+          10000,
+          8,
+          19,
+          "plateau"
+        ],
+        [
+          402,
+          10000,
+          12,
+          19,
+          "plateau"
+        ],
+        [
+          403,
+          10000,
+          18,
+          18,
+          "high"
+        ],
+        [
+          404,
+          10000,
+          18,
+          18,
+          "high"
         ]
       ]
     },
@@ -564,15 +619,15 @@
   "approaches": [
     {
       "name": "brute",
-      "time": "O(gap · d log d) per number",
+      "time": "O(gap \u00b7 d log d) per number",
       "space": "O(d)",
       "summary": "Count up from n + 1 and stop at the first number whose sorted digits equal those of n, or at the next power of ten (-1). Correct, but the gap can be about 10^18."
     },
     {
       "name": "optimal",
-      "time": "O(d) per number, d ≤ 19 digits",
+      "time": "O(d) per number, d \u2264 19 digits",
       "space": "O(d)",
-      "summary": "Next permutation on the digits: find the pivot p (first d[p] < d[p + 1] from the right; none → -1), find q, the rightmost digit bigger than d[p], swap them, and reverse d[p + 1..]. The result is the smallest arrangement bigger than n."
+      "summary": "Next permutation on the digits: find the pivot p (first d[p] < d[p + 1] from the right; none \u2192 -1), find q, the rightmost digit bigger than d[p], swap them, and reverse d[p + 1..]. The result is the smallest arrangement bigger than n."
     }
   ],
   "editorial": {
@@ -682,8 +737,8 @@
     }
   ],
   "revision_card": {
-    "front": "Smallest number bigger than n (≤ 10^18) with the same digits, or -1. The three steps, and the four traps?",
-    "back": "Pivot p: first from the right with d[p] < d[p+1] (scan with >=); none → -1. Partner q: rightmost with d[q] > d[p] (scan with <=). Swap, reverse d[p+1..]. O(digits). Traps: printing the wrapped smallest instead of -1, int instead of 64-bit, swapping with the first bigger digit instead of the smallest bigger, counting up (TLE)."
+    "front": "Smallest number bigger than n (\u2264 10^18) with the same digits, or -1. The three steps, and the four traps?",
+    "back": "Pivot p: first from the right with d[p] < d[p+1] (scan with >=); none \u2192 -1. Partner q: rightmost with d[q] > d[p] (scan with <=). Swap, reverse d[p+1..]. O(digits). Traps: printing the wrapped smallest instead of -1, int instead of 64-bit, swapping with the first bigger digit instead of the smallest bigger, counting up (TLE)."
   },
   "related": [
     "next-roll-number",
@@ -698,7 +753,7 @@
       },
       "input_format": "Pehli line me ek integer `t`: token numbers ki ginti.\n\nAgli `t` lines me har line par ek integer `n`.",
       "output_format": "`t` lines print karo. Line `q` me `q`-ve `n` se bada sabse chhota number jo bilkul same digits use kare, ya `-1` agar aisa koi nahi.",
-      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^18`, bina leading zeros ke likha hua.\n- `-1` ke alawa har jawab me `n` jitne digits hain, zyada se zyada 18, to wo signed 64-bit integer me fit hota hai. JavaScript me digit string par kaam karo (`n` `2^53` paar kar sakta hai).",
+      "constraints": "- `1 \u2264 t \u2264 10^4`\n- `1 \u2264 n \u2264 10^18`, bina leading zeros ke likha hua.\n- `-1` ke alawa har jawab me `n` jitne digits hain, zyada se zyada 18, to wo signed 64-bit integer me fit hota hai. JavaScript me digit string par kaam karo (`n` `2^53` paar kar sakta hai).",
       "statement_rules": {
         "output_when_empty": "Agar digits ki koi arrangement n se badi nahi (right se padhne par digits kabhi nahi badhte), to -1 print karo.",
         "no_answer": "-1 print karo.",
@@ -716,7 +771,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Digits par next permutation: pivot p dhoondho (right se pehla d[p] < d[p + 1]; nahi mila → -1), q dhoondho, d[p] se bada sabse right digit, dono swap karo, aur d[p + 1..] ulta karo. Nateeja n se badi sabse chhoti arrangement hai."
+          "summary": "Digits par next permutation: pivot p dhoondho (right se pehla d[p] < d[p + 1]; nahi mila \u2192 -1), q dhoondho, d[p] se bada sabse right digit, dono swap karo, aur d[p + 1..] ulta karo. Nateeja n se badi sabse chhoti arrangement hai."
         }
       ],
       "editorial": {
@@ -727,7 +782,7 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "1432: pivot 1 hai (right se pehla digit jo apne baad waale se chhota hai); uske right me sabse chhota bada digit 2 hai; swap karke 2431 aur tail 431 ulti karke 134: 2134. 4321 right se kabhi nahi badhta, to wo pehle se sabse bada hai: -1. 115 → 151. 12543 → 13245."
+              "explanation": "1432: pivot 1 hai (right se pehla digit jo apne baad waale se chhota hai); uske right me sabse chhota bada digit 2 hai; swap karke 2431 aur tail 431 ulti karke 134: 2134. 4321 right se kabhi nahi badhta, to wo pehle se sabse bada hai: -1. 115 \u2192 151. 12543 \u2192 13245."
             },
             {
               "explanation": "120: pivot 1 hai, uska saathi 2: swap ke baad 210, phir tail 10 ulti karke 201. 210 right se kabhi nahi badhta: -1. 2147483647 sabse bada int hai; uske digits waala agla number, 2147483674, int me fit nahi hota, to 64 bits lo."
@@ -764,8 +819,8 @@
         }
       ],
       "revision_card": {
-        "front": "n (≤ 10^18) se bada sabse chhota number same digits ke saath, ya -1. Teen kadam, aur chaar jaal?",
-        "back": "Pivot p: right se pehla jahan d[p] < d[p+1] (>= se scan); nahi mila → -1. Saathi q: sabse right jahan d[q] > d[p] (<= se scan). Swap, d[p+1..] ulta. O(digits). Jaal: -1 ki jagah ghooma hua sabse chhota print karna, 64-bit ki jagah int, sabse chhote bade ki jagah pehle bade digit se swap, upar ginna (TLE)."
+        "front": "n (\u2264 10^18) se bada sabse chhota number same digits ke saath, ya -1. Teen kadam, aur chaar jaal?",
+        "back": "Pivot p: right se pehla jahan d[p] < d[p+1] (>= se scan); nahi mila \u2192 -1. Saathi q: sabse right jahan d[q] > d[p] (<= se scan). Swap, d[p+1..] ulta. O(digits). Jaal: -1 ki jagah ghooma hua sabse chhota print karna, 64-bit ki jagah int, sabse chhote bade ki jagah pehle bade digit se swap, upar ginna (TLE)."
       }
     }
   }

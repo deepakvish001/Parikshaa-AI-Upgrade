@@ -1,0 +1,897 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mango-ring-path-slabs",
+  "version": 1,
+  "title": "The ring path round the old mango tree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "heap",
+      "binary-search"
+    ],
+    "patterns": [
+      "slope-trick",
+      "convex-search",
+      "circular-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of stone slabs in a ring round a mango tree, with our own numbers and tests; the slope trick and the convexity of a partial minimum are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `height[1], ..., height[n]`. The third line has `n` integers `gap[1], ..., gap[n]`.",
+  "output_format": "Print one integer: the least cost in rupees.",
+  "constraints": "- `3 ≤ n ≤ 5 · 10^3`\n- `0 ≤ height[i] ≤ 10^9`\n- `0 ≤ gap[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 5000
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the cart can already roll round the ring, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-slab-stays.cpp"
+      },
+      "expect": "WA",
+      "why": "Leaves slab 1 at its own height and solves the open row from there, but the best ring often moves slab 1 too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-nearest-bend-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Closes the ring by paying only for the farthest bend point; every bend point on the wrong side makes the function one step steeper, so all of them count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-gaps-summed-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the cost in 32 bits, but 5000 slabs can cost about 10^12 rupees."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-start-heights-from-the-slabs.cpp"
+      },
+      "expect": "WA",
+      "why": "Tries only the present heights as the height of slab 1; the best height can be a present height plus or minus some gaps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-start-height.py"
+      },
+      "expect": "TLE",
+      "why": "Runs the open row for every possible height of slab 1, up to a billion runs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n10 5 19 1\n4 2 6 6\n",
+          "expected": "15\n",
+          "explanation": "The heights 10, 8, 10, 4 work. The changes are 0, 3, 9 and 3 cm, 15 in all. Slab 4 and slab 1 differ by 6, which is just allowed."
+        },
+        {
+          "input": "5\n12 1 6 19 20\n2 6 1 3 5\n",
+          "expected": "24\n",
+          "explanation": "The heights 12, 10, 15, 16, 17 work. The changes are 0, 9, 9, 3 and 3 cm, 24 in all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 5 6\n1 1 2\n",
+          "note": "three slabs that already fit"
+        },
+        {
+          "input": "3\n1 9 4\n0 0 0\n",
+          "note": "three slabs that must all be equal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0 0\n0 0 0\n",
+          "note": "all heights 0 and no difference allowed"
+        },
+        {
+          "input": "3\n60 0 60\n60 60 60\n",
+          "note": "full heights and gaps"
+        },
+        {
+          "input": "3\n60 0 60\n0 0 0\n",
+          "note": "full heights, no gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 2 4 6 8\n2 2 2 2 2\n",
+          "note": "the open row fits, only the last pair does not"
+        },
+        {
+          "input": "6\n20 3 3 3 3 3\n1 1 1 1 1 1\n",
+          "note": "only slab 1 is wrong"
+        },
+        {
+          "input": "6\n0 9 9 9 9 9\n1 0 1 0 1 0\n",
+          "note": "slab 1 is too low"
+        },
+        {
+          "input": "4\n0 10 0 10\n3 0 3 0\n",
+          "note": "the best height of slab 1 is no present height"
+        },
+        {
+          "input": "6\n1 8 2 9 3 7\n0 0 4 0 0 1\n",
+          "note": "two groups that must be level inside"
+        },
+        {
+          "input": "5\n9 1 8 2 7\n1 1 1 1 60\n",
+          "note": "one gap is free, the ring is an open row"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n0 60 0 60 0 60 0 60\n0 0 0 0 0 0 0 0\n",
+          "note": "the largest cost that 8 slabs of 0 and 60 cm can have"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          9,
+          3,
+          "rand"
+        ],
+        [
+          2,
+          5,
+          8,
+          2,
+          "rand"
+        ],
+        [
+          3,
+          6,
+          9,
+          4,
+          "rand"
+        ],
+        [
+          4,
+          7,
+          6,
+          2,
+          "rand"
+        ],
+        [
+          5,
+          3,
+          12,
+          3,
+          "rand"
+        ],
+        [
+          6,
+          5,
+          9,
+          3,
+          "tight"
+        ],
+        [
+          7,
+          6,
+          7,
+          5,
+          "tight"
+        ],
+        [
+          8,
+          4,
+          12,
+          4,
+          "same"
+        ],
+        [
+          9,
+          7,
+          9,
+          1,
+          "same"
+        ],
+        [
+          10,
+          6,
+          9,
+          0,
+          "zero"
+        ],
+        [
+          11,
+          5,
+          12,
+          3,
+          "up"
+        ],
+        [
+          12,
+          7,
+          8,
+          1,
+          "up"
+        ],
+        [
+          13,
+          6,
+          9,
+          2,
+          "down"
+        ],
+        [
+          14,
+          5,
+          9,
+          3,
+          "alt"
+        ],
+        [
+          15,
+          7,
+          6,
+          1,
+          "alt"
+        ],
+        [
+          16,
+          6,
+          12,
+          2,
+          "first"
+        ],
+        [
+          17,
+          7,
+          9,
+          1,
+          "first"
+        ],
+        [
+          18,
+          5,
+          12,
+          3,
+          "low"
+        ],
+        [
+          19,
+          7,
+          9,
+          1,
+          "low"
+        ],
+        [
+          20,
+          7,
+          10,
+          3,
+          "hill"
+        ],
+        [
+          21,
+          6,
+          12,
+          5,
+          "hill"
+        ],
+        [
+          22,
+          7,
+          9,
+          4,
+          "two"
+        ],
+        [
+          23,
+          6,
+          9,
+          3,
+          "two"
+        ],
+        [
+          24,
+          5,
+          9,
+          2,
+          "door"
+        ],
+        [
+          25,
+          7,
+          12,
+          2,
+          "door"
+        ],
+        [
+          26,
+          8,
+          6,
+          2,
+          "rand"
+        ],
+        [
+          27,
+          8,
+          7,
+          1,
+          "rand"
+        ],
+        [
+          28,
+          4,
+          14,
+          5,
+          "rand"
+        ],
+        [
+          29,
+          3,
+          9,
+          2,
+          "two"
+        ],
+        [
+          30,
+          8,
+          6,
+          3,
+          "hill"
+        ],
+        [
+          31,
+          6,
+          10,
+          1,
+          "rand"
+        ],
+        [
+          32,
+          7,
+          8,
+          3,
+          "tight"
+        ],
+        [
+          33,
+          5,
+          14,
+          2,
+          "first"
+        ],
+        [
+          34,
+          6,
+          11,
+          1,
+          "low"
+        ],
+        [
+          35,
+          8,
+          5,
+          1,
+          "alt"
+        ],
+        [
+          36,
+          4,
+          13,
+          2,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          5000,
+          1000000000,
+          1000000,
+          "rand"
+        ],
+        [
+          102,
+          5000,
+          1000000000,
+          1000000000,
+          "rand"
+        ],
+        [
+          103,
+          5000,
+          1000000000,
+          100000000,
+          "rand"
+        ],
+        [
+          104,
+          5000,
+          1000,
+          3,
+          "rand"
+        ],
+        [
+          105,
+          5000,
+          1000000000,
+          10000000,
+          "two"
+        ],
+        [
+          106,
+          4999,
+          1000000000,
+          200000,
+          "up"
+        ],
+        [
+          107,
+          5000,
+          1000000000,
+          50000,
+          "down"
+        ],
+        [
+          108,
+          4999,
+          1000000,
+          1000,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          5000,
+          1000000000,
+          0,
+          "zero"
+        ],
+        [
+          202,
+          5000,
+          1000000000,
+          300000,
+          "alt"
+        ],
+        [
+          203,
+          5000,
+          1000000000,
+          100000,
+          "door"
+        ],
+        [
+          204,
+          5000,
+          1000000000,
+          1000,
+          "first"
+        ],
+        [
+          205,
+          5000,
+          1000000000,
+          100000,
+          "low"
+        ],
+        [
+          206,
+          5000,
+          1000000000,
+          400000,
+          "hill"
+        ],
+        [
+          207,
+          5000,
+          1000000000,
+          0,
+          "alt"
+        ],
+        [
+          208,
+          5000,
+          1000000000,
+          1000000000,
+          "alt"
+        ],
+        [
+          209,
+          4999,
+          1000000000,
+          1,
+          "same"
+        ],
+        [
+          210,
+          5000,
+          1000000000,
+          200000,
+          "same"
+        ],
+        [
+          211,
+          200,
+          1000000000,
+          10000000,
+          "rand"
+        ],
+        [
+          212,
+          150,
+          1000000,
+          5000,
+          "two"
+        ],
+        [
+          213,
+          3,
+          1000000000,
+          0,
+          "alt"
+        ],
+        [
+          214,
+          3,
+          1000000000,
+          1000000000,
+          "alt"
+        ],
+        [
+          215,
+          8,
+          1000000000,
+          0,
+          "alt"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What makes the ring harder than an open row of slabs? Which single number, once you fix it, cuts the ring open?",
+    "Let slab `1` get the height `v`, and let `cost(v)` be the least total. For one `v` this is an open row whose two ends are known, and two heaps of bend points solve it. How does `cost(v)` look as `v` grows?",
+    "All costs and all limits are convex in all heights together, so `cost(v)` is convex too. Compare `cost(mid)` with `cost(mid + 1)` and halve the range. At the end of the row, do not take the lowest point: read the function at `v` itself, so add the distance to every bend point on the wrong side of `v`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · T^3), T is the range of heights",
+      "space": "O(T)",
+      "summary": "Try every height of slab 1. For each one fill a table slab by slab with the least cost for every height, and accept only the last heights that fit slab 1 again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n log H), H is the largest height",
+      "space": "O(n)",
+      "summary": "The least cost with slab 1 fixed at v is convex in v, so binary search finds the best v. For one v, two heaps of bend points walk along the open row and the function is read at v at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mango-ring-path-slabs-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The height of slab 1 is searched between 1 and 19 by comparing two neighbouring heights each time. The least cost is 15.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "height",
+          "gap",
+          "lo",
+          "hi",
+          "mid"
+        ],
+        "steps": {
+          "try": {
+            "caption": "The best height of slab 1 is between {lo} and {hi}. Compare the cost of the ring with slab 1 at {mid} and at {mid+1}.",
+            "focus": {
+              "layer": "height",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "The range has shrunk to one height. The cost there is printed: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "height",
+            "layer": "array",
+            "label": "present heights of the slabs",
+            "value": "height"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "mid"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A slope-trick row is closed into a ring. How do you handle the last pair?",
+    "back": "Fix the first value `v`. The minimum over all the others is convex in `v`, so binary search on `cost(mid)` against `cost(mid + 1)`. For one `v`, start with a wall of n + 1 bend points at `v` on both sides, and at the end read the function at `v`: add the distance to every bend point on the wrong side."
+  },
+  "related": [
+    "orchard-canal-gate-times",
+    "tea-hedge-weekly-promise",
+    "bank-flow-window-median"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane aam ke ped ka gol raasta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `height[1], ..., height[n]` hain. Teesri line me `n` integers `gap[1], ..., gap[n]` hain.",
+      "output_format": "Ek integer print karo: sabse kam kharcha, rupaye me.",
+      "constraints": "- `3 ≤ n ≤ 5 · 10^3`\n- `0 ≤ height[i] ≤ 10^9`\n- `0 ≤ gap[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar thela pehle se poore ghere par chal sakta hai, to 0 print karo."
+      },
+      "hints": [
+        "Ghera ek khuli line se mushkil kyun hai? Kaunsa ek number fix karte hi ghera khul jaata hai?",
+        "Slab `1` ko height `v` do, aur `cost(v)` ko sabse kam total maano. Ek `v` ke liye ye ek khuli line hai jiske dono sire pata hain, aur bend points ke do heaps ise solve kar dete hain. `v` badhne par `cost(v)` kaisa dikhta hai?",
+        "Saare kharche aur saari limits sab heights me milkar convex hain, isliye `cost(v)` bhi convex hai. `cost(mid)` ko `cost(mid + 1)` se milao aur range aadhi karo. Line ke ant me sabse neecha point mat lo: function ko theek `v` par padho, yaani `v` ki galat side wale har bend point ki doori jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slab 1 ki har height try karo. Har ek ke liye slab dar slab table bharo: har height ka sabse kam cost. Ant me sirf wahi heights lo jo slab 1 se phir mel khaati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Slab 1 ko v par fix karne ka sabse kam cost v me convex hai, isliye binary search best v dhoondh leta hai. Ek v ke liye bend points ke do heaps khuli line par chalte hain aur ant me function v par padha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Heights 10, 8, 10, 4 chalti hain. Badlaav 0, 3, 9 aur 3 cm hain, kul 15. Slab 4 aur slab 1 me 6 ka farak hai, jo bas allowed hai."
+            },
+            {
+              "explanation": "Heights 12, 10, 15, 16, 17 chalti hain. Badlaav 0, 9, 9, 3 aur 3 cm hain, kul 24."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mango-ring-path-slabs-run",
+          "alt": "Pehla sample. Slab 1 ki height 1 aur 19 ke beech dhoondhi jaati hai, har baar do paas wali heights milakar. Sabse kam cost 15 hai.",
+          "data": {
+            "steps": {
+              "try": {
+                "caption": "Slab 1 ki best height {lo} aur {hi} ke beech hai. Slab 1 ko {mid} par aur {mid+1} par rakhkar ghere ka cost milao."
+              }
+            },
+            "end": {
+              "caption": "Range ab ek height reh gayi. Wahan ka cost print hua: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Slope trick wali line ghera ban jaati hai. Aakhri pair ko kaise sambhaloge?",
+        "back": "Pehli value `v` fix karo. Baaki sab par minimum `v` me convex hai, isliye `cost(mid)` ko `cost(mid + 1)` se milakar binary search karo. Ek `v` ke liye dono taraf `v` par n + 1 bend points ki deewar se shuru karo, aur ant me function ko `v` par padho: galat side wale har bend point ki doori jodo."
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ long long guardCost(int n, const vector<int>& parent, const vector<int>& cost, c
         long long relies = need[v] ? far : none[v];
         here[p] += min({here[v], below[v], none[v]});
         below[p] = min(below[p] + min({here[v], below[v], relies}), none[p] + here[v]);  // viz: merge
-        none[p] += min(below[v], relies);
+        none[p] = min(far, none[p] + min(below[v], relies));  // stays at far: many children would overflow
     }
     if (need[1]) return min(here[1], below[1]);
     return min({here[1], below[1], none[1]});

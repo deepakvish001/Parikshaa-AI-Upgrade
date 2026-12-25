@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-ticket-window-waiting-line",
+  "version": 1,
+  "title": "Two ticket windows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "deque",
+      "queue"
+    ],
+    "patterns": [
+      "array-deque",
+      "queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway station story and tests; the classic idea of a first-in first-out queue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` commands follow, one a line: `join w name`, `serve w`, `front w`, `skip w`, `close w` or `show w`, where `w` is the window. `close w` sends the line of window `w` to the other window.",
+  "output_format": "Every command except `join` prints one line; `close` prints the number that moved.",
+  "constraints": "- `1 ≤ q ≤ 5000`\n- `w` is `1` or `2`\n- a `name` has 1 to 8 lowercase letters\n- there are at most `20` `show` commands",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every command is `join`, nothing is printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-joins-at-the-front.java"
+      },
+      "expect": "WA",
+      "why": "push adds at the head, so the newest passenger is served first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-close-from-the-back.java"
+      },
+      "expect": "WA",
+      "why": "Passengers walk over from the back of the line, so their order is turned around."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-skip-without-check.java"
+      },
+      "expect": "RE",
+      "why": "skip on an empty line tries to add null to the deque."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\njoin 1 asha\nserve 1\nserve 1\nclose 2\n",
+          "expected": "asha\n-\n0\n",
+          "explanation": "`asha` is served, then window 1 is empty. Window 2 has nobody to send over."
+        },
+        {
+          "input": "6\njoin 1 dev\njoin 1 esha\njoin 2 firoz\nskip 1\nclose 1\nshow 2\n",
+          "expected": "dev\n2\nfiroz esha dev\n",
+          "explanation": "`dev` goes to the back, so window 1 reads `esha dev`; both walk behind `firoz` in that order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nserve 1\n",
+          "note": "serve an empty line"
+        },
+        {
+          "input": "1\njoin 2 om\n",
+          "note": "one join, so nothing is printed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\njoin 1 abcdefgh\nclose 1\nshow 2\n",
+          "note": "a name of eight letters"
+        },
+        {
+          "input": "5\nfront 2\nskip 2\nclose 2\nshow 2\nskip 1\n",
+          "note": "every command on empty lines"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\njoin 1 om\nskip 1\nfront 1\nshow 1\n",
+          "note": "skip with one passenger"
+        },
+        {
+          "input": "6\njoin 1 a\njoin 1 b\nclose 1\njoin 1 c\nshow 1\nshow 2\n",
+          "note": "close and reopen"
+        },
+        {
+          "input": "7\njoin 1 a\njoin 1 b\njoin 1 c\nclose 1\nclose 2\nshow 1\nshow 2\n",
+          "note": "close there and back"
+        },
+        {
+          "input": "7\njoin 2 a\njoin 2 b\njoin 2 c\nskip 2\nskip 2\nskip 2\nshow 2\n",
+          "note": "skip goes all the way round"
+        },
+        {
+          "input": "5\njoin 1 om\njoin 1 om\nserve 1\nfront 1\nshow 1\n",
+          "note": "same name twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nclose 1\nfront 1\nshow 2\n",
+          "note": "only dashes and zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "one"
+        ],
+        [
+          2,
+          9,
+          "close"
+        ],
+        [
+          3,
+          10,
+          "drain"
+        ],
+        [
+          4,
+          11,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          "one"
+        ],
+        [
+          6,
+          13,
+          "close"
+        ],
+        [
+          7,
+          14,
+          "drain"
+        ],
+        [
+          8,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          16,
+          "one"
+        ],
+        [
+          10,
+          17,
+          "close"
+        ],
+        [
+          11,
+          18,
+          "drain"
+        ],
+        [
+          12,
+          19,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          "one"
+        ],
+        [
+          14,
+          21,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "mix"
+        ],
+        [
+          32,
+          5000,
+          "drain"
+        ],
+        [
+          33,
+          4000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          5000,
+          "grow"
+        ],
+        [
+          42,
+          5000,
+          "close"
+        ],
+        [
+          43,
+          4999,
+          "grow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Passengers enter at one end and leave at the other. Which two methods of a deque do that?",
+    "With an `ArrayDeque`, `addLast` or `offer` joins at the back and `poll` takes from the front.",
+    "To close a window, keep taking the front passenger and let that passenger join the other line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep an ArrayList and remove index 0 to serve; every removal shifts the whole line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n) in the worst case because of close, O(1) for the other commands",
+      "space": "O(n)",
+      "summary": "An ArrayDeque adds at the tail and removes at the head in constant time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you use an ArrayDeque as a queue?",
+    "back": "offer or addLast joins at the tail, poll or pollFirst removes the head, peek reads it. Both ends cost constant time."
+  },
+  "related": [
+    "java-mail-sorting-two-piles",
+    "java-parcel-rack-full-or-empty"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do ticket window",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` commands hain, har line mein ek: `join w name`, `serve w`, `front w`, `skip w`, `close w` ya `show w`, jahan `w` window hai. `close w` window `w` ki line doosri window par bhejta hai.",
+      "output_format": "`join` ko chhod kar har command ek line print karta hai; `close` gaye hue logon ki ginti print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 5000`\n- `w` `1` ya `2` hai\n- `name` mein 1 se 8 lowercase letters hain\n- `show` commands zyada se zyada `20` hain",
+      "statement_rules": {
+        "output_when_empty": "Agar saare commands `join` hain, to kuch print nahi hota."
+      },
+      "hints": [
+        "Passengers ek sire se aate hain aur doosre se jaate hain. Deque ke kaunse do methods ye karte hain?",
+        "`ArrayDeque` mein `addLast` ya `offer` peeche jodta hai aur `poll` aage se uthata hai.",
+        "Window band karne ke liye aage wale ko nikalte raho aur use doosri line mein jodte raho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "ArrayList rakho aur serve ke liye index 0 hatao; har baar poori line khisakti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "ArrayDeque tail par add aur head se remove constant time mein karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`asha` serve ho jaati hai, phir window 1 khaali hai. Window 2 ke paas bhejne ko koi nahi."
+            },
+            {
+              "explanation": "`dev` peeche chala jaata hai, to window 1 par `esha dev` hai; dono isi order mein `firoz` ke peeche lagte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "ArrayDeque ko queue ki tarah kaise use karte hain?",
+        "back": "offer ya addLast tail par jodta hai, poll ya pollFirst head hatata hai, peek use padhta hai. Dono sire constant time lete hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,739 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "round-flower-bed-pluck-blocks",
+  "version": 1,
+  "title": "The round flower bed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "game-theory",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "sprague-grundy",
+      "mex",
+      "game-splitting",
+      "circular"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of plucking blocks of flowers from a round bed with gaps, with our own numbers and tests; splitting games solved by Grundy values are a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths III and geometry I",
+      "position": 407
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `t`. The second line has `t` different integers, the allowed lengths. The third line is the string of `n` characters for the pots.",
+  "output_format": "Print one integer: the number of winning moves.",
+  "constraints": "- `2 ≤ n ≤ 1200`\n- `1 ≤ t ≤ 5`\n- `1 ≤ s < n` for every allowed length `s`, all different",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 1200
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1199,
+      "note": "each allowed length, smaller than n"
+    },
+    {
+      "name": "ring",
+      "type": "string",
+      "min": 2,
+      "max": 1200,
+      "note": "'.' or '#'"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no winning move, print 0.",
+    "multiple_answers": "Moves with different first pots or different lengths are counted separately."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-the-circle-at-pot-zero.py"
+      },
+      "expect": "WA",
+      "why": "Reads the bed as a straight line from pot 0, so a run that wraps around is split in two."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-other-runs.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks for a move that makes its own run lose and ignores the XOR of the other runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-circle-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "On an untouched circle it counts each winning length once, not once for every first pot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-without-memory.py"
+      },
+      "expect": "TLE",
+      "why": "Computes the value of a run by recursion again and again without storing it, which is exponential."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 1\n2\n#......\n",
+          "expected": "1\n",
+          "explanation": "Six flowers stand in one run. Only plucking its two middle pots leaves runs of 2 and 2, which the second player cannot win: every answer to one side is copied on the other."
+        },
+        {
+          "input": "7 1\n2\n.......\n",
+          "expected": "7\n",
+          "explanation": "From a full bed every first move leaves one run of 5, where two more moves are made. So the first player wins with any of the 7 moves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n..\n",
+          "note": "two pots, one flower at a time"
+        },
+        {
+          "input": "2 1\n1\n##\n",
+          "note": "nothing left to pluck"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n5\n......\n",
+          "note": "the longest allowed length"
+        },
+        {
+          "input": "8 2\n1 2\n...#....\n",
+          "note": "one empty pot, a run of n - 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 1\n2\n..####...\n",
+          "note": "the only run wraps around the end"
+        },
+        {
+          "input": "10 2\n1 2\n....#....#\n",
+          "note": "two equal runs"
+        },
+        {
+          "input": "9 1\n4\n..#...#..\n",
+          "note": "runs too short for any length"
+        },
+        {
+          "input": "4 2\n1 2\n....\n",
+          "note": "full circle where no first move wins"
+        },
+        {
+          "input": "7 1\n1\n.#..#..\n",
+          "note": "single flowers only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\n1 3\n........\n",
+          "note": "every start wins on a full circle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          3,
+          "random"
+        ],
+        [
+          2,
+          7,
+          2,
+          4,
+          "random"
+        ],
+        [
+          3,
+          8,
+          2,
+          5,
+          "random"
+        ],
+        [
+          4,
+          9,
+          3,
+          5,
+          "random"
+        ],
+        [
+          5,
+          10,
+          2,
+          4,
+          "random"
+        ],
+        [
+          6,
+          8,
+          2,
+          4,
+          "full"
+        ],
+        [
+          7,
+          9,
+          2,
+          5,
+          "full"
+        ],
+        [
+          8,
+          10,
+          3,
+          5,
+          "full"
+        ],
+        [
+          9,
+          11,
+          1,
+          3,
+          "full"
+        ],
+        [
+          10,
+          12,
+          2,
+          6,
+          "full"
+        ],
+        [
+          11,
+          7,
+          1,
+          2,
+          "full"
+        ],
+        [
+          12,
+          8,
+          2,
+          3,
+          "one"
+        ],
+        [
+          13,
+          10,
+          2,
+          4,
+          "one"
+        ],
+        [
+          14,
+          12,
+          3,
+          5,
+          "one"
+        ],
+        [
+          15,
+          9,
+          2,
+          3,
+          "wrap"
+        ],
+        [
+          16,
+          11,
+          2,
+          4,
+          "wrap"
+        ],
+        [
+          17,
+          12,
+          3,
+          4,
+          "wrap"
+        ],
+        [
+          18,
+          13,
+          2,
+          3,
+          "wrap"
+        ],
+        [
+          19,
+          12,
+          2,
+          3,
+          "comb"
+        ],
+        [
+          20,
+          14,
+          3,
+          4,
+          "comb"
+        ],
+        [
+          21,
+          6,
+          1,
+          2,
+          "empty"
+        ],
+        [
+          22,
+          14,
+          2,
+          3,
+          "random"
+        ],
+        [
+          23,
+          13,
+          3,
+          6,
+          "random"
+        ],
+        [
+          24,
+          14,
+          2,
+          2,
+          "wrap"
+        ],
+        [
+          25,
+          12,
+          1,
+          2,
+          "random"
+        ],
+        [
+          26,
+          11,
+          5,
+          8,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1200,
+          5,
+          8,
+          "random"
+        ],
+        [
+          42,
+          1200,
+          5,
+          1199,
+          "one"
+        ],
+        [
+          43,
+          1200,
+          3,
+          10,
+          "wrap"
+        ],
+        [
+          44,
+          1200,
+          2,
+          2,
+          "comb"
+        ],
+        [
+          45,
+          1100,
+          5,
+          40,
+          "random"
+        ],
+        [
+          46,
+          1200,
+          4,
+          6,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1200,
+          5,
+          5,
+          "one"
+        ],
+        [
+          52,
+          1200,
+          5,
+          5,
+          "full"
+        ],
+        [
+          53,
+          1200,
+          5,
+          10,
+          "wrap"
+        ],
+        [
+          54,
+          1200,
+          5,
+          1199,
+          "full"
+        ],
+        [
+          55,
+          1200,
+          1,
+          1,
+          "one"
+        ],
+        [
+          56,
+          1199,
+          1,
+          2,
+          "wrap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The empty pots cut the circle into separate runs of flowers that never affect each other again.",
+    "A run of length L is its own game. Compute its Grundy value by trying every start of every length: the move leaves two smaller runs.",
+    "A circle with no empty pot is not a run yet: after any first move it becomes one run of length n - s. Otherwise a move wins when the XOR of all runs becomes 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "exponential",
+      "summary": "Search the whole game over the set of empty pots, remembering every set already solved."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n² · t)",
+      "space": "O(n)",
+      "summary": "Compute the Grundy value of every run length, then test each move by XOR; treat the untouched circle on its own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "round-flower-bed-pluck-blocks-run",
+      "kind": "dry-run",
+      "alt": "The first sample with only length 2. The six flowers form one run of value 3. The values of runs 0 to 7 are filled in order.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "length",
+          "g",
+          "sizes"
+        ],
+        "steps": {
+          "length": {
+            "caption": "A run of {length} flowers has value {g[length]}.",
+            "focus": {
+              "layer": "g",
+              "at": "length"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one block leaves a bed of value 0."
+        },
+        "view": [
+          {
+            "id": "g",
+            "layer": "array",
+            "label": "value of a run of each length",
+            "value": "g"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "length",
+              "sizes"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pluck blocks of allowed lengths from a ring of flowers. How do you count winning moves?",
+    "back": "g(L) = mex of g(i) ^ g(L-s-i). Runs add by XOR. An untouched ring turns into one line of length n-s after any first move."
+  },
+  "related": [
+    "distinct-or-of-stretches",
+    "flooded-field-stone-hops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gol phoolon ki kyaari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `t` hain. Doosri line me `t` alag integers hain, allowed lambaiyan. Teesri line `n` gamlon ki string hai.",
+      "output_format": "Ek integer print karo: jeetne wale moves ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 1200`\n- `1 ≤ t ≤ 5`\n- `1 ≤ s < n` for every allowed length `s`, all different",
+      "statement_rules": {
+        "output_when_empty": "Agar koi jeetne wala move nahi hai to 0 print karo.",
+        "multiple_answers": "Alag pehle gamle ya alag lambai wale moves alag gine jaate hain."
+      },
+      "hints": [
+        "Khaali gamle circle ko alag alag phoolon ke tukdon me kaat dete hain jo ek doosre par asar nahi karte.",
+        "L lambai ka tukda apne aap me ek game hai. Har lambai ke har shuruaat se uski Grundy value nikaalo: move do chhote tukde chhodta hai.",
+        "Bina khaali gamle wala circle abhi tukda nahi hai: kisi bhi pehle move ke baad wo n - s lambai ka ek tukda ban jaata hai. Warna move tab jeetta hai jab saare tukdon ka XOR 0 ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khaali gamlon ke set par poora game search karo, har solve hua set yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tukde ki lambai ki Grundy value nikaalo, phir har move XOR se jaancho; achhoote circle ko alag se dekho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhe phool ek tukde me hain. Sirf beech ke do gamle todne se 2 aur 2 ke tukde bachte hain, jahan doosra player nahi jeet sakta: ek taraf ke har jawab ki doosri taraf nakal ho jaati hai."
+            },
+            {
+              "explanation": "Poori kyaari se har pehla move 5 ka ek tukda chhodta hai, jahan do aur moves hote hain. To 7 me se kisi bhi move se pehla player jeetta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "round-flower-bed-pluck-blocks-run",
+          "alt": "Pehla sample, sirf lambai 2. Chhe phool value 3 wala ek tukda hain. 0 se 7 tak ke tukdon ki values kram se bharti hain.",
+          "data": {
+            "steps": {
+              "length": {
+                "caption": "{length} phoolon ke tukde ki value {g[length]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ek block value 0 wali kyaari chhodta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Gol kyaari se allowed lambai ke blocks todne hain. Jeetne wale moves kaise gino?",
+        "back": "g(L) = g(i) ^ g(L-s-i) ka mex. Tukde XOR se judte hain. Achhoota circle pehle move ke baad n-s ki seedhi line ban jaata hai."
+      }
+    }
+  }
+}

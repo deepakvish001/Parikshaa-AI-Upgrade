@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-photo-dead-pixel-box-blur",
+  "version": 1,
+  "title": "Softening a photo with dead pixels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vectorisation"
+    ],
+    "patterns": [
+      "image-filter",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic box blur, changed so that dead pixels are skipped and filled and the window is cut at the border.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `r`, `c` and `k`, then `r` lines of `c` values.",
+  "output_format": "For every case print `r` lines of `c` integers, the new picture.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ r, c`, and the sum of `r × c` over all cases is at most `20000`\n- `0 ≤ k ≤ 20000`\n- `-1 ≤ value ≤ 255`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pixel.",
+    "no_answer": "A pixel with no live pixel in its square becomes `-1`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-window-divisor.py"
+      },
+      "expect": "WA",
+      "why": "Dividing by the size of the whole square darkens the border, where part of the square is outside."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dead-counted.py"
+      },
+      "expect": "WA",
+      "why": "Dead pixels add 0 to the sum but are still counted, which pulls the average down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dead-stay-dead.py"
+      },
+      "expect": "WA",
+      "why": "Only live pixels get a new value, but dead ones must be filled from their neighbours too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dead-as-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "The marker -1 is added into the sum as if it were a grey value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1\n1 2\n3 4\n",
+          "expected": "2 2\n2 2\n",
+          "explanation": "Every square covers the whole picture. The average is 10 / 4 = 2.5, rounded down to 2."
+        },
+        {
+          "input": "1\n1 5 1\n10 -1 -1 -1 40\n",
+          "expected": "10 10 -1 40 40\n",
+          "explanation": "The second pixel is filled from the 10 beside it. The middle one sees only dead pixels and stays -1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 0\n-1\n1 1 5\n200\n",
+          "note": "one dead pixel, then one live"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 20000\n255 255 255\n255 -1 255\n255 255 254\n",
+          "note": "largest k and largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 0\n5 -1 7\n-1 0 255\n",
+          "note": "k is zero"
+        },
+        {
+          "input": "1\n3 2 2\n-1 -1\n-1 -1\n-1 -1\n",
+          "note": "all dead"
+        },
+        {
+          "input": "1\n5 1 1\n0\n-1\n9\n9\n100\n",
+          "note": "a tall thin picture"
+        },
+        {
+          "input": "1\n3 4 1\n255 0 0 0\n0 0 0 0\n0 0 0 0\n",
+          "note": "one bright corner"
+        },
+        {
+          "input": "1\n2 4 1\n0 -1 0 -1\n-1 0 -1 8\n",
+          "note": "black pixels beside dead ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          30,
+          "small"
+        ],
+        [
+          2,
+          8,
+          30,
+          "small"
+        ],
+        [
+          3,
+          10,
+          30,
+          "small"
+        ],
+        [
+          4,
+          10,
+          30,
+          "small"
+        ],
+        [
+          5,
+          6,
+          30,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          4,
+          5000,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          20000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1,
+          20000,
+          "huge"
+        ],
+        [
+          9,
+          1,
+          20000,
+          "line"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "You need two numbers for every square: the sum of live values and how many live pixels there are.",
+    "A table of running sums over rows and columns gives any rectangle from four corners.",
+    "Clip the corner positions to the picture and use `np.ix_` to fetch all four corners for all pixels at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * c * min(k, r) * min(k, c))",
+      "space": "O(r * c)",
+      "summary": "For every pixel collect the live values of its square and average them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * c)",
+      "space": "O(r * c)",
+      "summary": "Build running-sum tables of live values and live counts, read every clipped square from four corners, and divide."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the sum of a square around every pixel without time growing with its size?",
+    "back": "Make a running-sum table with a zero row and column, clip the corners, and combine four lookups."
+  },
+  "related": [
+    "np-garden-fenced-plant-rounds",
+    "np-parking-free-grace-billing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dead pixels wali photo ko soft karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti. Har case mein ek line `r`, `c` aur `k`, phir `c` values ki `r` lines.",
+      "output_format": "Har case ke liye nayi tasveer: `c` integers ki `r` lines.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ r, c`, and the sum of `r × c` over all cases is at most `20000`\n- `0 ≤ k ≤ 20000`\n- `-1 ≤ value ≤ 255`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pixel hamesha hota hai.",
+        "no_answer": "Jis pixel ke square mein koi zinda pixel nahi, wo `-1` ban jaata hai."
+      },
+      "hints": [
+        "Har square ke do numbers chahiye: zinda values ka sum aur zinda pixels ki ginti.",
+        "Rows aur columns par running sums ki table se koi bhi rectangle chaar corners se milta hai.",
+        "Corner positions ko tasveer ke andar clip karo aur `np.ix_` se sab pixels ke chaaron corners ek saath lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pixel ke square ki zinda values jama karo aur unka average lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Zinda values aur ginti ki running-sum tables banao, har clipped square chaar corners se padho, aur divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har square poori tasveer ko dhakta hai. Average 10 / 4 = 2.5 hai, neeche round karke 2."
+            },
+            {
+              "explanation": "Doosra pixel bagal ke 10 se bharta hai. Beech wale ko sirf dead pixels dikhte hain, wo -1 rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har pixel ke aas paas ke square ka sum, size ke saath time badhaye bina, kaise?",
+        "back": "Zero row aur column wali running-sum table banao, corners clip karo aur chaar lookups jodo."
+      }
+    }
+  }
+}

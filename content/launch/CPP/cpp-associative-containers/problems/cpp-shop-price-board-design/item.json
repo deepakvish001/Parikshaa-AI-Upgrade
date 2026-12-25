@@ -1,0 +1,542 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-shop-price-board-design",
+  "version": 1,
+  "title": "The market price board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "associative-containers",
+      "multiset",
+      "map"
+    ],
+    "patterns": [
+      "upper-bound",
+      "multiset-erase-one",
+      "design"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a map of multisets with bound searches.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of: `1 item price`, `2 item price`, `3 item`, `4 item budget`, `5`. They call `post`, `withdraw`, `range`, `within` and `items`.",
+  "output_format": "Kind `1` prints nothing. Kind `2` prints `yes` or `no`, kind `3` two numbers, kinds `4` and `5` one number.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ price ≤ 1000000000`\n- `1 ≤ budget ≤ 1000000000`\n- an item is `1` to `10` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "item",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every request is of kind 1, print nothing."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-erases-every-equal-price.cpp"
+      },
+      "expect": "WA",
+      "why": "Erasing by value removes all offers of that price from a multiset."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strictly-below-budget.cpp"
+      },
+      "expect": "WA",
+      "why": "lower_bound stops before an offer that equals the budget."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-bracket-in-within.cpp"
+      },
+      "expect": "WA",
+      "why": "Looking up with operator[] adds an item that was only asked about."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-empty-item-stays.cpp"
+      },
+      "expect": "WA",
+      "why": "An item whose last offer was withdrawn is still counted and then read from an empty set."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-free-upper-bound.cpp"
+      },
+      "expect": "TLE",
+      "why": "std::upper_bound walks a multiset one node at a time; only the member function uses the tree."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n1 aloo 30\n1 aloo 20\n1 aloo 30\n2 aloo 30\n3 aloo\n4 aloo 30\n4 pyaz 50\n5\n",
+          "expected": "yes\n20 30\n30\n-1\n1\n",
+          "explanation": "Only one offer of `30` goes, so the range is still `20` to `30`. Nobody sells `pyaz`, and asking does not add it."
+        },
+        {
+          "input": "5\n1 tel 90\n4 tel 80\n2 tel 90\n3 tel\n5\n",
+          "expected": "-1\nyes\n-1 -1\n0\n",
+          "explanation": "`90` is more than the budget. After the only offer goes, the item is off the board."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n5\n3 a\n4 a 1\n2 a 1\n",
+          "note": "empty board"
+        },
+        {
+          "input": "1\n1 a 1\n",
+          "note": "only a post"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 abcdefghij 1\n1 abcdefghij 1000000000\n3 abcdefghij\n4 abcdefghij 1\n4 abcdefghij 999999999\n4 abcdefghij 1000000000\n",
+          "note": "smallest and largest price"
+        },
+        {
+          "input": "3\n1 a 2\n4 a 1\n4 a 2\n",
+          "note": "budget just under the cheapest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 a 5\n1 a 5\n1 a 5\n2 a 5\n5\n2 a 5\n3 a\n2 a 5\n5\n",
+          "note": "three equal offers removed one at a time"
+        },
+        {
+          "input": "5\n1 a 5\n2 a 4\n2 b 5\n3 a\n5\n",
+          "note": "withdraw a price that is not there"
+        },
+        {
+          "input": "4\n4 x 10\n3 y\n2 z 1\n5\n",
+          "note": "asking about unknown items"
+        },
+        {
+          "input": "7\n1 a 3\n2 a 3\n3 a\n1 a 7\n3 a\n4 a 6\n5\n",
+          "note": "an item returns"
+        },
+        {
+          "input": "6\n1 a 10\n1 b 20\n4 a 100\n4 b 100\n2 a 20\n5\n",
+          "note": "two items do not mix"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 a 1\n2 a 1\n3 a\n4 a 9\n",
+          "note": "all refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          15,
+          "mix"
+        ],
+        [
+          4,
+          18,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          35,
+          "mix"
+        ],
+        [
+          9,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          45,
+          "mix"
+        ],
+        [
+          11,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          "take"
+        ],
+        [
+          14,
+          20,
+          "take"
+        ],
+        [
+          15,
+          25,
+          "take"
+        ],
+        [
+          16,
+          30,
+          "take"
+        ],
+        [
+          17,
+          35,
+          "take"
+        ],
+        [
+          18,
+          40,
+          "take"
+        ],
+        [
+          19,
+          45,
+          "take"
+        ],
+        [
+          20,
+          50,
+          "take"
+        ],
+        [
+          21,
+          55,
+          "take"
+        ],
+        [
+          22,
+          60,
+          "take"
+        ],
+        [
+          23,
+          70,
+          "mix"
+        ],
+        [
+          24,
+          70,
+          "take"
+        ],
+        [
+          25,
+          80,
+          "mix"
+        ],
+        [
+          26,
+          80,
+          "take"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "big"
+        ],
+        [
+          32,
+          40000,
+          "big"
+        ],
+        [
+          33,
+          40000,
+          "mix"
+        ],
+        [
+          34,
+          40000,
+          "take"
+        ],
+        [
+          35,
+          30000,
+          "big"
+        ],
+        [
+          36,
+          30000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "anti"
+        ],
+        [
+          42,
+          60000,
+          "anti"
+        ],
+        [
+          43,
+          59999,
+          "anti"
+        ],
+        [
+          44,
+          56000,
+          "anti"
+        ],
+        [
+          45,
+          58000,
+          "anti"
+        ],
+        [
+          46,
+          54000,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each item needs its prices kept sorted, with repeats allowed.",
+    "Use `map<string, multiset<int>>`. To remove one offer, erase an iterator, not a value.",
+    "For `within`, take `upper_bound(budget)` of the set itself and step one back, if it is not `begin()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the offers of an item in a plain list and read the whole list for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A map from item to a multiset of prices, using the set's own bound functions and erasing empty items."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "`s.erase(x)` on a `multiset` removes what, and how do you remove only one?",
+    "back": "It removes every copy of `x`. To remove one, `auto it = s.find(x)` and, if it is not `end()`, `s.erase(it)`."
+  },
+  "related": [
+    "cpp-festival-stall-multiset-one",
+    "cpp-railway-timings-map-bounds",
+    "cpp-film-library-map-of-maps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabzi dukaan ka bhaav board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek in mein se ek hai: `1 item price`, `2 item price`, `3 item`, `4 item budget`, `5`. Ye `post`, `withdraw`, `range`, `within` aur `items` call karti hain.",
+      "output_format": "Kind `1` kuch print nahi karta. Kind `2` `yes` ya `no`, kind `3` do numbers, kind `4` aur `5` ek number print karte hain.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ price ≤ 1000000000`\n- `1 ≤ budget ≤ 1000000000`\n- an item is `1` to `10` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Agar har request kind 1 ki hai to kuch print mat karo."
+      },
+      "hints": [
+        "Har item ke daam sorted chahiye, aur repeat ki ijazat ho.",
+        "`map<string, multiset<int>>` lo. Ek offer hatane ke liye value nahi, iterator erase karo.",
+        "`within` ke liye set ka apna `upper_bound(budget)` lo aur, agar wo `begin()` nahi hai, ek peechhe jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Item ke offers seedhi list mein rakho aur har sawaal par poori list padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Item se prices ke multiset tak map, set ke apne bound functions aur khali items erase."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`30` ka sirf ek offer hatta hai, isliye range ab bhi `20` se `30` hai. `pyaz` koi nahi bechta, aur poochne se wo judta nahi."
+            },
+            {
+              "explanation": "`90` budget se zyada hai. Akela offer hatne ke baad item board se hat jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`multiset` par `s.erase(x)` kya hatata hai, aur sirf ek kaise hatayein?",
+        "back": "`x` ki har copy hat jaati hai. Ek hatane ke liye `auto it = s.find(x)` aur `end()` na ho to `s.erase(it)`."
+      }
+    }
+  }
+}

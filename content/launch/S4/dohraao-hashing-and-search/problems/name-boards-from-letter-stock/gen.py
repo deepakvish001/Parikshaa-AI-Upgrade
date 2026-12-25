@@ -7,6 +7,8 @@
 #   spare    - like exact, but w has some extra blanks that are still not enough for 1 more board
 #   nowild   - like exact, then w = 0 and the stock gets back what was taken away
 #   onlywild - the stock has none of the name's letters; w = X * L + a remainder below L
+#   onescarce - 1 letter of the name has almost no stock, the others have plenty, and there are many blanks
+#              (catches "boards from the stock first, then w // L boards from blanks")
 #   rand     - every count random in 0..X, w random in 0..X
 # Letters that are not in the name get random counts too (they never help).
 import random
@@ -40,6 +42,13 @@ if mode == "rand":
     for c in range(26):
         have[c] = rng.randint(0, X)
     w = rng.randint(0, X)
+elif mode == "onescarce":
+    cs = rng.choice(word)
+    for c in range(26):
+        if need[c]:
+            have[c] = min(CAP, need[c] * X)
+    have[cs] = rng.randint(0, min(CAP, need[cs] * 2))
+    w = min(CAP, rng.randint(X // 2, X))
 elif mode == "onlywild":
     for c in range(26):
         if need[c]:

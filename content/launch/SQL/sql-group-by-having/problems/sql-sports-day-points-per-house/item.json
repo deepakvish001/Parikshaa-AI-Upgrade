@@ -1,0 +1,187 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-points-per-house",
+  "version": 1,
+  "title": "Sports day scoreboard: points for every house",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grouping",
+      "aggregates",
+      "null-handling"
+    ],
+    "patterns": [
+      "group-by-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "On sports day, each row of the results table is one entry by one house in one event. `points` can be 0 (took part, scored nothing) or negative (a penalty). While the judges are still deciding, `points` is NULL.\n\n**Table** `results`\n\n| Column | Type |\n|---|---|\n| `result_id` | INTEGER, primary key |\n| `event` | TEXT, not null |\n| `house` | TEXT, not null |\n| `points` | INTEGER, may be NULL |\n\n**Task:** for every house that has at least one entry, return:\n\n- `house`,\n- `entries`: how many entries it has, decided or not,\n- `total_points`: the sum of its points; a house with nothing decided yet shows 0.\n\nSort by `total_points` from high to low; houses with the same total come in A to Z order of `house`.",
+  "schema_sql": "CREATE TABLE results (\n  result_id INTEGER PRIMARY KEY,\n  event TEXT NOT NULL,\n  house TEXT NOT NULL,\n  points INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO results VALUES (1, '100m', 'Ganga', 5), (2, '100m', 'Yamuna', 3), (3, 'Long jump', 'Ganga', 4), (4, 'Long jump', 'Kaveri', 5), (5, 'Relay', 'Yamuna', 2);",
+      "explanation": "Ganga scored 5 + 4 = 9 from 2 entries. Yamuna and Kaveri both have 5 points, so Kaveri comes first by name."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "awaiting-judges",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Relay', 'Ganga', NULL), (2, 'Relay', 'Yamuna', 0), (3, '200m', 'Ganga', NULL), (4, '200m', 'Kaveri', 5), (5, 'Shot put', 'Kaveri', NULL);"
+    },
+    {
+      "id": "penalty-below-undecided",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Relay', 'Narmada', NULL), (2, 'Relay', 'Ganga', -2), (3, '200m', 'Yamuna', 3);"
+    },
+    {
+      "id": "three-way-tie",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO results VALUES (1, '100m', 'Yamuna', 5), (2, '200m', 'Narmada', 2), (3, '400m', 'Narmada', 3), (4, 'Relay', 'Ganga', 5), (5, 'Relay', 'Kaveri', 5);"
+    },
+    {
+      "id": "same-entry-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Chess', 'Ganga', 3), (2, 'Chess', 'Ganga', 3), (3, 'Chess', 'Yamuna', 5), (4, 'Carrom', 'Yamuna', 1);"
+    },
+    {
+      "id": "one-entry",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Sack race', 'Kaveri', 0);"
+    },
+    {
+      "id": "zeros-and-penalties",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1, '100m', 'Ganga', 0), (2, '200m', 'Ganga', 0), (3, 'Relay', 'Yamuna', -5), (4, 'Relay', 'Kaveri', 5), (5, '400m', 'Kaveri', -5), (6, '800m', 'Narmada', -1);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 600"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 1000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-total.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-sum-null.sql"
+      },
+      "why": "A house whose points are all NULL gets NULL instead of 0, and NULL also sorts to the wrong place."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-points.sql"
+      },
+      "why": "COUNT(points) skips the entries that are not decided yet."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-positive.sql"
+      },
+      "why": "WHERE drops zero, negative and undecided entries, so counts and totals change and some houses vanish."
+    }
+  ],
+  "starter": "-- house, entries, total_points; best house first.\nSELECT house, 0 AS entries, 0 AS total_points\nFROM results;",
+  "hints": [
+    "You need one row per house. Group the rows before adding anything.",
+    "Inside a group, `SUM(points)` adds the points. What does it give when every value in the group is NULL?",
+    "`GROUP BY house`, select `COUNT(*)` and `COALESCE(SUM(points), 0)`, then `ORDER BY total_points DESC, house`."
+  ],
+  "approaches": [
+    {
+      "name": "GROUP BY with SUM",
+      "summary": "One group per house; count its rows, sum its points and turn a NULL sum into 0."
+    },
+    {
+      "name": "TOTAL",
+      "summary": "SQLite's `TOTAL` returns 0.0 instead of NULL; cast it back to an integer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day scoreboard: har house ke points",
+      "stem": "Sports day par results table ki har row ek event me ek house ki ek entry hai. `points` 0 ho sakta hai (hissa liya, kuch nahi mila) ya negative (penalty). Jab tak judges faisla kar rahe hain, `points` NULL hai.\n\n**Table** `results`\n\n| Column | Type |\n|---|---|\n| `result_id` | INTEGER, primary key |\n| `event` | TEXT, not null |\n| `house` | TEXT, not null |\n| `points` | INTEGER, may be NULL |\n\n**Task:** har us house ke liye jiski kam se kam ek entry hai, ye return karo:\n\n- `house`,\n- `entries`: uski kitni entries hain, faisla hua ho ya nahi,\n- `total_points`: uske points ka sum; jis house ka abhi kuch tay nahi hua wo 0 dikhaye.\n\n`total_points` se zyada se kam ki taraf sort karo; barabar total wale houses `house` ke A se Z order me aayein.",
+      "hints": [
+        "Har house ki ek row chahiye. Kuch bhi jodne se pehle rows ko group karo.",
+        "Group ke andar `SUM(points)` points jodta hai. Jab group ki har value NULL ho to wo kya deta hai?",
+        "`GROUP BY house`, `COUNT(*)` aur `COALESCE(SUM(points), 0)` select karo, phir `ORDER BY total_points DESC, house`."
+      ],
+      "approaches": [
+        {
+          "name": "GROUP BY with SUM",
+          "summary": "Har house ka ek group; uski rows gino, points jodo aur NULL sum ko 0 banao."
+        },
+        {
+          "name": "TOTAL",
+          "summary": "SQLite ka `TOTAL` NULL ke bajay 0.0 deta hai; use wapas integer me cast karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,3 +1,9 @@
+# Args: seed n mode. Modes random, deep, complete, zig, left pick the tree shape; aimed modes:
+#   overtop: from one long arm up over the depot and down the other
+#   bothsides: s half way down a chain, one stop above and one below
+#   toofar: k is larger than any way, answer -1
+#   manyends: complete tree, many stops at the far distance
+#   zero: k is 0
 import random
 import sys
 
@@ -11,6 +17,12 @@ def tree(n, kind):
         for i in range(n - 1):
             side = 0 if kind == "left" else 1 if kind == "right" else rng.randrange(2)
             kids[i][side] = i + 1
+    elif kind == "fork":
+        for i in range(1, n):
+            if i <= 2:
+                kids[0][i - 1] = i
+            else:
+                kids[i - 2][rng.randrange(2)] = i
     else:
         free = [(0, 0), (0, 1)]
         for i in range(1, n):
@@ -36,9 +48,26 @@ def tree(n, kind):
     return [vals[u] for u in order]
 
 
-names = tree(A[1], A[2])
-n = len(names)
-if A[2] in ("zig", "left", "right"):
-    print(names[-1], rng.randint(n // 3, n - 1))
+SHAPES = {'overtop': 'fork', 'bothsides': 'zig', 'toofar': 'zig', 'manyends': 'complete', 'zero': 'fork'}
+if A[2] in SHAPES:
+    names = tree(A[1], SHAPES[A[2]])
+    n = len(names)
+    left = names[1::2]
+    d = len(left)
+    if A[2] == "overtop":
+        print(left[-1], d + d // 2)
+    elif A[2] == "bothsides":
+        print(names[n // 2], n // 4)
+    elif A[2] == "toofar":
+        print(names[-1], 10000)
+    elif A[2] == "manyends":
+        print(names[-1], 2 * (n.bit_length() - 1))
+    else:
+        print(left[-1], 0)
 else:
-    print(rng.choice(names), rng.randint(0, 4 if n < 100 else 12))
+    names = tree(A[1], A[2])
+    n = len(names)
+    if A[2] in ("zig", "left", "right"):
+        print(names[-1], rng.randint(n // 3, n - 1))
+    else:
+        print(rng.choice(names), rng.randint(0, 4 if n < 100 else 12))

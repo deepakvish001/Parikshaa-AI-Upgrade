@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-post-office-delivery-round-stops",
+  "version": 1,
+  "title": "Call the postmen back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "asyncio"
+    ],
+    "patterns": [
+      "task-cancellation",
+      "exceptions",
+      "first-exception"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of cancelling the other tasks when one fails, and waiting for them to stop.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow: the time the delivery needs, a number, and `1` if it fails (the number is then the code) or `0` if it succeeds (the number is the receipt).",
+  "output_format": "`n` lines, one per postman: `ok R`, `error C` or `stopped 0`. Then one line `bags out K`.",
+  "constraints": "- `0 ≤ n ≤ 100`\n- `1 ≤ time ≤ 300`, all different\n- `1 ≤` receipt, code `≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no postmen, print only `bags out 0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-all.py"
+      },
+      "expect": "WA",
+      "why": "gather with return_exceptions waits for everyone, so nobody is ever called back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-does-not-wait-for-cancel.py"
+      },
+      "expect": "WA",
+      "why": "cancel only asks; the bags are still out when the function returns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-finish.py"
+      },
+      "expect": "WA",
+      "why": "FIRST_COMPLETED wakes up for a success too and calls everyone back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 70 0\n2 41 0\n3 9 1\n",
+          "expected": "stopped 0\nok 41\nerror 9\nbags out 0\n",
+          "explanation": "Postman 1 finishes at time 2. Postman 2 fails at time 3, so postman 0, still out, is called back."
+        },
+        {
+          "input": "2\n4 8 0\n1 6 0\n",
+          "expected": "ok 8\nok 6\nbags out 0\n",
+          "explanation": "Nothing fails, so both finish."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "no postman"
+        },
+        {
+          "input": "1\n1 5 1\n",
+          "note": "one postman fails"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n300 1000000 0\n299 1000000 1\n",
+          "note": "largest time and value"
+        },
+        {
+          "input": "1\n300 1 0\n",
+          "note": "one postman succeeds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 3 1\n2 4 0\n3 5 0\n",
+          "note": "the first to start fails first"
+        },
+        {
+          "input": "3\n1 3 0\n2 4 0\n9 5 1\n",
+          "note": "the slowest fails, nobody to stop"
+        },
+        {
+          "input": "3\n7 11 1\n4 22 1\n9 33 0\n",
+          "note": "two failures, only the first counts"
+        },
+        {
+          "input": "4\n8 1 1\n6 2 1\n5 3 1\n7 4 1\n",
+          "note": "everyone fails"
+        },
+        {
+          "input": "3\n3 1 0\n2 2 1\n1 3 0\n",
+          "note": "neighbouring times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n10 1 0\n20 2 0\n1 3 1\n30 4 0\n",
+          "note": "nothing but stopped and one error"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "slowest"
+        ],
+        [
+          5,
+          5,
+          "fastest"
+        ],
+        [
+          6,
+          6,
+          "middle"
+        ],
+        [
+          7,
+          6,
+          "two"
+        ],
+        [
+          8,
+          5,
+          "all"
+        ],
+        [
+          9,
+          7,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          "none"
+        ],
+        [
+          12,
+          6,
+          "none"
+        ],
+        [
+          13,
+          3,
+          "two"
+        ],
+        [
+          14,
+          9,
+          "middle"
+        ],
+        [
+          15,
+          2,
+          "all"
+        ],
+        [
+          16,
+          8,
+          "two"
+        ],
+        [
+          17,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          "slowest"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          80,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          "none"
+        ],
+        [
+          23,
+          100,
+          "middle"
+        ],
+        [
+          24,
+          100,
+          "slowest"
+        ],
+        [
+          25,
+          90,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          "fastest"
+        ],
+        [
+          32,
+          100,
+          "middle"
+        ],
+        [
+          33,
+          100,
+          "all"
+        ],
+        [
+          34,
+          100,
+          "none"
+        ],
+        [
+          35,
+          99,
+          "slowest"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`gather` waits for everyone. You need to wake up as soon as one of them fails.",
+    "`asyncio.wait` with `return_when=asyncio.FIRST_EXCEPTION` returns the finished and the unfinished tasks.",
+    "`cancel()` only asks a task to stop. Await the cancelled tasks, with `gather(..., return_exceptions=True)`, before you return."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Find the smallest failing time; faster successful deliveries are ok, the failing one is an error, all others are stopped."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total time)",
+      "space": "O(n)",
+      "summary": "Wait until the first exception, cancel the pending tasks, await them, then read the outcome of every task."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "One task fails: how do you stop the others cleanly?",
+    "back": "Wait for the first exception, call `cancel()` on the pending tasks, then await them; only then have their `finally` blocks run."
+  },
+  "related": [
+    "cc-post-office-scales-side-by-side",
+    "cc-hospital-waiting-room-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Postmen ko wapas bulao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain: delivery ka time, ek number, aur `1` agar wo fail hoti hai (tab number code hai) ya `0` agar safal (number receipt hai).",
+      "output_format": "`n` lines, har postman ke liye ek: `ok R`, `error C` ya `stopped 0`. Phir ek line `bags out K`.",
+      "constraints": "- `0 ≤ n ≤ 100`\n- `1 ≤ time ≤ 300`, all different\n- `1 ≤` receipt, code `≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Postman na ho to sirf `bags out 0` print hota hai."
+      },
+      "hints": [
+        "`gather` sabka wait karta hai. Tumhe kisi ek ke fail hote hi jaagna hai.",
+        "`asyncio.wait` ko `return_when=asyncio.FIRST_EXCEPTION` do; wo khatam aur adhoore tasks lautata hai.",
+        "`cancel()` task se sirf rukne ko kehta hai. Return se pehle cancel kiye tasks ko `gather(..., return_exceptions=True)` se await karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse chhota failing time nikalo; usse tez safal deliveries ok, wo fail wali error, baaki sab stopped."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehli exception tak wait karo, adhoore tasks cancel karo, unhe await karo, phir har task ka nateeja padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Postman 1 time 2 par khatam karta hai. Postman 2 time 3 par fail hota hai, to abhi bahar postman 0 wapas bulaya jaata hai."
+            },
+            {
+              "explanation": "Kuch fail nahi hota, to dono khatam karte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek task fail ho to baaki ko saaf tareeke se kaise roko?",
+        "back": "Pehli exception tak wait karo, adhoore tasks par `cancel()` karo, phir unhe await karo; tabhi unke `finally` blocks chalte hain."
+      }
+    }
+  }
+}

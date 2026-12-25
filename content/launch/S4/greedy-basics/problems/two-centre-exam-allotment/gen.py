@@ -15,6 +15,8 @@
 #   equal   - a = b for everyone (any split gives the same total)
 #   trap    - students with a tiny A cost but an even smaller B cost, mixed with students whose A cost is
 #             higher but saves far more: catches "the n smallest A costs go to A"
+#   late    - everyone is cheaper at A, a little in the first half of the list and very much in the second
+#             half (catches giving seats in list order)
 import random
 import sys
 
@@ -64,6 +66,13 @@ for i in range(m):
             b = a + rng.randint(0, 9 if not wide else 10**8)
             if not wide:
                 b = min(b, 9)
+    elif vmode == "late":
+        if wide:
+            a = rng.randint(0, 1000)
+            b = a + (rng.randint(0, 10) if i < n else rng.randint(10**5, 10**6))
+        else:
+            a = rng.randint(0, 1)
+            b = a + (rng.randint(0, 1) if i < n else rng.randint(5, 8))
     else:
         raise SystemExit("unknown vmode " + vmode)
     rows.append(f"{a} {b}")

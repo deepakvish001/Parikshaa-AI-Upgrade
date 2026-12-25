@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-post-office-sealed-parcel-records",
+  "version": 1,
+  "title": "Sealed parcel records",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "classes",
+      "dataclasses"
+    ],
+    "patterns": [
+      "dataclass-order",
+      "frozen-dataclass"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an immutable, comparable value record.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. The program keeps every arrived record in a list (numbered from 1) and also in a set. Each of the next `q` lines is one of:\n- `ADD day weight code note`: a record arrives.\n- `ORDER`: show the set from smallest to largest.\n- `FIRST`: show the smallest record of the set.\n- `CMP i j`: compare records `i` and `j`.\n- `SET i w`: try to set the weight of record `i` to `w`.\n- `MOVE i day`: make a copy of record `i` with another day.",
+  "output_format": "- `ADD`: `new` if the set grew, else `repeat`.\n- `ORDER`: the codes in order, separated by spaces.\n- `FIRST`: the code and the note kept in the set.\n- `CMP`: `less`, `same` or `more` for record `i` against record `j`.\n- `SET`: `locked` or `changed`, then the weight of record `i` now.\n- `MOVE`: the day of the copy, then the day of record `i`.\n\n`ORDER` and `FIRST` print `empty` when no record has arrived.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ day ≤ 1000`, `1 ≤ weight, w ≤ 100000`\n- `code` and `note` are 1 to 6 lowercase letters\n- `i` and `j` name records that have arrived\n- at most 50 `ORDER` lines and 300 `ADD` lines",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`ORDER` and `FIRST` print `empty` when there is no record.",
+    "ties": "Equal records count once in the set; the set keeps the note of the first one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-note-is-compared.py"
+      },
+      "expect": "WA",
+      "why": "The note is an ordinary field, so records with different notes are not equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-not-frozen.py"
+      },
+      "expect": "WA",
+      "why": "The class hashes its fields but still lets them be assigned."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-less-than-on-weight.py"
+      },
+      "expect": "WA",
+      "why": "A hand-written less-than looks only at day and code, forgetting that weight comes before code."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nADD 3 200 kite glass\nADD 3 150 lamp books\nORDER\nCMP 1 2\nSET 1 50\n",
+          "expected": "new\nnew\nlamp kite\nmore\nlocked 200\n",
+          "explanation": "Same day, so the lighter `lamp` comes first and `kite` is more. The weight cannot be set and stays 200."
+        },
+        {
+          "input": "5\nFIRST\nADD 2 10 pen red\nADD 2 10 pen blue\nFIRST\nMOVE 2 9\n",
+          "expected": "empty\nnew\nrepeat\npen red\n9 2\n",
+          "explanation": "The second record differs only in its note, so it is a repeat and the set keeps `red`. The copy gets day 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nORDER\n",
+          "note": "nothing arrived"
+        },
+        {
+          "input": "2\nADD 1 1 a b\nFIRST\n",
+          "note": "one record"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nADD 1000 100000 zzzzzz zzzzzz\nADD 1 1 a a\nORDER\nCMP 1 2\nCMP 2 1\n",
+          "note": "largest values against smallest"
+        },
+        {
+          "input": "4\nADD 2 1 a x\nADD 1 100000 b x\nORDER\nFIRST\n",
+          "note": "day decides before weight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nADD 4 4 box old\nADD 4 4 box new\nCMP 1 2\nORDER\nFIRST\n",
+          "note": "equal records with other notes"
+        },
+        {
+          "input": "4\nADD 5 30 aaa x\nADD 5 20 zzz x\nORDER\nCMP 1 2\n",
+          "note": "weight decides before code"
+        },
+        {
+          "input": "4\nADD 5 5 mango x\nADD 5 5 man x\nORDER\nCMP 1 2\n",
+          "note": "code decides last"
+        },
+        {
+          "input": "5\nADD 1 100 cup x\nSET 1 100\nSET 1 1\nMOVE 1 1\nORDER\n",
+          "note": "set never changes"
+        },
+        {
+          "input": "5\nADD 9 9 ink x\nCMP 1 1\nMOVE 1 2\nORDER\nADD 2 9 ink x\n",
+          "note": "compare with itself and a moved copy stays out of the set"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nFIRST\nORDER\nFIRST\n",
+          "note": "empty answers only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          7,
+          "same"
+        ],
+        [
+          3,
+          10,
+          "days"
+        ],
+        [
+          4,
+          16,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "same"
+        ],
+        [
+          6,
+          7,
+          "days"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          16,
+          "same"
+        ],
+        [
+          9,
+          4,
+          "days"
+        ],
+        [
+          10,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          "same"
+        ],
+        [
+          12,
+          16,
+          "days"
+        ],
+        [
+          13,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          7,
+          "same"
+        ],
+        [
+          15,
+          10,
+          "days"
+        ],
+        [
+          16,
+          16,
+          "mix"
+        ],
+        [
+          17,
+          4,
+          "same"
+        ],
+        [
+          18,
+          7,
+          "days"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "same"
+        ],
+        [
+          23,
+          2000,
+          "days"
+        ],
+        [
+          24,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          2000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "same"
+        ],
+        [
+          32,
+          2000,
+          "days"
+        ],
+        [
+          33,
+          2000,
+          "mix"
+        ],
+        [
+          34,
+          2000,
+          "same"
+        ],
+        [
+          35,
+          2000,
+          "days"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`@dataclass` can write the comparison methods and can forbid assignment: look at its arguments.",
+    "With `order=True` records compare field by field, in the order you declare them.",
+    "Use `@dataclass(order=True, frozen=True)` and give `note` the setting `field(compare=False)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n log n)",
+      "space": "O(n)",
+      "summary": "Keep plain tuples, a dictionary from the three compared values to the first note, and sort again for each request."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n log n)",
+      "space": "O(n)",
+      "summary": "A frozen, ordered data class gives comparison, equality and hashing from the same fields, with the note left out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do order=True and frozen=True give a data class?",
+    "back": "Comparisons field by field in declaration order, and no assignment after creation; with eq it is hashable too."
+  },
+  "related": [
+    "py-post-office-mail-charge-slips",
+    "py-hospital-triage-colour-codes",
+    "py-hospital-bill-passes-down-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sealed parcel records",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Program har aaye record ko ek list mein (1 se numbered) aur ek set mein bhi rakhta hai. Agli `q` lines mein se har ek:\n- `ADD day weight code note`: ek record aata hai.\n- `ORDER`: set ko chhote se bade tak dikhao.\n- `FIRST`: set ka sabse chhota record dikhao.\n- `CMP i j`: record `i` aur `j` compare karo.\n- `SET i w`: record `i` ka weight `w` karne ki koshish karo.\n- `MOVE i day`: record `i` ki doosre day wali copy banao.",
+      "output_format": "- `ADD`: set bada hua to `new`, warna `repeat`.\n- `ORDER`: codes order mein, spaces se alag.\n- `FIRST`: set mein rakha code aur note.\n- `CMP`: record `j` ke mukable record `i` ke liye `less`, `same` ya `more`.\n- `SET`: `locked` ya `changed`, phir record `i` ka abhi ka weight.\n- `MOVE`: copy ka day, phir record `i` ka day.\n\nKoi record na aaya ho to `ORDER` aur `FIRST` `empty` print karte hain.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ day ≤ 1000`, `1 ≤ weight, w ≤ 100000`\n- `code` aur `note` 1 se 6 lowercase letters\n- `i` aur `j` aa chuke records hain\n- zyada se zyada 50 `ORDER` lines aur 300 `ADD` lines",
+      "statement_rules": {
+        "output_when_empty": "Record na ho to `ORDER` aur `FIRST` `empty` print karte hain.",
+        "ties": "Barabar records set mein ek baar ginte hain; set pehle wale ka note rakhta hai."
+      },
+      "hints": [
+        "`@dataclass` comparison methods likh sakta hai aur assignment rok sakta hai: uske arguments dekho.",
+        "`order=True` se records field dar field compare hote hain, jis order mein tum declare karte ho.",
+        "`@dataclass(order=True, frozen=True)` lagao aur `note` ko `field(compare=False)` do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain tuples rakho, teen compare wali values se pehle note ki dictionary rakho, aur har request par dobara sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Frozen, ordered data class unhi fields se comparison, equality aur hashing deti hai, note chhod kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Day same hai, to halka `lamp` pehle aata hai aur `kite` bada hai. Weight set nahi hota, 200 hi rehta hai."
+            },
+            {
+              "explanation": "Doosra record sirf note mein alag hai, to repeat hai aur set `red` hi rakhta hai. Copy ko day 9 milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "order=True aur frozen=True data class ko kya dete hain?",
+        "back": "Declare hue order mein field dar field comparison, aur banne ke baad assignment band; eq ke saath hashable bhi."
+      }
+    }
+  }
+}

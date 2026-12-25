@@ -1,0 +1,516 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-helpline-call-log-check",
+  "version": 1,
+  "title": "The helpline call log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "sed",
+      "grep",
+      "regular-expressions"
+    ],
+    "patterns": [
+      "validation",
+      "anchors",
+      "capture-groups"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of validating dates, times and phone numbers in log lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The lines of the log. The program around your function saves them in a file and passes its name.",
+  "output_format": "One line for each good call, then `bad K`.",
+  "constraints": "- `1 ≤ lines ≤ 3000`\n- `0 ≤ length of a line ≤ 60`\n- Printable ASCII.",
+  "constraints_structured": [
+    {
+      "name": "lines",
+      "type": "string",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line is good, the output is only the `bad K` line."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-loose-date.sh"
+      },
+      "expect": "WA",
+      "why": "Digit classes that are too wide accept day 00 or 39 and month 00 or 19."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-loose-hour.sh"
+      },
+      "expect": "WA",
+      "why": "The hour is written as [0-2][0-9], which also accepts 24 to 29."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-end-anchor.sh"
+      },
+      "expect": "WA",
+      "why": "Without $ a line with something extra after the ward is still taken as good."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-any-first-phone-digit.sh"
+      },
+      "expect": "WA",
+      "why": "Ten digits of any kind are accepted, so numbers that start with 0 to 5 get through."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "05/03/2025 09:15 +91-9876543210 B-12\n5/3/2025 09:20 9876543210 B-12\n21/11/2024 23:59 07012345678 F-3\n",
+          "expected": "2025-03-05 09:15 XXXXXX3210 B-12\n2024-11-21 23:59 XXXXXX5678 F-3\nbad 1\n",
+          "explanation": "The second line writes the day and month with one digit, so it is not good."
+        },
+        {
+          "input": "31/02/2030 00:00 6000000001 A-1\n12/06/2025 24:00 9123456780 C-4\n12/06/2025 10:00 9123456780 C-04\n",
+          "expected": "2030-02-31 00:00 XXXXXX0001 A-1\nbad 2\n",
+          "explanation": "Days of a month are not checked. Hour `24` and ward number `04` are wrong."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10/10/2025 10:10 9999999999 A-9\n",
+          "note": "one good line"
+        },
+        {
+          "input": "hello\n",
+          "note": "one line of junk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "01/01/2000 00:00 6000000000 A-1\n",
+          "note": "lowest values"
+        },
+        {
+          "input": "31/12/2099 23:59 +91-9999999999 F-99\n",
+          "note": "highest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "00/01/2025 10:10 9999999999 A-9\n32/01/2025 10:10 9999999999 A-9\n01/00/2025 10:10 9999999999 A-9\n01/13/2025 10:10 9999999999 A-9\n01/01/1999 10:10 9999999999 A-9\n01/01/2100 10:10 9999999999 A-9\n",
+          "note": "dates just outside"
+        },
+        {
+          "input": "10/10/2025 24:00 9999999999 A-9\n10/10/2025 29:59 9999999999 A-9\n10/10/2025 23:60 9999999999 A-9\n10/10/2025 9:05 9999999999 A-9\n",
+          "note": "times just outside"
+        },
+        {
+          "input": "10/10/2025 10:10 5999999999 A-9\n10/10/2025 10:10 999999999 A-9\n10/10/2025 10:10 99999999999 A-9\n10/10/2025 10:10 +919999999999 A-9\n10/10/2025 10:10 91-9999999999 A-9\n10/10/2025 10:10 +91-09999999999 A-9\n10/10/2025 10:10 09999999999 A-9\n",
+          "note": "phones that look close"
+        },
+        {
+          "input": "10/10/2025 10:10 9999999999 A-9 ok\n10/10/2025 10:10 9999999999 A-90\nx10/10/2025 10:10 9999999999 A-9\n110/10/2025 10:10 9999999999 A-9\n10/10/2025 10:10 9999999999 A-9 A-9\n\n10/10/2025 10:10 9999999999 A-9\n",
+          "note": "extra text around a good line"
+        },
+        {
+          "input": "10/10/2025 10:10 9999999999 G-1\n10/10/2025 10:10 9999999999 A-0\n10/10/2025 10:10 9999999999 A-100\n10/10/2025  10:10 9999999999 A-1\n10-10-2025 10:10 9999999999 A-1\n10/10/2025 10:10 9999999999 b-1\n",
+          "note": "wards and spacing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\nb\n\nc\n",
+          "note": "no good line at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          185,
+          "mix",
+          1
+        ],
+        [
+          186,
+          "mix",
+          2
+        ],
+        [
+          187,
+          "mix",
+          3
+        ],
+        [
+          188,
+          "mix",
+          3
+        ],
+        [
+          189,
+          "mix",
+          4
+        ],
+        [
+          190,
+          "mix",
+          4
+        ],
+        [
+          191,
+          "mix",
+          5
+        ],
+        [
+          192,
+          "mix",
+          5
+        ],
+        [
+          193,
+          "mix",
+          6
+        ],
+        [
+          194,
+          "mix",
+          7
+        ],
+        [
+          195,
+          "mix",
+          8
+        ],
+        [
+          196,
+          "mix",
+          9
+        ],
+        [
+          197,
+          "bad",
+          1
+        ],
+        [
+          198,
+          "bad",
+          2
+        ],
+        [
+          199,
+          "bad",
+          4
+        ],
+        [
+          200,
+          "bad",
+          6
+        ],
+        [
+          201,
+          "bad",
+          8
+        ],
+        [
+          202,
+          "bad",
+          10
+        ],
+        [
+          203,
+          "bad",
+          12
+        ],
+        [
+          204,
+          "good",
+          1
+        ],
+        [
+          205,
+          "good",
+          3
+        ],
+        [
+          206,
+          "good",
+          5
+        ],
+        [
+          207,
+          "mix",
+          10
+        ],
+        [
+          208,
+          "mix",
+          12
+        ],
+        [
+          209,
+          "mix",
+          15
+        ],
+        [
+          210,
+          "bad",
+          15
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          211,
+          "mix",
+          800
+        ],
+        [
+          212,
+          "mix",
+          1500
+        ],
+        [
+          213,
+          "bad",
+          1200
+        ],
+        [
+          214,
+          "good",
+          1500
+        ],
+        [
+          215,
+          "mix",
+          2000
+        ],
+        [
+          216,
+          "bad",
+          2000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          217,
+          "mix",
+          3000
+        ],
+        [
+          218,
+          "bad",
+          3000
+        ],
+        [
+          219,
+          "good",
+          3000
+        ],
+        [
+          220,
+          "mix",
+          2500
+        ],
+        [
+          221,
+          "bad",
+          2500
+        ],
+        [
+          222,
+          "mix",
+          2800
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one pattern for a good line, with `^` and `$`, and use it twice.",
+    "A number range is a choice of digit shapes: day is `0[1-9]|[12][0-9]|3[01]`.",
+    "`sed -En 's#...#...#p'` prints the good lines rewritten, and `grep -Evc` with the same pattern counts the others."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Split each line in a loop and compare every number with its limits; correct but long, and slow with many tools."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "One anchored pattern describes a good line; `sed -n` prints it rewritten from groups and `grep -vc` counts the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you check that a whole line is valid with a regular expression?",
+    "back": "Start with `^`, end with `$`, and write number limits as choices such as `0[1-9]|1[0-2]`. Count the others with `grep -vc`."
+  },
+  "related": [
+    "sh-discharge-register-name-date-swap",
+    "sh-night-report-draft-removal",
+    "sh-pharmacy-slip-tidy-up"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Helpline ka call log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Log ki lines. Function ke aas paas ka program unhe ek file mein rakhkar uska naam deta hai.",
+      "output_format": "Har good call ki ek line, phir `bad K`.",
+      "constraints": "- `1 ≤ lines ≤ 3000`\n- `0 ≤ length of a line ≤ 60`\n- Printable ASCII.",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line good na ho to output sirf `bad K` line hai."
+      },
+      "hints": [
+        "Good line ka ek pattern likho, `^` aur `$` ke saath, aur use do baar use karo.",
+        "Number range digit shapes ka choice hai: din `0[1-9]|[12][0-9]|3[01]` hai.",
+        "`sed -En 's#...#...#p'` good lines ko badalkar print karta hai, aur usi pattern wala `grep -Evc` baaki ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop mein har line todo aur har number ko uski limits se milao; sahi hai par lamba, aur kai tools ke saath dheema."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek anchored pattern good line batata hai; `sed -n` use groups se badalkar print karta hai aur `grep -vc` baaki ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri line mein din aur mahina ek digit ke hain, to wo good nahi."
+            },
+            {
+              "explanation": "Mahine ke din check nahi hote. Ghanta `24` aur ward number `04` galat hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Regular expression se kaise check karein ki poori line sahi hai?",
+        "back": "`^` se shuru, `$` par khatam, aur number limits ko `0[1-9]|1[0-2]` jaise choices mein likho. Baaki `grep -vc` se gino."
+      }
+    }
+  }
+}

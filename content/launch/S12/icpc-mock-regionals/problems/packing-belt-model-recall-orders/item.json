@@ -1,0 +1,643 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "packing-belt-model-recall-orders",
+  "version": 1,
+  "title": "Recalls on the packing belt",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "queues",
+      "implementation",
+      "data-structures"
+    ],
+    "patterns": [
+      "lazy-deletion",
+      "deque",
+      "timestamps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own packing belt story, operations and tests; the classic idea of a double ended queue with lazy removal of a whole group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the integer `q`. Each of the next `q` lines has two integers: the kind and the model. The model is `0` for kinds 2 and 3.",
+  "output_format": "Print one line: the answers of the orders of kind 2 and 3 in order, then the number of parts left, separated by spaces.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ kind ≤ 4`\n- `1 ≤ t ≤ 10^5` for kinds 1 and 4",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "model",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no order of kind 2 or 3, print only the number of parts left."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recall-kills-later-parts.py"
+      },
+      "expect": "WA",
+      "why": "Treats a recalled model as banned forever, so parts of that model put later are also thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-slots-as-parts.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not reduce the number of parts left at a recall and only reduces it when a part is taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skips-dead-only-at-front.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks for recalled parts at the front but hands out whatever is at the back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-list-on-recall.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the whole list again for every recall, which is about 2.5 billion steps when the belt is long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n1 5\n1 7\n1 5\n4 5\n2 0\n3 0\n1 5\n1 9\n",
+          "expected": "2 -1 2\n",
+          "explanation": "The recall removes parts 1 and 3. The packer gets part 2. The belt is then empty, so the inspector gets -1. Parts 4 and 5 stay."
+        },
+        {
+          "input": "6\n1 1\n1 2\n1 3\n3 0\n4 1\n2 0\n",
+          "expected": "3 2 0\n",
+          "explanation": "The inspector takes part 3, model 1 is recalled, and the packer takes part 2. Nothing is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0\n",
+          "note": "take from an empty belt"
+        },
+        {
+          "input": "1\n1 100000\n",
+          "note": "one part stays"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 100000\n3 0\n",
+          "note": "recall of a model never seen"
+        },
+        {
+          "input": "6\n1 4\n4 4\n4 4\n1 4\n2 0\n2 0\n",
+          "note": "the same model recalled twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1\n1 2\n4 2\n3 0\n",
+          "note": "the back part is recalled"
+        },
+        {
+          "input": "4\n1 1\n1 2\n4 1\n2 0\n",
+          "note": "the front part is recalled"
+        },
+        {
+          "input": "5\n1 3\n1 3\n4 3\n2 0\n3 0\n",
+          "note": "everything recalled, then both ends"
+        },
+        {
+          "input": "5\n1 9\n4 9\n1 9\n3 0\n2 0\n",
+          "note": "the same model comes back after a recall"
+        },
+        {
+          "input": "6\n1 1\n1 2\n1 1\n4 2\n2 0\n2 0\n",
+          "note": "recalled parts in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2 0\n3 0\n2 0\n3 0\n2 0\n3 0\n",
+          "note": "many empty answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          15,
+          "mix"
+        ],
+        [
+          6,
+          20,
+          "mix"
+        ],
+        [
+          7,
+          25,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          60,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          "one"
+        ],
+        [
+          12,
+          20,
+          "one"
+        ],
+        [
+          13,
+          30,
+          "one"
+        ],
+        [
+          14,
+          20,
+          "takes"
+        ],
+        [
+          15,
+          30,
+          "takes"
+        ],
+        [
+          16,
+          20,
+          "dead"
+        ],
+        [
+          17,
+          30,
+          "recalls"
+        ],
+        [
+          18,
+          24,
+          "cycle"
+        ],
+        [
+          19,
+          20,
+          "norec"
+        ],
+        [
+          20,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          100000,
+          "one"
+        ],
+        [
+          23,
+          100000,
+          "takes"
+        ],
+        [
+          24,
+          100000,
+          "norec"
+        ],
+        [
+          25,
+          100000,
+          "cycle"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "recalls"
+        ],
+        [
+          32,
+          99999,
+          "recalls"
+        ],
+        [
+          33,
+          100000,
+          "recalls"
+        ],
+        [
+          34,
+          100000,
+          "dead"
+        ],
+        [
+          35,
+          100000,
+          "takes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A recall may hit many parts in the middle of the line. Do you have to remove them right now?",
+    "A removed part matters only when it reaches the front or the back. For each model remember the last part number at its latest recall.",
+    "A part is dead if its number is at most that value. Throw dead parts away only when you meet them at an end, and keep a live count per model."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep the belt as a plain list and, for a recall, build the list again without that model."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Do not remove recalled parts at once. Mark the recall time of the model, and drop dead parts when they show up at an end. Each part is dropped once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "packing-belt-model-recall-orde-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Parts 1 and 3 are recalled, the packer gets part 2, the inspector finds nothing, and two parts remain.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "of",
+          "belt",
+          "head",
+          "left",
+          "answer",
+          "taken",
+          "k",
+          "t"
+        ],
+        "steps": {
+          "put": {
+            "caption": "A part of model {t} goes to the back.",
+            "focus": {
+              "layer": "of",
+              "at": "len(of) - 1"
+            }
+          },
+          "recall": {
+            "caption": "Model {t} is recalled: its live parts leave the count, but stay on the belt for now.",
+            "focus": {
+              "layer": "of",
+              "at": "len(of) - 1"
+            }
+          },
+          "take": {
+            "caption": "Dead parts are thrown away on the way. The part given is {taken}.",
+            "focus": {
+              "layer": "answer",
+              "at": "len(answer) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the parts taken, then the parts left."
+        },
+        "view": [
+          {
+            "id": "of",
+            "layer": "array",
+            "label": "model of part 1, 2, ... (index 0 is not used)",
+            "value": "of"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "parts handed out",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A queue with both ends in use, and a command removes all items of one type. How do you keep every step O(1)?",
+    "back": "Lazy removal: store the last id at the type's recall; drop dead items only when they reach an end; keep a live count per type."
+  },
+  "related": [
+    "handshakes-big",
+    "loading-bay-stepped-crate-stacks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Packing belt par recall",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me integer `q` hai. Agli `q` lines me do integers hain: kind aur model. Kind 2 aur 3 me model `0` hota hai.",
+      "output_format": "Ek line print karo: kind 2 aur 3 ke jawab kram se, phir bache hue parts ki ginti, spaces ke saath.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ kind ≤ 4`\n- `1 ≤ t ≤ 10^5` for kinds 1 and 4",
+      "statement_rules": {
+        "output_when_empty": "Agar kind 2 ya 3 ka koi order nahi, to sirf bache hue parts ki ginti print karo."
+      },
+      "hints": [
+        "Recall line ke beech ke bahut parts par lag sakta hai. Kya unhe abhi hatana zaroori hai?",
+        "Hata hua part tabhi matter karta hai jab wo aage ya peeche pahunche. Har model ke liye uske latest recall ke waqt ka aakhri part number yaad rakho.",
+        "Part ka number us value se chhota ya barabar ho to wo dead hai. Dead parts tabhi phenko jab wo kisi end par milein, aur har model ka live count rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Belt ko seedhi list rakho aur recall par us model ke bina list dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Recall wale parts turant mat hatao. Model ka recall time likho, aur dead parts ko end par aane par phenko. Har part ek hi baar phenka jata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Recall part 1 aur 3 ko hata deta hai. Packer ko part 2 milta hai. Phir belt khali hai, to inspector ko -1. Part 4 aur 5 bachte hain."
+            },
+            {
+              "explanation": "Inspector part 3 leta hai, model 1 recall hota hai, aur packer part 2 leta hai. Kuch nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "packing-belt-model-recall-orde-run",
+          "alt": "Pehla sample. Part 1 aur 3 recall hue, packer ko part 2 mila, inspector ko kuch nahi mila, aur do parts bache.",
+          "data": {
+            "steps": {
+              "put": {
+                "caption": "Model {t} ka part peeche aaya."
+              },
+              "recall": {
+                "caption": "Model {t} recall: uske live parts ginti se hat gaye, par abhi belt par pade hain."
+              },
+              "take": {
+                "caption": "Raste ke dead parts phenk diye. Diya gaya part {taken} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: uthaye gaye parts, phir bache hue parts."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Queue ke dono end use hote hain, aur ek command ek type ke saare items hata deta hai. Har step O(1) kaise?",
+        "back": "Lazy removal: type ke recall par aakhri id likho; dead items end par aane par hi hatao; har type ka live count rakho."
+      }
+    }
+  }
+}

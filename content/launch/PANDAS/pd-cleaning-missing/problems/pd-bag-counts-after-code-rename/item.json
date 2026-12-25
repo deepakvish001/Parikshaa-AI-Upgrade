@@ -1,0 +1,357 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-bag-counts-after-code-rename",
+  "version": 1,
+  "title": "Parcel bags after the codes changed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "pandas",
+      "data-cleaning"
+    ],
+    "patterns": [
+      "replace",
+      "map",
+      "categories"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of recoding values and counting every category.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case holds: a number `r` and `r` lines `old new`; a number `m` and `m` lines `code bag`; a number `b` and a line with the `b` bag names; a number `n` and a line with the `n` parcel codes.",
+  "output_format": "For every case one line with `b + 1` numbers: the count of each bag in the given order, then the held count.",
+  "constraints": "- `1 ≤ t ≤ 300`\n- `0 ≤ r ≤ 26`, `1 ≤ m ≤ 50`, `1 ≤ b ≤ 10`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `20000`\n- codes are 1 to 3 capital letters; bag names are 1 to 8 small letters\n- the old codes are all different, the codes of the sorting list are all different, the bag names are all different\n- every bag named in the sorting list is one of the `b` bags",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 26
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bag and one parcel."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-map-to-rename.py"
+      },
+      "expect": "WA",
+      "why": "Uses map for renaming, so every code that was not renamed becomes missing and is held."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chain-renames.py"
+      },
+      "expect": "WA",
+      "why": "Renames one pair at a time, so a new name can be renamed a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-bags-lost.py"
+      },
+      "expect": "WA",
+      "why": "value_counts is ordered by count and has no empty bag."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1\nRL RG\n2\nRG city\nSP air\n2\ncity air\n5\nRL SP RG ZZ SP\n",
+          "expected": "2 2 1\n",
+          "explanation": "RL becomes RG, so two parcels go to city, two to air, and ZZ is held."
+        },
+        {
+          "input": "1\n2\nA B\nB C\n3\nB city\nC air\nD rail\n3\nrail air city\n4\nA B B X\n",
+          "expected": "0 2 1 1\n",
+          "explanation": "A becomes B and stops there; both B parcels become C; X is held and rail stays empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n1\nA city\n1\ncity\n1\nA\n",
+          "note": "one parcel, no renames"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nZZZ AAA\n1\nAAA j\n10\na b c d e f g h i j\n3\nZZZ AAA ZZ\n",
+          "note": "ten bags, three letter codes, only one used"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n1\nA city\n2\ncity air\n3\nB C AA\n",
+          "note": "every parcel is held"
+        },
+        {
+          "input": "1\n1\nR S\n3\nRX air\nS city\nXR rail\n3\ncity air rail\n5\nR RX XR RR S\n",
+          "note": "a short code inside longer ones"
+        },
+        {
+          "input": "1\n2\nA B\nB A\n2\nA city\nB air\n2\ncity air\n3\nA A B\n",
+          "note": "two codes swap names"
+        },
+        {
+          "input": "1\n1\nA Q\n1\nA city\n1\ncity\n2\nA Q\n",
+          "note": "the new code is not in the sorting list"
+        },
+        {
+          "input": "1\n2\nAA C\nBB C\n1\nC air\n2\nrail air\n3\nAA BB C\n",
+          "note": "two old codes join one new code, one empty bag first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          "large"
+        ],
+        [
+          12,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "chain"
+        ],
+        [
+          22,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Renaming keeps the codes it does not know. Looking up a bag does not.",
+    "One Series method changes only the listed values; another turns every unlisted value into a missing one.",
+    "Count the bags, then ask for the counts in the order of `bags`, filling `0` for the absent ones; the missing values are the held parcels."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * (r + m + b)) per case",
+      "space": "O(n)",
+      "summary": "For every parcel walk the rename list once and the sorting list once, then add one to the right counter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + r + m + b) per case",
+      "space": "O(n)",
+      "summary": "replace renames without losing other codes, map turns a code into its bag or a missing value, and reindex puts every bag in order with zeros."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you use replace and when map on a Series?",
+    "back": "replace changes only the listed values; map looks up every value and gives a missing value when it is not found."
+  },
+  "related": [
+    "pd-latest-ward-entry-per-patient",
+    "pd-wait-band-and-queue-group"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Codes badalne ke baad parcel bags",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case mein: number `r` aur `r` lines `old new`; number `m` aur `m` lines `code bag`; number `b` aur `b` bag names ki ek line; number `n` aur `n` parcel codes ki ek line.",
+      "output_format": "Har case ke liye `b + 1` numbers ki ek line: diye order mein har bag ki ginti, phir held ginti.",
+      "constraints": "- `1 ≤ t ≤ 300`\n- `0 ≤ r ≤ 26`, `1 ≤ m ≤ 50`, `1 ≤ b ≤ 10`\n- `1 ≤ n`, aur saare cases mein `n` ka sum zyada se zyada `20000` hai\n- codes 1 se 3 capital letters ke hain; bag names 1 se 8 small letters ke\n- saare purane codes alag hain, sorting list ke saare codes alag hain, saare bag names alag hain\n- sorting list ka har bag `b` bags mein se ek hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bag aur ek parcel hamesha hota hai."
+      },
+      "hints": [
+        "Rename mein anjaan codes waise hi rehte hain. Bag dhundhne mein nahi.",
+        "Ek Series method sirf list wali values badalta hai; doosra har anjaan value ko missing bana deta hai.",
+        "Bags gino, phir `bags` ke order mein counts maango, jo nahi hain unke liye `0`; missing values hi held parcels hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har parcel ke liye rename list ek baar aur sorting list ek baar chalo, phir sahi counter mein ek jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "replace baaki codes ko bachate hue rename karta hai, map code ko bag ya missing banata hai, aur reindex har bag ko order mein zero ke saath rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "RL, RG ban jaata hai, isliye city mein do, air mein do, aur ZZ held hai."
+            },
+            {
+              "explanation": "A, B banta hai aur wahin rukta hai; dono B parcels C bante hain; X held hai aur rail khali rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Series par replace kab aur map kab?",
+        "back": "replace sirf list wali values badalta hai; map har value dhundhta hai aur na mile to missing deta hai."
+      }
+    }
+  }
+}

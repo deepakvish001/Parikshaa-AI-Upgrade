@@ -1,0 +1,720 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "convoys-slow-leader-fast-tail",
+  "version": 1,
+  "title": "Cutting the queue into convoys",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "monotonic-stack"
+    ],
+    "patterns": [
+      "partition-dp",
+      "monotonic-stack",
+      "prefix-sum-on-stack",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of fishing boats leaving a harbour in convoys, with our own rule and tests; partition DP over a sequence is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest craft II",
+      "position": 213
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `s_1 … s_n`, from the front of the line to the back.",
+  "output_format": "Print the number of valid ways modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 8·10^4`\n- `1 ≤ s_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one boat. Cutting everywhere is always valid, so the true count is at least 1.",
+    "ties": "Several boats of a convoy may share the smallest or the largest speed; the first and the last only need to be among them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-speed-is-a-wall.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats an equally fast earlier boat as faster, so ties at the top are refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-speed-cannot-lead.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes starts of the same speed, so a convoy whose leader is tied for slowest is refused."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-difference.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts two remainders without adding the modulus back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forget-the-fast-tail.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the first boat is slowest, and ignores that the last boat must be fastest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every possible start for every end, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 2 3 4\n",
+          "expected": "8\n",
+          "explanation": "Speeds rise along the line, so every group of neighbours obeys the rule. Each of the 3 gaps can be cut or not: 8 ways."
+        },
+        {
+          "input": "4\n3 5 2 4\n",
+          "expected": "4\n",
+          "explanation": "The valid convoys of two or more boats are `3 5` and `2 4`. Each can be joined or cut, giving 4 ways. Any longer group breaks the rule."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one boat"
+        },
+        {
+          "input": "1\n1000000000\n",
+          "note": "one boat of the largest speed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n9 3\n",
+          "note": "two boats, faster first"
+        },
+        {
+          "input": "2\n4 4\n",
+          "note": "two equal boats"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 2 5 5 5\n",
+          "note": "ties at both ends"
+        },
+        {
+          "input": "5\n3 6 1 4 9\n",
+          "note": "a slow boat in the middle blocks long convoys"
+        },
+        {
+          "input": "5\n1 5 2 3 5\n",
+          "note": "equal tops separated by slower boats"
+        },
+        {
+          "input": "5\n2 6 2 4 7\n",
+          "note": "equal bottoms separated by faster boats"
+        },
+        {
+          "input": "6\n9 8 7 6 5 4\n",
+          "note": "speeds only fall"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "18\n7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7\n",
+          "note": "all equal, so every cut is valid"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "random",
+          3
+        ],
+        [
+          2,
+          4,
+          "random",
+          3
+        ],
+        [
+          3,
+          5,
+          "random",
+          2
+        ],
+        [
+          4,
+          6,
+          "random",
+          4
+        ],
+        [
+          5,
+          7,
+          "equal",
+          5
+        ],
+        [
+          6,
+          8,
+          "up",
+          6
+        ],
+        [
+          7,
+          8,
+          "down",
+          6
+        ],
+        [
+          8,
+          9,
+          "nearup",
+          20
+        ],
+        [
+          9,
+          9,
+          "saw",
+          3
+        ],
+        [
+          10,
+          10,
+          "saw",
+          4
+        ],
+        [
+          11,
+          10,
+          "comb",
+          5
+        ],
+        [
+          12,
+          11,
+          "random",
+          3
+        ],
+        [
+          13,
+          11,
+          "random",
+          100
+        ],
+        [
+          14,
+          12,
+          "random",
+          2
+        ],
+        [
+          15,
+          12,
+          "up",
+          3
+        ],
+        [
+          16,
+          12,
+          "nearup",
+          30
+        ],
+        [
+          17,
+          12,
+          "lead",
+          10
+        ],
+        [
+          18,
+          12,
+          "random",
+          5
+        ],
+        [
+          19,
+          10,
+          "lead",
+          4
+        ],
+        [
+          20,
+          9,
+          "random",
+          1000
+        ],
+        [
+          21,
+          12,
+          "saw",
+          5
+        ],
+        [
+          22,
+          8,
+          "comb",
+          2
+        ],
+        [
+          23,
+          11,
+          "up",
+          100
+        ],
+        [
+          24,
+          12,
+          "random",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "random",
+          1000000000
+        ],
+        [
+          32,
+          80000,
+          "random",
+          3
+        ],
+        [
+          33,
+          80000,
+          "nearup",
+          80000
+        ],
+        [
+          34,
+          80000,
+          "saw",
+          100
+        ],
+        [
+          35,
+          80000,
+          "comb",
+          1000000000
+        ],
+        [
+          36,
+          60000,
+          "random",
+          1000
+        ],
+        [
+          37,
+          80000,
+          "lead",
+          1000000000
+        ],
+        [
+          38,
+          80000,
+          "up",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "up",
+          1000000000
+        ],
+        [
+          42,
+          80000,
+          "equal",
+          1000000000
+        ],
+        [
+          43,
+          80000,
+          "down",
+          1000000000
+        ],
+        [
+          44,
+          80000,
+          "saw",
+          40000
+        ],
+        [
+          45,
+          80000,
+          "nearup",
+          1000000000
+        ],
+        [
+          46,
+          80000,
+          "up",
+          2
+        ],
+        [
+          47,
+          80000,
+          "saw",
+          3
+        ],
+        [
+          48,
+          80000,
+          "lead",
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `ways[r]` be the number of ways for the first `r` boats. Which positions can start the last convoy?",
+    "For the last boat `r`, the start `l` must come after the last faster boat before `r`. And no boat from `l` to `r` may be slower than boat `l`.",
+    "The valid starts for the second condition form a stack of rising speeds. Keep running sums of `ways` on that stack and binary search for the first condition."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of cut places and check the first and last boat of each group."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep a stack of boats that can start a convoy ending now, with prefix sums, and cut it at the last faster boat."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "convoys-slow-leader-fast-tail-run",
+      "kind": "dry-run",
+      "alt": "The first sample with rising speeds. Every start stays on the stack, so the number of ways doubles with every boat.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "starts",
+          "sums",
+          "ways",
+          "wall",
+          "i",
+          "v"
+        ],
+        "steps": {
+          "boat": {
+            "caption": "Boat {i} with speed {v}: a convoy must start after index {wall}, so ways = {ways}.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of valid ways for the whole line."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "speeds of the boats",
+            "value": "s"
+          },
+          {
+            "id": "starts",
+            "layer": "stack",
+            "label": "boats that can still lead a convoy",
+            "value": "starts"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "v",
+              "wall",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count cuts where each part starts with its minimum and ends with its maximum.",
+    "back": "For end r: starts l after the previous strictly greater element, and in the non-decreasing min stack. Prefix sums of dp on the stack, binary search. O(n log n)."
+  },
+  "related": [
+    "honey-bonus-total-of-top-third",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Line ko convoys me baantna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `s_1 … s_n`, line ke aage se peeche tak.",
+      "output_format": "Valid tareekon ki ginti modulo `1000000007` print karo.",
+      "constraints": "- `1 ≤ n ≤ 8·10^4`\n- `1 ≤ s_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek boat hai. Har jagah kaatna hamesha valid hai, to asli ginti kam se kam 1 hai.",
+        "ties": "Convoy ki kai boats sabse kam ya sabse zyada speed wali ho sakti hain; pehli aur aakhri boat ka bas unme hona kaafi hai."
+      },
+      "hints": [
+        "`ways[r]` pehli `r` boats ke tareeke hain. Aakhri convoy kahan-kahan se shuru ho sakta hai?",
+        "Aakhri boat `r` ke liye start `l`, `r` se pehle wali aakhri tez boat ke baad hona chahiye. Aur `l` se `r` tak koi boat `l` se dheemi na ho.",
+        "Doosri shart wale valid starts badhti speeds ka stack banate hain. Us stack par `ways` ke running sums rakho aur pehli shart ke liye binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cut ki har set try karo aur har group ki pehli aur aakhri boat check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aisi boats ka stack rakho jinse abhi khatam hone wala convoy shuru ho sakta hai, prefix sums ke saath, aur aakhri tez boat par use kaato."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line me speeds badhti hain, to padosiyon ka har group rule maanta hai. Teeno gaps kaato ya na kaato: 8 tareeke."
+            },
+            {
+              "explanation": "Do ya zyada boats ke valid convoys `3 5` aur `2 4` hain. Har ek ko jodo ya kaato: 4 tareeke. Koi lamba group rule todta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "convoys-slow-leader-fast-tail-run",
+          "alt": "Pehla sample, badhti speeds. Har start stack par rehta hai, to har boat ke saath tareeke double hote hain.",
+          "data": {
+            "steps": {
+              "boat": {
+                "caption": "Boat {i}, speed {v}: convoy index {wall} ke baad shuru ho, to ways = {ways}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori line ke valid tareeke."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise cuts gino jahan har hissa apne minimum se shuru aur maximum par khatam ho.",
+        "back": "End r ke liye: l pichhle strictly bade element ke baad ho, aur non-decreasing min stack me ho. Stack par dp ke prefix sums, binary search. O(n log n)."
+      }
+    }
+  }
+}

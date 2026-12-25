@@ -1,6 +1,9 @@
 import random
 import sys
 
+# Args: seed n kind m. kind: tiny, big (random rules), line, braid (two equal ways),
+# cover (one long job beside three short ones), twins (two separate equal lines, answer empty),
+# skip (a line plus rules that jump one job, which change nothing).
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -21,6 +24,19 @@ elif kind == "braid":
         else:
             pairs.append((i, i + 1))
     pairs = [(x, y) for x, y in pairs if y < n][:100000]
+elif kind == "cover":
+    days = [1] * n
+    i = 0
+    while i + 5 < n:
+        days[i : i + 5] = [5, 10, 1, 1, 8]
+        pairs += [(i, i + 1), (i + 1, i + 5), (i, i + 2), (i + 2, i + 3), (i + 3, i + 4), (i + 4, i + 5)]
+        i += 5
+    pairs += [(j, j + 1) for j in range(i, n - 1)]
+elif kind == "twins":
+    days = [7] * n
+    pairs = [(i, i + 2) for i in range(n - 2)]
+elif kind == "skip":
+    pairs = [(i, i + 1) for i in range(n - 1)] + [(i, i + 2) for i in range(n - 2)]
 else:
     for _ in range(m if n > 1 else 0):
         x, y = rng.sample(range(n), 2)

@@ -1,0 +1,508 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-innings-card-no-edits",
+  "version": 1,
+  "title": "The scorecard nobody can edit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "immutability",
+      "arrays"
+    ],
+    "patterns": [
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an immutable class that copies what it takes and what it gives.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `m` and `q`. The second line holds `n` runs (the program's array). The third line holds `m` names (the program's list). Innings `1` is saved from them. Then `q` requests follow:\n\n`1 v i` print ball `i` of innings `v`. `2 v` print its summary. `3 i x` set `array[i] = x` in the program's own array, then summarise innings `1`. `4 v i x` take `runs()` of innings `v`, set place `i` of it to `x`, then print ball `i` of innings `v`. `5 v name` add `name` to the program's own list and to `batters()` of innings `v`, then summarise innings `v`. `6` save a new innings from the program's array and list. `7 v i x` save `v.with(i, x)`, then summarise innings `v`.",
+  "output_format": "One line for every request except `6`, which prints the number of the new innings. A summary is: the total, the number of batters, and the first name. Ball requests print one number. Request `7` prints the summary of the **old** innings `v`, then the total of the new one.",
+  "constraints": "- `1 ≤ n ≤ 120000`\n- `1 ≤ m ≤ 11`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ i < n`\n- `0 ≤ runs, x ≤ 6`\n- at most `40` requests of types `5`, `6` and `7` together\n- names have `1` to `8` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 120000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 11
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request and at least one ball."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-callers-array.java"
+      },
+      "expect": "WA",
+      "why": "The constructor stores the caller's array, so later edits of that array change the saved innings."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-hands-out-its-array.java"
+      },
+      "expect": "WA",
+      "why": "runs() returns the array inside the object, so whoever gets it can change the innings."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-callers-list.java"
+      },
+      "expect": "WA",
+      "why": "The list of batters is stored as it is, so names added later show up in old innings."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sums-a-copy-each-time.java"
+      },
+      "expect": "TLE",
+      "why": "total() takes a fresh copy of all the balls and adds them up on every call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 4\n1 4 6\nom jai\n3 0 5\n4 1 1 0\n5 1 dev\n7 1 2 0\n",
+          "expected": "11 2 om\n4\n11 2 om\n11 2 om 5\n",
+          "explanation": "The saved innings stays 1, 4, 6 with total 11 although the program edits its array, the returned copy and its list. Only the new innings has 0 on the last ball, total 5."
+        },
+        {
+          "input": "1 1 3\n2\nravi\n3 0 6\n6\n2 2\n",
+          "expected": "2 1 ravi\n2\n6 1 ravi\n",
+          "explanation": "The program changes its own array. The old innings keeps 2 runs; a new one saved now has 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0\na\n2 1\n",
+          "note": "one ball"
+        },
+        {
+          "input": "1 1 1\n6\nom\n1 1 0\n",
+          "note": "read one ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 11 2\n6 6 6 6\na b c d e f g h i j k\n1 1 3\n2 1\n",
+          "note": "eleven batters, last ball"
+        },
+        {
+          "input": "3 1 3\n6 6 6\nom\n3 0 0\n3 2 0\n2 1\n",
+          "note": "change the first and last places"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 3\n3 4\nom\n4 1 0 0\n4 1 1 0\n2 1\n",
+          "note": "edit the returned array twice"
+        },
+        {
+          "input": "2 1 4\n3 4\nom\n7 1 0 6\n1 1 0\n1 2 0\n2 1\n",
+          "note": "with does not touch the old one"
+        },
+        {
+          "input": "2 1 4\n1 1\nom\n7 1 0 5\n7 2 1 5\n2 2\n2 3\n",
+          "note": "with on a with"
+        },
+        {
+          "input": "1 1 4\n3\nom\n5 1 jai\n6\n2 2\n2 1\n",
+          "note": "list edits then a new save"
+        },
+        {
+          "input": "2 1 5\n1 1\nom\n3 0 6\n6\n3 0 0\n2 2\n1 2 0\n",
+          "note": "new save after array edit, then edit again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 2\n0 0 0\nom\n2 1\n7 1 1 0\n",
+          "note": "all zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          10,
+          "zero"
+        ],
+        [
+          5,
+          4,
+          10,
+          "six"
+        ],
+        [
+          6,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          12,
+          "full"
+        ],
+        [
+          8,
+          5,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          20,
+          "six"
+        ],
+        [
+          11,
+          8,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          4,
+          40,
+          "full"
+        ],
+        [
+          16,
+          6,
+          50,
+          "mix"
+        ],
+        [
+          17,
+          7,
+          50,
+          "zero"
+        ],
+        [
+          18,
+          9,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          10000,
+          "mix"
+        ],
+        [
+          22,
+          5000,
+          20000,
+          "mix"
+        ],
+        [
+          23,
+          120000,
+          1000,
+          "mix"
+        ],
+        [
+          24,
+          20000,
+          30000,
+          "full"
+        ],
+        [
+          25,
+          1000,
+          60000,
+          "six"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          120000,
+          60000,
+          "totals"
+        ],
+        [
+          32,
+          120000,
+          55000,
+          "totals"
+        ],
+        [
+          33,
+          120000,
+          50000,
+          "totals"
+        ],
+        [
+          34,
+          119000,
+          60000,
+          "totals"
+        ],
+        [
+          35,
+          118000,
+          58000,
+          "totals"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The array you receive still belongs to the caller. So does the array you hand out.",
+    "Copy on the way in and on the way out; `List.copyOf` does it for lists.",
+    "Work out the total once, in the constructor, and let `with` copy the array before changing one place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "Copy everything and add up the runs again for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + n)",
+      "space": "O(n)",
+      "summary": "Copy once when saving, keep the total in a final field, and copy the array only when it leaves the object."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you stop outsiders from changing an object that holds an array or a list?",
+    "back": "Copy what comes in and what goes out, make fields private final, and return a new object for any change."
+  },
+  "related": [
+    "java-bat-shelf-record-key",
+    "java-shop-bill-checked-record"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorecard jise koi badal na sake",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `m` aur `q` hain. Doosri line mein `n` runs (program ka array), teesri mein `m` naam (program ki list). Unse innings `1` save hoti hai. Phir `q` requests:\n\n`1 v i` innings `v` ki ball `i` print karo. `2 v` uska summary. `3 i x` program ke apne array mein `array[i] = x` karo, phir innings `1` ka summary. `4 v i x` innings `v` ka `runs()` lo, usmein jagah `i` par `x` rakho, phir innings `v` ki ball `i` print karo. `5 v name` program ki list aur innings `v` ke `batters()` mein `name` add karo, phir innings `v` ka summary. `6` program ke array aur list se nayi innings save karo. `7 v i x` `v.with(i, x)` save karo, phir innings `v` ka summary.",
+      "output_format": "Har request ke liye ek line; `6` nayi innings ka number print karta hai. Summary mein total, batters ki ginti aur pehla naam hota hai. Ball wali requests ek number print karti hain. Request `7` **purani** innings `v` ka summary print karti hai, phir nayi ka total.",
+      "constraints": "- `1 ≤ n ≤ 120000`\n- `1 ≤ m ≤ 11`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ i < n`\n- `0 ≤ runs, x ≤ 6`\n- at most `40` requests of types `5`, `6` and `7` together\n- names have `1` to `8` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request aur ek ball hamesha hoti hai."
+      },
+      "hints": [
+        "Jo array aapko milta hai wo abhi bhi caller ka hai. Jo aap bahar dete ho wo bhi.",
+        "Andar aate waqt aur bahar jaate waqt copy karo; lists ke liye `List.copyOf` hai.",
+        "Total constructor mein ek baar nikaalo, aur `with` ek jagah badalne se pehle array copy kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par sab copy karo aur runs dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Save karte waqt ek baar copy karo, total ek final field mein rakho, aur array tabhi copy karo jab wo object se bahar jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Saved innings 1, 4, 6 hi rehti hai, total 11, chahe program apna array, returned copy aur list badle. Sirf nayi innings mein aakhri ball par 0 hai, total 5."
+            },
+            {
+              "explanation": "Program apna array badalta hai. Purani innings mein 2 runs rehte hain; ab save hui nayi mein 6 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Array ya list rakhne wale object ko bahar wale badal na sakein, iske liye kya karte ho?",
+        "back": "Andar aane wali aur bahar jaane wali cheez copy karo, fields private final rakho, aur badlaav par naya object do."
+      }
+    }
+  }
+}

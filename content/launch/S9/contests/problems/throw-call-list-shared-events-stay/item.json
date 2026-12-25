@@ -1,0 +1,662 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "throw-call-list-shared-events-stay",
+  "version": 1,
+  "title": "The smallest call list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "greedy"
+    ],
+    "patterns": [
+      "per-bit-chains",
+      "topological-order-min-heap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a throws call list at an athletics meet, with our own numbers and tests; the smallest order when only some neighbours may swap is a classic idea, here with event sets as bit masks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `a[1], ..., a[n]`, the codes from the front of the line to the back.",
+  "output_format": "Print `n` integers in one line: the codes of the smallest line.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "bit k is set when the athlete is in event k"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one athlete, so the line is never empty.",
+    "ties": "Two athletes with the same code look the same in the output, so their order does not matter."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-the-whole-line.py"
+      },
+      "expect": "TLE",
+      "why": "For every place it scans the remaining line for the smallest code that can walk to the front, which is about 5 billion steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-lowest-event.py"
+      },
+      "expect": "WA",
+      "why": "Links each athlete only through the lowest event of its code, so athletes who share a higher event pass each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sort-disjoint-blocks.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the line into blocks of athletes with no common event and sorts each block, but an athlete can walk past a block border."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-thirty-passes-of-swaps.py"
+      },
+      "expect": "WA",
+      "why": "Swaps neighbours that are out of order for only 30 passes, and a bigger code first is not always the right local choice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n6 1 2 8\n",
+          "expected": "1 6 2 8\n",
+          "explanation": "Code 1 has no event in common with 6, so they swap. Codes 6 and 2 share event 1, so 2 can never get in front of 6."
+        },
+        {
+          "input": "3\n4 2 1\n",
+          "expected": "1 2 4\n",
+          "explanation": "No two codes share an event, so any order can be made. The smallest one is sorted order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one athlete"
+        },
+        {
+          "input": "2\n2 1\n",
+          "note": "two athletes who may swap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 1\n",
+          "note": "two athletes who may not swap"
+        },
+        {
+          "input": "3\n524288 1 2\n",
+          "note": "largest code first, free to move"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n6 1 4\n",
+          "note": "blocked through a higher event only"
+        },
+        {
+          "input": "5\n8 1 8 16 2\n",
+          "note": "a small code walks past a whole block"
+        },
+        {
+          "input": "5\n5 5 3 5 1\n",
+          "note": "same codes keep a chain"
+        },
+        {
+          "input": "6\n3 6 12 8 1 2\n",
+          "note": "links through different events"
+        },
+        {
+          "input": "4\n4 3 2 1\n",
+          "note": "waiting behind a big code pays off"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "every code is the largest value allowed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          5,
+          "random"
+        ],
+        [
+          3,
+          6,
+          "random"
+        ],
+        [
+          4,
+          7,
+          "random"
+        ],
+        [
+          5,
+          8,
+          "random"
+        ],
+        [
+          6,
+          8,
+          "pairs"
+        ],
+        [
+          7,
+          7,
+          "pairs"
+        ],
+        [
+          8,
+          8,
+          "pairs"
+        ],
+        [
+          9,
+          6,
+          "sparse"
+        ],
+        [
+          10,
+          8,
+          "sparse"
+        ],
+        [
+          11,
+          7,
+          "top"
+        ],
+        [
+          12,
+          8,
+          "top"
+        ],
+        [
+          13,
+          6,
+          "equal"
+        ],
+        [
+          14,
+          8,
+          "down"
+        ],
+        [
+          15,
+          7,
+          "down"
+        ],
+        [
+          16,
+          8,
+          "random"
+        ],
+        [
+          17,
+          8,
+          "random"
+        ],
+        [
+          18,
+          7,
+          "wide"
+        ],
+        [
+          19,
+          5,
+          "wide"
+        ],
+        [
+          20,
+          8,
+          "pairs"
+        ],
+        [
+          21,
+          8,
+          "sparse"
+        ],
+        [
+          22,
+          7,
+          "random"
+        ],
+        [
+          23,
+          8,
+          "random"
+        ],
+        [
+          24,
+          8,
+          "pairs"
+        ],
+        [
+          25,
+          8,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          "wide"
+        ],
+        [
+          33,
+          100000,
+          "sparse"
+        ],
+        [
+          34,
+          100000,
+          "pairs"
+        ],
+        [
+          35,
+          100000,
+          "top"
+        ],
+        [
+          36,
+          100000,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "equal"
+        ],
+        [
+          42,
+          100000,
+          "walker"
+        ],
+        [
+          43,
+          100000,
+          "last"
+        ],
+        [
+          44,
+          100000,
+          "equal"
+        ],
+        [
+          45,
+          100000,
+          "top"
+        ],
+        [
+          46,
+          99999,
+          "down"
+        ],
+        [
+          47,
+          100000,
+          "wide"
+        ],
+        [
+          48,
+          50000,
+          "pairs"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which pairs of athletes can never change their order, however many swaps you make?",
+    "Athletes who share an event keep their order for ever. For each event it is enough to link each athlete to the next one in that event.",
+    "Each athlete now waits for at most 20 others. Again and again call the smallest code among the athletes who wait for nobody."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in n",
+      "space": "exponential in n",
+      "summary": "Start from the given line, make every allowed swap, and keep every new line. Take the smallest of all the lines seen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(20 · n log n)",
+      "space": "O(20 · n)",
+      "summary": "Link each athlete to the previous athlete of every event it is in. Then repeatedly call the smallest code among those whose links are all done, using a min-heap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "throw-call-list-shared-events-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Code 1 is called first, then 6, then 2 which had to wait for 6, then 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "waiting",
+          "order",
+          "code",
+          "i"
+        ],
+        "steps": {
+          "call": {
+            "caption": "Code {code} at index {i} waits for nobody and is the smallest such code, so it is called next.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: code 2 stayed behind code 6 because they share an event."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "codes in the given line",
+            "value": "a"
+          },
+          {
+            "id": "waiting",
+            "layer": "array",
+            "label": "links each athlete still waits for",
+            "value": "waiting"
+          },
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "the new line",
+            "value": "order"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "code"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Only neighbours with disjoint bit masks may swap. How do you get the smallest order?",
+    "back": "Pairs sharing a bit keep their order. Link each item to the previous item of each of its bits, then take the smallest free item from a min-heap."
+  },
+  "related": [
+    "diwali-light-strip-squared-glow",
+    "dahi-handi-tower-with-steel-brace",
+    "dussehra-raffle-reprinted-ticket-kth",
+    "halwai-counters-of-different-speeds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse chhoti call list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `a[1], ..., a[n]` hain, line ke aage se peeche tak ke codes.",
+      "output_format": "Ek line me `n` integers print karo: sabse chhoti line ke codes.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek athlete hamesha hota hai, to line kabhi khaali nahi hoti.",
+        "ties": "Same code wale do athletes output me ek jaise dikhte hain, to unka order maayne nahi rakhta."
+      },
+      "hints": [
+        "Kaun se athletes ke jode apna order kabhi nahi badal sakte, chahe kitne bhi swaps karo?",
+        "Jinka koi event common hai wo apna order hamesha rakhte hain. Har event me bas har athlete ko us event ke agle athlete se jodna kaafi hai.",
+        "Ab har athlete zyada se zyada 20 logon ka wait karta hai. Baar baar un athletes me se sabse chhota code bulao jo kisi ka wait nahi kar rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Di hui line se shuru karo, har allowed swap karo aur har nayi line rakho. Dekhi hui saari lines me sabse chhoti lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har athlete ko uske har event ke pichhle athlete se jodo. Phir min-heap se baar baar un me se sabse chhota code bulao jinke saare links poore ho chuke hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Code 1 aur 6 ka koi event common nahi, to wo swap ho jaate hain. Code 6 aur 2 dono event 1 me hain, to 2 kabhi 6 ke aage nahi aa sakta."
+            },
+            {
+              "explanation": "Kisi bhi do codes ka event common nahi, to koi bhi order ban sakta hai. Sabse chhota sorted order hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "throw-call-list-shared-events-run",
+          "alt": "Pehla sample. Pehle code 1 bulaya jaata hai, phir 6, phir 2 jise 6 ka wait karna tha, phir 8.",
+          "data": {
+            "steps": {
+              "call": {
+                "caption": "Index {i} ka code {code} kisi ka wait nahi karta aur aise codes me sabse chhota hai, to agla yahi bulaya jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: code 2, code 6 ke peeche hi raha kyunki dono ka ek event common hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf alag bit mask wale padosi swap ho sakte hain. Sabse chhota order kaise banaoge?",
+        "back": "Common bit wale jode apna order rakhte hain. Har item ko uske har bit ke pichhle item se jodo, phir min-heap se sabse chhota free item lo."
+      }
+    }
+  }
+}

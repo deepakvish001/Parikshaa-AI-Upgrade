@@ -9,6 +9,8 @@
 #   big   - x is about maxs * n / 4: very few, very large squads (products far above 2^31
 #           when maxs is near 10^9)
 #   exact - x is a value size * skill that some prefix of the sorted list reaches exactly
+#   over   - x is size * skill + 1 for a prefix of the sorted list: 1 more than exact, so size is
+#            x // skill rounded up, not down
 #   number - any other value is used as x itself
 # Modes for the skills:
 #   random - skills uniform in 1..maxs
@@ -52,6 +54,10 @@ for _ in range(t):
         d = sorted(s, reverse=True)
         k = rng.randint(1, n)
         x = k * d[k - 1]
+    elif xmode == "over":
+        d = sorted(s, reverse=True)
+        k = rng.randint(1, min(n, 50))
+        x = k * d[k - 1] + 1
     else:
         x = int(xmode)
     x = max(1, min(x, 10**15))

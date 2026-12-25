@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-mail-bags-close-inside-out",
+  "version": 1,
+  "title": "Mail bags close from inside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "classes",
+      "destructors"
+    ],
+    "patterns": [
+      "raii",
+      "destruction-order",
+      "static-counter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of destructors running from the innermost scope outwards, also during an exception.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Classes and objects",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` command lines. `close` is only given while some bag besides `office` is open.",
+  "output_format": "The lines printed by the bags.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ w ≤ 1000000000`\n- A name has `1` to `6` small letters or digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`office` always opens and closes, so there are at least two lines."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-letters.cpp"
+      },
+      "expect": "WA",
+      "why": "A closed bag never passes its letters and weight to its parent."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counted-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "A letter is added to the parent when put and again when the bag closes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-open-counts-itself.cpp"
+      },
+      "expect": "WA",
+      "why": "The closing bag still counts itself as open."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nput 3\nopen a\nput 4\nclose\nput 5\n",
+          "expected": "+ office 0\n+ a 1\n- a 1 4 1\n- office 3 12 0\n",
+          "explanation": "Bag `a` closes with one letter and gives it to `office`, which also holds its own two."
+        },
+        {
+          "input": "7\nsafe s\nopen t\nput 2\nalarm\nput 100\nclose\nclose\n",
+          "expected": "+ office 0\n+ s 1\n+ t 2\n- t 1 2 2\n- s 1 2 1\n- office 1 2 0\n",
+          "explanation": "The alarm closes `t` and then `s`, the safe bag. The other commands of `s` are skipped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nput 1\n",
+          "note": "one letter only"
+        },
+        {
+          "input": "1\nalarm\n",
+          "note": "an alarm with nothing open"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nopen a\nput 1000000000\nput 1000000000\nput 1000000000\n",
+          "note": "heaviest letters add past int"
+        },
+        {
+          "input": "4\nopen a\nopen b\nopen c\nput 7\n",
+          "note": "nothing is closed by hand"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nopen a\nput 1\nopen b\nput 2\nalarm\nput 50\n",
+          "note": "alarm without a safe bag ends the day"
+        },
+        {
+          "input": "8\nsafe x\nput 1\nsafe y\nput 2\nalarm\nclose\nput 4\nclose\n",
+          "note": "the nearest safe bag stops the alarm"
+        },
+        {
+          "input": "9\nsafe x\nopen y\nalarm\nopen z\nput 9\nclose\nclose\nclose\nput 1\n",
+          "note": "skipped commands have their own bags"
+        },
+        {
+          "input": "4\nopen a\nclose\nsafe b\nclose\n",
+          "note": "empty bags"
+        },
+        {
+          "input": "5\nsafe a\nput 3\nalarm\nclose\nput 2\n",
+          "note": "the safe bag raises the alarm itself"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nput 2\nput 2\nput 2\n",
+          "note": "only office"
+        }
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          "deep"
+        ],
+        [
+          42,
+          2000,
+          "deepalarm"
+        ],
+        [
+          43,
+          2000,
+          "heavy"
+        ],
+        [
+          44,
+          2000,
+          "safes"
+        ],
+        [
+          45,
+          2000,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "safes"
+        ],
+        [
+          5,
+          8,
+          "safes"
+        ],
+        [
+          6,
+          9,
+          "calm"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          "safes"
+        ],
+        [
+          9,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          "deep"
+        ],
+        [
+          11,
+          9,
+          "deepalarm"
+        ],
+        [
+          12,
+          6,
+          "heavy"
+        ],
+        [
+          13,
+          14,
+          "calm"
+        ],
+        [
+          14,
+          14,
+          "mix"
+        ],
+        [
+          15,
+          15,
+          "safes"
+        ],
+        [
+          16,
+          11,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          "safes"
+        ],
+        [
+          18,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "safes"
+        ],
+        [
+          23,
+          1999,
+          "calm"
+        ],
+        [
+          24,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          1500,
+          "safes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When a block ends, and also when an exception passes through it, which code runs by itself?",
+    "A bag cannot know its full contents before it closes, so give them to the parent in the destructor.",
+    "Keep a static count of open bags: up in the constructor, down in the destructor before printing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Keep a list of open bags as a stack and close them from the top by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Nested blocks destroy the innermost bag first, so each destructor can pass its totals outwards."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which order are locals of nested blocks destroyed when an exception passes?",
+    "back": "Innermost first, the reverse of construction, block by block until the handler; then the program goes on after the `catch`."
+  },
+  "related": [
+    "cpp-parcel-ids-never-repeat",
+    "cpp-scorecard-copy-keeps-original"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mail bags andar se band hote hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` command lines. `close` tabhi aata hai jab `office` ke alawa koi bag khula ho.",
+      "output_format": "Bags ki print ki hui lines.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ w ≤ 1000000000`\n- A name has `1` to `6` small letters or digits",
+      "statement_rules": {
+        "output_when_empty": "`office` hamesha khulta aur band hota hai, isliye kam se kam do lines hoti hain."
+      },
+      "hints": [
+        "Block khatam ho, ya exception usme se guzre, to kaunsa code apne aap chalta hai?",
+        "Band hone se pehle bag ko apna poora saman pata nahi, isliye destructor mein parent ko do.",
+        "Khule bags ka static count rakho: constructor mein badhao, destructor mein print se pehle ghataao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khule bags ki list stack ki tarah rakho aur upar se haath se band karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Nested blocks sabse andar wale bag ko pehle destroy karte hain, isliye har destructor apne totals bahar de sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bag `a` ek letter ke saath band hota hai aur wo `office` ko deta hai, jiske paas apne do bhi hain."
+            },
+            {
+              "explanation": "Alarm pehle `t` aur phir safe bag `s` band karta hai. `s` ke baaki commands chhod diye jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exception guzre to nested blocks ke locals kis order mein destroy hote hain?",
+        "back": "Sabse andar wala pehle, banne ke ulte order mein, block dar block handler tak; phir program `catch` ke baad chalta hai."
+      }
+    }
+  }
+}

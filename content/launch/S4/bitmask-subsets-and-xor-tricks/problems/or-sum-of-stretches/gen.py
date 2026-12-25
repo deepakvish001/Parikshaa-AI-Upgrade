@@ -10,6 +10,8 @@
 #   tiny   - random in 0..3
 #   sparse - 0 on most boards, a random 30-bit pattern on about 1 board in 50
 #   alt    - 2^30 - 1, 0, 2^30 - 1, 0, ... (almost every stretch has every bit)
+#   ends   - one board near the start is 2^30 - 1 and all others are 0 (a very long run without
+#            each bit reaches the last board: catches a forgotten last run and int overflow)
 #   zero   - every pattern is 0 (the answer is 0)
 #   top    - every pattern is 0 or 2^29
 #   pow    - every pattern is a random power of 2
@@ -32,6 +34,9 @@ elif vmode == "sparse":
     a = [rng.randint(0, FULL) if rng.randrange(50) == 0 else 0 for _ in range(n)]
 elif vmode == "alt":
     a = [FULL if i % 2 == 0 else 0 for i in range(n)]
+elif vmode == "ends":
+    a = [0] * n
+    a[rng.randrange(min(n, 100))] = FULL
 elif vmode == "zero":
     a = [0] * n
 elif vmode == "top":

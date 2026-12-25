@@ -1,0 +1,545 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-local-train-late-board",
+  "version": 1,
+  "title": "The late local board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "streams",
+      "lambdas"
+    ],
+    "patterns": [
+      "lazy-evaluation",
+      "late-binding",
+      "single-use-stream"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea that a stream is only a plan until its terminal step and can be used once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 113
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` operations follow:\n- `add d` adds a delay.\n- `grace g` sets the grace.\n- `make low` makes a report. Reports are numbered `1, 2, 3, ...`.\n- `run i` runs report `i`, which has been made before.",
+  "output_format": "For every `run`: `used` if that report was run before. Otherwise the number of listed delays, their sum, and the first of them (`-1` if none).",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ d, g ≤ 10^6`\n- `0 ≤ low ≤ 10^6`\n- `1 ≤ i ≤` number of reports made so far\n- there is at least one `run`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A run of a report that lists nothing prints `0 0 -1`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-snapshot_at_make.java"
+      },
+      "expect": "WA",
+      "why": "Collects the delays when the report is made, so later additions and grace changes are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-grace_fixed_early.java"
+      },
+      "expect": "WA",
+      "why": "Copies the grace into a local variable when the report is made."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cached_stream.java"
+      },
+      "expect": "WA",
+      "why": "Keeps one stream for every low and hands the same object out again, so a second report is already used."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-strictly_later.java"
+      },
+      "expect": "WA",
+      "why": "Uses a strict comparison and drops delays exactly at the limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd 4\nmake 5\nadd 9\nadd 6\ngrace 2\nrun 1\nrun 1\n",
+          "expected": "1 9 9\nused\n",
+          "explanation": "At the run the limit is 5 + 2 = 7, and only 9 reaches it, though 9 was added after the report was made. The second run is refused."
+        },
+        {
+          "input": "3\nmake 0\nmake 0\nrun 2\n",
+          "expected": "0 0 -1\n",
+          "explanation": "No delay has been added, so report 2 lists nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmake 0\nrun 1\n",
+          "note": "run on an empty board"
+        },
+        {
+          "input": "3\nadd 0\nmake 0\nrun 1\n",
+          "note": "one delay exactly at the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 1000000\ngrace 0\nmake 1000000\nrun 1\n",
+          "note": "largest values"
+        },
+        {
+          "input": "4\nadd 1000000\ngrace 1000000\nmake 1000000\nrun 1\n",
+          "note": "limit above every delay"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmake 1\nadd 1\nadd 2\nrun 1\n",
+          "note": "additions after making"
+        },
+        {
+          "input": "6\nadd 5\ngrace 9\nmake 3\ngrace 1\nadd 4\nrun 1\n",
+          "note": "grace goes up and down again"
+        },
+        {
+          "input": "7\nadd 3\nmake 2\nmake 2\nrun 1\nrun 2\nrun 1\nrun 2\n",
+          "note": "two reports with the same low"
+        },
+        {
+          "input": "5\ngrace 4\nadd 3\nmake 1\ngrace 0\nrun 1\n",
+          "note": "grace set before making and removed before running"
+        },
+        {
+          "input": "5\nmake 9\nrun 1\nadd 10\nrun 1\nrun 1\n",
+          "note": "nothing matched is still used up"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd 1\nmake 0\nrun 1\nrun 1\nrun 1\n",
+          "note": "the same report again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          18,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          "nograce"
+        ],
+        [
+          8,
+          16,
+          "nograce"
+        ],
+        [
+          9,
+          12,
+          "high"
+        ],
+        [
+          10,
+          20,
+          "high"
+        ],
+        [
+          11,
+          12,
+          "same"
+        ],
+        [
+          12,
+          18,
+          "same"
+        ],
+        [
+          13,
+          14,
+          "fresh"
+        ],
+        [
+          14,
+          22,
+          "fresh"
+        ],
+        [
+          15,
+          12,
+          "adds"
+        ],
+        [
+          16,
+          18,
+          "adds"
+        ],
+        [
+          17,
+          25,
+          "mix"
+        ],
+        [
+          18,
+          30,
+          "mix"
+        ],
+        [
+          19,
+          4,
+          "mix"
+        ],
+        [
+          20,
+          6,
+          "same"
+        ],
+        [
+          21,
+          35,
+          "fresh"
+        ],
+        [
+          22,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "mix"
+        ],
+        [
+          32,
+          3000,
+          "nograce"
+        ],
+        [
+          33,
+          3000,
+          "high"
+        ],
+        [
+          34,
+          3000,
+          "same"
+        ],
+        [
+          35,
+          2999,
+          "fresh"
+        ],
+        [
+          36,
+          2500,
+          "mix"
+        ],
+        [
+          37,
+          3000,
+          "fresh"
+        ],
+        [
+          38,
+          3000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          3000,
+          "adds"
+        ],
+        [
+          42,
+          3000,
+          "adds"
+        ],
+        [
+          43,
+          2999,
+          "adds"
+        ],
+        [
+          44,
+          3000,
+          "same"
+        ],
+        [
+          45,
+          3000,
+          "fresh"
+        ],
+        [
+          46,
+          3000,
+          "nograce"
+        ],
+        [
+          47,
+          2800,
+          "adds"
+        ],
+        [
+          48,
+          3000,
+          "high"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When you call `stream()` and `filter`, has anything been read yet?",
+    "The lambda can capture the parameter `low` and read a field of the board each time it runs.",
+    "Return a new stream from the list itself, with a filter that reads the field `grace`; do not collect it first and do not store it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep each report as its low number and a used mark, and filter the whole list when it is run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Return delays.stream() with a filter that reads grace; the stream reads the list only when it is run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a stream read its list, and how often can it be used?",
+    "back": "Only at the terminal step, so later changes to the list and to fields read by the lambda are seen; after that one use any further use throws `IllegalStateException`."
+  },
+  "related": [
+    "java-screen-test-call-log",
+    "java-goods-yard-crowd-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Late local ka board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` operations hain:\n- `add d` ek delay add karta hai.\n- `grace g` grace set karta hai.\n- `make low` ek report banata hai. Reports ke number `1, 2, 3, ...` hain.\n- `run i` report `i` chalata hai, jo pehle ban chuki hai.",
+      "output_format": "Har `run` ke liye: report pehle chal chuki ho to `used`. Warna list ki delays ki ginti, unka jod, aur unme se pehli (`-1` agar koi nahi).",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ d, g ≤ 10^6`\n- `0 ≤ low ≤ 10^6`\n- `1 ≤ i ≤` ab tak bani reports ki ginti\n- kam se kam ek `run` hai",
+      "statement_rules": {
+        "output_when_empty": "Jis report mein kuch na ho uska run `0 0 -1` print karta hai."
+      },
+      "hints": [
+        "Jab tum `stream()` aur `filter` call karte ho, tab tak kuch padha gaya hai?",
+        "Lambda parameter `low` ko capture kar sakta hai aur board ka field har baar chalte waqt padh sakta hai.",
+        "List se hi naya stream return karo, filter field `grace` padhe; pehle collect mat karo aur use store mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har report ko uske low number aur used mark ke roop mein rakho, aur run par poori list filter karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "delays.stream() return karo jiska filter grace padhe; stream list ko run hone par hi padhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run ke waqt limit 5 + 2 = 7 hai, aur sirf 9 wahan tak pahunchta hai, jabki 9 report banne ke baad add hua. Doosra run mana ho jaata hai."
+            },
+            {
+              "explanation": "Koi delay add nahi hui, isliye report 2 mein kuch nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Stream apni list kab padhta hai, aur kitni baar use ho sakta hai?",
+        "back": "Sirf terminal step par, isliye list mein aur lambda ke padhe fields mein baad ke changes dikhte hain; us ek use ke baad koi bhi use `IllegalStateException` throw karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,656 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "restart-windows-that-keep-clusters-up",
+  "version": 1,
+  "title": "Restart night in the server room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "greedy",
+      "math"
+    ],
+    "patterns": [
+      "lower-bound-is-reachable"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a server team planning restart windows, with our own numbers and tests; taking the largest of the lower bounds is a classic scheduling observation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `c` and `k`. Each of the next `c` lines has two integers `s[i]` and `h[i]`.",
+  "output_format": "Print one integer: the smallest number of windows, or `-1`.",
+  "constraints": "- `1 ≤ c ≤ 5·10^4`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ s[i] ≤ 10^9`\n- `0 ≤ h[i] ≤ s[i]`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one server, so the answer is never 0.",
+    "no_answer": "Print -1 when some cluster must keep all its servers up."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-total.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the limit k and forgets that a small cluster limit can force more windows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-clusters.py"
+      },
+      "expect": "WA",
+      "why": "Restarts one cluster after another and adds their windows, without sharing a window between clusters."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of servers in a 32-bit integer, which overflows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-each-count.py"
+      },
+      "expect": "TLE",
+      "why": "Tries 1, 2, 3 and so on windows until one works, and the answer can be in the billions or more."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n5 3\n4 1\n2 0\n",
+          "expected": "3\n",
+          "explanation": "There are 11 servers and 4 fit in a window, so 3 windows are needed. The first cluster may lose 2 at a time and also needs 3. Three windows are enough: (2,2,0), (2,1,1), (1,1,1) servers from the three clusters."
+        },
+        {
+          "input": "2 10\n3 3\n2 0\n",
+          "expected": "-1\n",
+          "explanation": "The first cluster must keep all 3 servers up, so none of them can ever restart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 0\n",
+          "note": "one server that may go down"
+        },
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one server that may not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000000000 0\n",
+          "note": "biggest single cluster, one at a time"
+        },
+        {
+          "input": "1 1000000000\n1000000000 999999999\n",
+          "note": "biggest cluster that keeps all but one"
+        },
+        {
+          "input": "5 1\n1000000000 0\n1000000000 0\n1000000000 0\n1000000000 0\n1000000000 0\n",
+          "note": "total above 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 100\n7 6\n3 0\n",
+          "note": "the cluster bound is larger than the total bound"
+        },
+        {
+          "input": "3 2\n3 0\n3 0\n3 0\n",
+          "note": "the total bound is larger"
+        },
+        {
+          "input": "2 5\n10 5\n5 0\n",
+          "note": "divides exactly"
+        },
+        {
+          "input": "2 5\n11 6\n5 0\n",
+          "note": "one above exact"
+        },
+        {
+          "input": "3 9\n4 0\n4 0\n4 4\n",
+          "note": "the stuck cluster comes last"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000\n4 0\n7 7\n",
+          "note": "the answer is -1 although there is room in the other clusters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          3,
+          "small"
+        ],
+        [
+          5,
+          2,
+          "small"
+        ],
+        [
+          6,
+          3,
+          "small"
+        ],
+        [
+          7,
+          1,
+          "small"
+        ],
+        [
+          8,
+          3,
+          "small"
+        ],
+        [
+          9,
+          2,
+          "small"
+        ],
+        [
+          10,
+          3,
+          "small"
+        ],
+        [
+          11,
+          2,
+          "tight"
+        ],
+        [
+          12,
+          3,
+          "tight"
+        ],
+        [
+          13,
+          3,
+          "tight"
+        ],
+        [
+          14,
+          1,
+          "tight"
+        ],
+        [
+          15,
+          3,
+          "small"
+        ],
+        [
+          16,
+          3,
+          "small"
+        ],
+        [
+          17,
+          3,
+          "tight"
+        ],
+        [
+          18,
+          2,
+          "small"
+        ],
+        [
+          19,
+          3,
+          "small"
+        ],
+        [
+          20,
+          3,
+          "small"
+        ],
+        [
+          21,
+          3,
+          "tight"
+        ],
+        [
+          22,
+          2,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          "full"
+        ],
+        [
+          33,
+          50000,
+          "narrow"
+        ],
+        [
+          34,
+          50000,
+          "over"
+        ],
+        [
+          35,
+          49999,
+          "random"
+        ],
+        [
+          36,
+          30000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "slowk"
+        ],
+        [
+          42,
+          50000,
+          "over"
+        ],
+        [
+          43,
+          1,
+          "slowk"
+        ],
+        [
+          44,
+          50000,
+          "narrow"
+        ],
+        [
+          45,
+          2,
+          "narrow"
+        ],
+        [
+          46,
+          50000,
+          "stuck"
+        ],
+        [
+          47,
+          3,
+          "over"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the fewest number of windows that the limit k alone forces? And one cluster alone?",
+    "One cluster with s servers that can lose m at a time needs at least s divided by m, rounded up.",
+    "The answer is the largest of all these lower bounds. Deal the servers into the windows one by one, cluster after cluster, to see why it is enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the number of clusters",
+      "space": "O(number of states)",
+      "summary": "Search over how many servers of each cluster are left, trying every legal window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(c)",
+      "space": "O(1)",
+      "summary": "Take the largest of: all servers divided by k, and for each cluster its size divided by the number it may lose, all rounded up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "restart-windows-that-keep-clus-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The cluster bounds are 3, 2 and 1, and the total bound is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "size",
+          "room",
+          "total",
+          "need",
+          "k"
+        ],
+        "steps": {
+          "one": {
+            "caption": "This cluster may lose {room} at a time, so the bound is now {need}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'need'"
+            }
+          },
+          "all": {
+            "caption": "{total} servers with at most {k} per window: take the larger bound.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "clusters",
+            "layer": "array",
+            "label": "(servers, must stay up)",
+            "value": "clusters"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "room",
+              "total",
+              "need"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n tasks in groups; a slot holds at most k tasks and at most m(g) of group g. Fewest slots?",
+    "back": "max( ceil(total/k), max ceil(size/m) ), or impossible if some m is 0. Dealing tasks round-robin, group after group, reaches it."
+  },
+  "related": [
+    "fest-props-k-cards",
+    "exactly-k-prime-factors",
+    "onion-mandi-daily-caps",
+    "square-product-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Server room ki restart wali raat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `c` aur `k` hain. Agli `c` lines me do integers `s[i]` aur `h[i]` hain.",
+      "output_format": "Ek integer print karo: windows ki sabse chhoti ginti, ya `-1`.",
+      "constraints": "- `1 ≤ c ≤ 5·10^4`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ s[i] ≤ 10^9`\n- `0 ≤ h[i] ≤ s[i]`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek server hamesha hota hai, to jawab kabhi 0 nahi.",
+        "no_answer": "Jab kisi cluster ko apne saare servers chalu rakhne hon, to -1 print karo."
+      },
+      "hints": [
+        "Sirf limit k kam se kam kitni windows majboor karti hai? Aur akela ek cluster?",
+        "s servers wala cluster jo ek baar me m kho sakta hai, use kam se kam s bhaag m (upar round) windows chahiye.",
+        "Jawab in sab lower bounds me sabse bada hai. Ye kaafi kyun hai, ye dekhne ke liye servers ko cluster-dar-cluster ek-ek karke windows me baanto."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cluster me kitne servers bache hain, is par search karo aur har legal window aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bada lo: saare servers bhaag k, aur har cluster ka size bhaag wo ginti jo wo kho sakta hai, sab upar round."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "11 servers hain aur ek window me 4 aate hain, to 3 windows chahiye. Pehla cluster ek baar me 2 kho sakta hai, use bhi 3 chahiye. Teen windows kaafi hain: teeno clusters se (2,2,0), (2,1,1), (1,1,1) servers."
+            },
+            {
+              "explanation": "Pehle cluster ko apne teeno servers chalu rakhne hain, to unme se koi restart nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "restart-windows-that-keep-clus-run",
+          "alt": "Pehla sample. Cluster bounds 3, 2 aur 1 hain, aur total bound 3 hai.",
+          "data": {
+            "steps": {
+              "one": {
+                "caption": "Ye cluster ek baar me {room} kho sakta hai, to bound ab {need} hai."
+              },
+              "all": {
+                "caption": "{total} servers, har window me zyada se zyada {k}: bada bound lo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Groups me tasks; ek slot me zyada se zyada k tasks aur group g ke m(g). Sabse kam slots?",
+        "back": "max( ceil(total/k), max ceil(size/m) ), koi m 0 ho to namumkin. Group-dar-group round-robin baantne se ye mil jaata hai."
+      }
+    }
+  }
+}

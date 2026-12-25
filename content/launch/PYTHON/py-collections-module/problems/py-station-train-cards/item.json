@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-station-train-cards",
+  "version": 1,
+  "title": "The Station's Train Cards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "collections-namedtuple"
+    ],
+    "patterns": [
+      "namedtuple-replace"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea is records that never change and are replaced by new ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines hold `number platform late`. Then `q` lines follow: `D i m` (delay train `i` by `m` minutes), `M i p` (move train `i` to platform `p`), `K i` (keep the current card of train `i`), `O` (show the kept card), `S i` (show train `i`) or `W` (show the worst train). Trains are numbered from `1` in input order.",
+  "output_format": "For every `S`, `O` and `W`, one line `number platform late`. `O` prints `-` if no card was kept yet. There is at least one of these commands.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 4000`\n- train numbers are different, from `1` to `99999`\n- `1 ≤ p ≤ 20`\n- `0 ≤ m ≤ 100`, and `late` starts from `0` to `1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line to print.",
+    "ties": "Equal delays go to the smallest train number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-changes-the-old-card.py"
+      },
+      "expect": "WA",
+      "why": "A class that changes itself also changes the card that was kept earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-takes-larger-number.py"
+      },
+      "expect": "WA",
+      "why": "max of (late, number) picks the largest number when delays are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delay-replaces.py"
+      },
+      "expect": "WA",
+      "why": "The new minutes overwrite the old delay and are not added to it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\n120 1 0\n95 2 10\nW\nK 1\nD 1 10\nW\nO\n",
+          "expected": "95 2 10\n95 2 10\n120 1 0\n",
+          "explanation": "Train 95 is the latest. After the delay both are 10 minutes late, so the smaller number, 95, wins again. The kept card of train 1 still shows no delay."
+        },
+        {
+          "input": "1 4\n77 3 5\nO\nM 1 9\nD 1 2\nS 1\n",
+          "expected": "-\n77 9 7\n",
+          "explanation": "Nothing was kept, so `O` prints a dash. Then the train moves to platform 9 and gets 2 more minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1 0\nS 1\n",
+          "note": "one train, show"
+        },
+        {
+          "input": "1 1\n5 2 3\nO\n",
+          "note": "nothing kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n99999 20 1000\n1 1 1000\nW\nM 2 20\nS 2\n",
+          "note": "largest number, latest, platform 20"
+        },
+        {
+          "input": "1 3\n10 1 1000\nD 1 0\nS 1\nW\n",
+          "note": "delay of zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n10 1 0\nK 1\nM 1 8\nO\nS 1\n",
+          "note": "kept card after a move"
+        },
+        {
+          "input": "3 1\n50 1 5\n7 2 5\n90 3 5\nW\n",
+          "note": "tie goes to the smaller number"
+        },
+        {
+          "input": "1 4\n10 1 4\nD 1 3\nD 1 3\nS 1\nW\n",
+          "note": "delays add up"
+        },
+        {
+          "input": "2 6\n10 1 0\n11 2 0\nK 1\nK 2\nD 2 5\nO\nS 2\nW\n",
+          "note": "keep again replaces"
+        },
+        {
+          "input": "2 4\n10 1 9\n11 2 8\nW\nD 2 2\nW\nS 1\n",
+          "note": "worst changes after a delay"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n10 1 0\nO\nO\nO\n",
+          "note": "the dash many times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "ties"
+        ],
+        [
+          3,
+          3,
+          14,
+          "close"
+        ],
+        [
+          4,
+          3,
+          15,
+          "close"
+        ],
+        [
+          5,
+          4,
+          15,
+          "keep"
+        ],
+        [
+          6,
+          2,
+          16,
+          "keep"
+        ],
+        [
+          7,
+          5,
+          18,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          18,
+          "ties"
+        ],
+        [
+          9,
+          6,
+          20,
+          "close"
+        ],
+        [
+          10,
+          1,
+          12,
+          "keep"
+        ],
+        [
+          11,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          20,
+          "close"
+        ],
+        [
+          13,
+          8,
+          20,
+          "ties"
+        ],
+        [
+          14,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          20,
+          "keep"
+        ],
+        [
+          16,
+          7,
+          20,
+          "close"
+        ],
+        [
+          17,
+          4,
+          16,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          18,
+          "keep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          4000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          4000,
+          "close"
+        ],
+        [
+          23,
+          499,
+          4000,
+          "keep"
+        ],
+        [
+          24,
+          500,
+          3000,
+          "ties"
+        ],
+        [
+          25,
+          50,
+          4000,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          4000,
+          "ties"
+        ],
+        [
+          32,
+          500,
+          4000,
+          "close"
+        ],
+        [
+          33,
+          2,
+          4000,
+          "keep"
+        ],
+        [
+          34,
+          1,
+          4000,
+          "mix"
+        ],
+        [
+          35,
+          500,
+          4000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which small class from `collections` gives a tuple with named fields?",
+    "A named tuple cannot be changed, but it has a method that makes a changed copy.",
+    "Use `_replace` for `delay` and `move`; for `worst` use `min` with the key `(-late, number)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Store every card as a plain tuple and build a new tuple for each change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "A named tuple gives names to the fields and _replace makes the changed card; worst scans once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you change one field of a named tuple?",
+    "back": "You cannot change it; t._replace(field=value) returns a new tuple and leaves the old one as it was."
+  },
+  "related": [
+    "py-shop-front-shelf",
+    "py-mess-menu-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station ke Train Cards",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines mein `number platform late`. Phir `q` lines hain: `D i m` (train `i` ko `m` minute late karo), `M i p` (train `i` ko platform `p` par bhejo), `K i` (train `i` ka abhi ka card rakh lo), `O` (rakha hua card dikhao), `S i` (train `i` dikhao) ya `W` (sabse kharab train dikhao). Trains input order mein `1` se numbered hain.",
+      "output_format": "Har `S`, `O` aur `W` ke liye ek line `number platform late`. Abhi tak koi card na rakha ho to `O` `-` print karta hai. In commands mein se kam se kam ek hota hai.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 4000`\n- train numbers alag alag hain, `1` se `99999`\n- `1 ≤ p ≤ 20`\n- `0 ≤ m ≤ 100`, aur shuru ka `late` `0` se `1000`",
+      "statement_rules": {
+        "output_when_empty": "Print karne ke liye kam se kam ek line hamesha hoti hai.",
+        "ties": "Barabar delay par sabse chhota train number jeetta hai."
+      },
+      "hints": [
+        "`collections` ki kaunsi chhoti class named fields wala tuple deti hai?",
+        "Named tuple badla nahi ja sakta, par uske paas badli hui copy banane wala method hai.",
+        "`delay` aur `move` mein `_replace` use karo; `worst` ke liye `min` ko `(-late, number)` key do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har card sada tuple ki tarah rakho aur har badlaav par naya tuple banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Named tuple fields ko naam deta hai aur _replace badla hua card banata hai; worst ek baar scan karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Train 95 sabse late hai. Delay ke baad dono 10 minute late hain, isliye chhota number 95 phir jeetta hai. Train 1 ka rakha hua card ab bhi bina delay ka hai."
+            },
+            {
+              "explanation": "Kuch rakha nahi gaya, isliye `O` dash print karta hai. Phir train platform 9 par jaati hai aur 2 minute aur late hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Named tuple ki ek field kaise badlein?",
+        "back": "Badal nahi sakte; t._replace(field=value) naya tuple return karta hai aur purana jaisa tha waisa rehta hai."
+      }
+    }
+  }
+}

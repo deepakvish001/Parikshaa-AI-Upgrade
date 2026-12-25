@@ -1,0 +1,925 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mine-refuge-smoke-walk",
+  "version": 1,
+  "title": "Refuges for a mine full of smoke",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "trees"
+    ],
+    "patterns": [
+      "tree-dp",
+      "bounded-distance-state",
+      "inside-outside"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of refuge rooms in a coal mine, with our own numbers and tests; choosing service places on a tree with an opening cost is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 308
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. If `n > 1`, the second line has `n - 1` integers `up[2], ..., up[n]`. The next line has `n` integers `crew[1], ..., crew[n]`. The last line has `n` integers `cost[1], ..., cost[n]`.",
+  "output_format": "Print one integer, the smallest possible bill.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ up[i] < i`\n- `1 ≤ crew[v] ≤ 1000`\n- `1 ≤ cost[v] ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "up",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the chamber it belongs to"
+    },
+    {
+      "name": "crew",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one chamber there is no tunnel: it must be a refuge, so print cost[1]."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-too-short-walk.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops the distance at the cube root of the largest cost; the right limit has a factor 4 inside, and one crew at the end of a lonely tunnel does walk that far."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-other-branch-stays-alone.cpp"
+      },
+      "expect": "WA",
+      "why": "When the refuge lies in one child's part, lets the other children only keep plans of their own, although they may walk through the parent to that refuge."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-add-or-remove-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts with one refuge and opens or closes a single refuge as long as the bill falls; this gets stuck when two changes are needed at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-refuge-for-every-chamber.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all chambers as the refuge of every chamber, which is 2.5 billion pairs, without seeing that far ones never matter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 2 2 1 5\n3 1 2 2 1 4\n20 9 15 15 12 30\n",
+          "expected": "32\n",
+          "explanation": "Make refuges in chambers 2 and 5 for 9 + 12 = 21. The crews of 1, 3, 4 and 6 walk one tunnel each and are charged 3 + 2 + 2 + 4 = 11."
+        },
+        {
+          "input": "4\n1 2 3\n1 1 1 1\n1 50 50 50\n",
+          "expected": "15\n",
+          "explanation": "Only chamber 1 is cheap. The others walk 1, 2 and 3 tunnels: 1 + 1 + 4 + 9 = 15."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000\n10000\n",
+          "note": "one chamber"
+        },
+        {
+          "input": "2\n1\n5 4\n9 9\n",
+          "note": "two chambers, one refuge is enough"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n7 7\n7 7\n",
+          "note": "a second refuge costs exactly as much as it saves"
+        },
+        {
+          "input": "2\n1\n8 8\n7 7\n",
+          "note": "a second refuge saves one more than it costs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1 2 3\n1 1 1 1 1\n40 40 40 2 40\n",
+          "note": "crews walk through chamber 1 to a refuge in another branch"
+        },
+        {
+          "input": "7\n1 2 3 4 5 6\n1 9 1 1 1 9 1\n30 12 30 5 30 12 30\n",
+          "note": "two refuges must change at once"
+        },
+        {
+          "input": "6\n1 2 3 4 5\n1 1 1 1 1 1000\n1 90 90 90 90 90\n",
+          "note": "a huge crew far from the cheap chamber"
+        },
+        {
+          "input": "6\n1 1 2 2 3\n2 2 2 2 2 2\n1 1 1 1 1 1\n",
+          "note": "all refuges cost 1, so everyone gets one"
+        },
+        {
+          "input": "7\n1 1 1 1 1 1\n1 1 1 1 1 1 1\n60 60 60 60 1 60 60\n",
+          "note": "the cheap refuge is a leaf of a star"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1\n1000 1000\n10000 10000\n",
+          "note": "the most expensive bill for two chambers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random",
+          "small",
+          "mix",
+          10
+        ],
+        [
+          2,
+          6,
+          "path",
+          "ones",
+          "mix",
+          20
+        ],
+        [
+          3,
+          7,
+          "random",
+          "small",
+          "mix",
+          15
+        ],
+        [
+          4,
+          8,
+          "star",
+          "small",
+          "mix",
+          12
+        ],
+        [
+          5,
+          8,
+          "binary",
+          "small",
+          "close",
+          12
+        ],
+        [
+          6,
+          9,
+          "path",
+          "small",
+          "few-cheap",
+          40
+        ],
+        [
+          7,
+          10,
+          "random",
+          "ones",
+          "flat",
+          9
+        ],
+        [
+          8,
+          10,
+          "near",
+          "small",
+          "mix",
+          30
+        ],
+        [
+          9,
+          11,
+          "comb",
+          "small",
+          "mix",
+          20
+        ],
+        [
+          10,
+          12,
+          "random",
+          "some-big",
+          "mix",
+          60
+        ],
+        [
+          11,
+          12,
+          "path",
+          "ones",
+          "close",
+          25
+        ],
+        [
+          12,
+          13,
+          "deep",
+          "small",
+          "mix",
+          25
+        ],
+        [
+          13,
+          14,
+          "legs4",
+          "ones",
+          "first",
+          60
+        ],
+        [
+          14,
+          15,
+          "random",
+          "small",
+          "few-cheap",
+          100
+        ],
+        [
+          15,
+          16,
+          "path",
+          "ones",
+          "last",
+          200
+        ],
+        [
+          16,
+          18,
+          "random",
+          "mix",
+          "mix",
+          1000
+        ],
+        [
+          17,
+          20,
+          "near",
+          "ones",
+          "mix",
+          60
+        ],
+        [
+          18,
+          22,
+          "comb",
+          "ones",
+          "flat",
+          40
+        ],
+        [
+          19,
+          24,
+          "random",
+          "ones",
+          "few-cheap",
+          300
+        ],
+        [
+          20,
+          27,
+          "path",
+          "small",
+          "few-cheap",
+          400
+        ],
+        [
+          21,
+          30,
+          "deep",
+          "ones",
+          "mix",
+          200
+        ],
+        [
+          22,
+          34,
+          "path",
+          "ones",
+          "first",
+          10000
+        ],
+        [
+          23,
+          35,
+          "path",
+          "ones",
+          "first",
+          10000
+        ],
+        [
+          24,
+          36,
+          "path",
+          "ones",
+          "last",
+          10000
+        ],
+        [
+          25,
+          40,
+          "random",
+          "small",
+          "few-cheap",
+          1000
+        ],
+        [
+          26,
+          45,
+          "legs11",
+          "ones",
+          "first",
+          500
+        ],
+        [
+          27,
+          50,
+          "near",
+          "ones",
+          "close",
+          700
+        ],
+        [
+          28,
+          55,
+          "random",
+          "ones",
+          "mix",
+          2000
+        ],
+        [
+          29,
+          60,
+          "path",
+          "ones",
+          "few-cheap",
+          5000
+        ],
+        [
+          30,
+          67,
+          "legs33",
+          "ones",
+          "first",
+          10000
+        ],
+        [
+          31,
+          69,
+          "legs34",
+          "ones",
+          "first",
+          10000
+        ],
+        [
+          32,
+          70,
+          "near",
+          "small",
+          "few-cheap",
+          10000
+        ],
+        [
+          33,
+          80,
+          "path",
+          "ones",
+          "mix",
+          10000
+        ],
+        [
+          34,
+          90,
+          "binary",
+          "ones",
+          "flat",
+          300
+        ],
+        [
+          35,
+          100,
+          "comb",
+          "ones",
+          "few-cheap",
+          10000
+        ],
+        [
+          36,
+          120,
+          "random",
+          "full",
+          "mix",
+          10000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random",
+          "mix",
+          "mix",
+          10000
+        ],
+        [
+          42,
+          50000,
+          "random",
+          "ones",
+          "few-cheap",
+          10000
+        ],
+        [
+          43,
+          50000,
+          "near",
+          "ones",
+          "mix",
+          10000
+        ],
+        [
+          44,
+          50000,
+          "deep",
+          "small",
+          "few-cheap",
+          10000
+        ],
+        [
+          45,
+          50000,
+          "binary",
+          "ones",
+          "close",
+          10000
+        ],
+        [
+          46,
+          50000,
+          "comb",
+          "small",
+          "mix",
+          10000
+        ],
+        [
+          47,
+          49999,
+          "random",
+          "some-big",
+          "few-cheap",
+          10000
+        ],
+        [
+          48,
+          50000,
+          "near",
+          "ones",
+          "few-cheap",
+          3000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "path",
+          "ones",
+          "flat",
+          10000
+        ],
+        [
+          52,
+          49996,
+          "legs33",
+          "ones",
+          "first",
+          10000
+        ],
+        [
+          53,
+          50000,
+          "legs34",
+          "ones",
+          "first",
+          10000
+        ],
+        [
+          54,
+          50000,
+          "star",
+          "ones",
+          "first",
+          10000
+        ],
+        [
+          55,
+          50000,
+          "star",
+          "full",
+          "last",
+          10000
+        ],
+        [
+          56,
+          50000,
+          "path",
+          "ones",
+          "few-cheap",
+          10000
+        ],
+        [
+          57,
+          50000,
+          "path",
+          "full",
+          "flat",
+          10000
+        ],
+        [
+          58,
+          50000,
+          "legs40",
+          "some-big",
+          "few-cheap",
+          10000
+        ],
+        [
+          59,
+          50000,
+          "legs7",
+          "ones",
+          "flat",
+          10000
+        ],
+        [
+          60,
+          50000,
+          "path",
+          "ones",
+          "close",
+          10000
+        ],
+        [
+          61,
+          40000,
+          "legs100",
+          "ones",
+          "few-cheap",
+          10000
+        ],
+        [
+          62,
+          50000,
+          "comb",
+          "ones",
+          "first",
+          10000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the chambers that walk to one refuge. If one of them walks far, all chambers on the way walk there too. What do they pay together?",
+    "Compare the plan with one more refuge halfway on such a long walk. It costs at most 10^4 but saves about d³ / 4. So how large can d be in a best plan?",
+    "Now a chamber needs few states: its refuge is k tunnels away, either in its own part of the tree or outside of it. A child either goes to the same refuge or keeps a cheapest plan of its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n²)",
+      "summary": "For every chamber and every possible refuge of it, sum up the children: each takes the same refuge or its own cheapest one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · ∛C), C is the largest cost",
+      "space": "O(n · ∛C)",
+      "summary": "In a best plan nobody walks farther than about ∛(4C), at most 33 tunnels. Keep for each chamber the bill by the distance to its refuge, once for a refuge inside its part and once for one outside."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mine-refuge-smoke-walk-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The chambers are handled from 6 down to 1. Each stores the smallest bill of its part, and chamber 1 gives the answer 32.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "up",
+          "crew",
+          "cost",
+          "bill"
+        ],
+        "steps": {
+          "part": {
+            "caption": "Chamber {v} with everything below it needs at least {bill[v]} if its crew walks to a refuge inside this part. Its own refuge would cost {cost[v]}.",
+            "focus": {
+              "layer": "bill",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest bill of the whole mine."
+        },
+        "view": [
+          {
+            "id": "bill",
+            "layer": "array",
+            "label": "smallest bill of a chamber's part with a refuge inside (index 0 is not used)",
+            "value": "bill"
+          },
+          {
+            "id": "cost",
+            "layer": "array",
+            "label": "cost of a refuge in each chamber",
+            "value": "cost"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Opening a service place costs at most C, and a customer at distance d pays d². Why does a tree DP need only few distances?",
+    "back": "Everyone on the way pays too. A new place halfway saves about d³ / 4, so d ≤ ∛(4C) in a best plan. State: distance to the place, inside or outside the part. O(n · ∛C)."
+  },
+  "related": [
+    "dust-fall-mine-blasts",
+    "cave-radio-channel-gaps",
+    "boat-nets-current-spoil-least"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhuen se bhari mine me refuge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agar `n > 1` hai, to doosri line me `n - 1` integers `up[2], ..., up[n]` hain. Agli line me `n` integers `crew[1], ..., crew[n]` hain. Aakhri line me `n` integers `cost[1], ..., cost[n]` hain.",
+      "output_format": "Ek integer print karo, sabse chhota possible bill.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ up[i] < i`\n- `1 ≤ crew[v] ≤ 1000`\n- `1 ≤ cost[v] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi chamber ho to koi tunnel nahi: use refuge banana hi hoga, to cost[1] print karo."
+      },
+      "hints": [
+        "Un chambers ke baare me socho jo ek hi refuge tak chalte hain. Agar unme se ek door se chalta hai, to raaste ke saare chambers bhi wahin jaate hain. Wo milkar kitna dete hain?",
+        "Plan ko ek aur refuge ke saath compare karo, jo aise lambe raaste ke beech me ho. Uska kharcha zyada se zyada 10^4 hai, par bachat karib d³ / 4 hai. To best plan me d kitna bada ho sakta hai?",
+        "Ab ek chamber ko kam states chahiye: uska refuge k tunnels door hai, ya to uske apne hisse me ya bahar. Child ya to usi refuge tak jaata hai, ya apna sabse sasta plan rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har chamber aur uske har possible refuge ke liye children ka jod lo: har child wahi refuge leta hai ya apna sabse sasta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Best plan me koi karib ∛(4C) se door nahi chalta, zyada se zyada 33 tunnels. Har chamber ke liye refuge ki doori ke hisaab se bill rakho, ek baar jab refuge uske hisse ke andar ho aur ek baar jab bahar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chambers 2 aur 5 me refuge banao, kharcha 9 + 12 = 21. Chambers 1, 3, 4 aur 6 ki crews ek-ek tunnel chalti hain, charge 3 + 2 + 2 + 4 = 11."
+            },
+            {
+              "explanation": "Sirf chamber 1 sasta hai. Baaki 1, 2 aur 3 tunnels chalte hain: 1 + 1 + 4 + 9 = 15."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mine-refuge-smoke-walk-run",
+          "alt": "Pehla sample. Chambers 6 se 1 tak dekhe jaate hain. Har ek apne hisse ka sabse chhota bill rakhta hai, aur chamber 1 jawab 32 deta hai.",
+          "data": {
+            "steps": {
+              "part": {
+                "caption": "Chamber {v} aur uske neeche ka hissa kam se kam {bill[v]} maangta hai, agar uski crew isi hisse ke refuge tak jaaye. Uska apna refuge {cost[v]} ka hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori mine ka sabse chhota bill."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Service place kholne ka kharcha zyada se zyada C hai, aur doori d wala customer d² deta hai. Tree DP ko thodi si doori hi kyon chahiye?",
+        "back": "Raaste ke sab log bhi dete hain. Beech me naya place karib d³ / 4 bachata hai, to best plan me d ≤ ∛(4C). State: place ki doori, hisse ke andar ya bahar. O(n · ∛C)."
+      }
+    }
+  }
+}

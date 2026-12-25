@@ -1,0 +1,662 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "resting-chutes-loading-order",
+  "version": 1,
+  "title": "Loading a truck from resting chutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "heap",
+      "simulation"
+    ],
+    "patterns": [
+      "priority-queue",
+      "cooldown-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of parcel chutes that must rest after use, with our own tests; merging queues with a heap and a cooldown are classic ideas joined here.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `q` and `c`. Each of the next `q` lines describes one chute: the number of parcels `s`, then `s` priorities from front to back.",
+  "output_format": "Print the minute of the last take on the first line. On the second line print the chute numbers in the order of the takes.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- `0 ≤ c ≤ 10^9`\n- `0 ≤ s`, and the total number of parcels is from `1` to `50000`\n- `1 ≤ priority ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 50000,
+      "note": "the sum is from 1 to 50000"
+    },
+    {
+      "name": "priority",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one parcel, so the second line is never empty. Empty chutes are never chosen.",
+    "ties": "Equal front priorities are settled by the smaller chute number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-one-minute-short.py"
+      },
+      "expect": "WA",
+      "why": "Lets the chute work again at minute t + c, one minute too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-larger-number-on-tie.py"
+      },
+      "expect": "WA",
+      "why": "Takes from the chute with the larger number when two fronts have the same priority."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-minute-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the clock in an int, which overflows when long rests add up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minute-by-minute.py"
+      },
+      "expect": "TLE",
+      "why": "Counts every waiting minute one by one, which is billions of steps when c is large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1\n3 9 8 7\n1 2\n",
+          "expected": "5\n1 2 1 1\n",
+          "explanation": "Minute 1 takes 9 from chute 1. Chute 1 rests at minute 2, so chute 2 gives 2. Minute 3 takes 8, minute 4 is a wait, and minute 5 takes 7."
+        },
+        {
+          "input": "3 0\n2 1 9\n1 1\n0\n",
+          "expected": "3\n1 1 2\n",
+          "explanation": "With no rest, both fronts are 1 at minute 1, so chute 1 wins. Then its 9 is at the front and is taken before chute 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n1 5\n",
+          "note": "one parcel"
+        },
+        {
+          "input": "1 1000000000\n1 7\n",
+          "note": "one parcel and the largest rest"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000000000\n6 1 2 3 4 5 6\n",
+          "note": "one chute with the largest rest: the clock passes 2^32"
+        },
+        {
+          "input": "4 3\n0\n0\n2 1000000000 1\n0\n",
+          "note": "empty chutes around the only full one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n2 1 1000000000\n1 2\n",
+          "note": "a high parcel hidden behind a low one"
+        },
+        {
+          "input": "3 2\n2 9 9\n1 5\n1 4\n",
+          "note": "the chute is ready exactly when c minutes have passed"
+        },
+        {
+          "input": "3 1\n2 4 4\n2 4 4\n2 4 4\n",
+          "note": "all priorities equal"
+        },
+        {
+          "input": "3 1\n3 5 1 9\n2 4 8\n2 3 7\n",
+          "note": "resting chutes come back together with a better front"
+        },
+        {
+          "input": "2 5\n3 2 2 2\n1 1\n",
+          "note": "waits in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1000000000\n1 1\n1 6\n1 3\n1 6\n1 2\n1 9\n",
+          "note": "every chute holds one parcel, so there is never a wait"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          0,
+          7,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          2,
+          9,
+          "mix"
+        ],
+        [
+          8,
+          4,
+          1,
+          10,
+          "same"
+        ],
+        [
+          9,
+          4,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          0,
+          12,
+          "rising"
+        ],
+        [
+          11,
+          5,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          5,
+          10,
+          "rising"
+        ],
+        [
+          13,
+          6,
+          3,
+          6,
+          "single"
+        ],
+        [
+          14,
+          4,
+          2,
+          9,
+          "one"
+        ],
+        [
+          15,
+          8,
+          2,
+          16,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          4,
+          12,
+          "big"
+        ],
+        [
+          17,
+          6,
+          1,
+          18,
+          "same"
+        ],
+        [
+          18,
+          7,
+          6,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          50000,
+          "big"
+        ],
+        [
+          22,
+          5000,
+          100,
+          50000,
+          "mix"
+        ],
+        [
+          23,
+          10,
+          1000000000,
+          50000,
+          "big"
+        ],
+        [
+          24,
+          100,
+          7,
+          50000,
+          "rising"
+        ],
+        [
+          25,
+          20000,
+          500,
+          50000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000000000,
+          50000,
+          "one"
+        ],
+        [
+          32,
+          2,
+          999999999,
+          50000,
+          "big"
+        ],
+        [
+          33,
+          50000,
+          1000000000,
+          50000,
+          "single"
+        ],
+        [
+          34,
+          50000,
+          0,
+          50000,
+          "big"
+        ],
+        [
+          35,
+          3,
+          1000000,
+          50000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the front parcel of each ready chute can be chosen, so keep one entry per chute.",
+    "Keep ready chutes in a heap. A used chute goes to a waiting line, and it comes back in the same order it went in.",
+    "When no chute is ready, do not count minute by minute: jump to the minute the first waiting chute is ready."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · minutes)",
+      "space": "O(q)",
+      "summary": "Go minute by minute and look at every chute to find the best ready one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log q), n is the number of parcels",
+      "space": "O(n + q)",
+      "summary": "A heap holds the ready fronts, a queue holds resting chutes, and the clock jumps over waiting time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "resting-chutes-loading-order-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Chute 1 gives 9, then rests, so chute 2 is used. Chute 1 comes back at minute 3, and at minute 4 no chute is ready.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "chutes",
+          "minute",
+          "order",
+          "taken"
+        ],
+        "steps": {
+          "take": {
+            "caption": "At minute {minute} the loader takes from chute {order[len(order)-1]}.",
+            "focus": {
+              "layer": "order",
+              "at": "len(order)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the last take and the order of the chutes."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "chutes in the order of the takes",
+            "value": "order"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "minute"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Queues with priorities, each resting c minutes after use. How do you simulate fast?",
+    "back": "Heap of ready fronts and a FIFO of resting queues (same c, so they return in order). Jump the clock when the heap is empty. Use 64-bit time."
+  },
+  "related": [
+    "canteen-kth-cheapest-combo",
+    "carrom-turn-queue",
+    "fest-stalls-seed-money",
+    "mess-line-about-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaram karte chutes se truck loading",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `q` aur `c` hain. Agli `q` lines me ek-ek chute hai: parcels ki ginti `s`, phir aage se peeche tak `s` priorities.",
+      "output_format": "Pehli line me aakhri parcel ka minute print karo. Doosri line me chute numbers usi kram me jisme parcels liye gaye.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- `0 ≤ c ≤ 10^9`\n- `0 ≤ s`, aur kul parcels `1` se `50000` tak\n- `1 ≤ priority ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek parcel hamesha hai, to doosri line khaali nahi hoti. Khaali chute kabhi nahi chuni jaati.",
+        "ties": "Barabar priority par chhote number wali chute."
+      },
+      "hints": [
+        "Har taiyaar chute ka sirf aage wala parcel chuna ja sakta hai, to har chute ki ek hi entry rakho.",
+        "Taiyaar chutes ko heap me rakho. Use hui chute waiting line me jaati hai, aur usi kram me wapas aati hai.",
+        "Koi chute taiyaar na ho to minute-minute mat gino: seedha us minute par jao jab pehli waiting chute taiyaar hogi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Minute-minute chalo aur har chute dekh kar sabse achhi taiyaar wali dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heap me taiyaar fronts, queue me aaram karti chutes, aur clock waiting time ko kood jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 1 par chute 1 se 9. Minute 2 par chute 1 aaram me hai, to chute 2 se 2. Minute 3 par 8, minute 4 par wait, aur minute 5 par 7."
+            },
+            {
+              "explanation": "Aaram nahi hai. Minute 1 par dono fronts 1 hain, to chute 1 jeetti hai. Phir uska 9 aage aata hai aur chute 2 se pehle liya jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "resting-chutes-loading-order-run",
+          "alt": "Pehla sample. Chute 1 se 9 liya, phir wo aaram karti hai, to chute 2 chalti hai. Chute 1 minute 3 par wapas aati hai, aur minute 4 par koi taiyaar nahi.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Minute {minute} par loader chute {order[len(order)-1]} se leta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aakhri minute aur chutes ka kram."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Priority wali queues, har ek use ke baad c minute aaram. Tez simulate kaise karoge?",
+        "back": "Taiyaar fronts ka heap aur aaram wali queues ka FIFO (c same hai, to kram se lautti hain). Heap khaali ho to clock kooda do. Time 64-bit rakho."
+      }
+    }
+  }
+}

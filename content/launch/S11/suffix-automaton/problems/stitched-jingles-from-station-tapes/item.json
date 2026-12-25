@@ -1,0 +1,682 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stitched-jingles-from-station-tapes",
+  "version": 1,
+  "title": "Jingles cut from a row of tapes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "dp"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "dp-over-states",
+      "greedy-canonical-split",
+      "counting-distinct"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a jingle maker who cuts pieces from radio tapes, with our own numbers and tests; counting distinct concatenations of substrings is a classic strings idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `k`. Each of the next `k` lines has one string: the tapes in order.",
+  "output_format": "Print one integer: the number of different jingles modulo `1000000007`.",
+  "constraints": "- `1 ≤ k ≤ 10^5`\n- every tape has at least 1 letter, from `a` to `z`\n- the total length of all tapes is at most `10^5`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "total length at most 1e5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The empty jingle is not counted. There is always at least one jingle, because every tape has a letter."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiply-distinct.py"
+      },
+      "expect": "WA",
+      "why": "It multiplies the numbers of pieces of the tapes, so it counts ways of cutting and not different strings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-next-tape.py"
+      },
+      "expect": "WA",
+      "why": "When the current tape cannot go on, it looks only at the very next tape and never skips one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-too-early.py"
+      },
+      "expect": "WA",
+      "why": "It may leave a tape even when the tape can go on with the next letter, so one string is counted several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tapes-in-any-direction.py"
+      },
+      "expect": "WA",
+      "why": "It processes the tapes from first to last, which builds the jingle in the reverse tape order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-later-tapes.py"
+      },
+      "expect": "TLE",
+      "why": "For every tape it searches all later tapes again for each letter, which is quadratic in the number of tapes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nab\nbc\n",
+          "expected": "11\n",
+          "explanation": "The jingles are `a`, `b`, `c`, `ab`, `bc`, `ac`, `bb`, `abb`, `abc`, `bbc` and `abbc`."
+        },
+        {
+          "input": "3\na\nb\na\n",
+          "expected": "6\n",
+          "explanation": "The jingles are `a`, `b`, `ab`, `aa`, `ba` and `aba`. The string `a` can be cut from the first or the third tape, but counts once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nq\n",
+          "note": "one tape, one letter"
+        },
+        {
+          "input": "2\nq\nq\n",
+          "note": "two equal tapes of one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbanyan\n",
+          "note": "one tape"
+        },
+        {
+          "input": "5\na\nb\nc\nd\ne\n",
+          "note": "all letters on separate tapes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nab\ncd\nef\n",
+          "note": "a tape must be skipped"
+        },
+        {
+          "input": "4\naa\na\naaa\na\n",
+          "note": "the same letter run over several tapes"
+        },
+        {
+          "input": "3\nab\nba\nab\n",
+          "note": "greedy from the first tape"
+        },
+        {
+          "input": "6\nxy\ny\ny\ny\ny\nx\n",
+          "note": "the letter is far ahead"
+        },
+        {
+          "input": "2\nzz\nab\n",
+          "note": "order matters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nabcdefghijklmnopqrstuvwxyz\n",
+          "note": "every piece of the tape is different, the most one tape can give"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          2,
+          "random"
+        ],
+        [
+          3,
+          4,
+          "random"
+        ],
+        [
+          4,
+          6,
+          "random"
+        ],
+        [
+          5,
+          8,
+          "random"
+        ],
+        [
+          6,
+          9,
+          "random"
+        ],
+        [
+          7,
+          10,
+          "random"
+        ],
+        [
+          8,
+          11,
+          "random"
+        ],
+        [
+          9,
+          5,
+          "same"
+        ],
+        [
+          10,
+          9,
+          "same"
+        ],
+        [
+          11,
+          6,
+          "repeat"
+        ],
+        [
+          12,
+          9,
+          "repeat"
+        ],
+        [
+          13,
+          7,
+          "singles"
+        ],
+        [
+          14,
+          10,
+          "singles"
+        ],
+        [
+          15,
+          8,
+          "rare"
+        ],
+        [
+          16,
+          10,
+          "rare"
+        ],
+        [
+          17,
+          12,
+          "edges"
+        ],
+        [
+          18,
+          8,
+          "edges"
+        ],
+        [
+          19,
+          9,
+          "big"
+        ],
+        [
+          20,
+          11,
+          "big"
+        ],
+        [
+          21,
+          10,
+          "one"
+        ],
+        [
+          22,
+          14,
+          "one"
+        ],
+        [
+          23,
+          8,
+          "wide"
+        ],
+        [
+          24,
+          9,
+          "cycle"
+        ],
+        [
+          25,
+          12,
+          "random"
+        ],
+        [
+          26,
+          12,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          "wide"
+        ],
+        [
+          33,
+          100000,
+          "big"
+        ],
+        [
+          34,
+          100000,
+          "one"
+        ],
+        [
+          35,
+          100000,
+          "repeat"
+        ],
+        [
+          36,
+          100000,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "singles"
+        ],
+        [
+          42,
+          100000,
+          "rare"
+        ],
+        [
+          43,
+          99999,
+          "rare"
+        ],
+        [
+          44,
+          100000,
+          "same"
+        ],
+        [
+          45,
+          100000,
+          "cycle"
+        ],
+        [
+          46,
+          100000,
+          "edges"
+        ],
+        [
+          47,
+          100000,
+          "repeat"
+        ],
+        [
+          48,
+          100000,
+          "big"
+        ],
+        [
+          49,
+          400,
+          "cycle"
+        ],
+        [
+          50,
+          5000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Many ways of cutting give the same string. Pick one fixed way to build each string, and count only that way.",
+    "Read the jingle greedily: take as much as possible from the current tape, and only then move to a later one. In the automaton of a tape, you leave only when the next letter has no transition.",
+    "Go through the tapes from last to first. For each letter keep the count of endings that start with it on the nearest later tape that has it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · M^2)",
+      "space": "O(M), M is the number of jingles",
+      "summary": "Keep the set of all strings that can be made so far; for each tape, append each of its pieces to each string in the set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 · N), N is the total length",
+      "space": "O(26 · N)",
+      "summary": "Count greedy readings with a DP on each tape's suffix automaton, from the last tape to the first, keeping one value per letter for the jumps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "stitched-jingles-from-station-run",
+      "kind": "dry-run",
+      "alt": "The tapes are processed from the last one, and the value of each first letter is replaced.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tape",
+          "ch",
+          "w",
+          "total",
+          "jump",
+          "ways"
+        ],
+        "steps": {
+          "jump": {
+            "caption": "On tape {tape}, {ways[w]} different jingle endings start with letter {ch}; earlier tapes jump to this value. Total is now {total}.",
+            "focus": {
+              "layer": "jump",
+              "at": "ch"
+            }
+          }
+        },
+        "end": {
+          "caption": "After the first tape, total counts every jingle once."
+        },
+        "view": [
+          {
+            "id": "jump",
+            "layer": "map",
+            "label": "endings starting with each letter",
+            "value": "jump"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "ch",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count distinct strings made as piece of tape 1 + piece of tape 2 + ... How do you avoid counting one string twice?",
+    "back": "Count only the greedy reading: stay on a tape while its automaton has the next letter, else jump to the nearest later tape that has it. DP from the last tape."
+  },
+  "related": [
+    "two-stations-shared-morse-phrases",
+    "letters-that-always-ride-along",
+    "village-name-one-smudged-letter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tapes ki line se bane jingles",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `k` hai. Agli `k` lines me har ek par ek string hai: tapes, order me.",
+      "output_format": "Ek integer print karo: alag jingles ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ k ≤ 10^5`\n- har tape me kam se kam 1 letter, `a` se `z` tak\n- saari tapes ki total length zyada se zyada `10^5`",
+      "statement_rules": {
+        "output_when_empty": "Khaali jingle nahi gina jaata. Kam se kam ek jingle hamesha hota hai, kyunki har tape me ek letter hai."
+      },
+      "hints": [
+        "Kaatne ke kai tareeke same string dete hain. Har string banane ka ek tay tareeka chuno, aur sirf wahi gino.",
+        "Jingle ko greedy padho: current tape se jitna ho sake lo, tabhi baad wali tape par jao. Tape ke automaton me tum tabhi nikalte ho jab agle letter ka transition na ho.",
+        "Tapes par aakhri se pehli tak chalo. Har letter ke liye un endings ki ginti rakho jo us letter wali sabse paas ki baad wali tape par us letter se shuru hoti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ab tak ban sakne wali saari strings ka set rakho; har tape ke har tukde ko set ki har string ke peeche jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tape ke suffix automaton par DP se greedy readings gino, aakhri tape se pehli tak, aur jumps ke liye har letter ki ek value rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jingles ye hain: `a`, `b`, `c`, `ab`, `bc`, `ac`, `bb`, `abb`, `abc`, `bbc` aur `abbc`."
+            },
+            {
+              "explanation": "Jingles `a`, `b`, `ab`, `aa`, `ba` aur `aba` hain. `a` pehli ya teesri tape se kat sakta hai, par ek hi baar ginta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stitched-jingles-from-station-run",
+          "alt": "Tapes aakhri se process hoti hain, aur har pehle letter ki value badalti hai.",
+          "data": {
+            "steps": {
+              "jump": {
+                "caption": "Tape {tape} par letter {ch} se {ways[w]} alag jingle endings shuru hote hain; pehle wali tapes isi value par jump karti hain. Total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Pehli tape ke baad total har jingle ko ek baar ginta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tape 1 ka tukda + tape 2 ka tukda + ... se bani alag strings gino. Ek string do baar na gine, kaise?",
+        "back": "Sirf greedy reading gino: jab tak automaton me agla letter hai tape par raho, warna us letter wali sabse paas ki baad wali tape par jao. DP aakhri tape se."
+      }
+    }
+  }
+}

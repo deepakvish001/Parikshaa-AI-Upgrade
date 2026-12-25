@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-seed-bank-one-lost-frame",
+  "version": 1,
+  "title": "One lost frame at the seed bank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "go-back-n",
+      "selective-repeat"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A seed bank sends 5 frames, numbered 1 to 5, over a link with a sender window of 5. It sends all five at once. Only the first copy of frame 2 is lost; every other frame and every ACK arrives. How many frame transmissions happen in total under Go-Back-N and under Selective Repeat?",
+  "options": [
+    "Go-Back-N: 6, Selective Repeat: 9",
+    "Go-Back-N: 10, Selective Repeat: 6",
+    "Go-Back-N: 8, Selective Repeat: 6",
+    "Go-Back-N: 9, Selective Repeat: 6"
+  ],
+  "correct": 3,
+  "explanation": "First the five frames go out once: 5 transmissions.\n\nGo-Back-N: the receiver accepts only the next frame in order. It takes frame 1, then throws away 3, 4 and 5 because 2 is missing. The sender goes back to 2 and resends 2, 3, 4, 5. Total 5 + 4 = 9.\n\nSelective Repeat: the receiver keeps 3, 4 and 5 in its buffer, so only frame 2 is resent. Total 5 + 1 = 6.\n\n\"Go-Back-N: 6, Selective Repeat: 9\" swaps the two. \"Go-Back-N: 10, Selective Repeat: 6\" also resends frame 1, which was already acknowledged. \"Go-Back-N: 8, Selective Repeat: 6\" forgets that frame 2 itself must be sent again.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "swapped the two protocols"
+    },
+    {
+      "option": 1,
+      "mistake": "resent the whole window including the frame already acknowledged"
+    },
+    {
+      "option": 2,
+      "mistake": "resent only the frames after the lost one and forgot the lost frame itself"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json\ndef run(selective):\n    sent, got, expected, first = 0, set(), 1, True\n    pending = [1, 2, 3, 4, 5]\n    while pending:\n        for f in pending:\n            sent += 1\n            if f == 2 and first:\n                first = False\n                continue\n            if selective:\n                got.add(f)\n            elif f == expected:\n                got.add(f)\n                expected += 1\n        pending = [f for f in range(1, 6) if f not in got]\n    return sent\nprint(json.dumps({\"answer\": f\"Go-Back-N: {run(False)}, Selective Repeat: {run(True)}\"}))\n",
+  "revision_card": {
+    "front": "One lost frame: what is resent?",
+    "back": "Go-Back-N resends it and all sent after it; Selective Repeat resends only it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Seed bank me ek khoya frame",
+      "stem": "Ek seed bank 1 se 5 number ke 5 frames ek link par bhejta hai, sender window 5 hai. Paanchon ek saath bheje jate hain. Sirf frame 2 ki pehli copy khoti hai; baaki har frame aur har ACK pahunchta hai. Go-Back-N aur Selective Repeat me kul kitne frame transmissions honge?",
+      "options": [
+        "Go-Back-N: 6, Selective Repeat: 9",
+        "Go-Back-N: 10, Selective Repeat: 6",
+        "Go-Back-N: 8, Selective Repeat: 6",
+        "Go-Back-N: 9, Selective Repeat: 6"
+      ],
+      "explanation": "Pehle paanchon frames ek baar jate hain: 5 transmissions.\n\nGo-Back-N: receiver sirf order me agla frame leta hai. Wo frame 1 leta hai, phir 3, 4, 5 phenk deta hai kyunki 2 nahi aaya. Sender 2 par wapas jata hai aur 2, 3, 4, 5 dobara bhejta hai. Kul 5 + 4 = 9.\n\nSelective Repeat: receiver 3, 4, 5 ko buffer me rakhta hai, isliye sirf frame 2 dobara jata hai. Kul 5 + 1 = 6.\n\n\"Go-Back-N: 6, Selective Repeat: 9\" dono ko ulta karta hai. \"Go-Back-N: 10, Selective Repeat: 6\" frame 1 bhi dobara bhejta hai, jo pehle hi acknowledge ho chuka tha. \"Go-Back-N: 8, Selective Repeat: 6\" bhool jata hai ki frame 2 khud bhi dobara bhejna hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dono protocols ko ulta kar diya"
+        },
+        {
+          "option": 1,
+          "mistake": "pehle se acknowledged frame samet poora window dobara bheja"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf khoye frame ke baad wale bheje aur khoya frame bhool gaye"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek frame khoya: kya dobara jata hai?",
+        "back": "Go-Back-N use aur uske baad bheje sab; Selective Repeat sirf wahi."
+      }
+    }
+  }
+}

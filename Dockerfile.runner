@@ -34,10 +34,15 @@ RUN npx tsc -p packages/runner/tsconfig.json \
 FROM node:26-bookworm-slim AS runtime
 # The toolchains candidates write in, and the utilities the sandbox wraps
 # each run in (prlimit, setpriv, unshare from util-linux; pkill from procps;
-# python3, with ctypes, for each run's seccomp filter and meter).
+# python3, with ctypes, for each run's seccomp filter and meter). NumPy and
+# pandas are for Learn's tracks of those names, compiled here as a run may not
+# write their bytecode; bash and mawk (the only awk) for its shell track.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
-      python3 gcc g++ libc6-dev openjdk-17-jdk-headless util-linux procps \
+      python3 python3-pip gcc g++ libc6-dev openjdk-17-jdk-headless util-linux procps mawk \
+ && python3 -m pip install --no-cache-dir --break-system-packages --no-compile numpy==2.4.6 pandas==3.1.2 \
+ && python3 -m compileall -q /usr/local/lib/python3.11/dist-packages/numpy /usr/local/lib/python3.11/dist-packages/pandas \
+ && apt-get purge -y python3-pip && apt-get autoremove -y \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules

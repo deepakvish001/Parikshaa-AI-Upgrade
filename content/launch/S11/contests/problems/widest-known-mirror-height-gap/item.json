@@ -1,0 +1,670 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "widest-known-mirror-height-gap",
+  "version": 1,
+  "title": "How uneven is the mirror, for certain",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "graphs",
+      "union-find"
+    ],
+    "patterns": [
+      "weighted-dsu",
+      "potential-bfs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a telescope team aligning mirror segments, with our own numbers and tests; keeping relative values inside connected groups is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has three integers `u v d`.",
+  "output_format": "Print one integer: the largest known difference.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `-10^9 ≤ d ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no readings, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-pass-in-input-order.py"
+      },
+      "expect": "WA",
+      "why": "Fills heights while reading the lines once, so two groups that a later reading joins keep unrelated zero points."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-from-the-start-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest distance from the start of a group, not the highest minus the lowest of the group."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-heights-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps heights in 32-bit integers, which overflow after a few large readings in a row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pass-until-still.py"
+      },
+      "expect": "TLE",
+      "why": "Passes over all readings again and again, which is about 900 million steps for a long chain given backwards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 4\n1 2 4\n2 3 3\n4 5 2\n4 6 -1\n",
+          "expected": "7\n",
+          "explanation": "Segments 1, 2, 3 form a group with heights 0, 4, 7, so their widest difference is 7. Segments 4, 5, 6 have heights 0, 2, -1, a difference of at most 3."
+        },
+        {
+          "input": "4 2\n2 1 -5\n3 4 2\n",
+          "expected": "5\n",
+          "explanation": "Segment 1 is 5 below segment 2, and segment 4 is 2 above segment 3. Nothing links the two pairs, so the answer is 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one segment, no readings"
+        },
+        {
+          "input": "2 1\n1 2 -8\n",
+          "note": "two segments, one negative reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "30 0\n",
+          "note": "no readings among many segments"
+        },
+        {
+          "input": "2 2\n1 2 0\n2 1 0\n",
+          "note": "a reading of zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 5\n3 4 5\n2 3 5\n",
+          "note": "two groups joined by the last line"
+        },
+        {
+          "input": "3 2\n1 2 6\n1 3 -6\n",
+          "note": "start of the group is in the middle"
+        },
+        {
+          "input": "4 2\n1 2 -100\n3 4 100\n",
+          "note": "two far apart groups must not be compared"
+        },
+        {
+          "input": "3 3\n1 2 4\n2 1 -4\n1 2 4\n",
+          "note": "the same pair read several times"
+        },
+        {
+          "input": "4 4\n1 2 3\n2 3 3\n3 4 -10\n4 1 4\n",
+          "note": "a cycle that agrees with itself"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 1000000000\n2 3 1000000000\n3 4 1000000000\n",
+          "note": "three steps of the largest size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          "random"
+        ],
+        [
+          2,
+          5,
+          3,
+          "random"
+        ],
+        [
+          3,
+          6,
+          5,
+          "random"
+        ],
+        [
+          4,
+          8,
+          6,
+          "random"
+        ],
+        [
+          5,
+          9,
+          12,
+          "random"
+        ],
+        [
+          6,
+          10,
+          9,
+          "chain"
+        ],
+        [
+          7,
+          10,
+          9,
+          "revchain"
+        ],
+        [
+          8,
+          12,
+          11,
+          "shuffled"
+        ],
+        [
+          9,
+          11,
+          10,
+          "midchain"
+        ],
+        [
+          10,
+          9,
+          8,
+          "star"
+        ],
+        [
+          11,
+          12,
+          10,
+          "two"
+        ],
+        [
+          12,
+          7,
+          9,
+          "zero"
+        ],
+        [
+          13,
+          12,
+          8,
+          "random"
+        ],
+        [
+          14,
+          14,
+          13,
+          "up"
+        ],
+        [
+          15,
+          12,
+          11,
+          "chain"
+        ],
+        [
+          16,
+          15,
+          14,
+          "star"
+        ],
+        [
+          17,
+          13,
+          11,
+          "two"
+        ],
+        [
+          18,
+          15,
+          20,
+          "random"
+        ],
+        [
+          19,
+          20,
+          15,
+          "random"
+        ],
+        [
+          20,
+          16,
+          15,
+          "shuffled"
+        ],
+        [
+          21,
+          18,
+          17,
+          "midchain"
+        ],
+        [
+          22,
+          20,
+          30,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          15000,
+          "random"
+        ],
+        [
+          33,
+          30000,
+          29999,
+          "star"
+        ],
+        [
+          34,
+          30000,
+          29999,
+          "chain"
+        ],
+        [
+          35,
+          30000,
+          29998,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          29999,
+          "revchain"
+        ],
+        [
+          42,
+          30000,
+          29999,
+          "up"
+        ],
+        [
+          43,
+          30000,
+          29999,
+          "midchain"
+        ],
+        [
+          44,
+          30000,
+          29999,
+          "shuffled"
+        ],
+        [
+          45,
+          29999,
+          29998,
+          "revchain"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Pick any segment of a connected group and call its height 0. What do the readings say about the others?",
+    "Inside one group every height is then fixed, so only the highest and the lowest of that group matter.",
+    "Walk each group once, giving every new segment the height of its neighbour plus or minus `d`. Never compare heights of different groups."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Start a group at any segment without a height and pass over all readings again and again, filling in heights until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Treat each reading as a two-way edge. A breadth-first walk of each group gives every segment a height relative to its start; the answer is the largest max minus min."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "widest-known-mirror-height-gap-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Segment 2 gets 4, segment 3 gets 7, segment 5 gets 2 and segment 6 gets -1. The largest spread of one group is 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "y",
+          "d",
+          "height",
+          "start"
+        ],
+        "steps": {
+          "set": {
+            "caption": "From segment {x}, the reading gives segment {y} the height {height[y]}.",
+            "focus": {
+              "layer": "height",
+              "at": "y"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the widest group runs from 0 to 7."
+        },
+        "view": [
+          {
+            "id": "height",
+            "layer": "array",
+            "label": "known height of each segment (index 0 is not used)",
+            "value": "height"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "x",
+              "y"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Readings give differences between items. What can you know, and how do you find it?",
+    "back": "Inside a connected group, set one item to 0 and spread the differences by a walk (or a weighted DSU). Items of different groups cannot be compared. O(n + m)."
+  },
+  "related": [
+    "when-towers-lose-control-room",
+    "fest-teams-from-rumours",
+    "students-switching-project-groups",
+    "two-corridor-runs-before-the-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mirror kitna uneven hai, pakke taur par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me teen integers `u v d` hain.",
+      "output_format": "Ek integer print karo: sabse bada pata farak.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `-10^9 ≤ d ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi reading na ho to 0 print karo."
+      },
+      "hints": [
+        "Kisi connected group ka ek segment lo aur uski height 0 maan lo. Baaki ke baare me readings kya kehti hain?",
+        "Ek group ke andar phir har height tay ho jaati hai, to us group ke sirf sabse upar aur sabse neeche wale matter karte hain.",
+        "Har group ko ek baar ghoomo, har naye segment ko padosi ki height me `d` jod ya ghata kar do. Alag groups ki heights kabhi compare mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina height wale kisi segment se group shuru karo aur saari readings par baar baar pass maaro, jab tak kuch naya na bhare."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har reading ko do-tarfa edge maano. Har group ka breadth-first walk har segment ko start ke hisaab se height deta hai; jawab sabse bada max minus min hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Segments 1, 2, 3 ek group hain jinki heights 0, 4, 7 hain, to unka sabse bada farak 7 hai. Segments 4, 5, 6 ki heights 0, 2, -1 hain, farak zyada se zyada 3."
+            },
+            {
+              "explanation": "Segment 1, segment 2 se 5 neeche hai, aur segment 4, segment 3 se 2 upar. Dono jodon ke beech koi link nahi, to jawab 5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "widest-known-mirror-height-gap-run",
+          "alt": "Pehla sample. Segment 2 ko 4, segment 3 ko 7, segment 5 ko 2 aur segment 6 ko -1 milta hai. Ek group ka sabse bada spread 7 hai.",
+          "data": {
+            "steps": {
+              "set": {
+                "caption": "Segment {x} se reading segment {y} ko height {height[y]} deti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse chauda group 0 se 7 tak hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Readings cheezon ke beech farak deti hain. Kya pata chal sakta hai, aur kaise?",
+        "back": "Connected group ke andar ek ko 0 maano aur walk (ya weighted DSU) se farak failao. Alag groups ki cheezein compare nahi ho sakti. O(n + m)."
+      }
+    }
+  }
+}

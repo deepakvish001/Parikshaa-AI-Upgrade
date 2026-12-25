@@ -1,0 +1,571 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-bounded-leaderboard-of-comparables",
+  "version": 1,
+  "title": "The biggest produce board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "generics"
+    ],
+    "patterns": [
+      "bounded-types",
+      "wildcards",
+      "top-k"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of keeping the best k in order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Generics",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Each of the next `q` lines is one of: `pumpkin name w`, `melon name w`, `merge`, `show X` or `take X`, where `X` is `p` (pumpkin board) or `o` (open board).",
+  "output_format": "`pumpkin` adds to the pumpkin board and `melon` to the open board; each prints `yes` or `no`. `merge` copies the pumpkin board into a list, adds that list to the open board and prints the open board's size. `show` prints the names with weights as `name:w`, best first, or `-`. `take` prints the removed entry in the same form, or `-`.",
+  "constraints": "- `1 ≤ k ≤ 10`\n- `1 ≤ q ≤ 2000`\n- names are 1 to 10 small letters\n- `1 ≤ w ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`show` and `take` on an empty board print `-`.",
+    "ties": "Among equal weights the entry added to that board earlier is ahead."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-newer-wins-ties.java"
+      },
+      "expect": "WA",
+      "why": "An entry with the same weight is placed before the older one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-always-true.java"
+      },
+      "expect": "WA",
+      "why": "add says yes even when the new entry was the one that fell off."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-full-board-refuses.java"
+      },
+      "expect": "WA",
+      "why": "A full board refuses every new entry instead of dropping the weakest."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-worst-first.java"
+      },
+      "expect": "WA",
+      "why": "copyTo hands out the entries from the weakest to the best."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\npumpkin ram 5\npumpkin sita 5\npumpkin gopal 5\npumpkin meena 9\nshow p\n",
+          "expected": "yes\nyes\nno\nyes\nmeena:9 ram:5\n",
+          "explanation": "`gopal` is as heavy as the others but came last, so he does not get in. `meena` pushes out `sita`."
+        },
+        {
+          "input": "3 6\nmelon raju 4\npumpkin lali 7\nmerge\ntake o\nshow o\nshow p\n",
+          "expected": "yes\nyes\n2\nlali:7\nraju:4\nlali:7\n",
+          "explanation": "`merge` copies, so the pumpkin stays on its own board after it is taken from the open one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nshow p\n",
+          "note": "show an empty board"
+        },
+        {
+          "input": "1 1\ntake o\n",
+          "note": "take from an empty board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\npumpkin a 3\npumpkin b 3\npumpkin c 4\nshow p\ntake p\ntake p\n",
+          "note": "one place only"
+        },
+        {
+          "input": "10 3\nmelon abcdefghij 1000000000\nmelon b 1\nshow o\n",
+          "note": "the heaviest weight and ten places"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nmerge\nshow o\n",
+          "note": "merge of an empty board"
+        },
+        {
+          "input": "3 5\npumpkin a 5\nmerge\nmerge\nshow o\nshow p\n",
+          "note": "merge twice"
+        },
+        {
+          "input": "3 6\nmelon a 1\nmelon b 1\nmelon c 1\nmelon d 1\nshow o\ntake o\n",
+          "note": "all equal weights"
+        },
+        {
+          "input": "2 4\npumpkin a 1\npumpkin b 2\npumpkin c 3\nshow p\n",
+          "note": "rising weights"
+        },
+        {
+          "input": "2 6\nmelon a 5\nmelon b 5\npumpkin c 5\nmerge\nshow o\nshow p\n",
+          "note": "merge into a full open board with ties"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\nshow o\ntake p\nmerge\ntake o\n",
+          "note": "nothing but dashes and zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          10,
+          "ties"
+        ],
+        [
+          2,
+          3,
+          12,
+          "ties"
+        ],
+        [
+          3,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          16,
+          "ties"
+        ],
+        [
+          6,
+          4,
+          18,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          20,
+          "show"
+        ],
+        [
+          8,
+          3,
+          22,
+          "show"
+        ],
+        [
+          9,
+          5,
+          20,
+          "adds"
+        ],
+        [
+          10,
+          1,
+          15,
+          "ties"
+        ],
+        [
+          11,
+          4,
+          25,
+          "ties"
+        ],
+        [
+          12,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          30,
+          "wide"
+        ],
+        [
+          14,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          10,
+          30,
+          "ties"
+        ],
+        [
+          16,
+          3,
+          12,
+          "up"
+        ],
+        [
+          17,
+          2,
+          16,
+          "up"
+        ],
+        [
+          18,
+          5,
+          30,
+          "show"
+        ],
+        [
+          19,
+          2,
+          8,
+          "ties"
+        ],
+        [
+          20,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          21,
+          4,
+          40,
+          "ties"
+        ],
+        [
+          22,
+          1,
+          9,
+          "show"
+        ],
+        [
+          23,
+          8,
+          40,
+          "adds"
+        ],
+        [
+          24,
+          2,
+          25,
+          "adds"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          10,
+          2000,
+          "ties"
+        ],
+        [
+          33,
+          1,
+          2000,
+          "mix"
+        ],
+        [
+          34,
+          5,
+          2000,
+          "wide"
+        ],
+        [
+          35,
+          7,
+          2000,
+          "show"
+        ],
+        [
+          36,
+          10,
+          1999,
+          "adds"
+        ],
+        [
+          37,
+          10,
+          1500,
+          "up"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10,
+          2000,
+          "up"
+        ],
+        [
+          42,
+          10,
+          2000,
+          "adds"
+        ],
+        [
+          43,
+          10,
+          2000,
+          "show"
+        ],
+        [
+          44,
+          1,
+          2000,
+          "ties"
+        ],
+        [
+          45,
+          2,
+          2000,
+          "ties"
+        ],
+        [
+          46,
+          10,
+          2000,
+          "wide"
+        ],
+        [
+          47,
+          9,
+          2000,
+          "ties"
+        ],
+        [
+          48,
+          3,
+          2000,
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep a list that is always sorted, best first.",
+    "A new entry goes before the first entry that is strictly smaller.",
+    "After inserting, drop the last entry if the list is longer than `k`, and check whether that was the new one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k log k)",
+      "space": "O(k)",
+      "summary": "Append the entry, sort the whole list again with a stable sort, and cut it to `k`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Insert into a sorted list before the first strictly smaller entry, then trim the tail."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is the bound written `<T extends Comparable<? super T>>`?",
+    "back": "A subclass such as `Pumpkin` may inherit `Comparable<Produce>` from its parent; `? super T` accepts that."
+  },
+  "related": [
+    "java-largest-with-comparable-bound",
+    "java-pour-with-super-wildcard",
+    "java-sum-with-extends-wildcard"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse badi fasal ka board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Agli `q` lines mein se har ek in mein se hai: `pumpkin name w`, `melon name w`, `merge`, `show X` ya `take X`, jahan `X` `p` (pumpkin board) ya `o` (open board) hai.",
+      "output_format": "`pumpkin` pumpkin board par jodta hai aur `melon` open board par; har ek `yes` ya `no` print karta hai. `merge` pumpkin board ko ek list mein copy karta hai, us list ko open board par jodta hai aur open board ka size print karta hai. `show` naam aur weight `name:w` roop mein print karta hai, sabse behtar pehle, ya `-`. `take` hataayi gayi entry usi roop mein print karta hai, ya `-`.",
+      "constraints": "- `1 ≤ k ≤ 10`\n- `1 ≤ q ≤ 2000`\n- names are 1 to 10 small letters\n- `1 ≤ w ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali board par `show` aur `take` `-` print karte hain.",
+        "ties": "Barabar weight mein us board par pehle jodi gayi entry aage hai."
+      },
+      "hints": [
+        "Ek list rakho jo hamesha sorted rahe, sabse behtar pehle.",
+        "Nayi entry pehli aisi entry se pehle jaati hai jo usse sach mein chhoti ho.",
+        "Jodne ke baad list `k` se lambi ho to aakhri hatao, aur dekho ki wahi nayi wali thi ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entry ko ant mein jodo, stable sort se poori list phir sort karo aur `k` tak kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sorted list mein pehli sach mein chhoti entry se pehle daalo, phir ant se kaat do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`gopal` utna hi bhaari hai par baad mein aaya, isliye andar nahi aata. `meena` `sita` ko bahar kar deti hai."
+            },
+            {
+              "explanation": "`merge` copy karta hai, isliye open board se hatne ke baad bhi pumpkin apne board par rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bound `<T extends Comparable<? super T>>` kyun likhte hain?",
+        "back": "`Pumpkin` jaisi subclass parent se `Comparable<Produce>` le sakti hai; `? super T` use accept karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,408 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-festival-walks-between-stalls",
+  "version": 1,
+  "title": "Walks between the festival stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "pairwise-distances",
+      "matrix-exponentiation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own village fair story and tests; the classic idea of counting walks with powers of an adjacency matrix.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `R` and `k`, then `n` lines with `x` and `y`.",
+  "output_format": "One line for every case: `n` counts, for stalls `1..n`.",
+  "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤ n ≤ 60`, the sum of `n` is at most `120`\n- `0 ≤ x, y ≤ 1000000`\n- `0 ≤ R ≤ 2000000`\n- `0 ≤ k ≤ 1000000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 0,
+      "max": 2000000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A stall with no walk to it prints 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overflow-before-mod.py"
+      },
+      "expect": "WA",
+      "why": "Raises the matrix to the power first and takes the modulo at the end, after int64 has already wrapped around."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-closer.py"
+      },
+      "expect": "WA",
+      "why": "Uses < and so loses the paths whose length is exactly R."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-block-distance.py"
+      },
+      "expect": "WA",
+      "why": "Adds the differences in x and in y instead of taking the straight distance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the k steps one by one, which never ends when k is a million million."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 5 2\n0 0\n4 0\n8 0\n",
+          "expected": "1 0 1\n",
+          "explanation": "Stalls 1 and 2 are joined, and so are 2 and 3. Stalls 1 and 3 are 8 apart. Two steps go 1-2-1 or 1-2-3."
+        },
+        {
+          "input": "1\n3 10 3\n0 0\n1 0\n0 1\n",
+          "expected": "2 3 3\n",
+          "explanation": "All three pairs are joined. The 3-step walks from stall 1 end at 1 twice and at stalls 2 and 3 three times each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0\n5 5\n",
+          "note": "one stall, no step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2000000 1000000000000\n0 0\n1000000 1000000\n",
+          "note": "the farthest corners with the longest walk"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2000000 7\n3 3\n",
+          "note": "one stall and many steps, no path at all"
+        },
+        {
+          "input": "1\n3 0 5\n2 2\n2 2\n2 3\n",
+          "note": "R is 0 but two stalls share a point"
+        },
+        {
+          "input": "1\n3 5 3\n0 0\n3 4\n6 8\n",
+          "note": "the distance is exactly R on a slant"
+        },
+        {
+          "input": "1\n4 100 0\n0 0\n1 1\n2 2\n3 3\n",
+          "note": "no steps with many stalls"
+        },
+        {
+          "input": "1\n6 100 40\n0 0\n1 0\n2 0\n0 1\n1 1\n2 1\n",
+          "note": "every pair joined, many steps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          1,
+          5,
+          5,
+          "near"
+        ],
+        [
+          2,
+          4,
+          2,
+          6,
+          9,
+          "near"
+        ],
+        [
+          3,
+          3,
+          3,
+          7,
+          8,
+          "grid"
+        ],
+        [
+          4,
+          3,
+          3,
+          7,
+          8,
+          "slant"
+        ],
+        [
+          5,
+          4,
+          1,
+          6,
+          100,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          60,
+          60,
+          1000000000000,
+          "all"
+        ],
+        [
+          12,
+          2,
+          50,
+          60,
+          1000000000000,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          30,
+          40,
+          1000000000000,
+          "grid"
+        ],
+        [
+          22,
+          3,
+          30,
+          40,
+          1000000000000,
+          "slant"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "First find which pairs of stalls are joined, all at once, without comparing roots.",
+    "A table of 0 and 1 raised to the power `k` counts walks of `k` steps.",
+    "Square the matrix again and again, and take the modulo after every multiplication."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³ log k)",
+      "space": "O(n²)",
+      "summary": "Build the path table with two loops and raise it to the power k by repeated squaring with plain lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n³ log k)",
+      "space": "O(n²)",
+      "summary": "Broadcast to get all squared distances, then raise the 0/1 matrix to the power k by squaring, reducing modulo after each product."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count walks of exactly k steps in a graph?",
+    "back": "Entry (i, j) of the adjacency matrix to the power k; power by squaring and reduce modulo after every product."
+  },
+  "related": [
+    "np-stock-bottles-for-orders",
+    "np-stage-light-preset-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ke stalls ke beech ke raste",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti. Har case mein `n`, `R` aur `k` ki line, phir `n` lines `x` aur `y` ke saath.",
+      "output_format": "Har case ke liye ek line: stalls `1..n` ke `n` counts.",
+      "constraints": "- `1 ≤ t ≤ 10`\n- `1 ≤ n ≤ 60`, the sum of `n` is at most `120`\n- `0 ≤ x, y ≤ 1000000`\n- `0 ≤ R ≤ 2000000`\n- `0 ≤ k ≤ 1000000000000`",
+      "statement_rules": {
+        "output_when_empty": "Jis stall tak koi walk nahi, uske liye 0 print hota hai."
+      },
+      "hints": [
+        "Pehle ek saath pata karo ki kaunse stalls jude hain, bina square root ke.",
+        "0 aur 1 ki table ki `k` power `k` kadam ke walks ginti hai.",
+        "Matrix ko baar baar square karo aur har multiplication ke baad modulo lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do loops se raaston ki table banao aur plain lists se repeated squaring karke use k power tak uthao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Broadcasting se saari squared distances nikaalo, phir 0/1 matrix ko squaring se k power tak uthao aur har product ke baad modulo lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stall 1 aur 2 jude hain, aur 2 aur 3 bhi. Stall 1 aur 3 ke beech 8 ki doori hai. Do kadam: 1-2-1 ya 1-2-3."
+            },
+            {
+              "explanation": "Teeno pairs jude hain. Stall 1 se 3 kadam ke raste stall 1 par do baar aur stall 2 aur 3 par teen teen baar khatam hote hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Graph mein exactly k kadam ke walks kaise ginte ho?",
+        "back": "Adjacency matrix ki k power ka entry (i, j); squaring se power lo aur har product ke baad modulo lo."
+      }
+    }
+  }
+}

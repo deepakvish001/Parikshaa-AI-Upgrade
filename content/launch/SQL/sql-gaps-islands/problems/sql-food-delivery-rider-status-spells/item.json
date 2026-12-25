@@ -1,0 +1,231 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-delivery-rider-status-spells",
+  "version": 1,
+  "title": "Food delivery: turn a rider status log into spells",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands"
+    ],
+    "extra": [
+      "lag",
+      "lead",
+      "deduplication",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app logs each rider's status. The app sends a row on every change and also as a regular heartbeat, so many rows in a row often carry the same status. Operations wants the log turned into **spells**: unbroken stretches in one status.\n\n**Table** `rider_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Order in which the server **received** rows. A phone without network uploads late, so this is not time order |\n| `rider_id` | INTEGER, not null | |\n| `logged_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS`, when the status was read on the phone |\n| `status` | TEXT | `online`, `busy` or `offline`; **NULL if the heartbeat carried no status** |\n\nRules, applied in this order:\n\n1. Ignore rows with NULL `status`.\n2. If a rider still has several rows with the same `logged_at`, only the one with the largest `log_id` counts.\n3. Sort each rider's rows by `logged_at`. Neighbouring rows with the same status form one spell. A status that returns after a different one starts a new spell.\n\nA spell starts at its first row and ends when the same rider's next spell starts. The rider's last spell is still open.\n\n**Task:** return `rider_id`, `spell_no` (1, 2, 3 ... per rider in time order), `status`, `started_at`, `ended_at` (NULL if open) and `minutes` (whole minutes from start to end, **rounded down**; NULL if open). Sort by `rider_id`, then `spell_no`.",
+  "schema_sql": "CREATE TABLE rider_log (\n  log_id INTEGER PRIMARY KEY,\n  rider_id INTEGER NOT NULL,\n  logged_at TEXT NOT NULL,\n  status TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,11,'2027-11-05 09:00:00','online'),(2,11,'2027-11-05 09:05:00','online'),(3,11,'2027-11-05 09:10:00','busy'),(4,11,'2027-11-05 09:25:00','busy'),(5,11,'2027-11-05 09:40:00','online'),(6,11,'2027-11-05 10:00:00','offline');",
+      "expected": "11\t1\tonline\t2027-11-05 09:00:00\t2027-11-05 09:10:00\t10\n11\t2\tbusy\t2027-11-05 09:10:00\t2027-11-05 09:40:00\t30\n11\t3\tonline\t2027-11-05 09:40:00\t2027-11-05 10:00:00\t20\n11\t4\toffline\t2027-11-05 10:00:00\tNULL\tNULL\n",
+      "explanation": "Rider 11 was online for 10 minutes, busy for 30, online again for 20 (a new spell), and is now offline with the spell still open."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,1,'2027-11-05 18:00:00','offline'),(2,2,'2027-11-05 18:05:00','busy'),(3,1,'2027-11-05 18:30:00','online'),(4,2,'2027-11-05 18:45:00','busy'),(5,1,'2027-11-05 19:00:00','online');",
+      "expected": "1\t1\toffline\t2027-11-05 18:00:00\t2027-11-05 18:30:00\t30\n1\t2\tonline\t2027-11-05 18:30:00\tNULL\tNULL\n2\t1\tbusy\t2027-11-05 18:05:00\tNULL\tNULL\n",
+      "explanation": "Rider 1 was offline for 30 minutes and is still online. Rider 2 has sent only busy, so has a single open spell."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "blank-pings",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,1,'2027-11-05 09:00:00',NULL),(2,1,'2027-11-05 09:05:00','online'),(3,1,'2027-11-05 09:10:00',NULL),(4,1,'2027-11-05 09:15:00','online'),(5,1,'2027-11-05 09:30:00','busy'),(6,1,'2027-11-05 09:35:00',NULL),(7,2,'2027-11-05 10:00:00',NULL),(8,3,'2027-11-05 10:00:00','online'),(9,3,'2027-11-05 10:00:00',NULL),(10,3,'2027-11-05 10:20:00',NULL);"
+    },
+    {
+      "id": "same-instant",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,4,'2027-11-05 12:00:00','online'),(2,4,'2027-11-05 12:10:00','busy'),(3,4,'2027-11-05 12:10:00','online'),(4,4,'2027-11-05 12:20:00','offline'),(5,4,'2027-11-05 12:20:00','busy'),(20,5,'2027-11-05 13:00:00','online'),(18,5,'2027-11-05 13:00:00','offline'),(19,5,'2027-11-05 13:15:00','busy');"
+    },
+    {
+      "id": "repeated-heartbeats",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,6,'2027-11-05 08:00:00','online'),(2,6,'2027-11-05 08:00:00','online'),(3,6,'2027-11-05 08:01:00','online'),(4,6,'2027-11-05 08:02:00','online'),(5,6,'2027-11-05 08:03:00','busy'),(6,6,'2027-11-05 08:03:00','busy'),(7,6,'2027-11-05 08:04:00','busy');"
+    },
+    {
+      "id": "single-pings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,7,'2027-11-05 07:00:00','offline'),(2,8,'2027-11-05 07:00:00','online');"
+    },
+    {
+      "id": "late-upload",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,9,'2027-11-05 14:00:00','online'),(2,9,'2027-11-05 14:30:00','offline'),(3,9,'2027-11-05 14:10:00','busy'),(4,9,'2027-11-05 14:20:00','online'),(5,9,'2027-11-05 13:50:00','offline');"
+    },
+    {
+      "id": "rider-boundary",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,1,'2027-11-05 09:00:00','offline'),(2,1,'2027-11-05 09:30:00','online'),(3,2,'2027-11-05 09:40:00','online'),(4,2,'2027-11-05 09:50:00','busy'),(5,3,'2027-11-05 09:00:00','busy'),(6,3,'2027-11-05 09:10:00','offline');"
+    },
+    {
+      "id": "partial-minutes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,10,'2027-11-05 11:00:00','online'),(2,10,'2027-11-05 11:00:59','busy'),(3,10,'2027-11-05 11:02:58','offline'),(4,10,'2027-11-05 11:04:28','online'),(5,10,'2027-11-05 12:04:27','busy');"
+    },
+    {
+      "id": "across-midnight-and-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,12,'2027-12-31 23:50:00','online'),(2,12,'2028-01-01 00:20:00','busy'),(3,12,'2028-02-28 23:00:00','offline'),(4,12,'2028-03-01 01:00:00','online');"
+    },
+    {
+      "id": "always-returning",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO rider_log VALUES (1,13,'2027-11-05 15:00:00','online'),(2,13,'2027-11-05 15:01:00','busy'),(3,13,'2027-11-05 15:02:00','online'),(4,13,'2027-11-05 15:03:00','busy'),(5,13,'2027-11-05 15:04:00','online'),(6,13,'2027-11-05 15:05:00','busy'),(7,13,'2027-11-05 15:06:00','online'),(8,13,'2027-11-05 15:07:00','busy'),(9,14,'2027-11-05 16:00:00','offline'),(10,14,'2027-11-05 16:01:00','online'),(11,14,'2027-11-05 16:02:00','offline');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 40 100"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "61 4 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-row-number-difference.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-arrival-order.sql"
+      },
+      "why": "Orders by log_id, the arrival order, so late uploads land in the wrong place."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-same-instant-dedup.sql"
+      },
+      "why": "Keeps every row of one instant, which creates spells that lasted no time."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-is-a-status.sql"
+      },
+      "why": "Does not drop NULL pings, so they appear as spells and split real ones."
+    },
+    {
+      "src": {
+        "$file": "wrong-lag-across-riders.sql"
+      },
+      "why": "LAG is not partitioned by rider, so a rider's first spell vanishes when the rider before ended in that status."
+    },
+    {
+      "src": {
+        "$file": "wrong-rounded-minutes.sql"
+      },
+      "why": "Rounds to the nearest minute instead of rounding down."
+    }
+  ],
+  "starter": "-- rider_id, spell_no, status, started_at, ended_at, minutes\nSELECT rider_id, 1 AS spell_no, status, logged_at AS started_at,\n       NULL AS ended_at, NULL AS minutes\nFROM rider_log\nORDER BY rider_id, started_at;",
+  "hints": [
+    "Clean first: drop NULL statuses, then keep one row per rider and `logged_at` (the largest `log_id`).",
+    "A spell begins where the status differs from the previous row of the same rider. `LAG` shows that row.",
+    "After keeping only the rows that begin a spell, `LEAD(logged_at)` is the end and `ROW_NUMBER` is `spell_no`."
+  ],
+  "approaches": [
+    {
+      "name": "Change points with LAG",
+      "summary": "Keep the rows where the status changes; each one starts a spell and the next one ends it."
+    },
+    {
+      "name": "Difference of row numbers",
+      "summary": "Row number per rider minus row number per rider and status is constant inside a spell; group by it with the status."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 225
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Food delivery: rider status log ko spells me badlo",
+      "stem": "Ek food delivery app har rider ka status log karta hai. App har badlav par row bhejta hai aur regular heartbeat par bhi, isliye aksar lagatar kai rows me same status hota hai. Operations ko ye log **spells** me chahiye: ek hi status ke bina toote hisse.\n\n**Table** `rider_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Server ko rows kis order me **mili**. Bina network wala phone der se upload karta hai, isliye ye time order nahi hai |\n| `rider_id` | INTEGER, not null | |\n| `logged_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS`, jab phone par status padha gaya |\n| `status` | TEXT | `online`, `busy` ya `offline`; **heartbeat me status nahi tha to NULL** |\n\nRules, isi order me lagte hain:\n\n1. NULL `status` wali rows ignore karo.\n2. Agar kisi rider ki ab bhi same `logged_at` wali kai rows hain, to sirf sabse bade `log_id` wali ginti hai.\n3. Har rider ki rows `logged_at` se sort karo. Padosi rows jinka status same hai wo ek spell hain. Koi status beech me doosra aane ke baad wapas aaye to naya spell hai.\n\nSpell apni pehli row se shuru hota hai aur usi rider ka agla spell shuru hone par khatam. Rider ka aakhri spell abhi open hai.\n\n**Task:** `rider_id`, `spell_no` (har rider ke liye time order me 1, 2, 3 ...), `status`, `started_at`, `ended_at` (open ho to NULL) aur `minutes` (start se end tak poore minute, **neeche round**; open ho to NULL) return karo. `rider_id` phir `spell_no` se sort karo.",
+      "hints": [
+        "Pehle safai: NULL status hatao, phir har rider aur `logged_at` ki ek row rakho (sabse bada `log_id`).",
+        "Spell wahan shuru hota hai jahan status usi rider ki pichhli row se alag ho. Wo row `LAG` dikhata hai.",
+        "Sirf spell shuru karne wali rows rakhne ke baad, `LEAD(logged_at)` end hai aur `ROW_NUMBER` hi `spell_no` hai."
+      ],
+      "approaches": [
+        {
+          "name": "Change points with LAG",
+          "summary": "Wo rows rakho jahan status badalta hai; har row ek spell shuru karti hai aur agli use khatam karti hai."
+        },
+        {
+          "name": "Difference of row numbers",
+          "summary": "Rider ke row number me se rider aur status ka row number ghatao, jo spell ke andar constant rehta hai; status ke saath us par group karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

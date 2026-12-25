@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-chat-library-code-finder",
+  "version": 1,
+  "title": "Book codes in the class chat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grep",
+      "regex"
+    ],
+    "patterns": [
+      "only-matching",
+      "character-classes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of pulling every token of a fixed shape out of free text.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The lines of the chat, at least one.",
+  "output_format": "Every book code on its own line, or `NONE` (printed by the program).",
+  "constraints": "- `1 ≤ number of lines ≤ 3000`\n- `0 ≤ length of a line ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no code at all, the output is NONE."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-inside-words.sh"
+      },
+      "expect": "WA",
+      "why": "Without -w it also cuts codes out of longer words such as XQA107 or QA1075."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-any-length.sh"
+      },
+      "expect": "WA",
+      "why": "Uses + so any number of letters and digits is accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-small-letters.sh"
+      },
+      "expect": "WA",
+      "why": "Accepts small letters too."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-removes-repeats.sh"
+      },
+      "expect": "WA",
+      "why": "Sorts and drops repeats, which changes the order and the number of codes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "I took AB123 yesterday\nplease return CD456 and EF789\nno code here\n",
+          "expected": "AB123\nCD456\nEF789\n",
+          "explanation": "Three codes, in the order they appear."
+        },
+        {
+          "input": "(QA107), QA107 again!\nXQA107 QA1075 qa107 QA_107\n",
+          "expected": "QA107\nQA107\n",
+          "explanation": "Brackets do not hurt; the repeat is printed again; nothing on line 2 is a whole-word code."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "AB123\n",
+          "note": "just one code"
+        },
+        {
+          "input": "hello\n",
+          "note": "one word that is not a code"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ZZ000 book ZZ999\n",
+          "note": "codes at both ends of a line"
+        },
+        {
+          "input": "A123 AB12 ABC123 AB1234\n",
+          "note": "one digit or one letter short or long"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "_AB123 AB123_ AB123\n",
+          "note": "underscore is a word character"
+        },
+        {
+          "input": "AB123-CD456.EF789\n",
+          "note": "hyphen and full stop are borders"
+        },
+        {
+          "input": "AB123CD456 then GH111\n",
+          "note": "two codes glued together"
+        },
+        {
+          "input": "QA107 QA107 QA107\nQA107\n",
+          "note": "same code many times"
+        },
+        {
+          "input": "ab123 Ab123 aB123 AB123\n",
+          "note": "small and mixed letters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "books due on 12 march\ncall 98765\n\nLIB ROOM 101\n",
+          "note": "nothing to find"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1
+        ],
+        [
+          2,
+          "mix",
+          2
+        ],
+        [
+          3,
+          "mix",
+          3
+        ],
+        [
+          4,
+          "mix",
+          4
+        ],
+        [
+          5,
+          "mix",
+          5
+        ],
+        [
+          6,
+          "none",
+          4
+        ],
+        [
+          7,
+          "dense",
+          3
+        ],
+        [
+          8,
+          "mix",
+          6
+        ],
+        [
+          9,
+          "mix",
+          8
+        ],
+        [
+          10,
+          "none",
+          1
+        ],
+        [
+          11,
+          "dense",
+          1
+        ],
+        [
+          12,
+          "mix",
+          10
+        ],
+        [
+          13,
+          "mix",
+          12
+        ],
+        [
+          14,
+          "mix",
+          15
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "mix",
+          1500
+        ],
+        [
+          16,
+          "mix",
+          2000
+        ],
+        [
+          17,
+          "dense",
+          1500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "none",
+          2000
+        ],
+        [
+          19,
+          "mix",
+          2500
+        ],
+        [
+          20,
+          "dense",
+          2000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need the matched pieces only, not the whole lines.",
+    "One `grep` flag prints only what matched, each match on a new line.",
+    "Describe the shape with `[A-Z]` and `[0-9]` and counts in braces, and ask for whole words."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L)",
+      "space": "O(1)",
+      "summary": "Split each line into words in bash and test every word; punctuation makes this long and error prone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(1)",
+      "summary": "One grep with only-matching, whole-word and extended regex flags prints each code on its own line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you print only the matching parts, such as codes, from free text?",
+    "back": "`grep -o` prints each match on its own line. With `-E`, `[A-Z]{2}[0-9]{3}` means two capitals then three digits. Add `-w` so the match is not cut out of a longer word."
+  },
+  "related": [
+    "sh-notice-board-word-lines",
+    "sh-attendance-register-clean-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Class chat mein book codes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Chat ki lines, kam se kam ek.",
+      "output_format": "Har book code apni line par, ya `NONE` (program khud print karta hai).",
+      "constraints": "- `1 ≤ number of lines ≤ 3000`\n- `0 ≤ length of a line ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Koi code na ho to output NONE hota hai."
+      },
+      "hints": [
+        "Poori line nahi, sirf match hue tukde chahiye.",
+        "`grep` ka ek flag sirf match hua hissa print karta hai, har match nayi line par.",
+        "Shape ko `[A-Z]`, `[0-9]` aur braces ki ginti se likho, aur poora word maango."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bash mein har line ko words mein todo aur har word check karo; punctuation se ye lamba aur galti wala hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek grep, only-matching, whole-word aur extended regex flags ke saath, har code apni line par print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen codes, jis order mein aaye."
+            },
+            {
+              "explanation": "Brackets se farak nahi; repeat dobara print hota hai; line 2 mein koi poora code nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Free text se sirf match hue hisse, jaise codes, kaise print karein?",
+        "back": "`grep -o` har match apni line par print karta hai. `-E` ke saath `[A-Z]{2}[0-9]{3}` matlab do capitals phir teen digits. `-w` lagao taaki match kisi lambe word se na kate."
+      }
+    }
+  }
+}

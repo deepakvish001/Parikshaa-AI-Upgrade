@@ -1,0 +1,707 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "song-sheet-shorthand-brand-names",
+  "version": 1,
+  "title": "The shorthand song sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "strings",
+      "trie",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "automaton-transfer-functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a choir's shorthand song sheet, with our own numbers and tests; composing automaton runs over a text given by joins is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `s` and `m`. Line `i` of the next `s` lines describes part `i`: either `0 c` with a lowercase letter `c`, or two part numbers `x y`. Then `m` lines follow, one word each.",
+  "output_format": "Print one integer: the total count modulo 1000000007.",
+  "constraints": "- `1 ≤ s ≤ 1500`\n- `1 ≤ m ≤ 1000`\n- `1 ≤ x, y < i` for a joined part `i`\n- the lengths of all words add up to at most `1000`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "words",
+      "type": "string",
+      "min": 1,
+      "max": 1000,
+      "note": "total length at most 1000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no word occurs in the song, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expand-the-song.py"
+      },
+      "expect": "TLE",
+      "why": "Walks through the song letter by letter by following the joins, which takes as many steps as the song is long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fresh-state-at-each-part.py"
+      },
+      "expect": "WA",
+      "why": "Counts the second part as if nothing was sung before it, so words across the join are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-word-per-position.py"
+      },
+      "expect": "WA",
+      "why": "Counts at most one word ending at a letter, though several words and repeats can end there together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-modulo.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the counts without the modulo, so they overflow once the song doubles often enough."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n0 a\n0 b\n1 2\n3 3\n4 1\naba\nb\n",
+          "expected": "4\n",
+          "explanation": "The parts are `a`, `b`, `ab`, `abab` and `ababa`. The song `ababa` holds `aba` twice (the two overlap) and `b` twice."
+        },
+        {
+          "input": "4 3\n0 a\n1 1\n2 2\n3 3\naa\na\naa\n",
+          "expected": "22\n",
+          "explanation": "The song is `a` eight times. `aa` occurs 7 times and is listed twice, giving 14. `a` occurs 8 times."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 a\na\n",
+          "note": "one letter that matches"
+        },
+        {
+          "input": "1 1\n0 b\na\n",
+          "note": "one letter that does not match"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n0 a\n1 1\naaa\n",
+          "note": "word longer than the song"
+        },
+        {
+          "input": "3 1\n0 a\n0 b\n1 2\nab\n",
+          "note": "word exactly as long as the song"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n0 a\n1 1\n2 2\n0 a\na\n",
+          "note": "the last part is a single letter, earlier joins do not count"
+        },
+        {
+          "input": "5 1\n0 a\n0 b\n1 1\n2 2\n3 4\naab\n",
+          "note": "a match only across a join"
+        },
+        {
+          "input": "4 3\n0 a\n0 b\n1 2\n3 3\nbab\nab\nb\n",
+          "note": "a suffix word inside a longer word"
+        },
+        {
+          "input": "5 1\n0 a\n0 b\n1 2\n3 1\n3 4\nababa\n",
+          "note": "a match across more than one join"
+        },
+        {
+          "input": "4 1\n0 b\n0 a\n2 1\n3 3\nab\n",
+          "note": "the right part comes first in the sheet"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n0 a\n0 b\n1 2\nc\nba\n",
+          "note": "no word occurs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          3,
+          "near"
+        ],
+        [
+          4,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          2,
+          "double"
+        ],
+        [
+          6,
+          9,
+          3,
+          "fib"
+        ],
+        [
+          7,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          10,
+          4,
+          "near"
+        ],
+        [
+          9,
+          11,
+          3,
+          "grow"
+        ],
+        [
+          10,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          12,
+          1,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          4,
+          "near"
+        ],
+        [
+          13,
+          13,
+          5,
+          "fib"
+        ],
+        [
+          14,
+          14,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          14,
+          8,
+          "near"
+        ],
+        [
+          16,
+          15,
+          10,
+          "grow"
+        ],
+        [
+          17,
+          9,
+          8,
+          "double"
+        ],
+        [
+          18,
+          16,
+          3,
+          "fib"
+        ],
+        [
+          19,
+          11,
+          2,
+          "near"
+        ],
+        [
+          20,
+          12,
+          12,
+          "mix"
+        ],
+        [
+          21,
+          13,
+          2,
+          "double"
+        ],
+        [
+          22,
+          14,
+          7,
+          "mix"
+        ],
+        [
+          23,
+          10,
+          1,
+          "near"
+        ],
+        [
+          24,
+          12,
+          3,
+          "fib"
+        ],
+        [
+          25,
+          14,
+          4,
+          "grow"
+        ],
+        [
+          26,
+          11,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1500,
+          10,
+          "mix"
+        ],
+        [
+          32,
+          1500,
+          200,
+          "near"
+        ],
+        [
+          33,
+          1500,
+          1000,
+          "mix"
+        ],
+        [
+          34,
+          1500,
+          50,
+          "fib"
+        ],
+        [
+          35,
+          1500,
+          20,
+          "grow"
+        ],
+        [
+          36,
+          1500,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70,
+          3,
+          "double"
+        ],
+        [
+          42,
+          1500,
+          1,
+          "double"
+        ],
+        [
+          43,
+          1500,
+          20,
+          "double"
+        ],
+        [
+          44,
+          1500,
+          1,
+          "fib"
+        ],
+        [
+          45,
+          1500,
+          3,
+          "near"
+        ],
+        [
+          46,
+          90,
+          1,
+          "fib"
+        ],
+        [
+          47,
+          1500,
+          1000,
+          "double"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A matcher reads the song letter by letter. What does it need to know about the past when it enters a part?",
+    "Only its current state. So for one part, a table \"state on entry → state on exit, and matches found inside\" says everything.",
+    "Build the table of a letter from the automaton. The table of a joined part is the first table followed by the second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length of the song · m)",
+      "space": "O(total length of the song)",
+      "summary": "Write every part out as a string and search the last one for every word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 · L + s · L), L is the total length of the words",
+      "space": "O(s · L)",
+      "summary": "For every part keep, for each automaton state, the state after reading the part and the matches found on the way; a join composes two such tables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "song-sheet-shorthand-brand-nam-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two letter tables are built, then three joins, each made from two earlier tables.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "i",
+          "end"
+        ],
+        "steps": {
+          "letter": {
+            "caption": "Part {i} is one letter: its table is one automaton step from every state.",
+            "focus": {
+              "layer": "end",
+              "at": "0"
+            }
+          },
+          "join": {
+            "caption": "Part {i} joins parts {a[i]} and {b[i]}: the second table starts where the first one ends.",
+            "focus": {
+              "layer": "end",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: aba occurs twice in ababa and b occurs twice."
+        },
+        "view": [
+          {
+            "id": "end",
+            "layer": "array",
+            "label": "state after singing part i, for each entry state",
+            "value": "end"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A huge text is given as joins of smaller parts. How do you run a matcher over it?",
+    "back": "For each part store, for every automaton state, (state after it, matches inside). A join composes two tables. O(parts · states)."
+  },
+  "related": [
+    "boss-chain-depths",
+    "office-title-longest-rank-ladder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shorthand wali song sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `s` aur `m` hain. Agli `s` lines me se line `i` part `i` batati hai: ya `0 c`, jahan `c` lowercase letter hai, ya do part numbers `x y`. Phir `m` lines me ek-ek word hai.",
+      "output_format": "Ek integer print karo: kul count modulo 1000000007.",
+      "constraints": "- `1 ≤ s ≤ 1500`\n- `1 ≤ m ≤ 1000`\n- jode gaye part `i` ke liye `1 ≤ x, y < i`\n- saare words ki length ka jod zyada se zyada `1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar gaane me koi word nahi aata, to 0 print karo."
+      },
+      "hints": [
+        "Matcher gaana letter by letter padhta hai. Kisi part me ghuste waqt use pichhli baaton me se kya pata hona chahiye?",
+        "Sirf apni current state. To har part ke liye ek table \"andar aate waqt state → bahar jaate waqt state, aur andar mile matches\" sab kuch bata deta hai.",
+        "Letter ka table automaton se banao. Jode gaye part ka table pehle table ke baad doosra table hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har part ko string ke roop me likho aur aakhri string me har word dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har part ke liye, har automaton state ke liye, part padhne ke baad ki state aur raaste me mile matches rakho; jod do tables ko ek ke baad ek lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Parts `a`, `b`, `ab`, `abab` aur `ababa` hain. Gaane `ababa` me `aba` do baar hai (dono overlap karte hain) aur `b` do baar."
+            },
+            {
+              "explanation": "Gaana `a` aath baar hai. `aa` 7 baar aata hai aur list me do baar hai, yaani 14. `a` 8 baar aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "song-sheet-shorthand-brand-nam-run",
+          "alt": "Pehla sample. Do letter tables bante hain, phir teen jod, har ek do pehle wale tables se.",
+          "data": {
+            "steps": {
+              "letter": {
+                "caption": "Part {i} ek letter hai: uska table har state se automaton ka ek step hai."
+              },
+              "join": {
+                "caption": "Part {i} parts {a[i]} aur {b[i]} ko jodta hai: doosra table wahan se shuru hota hai jahan pehla khatam hota hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ababa me aba do baar aur b do baar aata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek bahut bada text chhote parts ke jod se diya hai. Us par matcher kaise chalaoge?",
+        "back": "Har part ke liye, har automaton state ka (uske baad ki state, andar ke matches) rakho. Jod do tables ko jodta hai. O(parts · states)."
+      }
+    }
+  }
+}

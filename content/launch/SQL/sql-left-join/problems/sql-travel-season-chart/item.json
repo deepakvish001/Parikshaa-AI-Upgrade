@@ -1,0 +1,197 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-season-chart",
+  "version": 1,
+  "title": "Season chart: every destination, every month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "grouping",
+      "dates"
+    ],
+    "patterns": [
+      "grid-then-left-join"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency plans its season on one wall chart: **every destination against every month in the report**, even when nothing is planned.\n\n**Tables**\n\n`destinations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `dest_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | Destination name |\n\n`report_months`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `month` | TEXT, primary key | A month to report, as `'2026-03'` |\n\n`departures`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `dep_id` | INTEGER, primary key | One group tour |\n| `dest_id` | INTEGER, not null | Where it goes |\n| `start_date` | TEXT, not null | ISO date the tour starts |\n\n`bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `dep_id` | INTEGER, not null | The tour booked |\n| `travellers` | INTEGER, not null | People in this booking |\n| `cancelled_on` | TEXT | ISO date of cancellation; **NULL while the booking is active** |\n\n**Task:** return one row for every pair of destination and report month, with columns:\n\n- `destination` (the name) and `month`;\n- `departures`: tours to that destination starting in that month;\n- `travellers`: people in the active bookings of those tours (0 if none);\n- `empty_departures`: how many of those tours have no active booking.\n\nA tour belongs to the month of its `start_date`, year included. Cancelled bookings count nowhere, but their tour is still a departure. Sort by `destination`, then `month`, ascending. With no destinations or no months, return no rows.",
+  "schema_sql": "CREATE TABLE destinations (\n  dest_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE report_months (\n  month TEXT PRIMARY KEY\n);\nCREATE TABLE departures (\n  dep_id INTEGER PRIMARY KEY,\n  dest_id INTEGER NOT NULL REFERENCES destinations(dest_id),\n  start_date TEXT NOT NULL\n);\nCREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  dep_id INTEGER NOT NULL REFERENCES departures(dep_id),\n  travellers INTEGER NOT NULL,\n  cancelled_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO destinations VALUES (1, 'Coorg'), (2, 'Andaman');\nINSERT INTO report_months VALUES ('2026-03'), ('2026-04');\nINSERT INTO departures VALUES (11, 1, '2026-03-06'), (12, 1, '2026-03-20'), (13, 2, '2026-04-04');\nINSERT INTO bookings VALUES (101, 11, 4, NULL), (102, 12, 2, NULL), (103, 12, 5, '2026-02-11'), (104, 13, 3, NULL);",
+      "explanation": "Coorg has 2 tours in March with 4 + 2 = 6 travellers (booking 103 is cancelled). Andaman has 1 tour in April. The other two pairs still appear, with zeros."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-cancelled",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO destinations VALUES (1, 'Coorg'), (2, 'Andaman');\nINSERT INTO report_months VALUES ('2026-05');\nINSERT INTO departures VALUES (21, 1, '2026-05-02'), (22, 2, '2026-05-09'), (23, 2, '2026-05-16');\nINSERT INTO bookings VALUES (201, 21, 3, '2026-04-01'), (202, 21, 2, '2026-04-03'), (203, 22, 4, NULL), (204, 23, 6, '2026-04-20');"
+    },
+    {
+      "id": "same-numbers",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO destinations VALUES (5, 'Munnar'), (3, 'Hampi'), (4, 'Diu');\nINSERT INTO report_months VALUES ('2026-07'), ('2026-06');\nINSERT INTO departures VALUES (31, 5, '2026-06-10'), (32, 3, '2026-06-10'), (33, 4, '2026-06-10'), (34, 5, '2026-07-10');\nINSERT INTO bookings VALUES (301, 31, 2, NULL), (302, 32, 2, NULL), (303, 33, 2, NULL), (304, 34, 2, NULL);"
+    },
+    {
+      "id": "many-bookings-same-size",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO destinations VALUES (1, 'Ooty');\nINSERT INTO report_months VALUES ('2026-08');\nINSERT INTO departures VALUES (41, 1, '2026-08-01'), (42, 1, '2026-08-01'), (43, 1, '2026-08-01');\nINSERT INTO bookings VALUES (401, 41, 2, NULL), (402, 41, 2, NULL), (403, 41, 2, NULL), (404, 42, 2, NULL);"
+    },
+    {
+      "id": "no-departures",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO destinations VALUES (1, 'Coorg'), (2, 'Andaman');\nINSERT INTO report_months VALUES ('2026-09'), ('2026-10'), ('2026-11');"
+    },
+    {
+      "id": "month-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO destinations VALUES (7, 'Spiti');\nINSERT INTO report_months VALUES ('2026-03'), ('2027-02'), ('2028-02'), ('2026-12');\nINSERT INTO departures VALUES (51, 7, '2026-03-31'), (52, 7, '2026-03-01'), (53, 7, '2028-02-29'), (54, 7, '2027-02-28'), (55, 7, '2026-12-31'), (56, 7, '2025-12-31'), (57, 7, '2027-03-01');\nINSERT INTO bookings VALUES (501, 51, 1, NULL), (502, 53, 8, NULL), (503, 55, 3, NULL), (504, 56, 9, NULL), (505, 57, 5, NULL);"
+    },
+    {
+      "id": "untouched-tours",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO destinations VALUES (1, 'Kutch'), (2, 'Ziro');\nINSERT INTO report_months VALUES ('2026-12'), ('2027-01');\nINSERT INTO departures VALUES (61, 1, '2026-12-15'), (62, 1, '2026-12-22'), (63, 1, '2027-01-05');\nINSERT INTO bookings VALUES (601, 63, 2, NULL);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 8 6 120 260"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 25 12 900 2200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-per-tour.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-cancel-in-where.sql"
+      },
+      "why": "The cancel test in WHERE drops a tour whose bookings are all cancelled, so it is not counted as a departure at all."
+    },
+    {
+      "src": {
+        "$file": "wrong-subtract-bookings.sql"
+      },
+      "why": "Takes empty tours as tours minus bookings, which breaks as soon as one tour has 2 bookings beside an empty one."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-rows.sql"
+      },
+      "why": "A tour with 2 bookings makes 2 joined rows, so departures is too high."
+    },
+    {
+      "src": {
+        "$file": "wrong-day-30.sql"
+      },
+      "why": "Months with 31 days lose the tours that start on the 31st."
+    }
+  ],
+  "starter": "-- destination, month, departures, travellers, empty_departures.\n-- Sorted by destination, then month.\nSELECT name AS destination, '' AS month, 0 AS departures, 0 AS travellers, 0 AS empty_departures\nFROM destinations;",
+  "hints": [
+    "Some pairs have no tour at all, so no join from `departures` can produce them. What builds every pair first?",
+    "Start from `destinations CROSS JOIN report_months`, then two LEFT JOINs. Where must the cancel test go so that the tour survives?",
+    "Put `b.cancelled_on IS NULL` in ON. Count tours with `COUNT(DISTINCT d.dep_id)`, and count empty ones with a CASE on `b.booking_id IS NULL`."
+  ],
+  "approaches": [
+    {
+      "name": "Grid, then two LEFT JOINs",
+      "summary": "CROSS JOIN builds every pair; LEFT JOIN tours and their active bookings, then count distinct tours."
+    },
+    {
+      "name": "Summarise each tour first",
+      "summary": "A CTE makes one row per tour with its active bookings and people; the grid joins to that, so nothing is counted 2 times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Season chart: har destination, har month",
+      "stem": "Ek travel agency apna season ek wall chart par plan karti hai: **har destination ke saamne report ka har month**, chahe kuch plan na ho.\n\n**Tables**\n\n`destinations`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `dest_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | Destination ka naam |\n\n`report_months`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `month` | TEXT, primary key | Report karne wala month, jaise `'2026-03'` |\n\n`departures`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `dep_id` | INTEGER, primary key | Ek group tour |\n| `dest_id` | INTEGER, not null | Tour kahan jaata hai |\n| `start_date` | TEXT, not null | ISO date jab tour shuru hota hai |\n\n`bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `dep_id` | INTEGER, not null | Kaunsa tour book hua |\n| `travellers` | INTEGER, not null | Is booking mein kitne log |\n| `cancelled_on` | TEXT | Cancel hone ki ISO date; **booking active ho to NULL** |\n\n**Task:** destination aur report month ki har jodi ke liye ek row return karo, in columns ke saath:\n\n- `destination` (naam) aur `month`;\n- `departures`: us month mein shuru hone wale us destination ke tours;\n- `travellers`: un tours ki active bookings ke log (koi nahi to 0);\n- `empty_departures`: un tours mein se kitno ki koi active booking nahi hai.\n\nTour apne `start_date` ke month ka hota hai, year samet. Cancelled bookings kahin count nahi hoti, par unka tour phir bhi departure hai. `destination`, phir `month` se ascending sort karo. Destinations ya months na hon to koi row mat do.",
+      "hints": [
+        "Kuch jodiyon ka koi tour hi nahi, isliye `departures` se join unhe bana nahi sakta. Har jodi pehle kya banata hai?",
+        "`destinations CROSS JOIN report_months` se shuru karo, phir do LEFT JOIN. Cancel test kahan rakhein ki tour bacha rahe?",
+        "`b.cancelled_on IS NULL` ko ON mein rakho. Tours `COUNT(DISTINCT d.dep_id)` se gino, aur khali tours `b.booking_id IS NULL` wale CASE se."
+      ],
+      "approaches": [
+        {
+          "name": "Grid, then two LEFT JOINs",
+          "summary": "CROSS JOIN har jodi banata hai; tours aur unki active bookings LEFT JOIN karo, phir distinct tours gino."
+        },
+        {
+          "name": "Summarise each tour first",
+          "summary": "CTE har tour ki ek row banata hai, active bookings aur logon ke saath; grid usse join hota hai, isliye kuch 2 baar count nahi hota."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

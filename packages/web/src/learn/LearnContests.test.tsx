@@ -4,8 +4,9 @@ import axe from "axe-core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeApi, renderLearn, SESSION, type FakeApi } from "./fake-api.tsx";
 import { CONTEST_LIST, CONTEST_RATING } from "./fixtures-contests.ts";
+import { ATTEMPT, CONTEST_ROW } from "./fixtures-stage-tests.ts";
 
-/** The contests screen (TP6, lane F): one list of both kinds, the learner's rating, a run under way; off, signed out, empty, failed; axe. */
+/** The contests screen (TP6, lane F): one list of both kinds, the learner's rating, a run under way, the practice contests by stage; off, signed out, empty, failed; axe. */
 
 // A busy machine loads the lazy pages slowly.
 configure({ asyncUtilTimeout: 5_000 });
@@ -17,7 +18,7 @@ const violations = async (el: Element) =>
   (await axe.run(el, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] }, rules: { "color-contrast": { enabled: false }, "target-size": { enabled: false } } })).violations.map((v) => v.id);
 const row = (title: string) => screen.getByRole("link", { name: title }).closest("li")!;
 
-beforeAll(() => Promise.all([import("./ContestHub.tsx"), import("../contest/ContestList.tsx"), import("../contest/ContestApp.tsx")]), 60_000);
+beforeAll(() => Promise.all([import("./ContestHub.tsx"), import("./PracticeContests.tsx"), import("../contest/ContestList.tsx"), import("../contest/ContestApp.tsx")]), 60_000);
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem(SESSION, "learner-token");
@@ -119,5 +120,75 @@ describe("Contests", () => {
     api.routes[`GET ${S}/contest-list`] = () => ({ body: CONTEST_LIST });
     await userEvent.click(again);
     await waitFor(() => expect(screen.getByRole("link", { name: "New Year Cup" })).toBeInTheDocument());
+  });
+});
+
+describe("Practice contests", () => {
+  const stage = (id: string, title: string, stageTests: readonly object[]) => ({ stage: id, title, track: "dsa-cp", stageTests });
+  const outcome = (attemptId: string, solved: number) => ({ attemptId, solved, total: 6, passed: solved >= 3, finishedAt: "2026-12-20T10:20:00.000Z" });
+  const three = [
+    stage("S3", "Arrays and strings", [CONTEST_ROW, { ...CONTEST_ROW, id: "contest-s3-2", title: "Practice contest S3, round 2" }]),
+    stage("S9", "Contest speed", [{ ...CONTEST_ROW, id: "contest-s9-1", title: "Practice contest S9, round 1", minutes: 120, problems: 6, attempts: 2, best: outcome("a-best", 4), last: outcome("a-last", 2) }]),
+  ];
+  const serve = (contests: readonly object[], running: object | null = null) => {
+    api.routes[`GET ${S}/stage-tests`] = () => ({ body: { stages: [], contests, running } });
+    api.routes[`GET ${S}/proctored-contests`] = () => ({ body: { contests: [] } });
+  };
+
+  it.each([[["contestOneList", "stageTests"]], [["stageTests"]]] as const)("are under the scheduled ones, by stage, each with its length, my best and what is next (%s); axe", async (features) => {
+    const now = new Date().toISOString();
+    serve(three, { attemptId: ATTEMPT, testId: "contest-s3-2", kind: "contest", title: "Practice contest S3, round 2", startedAt: now, endsAt: new Date(Date.now() + 34 * 60_000).toISOString(), now });
+    renderLearn(undefined, { features: [...features] });
+    const part = await screen.findByRole("region", { name: "Practice contests" });
+    expect(part).toHaveTextContent("Open at any time, each on its own clock, with no rating.");
+    expect(within(part).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["S3 Arrays and strings", "S9 Contest speed"]);
+    const [first, second, third] = within(part).getAllByRole("listitem");
+    expect(first).toHaveTextContent("1 h 30 min · 3 problems");
+    expect(within(first!).getByRole("link", { name: "Start: Practice contest S3, round 1" })).toHaveAttribute("href", `${S}/stage-tests/contest-s3-1`);
+    expect(second).toHaveTextContent("Running, 34 min left");
+    expect(within(second!).getByRole("link", { name: "Go on: Practice contest S3, round 2" })).toHaveAttribute("href", `${S}/stage-tests/attempts/${ATTEMPT}`);
+    expect(third).toHaveTextContent("2 h · 6 problems");
+    expect(third).toHaveTextContent("Best 4 of 6");
+    expect(within(third!).getByRole("link", { name: "See result: Practice contest S9, round 1" })).toHaveAttribute("href", `${S}/stage-tests/attempts/a-last`);
+    // Taken again from its own page.
+    expect(within(third!).getByRole("link", { name: "Practice contest S9, round 1" })).toHaveAttribute("href", `${S}/stage-tests/contest-s9-1`);
+    expect(await violations(screen.getByRole("main"))).toEqual([]);
+  });
+
+  it("leave the company-style mocks out, and say where they are; with the mocks alone, only that; nothing while Study plans is off", async () => {
+    const mocks = { stage: null, title: null, track: "company-mocks", stageTests: [{ ...CONTEST_ROW, id: "mock-acme-1", title: "Acme-style mock 1", afterModule: "Acme" }] };
+    serve([...three, mocks]);
+    const first = renderLearn(undefined, { features: ["stageTests"] });
+    const part = await screen.findByRole("region", { name: "Practice contests" });
+    expect(within(part).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(part).queryByText(/Acme/)).toBeNull();
+    expect(within(part).getByRole("link", { name: "Study plans" })).toHaveAttribute("href", `${S}/study-plans`);
+    first.unmount();
+    serve([mocks]);
+    const alone = renderLearn(undefined, { features: ["stageTests"] });
+    const only = await screen.findByRole("region", { name: "Practice contests" });
+    expect(within(only).queryByRole("listitem")).toBeNull();
+    expect(within(only).getByRole("link", { name: "Study plans" })).toBeInTheDocument();
+    alone.unmount();
+    api.calls.length = 0;
+    renderLearn(undefined, { launch: true, features: ["stageTests"] });
+    await waitFor(() => expect(api.calls.some((c) => c.path.endsWith("/stage-tests"))).toBe(true));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument());
+    expect(screen.queryByText("Practice contests")).toBeNull();
+  });
+
+  it("are not there on a site that has none, nor asked for while the switch is off", async () => {
+    serve([]);
+    const { unmount } = renderLearn(undefined, { features: ["stageTests"] });
+    expect(await screen.findByRole("heading", { level: 1, name: "Proctored contests" })).toBeInTheDocument();
+    await waitFor(() => expect(api.calls.some((c) => c.path.endsWith("/stage-tests"))).toBe(true));
+    expect(screen.queryByText("Practice contests")).toBeNull();
+    unmount();
+    serve(three);
+    api.calls.length = 0;
+    renderLearn(undefined, { features: ["contestOneList"] });
+    expect(await screen.findByRole("link", { name: "New Year Cup" })).toBeInTheDocument();
+    expect(screen.queryByText("Practice contests")).toBeNull();
+    expect(api.calls.some((c) => c.path.endsWith("/stage-tests"))).toBe(false);
   });
 });

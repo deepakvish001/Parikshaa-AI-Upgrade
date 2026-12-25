@@ -1,0 +1,652 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "beats-of-all-signals-in-recording",
+  "version": 1,
+  "title": "The beat of every signal",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-structures",
+      "gcd"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "endpos-merging",
+      "gcd-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a radio telescope recording at a planetarium, with our own strings and tests; merging end positions up the links of a suffix automaton is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s`.",
+  "output_format": "Print one integer: the sum of the beats.",
+  "constraints": "- `1 ≤ |s| ≤ 100000`\n- `s` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no signal starts at two places, print 0.",
+    "ties": "Each different signal is counted once, however often it appears."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-gap.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest distance between two starting places instead of the gcd of all distances."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forget-the-child-gcd.py"
+      },
+      "expect": "WA",
+      "why": "Combines only the first end places of the children and loses the distances already found inside each child."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum in a 32-bit integer, which overflows on long repeating recordings."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-collect-every-substring.py"
+      },
+      "expect": "TLE",
+      "why": "Lists the start places of every substring length by length, which is far too slow for 100000 letters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abab\n",
+          "expected": "6\n",
+          "explanation": "The signals a, b and ab each start at two places that are 2 apart, so each has beat 2. All longer signals and ba start only once."
+        },
+        {
+          "input": "aaaa\n",
+          "expected": "3\n",
+          "explanation": "The signals a, aa and aaa start at neighbouring places, so each has beat 1. The signal aaaa starts once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "aa\n",
+          "note": "two equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n",
+          "note": "all letters different, nothing repeats"
+        },
+        {
+          "input": "ab\n",
+          "note": "two different letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "axxxxxaxxxa\n",
+          "note": "starts at 1, 7 and 11: gaps 6 and 4 give beat 2, the smallest gap is 4"
+        },
+        {
+          "input": "aabaabaab\n",
+          "note": "overlapping copies"
+        },
+        {
+          "input": "abxabyyyabz\n",
+          "note": "the gcd inside one child must be kept when children are joined"
+        },
+        {
+          "input": "abacabadabacaba\n",
+          "note": "a palindrome with clones"
+        },
+        {
+          "input": "xyzqqxyzqqqqxyz\n",
+          "note": "three copies at uneven distances"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnopabcdefghijklmnopabcdefghijklmnop\n",
+          "note": "a long repeated block gives a large sum"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "ab"
+        ],
+        [
+          2,
+          4,
+          "ab"
+        ],
+        [
+          3,
+          5,
+          "ab"
+        ],
+        [
+          4,
+          7,
+          "ab"
+        ],
+        [
+          5,
+          9,
+          "abc"
+        ],
+        [
+          6,
+          12,
+          "abc"
+        ],
+        [
+          7,
+          20,
+          "ab"
+        ],
+        [
+          8,
+          30,
+          "abc"
+        ],
+        [
+          9,
+          25,
+          "all"
+        ],
+        [
+          10,
+          15,
+          "same"
+        ],
+        [
+          11,
+          20,
+          "period"
+        ],
+        [
+          12,
+          40,
+          "longperiod"
+        ],
+        [
+          13,
+          30,
+          "double"
+        ],
+        [
+          14,
+          35,
+          "broken"
+        ],
+        [
+          15,
+          34,
+          "fib"
+        ],
+        [
+          16,
+          32,
+          "morse"
+        ],
+        [
+          17,
+          24,
+          "marks"
+        ],
+        [
+          18,
+          30,
+          "sparse"
+        ],
+        [
+          19,
+          40,
+          "blocks"
+        ],
+        [
+          20,
+          16,
+          "ab"
+        ],
+        [
+          21,
+          21,
+          "ab"
+        ],
+        [
+          22,
+          40,
+          "fib"
+        ],
+        [
+          23,
+          45,
+          "period"
+        ],
+        [
+          24,
+          50,
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "ab"
+        ],
+        [
+          32,
+          100000,
+          "abc"
+        ],
+        [
+          33,
+          100000,
+          "all"
+        ],
+        [
+          34,
+          100000,
+          "period"
+        ],
+        [
+          35,
+          100000,
+          "blocks"
+        ],
+        [
+          36,
+          100000,
+          "marks"
+        ],
+        [
+          37,
+          100000,
+          "morse"
+        ],
+        [
+          38,
+          99999,
+          "ab"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "same"
+        ],
+        [
+          42,
+          100000,
+          "double"
+        ],
+        [
+          43,
+          100000,
+          "longperiod"
+        ],
+        [
+          44,
+          100000,
+          "fib"
+        ],
+        [
+          45,
+          100000,
+          "broken"
+        ],
+        [
+          46,
+          100000,
+          "sparse"
+        ],
+        [
+          47,
+          100000,
+          "double"
+        ],
+        [
+          48,
+          100000,
+          "period"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Many substrings start at exactly the same set of places (shifted by their length). They share one beat.",
+    "A suffix automaton groups substrings by their set of end places, and there are only about `2·|s|` groups. The set of a group is the union of the sets of its children in the link tree.",
+    "For a union you only need one element and the gcd of each part: the new gcd also takes the difference of the two elements. Each group adds `beat × (len - len(link))`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³) in the worst case",
+      "space": "O(n²)",
+      "summary": "For every length, collect the start places of each substring and take the gcd of the gaps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · 26 + n log n)",
+      "space": "O(n · 26)",
+      "summary": "Build a suffix automaton, merge one end place and a gcd from long states into their links, and add the gcd once for every substring of a state."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "beats-of-all-signals-in-record-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The groups are handled from the longest to the shortest. The two groups that repeat give 4 and 2, so the sum is 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "v",
+          "up",
+          "beat",
+          "length",
+          "total"
+        ],
+        "steps": {
+          "state": {
+            "caption": "A group of {length[v] - length[up]} signal(s) with longest length {length[v]} has beat {beat[v]}. The sum is now {total}.",
+            "focus": {
+              "layer": "beat",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum of all beats."
+        },
+        "view": [
+          {
+            "id": "beat",
+            "layer": "array",
+            "label": "beat of each state of the automaton",
+            "value": "beat"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you aggregate a property of the occurrence set over all distinct substrings?",
+    "back": "Suffix automaton: a state's occurrence set is the union of its link children (plus its own end). Merge a mergeable summary up by decreasing length and weight by len - len(link). For gaps' gcd keep one element and the gcd."
+  },
+  "related": [
+    "bus-crews-driver-two-conductors",
+    "village-name-one-smudged-letter",
+    "office-title-longest-rank-ladder",
+    "laddoo-for-children"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har signal ki beat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s`.",
+      "output_format": "Ek integer print karo: beats ka sum.",
+      "constraints": "- `1 ≤ |s| ≤ 100000`\n- `s` me sirf lowercase English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi signal do jagah se shuru nahi hota, to 0 print karo.",
+        "ties": "Har alag signal ek hi baar gina jaata hai, chahe wo kitni bhi baar aaye."
+      },
+      "hints": [
+        "Bahut saare substrings theek same jagahon ke set par shuru hote hain (length ke hisaab se shift). Unki beat ek hi hai.",
+        "Suffix automaton substrings ko unke end places ke set se group karta hai, aur groups sirf karib `2·|s|` hain. Group ka set link tree me uske children ke sets ka union hai.",
+        "Union ke liye har part ka bas ek element aur gcd chahiye: naya gcd dono elements ka difference bhi leta hai. Har group `beat × (len - len(link))` jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har length ke liye har substring ki start places jama karo aur gaps ka gcd lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix automaton banao, lambe states se unke links me ek end place aur gcd merge karo, aur har state ke har substring ke liye gcd ek baar jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Signals a, b aur ab har ek do jagah se shuru hote hain jo 2 door hain, to har ek ki beat 2 hai. Baaki lambe signals aur ba sirf ek baar shuru hote hain."
+            },
+            {
+              "explanation": "Signals a, aa aur aaa padosi jagahon se shuru hote hain, to har ek ki beat 1 hai. Signal aaaa ek hi baar shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "beats-of-all-signals-in-record-run",
+          "alt": "Pehla sample. Groups sabse lambe se sabse chhote tak liye jaate hain. Jo do groups repeat hote hain wo 4 aur 2 dete hain, to sum 6 hai.",
+          "data": {
+            "steps": {
+              "state": {
+                "caption": "Sabse lambi length {length[v]} wale group me {length[v] - length[up]} signal hain, beat {beat[v]}. Sum ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saari beats ka sum."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare alag substrings ke occurrence set ki koi property kaise jodoge?",
+        "back": "Suffix automaton: state ka occurrence set uske link children ka union hai (plus apna end). Length ghatte kram me mergeable summary upar bhejo aur len - len(link) se weight do. Gaps ke gcd ke liye ek element aur gcd rakho."
+      }
+    }
+  }
+}

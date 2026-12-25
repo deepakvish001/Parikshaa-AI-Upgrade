@@ -1,0 +1,28 @@
+import sys
+
+
+def fewest_knight_moves(x, y):
+    # Return the fewest knight moves from (0, 0) to (x, y).
+    x, y = abs(x), abs(y)
+    size = max(x, y) + 3
+    moves = [[-1] * size for _ in range(size)]
+    moves[0][0] = 0
+    queue = [(0, 0)]
+    steps = ((2, 1), (1, 2), (2, -1), (-1, 2), (1, -2), (-2, 1), (-1, -2), (-2, -1))
+    for i, j in queue:
+        if i == x and j == y:
+            break
+        for p, q in steps:
+            a, b = i + p, j + q
+            if 0 <= a < size and 0 <= b < size and moves[a][b] == -1:
+                moves[a][b] = moves[i][j] + 1  # viz: reach
+                queue.append((a, b))
+    return moves[x][y]
+
+
+def main():
+    x, y = [int(v) for v in sys.stdin.read().split()]
+    print(fewest_knight_moves(x, y))
+
+
+main()

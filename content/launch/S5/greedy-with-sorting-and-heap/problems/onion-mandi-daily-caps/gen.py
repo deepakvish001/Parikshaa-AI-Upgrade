@@ -5,7 +5,8 @@
 #        wave (prices go up and down in waves: sales at a middle price must be undone later),
 #        spike (low, middle, high triples with a big cap on the high day: undo tickets matter),
 #        fall (prices only go down: the best is to do nothing),
-#        bigcap (every cap near maxc: trading bag by bag is far too slow).
+#        bigcap (every cap near maxc: trading bag by bag is far too slow),
+#        jackpot (cheap days first, dear days later, big caps: the profit is far past 2^31).
 import random
 import sys
 
@@ -51,6 +52,11 @@ for _ in range(t):
     elif mode == "bigcap":
         p = [rng.randint(1, maxp) for _ in range(n)]
         cap = [rng.randint(maxc * 9 // 10, maxc) for _ in range(n)]
+    elif mode == "jackpot":
+        half = n // 2
+        p = [rng.randint(1, max(1, maxp // 100)) for _ in range(half)]
+        p += [rng.randint(max(1, maxp * 9 // 10), maxp) for _ in range(n - half)]
+        cap = [rng.randint(max(1, maxc * 9 // 10), maxc) for _ in range(n)]
     else:
         p = [rng.randint(1, maxp) for _ in range(n)]
     lines.append(str(n))

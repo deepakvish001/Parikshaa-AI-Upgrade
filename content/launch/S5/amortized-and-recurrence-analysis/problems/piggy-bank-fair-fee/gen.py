@@ -1,7 +1,8 @@
 # Args: seed t maxn maxc [mode]. Prints one test: t lines "n c f".
 # Modes: random (default), atgrow (n is exactly a growth push c * f^j + 1), justbefore (n = c * f^j,
 #        the array is full but no growth yet), after (n far past the last growth, where the whole-day
-#        average is lowest), nogrow (n <= c), mixed.
+#        average is lowest), nogrow (n <= c), mixed,
+#        edgecap (the last capacity is close to maxn, so one more multiplication by f overflows 64 bits).
 import random
 import sys
 
@@ -25,6 +26,10 @@ def one(m):
         m = rng.choice(["random", "atgrow", "justbefore", "after", "nogrow"])
     f = rng.randint(2, 10)
     c = rng.randint(1, maxc)
+    if m == "edgecap":
+        j = rng.randint(1, 8)
+        c = max(1, maxn // f ** j - rng.randint(1, 1000))
+        return maxn - rng.randint(0, 5), c, f
     if m == "nogrow":
         return rng.randint(1, min(c, maxn)), c, f
     if m in ("atgrow", "justbefore", "after"):

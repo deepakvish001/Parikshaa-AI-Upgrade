@@ -34,7 +34,7 @@ export const BUNDLE_LIMITS = {
   inflatedBytes: 60 * MIB,
   /** Files in a ZIP. */
   entries: 2000,
-  /** Items in one bundle. */
+  /** Items in one bundle uploaded in the console. The repository's import has a limit of its own (content-import.ts). */
   items: 600,
 } as const;
 
@@ -227,9 +227,10 @@ function zipBundle(bytes: Uint8Array): Bundle {
  * manifest.json nearest the top is the root, every `*.json` below it with a
  * content schema an item, `$file` read relative to it, the rest assets. The
  * repository's content import (content-import.ts) reads a folder into the
- * same map, so a folder and its ZIP give the same bundle.
+ * same map, so a folder and its ZIP give the same bundle. `maxItems` is the
+ * caller's limit: an upload's, unless it says otherwise.
  */
-export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
+export function filesBundle(files: ReadonlyMap<string, Uint8Array>, maxItems: number = BUNDLE_LIMITS.items): Bundle {
   const manifests = [...files.keys()].filter((p) => !hidden(p) && posix.basename(p) === "manifest.json").sort((a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b));
   const top = manifests[0];
   if (top === undefined) throw new BundleRefused("invalid", "The ZIP has no manifest.json: put it at the root of the bundle's folder");
@@ -253,7 +254,7 @@ export function filesBundle(files: ReadonlyMap<string, Uint8Array>): Bundle {
     if (path === top || !path.startsWith(root) || hidden(path) || !path.endsWith(".json")) continue;
     const doc = parse(path);
     if (!isObject(doc) || typeof doc.schema !== "string" || !doc.schema.startsWith("parikshaa.content/") || doc.schema === BUNDLE_SCHEMA) continue;
-    if (items.length >= BUNDLE_LIMITS.items) throw new BundleRefused("too_large", `The bundle has more than ${BUNDLE_LIMITS.items} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
+    if (items.length >= maxItems) throw new BundleRefused("too_large", `The bundle has more than ${maxItems} items; at most ${maxItems} go in one upload`);
     const local: GateProblem[] = [];
     const sources: FileSource[] = [];
     const dir = posix.dirname(path);
@@ -442,6 +443,17 @@ export function manifestProblems(doc: unknown): GateProblem[] {
         if (first === undefined) staged.set(id, { stage: i, name: m });
         else if (first.stage !== i) problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is in stage "${stages[first.stage]!.title}" too (a module is in one stage)`);
         else problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is "${first.name}" again (a module once in its stage)`);
+      }
+    }
+    const reused = new Set<string>();
+    const lists = new Set<string>();
+    for (const [i, u] of (t.reuse ?? []).entries()) {
+      if (!t.modules.includes(u.module)) problem(t, `reuse[${i}]: the module "${u.module}" is not one of this track's modules here`);
+      if (lists.has(u.module)) problem(t, `reuse[${i}]: the module "${u.module}" has a list already`);
+      lists.add(u.module);
+      for (const slug of u.problems) {
+        if (reused.has(slug)) problem(t, `reuse[${i}]: ${slug} is in the track twice`);
+        reused.add(slug);
       }
     }
     for (const [i, c] of (t.checkpoints ?? []).entries()) {

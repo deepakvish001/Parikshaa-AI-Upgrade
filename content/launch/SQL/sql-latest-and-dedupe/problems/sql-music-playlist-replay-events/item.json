@@ -1,0 +1,229 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-music-playlist-replay-events",
+  "version": 1,
+  "title": "Rebuild the playlist from its history",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "cte",
+      "window-functions",
+      "aggregation",
+      "null-handling"
+    ],
+    "patterns": [
+      "event-replay",
+      "latest-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 305
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A music app lost its playlist table, but it still has the log of everything users did. Rebuild what every playlist contains now, and in which order.\n\n**Table** `events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_no` | INTEGER, primary key, at least 1 | Events happened in increasing `event_no` |\n| `playlist_id` | INTEGER, not null | |\n| `action` | TEXT, not null | `'add'`, `'remove'`, `'top'` or `'clear'` |\n| `song_id` | INTEGER | The song; NULL only for `'clear'` |\n\nEvery playlist starts empty. Replaying its events:\n\n- `'add'` puts the song at the **end**. If the song is already in the playlist, nothing changes.\n- `'remove'` takes the song out. If it is not there, nothing changes.\n- `'top'` moves a song that is in the playlist to the **first** place. If it is not there, nothing happens, then or later.\n- `'clear'` removes every song of that playlist.\n\nA song that was removed and added again is a new entry at the end; its earlier `'top'` events no longer matter.\n\n**Task:** return `playlist_id`, `position` (1, 2, 3, ... within the playlist) and `song_id` for every song in every playlist now. A playlist that ends empty gives no rows. Sort by `playlist_id`, then `position`.",
+  "schema_sql": "CREATE TABLE events (\n  event_no INTEGER PRIMARY KEY,\n  playlist_id INTEGER NOT NULL,\n  action TEXT NOT NULL,\n  song_id INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 1, 'add', 12), (3, 1, 'add', 13), (4, 2, 'add', 11), (5, 1, 'remove', 12), (6, 1, 'add', 14), (7, 1, 'top', 14), (8, 2, 'add', 15);",
+      "explanation": "Playlist 1 holds 11, 13, 14 after song 12 is removed, then song 14 moves to the front. Playlist 2 keeps the order in which its songs were added.",
+      "expected": "1\t1\t14\n1\t2\t11\n1\t3\t13\n2\t1\t11\n2\t2\t15\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "clears",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 1, 'top', 11), (3, 1, 'clear', NULL), (4, 1, 'add', 12), (5, 1, 'add', 11), (6, 2, 'add', 11), (7, 2, 'clear', NULL), (8, 3, 'clear', NULL), (9, 3, 'add', 13);"
+    },
+    {
+      "id": "several-tops",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 1, 'add', 12), (3, 1, 'add', 13), (4, 1, 'add', 14), (5, 1, 'top', 13), (6, 1, 'top', 12), (7, 1, 'top', 13);"
+    },
+    {
+      "id": "repeated-adds",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 1, 'add', 12), (3, 1, 'add', 11), (4, 1, 'add', 11), (5, 1, 'remove', 12), (6, 1, 'remove', 12), (7, 1, 'add', 12), (8, 2, 'add', 20), (9, 2, 'add', 20), (10, 2, 'remove', 20);"
+    },
+    {
+      "id": "nothing-to-remove",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'remove', 11), (2, 1, 'top', 11), (3, 1, 'add', 11), (4, 2, 'remove', 12);"
+    },
+    {
+      "id": "readded-after-top",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 1, 'add', 12), (3, 1, 'top', 12), (4, 1, 'remove', 12), (5, 1, 'add', 13), (6, 1, 'add', 12);"
+    },
+    {
+      "id": "top-before-add",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 1, 'top', 12), (3, 1, 'add', 12), (4, 1, 'add', 13);"
+    },
+    {
+      "id": "remove-then-add-again",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'remove', 11), (2, 1, 'remove', 11), (3, 1, 'add', 11), (4, 1, 'add', 12);"
+    },
+    {
+      "id": "same-song-two-lists",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 2, 'add', 11), (3, 1, 'add', 12), (4, 2, 'add', 12), (5, 1, 'remove', 11), (6, 2, 'top', 12), (7, 2, 'clear', NULL), (8, 2, 'add', 12);"
+    },
+    {
+      "id": "rows-out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (30, 1, 'top', 12), (10, 1, 'add', 11), (20, 1, 'add', 12), (40, 1, 'add', 13), (25, 1, 'add', 14);"
+    },
+    {
+      "id": "all-gone",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1, 1, 'add', 11), (2, 1, 'remove', 11), (3, 2, 'add', 12), (4, 2, 'clear', NULL);"
+    },
+    {
+      "id": "evening",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 12 1500"
+      }
+    },
+    {
+      "id": "season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "61 40 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-last-add-wins.sql"
+      },
+      "why": "Takes the latest add as the joining moment, so adding a song that is already there moves it to the end."
+    },
+    {
+      "src": {
+        "$file": "wrong-stale-top.sql"
+      },
+      "why": "Counts top events from before the song was added again, or while it was absent."
+    },
+    {
+      "src": {
+        "$file": "wrong-ignores-clear.sql"
+      },
+      "why": "Skips the clear rows but keeps everything that happened before them."
+    },
+    {
+      "src": {
+        "$file": "wrong-add-minus-remove.sql"
+      },
+      "why": "Decides presence by counting adds minus removes, which breaks on repeated adds or removes."
+    }
+  ],
+  "starter": "-- playlist_id, position, song_id: the playlists as they are now.\nSELECT playlist_id, 1 AS position, song_id\nFROM events\nWHERE action = 'add'\nORDER BY playlist_id, song_id;",
+  "hints": [
+    "Do not simulate every step. For one song, which events still matter for whether it is in the list now?",
+    "Only events after the last `'clear'` and after the song's last `'remove'` matter; the first `'add'` there is when it joined.",
+    "Songs with a `'top'` after joining come first, latest `'top'` first; the others follow in joining order. `ROW_NUMBER()` gives `position`."
+  ],
+  "approaches": [
+    {
+      "name": "Cut the log in stages",
+      "summary": "Drop everything before the last clear, find each song joining time after its last remove, find its latest later top, then rank."
+    },
+    {
+      "name": "Adds with nothing undoing them",
+      "summary": "Keep adds that have no later remove or clear, take the earliest per song, and count how many songs come before each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Rebuild current state and order from an add/remove/move log without a loop. Idea?",
+    "back": "Only events after the last reset matter. Joining time = first add after the last remove; moves count only after joining. Sort by move time, then joining time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "History se playlist dobara banao",
+      "stem": "Ek music app ki playlist table kho gayi, par users ne jo kiya uska poora log bacha hai. Har playlist mein abhi kaunse gaane hain, aur kis order mein, dobara banao.\n\n**Table** `events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_no` | INTEGER, primary key, kam se kam 1 | Events badhte `event_no` mein hue |\n| `playlist_id` | INTEGER, not null | |\n| `action` | TEXT, not null | `'add'`, `'remove'`, `'top'` ya `'clear'` |\n| `song_id` | INTEGER | Gaana; sirf `'clear'` ke liye NULL |\n\nHar playlist khaali shuru hoti hai. Uske events dobara chalao:\n\n- `'add'` gaana **aakhir** mein daalta hai. Gaana pehle se hai to kuch nahi badalta.\n- `'remove'` gaana nikaalta hai. Na ho to kuch nahi badalta.\n- `'top'` playlist mein maujood gaane ko **pehli** jagah par le jaata hai. Na ho to kuch nahi hota, na tab, na baad mein.\n- `'clear'` us playlist ke saare gaane hata deta hai.\n\nRemove karke dobara add kiya gaana aakhir mein nayi entry hai; uske purane `'top'` events ab maayne nahi rakhte.\n\n**Task:** abhi har playlist ke har gaane ke liye `playlist_id`, `position` (playlist ke andar 1, 2, 3, ...) aur `song_id` lautao. Khaali reh jaane wali playlist ki koi row nahi. `playlist_id`, phir `position` se sort karo.",
+      "hints": [
+        "Har step simulate mat karo. Ek gaane ke liye, abhi list mein hone par kaunse events maayne rakhte hain?",
+        "Sirf aakhri `'clear'` aur gaane ke aakhri `'remove'` ke baad ke events maayne rakhte hain; wahan ka pehla `'add'` uske judne ka pal hai.",
+        "Judne ke baad `'top'` wale gaane pehle, sabse naya `'top'` sabse aage; baaki judne ke order mein. `ROW_NUMBER()` se `position` milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Cut the log in stages",
+          "summary": "Aakhri clear se pehle ka sab hatao, aakhri remove ke baad har gaane ka judne ka pal nikalo, uske baad ka latest top lo, phir rank do."
+        },
+        {
+          "name": "Adds with nothing undoing them",
+          "summary": "Wo adds rakho jinke baad koi remove ya clear nahi, har gaane ka sabse pehla lo, aur gino ki us se pehle kitne gaane hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "add/remove/move log se bina loop ke current state aur order kaise banao?",
+        "back": "Sirf aakhri reset ke baad ke events maayne rakhte hain. Judne ka time = aakhri remove ke baad pehla add; move judne ke baad hi ginte hain. Move time, phir join time se sort."
+      }
+    }
+  }
+}

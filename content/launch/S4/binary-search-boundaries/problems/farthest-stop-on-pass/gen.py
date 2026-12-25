@@ -18,6 +18,7 @@
 #   late   - l in 1..100 and B enough for a random stop in the last tenth (long walks, varied answers)
 #   end    - l = n: the answer is n
 #   huge   - B = 10^15
+#   tight  - B is the fare of just the next step, or 1 more or less (off-by-one right next to stop l)
 import random
 import sys
 
@@ -66,6 +67,9 @@ def rider():
         return l, P[r] - P[l] + rng.randint(0, f[r - 1] if r < n else 9)
     if qmode == "end":
         return n, rng.randint(0, 10**15)
+    if qmode == "tight":
+        l = rng.randint(1, n - 1)
+        return l, max(0, f[l - 1] + rng.choice([-1, 0, 1]))
     if qmode == "huge":
         return rng.randint(1, n), 10**15
     l = rng.randint(1, n)

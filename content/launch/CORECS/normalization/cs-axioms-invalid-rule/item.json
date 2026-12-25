@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-axioms-invalid-rule",
+  "version": 1,
+  "title": "The rule Armstrong never gave",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "armstrong-axioms"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "X, Y, Z and W are sets of attributes of a relation. Which of these inferences about functional dependencies is **not** always valid?",
+  "options": [
+    "From X → YZ, infer X → Y and X → Z",
+    "From X → Y and X → Z, infer X → YZ",
+    "From XY → Z, infer X → Z and Y → Z",
+    "From X → Y and WY → Z, infer WX → Z"
+  ],
+  "correct": 2,
+  "explanation": "A right side may be split, but a left side may not. XY → Z says that rows agreeing on **both** X and Y agree on Z. Rows that agree on X alone may still differ on Y, and then nothing is promised about Z. Example: (student, course) → grade, yet student alone does not fix the grade.\n\nThe other three hold:\n- \"From X → YZ, infer X → Y and X → Z\": reflexivity gives YZ → Y, then transitivity.\n- \"From X → Y and X → Z, infer X → YZ\": augment both and chain them.\n- \"From X → Y and WY → Z, infer WX → Z\": augment X → Y with W, then use transitivity.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "this is decomposition: a right side can always be split"
+    },
+    {
+      "option": 1,
+      "mistake": "this is the union rule, which follows from the axioms"
+    },
+    {
+      "option": 3,
+      "mistake": "this is pseudo-transitivity, which also follows from the axioms"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\ncases = {\n \"From XY -> Z, infer X -> Z and Y -> Z\": (\"XY->Z\", \"X->Z;Y->Z\", \"From XY → Z, infer X → Z and Y → Z\"),\n \"b\": (\"X->YZ\", \"X->Y;X->Z\", \"From X → YZ, infer X → Y and X → Z\"),\n \"c\": (\"X->Y;X->Z\", \"X->YZ\", \"From X → Y and X → Z, infer X → YZ\"),\n \"d\": (\"X->Y;WY->Z\", \"WX->Z\", \"From X → Y and WY → Z, infer WX → Z\")}\nbad = [t for p, c, t in cases.values() if not all(r <= clo(l, parse(p)) for l, r in parse(c))]\nassert len(bad) == 1\nprint(json.dumps({\"answer\": bad[0]}))\n",
+  "revision_card": {
+    "front": "Can the left side of a dependency be split?",
+    "back": "No. Only the right side can be split (decomposition)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo rule Armstrong ne diya hi nahin",
+      "stem": "X, Y, Z aur W ek relation ke attributes ke sets hain. Functional dependencies ke baare me in me se kaunsa inference hamesha valid **nahin** hai?",
+      "options": [
+        "X → YZ se X → Y aur X → Z nikalna",
+        "X → Y aur X → Z se X → YZ nikalna",
+        "XY → Z se X → Z aur Y → Z nikalna",
+        "X → Y aur WY → Z se WX → Z nikalna"
+      ],
+      "explanation": "Right side ko toda ja sakta hai, left side ko nahin. XY → Z kehta hai ki jo rows X aur Y **dono** par same hain, woh Z par bhi same hain. Sirf X par same rows Y par alag ho sakti hain, tab Z ke baare me koi vaada nahin. Example: (student, course) → grade, par sirf student se grade tay nahin hota.\n\nBaaki teen sahi hain:\n- \"From X → YZ, infer X → Y and X → Z\": reflexivity se YZ → Y, phir transitivity.\n- \"From X → Y and X → Z, infer X → YZ\": dono ko augment karke jodo.\n- \"From X → Y and WY → Z, infer WX → Z\": X → Y ko W se augment karo, phir transitivity.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "yeh decomposition hai: right side ko hamesha toda ja sakta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "yeh union rule hai, jo axioms se nikalta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "yeh pseudo-transitivity hai, yeh bhi axioms se nikalta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya dependency ka left side toda ja sakta hai?",
+        "back": "Nahin. Sirf right side toda ja sakta hai (decomposition)."
+      }
+    }
+  }
+}

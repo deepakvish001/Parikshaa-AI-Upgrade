@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-cohort-retention-triangle",
+  "version": 1,
+  "title": "Payments: the cohort retention triangle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "cohort-retention",
+      "calendar-fill"
+    ],
+    "extra": [
+      "cohort",
+      "month-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payments company wants its monthly cohort retention triangle in long form.\n\n**Table** `payments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `paid_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees; can be 0 |\n| `status` | TEXT, not null | `'success'`, `'failed'` or `'refunded'` |\n\nOnly rows with `status = 'success'` count, whatever the amount. All other rows are ignored completely.\n\n- A user's **cohort** is the calendar month of their first successful payment.\n- A user is **active** in a month if they have at least one successful payment in it.\n- `months_since` is the number of calendar months from the cohort month (the cohort month itself is 0).\n\nReturn one row for every cohort that has at least one user and every `months_since` from 0 up to the **last month that has any successful payment in the whole table**. Cells where nobody was active appear with 0. Months after that last month never appear.\n\n**Task:** return `cohort` (`'YYYY-MM'`), `months_since`, `active_users` (users of that cohort active in that month) and `retention_pct` (`active_users` as a percentage of the cohort's size, rounded to 1 decimal), sorted by `cohort`, then `months_since`.",
+  "schema_sql": "CREATE TABLE payments (\n  payment_id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  paid_on TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2026-01-05', 199, 'success'), (2, 2, '2026-01-20', 199, 'success'), (3, 3, '2026-01-28', 99, 'success'), (4, 1, '2026-02-05', 199, 'success'), (5, 2, '2026-02-20', 199, 'success'), (6, 4, '2026-02-11', 499, 'success'), (7, 1, '2026-03-05', 199, 'success'), (8, 4, '2026-03-11', 499, 'success'), (9, 3, '2026-03-30', 99, 'failed');",
+      "expected": "2026-01\t0\t3\t100.0\n2026-01\t1\t2\t66.7\n2026-01\t2\t1\t33.3\n2026-02\t0\t1\t100.0\n2026-02\t1\t1\t100.0\n",
+      "explanation": "January's cohort is users 1, 2 and 3: two of them paid in February and one in March. February's cohort is user 4 alone. There is no row for a month after March."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO payments VALUES (1, 9, '2026-06-01', 99, 'success'), (2, 9, '2026-07-01', 99, 'success'), (3, 8, '2026-07-15', 99, 'success');",
+      "expected": "2026-06\t0\t1\t100.0\n2026-06\t1\t1\t100.0\n2026-07\t0\t1\t100.0\n",
+      "explanation": "Two cohorts, one user each. June has two cells and July only one."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-succeeded",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2026-01-05', 199, 'failed'), (2, 2, '2026-02-05', 199, 'refunded');"
+    },
+    {
+      "id": "failed-first-attempt",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2026-01-31', 199, 'failed'), (2, 1, '2026-03-01', 199, 'success'), (3, 2, '2026-02-10', 0, 'success'), (4, 2, '2026-03-10', 199, 'refunded'), (5, 1, '2026-04-01', 199, 'success'), (6, 3, '2026-05-01', 199, 'failed');"
+    },
+    {
+      "id": "equal-cohorts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2026-01-01', 99, 'success'), (2, 2, '2026-02-01', 99, 'success'), (3, 3, '2026-03-01', 99, 'success'), (4, 1, '2026-03-01', 99, 'success'), (5, 2, '2026-03-01', 99, 'success');"
+    },
+    {
+      "id": "many-payments",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2026-04-01', 99, 'success'), (2, 1, '2026-04-01', 99, 'success'), (3, 1, '2026-04-30', 99, 'success'), (4, 2, '2026-04-02', 99, 'success'), (5, 1, '2026-05-02', 99, 'success'), (6, 1, '2026-05-02', 99, 'success'), (7, 3, '2026-05-09', 99, 'success');"
+    },
+    {
+      "id": "single-month",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2026-08-01', 99, 'success'), (2, 2, '2026-08-31', 99, 'success');"
+    },
+    {
+      "id": "silent-month-between",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2026-01-10', 99, 'success'), (2, 2, '2026-01-11', 99, 'success'), (3, 1, '2026-04-10', 99, 'success'), (4, 3, '2026-05-10', 99, 'success');"
+    },
+    {
+      "id": "over-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2025-11-30', 99, 'success'), (2, 2, '2025-12-31', 99, 'success'), (3, 1, '2026-01-01', 99, 'success'), (4, 2, '2026-02-28', 99, 'success'), (5, 3, '2026-01-15', 99, 'success'), (6, 3, '2026-12-15', 99, 'success');"
+    },
+    {
+      "id": "thirds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1, 1, '2028-01-31', 99, 'success'), (2, 2, '2028-01-31', 99, 'success'), (3, 3, '2028-01-31', 99, 'success'), (4, 1, '2028-02-29', 99, 'success'), (5, 1, '2028-03-31', 99, 'success'), (6, 2, '2028-03-31', 99, 'success');"
+    },
+    {
+      "id": "two-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 400 20"
+      }
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "32 700 14"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-user-month-grid.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-zero-cells.sql"
+      },
+      "why": "Inner-joins the counts, so cells where nobody paid vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-cohort-own-end.sql"
+      },
+      "why": "Stops each cohort's row at its own last payment, losing the trailing zeros."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-of-year-diff.sql"
+      },
+      "why": "Subtracts month numbers without the year, which breaks after December."
+    },
+    {
+      "src": {
+        "$file": "wrong-cohort-from-any-status.sql"
+      },
+      "why": "Takes the cohort from the first attempt, even a failed or refunded one."
+    }
+  ],
+  "starter": "-- cohort ('YYYY-MM'), months_since, active_users, retention_pct. Sorted by cohort, months_since.\nSELECT strftime('%Y-%m', paid_on) AS cohort, 0 AS months_since, COUNT(*) AS active_users, 100.0 AS retention_pct\nFROM payments\nGROUP BY 1\nORDER BY 1;",
+  "hints": [
+    "Grouping payments only gives cells where someone paid. Generate the cells first, then attach the counts.",
+    "Turn each month into year * 12 + month, take each user's smallest as the cohort, and recursively add offsets while cohort + offset is below the overall maximum.",
+    "LEFT JOIN distinct user-months counted by (cohort, offset), COALESCE to 0, and divide by the cohort size using 100.0."
+  ],
+  "approaches": [
+    {
+      "name": "Generated cells + LEFT JOIN",
+      "summary": "Recursive offsets per cohort, then join the counts of distinct active users."
+    },
+    {
+      "name": "User-month grid",
+      "summary": "Cross users with the months from their cohort and count distinct payers per cell."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Cohort retention with zero cells but no future months: how?",
+    "back": "Generate offsets 0..(global last month - cohort) per cohort, LEFT JOIN distinct active users, COALESCE 0, divide by cohort size. Month = year*12 + month."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Payments: cohort retention triangle",
+      "stem": "Ek payments company ko apna monthly cohort retention triangle long form mein chahiye.\n\n**Table** `payments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `paid_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupaye; 0 bhi ho sakta hai |\n| `status` | TEXT, not null | `'success'`, `'failed'` ya `'refunded'` |\n\nSirf `status = 'success'` wali rows ginti hain, amount kuch bhi ho. Baaki saari rows poori tarah ignore hoti hain.\n\n- User ka **cohort** uske pehle successful payment ka calendar month hai.\n- User kisi month mein **active** hai agar us month mein uska kam se kam ek successful payment ho.\n- `months_since` cohort month se calendar months ki ginti hai (cohort month khud 0 hai).\n\nHar us cohort ke liye jisme kam se kam ek user hai, `months_since` 0 se lekar **poori table mein kisi bhi successful payment wale aakhri month** tak ek row do. Jin cells mein koi active nahi woh 0 ke saath aate hain. Us aakhri month ke baad ke months kabhi nahi aate.\n\n**Task:** `cohort` (`'YYYY-MM'`), `months_since`, `active_users` (us cohort ke woh users jo us month active the) aur `retention_pct` (`active_users` cohort size ka kitna percent, 1 decimal tak rounded) return karo, `cohort` phir `months_since` se sorted.",
+      "hints": [
+        "Payments ko group karne se sirf woh cells milte hain jahan kisi ne pay kiya. Pehle cells banao, phir counts lagao.",
+        "Har month ko year * 12 + month banao, har user ka sabse chhota cohort lo, aur jab tak cohort + offset overall maximum se kam hai tab tak recursively offsets jodo.",
+        "(cohort, offset) se gine hue distinct user-months ko LEFT JOIN karo, COALESCE se 0 karo, aur 100.0 use karke cohort size se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "Generated cells + LEFT JOIN",
+          "summary": "Har cohort ke recursive offsets, phir distinct active users ke counts join karo."
+        },
+        {
+          "name": "User-month grid",
+          "summary": "Users ko cohort se saare months ke saath jodo aur har cell mein distinct payers gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Cohort retention mein zero cells ho par future months nahi: kaise?",
+        "back": "Har cohort ke liye offsets 0..(global aakhri month - cohort) banao, distinct active users LEFT JOIN karo, COALESCE 0, cohort size se divide. Month = year*12 + month."
+      }
+    }
+  }
+}

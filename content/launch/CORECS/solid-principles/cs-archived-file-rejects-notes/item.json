@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-archived-file-rejects-notes",
+  "version": 1,
+  "title": "The archived file that refuses notes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "solid-principles",
+  "tags": {
+    "topics": [
+      "solid-principles"
+    ],
+    "patterns": [
+      "liskov-substitution",
+      "refactoring"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`PatientFile.addNote` promises to add the note. Ward rounds call it on every `PatientFile` they are given. Archived files must stay readable but must never change. Which repair removes the broken principle, so that the compiler stops an archived file from reaching ward rounds?\n\n```java\nclass PatientFile {\n    protected final List<String> notes = new ArrayList<>();\n\n    List<String> read() { return List.copyOf(notes); }\n\n    void addNote(String note) { notes.add(note); }\n}\nclass ArchivedFile extends PatientFile {\n    @Override void addNote(String note) {\n        throw new UnsupportedOperationException();\n    }\n}\n```",
+  "options": [
+    "Make a read-only type, and a writable subtype of it that has addNote",
+    "Keep the classes, but let the archived addNote return and do nothing",
+    "Keep the classes, but have ward rounds test instanceof before adding",
+    "Keep the classes, but document that addNote may throw on any file"
+  ],
+  "correct": 0,
+  "explanation": "`ArchivedFile` cannot keep the promise of its base, so it is not a true `PatientFile`: Liskov substitution is broken. Put `read()` in a read-only type, and let a writable subtype add `addNote`. An archived file is only the read-only type. Ward rounds ask for the writable type, so passing an archived file does not compile.\n\nDoing nothing is worse than throwing: the doctor believes the note was saved. An `instanceof` test must be repeated by every caller and breaks again with the next unwritable file. Saying that `addNote` may throw makes every caller handle failure and catches nothing at compile time.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought that removing the exception restores the promise, but the note is silently lost"
+    },
+    {
+      "option": 2,
+      "mistake": "patched the caller, so the compiler still lets the archived file in"
+    },
+    {
+      "option": 3,
+      "mistake": "weakened the base promise instead of fixing the type, and failures stay at run time"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "A subtype cannot support a base method?",
+    "back": "Move that method to a subtype; do not throw or ignore it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Notes lene se mana karti purani file",
+      "stem": "`PatientFile.addNote` note jodne ka vaada karta hai. Ward rounds use har us `PatientFile` par call karte hain jo unhe milti hai. Archived files padhi ja sakein par kabhi badlein nahi. Kaun sa repair toote principle ko hataata hai, taaki compiler hi archived file ko ward rounds tak jaane se rok de?\n\n```java\nclass PatientFile {\n    protected final List<String> notes = new ArrayList<>();\n\n    List<String> read() { return List.copyOf(notes); }\n\n    void addNote(String note) { notes.add(note); }\n}\nclass ArchivedFile extends PatientFile {\n    @Override void addNote(String note) {\n        throw new UnsupportedOperationException();\n    }\n}\n```",
+      "options": [
+        "Ek read-only type banao, aur uska writable subtype jisme addNote ho",
+        "Classes waisi rakho, par archived addNote bina kuch kiye laut aaye",
+        "Classes waisi rakho, par ward rounds jodne se pehle instanceof jaanchein",
+        "Classes waisi rakho, par likh do ki addNote kisi bhi file par throw kare"
+      ],
+      "explanation": "`ArchivedFile` apne base ka vaada nibha nahi sakti, to woh sach me `PatientFile` nahi hai: Liskov substitution tootta hai. `read()` ko read-only type me rakho aur writable subtype me `addNote` jodo. Archived file sirf read-only type hai. Ward rounds writable type maangte hain, to archived file dene par code compile nahi hota.\n\nKuch na karna throw karne se bura hai: doctor samajhta hai note save ho gaya. `instanceof` jaanch har caller ko dohraani padti hai aur agli na-likhne-wali file par phir tootti hai. `addNote` throw kar sakta hai likh dene se har caller ko failure sambhalna padta hai aur compile time par kuch nahi pakda jaata.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki exception hatane se vaada laut aata hai, par note chup-chaap kho jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "caller me patch lagaya, to compiler ab bhi archived file ko andar aane deta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "type theek karne ke bajay base ka vaada kamzor kiya, aur failure run time par hi rehta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Subtype base ka koi method nahi nibha sakta?",
+        "back": "Us method ko subtype me le jao; throw ya ignore mat karo."
+      }
+    }
+  }
+}

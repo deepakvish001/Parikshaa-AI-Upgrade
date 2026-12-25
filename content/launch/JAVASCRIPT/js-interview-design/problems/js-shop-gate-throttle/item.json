@@ -1,0 +1,509 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-shop-gate-throttle",
+  "version": 1,
+  "title": "The talking shop gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "design"
+    ],
+    "patterns": [
+      "throttle",
+      "timers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of throttling with a trailing call, plus cancel and flush.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `wait` and `q`. Then `q` events follow in order of time, each starting with its time `t`:\n- `t call who v`: `gate` is called on the person `who` with the value `v`.\n- `t flush` or `t cancel`.\n\nThe first event is a call. After the last event the clock keeps running until no timer is left.",
+  "output_format": "Every run of `fn` prints a line `time who v`, where `time` is `clock.now()` at that run.",
+  "constraints": "- `1 ≤ wait ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ t ≤ 1000000`, never decreasing\n- `0 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The first event is a call, so at least one line is printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-waiting.js"
+      },
+      "expect": "WA",
+      "why": "Only the first call of a window is remembered, later ones are dropped."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-window-after-trailing.js"
+      },
+      "expect": "WA",
+      "why": "The late run does not open a new window, so the next call runs immediately."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-flush-keeps-old-timer.js"
+      },
+      "expect": "WA",
+      "why": "flush opens a new window but leaves the old timer running, which ends it too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cancel-keeps-window.js"
+      },
+      "expect": "WA",
+      "why": "cancel forgets the call but the window stays open."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 4\n0 call asha 1\n3 call ravi 2\n7 call meena 3\n25 call john 4\n",
+          "expected": "0 asha 1\n10 meena 3\n25 john 4\n",
+          "explanation": "`asha` is greeted at once. `meena` replaces `ravi` in the window and is greeted at 10, which opens a window up to 20. `john` comes after it."
+        },
+        {
+          "input": "10 7\n0 call asha 1\n2 call ravi 2\n4 flush\n5 call john 3\n6 cancel\n8 call meena 4\n9 flush\n",
+          "expected": "0 asha 1\n4 ravi 2\n8 meena 4\n",
+          "explanation": "`flush` greets `ravi` at 4. `john` is forgotten by `cancel`, which also closes the window, so `meena` is greeted at once. The last `flush` has nothing to do."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 call a 0\n",
+          "note": "a single call"
+        },
+        {
+          "input": "1 2\n5 call a 1\n5 call b 2\n",
+          "note": "two calls at one time"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 2\n0 call a 1\n10 call b 2\n",
+          "note": "call exactly at the window end, nothing waiting"
+        },
+        {
+          "input": "10 3\n0 call a 1\n5 call b 2\n10 call c 3\n",
+          "note": "call exactly at the window end, one waiting"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 2\n0 call a 1\n9 call b 2\n",
+          "note": "call just before the end"
+        },
+        {
+          "input": "10 4\n0 call a 1\n3 flush\n4 call b 2\n20 call c 3\n",
+          "note": "flush with nothing waiting keeps the window"
+        },
+        {
+          "input": "10 5\n0 call a 1\n1 call b 2\n8 flush\n9 call c 3\n19 call d 4\n",
+          "note": "flush then window measured from flush"
+        },
+        {
+          "input": "10 4\n0 call a 1\n1 call b 2\n2 cancel\n3 call c 3\n",
+          "note": "cancel then immediate run"
+        },
+        {
+          "input": "10 3\n0 call a 1\n1 call b 2\n11 call c 3\n",
+          "note": "trailing run opens a window"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n0 call a 1\n100 call a 1\n200 call a 1\n1000000 call a 1\n",
+          "note": "every call far apart"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          6,
+          "burst"
+        ],
+        [
+          3,
+          4,
+          8,
+          "edge"
+        ],
+        [
+          4,
+          10,
+          8,
+          "flush"
+        ],
+        [
+          5,
+          10,
+          8,
+          "cancel"
+        ],
+        [
+          6,
+          3,
+          10,
+          "sparse"
+        ],
+        [
+          7,
+          1,
+          10,
+          "burst"
+        ],
+        [
+          8,
+          6,
+          12,
+          "edge"
+        ],
+        [
+          9,
+          8,
+          12,
+          "flush"
+        ],
+        [
+          10,
+          8,
+          12,
+          "cancel"
+        ],
+        [
+          11,
+          20,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          15,
+          "edge"
+        ],
+        [
+          13,
+          15,
+          18,
+          "burst"
+        ],
+        [
+          14,
+          7,
+          20,
+          "sparse"
+        ],
+        [
+          15,
+          9,
+          20,
+          "flush"
+        ],
+        [
+          16,
+          9,
+          20,
+          "cancel"
+        ],
+        [
+          17,
+          4,
+          25,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          30,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "burst"
+        ],
+        [
+          23,
+          100,
+          2000,
+          "edge"
+        ],
+        [
+          24,
+          50,
+          2000,
+          "sparse"
+        ],
+        [
+          25,
+          1000,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "flush"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "cancel"
+        ],
+        [
+          33,
+          3,
+          2000,
+          "edge"
+        ],
+        [
+          34,
+          1,
+          2000,
+          "burst"
+        ],
+        [
+          35,
+          500,
+          2000,
+          "flush"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two things are enough to remember: is a window open, and is a call waiting.",
+    "Write one helper that opens a window; its end either runs the waiting call and opens another, or does nothing.",
+    "`flush` and `cancel` must clear the old timer, or it will end the new window too early."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Only compare the time of each call with the time of the last run; the remembered call is then never run when the window ends."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "One timer marks the open window and one slot holds the latest waiting call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to calls made inside a throttle window?",
+    "back": "Only the latest is remembered; it runs when the window ends and opens the next window."
+  },
+  "related": [
+    "js-hostel-bell-debounce",
+    "js-mess-notice-event-emitter",
+    "js-film-set-job-runner"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bolne wala shop gate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `wait` aur `q` hain. Phir time ke order mein `q` events, har ek apne time `t` se shuru:\n- `t call who v`: `gate` person `who` par value `v` ke saath call hota hai.\n- `t flush` ya `t cancel`.\n\nPehla event call hai. Aakhri event ke baad ghadi tab tak chalti hai jab tak koi timer bacha ho.",
+      "output_format": "`fn` ke har run par ek line `time who v` aati hai, jahan `time` us run ka `clock.now()` hai.",
+      "constraints": "- `1 ≤ wait ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ t ≤ 1000000`, never decreasing\n- `0 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Pehla event call hai, isliye kam se kam ek line aati hai."
+      },
+      "hints": [
+        "Do cheezein yaad rakhna kaafi hai: window khuli hai ya nahi, aur koi call wait kar rahi hai ya nahi.",
+        "Window kholne ka ek helper likho; uska ant ya to wait wali call chalakar nayi window kholta hai, ya kuch nahi karta.",
+        "`flush` aur `cancel` ko purana timer hatana zaroori hai, warna wo nayi window jaldi band kar dega."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ka time sirf pichhle run ke time se compare karo; tab window khatam hone par yaad wali call kabhi nahi chalti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek timer khuli window batata hai aur ek slot sabse nayi waiting call rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`asha` ko turant namaste. Window mein `meena`, `ravi` ki jagah leti hai aur 10 par uski baari aati hai, jisse 20 tak window khulti hai. `john` uske baad aata hai."
+            },
+            {
+              "explanation": "`flush` 4 par `ravi` ko bulaata hai. `cancel` se `john` bhula diya jaata hai aur window band hoti hai, to `meena` turant. Aakhri `flush` ke paas kuch nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Throttle window ke andar aayi calls ka kya hota hai?",
+        "back": "Sirf sabse nayi yaad rehti hai; window khatam hone par wo chalti hai aur agli window kholti hai."
+      }
+    }
+  }
+}

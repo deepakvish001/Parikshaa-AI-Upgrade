@@ -1,0 +1,493 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-hostel-barber-and-bench",
+  "version": 1,
+  "title": "The Sunday barber at the hostel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1380,
+  "tags": {
+    "topics": [
+      "concurrency"
+    ],
+    "patterns": [
+      "sleeping-barber",
+      "wait-notify"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic sleeping barber idea with a full handshake between customer and barber.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Each of the next `q` lines is `C id` (the student `id` arrives) or `D` (the barber finishes the haircut now going on).",
+  "output_format": "After each event print `chair x`, where `x` is the student being cut, or `-`. In the same line add `done y` or `full y` for each student whose `visit` returned `true` or `false` during this event. After the last event the shop closes; finish everyone and print `served s`, the number of students who got `true`.",
+  "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 40`\n- every `id` is different and `1 ≤ id ≤ 1000`\n- `D` comes only when someone is in the chair",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event, and the `served` line is always printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-leaves-before-the-cut.java"
+      },
+      "expect": "WA",
+      "why": "visit returns true as soon as the student sits down, without waiting for the haircut."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-chair-counted-as-bench.java"
+      },
+      "expect": "WA",
+      "why": "The student in the cutting chair is counted as a place on the bench, so one student too many is turned away."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-newest-first.java"
+      },
+      "expect": "WA",
+      "why": "The barber calls the student who sat down last, not the one who waited longest."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 6\nC 4\nC 9\nD\nC 2\nD\nD\n",
+          "expected": "chair 4\nchair 4\nchair 9 done 4\nchair 9\nchair 2 done 9\nchair - done 2\nserved 3\n",
+          "explanation": "Student 4 gets the chair and 9 sits on the bench. Each `D` lets one student go and brings the next one in."
+        },
+        {
+          "input": "1 5\nC 4\nC 9\nC 2\nD\nD\n",
+          "expected": "chair 4\nchair 4\nchair 4 full 2\nchair 9 done 4\nchair - done 9\nserved 2\n",
+          "explanation": "Student 4 gets the chair and 9 takes the only bench seat, so 2 is turned away. Each `D` lets one student go."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nC 1\n",
+          "note": "one student, left in the chair at closing"
+        },
+        {
+          "input": "1 2\nC 7\nD\n",
+          "note": "one student served"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\nC 1\nC 2\nC 3\nC 4\nD\nD\n",
+          "note": "bench of one, a rush"
+        },
+        {
+          "input": "8 10\nC 1\nC 2\nC 3\nC 4\nC 5\nC 6\nC 7\nC 8\nC 9\nC 10\n",
+          "note": "widest bench filled exactly, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7\nC 10\nC 30\nC 20\nC 40\nD\nD\nD\n",
+          "note": "longest waiting goes first"
+        },
+        {
+          "input": "1 6\nC 1\nC 2\nD\nC 3\nC 4\nD\n",
+          "note": "a place frees after a cut"
+        },
+        {
+          "input": "2 8\nC 1\nD\nC 2\nD\nC 3\nD\nC 4\nD\n",
+          "note": "the barber sleeps again and again"
+        },
+        {
+          "input": "3 8\nC 1000\nC 999\nC 998\nC 997\nC 996\nD\nC 995\nD\n",
+          "note": "big ids in falling order"
+        },
+        {
+          "input": "2 4\nC 3\nC 1\nD\nD\n",
+          "note": "the second student waits on an empty bench"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\nC 1\nC 2\nC 3\nC 4\nC 5\nC 6\n",
+          "note": "every late student is turned away"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          7,
+          "rush"
+        ],
+        [
+          3,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          9,
+          "rush"
+        ],
+        [
+          5,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          8,
+          "calm"
+        ],
+        [
+          7,
+          2,
+          10,
+          "calm"
+        ],
+        [
+          8,
+          3,
+          12,
+          "rush"
+        ],
+        [
+          9,
+          1,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          12,
+          "waves"
+        ],
+        [
+          11,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          9,
+          "calm"
+        ],
+        [
+          13,
+          1,
+          10,
+          "rush"
+        ],
+        [
+          14,
+          2,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          4,
+          14,
+          "waves"
+        ],
+        [
+          16,
+          5,
+          12,
+          "rush"
+        ],
+        [
+          17,
+          3,
+          11,
+          "mix"
+        ],
+        [
+          18,
+          1,
+          9,
+          "waves"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          5,
+          40,
+          "waves"
+        ],
+        [
+          23,
+          3,
+          40,
+          "calm"
+        ],
+        [
+          24,
+          8,
+          40,
+          "waves"
+        ],
+        [
+          25,
+          6,
+          39,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          40,
+          "rush"
+        ],
+        [
+          32,
+          1,
+          40,
+          "rush"
+        ],
+        [
+          33,
+          2,
+          40,
+          "mix"
+        ],
+        [
+          34,
+          7,
+          40,
+          "waves"
+        ],
+        [
+          35,
+          3,
+          40,
+          "waves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two kinds of waiting here: the barber waits for students, and each student waits for his own haircut.",
+    "Keep a queue for the bench, the id in the chair, and a record of who is finished. Wait in `while` loops.",
+    "`done()` adds the chair's id to a finished set and wakes everybody; each `visit` loops until its own id is in the set."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(k)",
+      "summary": "Let each student poll a shared variable until his haircut is done; it works but burns the CPU while nobody moves."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(k)",
+      "summary": "A bench queue, a chair id and a finished set under one monitor, with `while` loops and `notifyAll()`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a customer thread wait until exactly his own job is finished?",
+    "back": "Give each customer something of his own to check, like his id in a finished set, and loop with `wait()` until it is there."
+  },
+  "related": [
+    "cc-mess-menu-board-readers-first",
+    "cc-nets-open-for-three"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ka Sunday wala nai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Agli `q` lines mein `C id` (student `id` aata hai) ya `D` (nai abhi chal rahi haircut khatam karta hai) hai.",
+      "output_format": "Har event ke baad `chair x` print hota hai, jahan `x` abhi cut ho raha student hai, ya `-`. Usi line mein har us student ke liye `done y` ya `full y` jiska `visit` is event mein `true` ya `false` lautaya. Aakhri event ke baad shop band hoti hai; sabko khatam karo aur `served s` print hota hai, yaani kitno ko `true` mila.",
+      "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 40`\n- har `id` alag hai aur `1 ≤ id ≤ 1000`\n- `D` tabhi aata hai jab chair par koi ho",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hota hai, aur `served` line hamesha print hoti hai."
+      },
+      "hints": [
+        "Yahan do tarah ka wait hai: nai students ka wait karta hai, aur har student apni haircut ka.",
+        "Bench ke liye queue, chair wala id, aur kaun khatam hua iska record rakho. `while` loop mein wait karo.",
+        "`done()` chair wale id ko finished set mein daalta hai aur sabko jagata hai; har `visit` apne id ke set mein aane tak loop karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har student shared variable ko baar baar check kare jab tak haircut na ho; chalta hai par bekaar mein CPU jalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek monitor mein bench ki queue, chair ka id aur finished set, `while` loops aur `notifyAll()` ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Student 4 chair par jaata hai aur 9 bench par baithta hai. Har `D` ek student ko jaane deta hai aur agle ko andar laata hai."
+            },
+            {
+              "explanation": "Student 4 chair par jaata hai aur 9 bench ki akeli seat leta hai, isliye 2 lautaya jaata hai. Har `D` ek student ko jaane deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Customer thread sirf apna kaam khatam hone tak kaise wait kare?",
+        "back": "Har customer ko apna check do, jaise finished set mein uska id, aur `wait()` ke saath loop mein tab tak ruko."
+      }
+    }
+  }
+}

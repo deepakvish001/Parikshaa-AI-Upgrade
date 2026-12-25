@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-courier-free-riders-new-year",
+  "version": 1,
+  "title": "Who is still free on 31 December?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "not-in-anti-join"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own delivery company story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A delivery company expects a rush on 31 December 2026. The manager wants to phone every rider who is still **free** that day.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rider_id` | INTEGER, primary key | |\n| `rider_name` | TEXT, not null | |\n| `is_active` | INTEGER, not null | 1 if the rider still works here, else 0 |\n\n`shifts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `shift_id` | INTEGER, primary key | |\n| `shift_date` | TEXT, not null | ISO date |\n| `rider_id` | INTEGER | Who rides; **NULL** if the shift is still open |\n| `helper_id` | INTEGER | A second rider who helps; **NULL** for most shifts |\n\n**Task:** list every active rider who is on **no** shift dated `'2026-12-31'`, neither as `rider_id` nor as `helper_id`. Shifts on other dates do not matter. Return `rider_id`, `rider_name`, sorted by `rider_id` ascending. If every active rider is busy, return no rows.",
+  "schema_sql": "CREATE TABLE riders (\n  rider_id INTEGER PRIMARY KEY,\n  rider_name TEXT NOT NULL,\n  is_active INTEGER NOT NULL\n);\nCREATE TABLE shifts (\n  shift_id INTEGER PRIMARY KEY,\n  shift_date TEXT NOT NULL,\n  rider_id INTEGER REFERENCES riders(rider_id),\n  helper_id INTEGER REFERENCES riders(rider_id)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Harpreet', 1), (2, 'Joseph', 1), (3, 'Nazia', 1), (4, 'Sunil', 1), (5, 'Tara', 0);\nINSERT INTO shifts VALUES (1, '2026-12-31', 1, 2), (2, '2026-12-31', 2, 1), (3, '2026-12-30', NULL, NULL);",
+      "explanation": "Riders 1 and 2 work together on 31 December. Riders 3 and 4 have no shift that day. Rider 5 is not active. The open shift is on 30 December.",
+      "expected": "3\tNazia\n4\tSunil\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "open-shift",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Anil', 1), (2, 'Bharti', 1), (3, 'Chand', 1);\nINSERT INTO shifts VALUES (1, '2026-12-31', 1, NULL), (2, '2026-12-31', NULL, NULL);"
+    },
+    {
+      "id": "helper-only",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Sam', 1), (2, 'Sam', 1), (3, 'Sam', 1), (4, 'Sam', 1);\nINSERT INTO shifts VALUES (1, '2026-12-31', 1, 3);"
+    },
+    {
+      "id": "many-shifts-each",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Dev', 1), (2, 'Esther', 1), (3, 'Firoz', 1);\nINSERT INTO shifts VALUES (1, '2026-12-31', 1, 2), (2, '2026-12-31', 1, 2), (3, '2026-12-30', 1, NULL), (4, '2027-01-01', 3, 2), (5, '2027-01-01', 3, NULL);"
+    },
+    {
+      "id": "no-shifts",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO riders VALUES (2, 'Gita', 1), (1, 'Hari', 1), (3, 'Ila', 0);"
+    },
+    {
+      "id": "everyone-busy",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Jai', 1), (2, 'Kamal', 1), (3, 'Lina', 0);\nINSERT INTO shifts VALUES (1, '2026-12-31', 1, 2), (2, '2026-12-30', 2, 1);"
+    },
+    {
+      "id": "neighbour-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Mohan', 1), (2, 'Neetu', 1), (3, 'Om', 0), (4, 'Pooja', 1);\nINSERT INTO shifts VALUES (1, '2025-12-31', 1, 2), (2, '2027-01-01', 4, NULL), (3, '2026-12-31', 4, NULL), (4, '2026-12-30', 4, 1);"
+    },
+    {
+      "id": "big-roster",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 120 90"
+      }
+    },
+    {
+      "id": "huge-roster",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 900 700"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-in-list.sql"
+      },
+      "why": "One NULL in the list makes `NOT IN` never true, so no rider is returned."
+    },
+    {
+      "src": {
+        "$file": "wrong-forgets-helper.sql"
+      },
+      "why": "A rider who is only a helper that day is busy but still listed."
+    },
+    {
+      "src": {
+        "$file": "wrong-other-day-row.sql"
+      },
+      "why": "A rider busy on 31 December who also has a shift on another day survives through that other row."
+    }
+  ],
+  "starter": "-- rider_id, rider_name of active riders with no shift on 2026-12-31.\n-- Sorted by rider_id.\nSELECT rider_id, rider_name\nFROM riders\nWHERE is_active = 1;",
+  "hints": [
+    "First ask the opposite: which ids are busy on `'2026-12-31'`? Look at both id columns.",
+    "`NOT IN` against a list that holds even 1 NULL is never true. Which of these columns can be NULL?",
+    "Use 2 `NOT IN` subqueries, one for `rider_id` and one for `helper_id`, each with the date test and `IS NOT NULL`."
+  ],
+  "approaches": [
+    {
+      "name": "NOT IN without NULLs",
+      "summary": "Build the list of busy riders and the list of busy helpers, drop NULLs, and keep riders found in neither."
+    },
+    {
+      "name": "NOT EXISTS",
+      "summary": "For each rider, check that no shift of that day names the rider in either column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "31 December ko abhi kaun free hai?",
+      "stem": "Ek delivery company ko 31 December 2026 ko rush ki umeed hai. Manager har us rider ko phone karna chahta hai jo us din abhi **free** hai.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rider_id` | INTEGER, primary key | |\n| `rider_name` | TEXT, not null | |\n| `is_active` | INTEGER, not null | Rider abhi yahan kaam karta hai to 1, warna 0 |\n\n`shifts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `shift_id` | INTEGER, primary key | |\n| `shift_date` | TEXT, not null | ISO date |\n| `rider_id` | INTEGER | Kaun chalayega; shift abhi khaali ho to **NULL** |\n| `helper_id` | INTEGER | Madad karne wala doosra rider; zyaadatar shifts mein **NULL** |\n\n**Task:** har woh active rider list karo jo `'2026-12-31'` date ki **kisi bhi** shift par nahi hai, na `rider_id` mein na `helper_id` mein. Doosri dates ki shifts se fark nahi padta. `rider_id`, `rider_name` return karo, `rider_id` ascending se sorted. Har active rider busy ho to koi row return mat karo.",
+      "hints": [
+        "Pehle ulta poochho: `'2026-12-31'` ko kaunse ids busy hain? Dono id columns dekho.",
+        "Jis list mein 1 bhi NULL ho, uske against `NOT IN` kabhi true nahi hota. Inmein se kaunse column NULL ho sakte hain?",
+        "2 `NOT IN` subqueries lagao, ek `rider_id` ke liye aur ek `helper_id` ke liye, dono mein date test aur `IS NOT NULL`."
+      ],
+      "approaches": [
+        {
+          "name": "NOT IN without NULLs",
+          "summary": "Busy riders aur busy helpers ki lists banao, NULL hatao, aur woh riders rakho jo kisi mein nahi hain."
+        },
+        {
+          "name": "NOT EXISTS",
+          "summary": "Har rider ke liye check karo ki us din ki koi shift kisi bhi column mein use na le."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

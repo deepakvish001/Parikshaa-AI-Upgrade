@@ -1,0 +1,669 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "signal-patterns-heard-three-times",
+  "version": 1,
+  "title": "Three Clean Copies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "strings",
+      "data-structures"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-intervals",
+      "merge-sort-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a radio telescope log, with our own tests; it counts distinct substrings with three non-overlapping occurrences using suffix order and a nearest-position query.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s`.",
+  "output_format": "Print one integer: the number of different trusted patterns.",
+  "constraints": "- `1 ≤ |s| ≤ 50000`\n- `s` has only the letters `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no pattern has three copies without a shared position."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-half-of-the-span.py"
+      },
+      "expect": "WA",
+      "why": "Allows a length of half the distance from the first to the last start, as if a copy always stood exactly in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-left-of-middle-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at the start just below the middle and misses a better one just above it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-may-overlap.py"
+      },
+      "expect": "WA",
+      "why": "Counts every pattern that occurs three times, even when the copies overlap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-the-whole-range.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every start of every range, which is about a billion steps when the signal repeats one letter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abababa\n",
+          "expected": "4\n",
+          "explanation": "The trusted patterns are a, b, ab and ba. The pattern aba occurs three times, but its copies overlap."
+        },
+        {
+          "input": "aaaaaa\n",
+          "expected": "2\n",
+          "explanation": "Three clean copies of a or aa fit in six letters. Three copies of aaa would need nine."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "aaa\n",
+          "note": "three equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aa\n",
+          "note": "two letters can never hold three copies"
+        },
+        {
+          "input": "abc\n",
+          "note": "three different letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaa\n",
+          "note": "exactly three copies of three letters"
+        },
+        {
+          "input": "aaaaaaaa\n",
+          "note": "one letter short of that"
+        },
+        {
+          "input": "abcabcxxxxxxxxxxabc\n",
+          "note": "third copy sits close to the first one"
+        },
+        {
+          "input": "abcxxxxxxxxxxabcabc\n",
+          "note": "third copy sits close to the last one"
+        },
+        {
+          "input": "abaabaab\n",
+          "note": "copies almost touch but overlap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz\n",
+          "note": "every letter only twice, answer zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random",
+          2
+        ],
+        [
+          2,
+          7,
+          "random",
+          2
+        ],
+        [
+          3,
+          9,
+          "random",
+          2
+        ],
+        [
+          4,
+          12,
+          "random",
+          2
+        ],
+        [
+          5,
+          15,
+          "random",
+          3
+        ],
+        [
+          6,
+          20,
+          "random",
+          2
+        ],
+        [
+          7,
+          30,
+          "random",
+          2
+        ],
+        [
+          8,
+          9,
+          "same"
+        ],
+        [
+          9,
+          17,
+          "same"
+        ],
+        [
+          10,
+          20,
+          "period",
+          2
+        ],
+        [
+          11,
+          24,
+          "period",
+          3
+        ],
+        [
+          12,
+          30,
+          "period",
+          4
+        ],
+        [
+          13,
+          21,
+          "fib"
+        ],
+        [
+          14,
+          30,
+          "fib"
+        ],
+        [
+          15,
+          24,
+          "morse"
+        ],
+        [
+          16,
+          20,
+          "uneven",
+          2
+        ],
+        [
+          17,
+          30,
+          "uneven",
+          3
+        ],
+        [
+          18,
+          26,
+          "uneven",
+          26
+        ],
+        [
+          19,
+          22,
+          "runs",
+          2
+        ],
+        [
+          20,
+          30,
+          "runs",
+          3
+        ],
+        [
+          21,
+          17,
+          "planted",
+          2
+        ],
+        [
+          22,
+          29,
+          "planted",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random",
+          2
+        ],
+        [
+          32,
+          50000,
+          "random",
+          3
+        ],
+        [
+          33,
+          50000,
+          "random",
+          26
+        ],
+        [
+          34,
+          50000,
+          "uneven",
+          26
+        ],
+        [
+          35,
+          50000,
+          "runs",
+          2
+        ],
+        [
+          36,
+          50000,
+          "planted",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "same"
+        ],
+        [
+          42,
+          49999,
+          "same"
+        ],
+        [
+          43,
+          50000,
+          "period",
+          1
+        ],
+        [
+          44,
+          50000,
+          "period",
+          6
+        ],
+        [
+          45,
+          50000,
+          "fib"
+        ],
+        [
+          46,
+          50000,
+          "morse"
+        ],
+        [
+          47,
+          50000,
+          "planted",
+          2
+        ],
+        [
+          48,
+          50000,
+          "uneven",
+          2
+        ],
+        [
+          49,
+          49998,
+          "runs",
+          3
+        ],
+        [
+          50,
+          50000,
+          "period",
+          25
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed pattern, which two of its occurrences would you always pick? What must the third one satisfy?",
+    "Take the first and the last occurrence. A third copy of length L fits if some occurrence x has x - first ≥ L and last - x ≥ L. The best x is the one nearest to the middle.",
+    "In sorted suffix order, patterns with the same set of occurrences form ranges with a span of lengths. For each such range, find the start positions just below and just above the middle."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4)",
+      "space": "O(n^2)",
+      "summary": "List every distinct block, then walk through the string and greedily take copies that do not touch; count the blocks that reach three."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n log n)",
+      "summary": "Build the suffix array and LCP values, walk the LCP intervals with a stack, and in each interval find the start position closest to the middle of its first and last start with a merge sort tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "signal-patterns-heard-three-ti-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The groups of sorted suffixes are closed one by one; only the groups of a, ab and ba add patterns, 4 in all.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "depth",
+          "parent",
+          "fit",
+          "left",
+          "total"
+        ],
+        "steps": {
+          "range": {
+            "caption": "A group of suffixes shares {depth} letters. Patterns longer than {parent} live here, and three clean copies fit up to length {fit}. Total is now {total}.",
+            "focus": {
+              "layer": "lcp",
+              "at": "left"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answer is {join($out)}."
+        },
+        "view": [
+          {
+            "id": "lcp",
+            "layer": "array",
+            "label": "common prefix of neighbouring sorted suffixes",
+            "value": "lcp"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "depth",
+              "parent",
+              "fit",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "When can a pattern be placed three times without overlap?",
+    "back": "Keep its first and last start. A third copy of length L fits if some start x has min(x - first, last - x) >= L; the best x is nearest to the middle. LCP intervals group all patterns, and a merge sort tree finds that x."
+  },
+  "related": [
+    "laddoo-for-children",
+    "kth-call-in-tree",
+    "unique-jersey-increments",
+    "boss-chain-depths"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen saaf copies",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s`.",
+      "output_format": "Ek integer print karo: alag-alag bharose wale patterns ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 50000`\n- `s` me sirf `a` se `z` letters hain",
+      "statement_rules": {
+        "output_when_empty": "Jab kisi pattern ki teen copies bina shared position ke na milein to 0 print karo."
+      },
+      "hints": [
+        "Ek fixed pattern ke liye kaunsi do occurrences hamesha lena theek hai? Teesri ko kya shart poori karni hogi?",
+        "Pehli aur aakhri occurrence lo. Length L ki teesri copy tab fit hoti hai jab koi occurrence x ho jiske liye x - first ≥ L aur last - x ≥ L. Sabse accha x beech ke sabse paas wala hai.",
+        "Sorted suffix order me, jin patterns ki occurrences ka set ek hi hai wo ek range aur lengths ka ek span banate hain. Har aisi range me beech se theek neeche aur theek upar wali start position dhoondo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har alag tukda list karo, phir string par chalkar greedy se na takraane wali copies lo; jo teen tak pahunchein unhe gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix array aur LCP banao, stack se LCP intervals par chalo, aur har interval me merge sort tree se wo start position dhoondo jo pehli aur aakhri start ke beech ke sabse paas ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bharose wale patterns a, b, ab aur ba hain. Pattern aba teen baar aata hai, par uski copies overlap karti hain."
+            },
+            {
+              "explanation": "Chhe letters me a ya aa ki teen saaf copies fit hoti hain. aaa ki teen copies ko nau chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "signal-patterns-heard-three-ti-run",
+          "alt": "Sample 1. Sorted suffixes ke groups ek-ek karke band hote hain; sirf a, ab aur ba wale groups patterns jodte hain, kul 4.",
+          "data": {
+            "steps": {
+              "range": {
+                "caption": "Suffixes ke ek group me {depth} letters common hain. Yahan {parent} se lambe patterns hain, aur teen saaf copies length {fit} tak fit hoti hain. Total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi pattern ki teen copies bina overlap kab ban sakti hain?",
+        "back": "Uski pehli aur aakhri start rakho. Length L ki teesri copy tab fit hai jab kisi start x par min(x - first, last - x) >= L; sabse accha x beech ke paas wala hai. LCP intervals saare patterns ko group karte hain, aur merge sort tree wo x dhoondta hai."
+      }
+    }
+  }
+}

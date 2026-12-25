@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * The course as the repository has it (content/launch/S0–S5), which is what
+ * The course as the repository has it (content/launch/S0, S1, …), which is what
  * staging should serve: the suite's answer key. Each item's stage comes from
  * here, and so do the hands-on exercises, the reference and wrong solutions T3
  * judges, and the hidden tests T4 makes sure never leave the server.
@@ -14,8 +14,11 @@ import { fileURLToPath } from "node:url";
  */
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-export const STAGES = ["S0", "S1", "S2", "S3", "S4", "S5"] as const;
-export type Stage = (typeof STAGES)[number];
+/** The course's stages: every S folder of content/launch, so a new stage is checked the day it is written. */
+export const STAGES: readonly string[] = readdirSync(join(ROOT, "content/launch"))
+  .filter((name) => /^S\d+$/.test(name))
+  .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+export type Stage = string;
 
 export interface RepoSolution {
   readonly role: string;
@@ -67,7 +70,10 @@ export interface RepoHandsOn {
 
 export interface Repo {
   readonly lessons: readonly RepoLesson[];
+  /** The course's problems, the reserved ones left out. */
   readonly problems: readonly RepoProblem[];
+  /** The problems kept for stage tests and contests: they open only inside one. */
+  readonly reserved: readonly { readonly stage: Stage; readonly slug: string }[];
   readonly handsOn: readonly RepoHandsOn[];
   /** Every title the course shows, in English and Hinglish: items, hands-on tasks, the course and its modules. Content, not the UI's own words. */
   readonly titles: readonly string[];
@@ -102,12 +108,13 @@ export function longEditorialFloor(problem: Pick<RepoProblem, "level" | "editori
 
 let cached: Repo | null = null;
 
-/** content/launch/S0–S5, read once per worker. */
+/** content/launch, read once per worker. A problem kept for a stage test or a contest goes to `reserved`, not to `problems`. */
 export function readRepo(root = ROOT): Repo {
   if (cached !== null && root === ROOT) return cached;
   const lessons: RepoLesson[] = [];
   const problems: RepoProblem[] = [];
   const handsOn: RepoHandsOn[] = [];
+  const reserved: { stage: Stage; slug: string }[] = [];
   const titles = new Set<string>();
   const title = (...values: unknown[]) => {
     for (const v of values) if (typeof v === "string" && v.trim() !== "") titles.add(v.trim());
@@ -146,6 +153,10 @@ export function readRepo(root = ROOT): Repo {
         const file = join(pdir, "item.json");
         if (!existsSync(file)) continue;
         const item = json(file);
+        if (item["reserved"] === true) {
+          reserved.push({ stage, slug: str(item["slug"]) });
+          continue;
+        }
         const checker = item["checker"] as Record<string, unknown> | undefined;
         const length = item["editorial_length"] as Record<string, unknown> | undefined;
         problems.push({
@@ -172,7 +183,7 @@ export function readRepo(root = ROOT): Repo {
       }
     }
   }
-  const repo = { lessons, problems, handsOn, titles: [...titles] };
+  const repo = { lessons, problems, reserved, handsOn, titles: [...titles] };
   if (root === ROOT) cached = repo;
   return repo;
 }
@@ -203,14 +214,18 @@ export function hiddenInputs(problem: RepoProblem): string[] {
   return testInputs(problem).hidden;
 }
 
-/** Chapters the curriculum plans after S5 (S6–S12): not live yet, so their lessons must not open. */
+/** Chapters the curriculum plans whose lesson is not written yet ("coming soon", with an outline): their lessons must not open. */
 export function laterChapters(root = ROOT): { readonly stage: string; readonly slug: string }[] {
   const course = json(join(root, "docs/content/curriculum/dsa-cp.json"));
   const out: { stage: string; slug: string }[] = [];
   for (const level of list(course["levels"])) {
     const stage = str(level["id"]);
-    if ((STAGES as readonly string[]).includes(stage)) continue;
-    for (const module of list(level["modules"])) for (const chapter of list(module["chapters"])) out.push({ stage, slug: str(chapter["slug"]) });
+    for (const module of list(level["modules"])) {
+      for (const chapter of list(module["chapters"])) {
+        const slug = str(chapter["slug"]);
+        if (!existsSync(join(root, "content/launch", stage, slug, "lesson/item.json"))) out.push({ stage, slug });
+      }
+    }
   }
   return out;
 }

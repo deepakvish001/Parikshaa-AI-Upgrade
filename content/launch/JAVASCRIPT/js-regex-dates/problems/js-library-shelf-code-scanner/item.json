@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-library-shelf-code-scanner",
+  "version": 1,
+  "title": "Two shelf scanners",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "regular-expressions"
+    ],
+    "patterns": [
+      "global-flag",
+      "last-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of resuming a global search from lastIndex.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is the text of shelf A, the second the text of shelf B (either may be empty). The third line holds `q`. Then `q` lines follow: `A next`, `B next`, `A seek p` or `B seek p`, where `p` is from `0` to the length of that text.",
+  "output_format": "For every `next` print `code start`, or `none`. If there is no `next` at all, print `-`.",
+  "constraints": "- `0 ≤ length of a text ≤ 2000`\n- `1 ≤ q ≤ 3000`\n- `texts hold letters, digits, spaces, commas and hyphens`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `-` when there is no `next`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shared-pattern.js"
+      },
+      "expect": "WA",
+      "why": "Both scanners use one global pattern, so they share one lastIndex."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-slices-the-text.js"
+      },
+      "expect": "WA",
+      "why": "Searching a slice forgets the character before the position, so half a word looks like a code."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stays-at-end.js"
+      },
+      "expect": "WA",
+      "why": "After a failed search the position is not set back to the start."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "CS101 and MA202\nPH303\n5\nA next\nB next\nA next\nA next\nA next\n",
+          "expected": "CS101 0\nPH303 0\nMA202 10\nnone\nCS101 0\n",
+          "explanation": "B's call does not move A. After `none`, A starts again from the beginning."
+        },
+        {
+          "input": "XAB123 CD456\nEF789\n3\nA seek 1\nA next\nB next\n",
+          "expected": "CD456 7\nEF789 0\n",
+          "explanation": "At index 1 stands `AB123`, but an `X` is just before it, so it is not a code."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "\n\n2\nA next\nB next\n",
+          "note": "empty texts"
+        },
+        {
+          "input": "AB123\n\n1\nA seek 0\n",
+          "note": "only a seek"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "AB123\nCD456\n3\nA seek 5\nA next\nA next\n",
+          "note": "seek to the very end"
+        },
+        {
+          "input": "zz AB123\nAB123\n2\nA seek 3\nA next\n",
+          "note": "code at the last five places"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "AB123 CD456\nAB123 CD456\n4\nA seek 1\nA next\nB seek 6\nB next\n",
+          "note": "seek inside a code"
+        },
+        {
+          "input": "AAB123 AB1234 1AB123 AB123x aAB123\nAB123-CD456,EF789\n4\nA next\nB next\nB next\nB next\n",
+          "note": "glued letters and digits"
+        },
+        {
+          "input": "AB111 AB222 AB333\nCD444 CD555\n8\nA next\nB next\nA next\nB next\nA next\nB next\nA next\nB next\n",
+          "note": "two scanners by turns"
+        },
+        {
+          "input": "AB123\n\n4\nA next\nA next\nA next\nA next\n",
+          "note": "none then again"
+        },
+        {
+          "input": "AB111 AB222\nx\n4\nA next\nA next\nA seek 0\nA next\n",
+          "note": "seek backwards"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "AB123\nAB123\n2\nA seek 2\nB seek 3\n",
+          "note": "no next at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          30,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          25,
+          "codes"
+        ],
+        [
+          5,
+          15,
+          40,
+          "codes"
+        ],
+        [
+          6,
+          20,
+          18,
+          "codes"
+        ],
+        [
+          7,
+          10,
+          30,
+          "glued"
+        ],
+        [
+          8,
+          15,
+          40,
+          "glued"
+        ],
+        [
+          9,
+          20,
+          60,
+          "glued"
+        ],
+        [
+          10,
+          6,
+          20,
+          "none"
+        ],
+        [
+          11,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          45,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          6,
+          "codes"
+        ],
+        [
+          15,
+          12,
+          50,
+          "mix"
+        ],
+        [
+          16,
+          18,
+          24,
+          "glued"
+        ],
+        [
+          17,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          30,
+          80,
+          "codes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          2000,
+          "codes"
+        ],
+        [
+          23,
+          2999,
+          2000,
+          "mix"
+        ],
+        [
+          24,
+          3000,
+          1999,
+          "glued"
+        ],
+        [
+          25,
+          3000,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          2000,
+          "codes"
+        ],
+        [
+          32,
+          3000,
+          2000,
+          "glued"
+        ],
+        [
+          33,
+          3000,
+          100,
+          "codes"
+        ],
+        [
+          34,
+          3000,
+          20,
+          "mix"
+        ],
+        [
+          35,
+          3000,
+          2000,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A regular expression with the `g` flag can start its search in the middle of a string.",
+    "Set `lastIndex` before `exec`, and save the new `lastIndex` in the object afterwards.",
+    "Each scanner needs its own position; cutting the text with `slice` hides the character before `p`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * length)",
+      "space": "O(length)",
+      "summary": "Try every start index from the position and check the five characters and both neighbours by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * length)",
+      "space": "O(length)",
+      "summary": "Each object owns a global pattern; lastIndex is set from the position and read back after exec."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `lastIndex` do on a pattern with the `g` flag?",
+    "back": "`exec` and `test` start there, set it past the match, and set it to 0 when nothing is found. It belongs to the pattern object."
+  },
+  "related": [
+    "js-library-remarks-in-angle-marks",
+    "js-read-the-railway-ticket-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do shelf scanners",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line shelf A ka text hai, doosri shelf B ka (koi bhi khaali ho sakta hai). Teesri line mein `q` hai. Phir `q` lines: `A next`, `B next`, `A seek p` ya `B seek p`, jahan `p` `0` se us text ki length tak hai.",
+      "output_format": "Har `next` ke liye `code start` print karo, ya `none`. Agar ek bhi `next` nahi hai to `-` print karo.",
+      "constraints": "- `0 ≤ length of a text ≤ 2000`\n- `1 ≤ q ≤ 3000`\n- `texts hold letters, digits, spaces, commas and hyphens`",
+      "statement_rules": {
+        "output_when_empty": "Koi `next` na ho to `-` print karo."
+      },
+      "hints": [
+        "`g` flag wala regular expression apni search string ke beech se shuru kar sakta hai.",
+        "`exec` se pehle `lastIndex` set karo, aur baad mein naya `lastIndex` object mein save karo.",
+        "Har scanner ko apni position chahiye; `slice` se text kaatoge to `p` se pehle wala character chhup jaayega."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Position se har start index try karo aur paanch characters aur dono padosi haath se jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har object ka apna global pattern hai; lastIndex position se set hota hai aur exec ke baad wapas padha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "B ka call A ko nahi hilata. `none` ke baad A phir shuru se chalta hai."
+            },
+            {
+              "explanation": "Index 1 par `AB123` hai, par uske theek pehle `X` hai, isliye wo code nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`g` flag wale pattern par `lastIndex` kya karta hai?",
+        "back": "`exec` aur `test` wahin se shuru karte hain, use match ke baad le jaate hain, aur kuch na mile to 0 kar dete hain. Wo pattern object ka hota hai."
+      }
+    }
+  }
+}

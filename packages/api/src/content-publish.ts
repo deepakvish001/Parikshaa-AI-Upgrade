@@ -127,7 +127,7 @@ export const NOT_ON_LEARN: Partial<Record<ContentType, string>> = {
 
 const LESSON_BODY_MAX = 200_000;
 
-const FENCE: Record<string, string> = { c: "c", cpp: "cpp", java: "java", python: "python", javascript: "javascript", sql: "sql" };
+const FENCE: Record<string, string> = { c: "c", cpp: "cpp", java: "java", python: "python", javascript: "javascript", sql: "sql", bash: "bash" };
 
 /**
  * A problem's tags, once each: `first` (an MCQ's section and topic, a lesson's course), then the item's topics, patterns
@@ -555,7 +555,8 @@ function dsa(original: DsaItem, built: Built, format: TextFormat, drawn: Readonl
     stem: item.statement,
     maxScore: 10,
     rubric: [],
-    language: "python",
+    // A language track's problem is in its own language alone.
+    language: item.languages.includes("python") ? "python" : item.languages[0]!,
     languages: [...item.languages],
     starters: { ...item.starters } as Record<string, string>,
     inputFormat: item.input_format,

@@ -3,7 +3,11 @@
 # Modes: random (default),
 #        mixed (half the orders print fast and pack slowly, half the other way: shortest-print-first fails),
 #        ratio (pairs like (x, 2x) and (2x, 4x): sorting by print - pack fails),
-#        equal (many orders with print = pack).
+#        equal (many orders with print = pack),
+#        backhalf (every order prints slower than it packs: the order by longest pack decides,
+#                  so sorting that group the wrong way fails),
+#        longpack (short and long orders that all pack slower than they print: sorting by
+#                  longest pack first fails).
 import random
 import sys
 
@@ -29,6 +33,18 @@ for _ in range(t):
         for _ in range(n):
             x = rng.randint(1, maxv)
             os_.append((x, x) if rng.random() < 0.6 else (x, rng.randint(1, maxv)))
+    elif mode == "backhalf":
+        for _ in range(n):
+            y = rng.randint(1, max(1, maxv // 2))
+            os_.append((rng.randint(y + 1, maxv), y))
+    elif mode == "longpack":
+        for _ in range(n):
+            if rng.random() < 0.5:
+                x = rng.randint(1, max(1, maxv // 100))
+                os_.append((x, rng.randint(max(x + 1, maxv // 4), max(x + 1, maxv // 2))))
+            else:
+                x = rng.randint(max(1, maxv // 2), max(1, maxv * 3 // 5))
+                os_.append((x, rng.randint(max(x + 1, maxv * 4 // 5), maxv)))
     else:
         os_ = [(rng.randint(1, maxv), rng.randint(1, maxv)) for _ in range(n)]
     rng.shuffle(os_)

@@ -5,6 +5,8 @@
 #   weak    many helpers too weak for anything
 #   rich    pays near the top of the range (the total passes 2^31)
 #   tie     few different needs and pays (many ties)
+#   exact   the strengths are the needs in another order (n = m), all different: every student is
+#           exactly strong enough for one chore, so "<" instead of "<=" loses pay
 import random
 import sys
 
@@ -29,6 +31,11 @@ elif mode == "tie":
     r = [rng.choice([1, maxv // 2, maxv]) for _ in range(n)]
     p = [rng.choice([1, 2, maxv]) for _ in range(n)]
     s = [rng.choice([1, maxv // 2, maxv]) for _ in range(m)]
+elif mode == "exact":
+    r = rng.sample(range(1, maxv + 1), n)
+    p = [rng.randint(1, maxv) for _ in range(n)]
+    s = [r[i % n] for i in range(m)]
+    rng.shuffle(s)
 else:
     r = [rng.randint(1, maxv) for _ in range(n)]
     p = [rng.randint(1, maxv) for _ in range(n)]

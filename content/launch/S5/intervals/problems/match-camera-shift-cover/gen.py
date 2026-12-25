@@ -7,7 +7,8 @@
 #   late    like cover, then every shift starts at least 1 minute later (minute 0 is not covered: -1)
 #   stairs  shifts that start 1 apart and are long: a learner who takes every shift that reaches further counts too many
 #   chain   n short steps that are all needed (answer n: rescanning every shift each round times out)
-#   mix     each case picks one of the modes above
+#   short   an exact chain that stops 1 minute before T (no shift reaches the end: -1)
+#   mix     each case picks one of the modes above except short
 import random
 import sys
 
@@ -69,6 +70,9 @@ def one(n, T, mode):
             else:
                 out.append([l, r])
         return out[:max(1, n)] if out else [[c + 1, c + 2]]
+    if mode == "short":
+        res = chain(n, T, True)
+        return [[l, min(r, T - 1)] for l, r in res if l < T - 1]
     if mode == "late":
         res = chain(n, T, False)
         sh = rng.randint(1, 3)

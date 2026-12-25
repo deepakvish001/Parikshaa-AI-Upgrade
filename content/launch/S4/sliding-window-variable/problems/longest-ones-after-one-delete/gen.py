@@ -8,6 +8,8 @@
 #   blocks   - runs of '1' of length 1..param, each followed by 1 or 2 '0's
 #   pairs    - runs of '1' split by single '0's, with 1 long pair of runs hidden in the middle
 #   alt      - 1010... (every window with 1 zero is short)
+#   tail     - short runs of '1' split by '00', then at the very end 2 long runs joined by 1 '0'
+#   gaps     - runs of '1' of length param split by '00': runs on the 2 sides of a '00' cannot join
 import random
 import sys
 
@@ -56,6 +58,16 @@ elif mode == "pairs":
         s[m + a] = "0"
 elif mode == "alt":
     s = ["1" if i % 2 == 0 else "0" for i in range(n)]
+elif mode == "tail":
+    s = []
+    while len(s) < n:
+        s += ["1"] * rng.randint(1, 20) + ["0", "0"]
+    s = s[: n - 2001] + ["0", "0"] + ["1"] * 1000 + ["0"] + ["1"] * 998
+elif mode == "gaps":
+    s = []
+    while len(s) < n:
+        s += ["1"] * param + ["0", "0"]
+    s = s[:n]
 else:
     raise SystemExit("unknown mode " + mode)
 

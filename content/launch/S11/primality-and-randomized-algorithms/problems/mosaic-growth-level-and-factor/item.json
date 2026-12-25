@@ -1,0 +1,658 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mosaic-growth-level-and-factor",
+  "version": 1,
+  "title": "Which level is this mosaic?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "number-theory",
+      "primality",
+      "math"
+    ],
+    "patterns": [
+      "miller-rabin",
+      "integer-kth-root"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a mosaic that grows by a fixed prime factor, with our own numbers and tests; testing whether a number is a prime power is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 501
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `t`, the number of mosaics. Each of the next `t` lines has one integer `N`.",
+  "output_format": "For every mosaic print one line with `p` and `k`, or `-1 -1`.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ N ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "N",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For N = 1 print -1 -1, because k must be at least 1.",
+    "no_answer": "Print -1 -1 when N is not a power of one prime."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-cut-down.py"
+      },
+      "expect": "WA",
+      "why": "Takes int() of the floating point root without correcting it, so an exact cube or higher power is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fermat-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses the Fermat test with base 2 as the primality test, so numbers like 341 are taken for primes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-four-bases.py"
+      },
+      "expect": "WA",
+      "why": "Runs Miller-Rabin only with the bases 2, 3, 5 and 7, which 3215031751 passes although it is not a prime."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-small-exponent.py"
+      },
+      "expect": "WA",
+      "why": "Tries small exponents first and gives up at the first exact root, so p^4 is rejected because p^2 is not prime."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trial-division.py"
+      },
+      "expect": "TLE",
+      "why": "Looks for the smallest divisor up to the square root, about 10^9 steps for a large prime."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n8\n49\n36\n13\n1\n",
+          "expected": "2 3\n7 2\n-1 -1\n13 1\n-1 -1\n",
+          "explanation": "8 is 2^3 and 49 is 7^2. 36 is 6^2, but 6 is not a prime. 13 is a prime, so it is one level. 1 needs k = 0, which is not allowed."
+        },
+        {
+          "input": "3\n1024\n100\n243\n",
+          "expected": "2 10\n-1 -1\n3 5\n",
+          "explanation": "1024 is 2^10 and 243 is 3^5. 100 has the two primes 2 and 5, so no single factor works."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one tile"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "two tiles"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n576460752303423488\n1000000000000000000\n",
+          "note": "the largest power of two"
+        },
+        {
+          "input": "2\n999999999999999989\n450283905890997363\n",
+          "note": "largest prime below 10^18 and a large power of 3"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n341\n561\n2047\n1194649\n12327121\n",
+          "note": "base-2 pseudoprimes, also as squares"
+        },
+        {
+          "input": "6\n1373653\n25326001\n3215031751\n2152302898747\n3474749660383\n341550071728321\n",
+          "note": "strong pseudoprimes to several bases"
+        },
+        {
+          "input": "5\n125\n343\n1000\n3125\n1953125\n",
+          "note": "exact cubes and fifth powers that float roots miss"
+        },
+        {
+          "input": "4\n81\n2401\n15625\n1296\n",
+          "note": "fourth and sixth powers"
+        },
+        {
+          "input": "4\n999966000289\n999966000288\n999966000290\n999962000357\n",
+          "note": "squares of large primes and their neighbours"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1\n6\n12\n100\n999999999999999999\n1000000000000000000\n",
+          "note": "every answer is -1 -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          "small"
+        ],
+        [
+          2,
+          30,
+          "small"
+        ],
+        [
+          3,
+          40,
+          "small"
+        ],
+        [
+          4,
+          50,
+          "small"
+        ],
+        [
+          5,
+          60,
+          "small"
+        ],
+        [
+          6,
+          100,
+          "small"
+        ],
+        [
+          7,
+          200,
+          "small"
+        ],
+        [
+          8,
+          20,
+          "powers"
+        ],
+        [
+          9,
+          30,
+          "powers"
+        ],
+        [
+          10,
+          40,
+          "powers"
+        ],
+        [
+          11,
+          50,
+          "powers"
+        ],
+        [
+          12,
+          60,
+          "powers"
+        ],
+        [
+          13,
+          30,
+          "semi"
+        ],
+        [
+          14,
+          40,
+          "semi"
+        ],
+        [
+          15,
+          50,
+          "semi"
+        ],
+        [
+          16,
+          20,
+          "pseudo"
+        ],
+        [
+          17,
+          100,
+          "small"
+        ],
+        [
+          18,
+          100,
+          "powers"
+        ],
+        [
+          19,
+          100,
+          "semi"
+        ],
+        [
+          20,
+          10,
+          "small"
+        ],
+        [
+          21,
+          80,
+          "powers"
+        ],
+        [
+          22,
+          80,
+          "small"
+        ],
+        [
+          23,
+          60,
+          "semi"
+        ],
+        [
+          24,
+          15,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "bigpow"
+        ],
+        [
+          32,
+          1000,
+          "near"
+        ],
+        [
+          33,
+          1000,
+          "small"
+        ],
+        [
+          34,
+          1000,
+          "powers"
+        ],
+        [
+          35,
+          1000,
+          "bigsquare"
+        ],
+        [
+          36,
+          1000,
+          "bigsemi"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          "bigprime"
+        ],
+        [
+          42,
+          1000,
+          "bigprime"
+        ],
+        [
+          43,
+          1000,
+          "bigsquare"
+        ],
+        [
+          44,
+          1000,
+          "cube"
+        ],
+        [
+          45,
+          1000,
+          "pseudo"
+        ],
+        [
+          46,
+          1000,
+          "bigpow"
+        ],
+        [
+          47,
+          1000,
+          "edge"
+        ],
+        [
+          48,
+          1000,
+          "bigsemi"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`p` can be huge, but then `k` is small. How many different values can `k` have at all?",
+    "For a fixed `k` there is only one possible `p`: the `k`-th root of `N`, and it must be exact.",
+    "Try `k` from large to small, take the first exact root, and test that one number for primality with a test that is exact for 64-bit values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · sqrt(N))",
+      "space": "O(1)",
+      "summary": "Find the smallest divisor of N by trial, divide it out as often as possible, and check that only 1 is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t · log^3 N)",
+      "space": "O(1)",
+      "summary": "For k from 59 down to 1 take the exact integer k-th root. At the first exact one, run a deterministic Miller-Rabin test on the root."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mosaic-growth-level-and-factor-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each number the program finds the largest exact power and tests the root.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "k",
+          "r",
+          "data"
+        ],
+        "steps": {
+          "root": {
+            "caption": "N = {n} is exactly {r} to the power {k}. No larger power fits, so only {r} has to be tested for primality.",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          }
+        },
+        "end": {
+          "caption": "One line was printed for each mosaic."
+        },
+        "view": [
+          {
+            "id": "data",
+            "layer": "array",
+            "label": "the numbers N |",
+            "value": "data"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you check quickly whether N up to 10^18 equals p^k with p prime?",
+    "back": "k is below 60. For each k from large to small take the exact integer k-th root; at the first exact one test the root with deterministic Miller-Rabin."
+  },
+  "related": [
+    "repeated-squaring-steps",
+    "divisor-sum-from-factorization"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ye mosaic kis level ka hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `t` hai, mosaics ki ginti. Agli `t` lines me har ek me ek integer `N` hai.",
+      "output_format": "Har mosaic ke liye ek line me `p` aur `k` print karo, ya `-1 -1`.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ N ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "N = 1 ke liye -1 -1 print karo, kyunki k kam se kam 1 hona chahiye.",
+        "no_answer": "Jab N kisi ek prime ki power na ho to -1 -1 print karo."
+      },
+      "hints": [
+        "`p` bahut bada ho sakta hai, par tab `k` chhota hota hai. `k` ki kul kitni values ho sakti hain?",
+        "Ek fixed `k` ke liye sirf ek hi `p` possible hai: `N` ka `k`-th root, aur wo exact hona chahiye.",
+        "`k` ko bade se chhote try karo, pehla exact root lo, aur us ek number ko aisi primality test se jaancho jo 64-bit values par exact ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Trial se N ka sabse chhota divisor dhoondo, use jitni baar ho sake divide karo, aur dekho ki sirf 1 bacha."
+        },
+        {
+          "name": "optimal",
+          "summary": "k ko 59 se 1 tak lo aur exact integer k-th root nikalo. Pehle exact root par deterministic Miller-Rabin test chalao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "8 = 2^3 aur 49 = 7^2 hai. 36 = 6^2 hai, par 6 prime nahi. 13 prime hai, to ek level. 1 ke liye k = 0 chahiye, jo allowed nahi."
+            },
+            {
+              "explanation": "1024 = 2^10 aur 243 = 3^5 hai. 100 me do primes 2 aur 5 hain, to ek factor se kaam nahi chalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mosaic-growth-level-and-factor-run",
+          "alt": "Pehla sample. Har number ke liye program sabse badi exact power dhoondhta hai aur root ko jaanchta hai.",
+          "data": {
+            "steps": {
+              "root": {
+                "caption": "N = {n} theek {r} ki power {k} hai. Isse badi power fit nahi hoti, to sirf {r} ko prime test karna hai."
+              }
+            },
+            "end": {
+              "caption": "Har mosaic ke liye ek line print hui."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "N (10^18 tak) p^k hai ya nahi, p prime, ye jaldi kaise check karoge?",
+        "back": "k 60 se kam hai. k ko bade se chhote lo aur exact integer k-th root nikalo; pehle exact root ko deterministic Miller-Rabin se jaancho."
+      }
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-weather-monsoon-table",
+  "version": 1,
+  "title": "The district monsoon table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation"
+    ],
+    "patterns": [
+      "rank-aggregated-totals",
+      "left-join"
+    ],
+    "extra": [
+      "ties",
+      "null-handling",
+      "date-filter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The weather office publishes a **monsoon table** for each district: which of its stations caught the most rain between `'2026-06-01'` and `'2026-09-30'`, both days included.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | TEXT, primary key | Like `'WS001'` |\n| `station` | TEXT, not null | Station name |\n| `district` | TEXT, not null | |\n\n`readings` (primary key `(station_id, read_on)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | TEXT, not null | |\n| `read_on` | TEXT, not null | ISO date |\n| `rain_mm` | INTEGER | Rain that day in mm; **NULL if the gauge failed** |\n\nA station's `total_mm` is the sum of its known readings inside the season, and 0 if it has none. `district_place` is 1 plus the number of stations in the same district with a larger total, so equal totals share a place and the next place is skipped.\n\n**Task:** return **every** station with `district`, `station_id`, `station`, `total_mm` and `district_place`. Sort by `district`, then `district_place`, then `station_id`, all ascending.",
+  "schema_sql": "CREATE TABLE stations (\n  station_id TEXT PRIMARY KEY,\n  station TEXT NOT NULL,\n  district TEXT NOT NULL\n);\nCREATE TABLE readings (\n  station_id TEXT NOT NULL REFERENCES stations(station_id),\n  read_on TEXT NOT NULL,\n  rain_mm INTEGER,\n  PRIMARY KEY (station_id, read_on)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stations VALUES ('WS001', 'Fort', 'Konkan'), ('WS002', 'Ghat', 'Konkan'), ('WS003', 'Lake', 'Konkan'), ('WS004', 'Mill', 'Vidarbha');\nINSERT INTO readings VALUES ('WS001', '2026-06-10', 40), ('WS001', '2026-07-02', 50), ('WS002', '2026-06-10', 120), ('WS002', '2026-08-15', 60), ('WS003', '2026-05-30', 300), ('WS003', '2026-09-30', 90), ('WS004', '2026-07-01', 35), ('WS004', '2026-07-02', NULL);",
+      "explanation": "Ghat has 120 + 60 = 180. Fort has 90 and Lake has 90 (its 300 mm fell in May), so both are second. Mill's NULL adds nothing.",
+      "expected": "Konkan\tWS002\tGhat\t180\t1\nKonkan\tWS001\tFort\t90\t2\nKonkan\tWS003\tLake\t90\t2\nVidarbha\tWS004\tMill\t35\t1\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "failed-gauges",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO stations VALUES ('WS001', 'Stn 01', 'A'), ('WS002', 'Stn 02', 'A'), ('WS003', 'Stn 03', 'A');\nINSERT INTO readings VALUES ('WS001', '2026-07-01', NULL), ('WS001', '2026-07-02', NULL), ('WS002', '2026-07-01', NULL), ('WS002', '2026-07-02', 5), ('WS003', '2026-07-01', 0);"
+    },
+    {
+      "id": "joint-leaders",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO stations VALUES ('WS001', 'Stn 01', 'A'), ('WS002', 'Stn 02', 'A'), ('WS003', 'Stn 03', 'A'), ('WS004', 'Stn 04', 'A'), ('WS005', 'Stn 05', 'B'), ('WS006', 'Stn 06', 'B');\nINSERT INTO readings VALUES ('WS001', '2026-07-01', 50), ('WS002', '2026-07-02', 50), ('WS003', '2026-07-03', 20), ('WS003', '2026-07-04', 30), ('WS004', '2026-07-01', 10), ('WS005', '2026-07-01', 7), ('WS006', '2026-07-01', 7);"
+    },
+    {
+      "id": "same-rain-every-day",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO stations VALUES ('WS001', 'Stn 01', 'A'), ('WS002', 'Stn 02', 'A'), ('WS003', 'Stn 03', 'B');\nINSERT INTO readings VALUES ('WS001', '2026-07-01', 10), ('WS001', '2026-07-02', 10), ('WS001', '2026-07-03', 10), ('WS001', '2026-07-04', 10), ('WS002', '2026-07-01', 10), ('WS002', '2026-07-02', 10), ('WS002', '2026-07-03', 10), ('WS003', '2026-07-01', 10), ('WS003', '2026-07-02', 10), ('WS003', '2026-07-03', 10), ('WS003', '2026-07-04', 10);"
+    },
+    {
+      "id": "stations-without-readings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO stations VALUES ('WS001', 'Stn 01', 'A'), ('WS002', 'Stn 02', 'A'), ('WS003', 'Stn 03', 'B');\nINSERT INTO readings VALUES ('WS001', '2026-10-02', 80);"
+    },
+    {
+      "id": "season-boundaries",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stations VALUES ('WS001', 'Stn 01', 'A'), ('WS002', 'Stn 02', 'A'), ('WS003', 'Stn 03', 'A'), ('WS004', 'Stn 04', 'A');\nINSERT INTO readings VALUES ('WS001', '2026-05-31', 500), ('WS001', '2026-06-01', 10), ('WS002', '2026-09-30', 11), ('WS002', '2026-10-01', 500), ('WS003', '2025-07-15', 900), ('WS004', '2026-06-30', 12);"
+    },
+    {
+      "id": "one-station-per-district",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stations VALUES ('WS001', 'Stn 01', 'C'), ('WS002', 'Stn 02', 'A'), ('WS003', 'Stn 03', 'B');\nINSERT INTO readings VALUES ('WS001', '2026-07-01', 1), ('WS002', '2026-07-01', 0);"
+    },
+    {
+      "id": "state-network",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 5 30 1500"
+      }
+    },
+    {
+      "id": "dense-network",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 8 90 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-larger.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-date-in-where.sql"
+      },
+      "why": "The date condition in WHERE removes stations with no season reading."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-total.sql"
+      },
+      "why": "A station with no known reading shows NULL instead of 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-dense-places.sql"
+      },
+      "why": "DENSE_RANK does not skip places after equal totals."
+    }
+  ],
+  "starter": "-- district, station_id, station, total_mm, district_place for every station.\nSELECT district, station_id, station, 0 AS total_mm, 1 AS district_place\nFROM stations;",
+  "hints": [
+    "First get one monsoon total per station, then compare the totals inside a district.",
+    "Keep silent stations: start from `stations`, put the date condition in `ON`, and turn a missing sum into 0.",
+    "After `GROUP BY` in a CTE, use `RANK() OVER (PARTITION BY district ORDER BY total_mm DESC)`."
+  ],
+  "approaches": [
+    {
+      "name": "Group, then rank",
+      "summary": "Sum each station with a LEFT JOIN, then rank the totals inside each district."
+    },
+    {
+      "name": "Count larger totals",
+      "summary": "Sum with a subquery and count the district totals that are larger."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you rank groups by their totals and keep empty groups?",
+    "back": "LEFT JOIN with the row filter in ON, GROUP BY, COALESCE the sum, then a window ranking over the totals."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "District ka monsoon table",
+      "stem": "Weather office har district ka **monsoon table** chhapta hai: `'2026-06-01'` se `'2026-09-30'` tak (dono din shamil) us district ke kis station par sabse zyada baarish hui.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | TEXT, primary key | Jaise `'WS001'` |\n| `station` | TEXT, not null | Station ka naam |\n| `district` | TEXT, not null | |\n\n`readings` (primary key `(station_id, read_on)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | TEXT, not null | |\n| `read_on` | TEXT, not null | ISO date |\n| `rain_mm` | INTEGER | Us din ki baarish mm me; **NULL agar gauge kharab tha** |\n\nStation ka `total_mm` season ke andar ki pata readings ka sum hai, aur koi na ho to 0. `district_place` hai 1 plus usi district ke un stations ki ginti jinka total bada hai, yaani barabar totals ek place share karte hain aur agli place skip hoti hai.\n\n**Task:** **har** station ko `district`, `station_id`, `station`, `total_mm` aur `district_place` ke saath return karo. `district`, phir `district_place`, phir `station_id`, sab ascending sort karo.",
+      "hints": [
+        "Pehle har station ka ek monsoon total nikalo, phir district ke andar totals compare karo.",
+        "Bina reading wale stations rakho: `stations` se shuru karo, date condition `ON` me rakho, aur gayab sum ko 0 banao.",
+        "CTE me `GROUP BY` ke baad `RANK() OVER (PARTITION BY district ORDER BY total_mm DESC)` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Group, then rank",
+          "summary": "LEFT JOIN se har station ka sum nikalo, phir har district me totals ko rank do."
+        },
+        {
+          "name": "Count larger totals",
+          "summary": "Subquery se sum nikalo aur district ke bade totals gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Groups ko unke totals se rank karte hue khali groups kaise rakhte hain?",
+        "back": "Row filter ON me rakhkar LEFT JOIN, GROUP BY, sum par COALESCE, phir totals par window ranking."
+      }
+    }
+  }
+}

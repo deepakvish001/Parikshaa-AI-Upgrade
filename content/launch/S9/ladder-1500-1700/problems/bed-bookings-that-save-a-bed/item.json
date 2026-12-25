@@ -1,0 +1,617 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bed-bookings-that-save-a-bed",
+  "version": 1,
+  "title": "The booking that can save a bed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting"
+    ],
+    "patterns": [
+      "sweep-line",
+      "peak-interval-containment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of day-care bed bookings, with our own numbers and tests; sweeping interval ends is a classic idea, here we ask which single cancellation lowers the peak.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The rating plan and the S9 ladder",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `l` and `r`.",
+  "output_format": "Print two integers: the number of beds needed now, and the number of bookings that would lower it.",
+  "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ l < r ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 999999999
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "larger than l"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The second number is 0 when no single cancellation helps.",
+    "ties": "Two equal bookings are counted separately."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-peak-only.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the first stretch at full load and counts bookings that cover it, so a later full stretch is forgotten."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-starts-before-ends.cpp"
+      },
+      "expect": "WA",
+      "why": "At one minute it handles a start before an end, so a bed that is handed over is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancel-each-one.py"
+      },
+      "expect": "TLE",
+      "why": "Cancels every booking in turn and sweeps again, about n times more work than needed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 5\n3 8\n6 9\n",
+          "expected": "2 1\n",
+          "explanation": "Two beds are needed, in minutes 3 to 5 and 6 to 8. Only the booking from 3 to 8 covers both stretches."
+        },
+        {
+          "input": "2\n2 4\n4 6\n",
+          "expected": "1 0\n",
+          "explanation": "The bed passes over at minute 4, so one bed is enough. Cancelling one booking still leaves the other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1\n",
+          "note": "one booking"
+        },
+        {
+          "input": "2\n3 7\n3 7\n",
+          "note": "two equal bookings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1000000000\n",
+          "note": "whole range"
+        },
+        {
+          "input": "2\n0 999999999\n999999999 1000000000\n",
+          "note": "touching at the far end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 100\n1 3\n2 4\n10 12\n11 13\n",
+          "note": "two full stretches, one booking covers both"
+        },
+        {
+          "input": "4\n1 3\n2 4\n10 12\n11 13\n",
+          "note": "two full stretches, nobody covers both"
+        },
+        {
+          "input": "4\n1 9\n1 9\n1 9\n0 10\n",
+          "note": "many equal and one long"
+        },
+        {
+          "input": "3\n0 10\n2 8\n4 6\n",
+          "note": "nested"
+        },
+        {
+          "input": "4\n0 5\n5 9\n9 12\n0 12\n",
+          "note": "handover chain with one long booking"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n",
+          "note": "every booking helps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          5,
+          "small"
+        ],
+        [
+          4,
+          6,
+          "small"
+        ],
+        [
+          5,
+          7,
+          "small"
+        ],
+        [
+          6,
+          8,
+          "small"
+        ],
+        [
+          7,
+          9,
+          "small"
+        ],
+        [
+          8,
+          10,
+          "small"
+        ],
+        [
+          9,
+          11,
+          "small"
+        ],
+        [
+          10,
+          12,
+          "small"
+        ],
+        [
+          11,
+          3,
+          "small"
+        ],
+        [
+          12,
+          4,
+          "small"
+        ],
+        [
+          13,
+          5,
+          "small"
+        ],
+        [
+          14,
+          6,
+          "chain"
+        ],
+        [
+          15,
+          5,
+          "nested"
+        ],
+        [
+          16,
+          5,
+          "two"
+        ],
+        [
+          17,
+          14,
+          "small"
+        ],
+        [
+          18,
+          16,
+          "small"
+        ],
+        [
+          19,
+          4,
+          "small"
+        ],
+        [
+          20,
+          2,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          "wide"
+        ],
+        [
+          22,
+          40000,
+          "wide"
+        ],
+        [
+          23,
+          39999,
+          "wide"
+        ],
+        [
+          24,
+          40000,
+          "late"
+        ],
+        [
+          25,
+          30000,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "nested"
+        ],
+        [
+          32,
+          40000,
+          "chain"
+        ],
+        [
+          33,
+          40000,
+          "same"
+        ],
+        [
+          34,
+          39998,
+          "two"
+        ],
+        [
+          35,
+          40000,
+          "late"
+        ],
+        [
+          36,
+          40000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cancelling a booking lowers the count only at the minutes that booking covers.",
+    "So a useful booking must cover every minute where the ward is at its fullest.",
+    "Sweep the sorted ends. Find the first minute at full load and the last moment it ends. A useful booking contains both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "Cancel each booking in turn and find the peak of the rest again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sweep the ends once to get the peak, its first start and its last finish. Count the bookings that contain that whole stretch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "bed-bookings-that-save-a-bed-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The sorted ends are read one by one. The load reaches 2 at minute 3 and again at minute 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "events",
+          "time",
+          "change",
+          "cur",
+          "peak",
+          "first",
+          "last"
+        ],
+        "steps": {
+          "sweep": {
+            "caption": "At minute {time} the change is {change}, so {cur} beds are busy now.",
+            "focus": {
+              "layer": "events",
+              "at": "k, 0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only one booking covers both full stretches."
+        },
+        "view": [
+          {
+            "id": "events",
+            "layer": "grid",
+            "label": "sorted ends as minute and change",
+            "value": "events"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cur",
+              "peak",
+              "first",
+              "last"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "When does removing one interval lower the maximum overlap?",
+    "back": "Only when it covers every point of maximum overlap. Find the first and the last such point with a sweep and count the intervals that contain both. O(n log n)."
+  },
+  "related": [
+    "ward-nurses-for-every-hour",
+    "shortest-restock-run-two-each"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo booking jo ek bed bacha sakti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me har ek me do integers `l` aur `r` hain.",
+      "output_format": "Do integers print karo: abhi kitne beds chahiye, aur kitni bookings ise kam kar sakti hain.",
+      "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ l < r ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi akeli cancellation madad nahi karti to doosra number 0 hai.",
+        "ties": "Do bilkul same bookings alag alag gini jaati hain."
+      },
+      "hints": [
+        "Booking cancel karne se count sirf un minutes par ghatta hai jinhe wo booking cover karti hai.",
+        "Isliye kaam ki booking ko har wo minute cover karna hoga jahan ward sabse zyada bhara hai.",
+        "Sorted ends par sweep karo. Full load ka pehla minute aur aakhri khatam hone ka pal nikaalo. Kaam ki booking dono ko samet leti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har booking ko baari baari cancel karke baaki ka peak dobara nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ends par ek sweep se peak, uska pehla start aur aakhri end nikaalo. Jo bookings us poore hisse ko sametti hain unhe gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do beds chahiye, minute 3 se 5 aur 6 se 8 ke beech. Sirf 3 se 8 wali booking dono hisson ko cover karti hai."
+            },
+            {
+              "explanation": "Minute 4 par bed agle ko mil jaata hai, to ek bed kaafi hai. Ek booking cancel karo to doosri phir bhi bachti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bed-bookings-that-save-a-bed-run",
+          "alt": "Pehla sample. Sorted ends ek ek karke padhe jaate hain. Load minute 3 par aur phir minute 6 par 2 hota hai.",
+          "data": {
+            "steps": {
+              "sweep": {
+                "caption": "Minute {time} par change {change} hai, to ab {cur} beds busy hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf ek booking dono full hisson ko cover karti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek interval hatane se maximum overlap kab ghatta hai?",
+        "back": "Sirf tab jab wo maximum overlap wale har point ko cover kare. Sweep se pehla aur aakhri aisa point nikaalo aur dono ko sametne wale intervals gino. O(n log n)."
+      }
+    }
+  }
+}

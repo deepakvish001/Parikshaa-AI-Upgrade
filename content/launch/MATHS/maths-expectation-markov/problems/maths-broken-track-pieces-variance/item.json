@@ -1,0 +1,717 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-broken-track-pieces-variance",
+  "version": 1,
+  "title": "How unsteady is the broken rail network",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "maths",
+      "probability",
+      "trees"
+    ],
+    "patterns": [
+      "variance",
+      "covariance",
+      "indicator-variables"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway monsoon story and tests; the variance of a sum of indicator variables is a classic idea, here for the number of pieces of a tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Probability",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `n` integers `p[1..n]`. If `n > 1`, the third line has `n - 1` integers: the parents of stations `2..n`. Station `i` has a track to its parent, and the parent's number is smaller than `i`.",
+  "output_format": "One integer: the variance modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ p[i] ≤ 100`\n- `1 ≤ parent of station i < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percent"
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 79999,
+      "note": "smaller than the station"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If X is always the same number, the variance is 0, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tracks-seen-as-independent.py"
+      },
+      "expect": "WA",
+      "why": "Treats two tracks that share a station as independent, so their covariance is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-station-track-link-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a station and a track touching it move together, so the minus part of the variance is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pair-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Counts each pair of neighbouring tracks only once, but a variance needs both orders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-own-variances.py"
+      },
+      "expect": "WA",
+      "why": "Adds only the variance of every station and track, as if nothing depended on anything else."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-of-tracks.py"
+      },
+      "expect": "TLE",
+      "why": "Loops over every pair of tracks at a station, which is billions of steps at one big junction."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n100 100 50 100 100\n1 2 3 4\n",
+          "expected": "748683265\n",
+          "explanation": "Only station 3 can close. X is 1 when it is open and 2 when it is closed, each with chance 1/2. So the variance is 1/4, which is 748683265 modulo 998244353."
+        },
+        {
+          "input": "2\n50 50\n1\n",
+          "expected": "811073537\n",
+          "explanation": "X is 0 with chance 1/4 and 1 with chance 3/4. The variance is 3/4 - 9/16 = 3/16."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n50\n",
+          "note": "one station, a fair coin"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "one station always closed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100 100\n1\n",
+          "note": "two sure stations, one piece always"
+        },
+        {
+          "input": "3\n50 50 50\n1 2\n",
+          "note": "three stations in a line, all half"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 0 0 0 0\n1 1 2 2\n",
+          "note": "everything closed"
+        },
+        {
+          "input": "6\n100 50 100 100 100 100\n1 1 1 1 1\n",
+          "note": "star with a fair centre"
+        },
+        {
+          "input": "6\n100 50 50 50 50 50\n1 1 1 1 1\n",
+          "note": "star with fair leaves"
+        },
+        {
+          "input": "7\n50 0 50 0 50 0 50\n1 2 3 4 5 6\n",
+          "note": "line with alternate closed stations"
+        },
+        {
+          "input": "4\n1 99 1 99\n1 2 2\n",
+          "note": "small and large percents"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n100 100 0 100 100 0 100 100\n1 1 2 2 3 3 4\n",
+          "note": "nothing random in a bigger tree"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random",
+          "any"
+        ],
+        [
+          2,
+          3,
+          "random",
+          "ends"
+        ],
+        [
+          3,
+          4,
+          "deep",
+          "any"
+        ],
+        [
+          4,
+          5,
+          "star",
+          "any"
+        ],
+        [
+          5,
+          6,
+          "binary",
+          "ends"
+        ],
+        [
+          6,
+          7,
+          "random",
+          50
+        ],
+        [
+          7,
+          8,
+          "path",
+          "any"
+        ],
+        [
+          8,
+          9,
+          "star",
+          50
+        ],
+        [
+          9,
+          10,
+          "random",
+          "ends"
+        ],
+        [
+          10,
+          11,
+          "deep",
+          "high"
+        ],
+        [
+          11,
+          12,
+          "binary",
+          "any"
+        ],
+        [
+          12,
+          7,
+          "star",
+          "sure"
+        ],
+        [
+          13,
+          9,
+          "path",
+          "ends"
+        ],
+        [
+          14,
+          10,
+          "random",
+          "any"
+        ],
+        [
+          15,
+          12,
+          "star",
+          "ends"
+        ],
+        [
+          16,
+          8,
+          "random",
+          100
+        ],
+        [
+          17,
+          11,
+          "path",
+          50
+        ],
+        [
+          18,
+          12,
+          "random",
+          "any"
+        ],
+        [
+          19,
+          6,
+          "star",
+          "high"
+        ],
+        [
+          20,
+          10,
+          "binary",
+          30
+        ],
+        [
+          21,
+          12,
+          "deep",
+          "ends"
+        ],
+        [
+          22,
+          5,
+          "random",
+          0
+        ],
+        [
+          23,
+          9,
+          "binary",
+          "any"
+        ],
+        [
+          24,
+          11,
+          "star",
+          "any"
+        ],
+        [
+          25,
+          12,
+          "path",
+          "any"
+        ],
+        [
+          26,
+          10,
+          "deep",
+          50
+        ],
+        [
+          27,
+          8,
+          "binary",
+          "high"
+        ],
+        [
+          28,
+          12,
+          "random",
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "random",
+          "any"
+        ],
+        [
+          42,
+          80000,
+          "binary",
+          "any"
+        ],
+        [
+          43,
+          80000,
+          "deep",
+          "ends"
+        ],
+        [
+          44,
+          80000,
+          "path",
+          "any"
+        ],
+        [
+          45,
+          79999,
+          "random",
+          "high"
+        ],
+        [
+          46,
+          80000,
+          "random",
+          50
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          80000,
+          "star",
+          "any"
+        ],
+        [
+          52,
+          80000,
+          "star",
+          50
+        ],
+        [
+          53,
+          80000,
+          "star",
+          "ends"
+        ],
+        [
+          54,
+          79999,
+          "star",
+          "high"
+        ],
+        [
+          55,
+          80000,
+          "path",
+          50
+        ],
+        [
+          56,
+          80000,
+          "deep",
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In a tree, the number of pieces of the open part is (open stations) minus (usable tracks).",
+    "The variance of a sum is the sum of the covariances of all pairs. A pair with no common station is independent, so its covariance is 0.",
+    "For two tracks through the same station, add them all at once: (sum of the other ends) squared minus the sum of their squares."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of open stations, count the pieces, and average X and X squared with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "X = sum of V(i) - sum of T(e), where V(i) is 1 if station i is open and T(e) = V(u)V(v). Var(X) is the sum of the covariances of all pairs. Only pairs sharing a station are non-zero. Var(V) = p(1-p), Var(T) = pu pv (1 - pu pv), Cov(V(u), T) = pu pv (1-pu). Two tracks u-v and w-v have Cov = pu pw pv (1-pv). This kind is summed per station with a square of a sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-broken-track-pieces-vari-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Four tracks are visited one by one, then the pairs of tracks at each station are added.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "both",
+          "total",
+          "q"
+        ],
+        "steps": {
+          "track": {
+            "caption": "Track {u}-{v}: add its own variance and take away twice its link with both ends.",
+            "focus": {
+              "layer": "q",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "After the pairs of tracks are added, printed {join($out)}, which stands for 1/4."
+        },
+        "view": [
+          {
+            "id": "q",
+            "layer": "array",
+            "label": "chance of each station, mod the prime (index 0 unused)",
+            "value": "q"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "both"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the variance of a count made of 0/1 variables?",
+    "back": "Add the covariance of every ordered pair. Independent pairs give 0, so only pairs that share something are counted."
+  },
+  "related": [
+    "maths-hospital-file-counters-wait",
+    "maths-lost-wagon-workshop-chance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Toota rail network kitna badalta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`. Doosri line me `n` integers `p[1..n]`. Agar `n > 1` hai, to teesri line me `n - 1` integers hain: stations `2..n` ke parents. Station `i` se uske parent tak ek track hai, aur parent ka number `i` se chhota hota hai.",
+      "output_format": "Ek integer: variance modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ p[i] ≤ 100`\n- `1 ≤ parent of station i < i`",
+      "statement_rules": {
+        "output_when_empty": "Agar X hamesha ek hi number ho, to variance 0 hai, to 0 print karo."
+      },
+      "hints": [
+        "Tree me khule hisse ke pieces ki ginti (khule stations) minus (chalne wale tracks) hoti hai.",
+        "Sum ka variance saare pairs ke covariance ka jod hota hai. Jis pair me koi common station nahi, wo independent hai, to covariance 0.",
+        "Ek hi station se guzarne wale do tracks ko ek saath jodo: (dusre siron ka sum) ka square minus unke squares ka sum."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khule stations ka har set try karo, pieces gino, aur exact fractions se X aur X squared ka average lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "X = sum V(i) - sum T(e), jahan V(i) 1 hai agar station i khula hai aur T(e) = V(u)V(v). Var(X) saare pairs ke covariance ka jod hai, aur sirf common station wale pairs non-zero hain: Var(V) = p(1-p), Var(T) = pu pv (1 - pu pv), Cov(V(u), T) = pu pv (1-pu), do tracks u-v aur w-v ka Cov = pu pw pv (1-pv). Aakhri type ko har station par sum ke square se jodte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf station 3 band ho sakta hai. Khula ho to X = 1, band ho to X = 2, dono 1/2 chance se. Isliye variance 1/4 hai, jo modulo 998244353 me 748683265 hai."
+            },
+            {
+              "explanation": "X = 0 ka chance 1/4 aur X = 1 ka 3/4 hai. Variance 3/4 - 9/16 = 3/16 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-broken-track-pieces-vari-run",
+          "alt": "Pehla sample. Chaaron tracks ek ek karke dekhe jaate hain, phir har station par tracks ke pairs jude.",
+          "data": {
+            "steps": {
+              "track": {
+                "caption": "Track {u}-{v}: iska apna variance jodo aur dono siron se iske link ka do guna ghatao."
+              }
+            },
+            "end": {
+              "caption": "Tracks ke pairs jodne ke baad print hua {join($out)}, jo 1/4 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0/1 variables se bani ginti ka variance kaise nikaloge?",
+        "back": "Har ordered pair ka covariance jodo. Independent pair 0 dete hain, to sirf kuch share karne wale pairs ginne hain."
+      }
+    }
+  }
+}

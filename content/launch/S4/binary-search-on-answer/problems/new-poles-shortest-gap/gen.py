@@ -9,6 +9,9 @@
 #   kbig    - k at least the count for gap 1 (up to 2 * 10^9): the answer is 1
 #   even    - equal gaps of span // (n - 1), k a multiple of n - 1: gaps divide evenly (catches g / x)
 #   farlast - poles at 0, 1, ..., n - 2 and the last one at span: 1 huge gap at the end; k = x (default 0)
+#   thirds  - every gap is 3 * g, k = 2 * (n - 1): the answer is g (halving the longest gap again and again fails)
+#   short   - k = 1 less than the count needed for a largest gap of x (x random if not given)
+#   almost  - k = 1 less than the count for gap 1: the answer is 2
 import random
 import sys
 
@@ -29,6 +32,9 @@ if mode == "even":
     p = [i * g for i in range(n)]
 elif mode == "farlast":
     p = list(range(n - 1)) + [span]
+elif mode == "thirds":
+    g = max(1, span // (3 * (n - 1)))
+    p = [3 * i * g for i in range(n)]
 else:
     p = sorted(rng.sample(range(span + 1), n))
 
@@ -48,6 +54,14 @@ elif mode == "even":
     k = (n - 1) * (c - 1)
 elif mode == "farlast":
     k = max(0, xg)
+elif mode == "thirds":
+    k = 2 * (n - 1)
+elif mode == "short":
+    mg = max(p[i + 1] - p[i] for i in range(n - 1))
+    x = xg if xg > 0 else rng.randint(1, max(1, mg // 2))
+    k = need(p, x) - 1
+elif mode == "almost":
+    k = full - 1
 else:
     raise SystemExit("unknown mode " + mode)
 k = max(0, min(KMAX, k))

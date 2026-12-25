@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-shop-lookup-after-two-hours",
+  "version": 1,
+  "title": "Two hours later, how far up must it go?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "dns-and-http",
+  "tags": {
+    "topics": [
+      "dns-and-http"
+    ],
+    "patterns": [
+      "lookup-steps",
+      "ttl-caching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "At 09:00 a resolver with only the root server list in its cache looks up the A record of `www.shop.example`, following referrals from root to `.example` to `shop.example`. The TTLs it receives are: NS for `.example` 172800 s, NS for `shop.example` 3600 s, the A record 300 s. Name server addresses come with each referral and share its TTL. At 11:00 the same name is asked again. Nothing was flushed, and there were no other lookups, losses or DNSSEC queries. How many queries does the resolver send at 11:00?",
+  "options": [
+    "0 queries",
+    "2 queries",
+    "1 query",
+    "3 queries"
+  ],
+  "correct": 1,
+  "explanation": "Two hours = 7200 seconds have passed. Check each cached item against its TTL:\n\n- A record, 300 s: expired.\n- NS of `shop.example`, 3600 s: expired.\n- NS of `.example`, 172800 s: still valid.\n\nA resolver starts from the closest zone whose name servers it still has. So it asks a `.example` server (query 1), gets a referral to `shop.example`, and asks that server for the A record (query 2): **2 queries**.\n\n- \"0 queries\" would need the A record to be alive, but it died after five minutes.\n- \"1 query\" would need the `shop.example` referral to be alive, but it lasted only one hour.\n- \"3 queries\" goes to the root again, which is needed only when the `.example` referral is also gone.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the earlier answer is still cached"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the shop.example name servers are still cached"
+    },
+    {
+      "option": 3,
+      "mistake": "started again at the root although .example is cached"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\ncache = {}\ndef lookup(now):\n    chain = [(\"example\", 172800), (\"shop.example\", 3600), (\"www.shop.example\", 300)]\n    alive = [i for i, (name, _) in enumerate(chain) if cache.get(name, -1) > now]\n    start = max(alive) + 1 if alive else 0\n    for name, ttl in chain[start:]:\n        cache[name] = now + ttl\n    return len(chain) - start\nassert lookup(0) == 3\nn = lookup(2 * 3600)\nprint(json.dumps({\"answer\": f\"{n} quer{'y' if n == 1 else 'ies'}\"}))\n",
+  "revision_card": {
+    "front": "Cached answer and child referral expired, TLD referral alive: where to start?",
+    "back": "At the TLD server, not the root."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do ghante baad kitna upar jaana padega?",
+      "stem": "09:00 baje ek resolver, jiske cache me sirf root server list hai, `www.shop.example` ka A record root se `.example` se `shop.example` tak referrals follow karke dhoondhta hai. Use mile TTL: `.example` ke NS 172800 s, `shop.example` ke NS 3600 s, A record 300 s. Name servers ke addresses har referral ke saath aate hain aur unka TTL wahi hai. 11:00 par wahi naam phir poochha jaata hai. Kuch flush nahi hua, aur koi doosra lookup, loss ya DNSSEC query nahi thi. 11:00 par resolver kitni queries bhejta hai?",
+      "options": [
+        "0 queries",
+        "2 queries",
+        "1 query",
+        "3 queries"
+      ],
+      "explanation": "Do ghante = 7200 seconds beet chuke hain. Har cached cheez ko uske TTL se milao:\n\n- A record, 300 s: expire.\n- `shop.example` ke NS, 3600 s: expire.\n- `.example` ke NS, 172800 s: abhi valid.\n\nResolver us sabse nazdeeki zone se shuru karta hai jiske name servers uske paas abhi hain. To woh `.example` server se poochhta hai (query 1), `shop.example` ka referral paata hai, aur us server se A record maangta hai (query 2): **2 queries**.\n\n- \"0 queries\" ke liye A record zinda hona chahiye, par woh paanch minute me khatam ho gaya.\n- \"1 query\" ke liye `shop.example` ka referral zinda hona chahiye, par woh sirf ek ghanta chala.\n- \"3 queries\" dobara root par jaata hai, jo tabhi chahiye jab `.example` ka referral bhi khatam ho.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki pehla jawab ab bhi cache me hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki shop.example ke name servers ab bhi cache me hain"
+        },
+        {
+          "option": 3,
+          "mistake": ".example cache me hote hue bhi root se shuru kiya"
+        }
+      ],
+      "revision_card": {
+        "front": "Jawab aur child referral expire, TLD referral zinda: kahan se shuru?",
+        "back": "TLD server se, root se nahi."
+      }
+    }
+  }
+}

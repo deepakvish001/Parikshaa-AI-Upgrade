@@ -1,0 +1,565 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-take-sheet-for-every-shot",
+  "version": 1,
+  "title": "The take sheet for every shot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "promises",
+      "asynchronous-javascript",
+      "thenables"
+    ],
+    "patterns": [
+      "promise-combinators",
+      "settle-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of waiting for every promise to settle, with misbehaving thenables added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` entry lines: `v x` the number `x`; `p` a pending promise; `f x` / `r x` a promise already fulfilled / rejected with `x`; `t` a pending thenable that calls your callbacks every time it is told something; `b x` a thenable whose `then` throws `x`; `d x y` a thenable whose `then` calls `onOk(x)` and then throws `y`. Then `q` event lines: `i ok x`, `i no x`, or `i both x y` (fulfil with `x`, then at once reject with `y`), for the entry on line `i` of the entries. Events for `v`, `b` and `d` entries do nothing.",
+  "output_format": "`ready s` and, on the next line, the strings separated by spaces (`-` if there are none). `s` is the number of event lines played when your promise fulfilled. If it never does, print only `pending`. The program does the printing.",
+  "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `-10^6 ≤ x, y ≤ 10^6`\n- `1 ≤ i ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no entries the answer is `ready 0` and `-`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-then-called-directly.js"
+      },
+      "expect": "WA",
+      "why": "Calling a thenable's `then` yourself lets it report many times, so the count runs out early or words are overwritten."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-arrival-order.js"
+      },
+      "expect": "WA",
+      "why": "Strings are pushed as entries finish, so they follow finishing order."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-rejection-ignored.js"
+      },
+      "expect": "WA",
+      "why": "A rejection has no handler, so that entry is never counted and the report never comes."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-empty-forgotten.js"
+      },
+      "expect": "WA",
+      "why": "With no entries no handler runs, so the promise stays pending."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\nv 5\np\np\n3 no 2\n2 ok 8\n3 ok 4\n",
+          "expected": "ready 2\nok:5 ok:8 no:2\n",
+          "explanation": "Unit 3 fails first and unit 2 finishes second, so the report is ready after two events, in the order of the entries."
+        },
+        {
+          "input": "2 2\nt\np\n1 both 7 1\n2 ok 3\n",
+          "expected": "ready 2\nok:7 ok:3\n",
+          "explanation": "The old radio says 7 and then a failure 1; only the first counts, and unit 2 is still awaited."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n",
+          "note": "no entries"
+        },
+        {
+          "input": "1 0\nv -3\n",
+          "note": "one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\nt\n",
+          "note": "one thenable that never speaks"
+        },
+        {
+          "input": "2 2\np\nt\n1 no -1000000\n2 ok 1000000\n",
+          "note": "extreme values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nt\np\n1 ok 4\n1 ok 4\n1 ok 5\n",
+          "note": "a radio repeats itself while another unit is silent"
+        },
+        {
+          "input": "2 0\nb 6\nd 2 9\n",
+          "note": "throwing then and a then that resolves before throwing"
+        },
+        {
+          "input": "2 2\np\np\n1 both 1 2\n2 both 3 4\n",
+          "note": "both ways for a promise"
+        },
+        {
+          "input": "3 3\nt\nt\np\n1 ok 1\n1 no 2\n3 ok 3\n",
+          "note": "a repeating radio must not stand for two units"
+        },
+        {
+          "input": "3 0\nr 0\nf 0\nv 0\n",
+          "note": "already settled entries only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\np\nt\n2 no 0\n1 no 0\n",
+          "note": "every entry failed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          8,
+          "radio"
+        ],
+        [
+          3,
+          2,
+          6,
+          "radio"
+        ],
+        [
+          4,
+          5,
+          9,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          6,
+          "plain"
+        ],
+        [
+          7,
+          5,
+          0,
+          "ready"
+        ],
+        [
+          8,
+          4,
+          8,
+          "bad"
+        ],
+        [
+          9,
+          5,
+          9,
+          "bad"
+        ],
+        [
+          10,
+          3,
+          4,
+          "pend"
+        ],
+        [
+          11,
+          5,
+          6,
+          "pend"
+        ],
+        [
+          12,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          3,
+          "radio"
+        ],
+        [
+          14,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          0,
+          0,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          5,
+          "radio"
+        ],
+        [
+          17,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          18,
+          5,
+          10,
+          "radio"
+        ],
+        [
+          19,
+          6,
+          8,
+          "bad"
+        ],
+        [
+          20,
+          7,
+          10,
+          "plain"
+        ],
+        [
+          21,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          9,
+          "radio"
+        ],
+        [
+          23,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          24,
+          8,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          26,
+          1000,
+          2000,
+          "radio"
+        ],
+        [
+          27,
+          1000,
+          1500,
+          "bad"
+        ],
+        [
+          28,
+          1000,
+          0,
+          "ready"
+        ],
+        [
+          29,
+          900,
+          1800,
+          "plain"
+        ],
+        [
+          30,
+          1000,
+          700,
+          "pend"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "radio"
+        ],
+        [
+          32,
+          1000,
+          1000,
+          "plain"
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "limits"
+        ],
+        [
+          34,
+          1000,
+          1500,
+          "limits"
+        ],
+        [
+          35,
+          500,
+          1500,
+          "radio"
+        ],
+        [
+          36,
+          1000,
+          2000,
+          "bad"
+        ],
+        [
+          37,
+          1000,
+          999,
+          "radio"
+        ],
+        [
+          38,
+          1000,
+          1000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rejection must be recorded like a success, so attach two handlers to each entry.",
+    "What turns a badly behaved thenable into a normal promise that settles only once?",
+    "`Promise.resolve(item).then(onOk, onFail)` calls exactly one handler exactly once; count with it and store by index."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Await each entry in order inside `try` and `catch`; `await` also settles once, but the loop can miss what a unit said before it was asked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Wrap every entry with Promise.resolve, record both outcomes at the entry's index, and resolve when nothing is left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A thenable may call its callbacks many times. How do you still count each entry once?",
+    "back": "Pass it through `Promise.resolve`; the real promise ignores every call after the first and turns a throwing `then` into a rejection."
+  },
+  "related": [
+    "js-coach-checks-before-departure",
+    "js-first-clear-line-wins",
+    "js-pick-first-k-actors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har shot ki take sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` entry lines: `v x` number `x`; `p` pending promise; `f x` / `r x` pehle se `x` ke saath fulfilled / rejected promise; `t` pending thenable jo har baar kuch bataye jaane par tumhare callbacks call karta hai; `b x` thenable jiska `then` `x` throw karta hai; `d x y` thenable jiska `then` pehle `onOk(x)` call karta hai aur phir `y` throw karta hai. Phir `q` event lines: `i ok x`, `i no x`, ya `i both x y` (`x` se fulfil, phir turant `y` se reject), entries ki `i`-th line ke liye. `v`, `b` aur `d` entries ke events kuch nahi karte.",
+      "output_format": "`ready s` aur agli line mein space se alag strings (koi nahi to `-`). `s` wo ginti hai ki tumhara promise fulfil hone tak kitni event lines chal chuki thi. Kabhi na ho to sirf `pending`. Printing program karta hai.",
+      "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `-10^6 ≤ x, y ≤ 10^6`\n- `1 ≤ i ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Koi entry na ho to answer `ready 0` aur `-` hai."
+      },
+      "hints": [
+        "Rejection bhi success ki tarah record hona chahiye, isliye har entry par do handlers lagao.",
+        "Bigde hue thenable ko ek normal promise kaun banata hai jo sirf ek baar settle ho?",
+        "`Promise.resolve(item).then(onOk, onFail)` theek ek handler theek ek baar call karta hai; usi se gino aur index par rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har entry ko order mein `try` aur `catch` ke andar await karo; `await` bhi ek hi baar settle hota hai, par loop der se poochta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har entry ko Promise.resolve se lapeto, dono outcomes entry ke index par likho, aur kuch baaki na ho to resolve karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Unit 3 pehle fail hoti hai aur unit 2 doosri, isliye do events ke baad report entries ke order mein taiyaar hai."
+            },
+            {
+              "explanation": "Purana radio pehle 7 aur phir failure 1 bolta hai; sirf pehli baat gini jaati hai, aur unit 2 ka wait baaki hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Thenable apne callbacks kai baar call kar sakta hai. Har entry phir bhi ek baar kaise ginoge?",
+        "back": "Use `Promise.resolve` se guzaro; asli promise pehli call ke baad sab ignore karta hai aur throw karne wale `then` ko rejection banata hai."
+      }
+    }
+  }
+}

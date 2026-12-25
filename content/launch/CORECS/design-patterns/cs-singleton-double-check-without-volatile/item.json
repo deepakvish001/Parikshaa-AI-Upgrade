@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-singleton-double-check-without-volatile",
+  "version": 1,
+  "title": "A double check with one word missing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "design-patterns",
+  "tags": {
+    "topics": [
+      "design-patterns"
+    ],
+    "patterns": [
+      "singleton"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "This Java 17 singleton is shared by many threads. The field `instance` is not `volatile`. What can go wrong?\n\n```java\nclass Settings {\n    private static Settings instance;\n    private int limit;\n    private Settings() { limit = 50; }\n\n    static Settings getInstance() {\n        if (instance == null) {\n            synchronized (Settings.class) {\n                if (instance == null) instance = new Settings();\n            }\n        }\n        return instance;\n    }\n}\n```",
+  "options": [
+    "Two threads may each construct their own object",
+    "Two threads may deadlock inside `getInstance()`",
+    "Nothing, since `synchronized` publishes the object",
+    "A thread may see the object before its fields are set"
+  ],
+  "correct": 3,
+  "explanation": "The first `instance == null` reads the field without the lock. With no `volatile`, the Java memory model does not order that read after the writer's work, so a thread may see a non-null reference and still read `limit` as 0, not 50. Declaring the field `volatile` fixes this. \"Two threads may each construct their own object\" cannot happen: the second check and `new` run under one lock. \"Two threads may deadlock inside `getInstance()`\" needs threads waiting on each other in a cycle, and there is only one lock. \"Nothing, since `synchronized` publishes the object\" holds only for threads that also lock; the fast path never does.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "missed that the second check is made while holding the lock"
+    },
+    {
+      "option": 1,
+      "mistake": "assumed any locked block can deadlock, even with one lock"
+    },
+    {
+      "option": 2,
+      "mistake": "forgot that the first read is made without any lock"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Java double-checked locking: why volatile?",
+    "back": "Without it a thread may see the reference before the object's fields."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Double check me ek shabd gayab",
+      "stem": "Ye Java 17 singleton bahut saare threads share karte hain. Field `instance` `volatile` nahi hai. Kya galat ho sakta hai?\n\n```java\nclass Settings {\n    private static Settings instance;\n    private int limit;\n    private Settings() { limit = 50; }\n\n    static Settings getInstance() {\n        if (instance == null) {\n            synchronized (Settings.class) {\n                if (instance == null) instance = new Settings();\n            }\n        }\n        return instance;\n    }\n}\n```",
+      "options": [
+        "Do threads apna apna object bana sakte hain",
+        "Do threads `getInstance()` ke andar deadlock ho sakte hain",
+        "Kuch nahi, kyunki `synchronized` object ko publish kar deta hai",
+        "Koi thread fields set hone se pehle hi object dekh sakta hai"
+      ],
+      "explanation": "Pehla `instance == null` field ko bina lock ke padhta hai. `volatile` na ho to Java memory model us read ko writer ke kaam ke baad order nahi karta, isliye thread non-null reference dekh kar bhi `limit` ko 50 ki jagah 0 padh sakta hai. Field ko `volatile` karne se ye theek hota hai. \"Do threads apna apna object bana sakte hain\" nahi ho sakta: doosra check aur `new` ek hi lock ke andar chalte hain. \"Do threads `getInstance()` ke andar deadlock ho sakte hain\" ke liye threads ko cycle me ek doosre ka intezaar karna padta, aur lock sirf ek hai. \"Kuch nahi, kyunki `synchronized` object ko publish kar deta hai\" sirf un threads ke liye sach hai jo khud lock lete hain; fast path lock leta hi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ye nahi dekha ki doosra check lock pakad kar hota hai"
+        },
+        {
+          "option": 1,
+          "mistake": "maan liya ki ek hi lock ho tab bhi deadlock ho sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "bhool gaye ki pehla read bina lock ke hota hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Java double-checked locking me volatile kyun?",
+        "back": "Iske bina thread object ke fields se pehle uska reference dekh sakta hai."
+      }
+    }
+  }
+}

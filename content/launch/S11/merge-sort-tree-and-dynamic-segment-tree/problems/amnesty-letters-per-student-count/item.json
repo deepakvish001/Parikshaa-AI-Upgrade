@@ -1,0 +1,733 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "amnesty-letters-per-student-count",
+  "version": 1,
+  "title": "How many amnesty letters did they get",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "lazy-propagation"
+    ],
+    "patterns": [
+      "segment-tree-beats",
+      "range-chmin",
+      "lazy-counter-on-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of fine amnesties in a university library; the classic idea of capping a range with largest and second largest values is used with a count of real reductions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers, the fines. Each of the next `q` lines is one event: `1 l r c`, `2 i f` or `3 l r`.",
+  "output_format": "For every event of type `3`, print the number of letters on a new line.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `0 ≤ fines[i], c, f ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ i ≤ n`\n- At least one event is of type `3`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "fines",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no letter was ever sent to these students."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-halves-counted-once.cpp"
+      },
+      "expect": "WA",
+      "why": "When both halves have the same largest fine, keeps the count of only one half, so later letters are too few."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-letters-to-both-children.py"
+      },
+      "expect": "WA",
+      "why": "Passes the waiting letters to both children, also to the one that never had the largest fine."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-renew-without-push.cpp"
+      },
+      "expect": "WA",
+      "why": "Writes a new total without first handing down the waiting letters on the way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loop-every-student.py"
+      },
+      "expect": "TLE",
+      "why": "Loops over the whole range in every event."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 7\n50 20 80 50 10\n1 1 5 60\n1 1 4 40\n3 1 5\n2 5 90\n1 4 5 30\n3 4 5\n3 1 3\n",
+          "expected": "4\n3\n3\n",
+          "explanation": "The first amnesty writes to student 3, the second to 1, 3 and 4: four letters. The third writes to 4 and 5, so students 4 and 5 have 3 together."
+        },
+        {
+          "input": "3 4\n7 7 7\n1 1 3 7\n3 1 3\n1 1 3 6\n3 2 3\n",
+          "expected": "0\n2\n",
+          "explanation": "Nobody owes more than 7, so the first amnesty sends nothing. The second lowers all three fines."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n5\n1 1 1 0\n3 1 1\n",
+          "note": "one student, a real cut"
+        },
+        {
+          "input": "1 2\n0\n1 1 1 0\n3 1 1\n",
+          "note": "one student, nothing to cut"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n9 9 2 1\n1 1 4 9\n1 3 4 2\n3 1 4\n",
+          "note": "c equals the largest fine"
+        },
+        {
+          "input": "4 4\n9 4 9 4\n1 1 4 4\n1 1 4 3\n3 1 2\n3 1 4\n",
+          "note": "c equals the second largest fine"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 6\n9 9 9 9 1 1 1 1\n1 1 8 5\n1 1 8 4\n2 2 100\n3 1 2\n1 1 4 2\n3 1 8\n",
+          "note": "waiting letters and then a new total below them"
+        },
+        {
+          "input": "8 5\n10 3 10 3 10 3 10 3\n1 1 8 7\n1 1 8 5\n3 2 2\n3 1 3\n3 1 8\n",
+          "note": "only the largest part of a block is cut"
+        },
+        {
+          "input": "6 6\n6 5 4 3 2 1\n1 1 6 5\n1 1 6 4\n1 1 6 3\n1 1 6 0\n3 1 3\n3 1 6\n",
+          "note": "fines merge and are cut together later"
+        },
+        {
+          "input": "3 7\n9 1 1\n1 1 1 8\n2 1 9\n1 1 1 8\n2 1 9\n1 1 3 0\n3 1 1\n3 1 3\n",
+          "note": "the same student is cut again and again"
+        },
+        {
+          "input": "5 4\n1 1 1 1 1\n2 3 1000000\n1 2 4 0\n3 3 3\n3 1 5\n",
+          "note": "new total before any amnesty"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n0 0 0 0\n1 1 4 0\n1 2 3 1000000\n3 1 4\n",
+          "note": "no letter at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          10,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          15,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          20,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          20,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          30,
+          "tiny"
+        ],
+        [
+          7,
+          7,
+          30,
+          "tiny"
+        ],
+        [
+          8,
+          8,
+          40,
+          "tiny"
+        ],
+        [
+          9,
+          9,
+          40,
+          "tiny"
+        ],
+        [
+          10,
+          12,
+          50,
+          "tiny"
+        ],
+        [
+          11,
+          16,
+          50,
+          "tiny"
+        ],
+        [
+          12,
+          17,
+          60,
+          "tiny"
+        ],
+        [
+          13,
+          8,
+          30,
+          "few"
+        ],
+        [
+          14,
+          16,
+          50,
+          "few"
+        ],
+        [
+          15,
+          25,
+          60,
+          "few"
+        ],
+        [
+          16,
+          9,
+          30,
+          "same"
+        ],
+        [
+          17,
+          20,
+          40,
+          "same"
+        ],
+        [
+          18,
+          10,
+          40,
+          "stairs"
+        ],
+        [
+          19,
+          30,
+          60,
+          "stairs"
+        ],
+        [
+          20,
+          12,
+          40,
+          "high"
+        ],
+        [
+          21,
+          33,
+          60,
+          "high"
+        ],
+        [
+          22,
+          40,
+          60,
+          "rand"
+        ],
+        [
+          23,
+          20,
+          50,
+          "rand"
+        ],
+        [
+          24,
+          7,
+          40,
+          "tiny"
+        ],
+        [
+          25,
+          32,
+          60,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "rand"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "tiny"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "few"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          "high"
+        ],
+        [
+          35,
+          16385,
+          30000,
+          "rand"
+        ],
+        [
+          36,
+          16384,
+          30000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "same"
+        ],
+        [
+          42,
+          29999,
+          30000,
+          "same"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "stairs"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "stairs"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "high"
+        ],
+        [
+          46,
+          16385,
+          30000,
+          "high"
+        ],
+        [
+          47,
+          30000,
+          30000,
+          "high"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A letter is about one student, but one amnesty can send thousands. You must count them for whole blocks at once.",
+    "In a block, keep the largest fine, how many students have it, and the second largest. If c lies between the two, only the students with the largest fine get a letter.",
+    "Keep for each node a waiting number of letters meant only for its largest-fine students. Pass it down only to the children whose largest fine equals the block's old largest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Walk over the range in every event, lower the fines and add letters, or add the letters up."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log² n)",
+      "space": "O(n)",
+      "summary": "A segment tree keeps the largest fine, its count, the second largest and the letter total, with a waiting letter count that belongs only to the largest fines."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "amnesty-letters-per-student-co-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two amnesties send four letters. After a new total for student 5, a third amnesty sends two more.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "e",
+          "c",
+          "v",
+          "lo",
+          "hi",
+          "high",
+          "ties",
+          "letters",
+          "replies"
+        ],
+        "steps": {
+          "cap": {
+            "caption": "Students {lo} to {hi}: {ties[v]} of them had the largest fine, so they get {ties[v]} letters and drop to {c}.",
+            "focus": {
+              "layer": "high",
+              "at": "v"
+            }
+          },
+          "renew": {
+            "caption": "Student {lo} gets a new total; no letter.",
+            "focus": {
+              "layer": "high",
+              "at": "v"
+            }
+          },
+          "ask": {
+            "caption": "The auditor gets {replies[len(replies) - 1]} letters.",
+            "focus": {
+              "layer": "replies",
+              "at": "len(replies) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers were {join($out)}."
+        },
+        "view": [
+          {
+            "id": "high",
+            "layer": "array",
+            "label": "largest fine in every node (node 1 is everyone)",
+            "value": "high"
+          },
+          {
+            "id": "replies",
+            "layer": "array",
+            "label": "answers",
+            "value": "replies"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range \"cap to c\" with a count of how often each element was really lowered. How?",
+    "back": "Beats node: max, count of max, second max, sum of counts, and a waiting count for max elements only. Apply at a node when second < c < max; push only to children holding the old max. Amortised O(log²)."
+  },
+  "related": [
+    "stock-days-queries",
+    "fair-removal-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Unhe kitne amnesty letters mile",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers hain, fines. Agli `q` lines me har line ek event hai: `1 l r c`, `2 i f` ya `3 l r`.",
+      "output_format": "Har type `3` event ke liye letters ki ginti nayi line par print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `0 ≤ fines[i], c, f ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ i ≤ n`\n- Kam se kam ek event type `3` ka hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar in students ko kabhi koi letter nahi gaya to 0 print karo."
+      },
+      "hints": [
+        "Letter ek student ka hota hai, par ek amnesty hazaaron bhej sakti hai. Unhe poore blocks ke liye ek saath ginna hoga.",
+        "Block me sabse bada fine, kitne students par wo hai, aur doosra sabse bada rakho. Agar c dono ke beech hai, to sirf sabse bade fine wale students ko letter milta hai.",
+        "Har node me aise letters ki waiting ginti rakho jo sirf uske sabse bade fine walon ke liye hai. Ise sirf un children ko do jinka sabse bada fine block ke purane sabse bade ke barabar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event me range par chalo, fines ghatao aur letters jodo, ya letters ka jod nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree sabse bada fine, uski ginti, doosra sabse bada aur letters ka total rakhta hai, ek waiting letter ginti ke saath jo sirf sabse bade fines ki hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli amnesty student 3 ko likhti hai, doosri 1, 3 aur 4 ko: chaar letters. Teesri 4 aur 5 ko, to students 4 aur 5 ke milakar 3 hain."
+            },
+            {
+              "explanation": "Kisi par 7 se zyada nahi, to pehli amnesty kuch nahi bhejti. Doosri teeno fines ghataati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "amnesty-letters-per-student-co-run",
+          "alt": "Pehla sample. Do amnesties chaar letters bhejti hain. Student 5 ke naye total ke baad teesri amnesty do aur bhejti hai.",
+          "data": {
+            "steps": {
+              "cap": {
+                "caption": "Students {lo} se {hi}: {ties[v]} par sabse bada fine tha, unhe {ties[v]} letters aur fine {c}."
+              },
+              "renew": {
+                "caption": "Student {lo} ko naya total; koi letter nahi."
+              },
+              "ask": {
+                "caption": "Auditor ko {replies[len(replies) - 1]} letters."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} aaye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range \"c par cap karo\", aur har element kitni baar sach me ghata, uski ginti. Kaise?",
+        "back": "Beats node: max, max ki ginti, second max, counts ka jod, aur sirf max elements ke liye waiting count. Jab second < c < max ho to node par lagao; push sirf purane max wale children ko. Amortised O(log²)."
+      }
+    }
+  }
+}

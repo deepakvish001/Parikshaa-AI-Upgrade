@@ -1,0 +1,765 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "post-offices-within-each-others-range",
+  "version": 1,
+  "title": "Post offices within each other's range",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "centroid-decomposition",
+      "offline-two-conditions",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of post offices that exchange bags only when each lies in the other's delivery range, with our own tests; counting close pairs in a tree is a classic idea, here each end has its own limit and every office needs its own count.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `n` integers `r_1, ..., r_n`. Each of the next `n - 1` lines has three integers `u_j`, `v_j` and `w_j`.",
+  "output_format": "Print `n` integers in one line: the number of partners of offices `1` to `n`.",
+  "constraints": "- `1 ≤ n ≤ 25000`\n- `0 ≤ r_i ≤ 3·10^10`\n- `1 ≤ w_j ≤ 10^6`\n- `1 ≤ u_j, v_j ≤ n`, the roads form a tree",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "r",
+      "type": "int64",
+      "min": 0,
+      "max": 30000000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An office with no partner gets 0. With one office the output is 0.",
+    "ties": "A distance equal to r still counts."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-limit.py"
+      },
+      "expect": "WA",
+      "why": "Uses a strict comparison for the first limit, so a pair whose distance is exactly r is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-branch-kept.py"
+      },
+      "expect": "WA",
+      "why": "Does not subtract the pairs inside one subtree, which were counted with a path through the centroid that they do not use."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-short-distances.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the distance from the centroid in 32 bits, which overflows on long roads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-from-every-office.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over the whole tree from each office, 625 million visits at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n10 3 8 20\n1 2 2\n2 3 2\n3 4 5\n",
+          "expected": "3 2 3 2\n",
+          "explanation": "Offices 2 and 4 are 7 metres apart and office 2 reaches only 3, so they are not partners. All other five pairs are within both limits."
+        },
+        {
+          "input": "5\n1 100 100 4 0\n1 2 5\n1 3 6\n1 4 3\n4 5 1\n",
+          "expected": "0 1 1 0 0\n",
+          "explanation": "Only offices 2 and 3 can reach each other: they are 11 metres apart and both reach 100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one office"
+        },
+        {
+          "input": "2\n7 7\n1 2 7\n",
+          "note": "two offices with exactly enough range"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n7 6\n1 2 7\n",
+          "note": "two offices, one metre short"
+        },
+        {
+          "input": "3\n0 0 0\n1 2 1\n2 3 1\n",
+          "note": "all ranges zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100 1\n2 1 5\n",
+          "note": "one side reaches far, the other does not"
+        },
+        {
+          "input": "4\n2 2 2 2\n1 2 2\n1 3 2\n1 4 2\n",
+          "note": "every distance equals a range"
+        },
+        {
+          "input": "5\n4 4 4 4 4\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n",
+          "note": "a line with exact sums"
+        },
+        {
+          "input": "6\n3 3 3 3 3 3\n1 2 1\n2 3 3\n3 4 3\n1 5 1\n1 6 1\n",
+          "note": "pairs inside one branch look near only by the real path"
+        },
+        {
+          "input": "5\n0 50 0 0 0\n2 1 1\n2 3 2\n2 4 3\n2 5 4\n",
+          "note": "only the middle office reaches all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n100 100 100 100 100 100\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n5 6 1\n",
+          "note": "everyone is a partner of everyone"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random",
+          "small"
+        ],
+        [
+          2,
+          7,
+          "random",
+          "mixed"
+        ],
+        [
+          3,
+          8,
+          "path",
+          "unit"
+        ],
+        [
+          4,
+          9,
+          "star",
+          "small"
+        ],
+        [
+          5,
+          10,
+          "deep",
+          "small"
+        ],
+        [
+          6,
+          12,
+          "binary",
+          "mixed"
+        ],
+        [
+          7,
+          15,
+          "random",
+          "unit"
+        ],
+        [
+          8,
+          16,
+          "path",
+          "small"
+        ],
+        [
+          9,
+          18,
+          "star",
+          "unit"
+        ],
+        [
+          10,
+          20,
+          "deep",
+          "mixed"
+        ],
+        [
+          11,
+          22,
+          "binary",
+          "small"
+        ],
+        [
+          12,
+          25,
+          "random",
+          "small"
+        ],
+        [
+          13,
+          28,
+          "path",
+          "mixed"
+        ],
+        [
+          14,
+          30,
+          "random",
+          "mixed"
+        ],
+        [
+          15,
+          30,
+          "star",
+          "mixed"
+        ],
+        [
+          16,
+          32,
+          "binary",
+          "unit"
+        ],
+        [
+          17,
+          35,
+          "deep",
+          "unit"
+        ],
+        [
+          18,
+          36,
+          "random",
+          "small"
+        ],
+        [
+          19,
+          40,
+          "path",
+          "small"
+        ],
+        [
+          20,
+          40,
+          "random",
+          "mixed"
+        ],
+        [
+          21,
+          45,
+          "deep",
+          "small"
+        ],
+        [
+          22,
+          48,
+          "binary",
+          "small"
+        ],
+        [
+          23,
+          50,
+          "random",
+          "unit"
+        ],
+        [
+          24,
+          55,
+          "path",
+          "unit"
+        ],
+        [
+          25,
+          60,
+          "random",
+          "mixed"
+        ],
+        [
+          26,
+          60,
+          "deep",
+          "mixed"
+        ],
+        [
+          27,
+          64,
+          "binary",
+          "mixed"
+        ],
+        [
+          28,
+          70,
+          "random",
+          "small"
+        ],
+        [
+          29,
+          8,
+          "random",
+          "long"
+        ],
+        [
+          30,
+          12,
+          "path",
+          "long"
+        ],
+        [
+          31,
+          14,
+          "star",
+          "huge"
+        ],
+        [
+          32,
+          16,
+          "path",
+          "huge"
+        ],
+        [
+          33,
+          40,
+          "binary",
+          "long"
+        ],
+        [
+          34,
+          66,
+          "deep",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          25000,
+          "random",
+          "long"
+        ],
+        [
+          42,
+          25000,
+          "binary",
+          "long"
+        ],
+        [
+          43,
+          25000,
+          "deep",
+          "long"
+        ],
+        [
+          44,
+          25000,
+          "random",
+          "mixed"
+        ],
+        [
+          45,
+          20000,
+          "binary",
+          "small"
+        ],
+        [
+          46,
+          25000,
+          "deep",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          25000,
+          "path",
+          "huge"
+        ],
+        [
+          52,
+          25000,
+          "star",
+          "huge"
+        ],
+        [
+          53,
+          25000,
+          "random",
+          "huge"
+        ],
+        [
+          54,
+          25000,
+          "binary",
+          "huge"
+        ],
+        [
+          55,
+          25000,
+          "deep",
+          "huge"
+        ],
+        [
+          56,
+          25000,
+          "path",
+          "long"
+        ],
+        [
+          57,
+          25000,
+          "star",
+          "long"
+        ],
+        [
+          58,
+          25000,
+          "path",
+          "small"
+        ],
+        [
+          59,
+          24999,
+          "path",
+          "unit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix one office in the middle of the tree and think only about the pairs whose path goes through it.",
+    "If `du` and `dv` are the distances to that middle office, both limits become: `dv ≤ r_u - du` and `du ≤ r_v - dv`. Each side now depends on one office.",
+    "Take a centroid, sort by `dv`, add `r_v - dv` into a Fenwick tree while `dv ≤ r_u - du`, count the values `≥ du`, subtract each subtree on its own, and recurse."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Start a walk from every office, find the distance to all others and test both limits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "Centroid decomposition: at each centroid count the pairs by an offline sweep with a Fenwick tree, and remove the pairs that stay inside one subtree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "post-offices-within-each-other-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Four centroids are taken one after the other and the partner counts grow until they are 3 2 3 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "centre",
+          "whole",
+          "partners"
+        ],
+        "steps": {
+          "centre": {
+            "caption": "Office {centre} is the centroid of its part. All pairs whose path passes through it are now counted.",
+            "focus": {
+              "layer": "partners",
+              "at": "centre"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "partners",
+            "layer": "array",
+            "label": "partners counted so far (index 0 is not used)",
+            "value": "partners"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "centre"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs in a tree where the distance is within both ends' own limits. How?",
+    "back": "Centroid decomposition. With distances du, dv to the centroid the test is dv ≤ r_u − du and du ≤ r_v − dv: sweep one and keep the other in a Fenwick tree. Subtract each subtree alone. O(n log² n)."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "forest-guard-stretches-pieces-and-share",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek doosre ki range wale post office",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `n` integers `r_1, ..., r_n` hain. Agli `n - 1` lines me se har ek me teen integers `u_j`, `v_j` aur `w_j` hain.",
+      "output_format": "Ek line me `n` integers print karo: office `1` se `n` tak ke partners ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 25000`\n- `0 ≤ r_i ≤ 3·10^10`\n- `1 ≤ w_j ≤ 10^6`\n- `1 ≤ u_j, v_j ≤ n`, aur sadkein ek tree banati hain",
+      "statement_rules": {
+        "output_when_empty": "Jis office ka koi partner nahi, use 0 milta hai. Ek hi office ho to output 0 hai.",
+        "ties": "Doori r ke barabar ho to bhi ginti hoti hai."
+      },
+      "hints": [
+        "Tree ke beech ka ek office pakdo aur sirf un pairs ke baare me socho jinka raasta usse hokar jaata hai.",
+        "Agar us beech wale office se doori `du` aur `dv` hai, to dono limits ban jaati hain: `dv ≤ r_u - du` aur `du ≤ r_v - dv`. Ab har taraf sirf ek office par tika hai.",
+        "Centroid lo, `dv` se sort karo, jab tak `dv ≤ r_u - du` ho `r_v - dv` ko Fenwick tree me daalo, `≥ du` wali values gino, har subtree ko alag se ghatao, aur recurse karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har office se poora tree ghoomo, sab tak doori nikaalo aur dono limits check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Centroid decomposition: har centroid par Fenwick tree wale offline sweep se pairs gino, aur ek hi subtree ke andar wale pairs ghata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Office 2 aur 4 ke beech 7 metre hain aur office 2 sirf 3 tak jaata hai, isliye wo partner nahi. Baaki paanch pairs dono limits ke andar hain."
+            },
+            {
+              "explanation": "Sirf office 2 aur 3 ek doosre tak pahunchte hain: unke beech 11 metre hain aur dono 100 tak jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "post-offices-within-each-other-run",
+          "alt": "Pehla sample. Chaar centroids ek ke baad ek liye jaate hain aur partners ki ginti 3 2 3 2 tak badhti hai.",
+          "data": {
+            "steps": {
+              "centre": {
+                "caption": "Office {centre} apne hisse ka centroid hai. Usse hokar jaane wale saare pairs ab gine ja chuke hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me wo pairs kaise gino jinki doori dono siron ki apni limit ke andar ho?",
+        "back": "Centroid decomposition. Centroid se doori du, dv ho to test hai dv ≤ r_u − du aur du ≤ r_v − dv: ek par sweep karo, doosre ko Fenwick tree me rakho. Har subtree ko alag ghatao. O(n log² n)."
+      }
+    }
+  }
+}

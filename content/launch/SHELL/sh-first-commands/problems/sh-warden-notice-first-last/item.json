@@ -1,0 +1,417 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-warden-notice-first-last",
+  "version": 1,
+  "title": "The warden's notice, framed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "shell",
+      "quoting"
+    ],
+    "patterns": [
+      "command-substitution",
+      "quoting",
+      "head",
+      "tail",
+      "wc"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic trap of an unquoted variable that loses spaces and expands stars.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The whole input is the notice. The first and the last line are not empty.",
+  "output_format": "Four lines in the order above.",
+  "constraints": "- `1 ≤ lines ≤ 3000`\n- `each line has at most 70 characters: letters, digits, spaces and * ? . , ! - [ ]`",
+  "constraints_structured": [
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The notice always has at least one line, so four lines are always printed."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unquoted-echo.sh"
+      },
+      "expect": "WA",
+      "why": "Without quotes the shell splits the line into words and may replace `*` by file names."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-counts-the-newline.sh"
+      },
+      "expect": "WA",
+      "why": "`echo` adds a newline and `wc -c` counts it, so the length is one too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-wc-with-file-name.sh"
+      },
+      "expect": "WA",
+      "why": "`wc -l notice.txt` prints the file name after the number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Sunday mess timing\nBreakfast ends at 10\n- The Warden\n",
+          "expected": "title: [Sunday mess timing]\nsign: [- The Warden]\ntitle length: 18\nlines: 3\n",
+          "explanation": "The heading has 18 characters, two of them spaces. The file has three lines."
+        },
+        {
+          "input": "*  FEE  NOTICE  *\nPay by Friday.\nOffice\n",
+          "expected": "title: [*  FEE  NOTICE  *]\nsign: [Office]\ntitle length: 17\nlines: 3\n",
+          "explanation": "Both stars and every double space stay in the heading."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Holiday\n",
+          "note": "one line"
+        },
+        {
+          "input": "x\n",
+          "note": "one character"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "*\nbye\n",
+          "note": "the heading is a single star"
+        },
+        {
+          "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nz\n",
+          "note": "the heading is as long as allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "   wide   gap   \nsir\n",
+          "note": "spaces at both ends of the heading"
+        },
+        {
+          "input": "Night roll call\n* * *\n",
+          "note": "the signature is only stars"
+        },
+        {
+          "input": "-n\n-e\n",
+          "note": "heading looks like an option"
+        },
+        {
+          "input": "Top\n\n\nEnd\n",
+          "note": "blank lines in the middle"
+        },
+        {
+          "input": "[A] ?\n[B]*\n",
+          "note": "brackets and question marks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "  *\n",
+          "note": "one line made of spaces around a star"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "stars"
+        ],
+        [
+          2,
+          2,
+          "gaps"
+        ],
+        [
+          3,
+          3,
+          "odd"
+        ],
+        [
+          4,
+          4,
+          "plain"
+        ],
+        [
+          5,
+          5,
+          "stars"
+        ],
+        [
+          6,
+          6,
+          "gaps"
+        ],
+        [
+          7,
+          7,
+          "odd"
+        ],
+        [
+          8,
+          2,
+          "plain"
+        ],
+        [
+          9,
+          3,
+          "stars"
+        ],
+        [
+          10,
+          1,
+          "gaps"
+        ],
+        [
+          11,
+          8,
+          "gaps"
+        ],
+        [
+          12,
+          1,
+          "odd"
+        ],
+        [
+          13,
+          4,
+          "stars"
+        ],
+        [
+          14,
+          9,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "plain"
+        ],
+        [
+          22,
+          3000,
+          "stars"
+        ],
+        [
+          23,
+          3000,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "gaps"
+        ],
+        [
+          32,
+          5,
+          "stars"
+        ],
+        [
+          33,
+          6,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You can keep the output of a command in a variable.",
+    "What does the shell do to a variable that stands outside double quotes? Think of spaces and `*`.",
+    "`title=$(head -n 1 notice.txt)`, then use `\"$title\"` inside double quotes; `${#title}` is its length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Read all lines in a loop with `IFS= read -r`, keep the first and the latest one and count them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Take the two lines with `head` and `tail` through `$( )`, keep them quoted, and count lines with `wc -l`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why write `\"$x\"` and not `$x`?",
+    "back": "Without quotes the value is split at spaces and `*` is replaced by file names. In quotes it stays as it is."
+  },
+  "related": [
+    "sh-mess-menu-lines-from-to",
+    "sh-mess-counter-serve-status"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Warden ka notice, frame mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Poora input hi notice hai. Pehli aur aakhri line khali nahi hoti.",
+      "output_format": "Upar wale order mein chaar lines.",
+      "constraints": "- `1 ≤ lines ≤ 3000`\n- `each line has at most 70 characters: letters, digits, spaces and * ? . , ! - [ ]`",
+      "statement_rules": {
+        "output_when_empty": "Notice mein kam se kam ek line hoti hai, isliye chaar lines hamesha print hoti hain."
+      },
+      "hints": [
+        "Command ka output ek variable mein rakha ja sakta hai.",
+        "Double quotes ke bahar khade variable ke saath shell kya karta hai? Spaces aur `*` socho.",
+        "`title=$(head -n 1 notice.txt)`, phir `\"$title\"` double quotes ke andar use karo; `${#title}` uski length hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari lines `IFS= read -r` wale loop mein padho, pehli aur sabse nayi line rakho aur gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do lines `head` aur `tail` se `$( )` ke through lo, unhe quotes mein rakho, aur lines `wc -l` se gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Heading mein 18 characters hain, jinme do spaces hain. File mein teen lines hain."
+            },
+            {
+              "explanation": "Heading mein dono stars aur har double space waise hi rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`\"$x\"` kyun likhte hain, `$x` kyun nahi?",
+        "back": "Bina quotes ke value spaces par toot jaati hai aur `*` ki jagah file names aa jaate hain. Quotes mein wo waisi hi rehti hai."
+      }
+    }
+  }
+}

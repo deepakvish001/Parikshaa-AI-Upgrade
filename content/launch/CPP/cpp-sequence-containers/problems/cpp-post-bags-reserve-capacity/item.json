@@ -1,0 +1,523 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-post-bags-reserve-capacity",
+  "version": 1,
+  "title": "Letters that must not move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "vector",
+      "stl-containers"
+    ],
+    "patterns": [
+      "reserve-capacity",
+      "pointer-invalidation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reserving room in a vector so that its elements never move.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `room` and `q`. Each of the next `q` lines is `1 stamp` (add), `2 b k` (read a stamp) or `3` (take the last).",
+  "output_format": "For each request of kind `2`, the answer on its own line. Then one line with the number of bags and the number of letters. The last line holds the number of copies, the number of moves and the sum of all stamps in the office; if anything was copied or moved, the word `moved` stands in place of the sum.",
+  "constraints": "- `1 ≤ room ≤ 80000`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ stamp ≤ 100000`\n- `1 ≤ b, k ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "stamp",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no letters left the last two lines are `0 0` and `0 0 0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-reserve.cpp"
+      },
+      "expect": "WA",
+      "why": "Without reserve the vector moves its letters to bigger blocks as it grows."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-temporary-letter.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds a temporary Letter and moves it into the bag."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-empty-bags.cpp"
+      },
+      "expect": "WA",
+      "why": "Never throws an empty bag away, so the number of bags is too large."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reserves-one-more.cpp"
+      },
+      "expect": "TLE",
+      "why": "Reserves room for just one more letter each time, so every add moves the whole bag."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\n1 5\n1 8\n1 3\n2 2 1\n3\n2 2 1\n",
+          "expected": "3\n-1\n1 2\n0 0 13\n",
+          "explanation": "Letters 5 and 8 fill the first bag, and 3 starts the second. Taking it back throws the second bag away, so the second read finds nothing. The stamps 5 and 8 add up to 13."
+        },
+        {
+          "input": "3 4\n3\n1 7\n2 1 2\n3\n",
+          "expected": "-1\n0 0\n0 0 0\n",
+          "explanation": "Taking from an empty office does nothing. Bag 1 has only one letter, so place 2 gives -1, and then the last letter leaves."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3\n",
+          "note": "one take from nothing"
+        },
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "80000 3\n1 100000\n2 1 1\n2 100000 100000\n",
+          "note": "largest room, largest stamp"
+        },
+        {
+          "input": "1 5\n1 4\n1 6\n1 9\n2 3 1\n2 1 2\n",
+          "note": "room of one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 1\n1 2\n1 3\n2 2 1\n",
+          "note": "exactly full, no second bag"
+        },
+        {
+          "input": "3 4\n1 1\n1 2\n1 3\n1 4\n",
+          "note": "one more than full"
+        },
+        {
+          "input": "2 6\n1 1\n3\n1 2\n3\n1 3\n2 1 1\n",
+          "note": "empty and fill again"
+        },
+        {
+          "input": "2 7\n1 1\n1 2\n1 3\n3\n1 4\n2 2 1\n3\n",
+          "note": "cross the bag border back and forth"
+        },
+        {
+          "input": "2 5\n1 9\n3\n3\n3\n2 1 1\n",
+          "note": "more takes than letters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n2 1 1\n2 2 2\n2 5 5\n",
+          "note": "every read fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          15,
+          "drain"
+        ],
+        [
+          5,
+          3,
+          20,
+          "drain"
+        ],
+        [
+          6,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          25,
+          "mix"
+        ],
+        [
+          8,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          7,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          10,
+          40,
+          "drain"
+        ],
+        [
+          11,
+          2,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          100,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          30,
+          "edge"
+        ],
+        [
+          15,
+          8,
+          40,
+          "edge"
+        ],
+        [
+          16,
+          1,
+          20,
+          "edge"
+        ],
+        [
+          17,
+          6,
+          60,
+          "mix"
+        ],
+        [
+          18,
+          4,
+          80,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          80000,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          80000,
+          "mix"
+        ],
+        [
+          23,
+          500,
+          80000,
+          "drain"
+        ],
+        [
+          24,
+          80000,
+          50000,
+          "mix"
+        ],
+        [
+          25,
+          2,
+          60000,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          80000,
+          "fill"
+        ],
+        [
+          32,
+          80000,
+          79999,
+          "fill"
+        ],
+        [
+          33,
+          70000,
+          75000,
+          "fill"
+        ],
+        [
+          34,
+          40000,
+          80000,
+          "fill"
+        ],
+        [
+          35,
+          2000,
+          80000,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `vector` moves its elements only when it has to get a bigger block of memory.",
+    "Keep a `vector<vector<Letter>>` and call `reserve(room)` once on every new bag, before the first letter goes in.",
+    "Use `emplace_back(stamp)` so the letter is built inside the bag, and return `&bag.back()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Keep the bags as plain lists of stamps and never move anything; this shows what must be printed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Every bag reserves its room once, so adding a letter never needs a bigger block and nothing moves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a `vector` move its elements?",
+    "back": "When it needs a bigger block. After `reserve(n)`, adding up to `n` elements moves nothing and pointers to them stay valid."
+  },
+  "related": [
+    "cpp-school-desks-safe-handles",
+    "cpp-library-shelf-row-lists",
+    "cpp-hospital-wards-list-splice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chitthiyan jo hilni nahi chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `room` aur `q` hain. Agli `q` lines mein har ek `1 stamp` (jodo), `2 b k` (stamp padho) ya `3` (aakhri hatao) hai.",
+      "output_format": "Kind `2` ki har request ka jawab apni line par. Phir ek line mein bags ki ginti aur chitthiyon ki ginti. Aakhri line mein copies, moves aur office ke saare stamps ka sum; agar kuch copy ya move hua ho to sum ki jagah `moved` likha jaata hai.",
+      "constraints": "- `1 ≤ room ≤ 80000`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ stamp ≤ 100000`\n- `1 ≤ b, k ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi chitthi na bache to aakhri do lines `0 0` aur `0 0 0` hoti hain."
+      },
+      "hints": [
+        "`vector` apne elements tabhi hilata hai jab use memory ka bada block lena pade.",
+        "`vector<vector<Letter>>` rakho aur har naye bag par pehli chitthi se pehle ek baar `reserve(room)` call karo.",
+        "`emplace_back(stamp)` use karo taaki chitthi bag ke andar hi bane, aur `&bag.back()` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bags ko stamps ki simple lists rakho aur kuch mat hilao; isse pata chalta hai ki kya print hona hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har bag apni jagah ek hi baar reserve karta hai, to chitthi jodne par kabhi bada block nahi chahiye aur kuch nahi hilta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chitthiyan 5 aur 8 pehla bag bharti hain, aur 3 doosra shuru karti hai. Use wapas lene par doosra bag hat jaata hai, to doosri baar kuch nahi milta. Stamps 5 aur 8 ka sum 13 hai."
+            },
+            {
+              "explanation": "Khali office se lene par kuch nahi hota. Bag 1 mein ek hi chitthi hai, to jagah 2 par -1 aata hai, phir aakhri chitthi bhi chali jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`vector` apne elements kab hilata hai?",
+        "back": "Jab use bada block chahiye. `reserve(n)` ke baad `n` tak elements jodne par kuch nahi hilta aur unke pointers valid rehte hain."
+      }
+    }
+  }
+}

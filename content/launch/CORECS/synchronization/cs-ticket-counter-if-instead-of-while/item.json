@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ticket-counter-if-instead-of-while",
+  "version": 1,
+  "title": "Two ticket clerks and one token",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "condition-variable",
+      "mesa",
+      "spurious-wakeup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "POSIX condition variables follow Mesa-style semantics. Two clerk threads run this, and tokens are added under the same mutex, followed by a signal.\n\n```c\npthread_mutex_lock(&m);\nif (tokens == 0)\n    pthread_cond_wait(&cv, &m);\ntokens--;\npthread_mutex_unlock(&m);\n```\n\nWhat can go wrong?",
+  "options": [
+    "A woken clerk returns without the mutex, so two clerks update at once",
+    "A woken clerk may find no token left, and `tokens` can become negative",
+    "The signal is stored up, so a later clerk skips the check and takes a token",
+    "Nothing: a signalled clerk always runs before any other thread can lock `m`"
+  ],
+  "correct": 1,
+  "explanation": "Under Mesa semantics a signal only makes a waiter ready. Before the waiter gets `m` back, another clerk can lock it, see `tokens` as 1 and take it. The woken clerk does not check again because of the `if`, so it decrements 0 to -1. POSIX also allows spurious wakeups: a wait may return with no signal for it. The fix is `while (tokens == 0)`.\n\nThe wait does relock `m` before returning. Condition signals are not stored. \"A signalled clerk always runs first\" describes Hoare semantics, not POSIX.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "forgot that the wait takes the mutex again"
+    },
+    {
+      "option": 2,
+      "mistake": "treated a condition signal like a semaphore count"
+    },
+    {
+      "option": 3,
+      "mistake": "assumed Hoare semantics under POSIX"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Why wrap a condition wait in `while`, not `if`?",
+    "back": "Mesa signals only make a thread ready, and spurious wakeups exist, so recheck the condition."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do ticket clerk aur ek token",
+      "stem": "POSIX condition variables Mesa-style semantics follow karte hain. Do clerk threads yeh code chalate hain, aur tokens usi mutex ke andar daale jaate hain, phir signal hota hai.\n\n```c\npthread_mutex_lock(&m);\nif (tokens == 0)\n    pthread_cond_wait(&cv, &m);\ntokens--;\npthread_mutex_unlock(&m);\n```\n\nKya galat ho sakta hai?",
+      "options": [
+        "Jaaga hua clerk bina mutex ke lautta hai, to do clerk ek saath update karte hain",
+        "Jaage hue clerk ko koi token na mile, aur `tokens` negative ho sakta hai",
+        "Signal jama ho jaata hai, to baad wala clerk check chhodkar token le leta hai",
+        "Kuch nahi: signal paya clerk hamesha kisi bhi doosre thread ke `m` lock karne se pehle chalta hai"
+      ],
+      "explanation": "Mesa semantics me signal waiter ko sirf ready banata hai. Waiter ko `m` wapas milne se pehle doosra clerk lock le sakta hai, `tokens` 1 dekhkar use le sakta hai. `if` ki wajah se jaaga hua clerk dobara check nahi karta, to 0 ko -1 kar deta hai. POSIX spurious wakeups bhi allow karta hai: wait bina apne signal ke laut sakta hai. Fix hai `while (tokens == 0)`.\n\nWait lautne se pehle `m` dobara lock karta hai. Condition signals jama nahi hote. \"Signal paya clerk hamesha pehle chalta hai\" Hoare semantics hai, POSIX nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "bhool gaye ki wait mutex dobara leta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "condition signal ko semaphore count jaisa maana"
+        },
+        {
+          "option": 3,
+          "mistake": "POSIX me Hoare semantics maan li"
+        }
+      ],
+      "revision_card": {
+        "front": "Condition wait ko `if` nahi, `while` me kyun?",
+        "back": "Mesa signal sirf ready karta hai, aur spurious wakeups hote hain, isliye condition dobara jaancho."
+      }
+    }
+  }
+}

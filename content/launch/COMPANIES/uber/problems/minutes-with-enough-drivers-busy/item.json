@@ -1,0 +1,617 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "minutes-with-enough-drivers-busy",
+  "version": 1,
+  "title": "When the whole city is on the road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting",
+      "sweep-line"
+    ],
+    "patterns": [
+      "merge-intervals",
+      "sweep-line"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a ride log in which one driver's overlapping entries (shared rides) count once; merging intervals and sweeping their ends are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. Each of the next `n` lines has three integers `d s e`: the driver, the start and the end of one ride.",
+  "output_format": "Print two integers: the total crowded minutes and the longest crowded stretch.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ d ≤ 10^9`\n- `0 ≤ s < e ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 999999999
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the city is never crowded, print 0 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merges-in-start-order.py"
+      },
+      "expect": "WA",
+      "why": "Sorts all rides by start time only, so a driver's overlapping rides are not merged when another ride starts between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-ride-sets-end.cpp"
+      },
+      "expect": "WA",
+      "why": "While merging it takes the end of the later ride, so a short ride inside a long one cuts the piece short."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cut-at-handover.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks the count even between two events of the same minute, so a handover cuts a stretch that should continue."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-every-gap.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at all rides for every gap between times, which is about two billion checks at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n1 0 10\n1 5 20\n2 8 14\n3 12 18\n2 30 35\n3 32 40\n",
+          "expected": "13 10\n",
+          "explanation": "Driver 1 is busy from 0 to 20. With driver 2 and then driver 3, the city is crowded from 8 to 18 without a break. It is crowded again from 32 to 35."
+        },
+        {
+          "input": "2 2\n7 1 5\n7 3 9\n",
+          "expected": "0 0\n",
+          "explanation": "Both rides belong to driver 7, so only one driver is ever busy."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 0 1\n",
+          "note": "one ride, one driver needed"
+        },
+        {
+          "input": "2 2\n1 0 5\n2 5 9\n",
+          "note": "two rides that only touch, two needed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000000000 0 1000000000\n",
+          "note": "largest times"
+        },
+        {
+          "input": "3 3\n1 0 10\n2 2 8\n3 4 6\n",
+          "note": "k equals n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 0 5\n2 5 9\n3 9 12\n",
+          "note": "touching rides of different drivers keep one stretch"
+        },
+        {
+          "input": "4 2\n1 0 10\n2 0 4\n3 4 10\n4 20 21\n",
+          "note": "one driver hands over at the same minute"
+        },
+        {
+          "input": "4 2\n1 0 100\n1 10 20\n1 30 40\n2 25 60\n",
+          "note": "a short ride inside a long one of the same driver"
+        },
+        {
+          "input": "3 2\n4 1 7\n4 1 7\n5 6 9\n",
+          "note": "same ride written twice"
+        },
+        {
+          "input": "4 2\n1 0 3\n2 0 3\n1 4 7\n2 4 7\n",
+          "note": "two equal stretches with a gap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 0 1\n2 1 2\n3 2 3\n",
+          "note": "never crowded"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          4,
+          "small"
+        ],
+        [
+          4,
+          6,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "small"
+        ],
+        [
+          6,
+          10,
+          "small"
+        ],
+        [
+          7,
+          12,
+          "small"
+        ],
+        [
+          8,
+          5,
+          "touch"
+        ],
+        [
+          9,
+          10,
+          "touch"
+        ],
+        [
+          10,
+          15,
+          "touch"
+        ],
+        [
+          11,
+          4,
+          "one"
+        ],
+        [
+          12,
+          8,
+          "one"
+        ],
+        [
+          13,
+          20,
+          "small"
+        ],
+        [
+          14,
+          25,
+          "touch"
+        ],
+        [
+          15,
+          6,
+          "long"
+        ],
+        [
+          16,
+          12,
+          "long"
+        ],
+        [
+          17,
+          9,
+          "full"
+        ],
+        [
+          18,
+          11,
+          "nest"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          "long"
+        ],
+        [
+          22,
+          30000,
+          "few"
+        ],
+        [
+          23,
+          30000,
+          "small"
+        ],
+        [
+          24,
+          30000,
+          "touch"
+        ],
+        [
+          25,
+          30000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "chain"
+        ],
+        [
+          32,
+          30000,
+          "full"
+        ],
+        [
+          33,
+          30000,
+          "nest"
+        ],
+        [
+          34,
+          29999,
+          "long"
+        ],
+        [
+          35,
+          30000,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two rides of one driver that overlap must not count as two drivers.",
+    "First merge each driver's rides into separate pieces. Then every piece adds one busy driver at its start and removes one at its end.",
+    "Sweep the ends in time order and look at the count only over the gaps of positive length; grow the current stretch while the count is at least k."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Take every gap between two neighbouring start or end times and collect the drivers whose ride covers it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by driver and start and merge each driver's overlapping rides. Then sweep all piece ends in time order with a counter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "minutes-with-enough-drivers-bu-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Driver 1's two rides become one piece. The counter rises and falls along the time line.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "events",
+          "j",
+          "time",
+          "change",
+          "count",
+          "total",
+          "best",
+          "run",
+          "k"
+        ],
+        "steps": {
+          "step": {
+            "caption": "At minute {time} the count of busy drivers changes by {change} to {count}. Crowded so far: {total}, longest {best}.",
+            "focus": {
+              "layer": "events",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 13 crowded minutes, the longest stretch is 10."
+        },
+        "view": [
+          {
+            "id": "events",
+            "layer": "array",
+            "label": "start (+1) and end (-1) of each driver's piece, in time order",
+            "value": "events"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "count",
+              "total",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count moments when at least k different people are active, and one person's intervals can overlap. How?",
+    "back": "Merge each person's intervals first, then sweep the +1 and -1 ends. Judge the count only over gaps of positive length."
+  },
+  "related": [
+    "cricket-nets-fewest-cancels",
+    "arithmetic-progression-add",
+    "flood-reports-live-stretches",
+    "carpet-layers-grid"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab poora shehar sadak par ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Agli `n` lines me har ek me teen integers `d s e` hain: ek ride ka driver, start aur end.",
+      "output_format": "Do integers print karo: total crowded minutes aur sabse lamba crowded stretch.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ d ≤ 10^9`\n- `0 ≤ s < e ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar shehar kabhi crowded nahi hota, to 0 0 print karo."
+      },
+      "hints": [
+        "Ek driver ki overlap karti do rides ko do drivers nahi ginna hai.",
+        "Pehle har driver ki rides ko alag alag tukdon me merge karo. Phir har tukda apne start par ek busy driver jodta hai aur end par ghatata hai.",
+        "Ends ko time ke kram me sweep karo aur count sirf positive lambai wale gaps par dekho; count k ya zyada ho to chalu stretch badhao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Padosi start ya end times ke har gap ko lo aur un drivers ko jama karo jinki ride use cover karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Driver aur start se sort karke har driver ki overlapping rides merge karo. Phir sab tukdon ke ends ko time ke kram me counter ke saath sweep karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Driver 1 minute 0 se 20 tak busy hai. Driver 2 aur phir driver 3 ke saath shehar 8 se 18 tak bina ruke crowded hai. Phir 32 se 35 tak."
+            },
+            {
+              "explanation": "Dono rides driver 7 ki hain, to ek hi driver busy hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "minutes-with-enough-drivers-bu-run",
+          "alt": "Pehla sample. Driver 1 ki do rides ek tukda ban jaati hain. Counter time line par upar neeche hota hai.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Minute {time} par busy drivers {change} se badal kar {count} hote hain. Ab tak crowded: {total}, sabse lamba {best}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 13 crowded minutes, sabse lamba stretch 10."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo pal gino jab kam se kam k alag log active hon, aur ek insaan ke intervals overlap ho sakte hain. Kaise?",
+        "back": "Pehle har insaan ke intervals merge karo, phir +1 aur -1 ends sweep karo. Count sirf positive lambai wale gaps par dekho."
+      }
+    }
+  }
+}

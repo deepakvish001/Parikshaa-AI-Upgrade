@@ -1,0 +1,551 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-postage-price-on-any-day",
+  "version": 1,
+  "title": "What did a stamp cost that day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "design"
+    ],
+    "patterns": [
+      "bisect",
+      "parallel-list"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of looking up the value in force at a time in a sorted history.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `set b day price`, `drop b day`, `ask b day`, `changes b first last`, `copy b c`. The last one makes book `c` a copy of book `b`.",
+  "output_format": "For `drop` print `yes` or `no`; for `ask` and `changes` print the number. The other lines print nothing.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- `0 ≤ b, c ≤ 2`\n- `1 ≤ day, first, last ≤ 10^9` and `first ≤ last`\n- `0 ≤ price ≤ 10^6`\n- At most `100` lines are `copy`; at least one line prints something.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "last",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day with no entry on or before it has price `-1`; a price of `0` is a real price.",
+    "ties": "A new entry for a day that already has one replaces it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-the-same-day.py"
+      },
+      "expect": "WA",
+      "why": "bisect_left in price_on stops before the entry of the asked day itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-entry-kept-twice.py"
+      },
+      "expect": "WA",
+      "why": "A second entry of a day is inserted again instead of replacing the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-shares-the-lists.py"
+      },
+      "expect": "WA",
+      "why": "The copy points at the same two lists, so a change in one book shows in the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-the-history.py"
+      },
+      "expect": "TLE",
+      "why": "Looking at every entry for each question is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nset 0 10 5\nset 0 3 2\nask 0 9\nask 0 10\nask 0 2\nchanges 0 3 10\ndrop 0 4\n",
+          "expected": "2\n5\n-1\n2\nno\n",
+          "explanation": "Day 9 still uses the price of day 3, day 10 has its own, and day 2 is before both. No entry is dated 4."
+        },
+        {
+          "input": "5\nset 1 1 7\ncopy 1 2\nset 1 1 9\nask 2 100\nask 1 100\n",
+          "expected": "7\n9\n",
+          "explanation": "Book 2 was copied before the price changed, so it keeps 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nask 0 1\n",
+          "note": "empty book"
+        },
+        {
+          "input": "1\ndrop 2 5\n",
+          "note": "drop from empty book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nset 0 1000000000 1000000\nask 0 999999999\nask 0 1000000000\nchanges 0 1 1000000000\n",
+          "note": "largest day and price"
+        },
+        {
+          "input": "3\nset 0 1 0\nask 0 1\nask 0 1000000000\n",
+          "note": "price zero on day one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nset 0 5 10\nset 0 5 20\nask 0 5\nchanges 0 5 5\ndrop 0 5\n",
+          "note": "the same day entered twice"
+        },
+        {
+          "input": "6\nset 0 1 4\nset 0 8 6\nask 0 9\ndrop 0 8\nask 0 9\ndrop 0 8\n",
+          "note": "drop uncovers the older price"
+        },
+        {
+          "input": "7\nset 0 2 3\ncopy 0 1\ndrop 1 2\nask 0 2\nask 1 2\nset 1 4 9\nchanges 0 1 10\n",
+          "note": "copy then change the copy"
+        },
+        {
+          "input": "7\nset 1 3 3\nset 2 4 4\ncopy 2 1\ncopy 1 1\nask 1 3\nask 1 4\nchanges 1 1 9\n",
+          "note": "copy onto itself and over an old book"
+        },
+        {
+          "input": "7\nset 0 30 3\nset 0 20 2\nset 0 10 1\nask 0 15\nask 0 25\nask 0 35\nchanges 0 11 29\n",
+          "note": "entries typed backwards"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nask 0 7\ndrop 0 7\nset 0 8 1\nask 0 7\n",
+          "note": "only minus ones and refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "tiny"
+        ],
+        [
+          2,
+          10,
+          "one"
+        ],
+        [
+          3,
+          12,
+          "tiny"
+        ],
+        [
+          4,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          15,
+          "tiny"
+        ],
+        [
+          6,
+          16,
+          "one"
+        ],
+        [
+          7,
+          18,
+          "tiny"
+        ],
+        [
+          8,
+          20,
+          "nocopy"
+        ],
+        [
+          9,
+          22,
+          "mix"
+        ],
+        [
+          10,
+          24,
+          "tiny"
+        ],
+        [
+          11,
+          25,
+          "one"
+        ],
+        [
+          12,
+          26,
+          "tiny"
+        ],
+        [
+          13,
+          28,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          "tiny"
+        ],
+        [
+          15,
+          30,
+          "nocopy"
+        ],
+        [
+          16,
+          32,
+          "tiny"
+        ],
+        [
+          17,
+          35,
+          "one"
+        ],
+        [
+          18,
+          36,
+          "mix"
+        ],
+        [
+          19,
+          38,
+          "tiny"
+        ],
+        [
+          20,
+          40,
+          "tiny"
+        ],
+        [
+          41,
+          40,
+          "rising"
+        ],
+        [
+          42,
+          40,
+          "heavy"
+        ],
+        [
+          43,
+          45,
+          "tiny"
+        ],
+        [
+          44,
+          45,
+          "mix"
+        ],
+        [
+          45,
+          50,
+          "one"
+        ],
+        [
+          46,
+          50,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          "mix"
+        ],
+        [
+          22,
+          50000,
+          "tiny"
+        ],
+        [
+          23,
+          50000,
+          "one"
+        ],
+        [
+          24,
+          50000,
+          "nocopy"
+        ],
+        [
+          25,
+          49999,
+          "mix"
+        ],
+        [
+          26,
+          48000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "heavy"
+        ],
+        [
+          32,
+          39999,
+          "heavy"
+        ],
+        [
+          33,
+          40000,
+          "rising"
+        ],
+        [
+          34,
+          39000,
+          "rising"
+        ],
+        [
+          35,
+          38000,
+          "heavy"
+        ],
+        [
+          36,
+          37000,
+          "rising"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the days in a sorted list and the prices in a second list, at the same positions.",
+    "The entry in force is the last one whose day is not after the asked day.",
+    "That is position `bisect_right(days, day) - 1`; insert and delete in both lists together, and copy both lists."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep a dictionary from day to price and look at all its days for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2) for moving items, O(q log q) comparisons",
+      "space": "O(q)",
+      "summary": "A sorted list of days with a parallel list of prices, searched with bisect and copied together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you search by a key when each key has a value, using `bisect`?",
+    "back": "Keep a sorted list of keys and a parallel list of values; search the keys, use the same index in the values, and change both together."
+  },
+  "related": [
+    "py-parcel-shelf-weight-questions",
+    "py-letter-boxes-collection-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Us din stamp kitne ka tha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `set b day price`, `drop b day`, `ask b day`, `changes b first last`, `copy b c` mein se ek hai. Aakhri wali book `c` ko book `b` ki copy banati hai.",
+      "output_format": "`drop` par `yes` ya `no` print karo; `ask` aur `changes` par number. Baaki lines kuch print nahi karti.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- `0 ≤ b, c ≤ 2`\n- `1 ≤ day, first, last ≤ 10^9` aur `first ≤ last`\n- `0 ≤ price ≤ 10^6`\n- Zyada se zyada `100` lines `copy` hain; kam se kam ek line kuch print karti hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis din par ya usse pehle koi entry nahi, uska daam `-1` hai; `0` bhi asli daam hai.",
+        "ties": "Jis din ki entry pehle se hai, nayi entry use replace karti hai."
+      },
+      "hints": [
+        "Days ko sorted list mein aur daamon ko doosri list mein same positions par rakho.",
+        "Chalne wali entry wo aakhri hai jiska din poochhe din ke baad nahi hai.",
+        "Wo position `bisect_right(days, day) - 1` hai; dono lists mein saath daalo aur hatao, aur dono ko copy karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Day se price ki dictionary rakho aur har sawaal par saare din dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Days ki sorted list aur saath mein daamon ki list, bisect se dhundho aur saath copy karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 9 par din 3 wala daam hai, din 10 ka apna hai, aur din 2 dono se pehle hai. Din 4 ki koi entry nahi."
+            },
+            {
+              "explanation": "Book 2 daam badalne se pehle copy hui thi, isliye usme 7 hi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab har key ki ek value ho, to `bisect` se key par kaise dhundhein?",
+        "back": "Keys ki sorted list aur values ki saath wali list rakho; keys mein dhundho, wahi index values mein lagao, aur dono saath badlo."
+      }
+    }
+  }
+}

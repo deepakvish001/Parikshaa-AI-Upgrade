@@ -18,6 +18,7 @@
 #   twice  - heights that are on both sides when there are any, else from the path
 #   absent - absent heights between the smallest height and the top
 #   low    - 1-digit heights 1..9 (absent: every height is at least 10)
+#   near   - a height on the path plus or minus 1 (catches taking the closest board without checking equality)
 #   ends   - the top, the first and last height, the smallest height, and their neighbours +-1
 import random
 import sys
@@ -79,6 +80,8 @@ def pick():
         return absent()
     if qmode == "twice":
         return rng.choice(twice) if twice and rng.random() < 0.8 else rng.choice(h)
+    if qmode == "near":
+        return min(10**9, max(1, rng.choice(h) + rng.choice([-1, 1])))
     if qmode == "ends":
         v = rng.choice([top, h[0], h[-1], small])
         return min(10**9, max(1, v + rng.choice([-1, 0, 0, 1])))

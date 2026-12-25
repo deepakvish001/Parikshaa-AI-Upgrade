@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-school-office-fill-blanks",
+  "version": 1,
+  "title": "Filling the blanks in office letters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "regex",
+      "strings",
+      "dictionaries"
+    ],
+    "patterns": [
+      "re-sub",
+      "replacement-function",
+      "regex-groups"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a small template filler.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `n`. Each of the next `k` lines is `name=value`; the value is everything after the first `=` and may be empty. The names are all different. Then `n` template lines follow.",
+  "output_format": "`n` lines, each the new line between `[` and `]`, then a line `missing=m`.",
+  "constraints": "- Values: `0 ≤ k ≤ 200`\n- Templates: `1 ≤ n ≤ 500`\n- Length of a name: `1 ≤ a ≤ 10`\n- Length of a value: `0 ≤ v ≤ 30`\n- Length of a template line: `0 ≤ L ≤ 120`\n- Lines use letters, digits, spaces and `{ } : = . , -`.",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty template line is printed as `[]`. With nothing missing the last line is `missing=0`.",
+    "case": "Names are small letters only; `{Name}` is ordinary text."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-value-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Testing the value for truth treats an empty value as unknown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-default-ignored.py"
+      },
+      "expect": "WA",
+      "why": "An empty default is treated as if there were no default."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refills-values.py"
+      },
+      "expect": "WA",
+      "why": "Substituting again and again fills blanks that came from inside a value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-greedy-default.py"
+      },
+      "expect": "WA",
+      "why": "A default that may hold braces swallows the following blanks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\nname=Meena\ncls=7B\nDear {name}, class {cls}.\nBus {bus:none}, fee {fee}\n",
+          "expected": "[Dear Meena, class 7B.]\n[Bus none, fee {fee}]\nmissing=1\n",
+          "explanation": "`bus` has no value but has a default. `fee` has neither, so it stays and is counted."
+        },
+        {
+          "input": "2 1\na={b}\nb=\n{a} {b:z} {Name} {}\n",
+          "expected": "[{b}  {Name} {}]\nmissing=0\n",
+          "explanation": "The value `{b}` is not filled again. `b` is known and empty, so its default is not used. The last two are ordinary text."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\nx\n",
+          "note": "no values, plain line"
+        },
+        {
+          "input": "0 1\n{a}\n",
+          "note": "one missing blank"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\na=1\n\n{a}\nz\n",
+          "note": "empty template lines"
+        },
+        {
+          "input": "1 1\na=vvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}\n",
+          "note": "longest line of blanks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nx=\n={x:no}={x}-\n",
+          "note": "empty value beats default"
+        },
+        {
+          "input": "0 2\na{b:}c\n{b}{b:}\n",
+          "note": "empty default"
+        },
+        {
+          "input": "1 3\na=1\n{ a} {A} {a1} {a {a: } {}\n{{a}} {{{b}}}\n{a:{a}} {a:x}}\n",
+          "note": "braces that are not blanks"
+        },
+        {
+          "input": "3 1\na={b}\nb={c}\nc=z\n{a} {b} {c}\n",
+          "note": "value holds blanks"
+        },
+        {
+          "input": "1 2\nk=x=y=z\n{k} {m:a:b=c}\n{m: } {m:}{k:{}\n",
+          "note": "colon and equals inside"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 2\n{a}{b}{c}\n{a} {a} {a}\n",
+          "note": "everything missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          5,
+          5,
+          "empty"
+        ],
+        [
+          5,
+          0,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          2,
+          1,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          5,
+          4,
+          "empty"
+        ],
+        [
+          10,
+          0,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          0,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          4,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          500,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          0,
+          500,
+          20,
+          "mix"
+        ],
+        [
+          23,
+          200,
+          500,
+          40,
+          "mix"
+        ],
+        [
+          24,
+          100,
+          500,
+          20,
+          "empty"
+        ],
+        [
+          25,
+          200,
+          499,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          500,
+          40,
+          "nomiss"
+        ],
+        [
+          32,
+          200,
+          500,
+          40,
+          "empty"
+        ],
+        [
+          33,
+          6,
+          500,
+          40,
+          "mix"
+        ],
+        [
+          34,
+          1,
+          500,
+          40,
+          "full"
+        ],
+        [
+          35,
+          200,
+          500,
+          40,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The replacement given to `re.sub` can be a function that receives each match.",
+    "Use one group for the name and one optional group for `:default`. A group that did not take part is `None`.",
+    "Test `name in values` first, then `is not None` for the default: an empty string is a real answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length * line length)",
+      "space": "O(length)",
+      "summary": "Scan the line; at each `{` read small letters and an optional default up to `}`, and copy one character when that fails."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(length)",
+      "summary": "One `re.sub` with a function: the pattern captures the name and the optional default, the function picks what to write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What can the second argument of `re.sub` be besides a string?",
+    "back": "A function; it gets each match object and returns the text to put there, which is not scanned again."
+  },
+  "related": [
+    "py-school-notice-hide-phones",
+    "py-bank-note-rupee-amounts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Office letters ke blanks bharo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `n` hain. Agli `k` lines `name=value` hain; pehle `=` ke baad sab kuch value hai aur wo khaali ho sakti hai. Saare names alag hain. Phir `n` template lines hain.",
+      "output_format": "`n` lines, har ek `[` `]` ke beech nayi line, phir ek line `missing=m`.",
+      "constraints": "- Values: `0 ≤ k ≤ 200`\n- Templates: `1 ≤ n ≤ 500`\n- Name ki length: `1 ≤ a ≤ 10`\n- Value ki length: `0 ≤ v ≤ 30`\n- Template line ki length: `0 ≤ L ≤ 120`\n- Lines mein letters, digits, spaces aur `{ } : = . , -` hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Khaali template line `[]` print hoti hai. Kuch missing na ho to aakhri line `missing=0` hai.",
+        "case": "Name sirf chhote letters ka hota hai; `{Name}` saada text hai."
+      },
+      "hints": [
+        "`re.sub` ko replacement ki jagah function bhi de sakte ho jo har match leta hai.",
+        "Name ke liye ek group aur `:default` ke liye ek optional group lo. Jo group hissa nahi leta wo `None` hota hai.",
+        "Pehle `name in values` check karo, phir default ke liye `is not None`: khaali string bhi asli jawab hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line scan karo; har `{` par chhote letters aur optional default `}` tak padho, aur fail ho to ek character copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Function wala ek `re.sub`: pattern name aur optional default pakadta hai, function tay karta hai ki kya likhna hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`bus` ki value nahi par default hai. `fee` ke paas dono nahi, isliye wo rehta hai aur gina jaata hai."
+            },
+            {
+              "explanation": "Value `{b}` dobara nahi bharti. `b` pata hai aur khaali hai, isliye default use nahi hota. Aakhri do saada text hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`re.sub` ka doosra argument string ke alawa kya ho sakta hai?",
+        "back": "Function; wo har match object leta hai aur wahan daalne wala text return karta hai, jo dobara scan nahi hota."
+      }
+    }
+  }
+}

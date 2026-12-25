@@ -10,6 +10,8 @@
 #   long  - t has L letters; each A child holds a long part of t and each B child the rest of one of them
 #   sumtrap - t's letters come in neighbour pairs like "ac"; children hold "b" + ... so that the letter sums
 #           match t but the letters do not, mixed with real pairs
+#   digits - t = 12 a then 12 b; children hold 1 a + 11 b or 11 a + 1 b (and a few others), so letter counts
+#           written one after another without separators ("1" "11" = "11" "1") collide
 #   nomatch - like rand, but B only holds words with the letter after the alphabet: no pair at all
 import random
 import sys
@@ -47,6 +49,12 @@ if mode == "ones":
     t = "ab"
     A = ["a"] * n
     B = ["b"] * m
+elif mode == "digits":
+    t = "a" * 12 + "b" * 12
+    for team, size in ((A, n), (B, m)):
+        for _ in range(size):
+            x, y = rng.choice([(1, 11)] * 7 + [(11, 1)] * 2 + [(1, 2), (11, 10)])
+            team.append(shuffled("a" * x + "b" * y))
 elif mode == "sumtrap":
     t = "ac" * (L // 2) if L >= 2 else "ac"
     for _ in range(n):

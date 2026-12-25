@@ -1,0 +1,693 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "help-desk-token-service",
+  "version": 1,
+  "title": "The help desk with bumps and walkouts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "design",
+      "heaps"
+    ],
+    "patterns": [
+      "heap-with-lazy-deletion",
+      "hash-map",
+      "linked-list-per-owner"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a college help desk, with our own rules, numbers and tests; a priority queue with updates and removals is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `q`. Each of the next `q` lines is one command in the form above.",
+  "output_format": "Print `q` lines, the answer of each command in order.",
+  "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ id, u ≤ 10^9`\n- `1 ≤ p ≤ 10^9`, `-10^9 ≤ d ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "SERVE with no waiting token prints EMPTY.",
+    "ties": "Equal priority: the token that got that priority earlier is served first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-boost-keeps-old-place.cpp"
+      },
+      "expect": "WA",
+      "why": "A boosted token keeps its old stamp, so it cuts ahead of tokens that reached that priority earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-old-heap-entry-still-counts.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips only removed tokens, so an old heap entry of a boosted or re-added token is still served."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-leave-removes-reused-ids.cpp"
+      },
+      "expect": "WA",
+      "why": "LEAVE removes every listed id that is alive, even if another student added that id again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-the-whole-list.cpp"
+      },
+      "expect": "TLE",
+      "why": "The same plain list in C++: every command walks all waiting tokens, billions of steps when most commands come with tens of thousands waiting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-the-whole-list.py"
+      },
+      "expect": "TLE",
+      "why": "Scans all waiting tokens for every command, billions of steps with tens of thousands waiting."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nADD 7 1 5\nADD 9 2 3\nBOOST 9 2\nSERVE\nSERVE\nSERVE\n",
+          "expected": "OK\nOK\n5\n7\n9\nEMPTY\n",
+          "explanation": "Token 9 is boosted to 5, but token 7 had priority 5 first, so 7 is served first."
+        },
+        {
+          "input": "6\nADD 1 4 2\nADD 2 4 8\nADD 1 5 9\nLEAVE 4\nCANCEL 2\nSERVE\n",
+          "expected": "OK\nOK\nDUPLICATE\n2\nMISSING\nEMPTY\n",
+          "explanation": "Id 1 is already waiting. Student 4 leaves with both tokens, so nothing is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nSERVE\n",
+          "note": "serve on empty"
+        },
+        {
+          "input": "1\nLEAVE 5\n",
+          "note": "leave unknown student"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nADD 1000000000 1000000000 1000000000\nBOOST 1000000000 1000000000\nBOOST 1000000000 1000000000\nBOOST 1000000000 1000000000\nSERVE\nSERVE\n",
+          "note": "largest values"
+        },
+        {
+          "input": "6\nADD 1 1 1\nBOOST 1 -1000000000\nBOOST 1 -1000000000\nBOOST 1 -1000000000\nADD 2 1 1\nSERVE\n",
+          "note": "priority goes far below zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nADD 1 1 4\nADD 2 1 4\nBOOST 1 0\nSERVE\nSERVE\n",
+          "note": "boost by zero goes to the back"
+        },
+        {
+          "input": "7\nADD 3 1 9\nCANCEL 3\nADD 3 2 1\nADD 4 2 5\nLEAVE 1\nSERVE\nSERVE\n",
+          "note": "id reused after cancel"
+        },
+        {
+          "input": "8\nADD 1 1 5\nADD 2 2 5\nBOOST 1 -2\nBOOST 1 2\nSERVE\nBOOST 2 1\nSERVE\nSERVE\n",
+          "note": "boost down then up"
+        },
+        {
+          "input": "6\nADD 1 1 9\nADD 2 1 5\nBOOST 1 -8\nSERVE\nSERVE\nSERVE\n",
+          "note": "old heap entry after boost down"
+        },
+        {
+          "input": "6\nADD 1 1 2\nADD 2 1 1\nSERVE\nADD 1 2 7\nLEAVE 1\nSERVE\n",
+          "note": "leave after serve"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nCANCEL 1\nBOOST 1 1\nSERVE\nADD 1 1 1\nADD 1 1 1\nLEAVE 2\n",
+          "note": "every error answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "ties"
+        ],
+        [
+          2,
+          10,
+          "reuse"
+        ],
+        [
+          3,
+          12,
+          "boost"
+        ],
+        [
+          4,
+          15,
+          "leave"
+        ],
+        [
+          5,
+          20,
+          "one"
+        ],
+        [
+          6,
+          25,
+          "ties"
+        ],
+        [
+          7,
+          30,
+          "reuse"
+        ],
+        [
+          8,
+          30,
+          "boost"
+        ],
+        [
+          9,
+          35,
+          "churn"
+        ],
+        [
+          10,
+          40,
+          "leave"
+        ],
+        [
+          11,
+          40,
+          "ties"
+        ],
+        [
+          12,
+          50,
+          "reuse"
+        ],
+        [
+          13,
+          50,
+          "boost"
+        ],
+        [
+          14,
+          60,
+          "churn"
+        ],
+        [
+          15,
+          60,
+          "one"
+        ],
+        [
+          16,
+          70,
+          "ties"
+        ],
+        [
+          17,
+          80,
+          "reuse"
+        ],
+        [
+          18,
+          100,
+          "boost"
+        ],
+        [
+          19,
+          100,
+          "leave"
+        ],
+        [
+          20,
+          120,
+          "churn"
+        ],
+        [
+          21,
+          9,
+          "empty"
+        ],
+        [
+          22,
+          45,
+          "full"
+        ],
+        [
+          23,
+          90,
+          "reuse"
+        ],
+        [
+          24,
+          150,
+          "ties"
+        ],
+        [
+          25,
+          200,
+          "churn"
+        ],
+        [
+          26,
+          16,
+          "reuse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "churn"
+        ],
+        [
+          42,
+          50000,
+          "ties"
+        ],
+        [
+          43,
+          30000,
+          "large"
+        ],
+        [
+          44,
+          50000,
+          "boost"
+        ],
+        [
+          45,
+          50000,
+          "reuse"
+        ],
+        [
+          46,
+          50000,
+          "leave"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          80000,
+          "full"
+        ],
+        [
+          52,
+          80000,
+          "full"
+        ],
+        [
+          53,
+          30000,
+          "large"
+        ],
+        [
+          54,
+          50000,
+          "one"
+        ],
+        [
+          55,
+          79999,
+          "full"
+        ],
+        [
+          56,
+          80000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three questions are asked: which token is best, where is token `id`, and which tokens belong to `u`. Use one structure for each.",
+    "A heap finds the best token but cannot remove a middle one. Mark it dead in a hash map and throw it out when it reaches the top.",
+    "Give every ADD and BOOST a new stamp. A heap entry counts only if the token is alive and its stamp still matches; keep a list of ids per student."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the waiting tokens in one plain list and scan it for every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A max heap of (priority, stamp, id), a hash map from id to its live stamp, and a list of ids for each student; dead heap entries are skipped when they reach the top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "help-desk-token-service-run",
+      "kind": "dry-run",
+      "alt": "Two tokens are added, one is boosted to the same priority and goes behind, then they are served.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "token",
+          "stamp",
+          "priority",
+          "removed"
+        ],
+        "steps": {
+          "push": {
+            "caption": "ADD puts token {token} in the map and the heap with stamp {stamp}.",
+            "focus": {
+              "layer": "self.live",
+              "at": "token"
+            }
+          },
+          "boost": {
+            "caption": "BOOST moves token {token} to the back of its new priority, stamp {stamp}.",
+            "focus": {
+              "layer": "self.live",
+              "at": "token"
+            }
+          },
+          "pop": {
+            "caption": "The heap top is token {token}; it counts only if its stamp still matches.",
+            "focus": {
+              "layer": "self.live",
+              "at": "token"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers were printed, one per command."
+        },
+        "view": [
+          {
+            "id": "map1",
+            "layer": "map",
+            "label": "waiting tokens: owner, priority, stamp, born",
+            "value": "self.live"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "stamp"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A priority queue where items are cancelled, re-prioritised and removed by owner. What structures?",
+    "back": "Heap with lazy deletion, a hash map of live items with a stamp, and a list of ids per owner. A heap entry is valid only if its stamp matches."
+  },
+  "related": [
+    "dish-counter-most-and-least",
+    "bank-flow-window-median",
+    "pharmacy-stock-register-with-trial-changes",
+    "ride-search-three-places"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Help desk jahan token aage badhte aur chale jate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `q`. Agli `q` lines me har ek me upar wale roop ka ek command.",
+      "output_format": "`q` lines print karo, har command ka jawab kram se.",
+      "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ id, u ≤ 10^9`\n- `1 ≤ p ≤ 10^9`, `-10^9 ≤ d ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi waiting token na ho to SERVE par EMPTY print karo.",
+        "ties": "Barabar priority me jise wo priority pehle mili, wo pehle serve hota hai."
+      },
+      "hints": [
+        "Teen sawaal hain: best token kaun, token `id` kahan hai, aur `u` ke tokens kaunse. Har ek ke liye ek structure.",
+        "Heap best token deta hai par beech ka nahi hata sakta. Use hash map me dead mark karo aur top par aane par phenko.",
+        "Har ADD aur BOOST ko naya stamp do. Heap entry tabhi ginti hai jab token zinda ho aur stamp match kare; har student ki ids ki list rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare waiting tokens ek simple list me rakho aur har command par use scan karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "(priority, stamp, id) ka max heap, id se zinda stamp ka hash map, aur har student ki ids ki list; dead heap entries top par aate hi chhod do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Token 9 boost hokar 5 par aata hai, par token 7 ke paas 5 pehle se tha, to pehle 7 serve hota hai."
+            },
+            {
+              "explanation": "Id 1 pehle se wait kar raha hai. Student 4 dono tokens ke saath chala jata hai, kuch nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "help-desk-token-service-run",
+          "alt": "Do token add hote hain, ek boost hokar same priority me peeche jata hai, phir serve hote hain.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "ADD token {token} ko stamp {stamp} ke saath map aur heap me daalta hai."
+              },
+              "boost": {
+                "caption": "BOOST token {token} ko nayi priority me peeche lagata hai, stamp {stamp}."
+              },
+              "pop": {
+                "caption": "Heap top par token {token} hai; stamp match ho tabhi ginta hai."
+              }
+            },
+            "end": {
+              "caption": "Har command ka jawab print ho gaya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Priority queue jisme items cancel hote, priority badalte aur owner ke saath hat-te hain. Kaunse structures?",
+        "back": "Lazy deletion wala heap, stamp ke saath zinda items ka hash map, aur har owner ki ids ki list. Heap entry tabhi sahi jab stamp match kare."
+      }
+    }
+  }
+}

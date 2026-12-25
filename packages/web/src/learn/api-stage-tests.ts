@@ -16,6 +16,7 @@ export type Ahead<T> = T & { readonly ahead: number };
 export type Attempt = Ahead<StageTestAttemptView>;
 export interface TestList {
   readonly stages: readonly StageTestStage[];
+  readonly contests: readonly StageTestStage[];
   readonly running: Ahead<StageTestRunning> | null;
 }
 
@@ -36,7 +37,8 @@ export class StageTestsApi {
 
   async list(reading: ReadingOptions): Promise<TestList> {
     const list = await this.client.request<StageTestList>(`/stage-tests${read(reading)}`);
-    return { stages: list.stages, running: list.running === null ? null : clocked(list.running) };
+    // An answer kept by the service worker from before there were contests has none.
+    return { stages: list.stages, contests: list.contests ?? [], running: list.running === null ? null : clocked(list.running) };
   }
 
   /** Starts the next set's clock, or answers the attempt under way, of whichever test it is. */
@@ -129,7 +131,7 @@ export function useAttempt(id: string): UseQueryResult<Attempt> {
   }, [checking, refetch, queryClient, site]);
   const missing = query.error instanceof ApiError && query.error.status === 404;
   useEffect(() => {
-    if (attempt?.state === "running") keepTest(site, { id, title: attempt.title, endsAt: Date.parse(attempt.endsAt) - attempt.ahead });
+    if (attempt?.state === "running") keepTest(site, { id, kind: attempt.kind, title: attempt.title, endsAt: Date.parse(attempt.endsAt) - attempt.ahead });
     else if ((attempt !== undefined || missing) && keptTest(site)?.id === id) keepTest(site, null);
   }, [attempt, missing, id, site]);
   return query;
@@ -167,6 +169,15 @@ export const minutesWords = (minutes: number): string =>
 export const leftWords = (seconds: number): string => (seconds < 60 ? "under a minute left" : `${minutesWords(Math.ceil(seconds / 60))} left`);
 /** The seconds a problem or the whole test took: "9 min", "under a minute". */
 export const tookWords = (seconds: number): string => (seconds < 60 ? "under a minute" : minutesWords(Math.round(seconds / 60)));
+
+/** A test or a contest of the list by its id, with the stage it is of. */
+export function rowOf(list: TestList | undefined, id: string): { readonly stage: StageTestStage; readonly row: StageTestRow } | null {
+  for (const stage of [...(list?.stages ?? []), ...(list?.contests ?? [])]) {
+    const row = stage.stageTests.find((r) => r.id === id);
+    if (row !== undefined) return { stage, row };
+  }
+  return null;
+}
 
 /** Where a test's start page and an attempt's page are. */
 export const testPath = (id: string, course?: string | null): string => `stage-tests/${id}${course == null ? "" : `?course=${encodeURIComponent(course)}`}`;

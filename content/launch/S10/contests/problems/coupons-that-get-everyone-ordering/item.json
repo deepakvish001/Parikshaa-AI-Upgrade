@@ -1,0 +1,920 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "coupons-that-get-everyone-ordering",
+  "version": 1,
+  "title": "Get the whole colony ordering",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "tree-dp",
+      "activation-order",
+      "pick-smallest-differences"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a grocery app that hands out free first orders in a colony, with our own tests; spreading by thresholds on a tree is a classic idea, here with a price per person.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `t_1, ..., t_n`. The third line has `n` integers `c_1, ..., c_n`. Each of the next `n - 1` lines has two integers `a` and `b`: residents `a` and `b` are friends.",
+  "output_format": "Print one integer: the smallest total cost of the coupons.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ t_i ≤ n`\n- `1 ≤ c_i ≤ 10^9`\n- `1 ≤ a, b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If everyone orders without any coupon, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-people-first.py"
+      },
+      "expect": "WA",
+      "why": "Greedily gives coupons to the cheapest residents who have not ordered yet, which often pays for a coupon that a later one makes useless."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-children-not-cheapest.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the first children in input order as the early ones instead of those with the smallest extra cost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-totals-in-thirty-two-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the costs in 32-bit integers, which overflow when many coupons of a billion rupees are needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-knapsack-over-the-children.py"
+      },
+      "expect": "TLE",
+      "why": "Finds how many children order early with a knapsack over the children, which is quadratic for a resident with very many friends."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n2 1 1 1\n10 3 4 5\n1 2\n1 3\n1 4\n",
+          "expected": "7\n",
+          "explanation": "Give coupons to residents 2 and 3 for 3 + 4 = 7. Resident 1 now has two friends who ordered, so he orders, and then resident 4 follows. A single coupon to resident 1 would cost 10."
+        },
+        {
+          "input": "3\n1 2 1\n4 9 3\n1 2\n2 3\n",
+          "expected": "7\n",
+          "explanation": "Coupons to residents 1 and 3 cost 4 + 3 = 7, and resident 2 then has the two friends he needs. One coupon to resident 2 costs 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n8\n",
+          "note": "one resident who needs nobody"
+        },
+        {
+          "input": "1\n1\n1000000000\n",
+          "note": "one resident who needs a friend he does not have"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\n9 4\n1 2\n",
+          "note": "two friends who wait for each other"
+        },
+        {
+          "input": "3\n0 1 1\n5 5 5\n1 2\n2 3\n",
+          "note": "nobody needs a coupon"
+        },
+        {
+          "input": "3\n2 3 2\n1000000000 1000000000 1000000000\n1 2\n2 3\n",
+          "note": "everyone needs more friends than he has"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 2 2 2 1\n5 5 5 5 5\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "a chain where each resident waits for both neighbours"
+        },
+        {
+          "input": "4\n1 1 1 0\n9 9 9 9\n1 2\n2 3\n3 4\n",
+          "note": "the order starts below the root and climbs"
+        },
+        {
+          "input": "6\n5 1 1 1 1 1\n100 1 2 3 4 5\n1 2\n1 3\n1 4\n1 5\n1 6\n",
+          "note": "an expensive centre that only cheap leaves can move"
+        },
+        {
+          "input": "5\n0 2 1 2 1\n7 6 5 4 3\n1 2\n2 3\n1 4\n4 5\n",
+          "note": "helping from above saves the coupons below"
+        },
+        {
+          "input": "5\n1 1 2 1 1\n8 2 9 2 8\n2 4\n3 2\n1 3\n5 4\n",
+          "note": "the root is in the middle of a line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n6 6 6 6 6 6\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n1 2\n1 3\n3 4\n3 5\n5 6\n",
+          "note": "every coupon is needed and each costs a billion"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "random",
+          "mix",
+          20,
+          3
+        ],
+        [
+          102,
+          "path",
+          "full",
+          5,
+          6
+        ],
+        [
+          103,
+          "star",
+          "over",
+          "equal",
+          9
+        ],
+        [
+          104,
+          "binary",
+          "one",
+          100,
+          12
+        ],
+        [
+          105,
+          "deep",
+          "two",
+          "two",
+          5
+        ],
+        [
+          106,
+          "broom",
+          "half",
+          1000,
+          8
+        ],
+        [
+          107,
+          "hubs",
+          "most",
+          "big",
+          11
+        ],
+        [
+          108,
+          "cat",
+          "rand",
+          20,
+          4
+        ],
+        [
+          109,
+          "random",
+          "full",
+          5,
+          7
+        ],
+        [
+          110,
+          "path",
+          "over",
+          "equal",
+          10
+        ],
+        [
+          111,
+          "star",
+          "one",
+          "two",
+          3
+        ],
+        [
+          112,
+          "binary",
+          "two",
+          "leafcheap",
+          6
+        ],
+        [
+          113,
+          "deep",
+          "half",
+          1000,
+          9
+        ],
+        [
+          114,
+          "broom",
+          "most",
+          "big",
+          12
+        ],
+        [
+          115,
+          "hubs",
+          "rand",
+          20,
+          5
+        ],
+        [
+          116,
+          "cat",
+          "mix",
+          "equal",
+          8
+        ],
+        [
+          117,
+          "random",
+          "over",
+          100,
+          11
+        ],
+        [
+          118,
+          "path",
+          "one",
+          "two",
+          4
+        ],
+        [
+          119,
+          "star",
+          "two",
+          "leafcheap",
+          7
+        ],
+        [
+          120,
+          "binary",
+          "half",
+          1000,
+          10
+        ],
+        [
+          121,
+          "deep",
+          "most",
+          20,
+          3
+        ],
+        [
+          122,
+          "broom",
+          "rand",
+          5,
+          6
+        ],
+        [
+          123,
+          "hubs",
+          "mix",
+          "equal",
+          9
+        ],
+        [
+          124,
+          "cat",
+          "full",
+          100,
+          12
+        ],
+        [
+          125,
+          "random",
+          "one",
+          "two",
+          5
+        ],
+        [
+          126,
+          "path",
+          "two",
+          1000,
+          8
+        ],
+        [
+          127,
+          "star",
+          "half",
+          "big",
+          11
+        ],
+        [
+          128,
+          "binary",
+          "most",
+          20,
+          4
+        ],
+        [
+          129,
+          "deep",
+          "rand",
+          5,
+          7
+        ],
+        [
+          130,
+          "broom",
+          "mix",
+          "equal",
+          10
+        ],
+        [
+          131,
+          "hubs",
+          "full",
+          "two",
+          3
+        ],
+        [
+          132,
+          "cat",
+          "over",
+          "leafcheap",
+          6
+        ],
+        [
+          133,
+          "random",
+          "two",
+          1000,
+          9
+        ],
+        [
+          134,
+          "path",
+          "half",
+          "big",
+          12
+        ],
+        [
+          135,
+          "star",
+          "most",
+          20,
+          5
+        ],
+        [
+          136,
+          "binary",
+          "rand",
+          "equal",
+          8
+        ],
+        [
+          137,
+          "deep",
+          "mix",
+          100,
+          11
+        ],
+        [
+          138,
+          "broom",
+          "full",
+          "two",
+          4
+        ],
+        [
+          139,
+          "hubs",
+          "over",
+          "leafcheap",
+          7
+        ],
+        [
+          140,
+          "cat",
+          "one",
+          1000,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          "random",
+          "mix",
+          1000000000,
+          32000
+        ],
+        [
+          201,
+          "binary",
+          "half",
+          "big",
+          32000
+        ],
+        [
+          202,
+          "deep",
+          "most",
+          1000000000,
+          32000
+        ],
+        [
+          203,
+          "cat",
+          "rand",
+          "two",
+          32000
+        ],
+        [
+          204,
+          "hubs",
+          "half",
+          1000000000,
+          32000
+        ],
+        [
+          205,
+          "random",
+          "full",
+          "leafcheap",
+          32000
+        ],
+        [
+          206,
+          "broom",
+          "mix",
+          1000,
+          31999
+        ],
+        [
+          207,
+          "random",
+          "two",
+          1000000,
+          32000
+        ],
+        [
+          208,
+          "hubs",
+          "mix",
+          1000000000,
+          32000
+        ],
+        [
+          209,
+          "binary",
+          "rand",
+          5,
+          32000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "star",
+          "bighub",
+          1000,
+          40000
+        ],
+        [
+          301,
+          "star",
+          "half",
+          1000,
+          40000
+        ],
+        [
+          302,
+          "star",
+          "over",
+          "big",
+          32000
+        ],
+        [
+          303,
+          "star",
+          "full",
+          "big",
+          32000
+        ],
+        [
+          304,
+          "path",
+          "two",
+          "big",
+          32000
+        ],
+        [
+          305,
+          "path",
+          "one",
+          1000000000,
+          32000
+        ],
+        [
+          306,
+          "path",
+          "over",
+          "big",
+          32000
+        ],
+        [
+          307,
+          "broom",
+          "half",
+          1000000000,
+          32000
+        ],
+        [
+          308,
+          "broom",
+          "bighub",
+          "two",
+          32000
+        ],
+        [
+          309,
+          "cat",
+          "full",
+          "big",
+          32000
+        ],
+        [
+          310,
+          "deep",
+          "over",
+          "big",
+          32000
+        ],
+        [
+          311,
+          "binary",
+          "over",
+          "big",
+          32000
+        ],
+        [
+          312,
+          "path",
+          "most",
+          "leafcheap",
+          32000
+        ],
+        [
+          313,
+          "hubs",
+          "over",
+          "big",
+          32000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Root the friendships. For a resident and his parent, only one question matters: who orders first?",
+    "Keep two costs for every subtree: the parent orders after this resident, or the parent has already ordered before him.",
+    "Without a coupon the resident needs some number of children to order before him. Start with every child after him, then move over the children whose extra cost is smallest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n^2)",
+      "space": "O(n)",
+      "summary": "Try every set of coupons, let the orders spread until nothing changes, and keep the cheapest set that reaches everyone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Tree DP with two states, parent later or parent earlier. Without a coupon, take the needed number of children with the smallest extra cost to order first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "coupons-that-get-everyone-orde-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each of residents 4, 3 and 2 costs its own coupon alone and nothing when resident 1 orders first. Resident 1 then picks the two cheapest, total 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "more",
+          "paid",
+          "answer",
+          "after",
+          "alone",
+          "helped"
+        ],
+        "steps": {
+          "node": {
+            "caption": "Resident {v}: {alone[v]} if the parent comes later, {helped[v]} if the parent ordered first.",
+            "focus": {
+              "layer": "alone",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the cost of the whole tree from resident 1, who has no parent."
+        },
+        "view": [
+          {
+            "id": "alone",
+            "layer": "array",
+            "label": "cost of each subtree when the parent orders later (index 0 is not used)",
+            "value": "alone"
+          },
+          {
+            "id": "helped",
+            "layer": "array",
+            "label": "cost of each subtree when the parent has ordered first",
+            "value": "helped"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "paid"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A resident orders after t friends have ordered; a coupon forces him. Cheapest coupons on a tree?",
+    "back": "Two states per node: parent orders later or earlier. Coupon: c + all children helped. No coupon: all children helped, plus the needed number of smallest (alone - helped). O(n log n)."
+  },
+  "related": [
+    "pottery-channels-one-free-reversal",
+    "theatre-aisle-guards-marked-spots",
+    "single-summit-trek-most-camps",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poori colony se order karwao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `t_1, ..., t_n` hain. Teesri line me `n` integers `c_1, ..., c_n` hain. Agli `n - 1` lines me se har ek me do integers `a` aur `b` hain: resident `a` aur `b` dost hain.",
+      "output_format": "Ek integer print karo: coupons ka sabse kam kul kharcha.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ t_i ≤ n`\n- `1 ≤ c_i ≤ 10^9`\n- `1 ≤ a, b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar sab bina coupon ke order kar dete hain to 0 print karo."
+      },
+      "hints": [
+        "Dostiyon ko root karo. Resident aur uske parent ke liye bas ek sawaal hai: pehle order kaun karta hai?",
+        "Har subtree ke do kharche rakho: parent is resident ke baad order karta hai, ya parent pehle hi order kar chuka hai.",
+        "Bina coupon ke resident ko kuch bachchon ka order pehle chahiye. Pehle saare bachchon ko uske baad maano, phir unhe aage lao jinka extra kharcha sabse kam hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Coupons ka har set try karo, orders ko tab tak phailne do jab tak kuch na badle, aur sab tak pahunchne wala sabse sasta set rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do states wala tree DP, parent baad me ya parent pehle. Bina coupon ke, sabse kam extra kharche wale zaroori bachchon ko pehle order karwao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Residents 2 aur 3 ko coupon do, 3 + 4 = 7. Ab resident 1 ke do dost order kar chuke hain, to wo order karta hai, aur phir resident 4 bhi. Sirf resident 1 ko coupon dene me 10 lagte."
+            },
+            {
+              "explanation": "Residents 1 aur 3 ke coupons 4 + 3 = 7 ke hain, aur phir resident 2 ko uske do dost mil jaate hain. Resident 2 ko ek coupon 9 ka padta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "coupons-that-get-everyone-orde-run",
+          "alt": "Pehla sample. Residents 4, 3 aur 2 akele apne coupon jitna lete hain aur resident 1 pehle order kare to kuch nahi. Phir resident 1 do sabse saste chunta hai, kul 7.",
+          "data": {
+            "steps": {
+              "node": {
+                "caption": "Resident {v}: parent baad me aaye to {alone[v]}, parent pehle order kar chuka ho to {helped[v]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: resident 1 se poore tree ka kharcha, uska koi parent nahi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Resident t doston ke order ke baad order karta hai; coupon use force karta hai. Tree par sabse saste coupons?",
+        "back": "Har node ke do states: parent baad me ya pehle. Coupon: c + saare bachche helped. Bina coupon: saare bachche helped, plus zaroori ginti ke sabse chhote (alone - helped). O(n log n)."
+      }
+    }
+  }
+}

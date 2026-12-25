@@ -20,6 +20,7 @@
 #   one    - 1 column, c1 = c2
 #   two    - 2 columns
 #   wide   - strips at least half the map wide
+#   inner  - strips that touch neither edge of the map, so there are columns just outside on both sides
 #   ends   - strips that start at column 1 or end at column m
 import random
 import sys
@@ -70,6 +71,8 @@ for _ in range(q):
     elif qmode == "two" and m >= 2:
         a = rng.randint(1, m - 1)
         b = a + 1
+    elif qmode == "inner" and m >= 3:
+        a, b = sorted((rng.randint(2, m - 1), rng.randint(2, m - 1)))
     elif qmode == "wide":
         w = rng.randint((m + 1) // 2, m)
         a = rng.randint(1, m - w + 1)

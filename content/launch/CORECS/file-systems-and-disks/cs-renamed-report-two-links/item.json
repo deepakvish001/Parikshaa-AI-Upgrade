@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-renamed-report-two-links",
+  "version": 1,
+  "title": "Links after a rename and a new file",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "file-systems-and-disks",
+  "tags": {
+    "topics": [
+      "file-systems-and-disks"
+    ],
+    "patterns": [
+      "hard-vs-soft-links",
+      "inodes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "These commands run in an empty directory on Linux, and none of them fails:\n\n```sh\necho one > a\nln a b\nln -s a s\nmv a c\necho two > a\ncat b s\n```\n\nWhat does the last command print, line by line?",
+  "options": [
+    "`one`, then `one`",
+    "`two`, then `two`",
+    "`one`, then `two`",
+    "`two`, then `one`"
+  ],
+  "correct": 2,
+  "explanation": "Track names and inodes. `echo one > a` makes inode X. `ln a b` adds name `b` for X. `ln -s a s` stores the **text** `a` in `s`. `mv a c` renames one directory entry: `c` and `b` both name X.\n\nNow `a` does not exist, so `echo two > a` creates a **new** inode Y holding `two`.\n\n`cat b` reads X and prints `one`. `cat s` follows the path `a`, which now means Y, and prints `two`.\n\nA hard link stays with the inode whatever happens to other names; a symbolic link stays with the path, so it can silently point to a different file later.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a symbolic link follows the inode through the rename"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the hard link b also follows the name a"
+    },
+    {
+      "option": 3,
+      "mistake": "swapped which link stores a name and which shares the inode"
+    }
+  ],
+  "time_target_sec": 100,
+  "solver": "import json, os, tempfile\nos.chdir(tempfile.mkdtemp())\ndef put(n, t):\n    with open(n, \"w\") as f:\n        f.write(t)\nput(\"a\", \"one\")\nos.link(\"a\", \"b\")\nos.symlink(\"a\", \"s\")\nos.rename(\"a\", \"c\")\nput(\"a\", \"two\")\nout = [open(n).read() for n in (\"b\", \"s\")]\nprint(json.dumps({\"answer\": f\"`{out[0]}`, then `{out[1]}`\"}))\n",
+  "revision_card": {
+    "front": "What does a symbolic link remember: inode or path?",
+    "back": "The path, so a new file at that path is what it opens."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Rename aur nayi file ke baad links",
+      "stem": "Ye commands Linux ki ek khaali directory me chalte hain, aur koi bhi fail nahi hota:\n\n```sh\necho one > a\nln a b\nln -s a s\nmv a c\necho two > a\ncat b s\n```\n\nAakhri command line-by-line kya print karta hai?",
+      "options": [
+        "`one`, phir `one`",
+        "`two`, phir `two`",
+        "`one`, phir `two`",
+        "`two`, phir `one`"
+      ],
+      "explanation": "Naam aur inode par nazar rakho. `echo one > a` inode X banata hai. `ln a b` X ko naam `b` deta hai. `ln -s a s` `s` me **text** `a` likhta hai. `mv a c` ek directory entry ka naam badalta hai: `c` aur `b` dono X ke naam hain.\n\nAb `a` hai hi nahi, isliye `echo two > a` ek **naya** inode Y banata hai jisme `two` hai.\n\n`cat b` X padhta hai aur `one` print karta hai. `cat s` path `a` follow karta hai, jo ab Y hai, aur `two` print karta hai.\n\nHard link inode ke saath rehta hai, doosre naamon ko kuch bhi ho; symbolic link path ke saath rehta hai, isliye baad me chupchaap kisi aur file par point kar sakta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha symbolic link rename ke baad bhi inode ke saath chalta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha hard link b bhi naam a ke peeche chalta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "ulta samjha ki kaunsa link naam rakhta hai aur kaunsa inode share karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Symbolic link kya yaad rakhta hai: inode ya path?",
+        "back": "Path, isliye us path par nayi file ho to wahi khulti hai."
+      }
+    }
+  }
+}

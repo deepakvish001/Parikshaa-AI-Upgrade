@@ -73,6 +73,8 @@ export interface PublishedText {
 }
 
 const LANGS = ["c", "cpp", "java", "python", "javascript"] as const;
+/** Libraries whose import takes most of a second: a problem about one has fewer tests, each with several cases. */
+const SLOW_START = ["numpy", "pandas"];
 const PROBLEM_SITES =
   /(leetcode\.com|geeksforgeeks\.org|interviewbit\.com|hackerrank\.com|codeforces\.com|codechef\.com|hackerearth\.com|indiabix\.com|takeuforward\.org|naukri\.com\/code360|codingninjas\.com|spoj\.com|atcoder\.jp|algoexpert\.io|educative\.io|neetcode\.io)/i;
 const CLICHES = ["delve", "tapestry", "in today's fast-paced", "it's worth noting", "it is worth noting", "as an ai", "embark on", "unlock the power", "game-changer", "seamlessly", "in the realm of"];
@@ -340,7 +342,11 @@ function dsa(item: DsaItem, r: RuleReport) {
     if (item.limits.time_ms[lang] === undefined) r.errors.push(`limits.time_ms: no ${lang}`);
   }
   if (!item.solutions.some((s) => s.role === "reference" && s.lang === "python")) r.errors.push("solutions: a Python reference is required (it makes the expected outputs)");
-  if (!item.solutions.some((s) => s.role === "brute")) r.errors.push("solutions: no brute");
+  // A second opinion on every small test: a brute, or, in a language track's problem, the Python reference beside the
+  // track's own language (docs/content/SESSION-BRIEF-LANGUAGES.md). A course problem always has its brute.
+  const track = item.languages.length === 1 && new Set(item.solutions.filter((s) => s.role === "reference").map((s) => s.lang)).size > 1;
+  if (!track && !item.solutions.some((s) => s.role === "brute")) r.errors.push("solutions: no brute");
+  if (item.languages.length > 1 && (item.languages.length < LANGS.length || item.languages.includes("bash"))) r.errors.push(`languages: ${item.languages.length}; a problem is in all ${LANGS.length}, or in the one of its language track`);
   const wrong = item.solutions.filter((s) => s.role === "wrong");
   if (wrong.length < 2) r.errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
   for (const w of wrong) if (w.expect === undefined || w.why === undefined) r.errors.push("solutions: every wrong solution needs expect and why");
@@ -360,9 +366,11 @@ function dsa(item: DsaItem, r: RuleReport) {
     count[g.group] = (count[g.group] ?? 0) + n;
     total += n;
   }
-  const need: Record<string, number> = { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
+  const slow = item.languages.length === 1 && item.tags.topics.some((t) => SLOW_START.includes(t));
+  const need: Record<string, number> = slow ? { samples: 2, minimal: 1, boundary: 1, edge: 5, random_small: 5, random_large: 2, anti: 2 } : { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
-  if (total < (MIN_TESTS[item.level] ?? 0)) r.errors.push(`test_plan: ${total} tests in all, ${item.level} needs at least ${MIN_TESTS[item.level]}`);
+  const least = slow ? 18 : (MIN_TESTS[item.level] ?? 0);
+  if (total < least) r.errors.push(`test_plan: ${total} tests in all, ${item.level} needs at least ${least}`);
   if (total > 400) r.errors.push(`test_plan: ${total} tests; at most 400 can be stored with a problem`);
   // An L0 problem may have the one optimal approach (L0_EDITORIAL_HEADING).
   for (const a of item.level === "L0" ? ["optimal"] : ["brute", "optimal"]) if (!item.approaches.some((x) => x.name === a)) r.errors.push(`approaches: no ${a}`);

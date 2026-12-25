@@ -1,0 +1,570 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-pick-first-k-actors",
+  "version": 1,
+  "title": "Pick the first k actors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "promises",
+      "asynchronous-javascript"
+    ],
+    "patterns": [
+      "promise-combinators",
+      "settle-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of waiting for the first success, changed to the first k successes with an early failure.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `q` and `k`. Then `n` entry lines: `v x` the number `x`; `p` a pending promise; `f x` / `r x` a promise already fulfilled / rejected with `x`. Then `q` lines, each `i ok x` or `i no x`: entry `i` (from `1`) is told to fulfil or reject with `x`; a settled one ignores it.",
+  "output_format": "`ok s` or `no s` on the first line: your promise fulfilled or rejected after `s` event lines. On the second line the values, or the `errors` of the rejection, separated by spaces (`-` if none). The array is printed after all events. If your promise never settles, print only `pending`. The program does the printing.",
+  "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `0 ≤ k ≤ 1001`\n- `-10^6 ≤ x ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1001
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no entries, `k = 0` prints `ok 0` and `-`; a larger `k` prints `no 0` and `-`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-array-keeps-growing.js"
+      },
+      "expect": "WA",
+      "why": "Without a flag, later successes are still pushed into the array that was already handed out."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-waits-for-all-failures.js"
+      },
+      "expect": "WA",
+      "why": "It rejects only when every entry has failed, as if one success were still enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-values-by-position.js"
+      },
+      "expect": "WA",
+      "why": "It returns the successful values in the order of the entries, not the order they arrived."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-errors-by-arrival.js"
+      },
+      "expect": "WA",
+      "why": "It keeps the reasons in the order they arrived, not in the order of the entries."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 2\np\np\np\n3 ok 8\n1 ok 4\n2 ok 6\n",
+          "expected": "ok 2\n8 4\n",
+          "explanation": "The third audition says yes first, then the first. Two are enough, and the later yes is not added."
+        },
+        {
+          "input": "3 2 2\np\np\np\n3 no 7\n1 no 2\n",
+          "expected": "no 2\n2 7\n",
+          "explanation": "With two refusals only one actor is left, so two yeses are impossible. The reasons follow the entries."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 0\n",
+          "note": "no entries, nothing needed"
+        },
+        {
+          "input": "0 0 1\n",
+          "note": "no entries, one needed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 3\nv 1\np\n",
+          "note": "k larger than n, with a ready success"
+        },
+        {
+          "input": "2 2 2\np\np\n2 ok 1000000\n1 ok -1000000\n",
+          "note": "extreme values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0\nr 3\np\n2 no 4\n",
+          "note": "nothing needed although one fails at once"
+        },
+        {
+          "input": "3 1 3\np\nr 9\np\n1 ok 2\n",
+          "note": "one rejection already makes it impossible"
+        },
+        {
+          "input": "4 1 2\nv 5\nf 6\nr 1\np\n4 ok 7\n",
+          "note": "ready entries reach k before a later ready failure"
+        },
+        {
+          "input": "3 3 2\np\np\np\n1 ok 4\n1 ok 4\n1 no 4\n",
+          "note": "a settled entry is told again and must not count twice"
+        },
+        {
+          "input": "3 4 1\np\np\np\n2 ok 5\n1 no 1\n3 ok 6\n3 no 2\n",
+          "note": "failures stop counting after success"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2\np\np\np\n2 no 0\n1 no 0\n",
+          "note": "reasons of zero are still listed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          5,
+          "open"
+        ],
+        [
+          5,
+          6,
+          6,
+          "half"
+        ],
+        [
+          6,
+          4,
+          0,
+          "ready"
+        ],
+        [
+          7,
+          5,
+          2,
+          "ready"
+        ],
+        [
+          8,
+          4,
+          4,
+          "none"
+        ],
+        [
+          9,
+          5,
+          5,
+          "none"
+        ],
+        [
+          10,
+          4,
+          4,
+          "all"
+        ],
+        [
+          11,
+          5,
+          7,
+          "all"
+        ],
+        [
+          12,
+          4,
+          5,
+          "one"
+        ],
+        [
+          13,
+          3,
+          4,
+          "one"
+        ],
+        [
+          14,
+          6,
+          8,
+          "half"
+        ],
+        [
+          15,
+          0,
+          0,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          17,
+          6,
+          6,
+          "open"
+        ],
+        [
+          18,
+          5,
+          3,
+          "open"
+        ],
+        [
+          19,
+          7,
+          7,
+          "mix"
+        ],
+        [
+          20,
+          3,
+          3,
+          "half"
+        ],
+        [
+          21,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          6,
+          "none"
+        ],
+        [
+          23,
+          5,
+          8,
+          "open"
+        ],
+        [
+          24,
+          6,
+          4,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          26,
+          1000,
+          2000,
+          "open"
+        ],
+        [
+          27,
+          1000,
+          1200,
+          "half"
+        ],
+        [
+          28,
+          1000,
+          0,
+          "ready"
+        ],
+        [
+          29,
+          900,
+          1800,
+          "none"
+        ],
+        [
+          30,
+          1000,
+          500,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          1000,
+          "all"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "one"
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "none"
+        ],
+        [
+          34,
+          1000,
+          2000,
+          "half"
+        ],
+        [
+          35,
+          1000,
+          2000,
+          "limits"
+        ],
+        [
+          36,
+          1000,
+          999,
+          "all"
+        ],
+        [
+          37,
+          2,
+          2000,
+          "open"
+        ],
+        [
+          38,
+          1000,
+          1500,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many rejections can you take before `k` fulfilments become impossible?",
+    "Values go in arrival order, but reasons go at their own positions.",
+    "After you resolve or reject, set a flag and ignore everything, or the array you handed out keeps growing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "After each event rebuild the lists of fulfilled and rejected entries and test both limits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Count both outcomes once each, stop at k successes or at more than n minus k failures, and ignore everything after."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you wait for the first k successes and fail as soon as that is impossible?",
+    "back": "Count both outcomes; resolve at k successes, reject when failures exceed n minus k, then ignore everything with a flag."
+  },
+  "related": [
+    "js-first-clear-line-wins",
+    "js-take-sheet-for-every-shot",
+    "js-coach-checks-before-departure"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle k actors chuno",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `q` aur `k` hain. Phir `n` entry lines: `v x` number `x`; `p` pending promise; `f x` / `r x` pehle se `x` ke saath fulfilled / rejected promise. Phir `q` lines, har ek `i ok x` ya `i no x`: entry `i` (`1` se) ko `x` se fulfil ya reject karne ko kaha jaata hai; settled entry ise ignore karti hai.",
+      "output_format": "Pehli line `ok s` ya `no s`: tumhara promise `s` event lines ke baad fulfil ya reject hua. Doosri line mein values, ya rejection ke `errors`, space se alag (koi nahi to `-`). Array saare events ke baad print hota hai. Promise kabhi settle na ho to sirf `pending`. Printing program karta hai.",
+      "constraints": "- `0 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 2000`\n- `0 ≤ k ≤ 1001`\n- `-10^6 ≤ x ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Koi entry na ho to `k = 0` par `ok 0` aur `-`; bada `k` ho to `no 0` aur `-`."
+      },
+      "hints": [
+        "Kitne rejections sah sakte ho jiske baad `k` fulfilments namumkin ho jaayein?",
+        "Values aane ke order mein jaati hain, par reasons apni apni position par.",
+        "Resolve ya reject ke baad flag set karo aur sab ignore karo, warna jo array de diya wo badhta rahega."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event ke baad fulfilled aur rejected entries ki lists dobara banao aur dono limits check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono outcomes ek ek baar gino, k success par ya n minus k se zyada failures par ruko, aur baad ka sab ignore karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra audition pehle haan bolta hai, phir pehla. Do kaafi hain, aur baad wali haan nahi judti."
+            },
+            {
+              "explanation": "Do inkaar ke baad sirf ek actor bacha, isliye do haan namumkin hain. Reasons entries ke order mein hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Pehle k success ka wait kaise karte ho aur namumkin hote hi fail kaise?",
+        "back": "Dono outcomes gino; k success par resolve, failures n minus k se zyada hon to reject, phir flag se sab ignore karo."
+      }
+    }
+  }
+}

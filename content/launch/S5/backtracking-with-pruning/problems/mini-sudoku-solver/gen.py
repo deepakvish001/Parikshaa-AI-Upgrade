@@ -5,7 +5,10 @@
 # cell can be emptied (so givens = 0 gives a minimal puzzle).
 # Modes: random (default); rowfirst: the cells of the first rows are emptied first, so the top
 # of the grid is nearly empty and the bottom is full; boxfirst: the cells of box 0 are emptied
-# first.
+# first; guess: a puzzle is kept only if filling cells that have a single allowed digit does
+# not solve it, so the search must guess and take a guess back; mixed: the puzzles of one test
+# take turns being a full grid, a grid with one empty cell and a minimal puzzle (catches state
+# kept from the puzzle before; givens is ignored).
 import random
 import sys
 
@@ -94,8 +97,26 @@ def full_grid():
     return g
 
 
-out = [str(t)]
-for _ in range(t):
+def singles_solve(g):
+    g = [row[:] for row in g]
+    moved = True
+    while moved:
+        moved = False
+        for r in range(6):
+            for c in range(6):
+                if g[r][c]:
+                    continue
+                br, bc = r // 2 * 2, c // 3 * 3
+                used = set(g[r]) | {g[y][c] for y in range(6)}
+                used |= {g[y][x] for y in range(br, br + 2) for x in range(bc, bc + 3)}
+                free = [d for d in range(1, 7) if d not in used]
+                if len(free) == 1:
+                    g[r][c] = free[0]
+                    moved = True
+    return all(all(row) for row in g)
+
+
+def puzzle(target):
     g = full_grid()
     cells = [(r, c) for r in range(6) for c in range(6)]
     rng.shuffle(cells)
@@ -105,7 +126,7 @@ for _ in range(t):
         cells.sort(key=lambda p: box_of(*p) != 0)
     left = 36
     for r, c in cells:
-        if left <= givens:
+        if left <= target:
             break
         d = g[r][c]
         g[r][c] = 0
@@ -113,6 +134,15 @@ for _ in range(t):
             left -= 1
         else:
             g[r][c] = d
+    return g
+
+
+out = [str(t)]
+for q in range(t):
+    target = (36, 35, 0)[q % 3] if mode == "mixed" else givens
+    g = puzzle(target)
+    while mode == "guess" and singles_solve(g):
+        g = puzzle(target)
     for r in range(6):
         out.append("".join(str(d) if d else '.' for d in g[r]))
 print("\n".join(out))

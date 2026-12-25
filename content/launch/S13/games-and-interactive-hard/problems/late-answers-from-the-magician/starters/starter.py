@@ -1,0 +1,63 @@
+import sys
+
+
+limit = late = fixed = 0
+low_end = high_end = 1
+asked = []
+levels = []
+
+
+def ask(m):
+    global low_end, high_end
+    if len(asked) == limit:
+        print("Too many questions")
+        sys.exit(0)
+    asked.append(m)
+    k = len(asked)
+    if k <= late:
+        return -1
+    old = asked[k - 1 - late]
+    if fixed > 0:
+        yes = fixed <= old
+    elif old < low_end or old >= high_end:
+        yes = old >= high_end
+    else:
+        a, b = trouble(low_end, old), trouble(old + 1, high_end)
+        yes = a > b or a == b and old - low_end + 1 >= high_end - old
+    if yes:
+        high_end = min(high_end, old)
+    else:
+        low_end = max(low_end, old + 1)
+    return 1 if yes else 0
+
+
+def trouble(low, high):
+    # about how many more questions you need if x is in low..high
+    level = lost = 0
+    while levels[level] < high - low + 1:
+        level += 1
+    while lost < late and not low <= asked[len(asked) - late + lost] < high:
+        lost += 1
+    return level + lost
+
+
+def find_number(n, d, q):
+    # Return x. Call ask(m) at most q times; it answers the question asked d calls earlier.
+    # TODO: your code here
+    return 1
+
+
+def main():
+    global limit, late, fixed, high_end
+    n, late, limit, fixed = [int(v) for v in sys.stdin.read().split()]
+    high_end = n
+    levels.extend([1] * (late + 1))
+    while levels[-1] < n:
+        levels.append(levels[-1] + levels[-1 - late])
+    answer = find_number(n, late, limit)
+    print(answer)
+    print(len(asked))
+    print(*asked)
+
+
+main()

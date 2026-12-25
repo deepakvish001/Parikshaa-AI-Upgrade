@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n m q top kind(rand|line|far|flat|bridge)
+
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -29,6 +31,31 @@ def edges(n, m, connected=False, directed=False):
 
 
 n, m, q, top, kind = A[1], A[2], A[3], A[4], A[5]
+if kind in ("far", "flat", "bridge"):
+    e = []
+    if kind == "far":
+        # a long line, offers join villages near its two ends
+        e = [(i, i + 1, i) for i in range(1, n)]
+    elif kind == "flat":
+        # every quote costs the same; offers cost that or one less
+        e = [(u, v, top) for u, v in edges(n, m, True)]
+    else:
+        # one very dear road leads to the last village, far from every offer
+        e = [(u, v, rng.randint(1, 100)) for u, v in edges(n - 1, m - 1, True)]
+        e.append((rng.randint(1, n - 1), n, top))
+    print(n, len(e), q)
+    for u, v, c in e:
+        print(u, v, c)
+    for _ in range(q):
+        if kind == "far":
+            print(rng.randint(1, 50), rng.randint(n - 50, n), rng.randint(1, n))
+        elif kind == "flat":
+            u, v = rng.sample(range(1, n + 1), 2)
+            print(u, v, top - rng.randint(0, 1))
+        else:
+            u, v = rng.sample(range(1, n), 2)
+            print(u, v, rng.randint(1, 200))
+    sys.exit()
 if kind == "line":
     e = [(i, i + 1) for i in range(1, n)]
 else:

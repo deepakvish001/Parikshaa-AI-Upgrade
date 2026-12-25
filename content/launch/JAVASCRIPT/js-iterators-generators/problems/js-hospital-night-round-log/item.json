@@ -1,0 +1,499 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hospital-night-round-log",
+  "version": 1,
+  "title": "The night round log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "generators"
+    ],
+    "patterns": [
+      "generator-return-throw",
+      "try-finally"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of cleanup in finally when a generator is stopped or gets an error.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` bed names. Then `q` lines follow, each one command: `next`, `stop x` (calls `return(x)`), `alarm w` (calls `throw(new Error(w))`) or `new` (starts a fresh round over the same beds; the old one is dropped). The first round exists before the first command.",
+  "output_format": "For every command except `new`: first the lines logged during the call, then one line: `bed B` if the generator paused at bed `B`, `done v` if it is finished (`v` is the returned value, or `-` when there is none), or `error M` if the call threw an error with message `M`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- names, `x` and `w` are words of lower case letters and digits, up to `8` characters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command besides `new`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-alarmed-bed.js"
+      },
+      "expect": "WA",
+      "why": "Counts the bed in the inner finally, so a bed left because of an alarm or a stop is counted as checked."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-fire-is-swallowed.js"
+      },
+      "expect": "WA",
+      "why": "Catches every alarm, so a fire does not leave the generator."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cleanup-not-in-finally.js"
+      },
+      "expect": "WA",
+      "why": "The leave line comes after the try block, so it is skipped when the round is stopped or a fire leaves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\na1 a2\nnext\nnext\nnext\nnext\n",
+          "expected": "start\nbed a1\nleave a1\nbed a2\nleave a2\nend 2\ndone 2\ndone -\n",
+          "explanation": "The round visits both beds, both are checked, and it returns 2. A call after the end gives no value."
+        },
+        {
+          "input": "3 6\na b c\nnext\nalarm drip\nstop home\nnew\nalarm fire\nnext\n",
+          "expected": "start\nbed a\nalarm a drip\nleave a\nbed b\nleave b\nend 0\ndone home\nerror fire\ndone -\n",
+          "explanation": "The drip alarm skips bed a. The stop at bed b ends the round with nothing checked. The fire alarm reaches a round that has not started, so nothing is logged."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nx\nnext\n",
+          "note": "one bed, one next"
+        },
+        {
+          "input": "1 2\nx\nstop a\nnext\n",
+          "note": "stop before the round starts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nx\nnext\nnext\nnext\n",
+          "note": "one bed walked to the end"
+        },
+        {
+          "input": "2 3\nx y\nnext\nnext\nalarm bell\n",
+          "note": "alarm at the last bed returns the count"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\na b c\nnext\nalarm fire\nnext\n",
+          "note": "fire at the first bed"
+        },
+        {
+          "input": "1 3\na\nnext\nnext\nstop z\n",
+          "note": "stop after the end"
+        },
+        {
+          "input": "1 3\na\nnext\nnext\nalarm bell\n",
+          "note": "alarm after the end"
+        },
+        {
+          "input": "2 4\na b\nnext\nnew\nnext\nnext\n",
+          "note": "new drops a paused round without logs"
+        },
+        {
+          "input": "3 4\na b c\nnext\nalarm drip\nalarm bell\nalarm drip\n",
+          "note": "every bed alarmed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\na b\nalarm drip\nalarm fire\nstop q\n",
+          "note": "nothing ever starts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          10,
+          "fire"
+        ],
+        [
+          5,
+          4,
+          12,
+          "alarm"
+        ],
+        [
+          6,
+          2,
+          9,
+          "stop"
+        ],
+        [
+          7,
+          4,
+          10,
+          "walk"
+        ],
+        [
+          8,
+          1,
+          8,
+          "alarm"
+        ],
+        [
+          9,
+          5,
+          14,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          12,
+          "stop"
+        ],
+        [
+          11,
+          2,
+          12,
+          "fire"
+        ],
+        [
+          12,
+          6,
+          15,
+          "walk"
+        ],
+        [
+          13,
+          5,
+          15,
+          "fire"
+        ],
+        [
+          14,
+          4,
+          16,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          9,
+          "alarm"
+        ],
+        [
+          16,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          7,
+          "walk"
+        ],
+        [
+          18,
+          5,
+          18,
+          "stop"
+        ],
+        [
+          19,
+          7,
+          25,
+          "mix"
+        ],
+        [
+          20,
+          4,
+          20,
+          "fire"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          5000,
+          "walk"
+        ],
+        [
+          23,
+          1000,
+          5000,
+          "stop"
+        ],
+        [
+          24,
+          200,
+          5000,
+          "fire"
+        ],
+        [
+          25,
+          1000,
+          5000,
+          "alarm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          5000,
+          "walk"
+        ],
+        [
+          32,
+          1,
+          5000,
+          "mix"
+        ],
+        [
+          33,
+          3,
+          5000,
+          "alarm"
+        ],
+        [
+          34,
+          2,
+          5000,
+          "fire"
+        ],
+        [
+          35,
+          1000,
+          1500,
+          "alarm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which block of code runs even when a paused generator is ended from outside?",
+    "Use two `try` blocks: one around the whole round, one around each single bed.",
+    "Put `yield` inside the inner `try`; count the bed right after the `yield`, handle the alarm in `catch`, and log `leave` in `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Write an iterator by hand with flags for started, current bed and finished, and repeat the cleanup lines in next, return and throw."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(1)",
+      "summary": "A generator with a finally for each bed and one for the whole round; return and throw act at the paused yield, so the cleanup runs by itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to a paused generator when you call `return()` or `throw()` on it?",
+    "back": "It acts as if a return or a throw happened at the paused `yield`: `catch` and `finally` blocks run. A generator that never started runs nothing."
+  },
+  "related": [
+    "js-shop-shelf-early-exit",
+    "js-festival-donation-tin-generator"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ke round ka log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` bed names hain. Phir `q` lines hain, har ek ek command: `next`, `stop x` (`return(x)` call karta hai), `alarm w` (`throw(new Error(w))` call karta hai) ya `new` (unhi beds par naya round; purana chhod diya jaata hai). Pehle command se pehle pehla round ban chuka hota hai.",
+      "output_format": "`new` ko chhodkar har command ke liye: pehle call ke dauraan log hui lines, phir ek line: generator bed `B` par ruka to `bed B`, khatam ho gaya to `done v` (`v` returned value hai, na ho to `-`), ya call ne message `M` wala error throw kiya to `error M`.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- names, `x` and `w` are words of lower case letters and digits, up to `8` characters",
+      "statement_rules": {
+        "output_when_empty": "`new` ke alawa kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Jab ruke hue generator ko bahar se khatam kiya jaata hai, tab bhi kaunsa block chalta hai?",
+        "Do `try` block lagao: ek poore round ke aas paas, ek har bed ke aas paas.",
+        "`yield` andar wale `try` mein rakho; `yield` ke turant baad bed gino, alarm `catch` mein sambhalo, aur `leave` `finally` mein log karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Haath se iterator likho jisme started, current bed aur finished ke flags hon, aur cleanup lines next, return aur throw teeno mein dohrao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har bed ke liye ek finally aur poore round ke liye ek; return aur throw ruke hue yield par asar karte hain, isliye cleanup apne aap chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round dono beds par jaata hai, dono checked hain, aur 2 return hota hai. Khatam hone ke baad call par koi value nahi milti."
+            },
+            {
+              "explanation": "Drip alarm bed a ko chhod deta hai. Bed b par stop round ko khatam karta hai, kuch checked nahi. Fire alarm aise round par aata hai jo shuru hi nahi hua, isliye kuch log nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ruke hue generator par `return()` ya `throw()` call karne se kya hota hai?",
+        "back": "Jaise ruke hue `yield` par hi return ya throw hua ho: `catch` aur `finally` chalte hain. Jo generator shuru hi nahi hua, usme kuch nahi chalta."
+      }
+    }
+  }
+}

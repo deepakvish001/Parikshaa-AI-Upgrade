@@ -8,6 +8,8 @@
 #           sums sit just below and just above W
 #   int     values in vlo..vhi (use about 10^9..2.1 * 10^9) and W at most 2147483647:
 #           everything parses as a 32-bit int, but sums of several values pass 2^31
+#   greedy  two equal consignments fill W exactly, one is just above half of W and the rest are
+#           tiny: taking the most valuable first is wrong (values up to vhi)
 import random
 import sys
 
@@ -19,7 +21,12 @@ rng = random.Random(seed)
 
 w = [rng.randint(vlo, vhi) for _ in range(n)]
 total = sum(w)
-if mode == "exact":
+if mode == "greedy":
+    h = rng.randint(max(vlo, vhi // 2), vhi - 1)
+    w = [h, h, h + 1] + [rng.randint(1, 1000) for _ in range(n - 3)]
+    rng.shuffle(w)
+    W = 2 * h
+elif mode == "exact":
     pick = [x for x in w if rng.random() < 0.5] or [rng.choice(w)]
     W = sum(pick)
 elif mode == "none":

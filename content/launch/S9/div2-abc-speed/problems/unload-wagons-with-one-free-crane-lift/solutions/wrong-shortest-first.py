@@ -1,0 +1,22 @@
+import sys
+
+
+def smallest_fine(n, hours, rate):
+    # hours[i] to empty wagon i, rate[i] rupees per waiting hour. Return the least total.
+    order = sorted(range(n), key=lambda i: hours[i])
+    later = sum(rate)
+    clock = total = saved = 0
+    for at, i in enumerate(order):
+        clock += hours[i]
+        later -= rate[i]
+        total += clock * rate[i]  # viz: add
+        saved = max(saved, clock * rate[i] + hours[i] * later)
+    return total - saved
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    print(smallest_fine(data[0], data[1::2], data[2::2]))
+
+
+main()

@@ -6,6 +6,8 @@
 #        startwall: random, but the start cell is a wall (the answer is 0);
 #        endwall: random, but the end cell is a wall (the answer is 0);
 #        snake: one winding corridor, so there is exactly one path; p is ignored.
+#        loop: random, but the 3 x 3 blocks at the start and at the food are fully open, so a search
+#              that leaves the start unmarked, or marks too little, walks round a loop and prints more;
 # Every maze is checked: at most 20000 paths, the output below 880 KB, and the search makes
 # at most 2 * 10^6 calls. A maze that fails the check is drawn again.
 import random
@@ -78,6 +80,10 @@ def make():
             g[n - 2][c] = '0'
         g[0][1] = '1'
         g[0][2] = '1'
+    if mode == "loop":
+        for r in range(3):
+            for c in range(3):
+                g[r][c] = g[n - 1 - r][n - 1 - c] = '1'
     if mode == "startwall":
         g[0][0] = '0'
     if mode == "endwall":

@@ -1,0 +1,776 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-ride-on-the-factory-ring",
+  "version": 1,
+  "title": "The shortest longest ride",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "matching",
+      "segment-tree"
+    ],
+    "patterns": [
+      "hall-theorem",
+      "circular-subarray",
+      "segment-tree-max-subarray"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of parts riding a ring conveyor in a rocket factory, with our own numbers and tests; Hall's condition on a circle is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `m`, `n` and `q`. The second line has `n` integers `p_1 ... p_n`. Each of the next `q` lines has two integers `i` and `y`.",
+  "output_format": "Print `q` lines: the smallest enough `K` after each change.",
+  "constraints": "- `1 ≤ n ≤ m ≤ 60000`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ p_i, y ≤ m`\n- `1 ≤ i ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one change, so at least one line is printed.",
+    "ties": "Only the value of K is printed, never which nozzle goes to which bay."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-ring.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best arc only between bay 1 and bay m, missing a crowd that sits on both sides of the join."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busiest-single-bay.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the most crowded bay, although neighbouring bays can be crowded together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-arc-across-the-middle.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins two halves without the arc that starts in the left one and ends in the right one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-match-after-each-change.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a matching for every K after every change, far too slow for large rings."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 2\n1 1 2\n3 1\n1 3\n",
+          "expected": "2\n1\n",
+          "explanation": "After change 1 all three nozzles start at bay 1, so one of them rides 2 bays. After change 2 they start at bays 3, 1 and 1, and one ride of 1 is enough."
+        },
+        {
+          "input": "5 4 2\n2 2 4 5\n1 4\n2 4\n",
+          "expected": "1\n2\n",
+          "explanation": "First the starts are 4, 2, 4, 5: the nozzle that shares bay 4 moves at most 1 bay. Then they are 4, 4, 4, 5: four nozzles need bays 4, 5, 1 and 2, so K = 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n1 1\n",
+          "note": "one bay, one nozzle"
+        },
+        {
+          "input": "2 2 1\n1 2\n2 1\n",
+          "note": "two bays, both nozzles on one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5 4\n1 2 3 4 5\n2 1\n3 1\n4 1\n5 1\n",
+          "note": "a full ring where everyone moves to one bay"
+        },
+        {
+          "input": "6 2 2\n3 3\n1 3\n2 3\n",
+          "note": "a change that changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 4 2\n8 8 1 3\n4 1\n1 7\n",
+          "note": "the crowd sits across the join"
+        },
+        {
+          "input": "6 3 2\n6 6 6\n1 1\n2 1\n",
+          "note": "ride goes past the last bay"
+        },
+        {
+          "input": "9 6 2\n3 3 4 4 5 1\n6 5\n6 6\n",
+          "note": "neighbouring crowds add up"
+        },
+        {
+          "input": "4 4 4\n1 1 1 1\n2 2\n3 3\n4 4\n1 1\n",
+          "note": "the answer falls back to zero"
+        },
+        {
+          "input": "7 7 2\n7 7 1 1 2 3 5\n7 6\n7 4\n",
+          "note": "full ring with a gap of minus one before the crowd"
+        },
+        {
+          "input": "12 8 1\n2 2 2 2 6 6 6 6\n1 2\n",
+          "note": "two crowds that join only through the empty bays between them"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 10 1\n4 4 4 4 4 4 4 4 4 1\n10 4\n",
+          "note": "the largest answer for ten bays"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          3,
+          6,
+          "random"
+        ],
+        [
+          2,
+          6,
+          6,
+          6,
+          "random"
+        ],
+        [
+          3,
+          7,
+          5,
+          8,
+          "clump"
+        ],
+        [
+          4,
+          8,
+          8,
+          8,
+          "clump"
+        ],
+        [
+          5,
+          8,
+          6,
+          8,
+          "join"
+        ],
+        [
+          6,
+          7,
+          7,
+          8,
+          "join"
+        ],
+        [
+          7,
+          5,
+          5,
+          8,
+          "same"
+        ],
+        [
+          8,
+          8,
+          5,
+          10,
+          "same"
+        ],
+        [
+          9,
+          6,
+          4,
+          5,
+          "spread"
+        ],
+        [
+          10,
+          8,
+          8,
+          8,
+          "spread"
+        ],
+        [
+          11,
+          7,
+          6,
+          9,
+          "gather"
+        ],
+        [
+          12,
+          8,
+          8,
+          10,
+          "gather"
+        ],
+        [
+          13,
+          8,
+          6,
+          8,
+          "twin"
+        ],
+        [
+          14,
+          6,
+          6,
+          8,
+          "twin"
+        ],
+        [
+          15,
+          3,
+          3,
+          6,
+          "random"
+        ],
+        [
+          16,
+          2,
+          2,
+          5,
+          "random"
+        ],
+        [
+          17,
+          4,
+          3,
+          6,
+          "join"
+        ],
+        [
+          18,
+          8,
+          7,
+          8,
+          "join"
+        ],
+        [
+          19,
+          6,
+          6,
+          8,
+          "gather"
+        ],
+        [
+          20,
+          7,
+          4,
+          8,
+          "random"
+        ],
+        [
+          21,
+          8,
+          8,
+          8,
+          "twin"
+        ],
+        [
+          22,
+          5,
+          4,
+          8,
+          "clump"
+        ],
+        [
+          23,
+          8,
+          8,
+          8,
+          "random"
+        ],
+        [
+          24,
+          7,
+          7,
+          7,
+          "join"
+        ],
+        [
+          25,
+          8,
+          6,
+          10,
+          "gather"
+        ],
+        [
+          26,
+          7,
+          7,
+          9,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          60000,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          60000,
+          60000,
+          30000,
+          "random"
+        ],
+        [
+          33,
+          32768,
+          32768,
+          30000,
+          "clump"
+        ],
+        [
+          34,
+          32769,
+          30000,
+          30000,
+          "join"
+        ],
+        [
+          35,
+          60000,
+          60000,
+          30000,
+          "twin"
+        ],
+        [
+          36,
+          60000,
+          55000,
+          30000,
+          "gather"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          60000,
+          30000,
+          "random"
+        ],
+        [
+          42,
+          60000,
+          60000,
+          30000,
+          "same"
+        ],
+        [
+          43,
+          60000,
+          60000,
+          30000,
+          "join"
+        ],
+        [
+          44,
+          60000,
+          60000,
+          30000,
+          "spread"
+        ],
+        [
+          45,
+          60000,
+          60000,
+          30000,
+          "clump"
+        ],
+        [
+          46,
+          60000,
+          1,
+          30000,
+          "random"
+        ],
+        [
+          47,
+          60000,
+          60000,
+          30000,
+          "gather"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is some K not enough? Look at nozzles that start close together and count the bays they can reach.",
+    "Nozzles starting inside an arc of length L can reach only L + K bays. So K must be at least (nozzles on the arc) − L, for every arc.",
+    "Give each bay the value (nozzles starting there) − 1. You need the largest sum of a circular arc, under point updates."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · m^3 · n)",
+      "space": "O(m + n)",
+      "summary": "After each change, try K = 0, 1, 2, ... and test with augmenting paths whether all nozzles can get different bays."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + q log m)",
+      "space": "O(m)",
+      "summary": "By Hall's theorem the answer is the largest sum of a circular arc of (count − 1). A segment tree keeps sums, best prefix, best suffix and best arc."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-ride-on-the-factory-ri-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each change updates two leaves of the tree and reads the answer from the root.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "m",
+          "count",
+          "node",
+          "new",
+          "answers",
+          "i",
+          "y"
+        ],
+        "steps": {
+          "up": {
+            "caption": "Node {node} of the tree is rebuilt: its sum, best prefix, best suffix and best arc are {new}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'node'"
+            }
+          },
+          "ans": {
+            "caption": "After moving nozzle {i} to bay {y}, the best circular arc gives K = {answers[len(answers)-1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one smallest K after each change."
+        },
+        "view": [
+          {
+            "id": "count",
+            "layer": "array",
+            "label": "nozzles starting at each bay (first entry is bay 1)",
+            "value": "count"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "y",
+              "node"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n points on a ring, each must take its own slot at most K steps clockwise. Smallest K?",
+    "back": "Hall: only arcs of start points matter, so K = the largest circular subarray sum of (count − 1), at least 0. A segment tree keeps it under updates."
+  },
+  "related": [
+    "close-one-lane-to-end-every-loop",
+    "peon-in-the-room-at-the-exact-minute",
+    "shortest-courier-round-from-the-depot",
+    "all-ferries-run-except-cancelled"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lambi ride kitni chhoti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `m`, `n` aur `q`. Doosri line me `n` integers `p_1 ... p_n`. Agli `q` lines me har ek me do integers `i` aur `y`.",
+      "output_format": "`q` lines print karo: har change ke baad sabse chhota kaafi `K`.",
+      "constraints": "- `1 ≤ n ≤ m ≤ 60000`\n- `1 ≤ q ≤ 30000`\n- `1 ≤ p_i, y ≤ m`\n- `1 ≤ i ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek change hamesha hota hai, to kam se kam ek line print hoti hai.",
+        "ties": "Sirf K ki value print hoti hai, ye nahi ki kaunsa nozzle kis bay par gaya."
+      },
+      "hints": [
+        "Koi K kab kaafi nahi hota? Paas paas shuru hone wale nozzles dekho aur gino ki wo kitne bays tak pahunch sakte hain.",
+        "L lambai ke arc me shuru hone wale nozzles sirf L + K bays tak pahunch sakte hain. To har arc ke liye K kam se kam (arc ke nozzles) − L hona chahiye.",
+        "Har bay ko value do: (wahan shuru hone wale nozzles) − 1. Tumhe point updates ke saath circular arc ka sabse bada sum chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har change ke baad K = 0, 1, 2, ... try karo aur augmenting paths se jaancho ki saare nozzles ko alag bays mil sakte hain ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hall's theorem se jawab (count − 1) wale circular arc ka sabse bada sum hai. Segment tree sum, best prefix, best suffix aur best arc rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Change 1 ke baad teeno nozzles bay 1 se shuru karte hain, to ek ko 2 bays chalna padta hai. Change 2 ke baad bays 3, 1 aur 1 hain, aur 1 ki ride kaafi hai."
+            },
+            {
+              "explanation": "Pehle starts 4, 2, 4, 5 hain: bay 4 share karne wala nozzle 1 bay chalta hai. Phir 4, 4, 4, 5: chaar nozzles ko bays 4, 5, 1 aur 2 chahiye, to K = 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-ride-on-the-factory-ri-run",
+          "alt": "Pehla sample. Har change tree ke do leaves update karta hai aur root se jawab padhta hai.",
+          "data": {
+            "steps": {
+              "up": {
+                "caption": "Tree ka node {node} dobara banta hai: sum, best prefix, best suffix aur best arc {new} hain."
+              },
+              "ans": {
+                "caption": "Nozzle {i} ko bay {y} le jaane ke baad best circular arc se K = {answers[len(answers)-1]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har change ke baad sabse chhota K."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ring par n points, har ek ko clockwise zyada se zyada K steps me apna alag slot chahiye. Sabse chhota K?",
+        "back": "Hall: sirf start points ke arcs matter karte hain, to K = (count − 1) ka sabse bada circular subarray sum, kam se kam 0. Updates ke liye segment tree."
+      }
+    }
+  }
+}

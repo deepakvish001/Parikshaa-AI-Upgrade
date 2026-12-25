@@ -1,0 +1,566 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-meter-reading-own-atoi",
+  "version": 1,
+  "title": "Meter readings typed by hand",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "c-strings",
+      "parsing",
+      "integer-limits"
+    ],
+    "patterns": [
+      "own-atoi",
+      "overflow-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of converting text to an integer, with our own statuses and limits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each reading takes two lines: `lo` and `hi`, then the text between `<` and `>`. `main` removes these two marks.",
+  "output_format": "For every reading one line: `OK` and the number, or `BAD` for status `1`, or `RANGE` for status `2`.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `-9223372036854775808 ≤ lo ≤ hi ≤ 9223372036854775807`\n- all texts together hold at most `400000` characters\n- a text holds printable ASCII characters, but no `<` or `>`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "lo",
+      "type": "int64",
+      "min": -9223372036854776000,
+      "max": 9223372036854776000
+    },
+    {
+      "name": "hi",
+      "type": "int64",
+      "min": -9223372036854776000,
+      "max": 9223372036854776000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text is not a number, so it prints `BAD`.",
+    "ties": "`-0` and `+0` are the number 0 and print `OK 0` when 0 is in range."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-stops-at-junk.c"
+      },
+      "expect": "WA",
+      "why": "Stops at the first character that is not a digit and keeps the number, as atoi does."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-range-before-shape.c"
+      },
+      "expect": "WA",
+      "why": "Returns RANGE as soon as the digits are too big, without looking at the rest of the text."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-lets-it-wrap.c"
+      },
+      "expect": "WA",
+      "why": "Has no overflow check, so a huge number wraps around and looks small."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-removes-zeros-one-by-one.c"
+      },
+      "expect": "TLE",
+      "why": "Removes leading zeros by shifting the rest of the text once for each zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n0 500\n<  245 >\n0 500\n<-3>\n0 500\n<501>\n",
+          "expected": "OK 245\nRANGE\nRANGE\n",
+          "explanation": "Spaces around the digits are allowed. -3 is below 0 and 501 is above 500."
+        },
+        {
+          "input": "3\n-10 10\n<7 m>\n-10 10\n<+>\n0 100\n<99999999999999999999999x>\n",
+          "expected": "BAD\nBAD\nBAD\n",
+          "explanation": "A letter after the number, a sign with no digit, and a huge number followed by a letter are all not good."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n<>\n",
+          "note": "empty text"
+        },
+        {
+          "input": "1\n0 0\n<0>\n",
+          "note": "a single zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n-9223372036854775808 9223372036854775807\n<-9223372036854775808>\n-9223372036854775808 9223372036854775807\n<9223372036854775807>\n-9223372036854775808 9223372036854775807\n<9223372036854775808>\n-9223372036854775808 9223372036854775807\n<-9223372036854775809>\n",
+          "note": "the two ends of long long"
+        },
+        {
+          "input": "4\n-5 8\n<-5>\n-5 8\n<8>\n-5 8\n<-6>\n-5 8\n<9>\n",
+          "note": "exactly lo, exactly hi and one outside"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 9\n<-0>\n0 9\n<+0>\n1 9\n<-0>\n",
+          "note": "signs of zero"
+        },
+        {
+          "input": "4\n-99 99\n<--4>\n-99 99\n<+-4>\n-99 99\n<- 4>\n-99 99\n<4->\n",
+          "note": "signs used badly"
+        },
+        {
+          "input": "3\n-99 99\n<   >\n-99 99\n<1 2>\n-99 99\n<  -12   >\n",
+          "note": "spaces in wrong places"
+        },
+        {
+          "input": "3\n0 100\n<18446744073709551621>\n-100 100\n<-18446744073709551615>\n0 100\n<99999999999999999999999999999999>\n",
+          "note": "wraps around 2 to the 64"
+        },
+        {
+          "input": "1\n0 100\n<000000000000000000000000000000000042>\n",
+          "note": "many leading zeros"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2\n<a>\n1 2\n<.>\n1 2\n<0x1>\n",
+          "note": "every line is bad"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          0,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          0,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          0,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          0,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          0,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          0,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          0,
+          "mix"
+        ],
+        [
+          8,
+          10,
+          0,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          0,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          0,
+          "limits"
+        ],
+        [
+          11,
+          6,
+          0,
+          "limits"
+        ],
+        [
+          12,
+          8,
+          0,
+          "limits"
+        ],
+        [
+          13,
+          10,
+          0,
+          "limits"
+        ],
+        [
+          14,
+          2,
+          3,
+          "zeros"
+        ],
+        [
+          15,
+          3,
+          5,
+          "zeros"
+        ],
+        [
+          16,
+          3,
+          1,
+          "digits"
+        ],
+        [
+          17,
+          3,
+          19,
+          "digits"
+        ],
+        [
+          18,
+          3,
+          20,
+          "digits"
+        ],
+        [
+          19,
+          4,
+          2,
+          "digits"
+        ],
+        [
+          20,
+          3,
+          4,
+          "spaces"
+        ],
+        [
+          21,
+          10,
+          0,
+          "mix"
+        ],
+        [
+          22,
+          10,
+          0,
+          "mix"
+        ],
+        [
+          23,
+          12,
+          0,
+          "limits"
+        ],
+        [
+          24,
+          5,
+          0,
+          "mix"
+        ],
+        [
+          25,
+          7,
+          0,
+          "limits"
+        ],
+        [
+          26,
+          9,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          0,
+          "mix"
+        ],
+        [
+          32,
+          10000,
+          0,
+          "limits"
+        ],
+        [
+          33,
+          1000,
+          300,
+          "digits"
+        ],
+        [
+          34,
+          1000,
+          300,
+          "spaces"
+        ],
+        [
+          35,
+          2000,
+          100,
+          "zeros"
+        ],
+        [
+          36,
+          1,
+          399000,
+          "digits"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          399000,
+          "zeros"
+        ],
+        [
+          42,
+          1,
+          380000,
+          "zeros"
+        ],
+        [
+          43,
+          1,
+          360000,
+          "zeros"
+        ],
+        [
+          44,
+          2,
+          195000,
+          "zeros"
+        ],
+        [
+          45,
+          1,
+          390000,
+          "zeros"
+        ],
+        [
+          46,
+          1,
+          390000,
+          "spaces"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Check the shape of the whole text first of all; the size of the number is a second question.",
+    "Before `mag * 10 + d`, ask whether the result would pass the limit, using division.",
+    "Collect the digits as an `unsigned long long`; the limit is one larger for negative numbers. Remember \"too big\" and keep reading."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length)",
+      "space": "O(length)",
+      "summary": "Check the shape, drop leading zeros, then compare the digit strings with the limits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length)",
+      "space": "O(1)",
+      "summary": "One pass that collects the digits with a check before each step and only then judges the range."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you check for overflow before doing `value * 10 + digit`?",
+    "back": "Test `value > (limit - digit) / 10` first; signed overflow itself is undefined, so it cannot be checked afterwards."
+  },
+  "related": [
+    "c-post-office-command-parser",
+    "c-ration-record-split-tokens"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haath se likhi meter readings",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har reading do lines leti hai: `lo` aur `hi`, phir `<` aur `>` ke beech text. `main` ye do nishaan hata deta hai.",
+      "output_format": "Har reading ke liye ek line: `OK` aur number, ya status `1` ke liye `BAD`, ya status `2` ke liye `RANGE`.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `-9223372036854775808 ≤ lo ≤ hi ≤ 9223372036854775807`\n- saare texts mein kul `400000` tak characters hain\n- text mein printable ASCII characters hote hain, par `<` ya `>` nahi",
+      "statement_rules": {
+        "output_when_empty": "Khaali text number nahi hai, isliye `BAD` print hota hai.",
+        "ties": "`-0` aur `+0` number 0 hain aur 0 range mein ho to `OK 0` print hota hai."
+      },
+      "hints": [
+        "Sabse pehle poore text ki shape check karo; number ka size doosra sawaal hai.",
+        "`mag * 10 + d` se pehle division se poocho ki result limit paar karega ya nahi.",
+        "Digits ko `unsigned long long` mein jodo; negative numbers ki limit ek zyada hai. \"Bahut bada\" yaad rakho aur padhte raho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shape check karo, shuru ke zero hatao, phir digit strings ko limits se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass jo har step se pehle check karke digits jodta hai aur range uske baad dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Digits ke aas paas spaces chal sakte hain. -3 0 se neeche hai aur 501 500 se upar."
+            },
+            {
+              "explanation": "Number ke baad letter, bina digit ka sign, aur bahut bade number ke baad letter, teeno sahi text nahi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`value * 10 + digit` se pehle overflow kaise check karte ho?",
+        "back": "Pehle `value > (limit - digit) / 10` test karo; signed overflow undefined hai, isliye baad mein check nahi ho sakta."
+      }
+    }
+  }
+}

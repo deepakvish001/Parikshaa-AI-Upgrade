@@ -1,0 +1,648 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "morse-clerk-tell-tale-slips",
+  "version": 1,
+  "title": "Words the telegraph clerk can flag",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-array",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-array",
+      "lcp-intervals",
+      "minimal-absent-words"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a clerk who checks telegrams against one old tape, with our own numbers and tests; minimal absent words are a classic idea, here both their count and total length are asked.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s`.",
+  "output_format": "Print two integers: the number of tell-tale words and the sum of their lengths.",
+  "constraints": "- `1 ≤ |s| ≤ 7·10^4`\n- `s` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 70000,
+      "note": "lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tell-tale word. A missing single letter does not count, since words need 2 letters."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-middle-from-left-letters.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the letters that stand before some place for the empty middle, so a letter that appears only at the very end is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-needs-two-ways-to-go-on.py"
+      },
+      "expect": "WA",
+      "why": "Skips a middle with only one next letter, but the end of the tape is also a way it can stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-length-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total length in a 32-bit number, which overflows for many long words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lcp-restarts-from-zero.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every pair of neighbours in the sorted order from the first letter, which is quadratic on a repetitive tape."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abaa\n",
+          "expected": "4 11\n",
+          "explanation": "The words are `bb`, `aab`, `bab` and `aaa`. For `aab`, both `aa` and `ab` are on the tape, but `aab` is not. The lengths add to 2 + 3 + 3 + 3 = 11."
+        },
+        {
+          "input": "acaba\n",
+          "expected": "8 19\n",
+          "explanation": "Five words have 2 letters: `aa`, `bb`, `bc`, `cb`, `cc`. Three have 3 letters: `bab`, `bac`, `cac`. The total is 10 + 9 = 19."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter: only the doubled letter is missing"
+        },
+        {
+          "input": "ab\n",
+          "note": "two different letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "zz\n",
+          "note": "the same letter twice"
+        },
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n",
+          "note": "every letter once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ababz\n",
+          "note": "the last letter appears nowhere else"
+        },
+        {
+          "input": "zabab\n",
+          "note": "the first letter appears nowhere else"
+        },
+        {
+          "input": "xyzqxyz\n",
+          "note": "a repeat that only the end of the tape breaks"
+        },
+        {
+          "input": "aaaaaaaaaaaa\n",
+          "note": "one long run"
+        },
+        {
+          "input": "baaaaaac\n",
+          "note": "a run framed by two other letters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aabbaabbab\n",
+          "note": "every ordered pair of two letters appears"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "two"
+        ],
+        [
+          2,
+          8,
+          "two"
+        ],
+        [
+          3,
+          12,
+          "two"
+        ],
+        [
+          4,
+          16,
+          "two"
+        ],
+        [
+          5,
+          20,
+          "two"
+        ],
+        [
+          6,
+          9,
+          "three"
+        ],
+        [
+          7,
+          14,
+          "three"
+        ],
+        [
+          8,
+          25,
+          "three"
+        ],
+        [
+          9,
+          30,
+          "big"
+        ],
+        [
+          10,
+          10,
+          "all"
+        ],
+        [
+          11,
+          12,
+          "frame"
+        ],
+        [
+          12,
+          15,
+          "period"
+        ],
+        [
+          13,
+          20,
+          "period"
+        ],
+        [
+          14,
+          10,
+          "lastnew"
+        ],
+        [
+          15,
+          16,
+          "lastnew"
+        ],
+        [
+          16,
+          13,
+          "twice"
+        ],
+        [
+          17,
+          21,
+          "twice"
+        ],
+        [
+          18,
+          18,
+          "fib"
+        ],
+        [
+          19,
+          30,
+          "fib"
+        ],
+        [
+          20,
+          12,
+          "distinct"
+        ],
+        [
+          21,
+          11,
+          "pal"
+        ],
+        [
+          22,
+          24,
+          "pal"
+        ],
+        [
+          23,
+          40,
+          "two"
+        ],
+        [
+          24,
+          33,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          70000,
+          "two"
+        ],
+        [
+          32,
+          70000,
+          "three"
+        ],
+        [
+          33,
+          70000,
+          "big"
+        ],
+        [
+          34,
+          70000,
+          "period"
+        ],
+        [
+          35,
+          70000,
+          "lastnew"
+        ],
+        [
+          36,
+          70000,
+          "pal"
+        ],
+        [
+          37,
+          69999,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          "frame"
+        ],
+        [
+          42,
+          70000,
+          "all"
+        ],
+        [
+          43,
+          70000,
+          "fib"
+        ],
+        [
+          44,
+          70000,
+          "twice"
+        ],
+        [
+          45,
+          65537,
+          "frame"
+        ],
+        [
+          46,
+          70000,
+          "two"
+        ],
+        [
+          47,
+          70000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a tell-tale word as `a + u + b`, where `a` and `b` are letters. What do you know about `a + u` and `u + b`?",
+    "For a fixed middle `u`, you need the letters that stand before `u`, and for each letter `b` after `u`, the letters that stand before `u + b`. Which strings `u` have more than one way to go on?",
+    "Those `u` are the LCP intervals. Keep a 26-bit mask of letters on the left for each interval and child. A child adds the count of bits in the parent mask that it does not have."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · 26^2 · n)",
+      "space": "O(n^3)",
+      "summary": "Try every block of the tape, and the empty word, as the middle, with every letter before and after it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Walk the LCP intervals with a stack. Each interval is a middle; compare its left-letter mask with the mask of every longer branch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "morse-clerk-tell-tale-slips-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Suffixes are read in sorted order and grouped by their common start; each group remembers the letters that stand before it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "sa",
+          "p",
+          "i",
+          "common",
+          "stack",
+          "words"
+        ],
+        "steps": {
+          "join": {
+            "caption": "The suffix {s[i:]} joins a middle of length {stack[-1][0]}; it shares {common} letters with the next one.",
+            "focus": {
+              "layer": "sa",
+              "at": "p - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the words are bb, aab, bab and aaa."
+        },
+        "view": [
+          {
+            "id": "sa",
+            "layer": "array",
+            "label": "start of each suffix, in sorted order",
+            "value": "sa"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "common",
+              "words"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A word aub is absent from s, but au and ub both occur. How do you count all such words?",
+    "back": "For each middle u that is a suffix-tree node: full = letters before u; each child u+b has its own left mask; add popcount(full) - popcount(child). The empty middle uses all letters. O(n log n + 26)."
+  },
+  "related": [
+    "window-distinct-anti-hash",
+    "duplicate-segments-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Telegraph clerk kaun se words pakad sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s`.",
+      "output_format": "Do integers print karo: tell-tale words ki ginti aur unki lengths ka jod.",
+      "constraints": "- `1 ≤ |s| ≤ 7·10^4`\n- `s` me sirf chhote English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tell-tale word hamesha hota hai. Gayab akela letter nahi ginte, kyunki word me 2 letters chahiye."
+      },
+      "hints": [
+        "Tell-tale word ko `a + u + b` likho, jahan `a` aur `b` letters hain. `a + u` aur `u + b` ke baare me kya pata hai?",
+        "Ek tay beech `u` ke liye tumhe `u` se pehle wale letters chahiye, aur `u` ke baad ke har letter `b` ke liye `u + b` se pehle wale letters. Kin strings `u` ke aage badhne ke ek se zyada tarike hain?",
+        "Wo `u` LCP intervals hain. Har interval aur child ke liye baayein letters ka 26-bit mask rakho. Har child parent mask ke un bits ki ginti jodta hai jo uske paas nahi hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tape ke har block ko, aur khaali word ko, beech maano, aur uske pehle aur baad har letter lagakar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "LCP intervals par stack se chalo. Har interval ek beech wala hissa hai; uske left-letter mask ko har lambi branch ke mask se milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Words `bb`, `aab`, `bab` aur `aaa` hain. `aab` ke liye `aa` aur `ab` dono tape par hain, par `aab` nahi. Lengths ka jod 2 + 3 + 3 + 3 = 11 hai."
+            },
+            {
+              "explanation": "Paanch words 2 letters ke hain: `aa`, `bb`, `bc`, `cb`, `cc`. Teen words 3 letters ke hain: `bab`, `bac`, `cac`. Kul 10 + 9 = 19."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "morse-clerk-tell-tale-slips-run",
+          "alt": "Pehla sample. Suffixes sorted order me padhe jaate hain aur common shuruaat se group hote hain; har group apne pehle wale letters yaad rakhta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Suffix {s[i:]} length {stack[-1][0]} wale beech me judta hai; agle ke saath {common} letters common hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: words bb, aab, bab aur aaa hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Word aub s me nahi hai, par au aur ub dono hain. Aise saare words kaise ginoge?",
+        "back": "Har middle u ke liye jo suffix tree node hai: full = u se pehle wale letters; har child u+b ka apna left mask; popcount(full) - popcount(child) jodo. Khaali middle ke liye saare letters. O(n log n + 26)."
+      }
+    }
+  }
+}

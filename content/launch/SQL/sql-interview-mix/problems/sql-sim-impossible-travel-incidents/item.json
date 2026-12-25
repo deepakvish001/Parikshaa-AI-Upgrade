@@ -1,0 +1,232 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sim-impossible-travel-incidents",
+  "version": 1,
+  "title": "Cloned SIM hunt: impossible travel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands",
+      "compare-with-previous"
+    ],
+    "extra": [
+      "lag",
+      "fraud",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A telecom company hunts cloned SIM cards. If one SIM is seen in two far cities with too little time between them to travel, something is wrong.\n\n**Table** `pings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ping_id` | INTEGER, primary key | |\n| `sim` | TEXT, not null | SIM number |\n| `city` | TEXT | city of the tower; NULL if the tower is unknown |\n| `seen_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n\n**Table** `city_gap`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `city_a` | TEXT, not null | |\n| `city_b` | TEXT, not null | each pair is stored once, with `city_a` < `city_b` |\n| `min_minutes` | INTEGER, not null | the shortest possible travel time, either way |\n\n**Rules**\n\n- Ignore pings whose `city` is NULL, as if they were not there.\n- Order each SIM's remaining pings by `seen_at`, then `ping_id`. Only **neighbouring** pings in this order are compared.\n- A step between two neighbours is **impossible** if their pair of cities is in `city_gap` and the minutes between them are **less than** `min_minutes`. A pair that is not listed (including the same city twice) is never impossible.\n- An **incident** is a longest unbroken run of impossible steps. It includes all the pings those steps touch.\n\n**Task:** return `sim`, `incident_no` (1, 2, ... per SIM in time order), `first_seen`, `last_seen`, `pings` (number of pings in the incident) and `cities` (number of different cities in it). Sort by `sim`, `incident_no`. If nothing is impossible, return no rows.",
+  "schema_sql": "CREATE TABLE pings (\n  ping_id INTEGER PRIMARY KEY,\n  sim TEXT NOT NULL,\n  city TEXT,\n  seen_at TEXT NOT NULL\n);\nCREATE TABLE city_gap (\n  city_a TEXT NOT NULL,\n  city_b TEXT NOT NULL,\n  min_minutes INTEGER NOT NULL,\n  PRIMARY KEY (city_a, city_b)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Bengaluru', '2026-11-10 09:00'), (2, 'S1', 'Delhi', '2026-11-10 09:40'), (3, 'S1', 'Mumbai', '2026-11-10 10:10'), (4, 'S1', 'Mumbai', '2026-11-10 18:00'), (5, 'S2', 'Delhi', '2026-11-10 08:00'), (6, 'S2', 'Mumbai', '2026-11-10 14:00');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);",
+      "explanation": "S1 jumps Bengaluru to Delhi in 40 minutes and Delhi to Mumbai in 30. The two steps touch, so they form one incident with 3 pings and 3 cities. S2 had 6 hours, which is enough."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S7', 'Delhi', '2026-11-10 10:00'), (2, 'S7', 'Mumbai', '2026-11-10 10:30'), (3, 'S8', 'Bengaluru', '2026-11-10 11:00'), (4, 'S8', 'Pune', '2026-11-10 11:05');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);",
+      "explanation": "S7 has one impossible step, so its incident has 2 pings. Bengaluru and Pune are not listed in city_gap, so S8 is not flagged."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unknown-towers",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Bengaluru', '2026-11-10 09:00'), (2, 'S1', NULL, '2026-11-10 09:10'), (3, 'S1', 'Delhi', '2026-11-10 09:40'), (4, 'S1', NULL, '2026-11-10 09:50'), (5, 'S1', NULL, '2026-11-10 09:55'), (6, 'S1', 'Mumbai', '2026-11-10 10:10'), (7, 'S2', NULL, '2026-11-10 09:00'), (8, 'S2', NULL, '2026-11-10 09:05');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "same-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO pings VALUES (3, 'S1', 'Mumbai', '2026-11-10 09:00'), (1, 'S1', 'Delhi', '2026-11-10 09:00'), (2, 'S1', 'Bengaluru', '2026-11-10 09:00'), (4, 'S2', 'Bengaluru', '2026-11-10 09:00'), (5, 'S2', 'Bengaluru', '2026-11-10 09:00'), (6, 'S2', 'Mumbai', '2026-11-10 09:00');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "repeat-pings",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Bengaluru', '2026-11-10 09:00'), (2, 'S1', 'Bengaluru', '2026-11-10 09:00'), (3, 'S1', 'Delhi', '2026-11-10 09:30'), (4, 'S1', 'Delhi', '2026-11-10 09:30'), (5, 'S1', 'Bengaluru', '2026-11-10 10:00'), (6, 'S1', 'Delhi', '2026-11-10 10:30');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "single-pings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Delhi', '2026-11-10 09:00'), (2, 'S2', 'Mumbai', '2026-11-10 09:01'), (3, 'S3', 'Bengaluru', '2026-11-10 09:02');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "exact-travel-time",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Bengaluru', '2026-11-10 09:00'), (2, 'S1', 'Delhi', '2026-11-10 11:30'), (3, 'S2', 'Bengaluru', '2026-11-10 09:00'), (4, 'S2', 'Delhi', '2026-11-10 11:29'), (5, 'S3', 'Delhi', '2026-11-10 09:00'), (6, 'S3', 'Mumbai', '2026-11-10 11:00');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "going-backwards",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Mumbai', '2026-11-10 09:00'), (2, 'S1', 'Delhi', '2026-11-10 09:20'), (3, 'S1', 'Bengaluru', '2026-11-10 09:40'), (4, 'S2', 'Mumbai', '2026-11-10 10:00'), (5, 'S2', 'Bengaluru', '2026-11-10 10:10'), (6, 'S2', 'Mumbai', '2026-11-10 10:20');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "two-incidents-one-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Delhi', '2026-11-10 08:00'), (2, 'S1', 'Mumbai', '2026-11-10 08:30'), (3, 'S1', 'Mumbai', '2026-11-10 09:00'), (4, 'S1', 'Bengaluru', '2026-11-10 09:30'), (5, 'S1', 'Bengaluru', '2026-11-10 15:00'), (6, 'S1', 'Delhi', '2026-11-10 15:10');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "across-midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Delhi', '2028-02-29 23:50'), (2, 'S1', 'Mumbai', '2028-03-01 00:20'), (3, 'S1', 'Bengaluru', '2028-03-01 00:40'), (4, 'S2', 'Delhi', '2026-12-31 23:59'), (5, 'S2', 'Mumbai', '2027-01-01 00:01');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "only-neighbours",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO pings VALUES (1, 'S1', 'Delhi', '2026-11-10 09:00'), (2, 'S1', 'Pune', '2026-11-10 09:10'), (3, 'S1', 'Mumbai', '2026-11-10 09:20'), (4, 'S2', 'Delhi', '2026-11-10 09:00'), (5, 'S2', 'Delhi', '2026-11-10 10:30'), (6, 'S2', 'Mumbai', '2026-11-10 11:30');\nINSERT INTO city_gap VALUES ('Bengaluru', 'Delhi', 150), ('Bengaluru', 'Mumbai', 90), ('Delhi', 'Mumbai', 120);"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 80 1500"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 300 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-chain-counter.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-keeps-unknown-towers.sql"
+      },
+      "why": "Leaves NULL cities in the sequence, so an unknown tower hides the jump around it."
+    },
+    {
+      "src": {
+        "$file": "wrong-less-or-equal.sql"
+      },
+      "why": "Flags a trip that takes exactly the minimum travel time."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-direction.sql"
+      },
+      "why": "city_gap stores each pair once; joining previous to current only misses jumps going the other way."
+    },
+    {
+      "src": {
+        "$file": "wrong-incident-per-day.sql"
+      },
+      "why": "Groups flagged steps by date instead of by consecutive run."
+    }
+  ],
+  "starter": "-- sim, incident_no, first_seen, last_seen, pings, cities\n-- Sorted by sim, incident_no.\nSELECT sim, 1 AS incident_no, MIN(seen_at) AS first_seen, MAX(seen_at) AS last_seen,\n       COUNT(*) AS pings, COUNT(DISTINCT city) AS cities\nFROM pings\nGROUP BY sim\nORDER BY sim;",
+  "hints": [
+    "Drop the NULL cities first, then compare each ping with the previous one of the same SIM using `LAG`.",
+    "The pair is stored once: join on `MIN(prev_city, city)` and `MAX(prev_city, city)`. Flag the step if the minutes are less than `min_minutes`.",
+    "Consecutive flagged steps share `rn - ROW_NUMBER()`. An incident runs from ping `MIN(rn) - 1` to ping `MAX(rn)`."
+  ],
+  "approaches": [
+    {
+      "name": "LAG + gaps and islands",
+      "summary": "Flag impossible steps, group neighbouring flags by row-number difference, then collect the pings of each run."
+    },
+    {
+      "name": "Previous-row subquery + chain counter",
+      "summary": "Start a new chain at every possible step with a running sum and keep chains of two or more pings."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "revision_card": {
+    "front": "How do you merge neighbouring \"impossible travel\" steps into incidents?",
+    "back": "Number the pings, flag steps with LAG, group flags by rn - ROW_NUMBER(), and take pings MIN(rn)-1 to MAX(rn). Filter NULL cities first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cloned SIM ki talaash: namumkin safar",
+      "stem": "Ek telecom company cloned SIM cards pakadti hai. Agar ek SIM do door shaharon mein itne kam time ke farak se dikhe ki safar ho hi na sake, to kuch gadbad hai.\n\n**Table** `pings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ping_id` | INTEGER, primary key | |\n| `sim` | TEXT, not null | SIM number |\n| `city` | TEXT | tower ka shahar; tower pata na ho to NULL |\n| `seen_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n\n**Table** `city_gap`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `city_a` | TEXT, not null | |\n| `city_b` | TEXT, not null | har jodi ek hi baar, `city_a` < `city_b` ke saath |\n| `min_minutes` | INTEGER, not null | safar ka kam se kam time, dono taraf ke liye |\n\n**Niyam**\n\n- Jin pings ka `city` NULL hai unhe chhod do, jaise wo hain hi nahi.\n- Har SIM ki bachi pings ko `seen_at`, phir `ping_id` se order karo. Is order mein sirf **padosi** pings compare hoti hain.\n- Do padosiyon ke beech ka step **namumkin** hai agar unki shahar-jodi `city_gap` mein ho aur beech ke minutes `min_minutes` se **kam** hon. Jo jodi list mein nahi (ek hi shahar do baar bhi), wo kabhi namumkin nahi.\n- **Incident** namumkin steps ki sabse lambi lagatar kadi hai. Usme un steps ko chhune wali saari pings aati hain.\n\n**Kaam:** `sim`, `incident_no` (har SIM ke liye time order mein 1, 2, ...), `first_seen`, `last_seen`, `pings` (incident ki pings ki ginti) aur `cities` (usme alag shaharon ki ginti) do. Sort `sim`, `incident_no` se. Kuch namumkin na ho to koi row nahi.",
+      "hints": [
+        "Pehle NULL city hatao, phir `LAG` se har ping ko usi SIM ki pichhli ping se milao.",
+        "Jodi ek hi baar stored hai: `MIN(prev_city, city)` aur `MAX(prev_city, city)` par join karo. Minutes `min_minutes` se kam hon to step flag karo.",
+        "Lagatar flag steps ka `rn - ROW_NUMBER()` same hota hai. Incident ping `MIN(rn) - 1` se ping `MAX(rn)` tak chalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "LAG + gaps and islands",
+          "summary": "Namumkin steps flag karo, row number ke farak se padosi flags group karo, phir har run ki pings jodo."
+        },
+        {
+          "name": "Previous-row subquery + chain counter",
+          "summary": "Har mumkin step par running sum se nayi chain shuru karo aur do ya zyada pings wali chains rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Padosi \"namumkin safar\" steps ko incidents mein kaise milate hain?",
+        "back": "Pings ko number do, LAG se steps flag karo, flags ko rn - ROW_NUMBER() se group karo, aur pings MIN(rn)-1 se MAX(rn) tak lo. NULL city pehle hatao."
+      }
+    }
+  }
+}

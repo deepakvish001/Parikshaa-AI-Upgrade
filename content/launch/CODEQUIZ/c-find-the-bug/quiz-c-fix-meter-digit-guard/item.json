@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-meter-digit-guard",
+  "version": 1,
+  "title": "The meter reader's last safe digit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "integer-overflow",
+      "overflow-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "It should return the number, or -1 when it is larger than `INT32_MAX` (2147483647).\n\n```c\n/* text holds only digits, at least one */\nint32_t parse_units(const char *text) {\n    int32_t v = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        int32_t d = text[i] - '0';\n        /* guard */\n        v = v * 10 + d;\n    }\n    return v;\n}\n```\n\nWhich line, put at `/* guard */`, is right for every input?",
+  "options": [
+    "`if (v > INT32_MAX / 10) return -1;`",
+    "`if (v > (INT32_MAX - d) / 10) return -1;`",
+    "`if (v >= INT32_MAX / 10) return -1;`",
+    "`if (v * 10 + d < 0) return -1;`"
+  ],
+  "correct": 1,
+  "explanation": "We need to know whether `v * 10 + d > INT32_MAX` without computing the left side. Rearranged for whole numbers, that is `v > (INT32_MAX - d) / 10`. For `v = 214748364`: with `d = 7` the right side is 214748364, so the guard passes and gives 2147483647; with `d = 8` it is 214748363, so it returns -1.\n\n`if (v > INT32_MAX / 10) return -1;` lets `v = 214748364` through for any digit, so \"2147483648\" overflows. `if (v >= INT32_MAX / 10) return -1;` rejects that `v` even for digits 0 to 7, so \"2147483647\" wrongly gives -1. `if (v * 10 + d < 0) return -1;` performs the overflow it wants to detect, and \"5000000000\" has no defined result.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "misses `v = 214748364` with a last digit 8 or 9, which overflows"
+    },
+    {
+      "option": 2,
+      "mistake": "too strict: it rejects valid numbers such as 2147483647"
+    },
+    {
+      "option": 3,
+      "mistake": "tests after overflowing; signed overflow is undefined and need not turn negative"
+    }
+  ],
+  "time_target_sec": 150,
+  "revision_card": {
+    "front": "How to check `v * 10 + d` before it overflows?",
+    "back": "Test `v > (MAX - d) / 10` first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter reader ka aakhri safe digit",
+      "stem": "Ise number lautana chahiye, ya `INT32_MAX` (2147483647) se bada ho to -1.\n\n```c\n/* text holds only digits, at least one */\nint32_t parse_units(const char *text) {\n    int32_t v = 0;\n    for (int i = 0; text[i] != '\\0'; i++) {\n        int32_t d = text[i] - '0';\n        /* guard */\n        v = v * 10 + d;\n    }\n    return v;\n}\n```\n\n`/* guard */` par kaunsi line har input ke liye sahi hai?",
+      "options": [
+        "`if (v > INT32_MAX / 10) return -1;`",
+        "`if (v > (INT32_MAX - d) / 10) return -1;`",
+        "`if (v >= INT32_MAX / 10) return -1;`",
+        "`if (v * 10 + d < 0) return -1;`"
+      ],
+      "explanation": "Humein jaanna hai ki `v * 10 + d > INT32_MAX` hai ya nahi, left side compute kiye bina. Whole numbers ke liye ulta karke: `v > (INT32_MAX - d) / 10`. `v = 214748364` par: `d = 7` ho to right side 214748364, guard pass hota hai aur 2147483647 banta hai; `d = 8` ho to 214748363, to -1 lautata hai.\n\n`if (v > INT32_MAX / 10) return -1;` `v = 214748364` ko kisi bhi digit ke saath jaane deta hai, to \"2147483648\" overflow karta hai. `if (v >= INT32_MAX / 10) return -1;` us `v` ko digits 0 se 7 par bhi reject karta hai, to \"2147483647\" par galat -1. `if (v * 10 + d < 0) return -1;` wahi overflow kar deta hai jise pakadna tha, aur \"5000000000\" ka koi defined result nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "`v = 214748364` ke saath aakhri digit 8 ya 9 chhoot jaata hai, jo overflow karta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "zyada sakht: 2147483647 jaise sahi numbers bhi reject karta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "overflow ke baad test karta hai; signed overflow undefined hai aur negative hona zaroori nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "`v * 10 + d` overflow hone se pehle kaise check karein?",
+        "back": "Pehle `v > (MAX - d) / 10` test karo."
+      }
+    }
+  }
+}

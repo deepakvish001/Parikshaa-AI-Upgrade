@@ -12,6 +12,11 @@
 #   ones     - mostly 1s with a few bigger counts: the floor at 0 matters
 #   clump    - counts in a narrow band near V: long chains of lowering
 #   shuffled - like clump, but in a random order (catches forgetting to sort)
+#   cascade  - every count 1..V-1 once and all other kinds equal to V (V <= n): a lowered kind lands on
+#              counts that are already taken (catches "lower by 1 and stop")
+#   floor    - counts 1..V with V far below n: most kinds must go completely (catches a limit below 0)
+#   levels   - a few big counts far apart, each shared by many kinds (catches one running limit that
+#              is not reset to the next smaller count)
 import random
 import sys
 
@@ -40,6 +45,16 @@ elif mode == "shuffled":
     lo = max(1, V - max(1, n // 3))
     c = [rng.randint(lo, V) for _ in range(n)]
     rng.shuffle(c)
+elif mode == "cascade":
+    top = max(1, min(V, n))
+    c = list(range(1, top)) + [top] * (n - top + 1)
+    rng.shuffle(c)
+elif mode == "floor":
+    hi = max(1, min(V, n // 100))
+    c = [rng.randint(1, hi) for _ in range(n)]
+elif mode == "levels":
+    levels = [V // k for k in range(1, 9)]
+    c = [max(1, rng.choice(levels)) for _ in range(n)]
 else:
     raise SystemExit("unknown mode " + mode)
 

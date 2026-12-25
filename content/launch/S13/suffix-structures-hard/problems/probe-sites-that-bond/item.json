@@ -1,0 +1,752 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "probe-sites-that-bond",
+  "version": 1,
+  "title": "Probe sites that bond",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2320,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "small-to-large",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "suffix-tree",
+      "small-to-large",
+      "dsu-on-tree",
+      "pair-counting-at-lca"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of probe sites on a bead strand, with our own numbers and tests; counting pairs at their lowest common ancestor with small-to-large is the classic idea, used on the suffix tree with a sum condition.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the string `s` of `n` lowercase letters. The third line has `n` integers `a[1], ..., a[n]`.",
+  "output_format": "Print one integer: the number of pairs that bond.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "n lowercase letters"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most n"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pair bonds, or if there is only one site, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-asks-while-inserting.cpp"
+      },
+      "expect": "WA",
+      "why": "Inserts each site right after its own question, so pairs inside one light child are counted again with the smaller depth."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-old-path-stays-stored.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not empty the Fenwick tree after a heavy path, so sites of other subtrees are counted as partners."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pairs-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "On a strand of equal beads almost 5 billion pairs can bond, more than an int can hold."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-child-is-light.cpp"
+      },
+      "expect": "TLE",
+      "why": "Inserts the whole subtree again at every node instead of keeping the largest child, which is quadratic on a deep tree."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\naabaab\n2 1 1 1 1 3\n",
+          "expected": "2\n",
+          "explanation": "Sites 1 and 4 both read `aab`, 3 beads, and need `2 + 1 = 3`. Sites 2 and 5 both read `ab` and need `1 + 1 = 2`. Sites 3 and 6 share only `b`, but need 4."
+        },
+        {
+          "input": "4\nzzzz\n1 1 2 1\n",
+          "expected": "1\n",
+          "explanation": "Sites 1 and 2 share `zzz` and need 2. Sites 1 and 3 share 2 beads but need 3. Site 4 has only one bead to the end of the strand."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n1\n",
+          "note": "one site"
+        },
+        {
+          "input": "2\ncc\n1 1\n",
+          "note": "two equal beads share only one bead"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nddd\n1 1 1\n",
+          "note": "exactly enough"
+        },
+        {
+          "input": "3\nddd\n1 2 1\n",
+          "note": "one too long"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nabcde\n1 1 1 1 1\n",
+          "note": "all beads different"
+        },
+        {
+          "input": "9\nabcabxabc\n1 1 1 1 1 1 1 1 1\n",
+          "note": "two sites of one small branch meet deep, not at the outer node"
+        },
+        {
+          "input": "6\neeeeee\n6 6 6 6 6 6\n",
+          "note": "very long probes never bond"
+        },
+        {
+          "input": "12\nabacadabacad\n1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "many branches under one node"
+        },
+        {
+          "input": "8\nffffffff\n5 1 1 1 1 1 1 1\n",
+          "note": "one long probe and many short ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nggggggg\n1 1 1 1 1 1 1\n",
+          "note": "every pair that can bond bonds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "two",
+          "tiny"
+        ],
+        [
+          2,
+          11,
+          "same",
+          "tiny"
+        ],
+        [
+          3,
+          18,
+          "period",
+          "tiny"
+        ],
+        [
+          4,
+          25,
+          "fib",
+          "tiny"
+        ],
+        [
+          5,
+          7,
+          "twice",
+          "tiny"
+        ],
+        [
+          6,
+          14,
+          "broken",
+          "tiny"
+        ],
+        [
+          7,
+          21,
+          "two",
+          "tiny"
+        ],
+        [
+          8,
+          28,
+          "same",
+          "tiny"
+        ],
+        [
+          9,
+          10,
+          "period",
+          "tiny"
+        ],
+        [
+          10,
+          17,
+          "fib",
+          "tiny"
+        ],
+        [
+          11,
+          24,
+          "twice",
+          "tiny"
+        ],
+        [
+          12,
+          6,
+          "broken",
+          "tiny"
+        ],
+        [
+          1,
+          8,
+          "deep",
+          "one"
+        ],
+        [
+          2,
+          15,
+          "two",
+          "one"
+        ],
+        [
+          3,
+          22,
+          "steps",
+          "one"
+        ],
+        [
+          4,
+          29,
+          "mirror",
+          "one"
+        ],
+        [
+          5,
+          9,
+          "deep",
+          "one"
+        ],
+        [
+          6,
+          16,
+          "two",
+          "one"
+        ],
+        [
+          7,
+          23,
+          "steps",
+          "one"
+        ],
+        [
+          8,
+          30,
+          "mirror",
+          "one"
+        ],
+        [
+          1,
+          5,
+          "same",
+          "mixed"
+        ],
+        [
+          2,
+          12,
+          "twice",
+          "mixed"
+        ],
+        [
+          3,
+          19,
+          "period",
+          "mixed"
+        ],
+        [
+          4,
+          6,
+          "same",
+          "mixed"
+        ],
+        [
+          5,
+          13,
+          "twice",
+          "mixed"
+        ],
+        [
+          6,
+          20,
+          "period",
+          "mixed"
+        ],
+        [
+          1,
+          6,
+          "same",
+          "fit"
+        ],
+        [
+          2,
+          13,
+          "twice",
+          "fit"
+        ],
+        [
+          3,
+          20,
+          "fib",
+          "fit"
+        ],
+        [
+          4,
+          12,
+          "tail",
+          "fit"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "two",
+          "one"
+        ],
+        [
+          42,
+          100000,
+          "wide",
+          "tiny"
+        ],
+        [
+          43,
+          100000,
+          "fib",
+          "mixed"
+        ],
+        [
+          44,
+          100000,
+          "period",
+          "mixed"
+        ],
+        [
+          45,
+          99999,
+          "broken",
+          "fit"
+        ],
+        [
+          46,
+          100000,
+          "deep",
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "same",
+          "one"
+        ],
+        [
+          52,
+          100000,
+          "tree",
+          "tiny"
+        ],
+        [
+          53,
+          100000,
+          "fib",
+          "tiny"
+        ],
+        [
+          54,
+          100000,
+          "tree",
+          "one"
+        ],
+        [
+          55,
+          100000,
+          "same",
+          "fit"
+        ],
+        [
+          56,
+          100000,
+          "steps",
+          "slope"
+        ],
+        [
+          57,
+          100000,
+          "twice",
+          "fit"
+        ],
+        [
+          58,
+          100000,
+          "same",
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For two sites only the length of their common beginning matters. In which tree is this length the depth of one node?",
+    "In the suffix tree each pair meets at one node of depth `d`, and it bonds if `a[i] + a[j] ≤ d`. So at every node you must count pairs from different children with a small sum.",
+    "Keep a Fenwick tree with the lengths `a` of the largest child. For each site `x` of the smaller children, ask how many stored lengths are at most `d - a[x]`, and insert a child only after all its questions. Each site is moved `O(log n)` times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3) in the worst case",
+      "space": "O(n)",
+      "summary": "For every pair of sites, walk to the right while the beads agree and compare the length with a[i] + a[j]."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "Build the suffix tree from the automaton of the reversed strand. Go up every heavy path with one Fenwick tree of probe lengths, first asking and then inserting the sites of each light child."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "probe-sites-that-bond-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Sites 1 and 4 share 3 beads and need 3, and sites 2 and 5 share 2 beads and need 2. No other pair bonds, so the answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "line",
+          "start",
+          "v",
+          "depth",
+          "group",
+          "short",
+          "stored",
+          "pairs"
+        ],
+        "steps": {
+          "group": {
+            "caption": "At a node of depth {depth} the lengths {group} arrive. Those below the depth are {short}. After their questions the total is {pairs} pairs, and they are stored.",
+            "focus": {
+              "layer": "line",
+              "at": "start[v]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of pairs whose common beginning is long enough."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "probe length of each site",
+            "value": "a"
+          },
+          {
+            "id": "line",
+            "layer": "array",
+            "label": "probe lengths, the sites of one subtree side by side",
+            "value": "line"
+          },
+          {
+            "id": "stored",
+            "layer": "stack",
+            "label": "probe lengths stored on this path",
+            "value": "stored"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "depth",
+              "group",
+              "short",
+              "pairs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count suffix pairs whose LCP is at least a[i] + a[j]. Why is a range in the suffix array not enough?",
+    "back": "The needed length depends on both sites. Count at the node where they meet: keep the largest child's values in a Fenwick tree, ask with d - a[x] for each smaller child, then insert it. O(n log^2 n)."
+  },
+  "related": [
+    "one-unbroken-dye-stain",
+    "seed-block-forced-growth",
+    "bus-crews-driver-two-conductors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aapas me judne wali probe sites",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` lowercase letters ki string `s` hai. Teesri line me `n` integers `a[1], ..., a[n]` hain.",
+      "output_format": "Ek integer print karo: bond karne wale pairs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ a[i] ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi pair bond nahi karta, ya ek hi site hai, to 0 print karo."
+      },
+      "hints": [
+        "Do sites ke liye sirf unki common shuruaat ki length matter karti hai. Kis tree me ye length ek node ki depth hai?",
+        "Suffix tree me har pair ek node par milta hai jiski depth `d` hai, aur wo bond karta hai agar `a[i] + a[j] ≤ d`. To har node par alag children ke chhote sum wale pairs ginne hain.",
+        "Sabse bade child ki lengths `a` ek Fenwick tree me rakho. Chhote children ki har site `x` ke liye poocho ki kitni rakhi hui lengths `d - a[x]` se zyada nahi hain, aur child ko uske saare sawaalon ke baad hi daalo. Har site `O(log n)` baar move hoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har do sites ke liye daayein chalo jab tak beads same hain, aur length ko a[i] + a[j] se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ulti strand ke automaton se suffix tree banao. Har heavy path par probe lengths ke ek Fenwick tree ke saath upar jao, har light child ki sites ke liye pehle poocho, phir unhe daalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sites 1 aur 4 dono `aab` padhti hain, 3 beads, aur `2 + 1 = 3` chahiye. Sites 2 aur 5 dono `ab` padhti hain aur `1 + 1 = 2` chahiye. Sites 3 aur 6 me sirf `b` same hai, par 4 chahiye."
+            },
+            {
+              "explanation": "Sites 1 aur 2 me `zzz` same hai aur 2 chahiye. Sites 1 aur 3 me 2 beads same hain par 3 chahiye. Site 4 se strand ke ant tak ek hi bead hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "probe-sites-that-bond-run",
+          "alt": "Pehla sample. Sites 1 aur 4 ke 3 beads same hain aur 3 chahiye, aur sites 2 aur 5 ke 2 beads same hain aur 2 chahiye. Aur koi pair bond nahi karta, to jawab 2 hai.",
+          "data": {
+            "steps": {
+              "group": {
+                "caption": "Depth {depth} ke node par lengths {group} aati hain. Depth se chhoti {short} hain. Unke sawaalon ke baad total {pairs} pairs hai, aur wo store ho jaati hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: un pairs ki ginti jinki common shuruaat kaafi lambi hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo suffix pairs gino jinka LCP kam se kam a[i] + a[j] ho. Suffix array ka ek range kaafi kyun nahi?",
+        "back": "Zaroori length dono sites par depend karti hai. Jis node par wo milte hain wahan gino: sabse bade child ki values Fenwick tree me rakho, har chhote child ke liye d - a[x] se poocho, phir use daalo. O(n log^2 n)."
+      }
+    }
+  }
+}

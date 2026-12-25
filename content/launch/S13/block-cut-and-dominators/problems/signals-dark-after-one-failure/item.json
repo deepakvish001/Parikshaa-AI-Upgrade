@@ -1,0 +1,796 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "signals-dark-after-one-failure",
+  "version": 1,
+  "title": "Signals that go dark together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2420,
+  "tags": {
+    "topics": [
+      "graphs",
+      "trees",
+      "sparse-table"
+    ],
+    "patterns": [
+      "dominator-tree",
+      "lowest-common-ancestor",
+      "range-minimum-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of traffic signals that feed each other along a flyover, with our own numbers and tests; the tree of single points of failure of an acyclic graph is a classic idea, here with feeders given as whole ranges.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `l_i` and `r_i`, for the signals `1, 2, ..., n` in order.",
+  "output_format": "Print `n` integers on one line: the answers for the signals `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 70000`\n- `0 ≤ l_i ≤ r_i < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "l_i",
+      "type": "int",
+      "min": 0,
+      "max": 69999
+    },
+    {
+      "name": "r_i",
+      "type": "int",
+      "min": 0,
+      "max": 69999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one signal. If nothing else goes dark for a signal, its answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-two-ends.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the common ancestor of the first and the last point of the stretch only, but a point in the middle can get power in another way."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stretch-up-to-the-signal.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps a minimum for the stretch that ends just before the signal and forgets that a stretch can end earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-parent-of-the-shallowest-feeder.cpp"
+      },
+      "expect": "WA",
+      "why": "Says that the parent of the shallowest feeder is the single failure point, but all the feeders can hang below one point, or the feeders can part much higher."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-pair-too-many.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the range of neighbour ancestors from l instead of l + 1, so the pair (l - 1, l) outside the stretch pulls the answer up."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fold-the-whole-stretch.cpp"
+      },
+      "expect": "TLE",
+      "why": "Finds the common ancestor of a stretch by taking its points in one by one, which is quadratic when the stretches are long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n0 0\n1 1\n1 1\n2 3\n4 4\n3 5\n",
+          "expected": "5 0 0 1 0 0\n",
+          "explanation": "Everything hangs on signal 1. Signal 4 has two feeders, 2 and 3, so neither alone puts it in the dark. Signal 5 has cables only from signal 4."
+        },
+        {
+          "input": "4\n0 0\n0 1\n2 2\n1 3\n",
+          "expected": "0 1 0 0\n",
+          "explanation": "Signal 2 also has a cable from the power room, so signal 1 is not needed. Signal 3 goes dark with signal 2. Signal 4 still has power from signal 1 then."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "one signal"
+        },
+        {
+          "input": "2\n0 0\n1 1\n",
+          "note": "two signals in a line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 0\n0 0\n",
+          "note": "two signals, both on the power room"
+        },
+        {
+          "input": "2\n0 0\n0 1\n",
+          "note": "the second signal has the power room and the first signal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 0\n1 1\n0 0\n1 1\n2 4\n",
+          "note": "the ends of the stretch share signal 1 but the middle point does not"
+        },
+        {
+          "input": "6\n0 0\n1 1\n2 2\n2 2\n0 0\n3 4\n",
+          "note": "the stretch ends well before the signal"
+        },
+        {
+          "input": "6\n0 0\n1 1\n2 2\n2 2\n3 4\n3 5\n",
+          "note": "all feeders hang below signal 2"
+        },
+        {
+          "input": "6\n0 0\n0 0\n2 2\n2 2\n3 4\n3 4\n",
+          "note": "a pair just outside the stretch parts higher"
+        },
+        {
+          "input": "6\n0 0\n1 1\n2 2\n3 3\n1 4\n0 5\n",
+          "note": "a line, then a stretch over the whole line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n0 0\n1 1\n2 2\n3 3\n4 4\n5 5\n6 6\n7 7\n",
+          "note": "a line: the largest answers for 8 signals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "any",
+          1
+        ],
+        [
+          2,
+          6,
+          "any",
+          1
+        ],
+        [
+          3,
+          7,
+          "any",
+          1
+        ],
+        [
+          4,
+          8,
+          "any",
+          1
+        ],
+        [
+          5,
+          9,
+          "any",
+          1
+        ],
+        [
+          6,
+          10,
+          "any",
+          1
+        ],
+        [
+          7,
+          7,
+          "near",
+          2
+        ],
+        [
+          8,
+          9,
+          "near",
+          2
+        ],
+        [
+          9,
+          10,
+          "near",
+          3
+        ],
+        [
+          10,
+          12,
+          "near",
+          3
+        ],
+        [
+          11,
+          14,
+          "near",
+          4
+        ],
+        [
+          12,
+          8,
+          "touch",
+          2
+        ],
+        [
+          13,
+          10,
+          "touch",
+          3
+        ],
+        [
+          14,
+          12,
+          "touch",
+          2
+        ],
+        [
+          15,
+          9,
+          "one",
+          3
+        ],
+        [
+          16,
+          12,
+          "one",
+          12
+        ],
+        [
+          17,
+          8,
+          "neck",
+          2
+        ],
+        [
+          18,
+          10,
+          "neck",
+          3
+        ],
+        [
+          19,
+          12,
+          "neck",
+          4
+        ],
+        [
+          20,
+          14,
+          "neck",
+          4
+        ],
+        [
+          21,
+          16,
+          "neck",
+          5
+        ],
+        [
+          22,
+          18,
+          "neck",
+          6
+        ],
+        [
+          23,
+          20,
+          "neck",
+          3
+        ],
+        [
+          24,
+          10,
+          "two",
+          2
+        ],
+        [
+          25,
+          12,
+          "two",
+          3
+        ],
+        [
+          26,
+          14,
+          "two",
+          4
+        ],
+        [
+          27,
+          16,
+          "two",
+          3
+        ],
+        [
+          28,
+          10,
+          "neckwide",
+          3
+        ],
+        [
+          29,
+          14,
+          "neckwide",
+          5
+        ],
+        [
+          30,
+          9,
+          "wide",
+          1
+        ],
+        [
+          31,
+          40,
+          "neck",
+          6
+        ],
+        [
+          32,
+          40,
+          "near",
+          5
+        ],
+        [
+          33,
+          60,
+          "two",
+          5
+        ],
+        [
+          34,
+          60,
+          "neck",
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          "any",
+          1
+        ],
+        [
+          42,
+          70000,
+          "near",
+          3
+        ],
+        [
+          43,
+          69999,
+          "touch",
+          2
+        ],
+        [
+          44,
+          70000,
+          "one",
+          5
+        ],
+        [
+          45,
+          70000,
+          "neck",
+          7
+        ],
+        [
+          46,
+          70000,
+          "neck",
+          300
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          70000,
+          "wide",
+          1
+        ],
+        [
+          52,
+          70000,
+          "neckwide",
+          30000
+        ],
+        [
+          53,
+          70000,
+          "neckwide",
+          5
+        ],
+        [
+          54,
+          70000,
+          "line",
+          1
+        ],
+        [
+          55,
+          70000,
+          "two",
+          1000
+        ],
+        [
+          56,
+          70000,
+          "two",
+          20
+        ],
+        [
+          57,
+          70000,
+          "neck",
+          2
+        ],
+        [
+          58,
+          2000,
+          "neck",
+          20
+        ],
+        [
+          59,
+          2000,
+          "near",
+          4
+        ],
+        [
+          60,
+          500,
+          "two",
+          6
+        ],
+        [
+          61,
+          500,
+          "neck",
+          8
+        ],
+        [
+          62,
+          69999,
+          "one",
+          70000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one signal, think of the last single point that all its power must pass. If x breaks, signal i goes dark exactly when x is on the chain of such points above i.",
+    "These points form a tree. The parent of signal i is the lowest common ancestor of all the points in its stretch, and those points are already in the tree.",
+    "The common ancestor of a stretch is the shallowest one among the common ancestors of its neighbouring pairs (j - 1, j). Store one such value for each j and ask for a range minimum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · stretch)",
+      "space": "O(n)",
+      "summary": "Break each signal in turn and go through all later signals, checking its whole stretch for a point with power."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n log n)",
+      "summary": "Build the tree of single failure points signal by signal. The parent is the shallowest of the neighbour ancestors in the stretch, read from a table that grows at its end. The answers are subtree sizes minus one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "signals-dark-after-one-failure-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Signals 2, 3, 4 and 6 get parent 1, and signal 5 gets parent 4. So signal 1 has 5 signals below it, signal 4 has one and the others have none.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "l",
+          "r",
+          "p",
+          "up",
+          "depth"
+        ],
+        "steps": {
+          "feed": {
+            "caption": "Signal {i} has cables from the points {l} to {r}. All its power passes point {p}, so {p} is its parent.",
+            "focus": {
+              "layer": "up",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: for each signal, the number of signals below it in the tree."
+        },
+        "view": [
+          {
+            "id": "up",
+            "layer": "array",
+            "label": "the last single point that all the power of each signal passes (index 0 is the power room)",
+            "value": "up"
+          },
+          {
+            "id": "depth",
+            "layer": "array",
+            "label": "how many such points are above each signal",
+            "value": "depth"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "l",
+              "r",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In an acyclic graph every vertex is fed by a whole range of earlier vertices. How do you find all single points of failure?",
+    "back": "The parent of i in the dominator tree is the LCA of its range. The LCA of a range is the shallowest of the LCAs of neighbours (j - 1, j) in it. Keep a sparse table that grows at the end. Answers are subtree sizes. O(n log n)."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "earliest-and-latest-gate-turn",
+    "headworks-site-with-least-relining"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek signal kharab, kitne andhere me",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me do integers `l_i` aur `r_i` hain, signals `1, 2, ..., n` ke liye isi kram me.",
+      "output_format": "Ek line me `n` integers print karo: signals `1, 2, ..., n` ke jawab.",
+      "constraints": "- `1 ≤ n ≤ 70000`\n- `0 ≤ l_i ≤ r_i < i`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha kam se kam ek signal hota hai. Agar kisi signal ke kharab hone par aur koi andhere me nahi jaata, to uska jawab 0 hai."
+      },
+      "hints": [
+        "Ek signal ke liye us aakhri akele point ko socho jisse uski saari power guzarti hai. x kharab ho to signal i tabhi andhere me jaata hai jab x, i ke upar aise points ki chain me ho.",
+        "Ye points ek tree banate hain. Signal i ka parent uske stretch ke saare points ka lowest common ancestor hai, aur wo points tree me pehle se hain.",
+        "Stretch ka common ancestor uske padosi pairs (j - 1, j) ke common ancestors me sabse kam gehra wala hai. Har j ke liye aisi ek value rakho aur range minimum poochho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har signal ko baari baari kharab karo aur baad ke saare signals par chalo, har ek ke poore stretch me power wala point dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Akele failure points ka tree signal by signal banao. Parent stretch ke padosi ancestors me sabse kam gehra hai, jo aakhir se badhne wali table se milta hai. Jawab subtree size minus ek hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sab kuch signal 1 par tika hai. Signal 4 ke do feeders hain, 2 aur 3, to koi ek akela use andhere me nahi daalta. Signal 5 ka cable sirf signal 4 se aata hai."
+            },
+            {
+              "explanation": "Signal 2 ka ek cable power room se bhi hai, to signal 1 zaroori nahi. Signal 3, signal 2 ke saath andhere me jaata hai. Tab bhi signal 4 ko signal 1 se power milti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "signals-dark-after-one-failure-run",
+          "alt": "Pehla sample. Signals 2, 3, 4 aur 6 ka parent 1 hai, aur signal 5 ka parent 4 hai. To signal 1 ke neeche 5 signals hain, signal 4 ke neeche ek aur baaki ke neeche koi nahi.",
+          "data": {
+            "steps": {
+              "feed": {
+                "caption": "Signal {i} ke cables point {l} se {r} tak se aate hain. Uski saari power point {p} se guzarti hai, to {p} uska parent hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har signal ke liye tree me uske neeche ke signals ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Acyclic graph me har vertex ko pehle ke vertices ki poori range feed karti hai. Saare single points of failure kaise nikaaloge?",
+        "back": "Dominator tree me i ka parent uski range ka LCA hai. Range ka LCA uske padosiyon (j - 1, j) ke LCAs me sabse kam gehra wala hai. Aakhir se badhne wali sparse table rakho. Jawab subtree sizes hain. O(n log n)."
+      }
+    }
+  }
+}

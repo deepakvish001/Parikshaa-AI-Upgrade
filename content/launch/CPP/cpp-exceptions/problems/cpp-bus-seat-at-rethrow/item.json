@@ -1,0 +1,518 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-bus-seat-at-rethrow",
+  "version": 1,
+  "title": "The bus conductor's fault diary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "exceptions",
+      "stl"
+    ],
+    "patterns": [
+      "at-bounds-check",
+      "out-of-range",
+      "rethrow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of checked access with at() and passing an exception on unchanged.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r` and `q`. The next `r` lines hold the rows. Then `q` requests follow: `1 row seat` asks for a seat, `2 code` reports an engine fault, `3 code` is a driver's shout.",
+  "output_format": "One line per request: `free` or `taken`, or `no such seat`, `broken seat`, `engine <code>`, `shout <code>`. Then one last line: `faults <number>`.",
+  "constraints": "- `1 ≤ r ≤ 1000`\n- `1 ≤ length of a row ≤ 30`\n- `1 ≤ q ≤ 10000`\n- `-1000000 ≤ row, seat ≤ 1000000`\n- `0 ≤ code ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "seat",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-throws-a-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "throw e; throws a new copy of the base class, so the real type is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-std-errors.cpp"
+      },
+      "expect": "WA",
+      "why": "An int that is thrown is not a std::exception, so it is never counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-uses-substr.cpp"
+      },
+      "expect": "WA",
+      "why": "substr does not throw when the position equals the length, so one seat past the end is accepted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\n.x#\nx.\n1 1 2\n1 1 3\n1 2 3\n2 40\n",
+          "expected": "taken\nbroken seat\nno such seat\nengine 40\nfaults 3\n",
+          "explanation": "Seat 3 of row 1 is broken; row 2 has only two seats. Together with the engine fault that makes three faults."
+        },
+        {
+          "input": "1 3\n..\n3 7\n1 0 1\n1 1 1\n",
+          "expected": "shout 7\nno such seat\nfree\nfaults 2\n",
+          "explanation": "The shout is an `int` and is counted too. Row 0 does not exist."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n.\n1 1 1\n",
+          "note": "one free seat"
+        },
+        {
+          "input": "1 1\n#\n1 1 1\n",
+          "note": "one broken seat"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nx.x\n1 1 4\n1 1 3\n",
+          "note": "one past the end of the only row"
+        },
+        {
+          "input": "2 2\n..\n..\n1 3 1\n1 2 2\n",
+          "note": "one past the last row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nx.\n1 0 0\n1 -1 1\n1 1 0\n1 1 -5\n",
+          "note": "zero and negative positions"
+        },
+        {
+          "input": "1 3\n.\n3 0\n3 1000000\n3 5\n",
+          "note": "only shouts"
+        },
+        {
+          "input": "1 2\n.\n2 0\n2 1000000\n",
+          "note": "only engine faults"
+        },
+        {
+          "input": "3 4\nx\n.....\n#.\n1 2 5\n1 1 5\n1 3 1\n1 3 3\n",
+          "note": "rows of different length"
+        },
+        {
+          "input": "1 3\n.\n1 1000000 1\n1 1 1000000\n1 -1000000 -1000000\n",
+          "note": "huge positions"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n..\nxx\n1 1 1\n1 2 2\n1 1 2\n",
+          "note": "no faults at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          6,
+          "edge"
+        ],
+        [
+          5,
+          3,
+          8,
+          "edge"
+        ],
+        [
+          6,
+          1,
+          5,
+          "edge"
+        ],
+        [
+          7,
+          2,
+          6,
+          "far"
+        ],
+        [
+          8,
+          3,
+          6,
+          "broken"
+        ],
+        [
+          9,
+          3,
+          6,
+          "free"
+        ],
+        [
+          10,
+          4,
+          7,
+          "engine"
+        ],
+        [
+          11,
+          4,
+          7,
+          "shout"
+        ],
+        [
+          12,
+          5,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          8,
+          "edge"
+        ],
+        [
+          14,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          4,
+          "wide"
+        ],
+        [
+          16,
+          8,
+          12,
+          "mix"
+        ],
+        [
+          17,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          18,
+          7,
+          10,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          10000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          10000,
+          "edge"
+        ],
+        [
+          23,
+          999,
+          9000,
+          "mix"
+        ],
+        [
+          24,
+          500,
+          10000,
+          "shout"
+        ],
+        [
+          25,
+          800,
+          10000,
+          "engine"
+        ],
+        [
+          26,
+          1000,
+          8000,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          10000,
+          "wide"
+        ],
+        [
+          32,
+          1000,
+          10000,
+          "edge"
+        ],
+        [
+          33,
+          1000,
+          10000,
+          "far"
+        ],
+        [
+          34,
+          1000,
+          10000,
+          "broken"
+        ],
+        [
+          35,
+          1,
+          10000,
+          "edge"
+        ],
+        [
+          36,
+          1000,
+          10000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`at()` already checks the position for you, and a negative number turns into a huge unsigned one.",
+    "To catch everything, including an `int`, you need `catch (...)`.",
+    "Inside the handler add 1 and write `throw;` with nothing after it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Write one catch block for every exception type you know, count in each and throw it again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Let at() check the bounds, and use catch (...) with a bare throw to count without changing the exception."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count an exception and pass it on unchanged?",
+    "back": "catch (...) { count++; throw; } - a bare throw rethrows the same object; throw e; copies only the type of e."
+  },
+  "related": [
+    "cpp-hospital-ward-error-family",
+    "cpp-film-set-unwinding-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus conductor ki fault diary",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r` aur `q` hain. Agli `r` lines mein rows hain. Phir `q` requests hain: `1 row seat` seat poochta hai, `2 code` engine fault batata hai, `3 code` driver ki awaaz hai.",
+      "output_format": "Har request ki ek line: `free` ya `taken`, ya `no such seat`, `broken seat`, `engine <code>`, `shout <code>`. Phir aakhri line: `faults <number>`.",
+      "constraints": "- `1 ≤ r ≤ 1000`\n- `1 ≤ length of a row ≤ 30`\n- `1 ≤ q ≤ 10000`\n- `-1000000 ≤ row, seat ≤ 1000000`\n- `0 ≤ code ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "`at()` position khud check karta hai, aur negative number bahut bada unsigned ban jaata hai.",
+        "Sab kuch pakadne ke liye, `int` bhi, `catch (...)` chahiye.",
+        "Handler mein 1 jodo aur `throw;` likho, uske baad kuch nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har exception type ke liye alag catch block likho, har ek mein gino aur phir throw karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bounds at() ko check karne do, aur catch (...) ke andar khaali throw se exception badle bina gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 1 ki seat 3 tooti hai; row 2 mein sirf do seats hain. Engine fault ke saath teen faults hue."
+            },
+            {
+              "explanation": "Shout ek `int` hai aur wo bhi gina jaata hai. Row 0 hoti hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exception ko gin kar bina badle aage kaise bhejte ho?",
+        "back": "catch (...) { count++; throw; } - khaali throw wahi object dobara throw karta hai; throw e; sirf e ke type ki copy karta hai."
+      }
+    }
+  }
+}

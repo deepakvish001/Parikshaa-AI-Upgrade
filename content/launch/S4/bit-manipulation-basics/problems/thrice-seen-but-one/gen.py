@@ -11,6 +11,7 @@
 #   neg   - distinct random in -2^63..-1
 #   pos   - distinct random in 2^31..2^63 - 1 (every amount breaks 32 bits)
 #   pow   - distinct values of the form 2^k, -2^k, 2^k - 1, -(2^k - 1) (single bits and long runs of 1s)
+#   samelow - distinct values that all share their low 32 bits (they differ only above bit 31)
 # spos (where the single slip goes): rand, first, last, late (in the last tenth of the pile)
 # sval (the single amount): same (drawn like the others), min (-2^63), max (2^63 - 1), zero, neg (a random
 #   negative), high (a random value in 2^32..2^63 - 1), b31 (2^31 + a small number)
@@ -27,6 +28,9 @@ LO, HI = -(1 << 63), (1 << 63) - 1
 k = (n - 1) // 3
 
 
+low = rng.getrandbits(32) if vmode == "samelow" else 0
+
+
 def draw():
     if vmode == "short":
         return rng.randint(-99999, 99999)
@@ -38,6 +42,8 @@ def draw():
         return rng.randint(LO, -1)
     if vmode == "pos":
         return rng.randint(1 << 31, HI)
+    if vmode == "samelow":
+        return (rng.randint(-(1 << 31), (1 << 31) - 1) << 32) | low
     if vmode == "pow":
         e = rng.randint(0, 63)
         v = rng.choice([1 << e, (1 << e) - 1])

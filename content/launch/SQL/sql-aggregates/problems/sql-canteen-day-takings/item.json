@@ -1,0 +1,195 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-day-takings",
+  "version": 1,
+  "title": "Canteen takings for the last day of the year",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "aggregation"
+    ],
+    "patterns": [
+      "sum-coalesce"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The canteen manager is closing the accounts for **31 December 2026**.\n\n**Table** `bills`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `sold_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Food total in rupees |\n| `packing_fee` | INTEGER | Rupees for a parcel; **NULL if eaten in the canteen** |\n\n**Task:** return exactly one row with `bills` (number of bills dated `'2026-12-31'`) and `takings` (all the money from those bills, food plus packing fees). If there are no such bills, both are 0.",
+  "schema_sql": "CREATE TABLE bills (\n  bill_id INTEGER PRIMARY KEY,\n  sold_on TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  packing_fee INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bills VALUES (1, '2026-12-30', 60, 5), (2, '2026-12-31', 80, NULL), (3, '2026-12-31', 45, 5), (4, '2026-12-31', 120, 10);",
+      "expected": "3\t260\n",
+      "explanation": "Three bills are dated 31 December: 80, then 45 + 5, then 120 + 10, which is 260. The bill of the 30th does not count."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-parcels",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO bills VALUES (1, '2026-12-31', 50, NULL), (2, '2026-12-31', 70, NULL);"
+    },
+    {
+      "id": "same-bills",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bills VALUES (1, '2026-12-31', 40, 5), (2, '2026-12-31', 40, 5), (3, '2026-12-31', 40, 5), (4, '2026-12-31', 40, NULL);"
+    },
+    {
+      "id": "equal-amounts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bills VALUES (1, '2026-12-31', 100, 10), (2, '2026-12-31', 100, 10), (3, '2026-12-30', 100, 10);"
+    },
+    {
+      "id": "single",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bills VALUES (7, '2026-12-31', 35, NULL);"
+    },
+    {
+      "id": "new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, '2026-12-31', 90, 10), (2, '2027-01-01', 500, 20), (3, '2027-12-31', 200, NULL), (4, '2025-12-31', 300, 5);"
+    },
+    {
+      "id": "other-days-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, '2026-12-01', 90, 10), (2, '2026-11-30', 60, NULL);"
+    },
+    {
+      "id": "free-and-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, '2026-12-31', 0, NULL), (2, '2026-12-31', 0, 0), (3, '2026-12-31', 25, 0);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 800"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 1700"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-two-sums.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-outer-coalesce.sql"
+      },
+      "why": "SUM over no rows is NULL, so a day without bills shows no takings instead of 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-sum-plus-sum.sql"
+      },
+      "why": "If no bill has a fee, SUM(packing_fee) is NULL and the whole total becomes 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-range.sql"
+      },
+      "why": "Counts later days too."
+    }
+  ],
+  "starter": "-- One row for 2026-12-31: bills, takings.\nSELECT 0 AS bills, 0 AS takings;",
+  "hints": [
+    "First keep only the bills of the day. Then what is `80 + NULL`?",
+    "Turn a missing fee into 0 with `COALESCE` before adding.",
+    "`SUM` over no rows gives NULL, so wrap the whole `SUM` in `COALESCE(..., 0)`."
+  ],
+  "approaches": [
+    {
+      "name": "COALESCE inside and outside",
+      "summary": "Make each missing fee 0, add per bill, and replace an empty total with 0."
+    },
+    {
+      "name": "Two sums",
+      "summary": "Add the food and the fees separately, each protected against NULL."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Saal ke aakhri din ki canteen kamai",
+      "stem": "Canteen manager **31 December 2026** ka hisaab band kar raha hai.\n\n**Table** `bills`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `sold_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Khane ka total, rupaye me |\n| `packing_fee` | INTEGER | Parcel ke rupaye; **canteen me khaya to NULL** |\n\n**Kaam:** theek ek row lautao jisme `bills` (`'2026-12-31'` tareekh wale bills ki ginti) aur `takings` (un bills ka saara paisa, khana aur packing fee) ho. Aise bills na hon to dono 0.",
+      "hints": [
+        "Pehle sirf us din ke bills rakho. Phir socho `80 + NULL` kya hai?",
+        "Jodne se pehle `COALESCE` se gayab fee ko 0 banao.",
+        "Zero rows par `SUM` NULL deta hai, isliye poore `SUM` ko `COALESCE(..., 0)` me lapeto."
+      ],
+      "approaches": [
+        {
+          "name": "COALESCE inside and outside",
+          "summary": "Har gayab fee ko 0 banao, har bill jodo, aur khali total ko 0 se badlo."
+        },
+        {
+          "name": "Two sums",
+          "summary": "Khana aur fees alag alag jodo, dono ko NULL se bacha kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-parcel-sms-counter-self-call",
+  "version": 1,
+  "title": "The wrapper that counted nothing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "design-patterns",
+  "tags": {
+    "topics": [
+      "design-patterns"
+    ],
+    "patterns": [
+      "decorator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A courier firm counts the SMS messages it sends by wrapping the sender. What does this Java program print?\n\n```java\ninterface Sender { void send(String to); void sendAll(String... to); }\nclass Sms implements Sender {\n    static int sent;\n    public void send(String to) { sent++; }\n    public void sendAll(String... to) { for (String t : to) send(t); }\n}\npublic class Main {\n    static int counted;\n    public static void main(String[] args) {\n        Sender core = new Sms(), s = new Sender() {\n            public void send(String to) { counted++; core.send(to); }\n            public void sendAll(String... to) { core.sendAll(to); }\n        };\n        s.send(\"A\"); s.sendAll(\"B\", \"C\", \"D\");\n        System.out.println(Sms.sent + \" \" + counted); } }\n```",
+  "options": [
+    "4 4",
+    "4 2",
+    "1 1",
+    "4 1"
+  ],
+  "correct": 3,
+  "explanation": "`s.send(\"A\")` goes through the wrapper, so `counted` becomes 1 and `sent` becomes 1. `s.sendAll` only forwards to `core`. Inside `Sms.sendAll`, the call `send(t)` means `this.send(t)`, and `this` is the `Sms` object, which knows nothing about the wrapper. So `sent` rises to 4 while `counted` stays 1. Had the counter been a subclass of `Sms` overriding `send`, those inner calls would have reached it; wrapping does not redirect an object's calls to itself. \"4 4\" assumes exactly that redirection. \"4 2\" would need `sendAll` in the wrapper to add to `counted`, and it does not. \"1 1\" forgets that `core.sendAll` really runs its loop.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "expected the inner loop to call back into the wrapper"
+    },
+    {
+      "option": 1,
+      "mistake": "counted one for each method called on the wrapper"
+    },
+    {
+      "option": 2,
+      "mistake": "thought forwarding sendAll sends nothing"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nclass Sms:\n    sent = 0\n    def send(self): self.sent += 1\n    def send_all(self, n):\n        for _ in range(n): self.send()\nclass Wrap:\n    counted = 0\n    def __init__(self, core): self.core = core\n    def send(self):\n        self.counted += 1\n        self.core.send()\n    def send_all(self, n): self.core.send_all(n)\ncore = Sms()\nw = Wrap(core)\nw.send()\nw.send_all(3)\nprint(json.dumps({\"answer\": f\"{core.sent} {w.counted}\"}))\n",
+  "revision_card": {
+    "front": "A decorator overrides send(); the wrapped object calls send() on itself. Does the decorator see it?",
+    "back": "No: that call goes to this, the inner object, not the wrapper."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wrapper jisne kuch gina hi nahi",
+      "stem": "Ek courier company sender ko wrap karke bheje gaye SMS ginti hai. Ye Java program kya print karta hai?\n\n```java\ninterface Sender { void send(String to); void sendAll(String... to); }\nclass Sms implements Sender {\n    static int sent;\n    public void send(String to) { sent++; }\n    public void sendAll(String... to) { for (String t : to) send(t); }\n}\npublic class Main {\n    static int counted;\n    public static void main(String[] args) {\n        Sender core = new Sms(), s = new Sender() {\n            public void send(String to) { counted++; core.send(to); }\n            public void sendAll(String... to) { core.sendAll(to); }\n        };\n        s.send(\"A\"); s.sendAll(\"B\", \"C\", \"D\");\n        System.out.println(Sms.sent + \" \" + counted); } }\n```",
+      "options": [
+        "4 4",
+        "4 2",
+        "1 1",
+        "4 1"
+      ],
+      "explanation": "`s.send(\"A\")` wrapper se hokar jata hai, to `counted` 1 aur `sent` 1 hota hai. `s.sendAll` bas `core` ko aage bhejta hai. `Sms.sendAll` ke andar `send(t)` ka matlab `this.send(t)` hai, aur `this` wo `Sms` object hai jise wrapper ka kuch pata nahi. Isliye `sent` 4 tak jata hai aur `counted` 1 hi rehta hai. Agar counter `Sms` ki subclass hota jo `send` override karti, to andar ki calls us tak pahunchtin; wrap karne se object ki khud ko ki gayi calls redirect nahi hotin. \"4 4\" yahi redirection maan leta hai. \"4 2\" tab hota jab wrapper ka `sendAll` `counted` badhata, jo wo nahi karta. \"1 1\" bhool jata hai ki `core.sendAll` apna loop sach me chalata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha andar ka loop wapas wrapper ko call karega"
+        },
+        {
+          "option": 1,
+          "mistake": "wrapper par call hue har method ka ek gina"
+        },
+        {
+          "option": 2,
+          "mistake": "socha sendAll aage bhejne se kuch nahi jata"
+        }
+      ],
+      "revision_card": {
+        "front": "Decorator send() override kare aur andar wala object khud send() call kare. Decorator ko dikhega?",
+        "back": "Nahi: wo call this yani andar wale object par jati hai, wrapper par nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,621 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-cooperative-seed-delivery-ledger",
+  "version": 1,
+  "title": "The cooperative's grain ledger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "join",
+      "awk",
+      "sort",
+      "process-substitution"
+    ],
+    "patterns": [
+      "two-file-join",
+      "anti-join",
+      "group-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own farm cooperative story and tests; the classic idea of matching two lists and reporting what is unmatched on each side.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `m`. Then `n` roster lines `id name` follow (ids all different), and then `m` log lines `id kg`.",
+  "output_format": "The `GOT` lines, then the `NONE` lines, then the `GUEST` lines. A group may be empty.",
+  "constraints": "- `0 ≤ n, m ≤ 40000`\n- `1 ≤ id ≤ 1000000`, written without leading zeros\n- `1 ≤ kg ≤ 1000`\n- `1 ≤ length of a name ≤ 10`, letters only",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "kg",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If both lists are empty, print nothing.",
+    "ties": "Equal totals are ordered by the id as a number."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-numeric-order-into-join.sh"
+      },
+      "expect": "WA",
+      "why": "join needs text order; with numeric order it misses partners."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-joins-raw-log.sh"
+      },
+      "expect": "WA",
+      "why": "The log is joined without summing, so a member is listed once per delivery."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-tie-by-text-id.sh"
+      },
+      "expect": "WA",
+      "why": "Equal totals are ordered by the id as text, so 10 comes before 9."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-guests-not-summed.sh"
+      },
+      "expect": "WA",
+      "why": "The guest group is taken from the raw log, so one guest is printed several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-groups-in-text-order.sh"
+      },
+      "expect": "WA",
+      "why": "The NONE and GUEST groups are left in the text order that join produces."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n21 Balbir\n34 Kamla\n57 Deep\n34 40\n21 25\n34 30\n80 12\n",
+          "expected": "GOT 34 Kamla 70\nGOT 21 Balbir 25\nNONE 57 Deep\nGUEST 80 12\n",
+          "explanation": "Kamla delivered 40 and 30. Deep delivered nothing, and id 80 is not on the roster."
+        },
+        {
+          "input": "4 5\n9 Asha\n10 Gurmeet\n100 Lali\n2 Pal\n10 15\n100 3\n9 15\n7 8\n100 2\n",
+          "expected": "GOT 9 Asha 15\nGOT 10 Gurmeet 15\nGOT 100 Lali 5\nNONE 2 Pal\nGUEST 7 8\n",
+          "explanation": "Asha and Gurmeet both have 15, and 9 is smaller than 10 as a number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n",
+          "note": "both lists empty"
+        },
+        {
+          "input": "1 1\n1 a\n1 1\n",
+          "note": "one member and one delivery"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1000000 z\n1000000 1000\n1000000 1000\n",
+          "note": "largest id and weight"
+        },
+        {
+          "input": "3 0\n5 a\n40 b\n300 c\n",
+          "note": "only a roster"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\n30 2\n4 5\n30 1\n200 9\n",
+          "note": "only a log"
+        },
+        {
+          "input": "3 3\n100 a\n9 b\n20 c\n100 4\n20 4\n9 4\n",
+          "note": "tie between ids of different length"
+        },
+        {
+          "input": "3 3\n100 a\n9 b\n20 c\n3 1\n25 1\n1000 1\n",
+          "note": "NONE and GUEST across digit lengths"
+        },
+        {
+          "input": "3 4\n1 a\n12 b\n123 c\n12 1\n1 2\n1234 3\n123 4\n",
+          "note": "ids that start alike"
+        },
+        {
+          "input": "2 5\n8 a\n11 b\n11 1\n11 1\n11 1\n11 1\n8 3\n",
+          "note": "one member delivers many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n3 a\n4 b\n5 1\n6 1\n",
+          "note": "the log matches nobody"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          8,
+          200,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          5,
+          15,
+          "members"
+        ],
+        [
+          5,
+          4,
+          6,
+          1000,
+          "guests"
+        ],
+        [
+          6,
+          5,
+          9,
+          120,
+          "one"
+        ],
+        [
+          7,
+          6,
+          6,
+          40,
+          "ties"
+        ],
+        [
+          8,
+          7,
+          10,
+          150,
+          "ties"
+        ],
+        [
+          9,
+          8,
+          8,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          0,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          0,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          15,
+          1000,
+          "members"
+        ],
+        [
+          13,
+          10,
+          12,
+          25,
+          "ties"
+        ],
+        [
+          14,
+          2,
+          7,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          9,
+          9,
+          500,
+          "mix"
+        ],
+        [
+          16,
+          7,
+          3,
+          101,
+          "mix"
+        ],
+        [
+          17,
+          3,
+          12,
+          99999,
+          "ties"
+        ],
+        [
+          18,
+          12,
+          20,
+          60,
+          "mix"
+        ],
+        [
+          19,
+          6,
+          14,
+          13,
+          "members"
+        ],
+        [
+          20,
+          11,
+          4,
+          300,
+          "guests"
+        ],
+        [
+          41,
+          1,
+          3,
+          11,
+          "one"
+        ],
+        [
+          42,
+          10,
+          25,
+          110,
+          "ties"
+        ],
+        [
+          43,
+          9,
+          18,
+          1000000,
+          "mix"
+        ],
+        [
+          44,
+          5,
+          5,
+          10,
+          "guests"
+        ],
+        [
+          45,
+          15,
+          30,
+          45,
+          "heavy"
+        ],
+        [
+          46,
+          4,
+          4,
+          1000,
+          "members"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          40000,
+          1000000,
+          "mix"
+        ],
+        [
+          22,
+          40000,
+          40000,
+          100000,
+          "members"
+        ],
+        [
+          23,
+          20000,
+          40000,
+          1000000,
+          "guests"
+        ],
+        [
+          24,
+          40000,
+          20000,
+          100000,
+          "ties"
+        ],
+        [
+          25,
+          100,
+          40000,
+          1000,
+          "heavy"
+        ],
+        [
+          26,
+          30000,
+          40000,
+          50000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          10,
+          "one"
+        ],
+        [
+          32,
+          40000,
+          40000,
+          100000,
+          "ties"
+        ],
+        [
+          33,
+          40000,
+          0,
+          100000,
+          "mix"
+        ],
+        [
+          34,
+          0,
+          40000,
+          1000000,
+          "mix"
+        ],
+        [
+          35,
+          2000,
+          4000,
+          20000,
+          "ties"
+        ],
+        [
+          36,
+          500,
+          40000,
+          900,
+          "members"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First turn the log into one line per id.",
+    "`join` matches two inputs that are sorted on the joining field as **text**, and `-v` shows the lines that have no partner.",
+    "Feed `join` with `<( ... )`, run it three times, and sort each result into the printing order afterwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m)",
+      "space": "O(1)",
+      "summary": "For every member search the whole log, and for every log id search the whole roster."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n + m))",
+      "space": "O(n + m)",
+      "summary": "Sum the log per id, then join the two sorted streams and sort each group for printing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find matched and unmatched lines of two lists in the shell?",
+    "back": "Sort both as text on the key, then use join for matches and join -v 1 or -v 2 for the lines without a partner."
+  },
+  "related": [
+    "sh-harvest-basket-count-table",
+    "sh-parade-order-village-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cooperative ka anaaj ledger",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `m` hain. Phir `n` roster lines `id name` (saare ids alag), aur phir `m` log lines `id kg`.",
+      "output_format": "Pehle `GOT` lines, phir `NONE`, phir `GUEST`. Koi group khaali ho sakta hai.",
+      "constraints": "- `0 ≤ n, m ≤ 40000`\n- `1 ≤ id ≤ 1000000`, written without leading zeros\n- `1 ≤ kg ≤ 1000`\n- `1 ≤ length of a name ≤ 10`, letters only",
+      "statement_rules": {
+        "output_when_empty": "Dono lists khaali hon to kuch print mat karo.",
+        "ties": "Barabar totals id ko number maan kar order hote hain."
+      },
+      "hints": [
+        "Pehle log ko har id ki ek line mein badlo.",
+        "`join` aise do inputs milaata hai jo joining field par **text** ki tarah sorted hon, aur `-v` bina jodi wali lines dikhata hai.",
+        "`join` ko `<( ... )` se input do, use teen baar chalao, aur har result ko baad mein print order mein sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har member ke liye poora log khojo, aur log ke har id ke liye poora roster."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log ko id ke hisaab se jodo, phir do sorted streams join karo aur har group ko print ke liye sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kamla ne 40 aur 30 diye. Deep ne kuch nahi diya, aur id 80 roster par nahi hai."
+            },
+            {
+              "explanation": "Asha aur Gurmeet dono ke 15 hain, aur number ki tarah 9, 10 se chhota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Shell mein do lists ki matched aur unmatched lines kaise nikalte ho?",
+        "back": "Dono ko key par text ki tarah sort karo, phir matches ke liye join aur bina jodi wali lines ke liye join -v 1 ya -v 2."
+      }
+    }
+  }
+}

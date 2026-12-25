@@ -4,7 +4,9 @@
 #        touch (orders that start exactly when others end: an oven is free again at its end minute),
 #        ties (many orders with the same start and different lengths, in a random register order),
 #        busy (long orders and many ovens: the ovens are often full; scanning every oven is slow),
-#        mixed (a bit of everything).
+#        mixed (a bit of everything),
+#        blocker (k long orders take every oven first, then many short orders inside them are all turned away:
+#                 swapping a long order out for a short one, as in picking the most orders, is not allowed).
 import random
 import sys
 
@@ -32,6 +34,11 @@ def day(n, k, kind):
         while len(o) < n:
             l = rng.choice(starts)
             o.append((l, rng.randint(l + 1, min(maxv, l + max(1, maxv // 4)))))
+    elif kind == "blocker":
+        o = [(i, maxv - rng.randint(0, 3)) for i in range(k)]
+        while len(o) < n:
+            l = rng.randint(k, maxv - 10)
+            o.append((l, l + rng.randint(1, 3)))
     elif kind == "busy":
         for _ in range(n):
             l = rng.randint(0, maxv // 2)

@@ -1,0 +1,182 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-shop-discounted-lines",
+  "version": 1,
+  "title": "Sale audit: which order lines were sold below list price?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins"
+    ],
+    "patterns": [
+      "inner-join",
+      "computed-column"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own online shop story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The finance team of an online shop wants to see every order line that was sold **below the list price**, and how much the buyer saved on it.\n\n**Tables**\n\n`products`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `product_id` | INTEGER, primary key | |\n| `product_name` | TEXT, not null | |\n| `list_price` | INTEGER | Printed price of one unit in rupees; **NULL if the product has no list price** |\n\n`order_items`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key | One line of an order |\n| `order_id` | INTEGER, not null | The same product can appear on 2 lines of one order |\n| `product_id` | INTEGER, not null | |\n| `quantity` | INTEGER, not null | Units on this line |\n| `unit_price` | INTEGER, not null | Rupees actually charged for one unit |\n\n**Task:** for every line with `unit_price` lower than the product's `list_price`, return `item_id`, `order_id`, `product_name` and `saved`, where `saved` is `(list_price - unit_price) * quantity`. Lines sold at or above the list price, and lines of products with no list price, do not appear. Every qualifying line is its own row. Sort by `saved` from high to low, then by `item_id` from low to high.",
+  "schema_sql": "CREATE TABLE products (\n  product_id INTEGER PRIMARY KEY,\n  product_name TEXT NOT NULL,\n  list_price INTEGER\n);\nCREATE TABLE order_items (\n  item_id INTEGER PRIMARY KEY,\n  order_id INTEGER NOT NULL,\n  product_id INTEGER NOT NULL REFERENCES products(product_id),\n  quantity INTEGER NOT NULL,\n  unit_price INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Kettle', 900), (2, 'Mug', 200), (3, 'Lamp', 600);\nINSERT INTO order_items VALUES (1, 501, 1, 1, 800), (2, 501, 2, 4, 150), (3, 502, 3, 2, 600), (4, 503, 2, 1, 220), (5, 504, 3, 1, 450);",
+      "expected": "2\t501\tMug\t200\n5\t504\tLamp\t150\n1\t501\tKettle\t100\n",
+      "explanation": "Line 2 saves 50 on each of 4 mugs, which is 200. Line 3 was sold at the list price and line 4 above it, so both are left out."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-list-price",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Gift card', NULL), (2, 'Fan', 1500);\nINSERT INTO order_items VALUES (1, 1, 1, 2, 500), (2, 1, 2, 1, 1400), (3, 2, 1, 1, 100);"
+    },
+    {
+      "id": "equal-savings",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Pen', 20), (2, 'Bag', 500);\nINSERT INTO order_items VALUES (9, 3, 2, 1, 400), (4, 2, 1, 10, 10), (7, 1, 2, 2, 450), (2, 4, 1, 20, 15);"
+    },
+    {
+      "id": "twin-lines",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Soap', 50), (2, 'Soap', 60);\nINSERT INTO order_items VALUES (1, 10, 1, 3, 40), (2, 10, 1, 3, 40), (3, 10, 2, 3, 50);"
+    },
+    {
+      "id": "full-price-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Desk', 3000);\nINSERT INTO order_items VALUES (1, 1, 1, 1, 3000), (2, 2, 1, 2, 3100);"
+    },
+    {
+      "id": "free-and-dearer",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO products VALUES (3, 'Cable', 150), (1, 'Mouse', 400), (8, 'Stand', 0), (9, 'Hub', 700);\nINSERT INTO order_items VALUES (1, 1, 3, 1, 0), (2, 1, 1, 5, 399), (3, 2, 1, 1, 500), (4, 2, 8, 2, 0), (8, 3, 3, 2, 149);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 40 300"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "32 200 2000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cte.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-per-unit.sql"
+      },
+      "why": "Reports the saving on one unit, not on the whole line."
+    },
+    {
+      "src": {
+        "$file": "wrong-any-difference.sql"
+      },
+      "why": "Also returns lines sold above the list price, with a negative saving."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "Merges two identical lines of one order, though each line must be listed."
+    }
+  ],
+  "starter": "-- item_id, order_id, product_name, saved for lines sold below list price.\n-- Biggest saving first, then item_id.\nSELECT item_id, order_id, quantity\nFROM order_items;",
+  "hints": [
+    "The charged price and the list price are in different tables. Join them on `product_id`.",
+    "The saving is for the whole line, so `quantity` matters. Lines sold above the list price are not savings.",
+    "Filter `unit_price < list_price`, compute `(list_price - unit_price) * quantity`, and sort by `saved DESC, item_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Join, filter, compute",
+      "summary": "Bring the list price next to each line, keep cheaper lines and multiply the difference by the quantity."
+    },
+    {
+      "name": "CTE with a per-unit discount",
+      "summary": "First compute the discount on one unit in a named step, then filter and multiply."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sale audit: kaunsi order lines list price se kam mein biki?",
+      "stem": "Ek online shop ki finance team har woh order line dekhna chahti hai jo **list price se kam** mein biki, aur us par buyer ne kitna bachaya.\n\n**Tables**\n\n`products`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `product_id` | INTEGER, primary key | |\n| `product_name` | TEXT, not null | |\n| `list_price` | INTEGER | Ek unit ka printed price rupees mein; **NULL agar product ka list price nahi hai** |\n\n`order_items`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, primary key | Order ki ek line |\n| `order_id` | INTEGER, not null | Same product ek order ki 2 lines par aa sakta hai |\n| `product_id` | INTEGER, not null | |\n| `quantity` | INTEGER, not null | Is line par units |\n| `unit_price` | INTEGER, not null | Ek unit ke liye asal mein liye gaye rupees |\n\n**Task:** har us line ke liye jiska `unit_price` product ke `list_price` se kam hai, `item_id`, `order_id`, `product_name` aur `saved` return karo, jahan `saved` hai `(list_price - unit_price) * quantity`. List price par ya usse upar biki lines, aur bina list price wale products ki lines, nahi aayengi. Har qualify karne wali line apni alag row hai. `saved` se high se low sort karo, phir `item_id` se low se high.",
+      "hints": [
+        "Liya gaya price aur list price alag tables mein hain. Unhe `product_id` par join karo.",
+        "Bachat poori line ki hai, isliye `quantity` matter karti hai. List price se upar biki lines bachat nahi hain.",
+        "`unit_price < list_price` filter karo, `(list_price - unit_price) * quantity` nikaalo, aur `saved DESC, item_id` se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "Join, filter, compute",
+          "summary": "Har line ke saath list price lao, sasti lines rakho aur difference ko quantity se multiply karo."
+        },
+        {
+          "name": "CTE with a per-unit discount",
+          "summary": "Pehle ek named step mein ek unit ka discount nikaalo, phir filter aur multiply karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

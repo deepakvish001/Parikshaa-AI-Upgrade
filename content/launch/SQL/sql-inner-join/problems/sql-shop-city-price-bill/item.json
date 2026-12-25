@@ -1,0 +1,183 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-shop-city-price-bill",
+  "version": 1,
+  "title": "City pricing: what is the bill for each order?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins",
+      "grouping"
+    ],
+    "patterns": [
+      "three-table-join",
+      "composite-key-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own online shop story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An online shop charges a different price for the same product in different cities. Each order must be billed with the prices of **its own delivery city**.\n\n**Tables**\n\n`orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `city` | TEXT | Delivery city; **NULL for a download-only order** |\n\n`order_items`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `order_id` | INTEGER, not null | |\n| `product_id` | INTEGER, not null | |\n| `quantity` | INTEGER, not null | |\n\n`city_prices`, primary key (`product_id`, `city`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `product_id` | INTEGER, not null | |\n| `city` | TEXT, not null | |\n| `price` | INTEGER, not null | Rupees for one unit of this product in this city, can be 0 |\n\n**Task:** a line of `order_items` is *priced* if `city_prices` has a row with the line's `product_id` and the order's `city`. For every order with at least 1 priced line, return `order_id`, `city`, `priced_lines` (the number of its priced lines) and `bill` (the total of `quantity * price` over those lines). Lines with no price are ignored. Orders with no priced line, including orders with a NULL city, do not appear. Sort by `bill` from high to low, then by `order_id` from low to high.",
+  "schema_sql": "CREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  city TEXT\n);\nCREATE TABLE order_items (\n  item_id INTEGER PRIMARY KEY,\n  order_id INTEGER NOT NULL REFERENCES orders(order_id),\n  product_id INTEGER NOT NULL,\n  quantity INTEGER NOT NULL\n);\nCREATE TABLE city_prices (\n  product_id INTEGER NOT NULL,\n  city TEXT NOT NULL,\n  price INTEGER NOT NULL,\n  PRIMARY KEY (product_id, city)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Pune'), (2, 'Delhi'), (3, 'Kochi');\nINSERT INTO order_items VALUES (1, 1, 10, 2), (2, 1, 20, 1), (3, 2, 10, 1), (4, 2, 30, 4), (5, 3, 30, 1);\nINSERT INTO city_prices VALUES (10, 'Pune', 100), (10, 'Delhi', 120), (20, 'Pune', 50), (30, 'Delhi', 25), (20, 'Delhi', 60);",
+      "expected": "1\tPune\t2\t250\n2\tDelhi\t2\t220\n",
+      "explanation": "Order 1 is priced with Pune prices: 2 × 100 + 50 = 250. Order 2 uses Delhi prices: 120 + 4 × 25 = 220. Order 3 has no price for product 30 in Kochi, so it does not appear."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-city",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO orders VALUES (1, NULL), (2, 'Agra');\nINSERT INTO order_items VALUES (1, 1, 1, 3), (2, 2, 1, 3);\nINSERT INTO city_prices VALUES (1, 'Agra', 10), (1, 'Surat', 99);"
+    },
+    {
+      "id": "equal-bills",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO orders VALUES (8, 'Pune'), (3, 'Pune'), (5, 'Delhi');\nINSERT INTO order_items VALUES (1, 8, 1, 2), (2, 3, 2, 1), (3, 5, 1, 1);\nINSERT INTO city_prices VALUES (1, 'Pune', 50), (2, 'Pune', 100), (1, 'Delhi', 100);"
+    },
+    {
+      "id": "repeat-product",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Indore');\nINSERT INTO order_items VALUES (1, 1, 4, 2), (2, 1, 4, 2), (3, 1, 4, 1);\nINSERT INTO city_prices VALUES (4, 'Indore', 30), (4, 'Patna', 70);"
+    },
+    {
+      "id": "partly-priced",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Salem'), (2, 'Salem'), (3, 'Salem');\nINSERT INTO order_items VALUES (1, 1, 1, 1), (2, 1, 2, 5), (3, 2, 2, 1);\nINSERT INTO city_prices VALUES (1, 'Salem', 40), (2, 'Surat', 500);"
+    },
+    {
+      "id": "zero-and-empty",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, 'Ooty'), (2, 'Ooty'), (3, 'Goa');\nINSERT INTO order_items VALUES (1, 1, 7, 9), (2, 3, 7, 2), (3, 3, 8, 1);\nINSERT INTO city_prices VALUES (7, 'Ooty', 0), (7, 'Goa', 15), (9, 'Goa', 80), (8, 'Ooty', 80);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "61 20 200"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "62 80 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-priced-lines.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-product-only.sql"
+      },
+      "why": "Every line matches the prices of all cities, so bills are added several times over."
+    },
+    {
+      "src": {
+        "$file": "wrong-left-join-price.sql"
+      },
+      "why": "Counts lines with no price as priced and lists orders that have no priced line."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-quantity.sql"
+      },
+      "why": "Charges one unit for every line."
+    }
+  ],
+  "starter": "-- order_id, city, priced_lines, bill using the price of the order's city.\n-- Biggest bill first, then order_id.\nSELECT order_id, city\nFROM orders;",
+  "hints": [
+    "The price depends on 2 things, and they sit in 2 different tables. Which ones?",
+    "`product_id` comes from `order_items` and `city` from `orders`. The third join needs both in its ON condition.",
+    "JOIN `orders` to `order_items`, then `city_prices` ON `product_id` AND `city`, GROUP BY the order, and sort by `bill DESC, order_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Join with a two-table ON",
+      "summary": "Join orders to lines, then join the price list on the product from the line and the city from the order."
+    },
+    {
+      "name": "Prepare lines with city",
+      "summary": "First attach the city to every line in a CTE, then join the price list with USING."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "City pricing: har order ka bill kitna hai?",
+      "stem": "Ek online shop same product ka alag cities mein alag price leti hai. Har order ka bill **uski apni delivery city** ke prices se banna chahiye.\n\n**Tables**\n\n`orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `city` | TEXT | Delivery city; **download-only order ke liye NULL** |\n\n`order_items`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `order_id` | INTEGER, not null | |\n| `product_id` | INTEGER, not null | |\n| `quantity` | INTEGER, not null | |\n\n`city_prices`, primary key (`product_id`, `city`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `product_id` | INTEGER, not null | |\n| `city` | TEXT, not null | |\n| `price` | INTEGER, not null | Is city mein is product ki ek unit ke rupees, 0 bhi ho sakta hai |\n\n**Task:** `order_items` ki ek line *priced* hai agar `city_prices` mein line ke `product_id` aur order ki `city` wali row hai. Har us order ke liye jisme kam se kam 1 priced line hai, `order_id`, `city`, `priced_lines` (uski priced lines ki ginti) aur `bill` (un lines par `quantity * price` ka total) return karo. Bina price wali lines ignore hoti hain. Jin orders mein koi priced line nahi, NULL city wale orders bhi, woh nahi aayenge. `bill` se high se low sort karo, phir `order_id` se low se high.",
+      "hints": [
+        "Price 2 cheezon par depend karta hai, aur woh 2 alag tables mein hain. Kaunsi?",
+        "`product_id` `order_items` se aata hai aur `city` `orders` se. Teesre join ko ON condition mein dono chahiye.",
+        "`orders` ko `order_items` se JOIN karo, phir `city_prices` ko `product_id` AND `city` par, order se GROUP BY karo, aur `bill DESC, order_id` se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "Join with a two-table ON",
+          "summary": "Orders ko lines se join karo, phir price list ko line ke product aur order ki city par join karo."
+        },
+        {
+          "name": "Prepare lines with city",
+          "summary": "Pehle ek CTE mein har line ke saath city lagao, phir price list ko USING se join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

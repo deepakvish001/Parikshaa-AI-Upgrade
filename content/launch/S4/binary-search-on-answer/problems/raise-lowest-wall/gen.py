@@ -8,6 +8,8 @@
 #   spread - most sections are tall (near hmax), about 1 in 50 is low (1..hmax/100)
 #   low    - most sections are low (1..hmax/100), about 1 in 50 is tall (near hmax)
 #   ramp   - heights rise evenly from 1 to hmax along the bandh
+# hmode exact / short (heights uniform in 1..hmax): B is worked out. exact: B = the bags that lift every
+# section to a random height x, so the answer is x. short: 1 bag fewer, so the answer is x - 1.
 import random
 import sys
 
@@ -28,6 +30,10 @@ elif hmode == "low":
 elif hmode == "ramp":
     h = [1 + (hmax - 1) * i // max(1, n - 1) for i in range(n)]
     rng.shuffle(h)
+elif hmode in ("exact", "short"):
+    h = [rng.randint(1, hmax) for _ in range(n)]
+    x = rng.randint(min(h) + 1, hmax + 1)
+    B = sum(x - v for v in h if v < x) - (1 if hmode == "short" else 0)
 else:
     raise SystemExit("unknown hmode " + hmode)
 

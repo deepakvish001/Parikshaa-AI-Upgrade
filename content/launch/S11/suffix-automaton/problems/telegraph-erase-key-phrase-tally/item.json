@@ -1,0 +1,668 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "telegraph-erase-key-phrase-tally",
+  "version": 1,
+  "title": "The telegraph machine with an erase key",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "trie",
+      "trees"
+    ],
+    "patterns": [
+      "suffix-automaton-on-trie",
+      "suffix-link-tree",
+      "virtual-tree",
+      "lca",
+      "offline-queries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a telegraph operator who types and erases, with our own numbers and tests; counting distinct substrings is a classic idea, changed here so that letters are also taken back, which needs an offline tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line has the string `keys`: lowercase letters and the character `<`.",
+  "output_format": "Print `n` lines. Line `i` has the number of different phrases after the first `i` key presses.",
+  "constraints": "- `1 ≤ n ≤ 7·10^4`\n- every character of `keys` is a lowercase English letter or `<`",
+  "constraints_structured": [
+    {
+      "name": "keys",
+      "type": "string",
+      "min": 1,
+      "max": 70000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the message is empty, the number for that key press is 0. Erasing an empty message changes nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-left-neighbour.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts only what the new state shares with its left neighbour in DFS order and forgets the right one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-start-instead-of-repeated-end.py"
+      },
+      "expect": "WA",
+      "why": "Counts the new phrases as the length minus the longest border, but the repeated suffix may sit in the middle of the message."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in a 32-bit int, which overflows when a long message has almost all phrases different."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-after-every-letter.cpp"
+      },
+      "expect": "TLE",
+      "why": "Runs a Z-function over the reversed message for every typed letter, which is billions of steps for a long message."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "ab<a\n",
+          "expected": "1\n3\n1\n2\n",
+          "explanation": "The messages are \"a\", \"ab\", \"a\" and \"aa\". \"ab\" has the phrases \"a\", \"b\", \"ab\". \"aa\" has \"a\" and \"aa\"."
+        },
+        {
+          "input": "<aaa<<<<\n",
+          "expected": "0\n1\n2\n3\n2\n1\n0\n0\n",
+          "explanation": "The first erase finds an empty strip. A message of k equal letters has k different phrases. The last erase again finds nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "<\n",
+          "note": "one erase on nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "<<<<<<\n",
+          "note": "only erases"
+        },
+        {
+          "input": "a<b<a<\n",
+          "note": "type, erase and type another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcbc\n",
+          "note": "the repeated suffix is in the middle"
+        },
+        {
+          "input": "abacabadabacaba\n",
+          "note": "the neighbour on the right shares more"
+        },
+        {
+          "input": "abab<<<<abab\n",
+          "note": "retype the same word"
+        },
+        {
+          "input": "aabaab<<<<<ba\n",
+          "note": "a branch after a long erase"
+        },
+        {
+          "input": "abcd<<<xcd<<<<bcd\n",
+          "note": "clones made by two branches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n",
+          "note": "all letters different"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "grow",
+          10
+        ],
+        [
+          2,
+          "same",
+          15
+        ],
+        [
+          3,
+          "erasy",
+          20
+        ],
+        [
+          4,
+          "empty",
+          25
+        ],
+        [
+          5,
+          "comb",
+          30
+        ],
+        [
+          6,
+          "retype",
+          35
+        ],
+        [
+          7,
+          "fib",
+          40
+        ],
+        [
+          8,
+          "wide",
+          10
+        ],
+        [
+          9,
+          "mix",
+          15
+        ],
+        [
+          10,
+          "grow",
+          20
+        ],
+        [
+          11,
+          "same",
+          25
+        ],
+        [
+          12,
+          "erasy",
+          30
+        ],
+        [
+          13,
+          "empty",
+          35
+        ],
+        [
+          14,
+          "comb",
+          40
+        ],
+        [
+          15,
+          "retype",
+          10
+        ],
+        [
+          16,
+          "fib",
+          15
+        ],
+        [
+          17,
+          "wide",
+          20
+        ],
+        [
+          18,
+          "mix",
+          25
+        ],
+        [
+          19,
+          "grow",
+          30
+        ],
+        [
+          20,
+          "same",
+          35
+        ],
+        [
+          21,
+          "erasy",
+          40
+        ],
+        [
+          22,
+          "empty",
+          10
+        ],
+        [
+          23,
+          "comb",
+          15
+        ],
+        [
+          24,
+          "retype",
+          20
+        ],
+        [
+          25,
+          "fib",
+          25
+        ],
+        [
+          26,
+          "wide",
+          30
+        ],
+        [
+          27,
+          "mix",
+          35
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "grow",
+          70000
+        ],
+        [
+          52,
+          "mix",
+          70000
+        ],
+        [
+          53,
+          "erasy",
+          70000
+        ],
+        [
+          54,
+          "comb",
+          70000
+        ],
+        [
+          55,
+          "retype",
+          70000
+        ],
+        [
+          56,
+          "mix",
+          70000
+        ],
+        [
+          57,
+          "grow",
+          70000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          71,
+          "grow",
+          70000
+        ],
+        [
+          72,
+          "grow",
+          70000
+        ],
+        [
+          73,
+          "same",
+          70000
+        ],
+        [
+          74,
+          "fib",
+          70000
+        ],
+        [
+          75,
+          "comb",
+          70000
+        ],
+        [
+          76,
+          "wide",
+          70000
+        ],
+        [
+          77,
+          "retype",
+          70000
+        ],
+        [
+          78,
+          "empty",
+          70000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All messages that ever appear form a tree: typing goes to a child, erasing goes back to the parent. The keys are all known in advance.",
+    "Build one suffix automaton over that whole tree. The phrases of the current message are all the suffixes of all its prefixes, which is a union of paths in the suffix link tree.",
+    "Keep the states of the current prefixes sorted by their DFS order in the link tree. A new state adds its length minus the longest length it shares with its left or right neighbour."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "After every key press, put every phrase of the message into a set and print its size."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · 26 + n log n)",
+      "space": "O(n · 26)",
+      "summary": "Build a suffix automaton over the tree of all messages, then walk the key presses again and keep the union of suffix link paths with a sorted set and lowest common ancestors."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "telegraph-erase-key-phrase-tal-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two letters are typed, one is erased, and another is typed. The count rises, falls back and rises again.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "keys",
+          "node",
+          "x",
+          "t",
+          "best",
+          "count"
+        ],
+        "steps": {
+          "key": {
+            "caption": "Key {keys[len(answers)-1]} is done. The message now has {count} different phrases.",
+            "focus": {
+              "layer": "list(keys)",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one number for each key press."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the keys pressed",
+            "value": "list(keys)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A message grows and shrinks at its end. How do you keep the number of distinct substrings?",
+    "back": "All versions form a trie; build one suffix automaton on it. The answer is the union of link-tree paths of the current prefix states: keep them sorted by DFS order, add len(x) - max len of LCA with the two neighbours, and restore on erase."
+  },
+  "related": [
+    "two-stations-shared-morse-phrases",
+    "letters-that-always-ride-along",
+    "office-title-longest-rank-ladder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Erase key wali telegraph machine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `keys` hai: lowercase letters aur character `<`.",
+      "output_format": "`n` lines print karo. Line `i` me pehli `i` keys ke baad ke alag phrases ki ginti ho.",
+      "constraints": "- `1 ≤ n ≤ 7·10^4`\n- `keys` ka har character lowercase English letter ya `<` hai",
+      "statement_rules": {
+        "output_when_empty": "Message khaali ho to us key press ka number 0 hai. Khaali message par erase se kuch nahi badalta."
+      },
+      "hints": [
+        "Jitne message kabhi bante hain wo ek tree banate hain: type karna child par jaata hai, erase karna parent par. Saari keys pehle se pata hain.",
+        "Us poore tree par ek suffix automaton banao. Abhi ke message ke phrases uske saare prefixes ke saare suffixes hain, yani suffix link tree me paths ka union.",
+        "Abhi ke prefixes ki states ko link tree ke DFS order me sorted rakho. Nayi state apni length minus left ya right neighbour ke saath sabse lambi saanjhi length jodti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har key press ke baad message ka har phrase ek set me daalo aur uska size print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare messages ke tree par suffix automaton banao, phir keys dobara chalo aur suffix link paths ka union ek sorted set aur lowest common ancestor se sambhalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Messages \"a\", \"ab\", \"a\" aur \"aa\" hain. \"ab\" ke phrases \"a\", \"b\", \"ab\" hain. \"aa\" ke \"a\" aur \"aa\"."
+            },
+            {
+              "explanation": "Pehla erase khaali patti par hota hai. k barabar letters wale message me k alag phrases hote hain. Aakhri erase ko phir kuch nahi milta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "telegraph-erase-key-phrase-tal-run",
+          "alt": "Pehla sample. Do letters type hote hain, ek mitta hai aur ek aur type hota hai. Ginti badhti hai, wapas ghatti hai aur phir badhti hai.",
+          "data": {
+            "steps": {
+              "key": {
+                "caption": "Key {keys[len(answers)-1]} ho gayi. Ab message me {count} alag phrases hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har key press ka ek number."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Message end par badhta aur ghatta hai. Distinct substrings ki ginti kaise sambhaaloge?",
+        "back": "Saare versions ek trie hain; us par ek suffix automaton banao. Jawab abhi ke prefix states ke link-tree paths ka union hai: unhe DFS order me sorted rakho, len(x) - dono neighbours ke LCA ki max len jodo, aur erase par purani ginti wapas lao."
+      }
+    }
+  }
+}

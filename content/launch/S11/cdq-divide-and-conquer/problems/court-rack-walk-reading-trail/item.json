@@ -1,0 +1,681 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "court-rack-walk-reading-trail",
+  "version": 1,
+  "title": "The reading trail through the racks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "divide-and-conquer",
+      "dynamic-programming",
+      "binary-indexed-tree"
+    ],
+    "patterns": [
+      "cdq-divide-and-conquer",
+      "dp-transition",
+      "split-absolute-value"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a researcher walking between racks in a court record room; a chain DP with a dominance condition and a walking cost is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 406
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `c`. Each of the next `n` lines has three integers `v_i r_i w_i`, in register order.",
+  "output_format": "Print one integer, the largest total of a reading trail.",
+  "constraints": "- `1 ≤ n ≤ 36000`\n- `1 ≤ c ≤ 100000`\n- `1 ≤ v_i, r_i, w_i ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 36000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A trail has at least one file, so the answer is never below the largest w_i.",
+    "ties": "Equal claim values may follow one another. Two files on the same rack cost no walking."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-walks-forward.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at earlier files on a rack with a number not larger, so a trail that walks back is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-both-halves-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Solves both halves before passing values across, so the right half is solved with totals that are not final."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-claim.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets a file follow another only when its claim is strictly larger."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-totals.cpp"
+      },
+      "expect": "WA",
+      "why": "Cuts each total to 32 bits, but a long trail collects more than 2^31 marks."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-try-every-earlier.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every earlier file for every file, about 650 million pairs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n5 1 10\n7 6 10\n6 2 8\n8 2 9\n",
+          "expected": "25\n",
+          "explanation": "Read files 1, 3 and 4: marks 10 + 8 + 9 = 27, walking 2 × 1 + 0 = 2. File 2 cannot be followed by file 3, because the claim would fall from 7 to 6."
+        },
+        {
+          "input": "3 100\n4 1 30\n4 9 40\n4 1 20\n",
+          "expected": "50\n",
+          "explanation": "Walking to rack 9 costs 800, so it is never worth it together with another file. Files 1 and 3 give 50 with no walking."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 100000\n5 5 7\n",
+          "note": "one file"
+        },
+        {
+          "input": "2 1\n9 1 4\n3 1 6\n",
+          "note": "two files that cannot follow each other"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 100000\n1 1 100000\n1 100000 100000\n",
+          "note": "largest cost and racks at both ends"
+        },
+        {
+          "input": "2 2\n1 1 5\n1 4 6\n",
+          "note": "walking cost exactly equal to the gain"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 90 50\n2 70 50\n3 40 50\n4 10 50\n",
+          "note": "the best trail walks towards smaller rack numbers"
+        },
+        {
+          "input": "3 3\n1 5 20\n2 9 2\n3 5 20\n",
+          "note": "a small file in the middle is better skipped"
+        },
+        {
+          "input": "4 1\n1 1 10\n1 2 1\n2 3 10\n2 4 10\n",
+          "note": "a small file in the middle pays off as a stepping stone"
+        },
+        {
+          "input": "5 1\n9 1 3\n8 1 4\n7 1 9\n6 1 2\n5 1 8\n",
+          "note": "claims fall all the way"
+        },
+        {
+          "input": "6 1\n4 1 10\n4 3 10\n4 2 10\n4 5 10\n4 4 10\n4 6 10\n",
+          "note": "equal claims form one long trail"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 100000\n1 1 100000\n2 100000 99999\n3 1 1\n1 50000 100000\n",
+          "note": "the answer is a single large file"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small"
+        ],
+        [
+          2,
+          10,
+          "zigzag"
+        ],
+        [
+          3,
+          12,
+          "flat"
+        ],
+        [
+          4,
+          9,
+          "falling"
+        ],
+        [
+          5,
+          14,
+          "dear"
+        ],
+        [
+          6,
+          20,
+          "small"
+        ],
+        [
+          7,
+          30,
+          "zigzag"
+        ],
+        [
+          8,
+          45,
+          "small"
+        ],
+        [
+          9,
+          60,
+          "flat"
+        ],
+        [
+          10,
+          80,
+          "zigzag"
+        ],
+        [
+          11,
+          90,
+          "small"
+        ],
+        [
+          12,
+          100,
+          "dear"
+        ],
+        [
+          13,
+          120,
+          "small"
+        ],
+        [
+          14,
+          130,
+          "zigzag"
+        ],
+        [
+          15,
+          150,
+          "flat"
+        ],
+        [
+          16,
+          41,
+          "small"
+        ],
+        [
+          17,
+          43,
+          "zigzag"
+        ],
+        [
+          18,
+          85,
+          "small"
+        ],
+        [
+          19,
+          170,
+          "zigzag"
+        ],
+        [
+          20,
+          200,
+          "small"
+        ],
+        [
+          21,
+          88,
+          "flat"
+        ],
+        [
+          22,
+          64,
+          "small"
+        ],
+        [
+          23,
+          96,
+          "falling"
+        ],
+        [
+          24,
+          110,
+          "zigzag"
+        ],
+        [
+          25,
+          75,
+          "small"
+        ],
+        [
+          26,
+          52,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          36000,
+          "random"
+        ],
+        [
+          32,
+          36000,
+          "near"
+        ],
+        [
+          33,
+          36000,
+          "bands"
+        ],
+        [
+          34,
+          30000,
+          "rising"
+        ],
+        [
+          35,
+          25000,
+          "near"
+        ],
+        [
+          36,
+          36000,
+          "zigzag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          36000,
+          "huge"
+        ],
+        [
+          42,
+          36000,
+          "rising"
+        ],
+        [
+          43,
+          36000,
+          "random"
+        ],
+        [
+          44,
+          36000,
+          "huge"
+        ],
+        [
+          45,
+          36000,
+          "bands"
+        ],
+        [
+          46,
+          35999,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `best[i]` be the best trail that ends at file `i`. Which earlier files may stand just before it?",
+    "`|r_i − r_j|` is `r_i − r_j` for racks on one side and `r_j − r_i` on the other. So keep two maximums: of `best[j] + c·r_j` and of `best[j] − c·r_j`.",
+    "The earlier file must come earlier in the register and have `v_j ≤ v_i`. Divide the register in halves: finish the left half, pass its values to the right half in order of `v` with two Fenwick trees over racks, then finish the right half."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "For every file, try every earlier file with a claim value not larger as the one before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "Divide and conquer on the register order: solve the left half, hand its results to the right half sorted by claim value, with one Fenwick maximum for racks below and one for racks above, then solve the right half."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "court-rack-walk-reading-trail-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each file in turn gets the best total of a trail that ends at it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "vi",
+          "ri",
+          "wi",
+          "total",
+          "top"
+        ],
+        "steps": {
+          "file": {
+            "caption": "File {i} (counting from 0) is on rack {ri} and worth {wi}. Its best trail is now {total[i]}.",
+            "focus": {
+              "layer": "total",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The largest of these totals is printed: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "best trail ending at each file so far (at the start: its own marks)",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "ri",
+              "wi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "DP: best[i] = w_i + max(best[j] - c·|r_i - r_j|) over j < i with v_j ≤ v_i. How to do it in O(n log² n)?",
+    "back": "CDQ on index: solve left, cross, solve right. Cross: sweep by v. Two prefix-max Fenwicks: best+c·r for smaller racks, best-c·r for larger racks."
+  },
+  "related": [
+    "court-three-file-escalation-chains",
+    "court-urgent-tray-best-file",
+    "crossing-ropes-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Racks ke beech padhne ka raasta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `c` hain. Agli `n` lines me se har ek me teen integers `v_i r_i w_i` hain, register ke kram me.",
+      "output_format": "Ek integer print karo: reading trail ka sabse bada total.",
+      "constraints": "- `1 ≤ n ≤ 36000`\n- `1 ≤ c ≤ 100000`\n- `1 ≤ v_i, r_i, w_i ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Trail me kam se kam ek file hoti hai, to jawab kabhi sabse bade w_i se kam nahi hota.",
+        "ties": "Barabar claim value ek ke baad ek aa sakti hai. Ek hi rack ki do files ke beech chalna muft hai."
+      },
+      "hints": [
+        "Maan lo `best[i]` file `i` par khatam hone wali sabse achchhi trail hai. Usse theek pehle kaunsi files aa sakti hain?",
+        "`|r_i − r_j|` ek taraf ke racks ke liye `r_i − r_j` hai aur doosri taraf `r_j − r_i`. To do maximum rakho: `best[j] + c·r_j` ka aur `best[j] − c·r_j` ka.",
+        "Pichhli file register me pehle ho aur `v_j ≤ v_i` ho. Register ko aadha karo: left half poora karo, uske values `v` ke kram me do Fenwick trees (racks par) se right half ko do, phir right half poora karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har file ke liye har pehli file, jiski claim value badi nahi, pichhli file maan kar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Register ke kram par divide and conquer: left half solve karo, uske nateeje claim value ke kram me right half ko do (neeche ke racks ke liye ek Fenwick maximum, upar ke liye doosra), phir right half solve karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Files 1, 3 aur 4 padho: marks 10 + 8 + 9 = 27, chalna 2 × 1 + 0 = 2. File 2 ke baad file 3 nahi aa sakti, kyunki claim 7 se 6 ho jaata."
+            },
+            {
+              "explanation": "Rack 9 tak chalne ke 800 katte hain, to use kisi aur file ke saath lena bekaar hai. Files 1 aur 3 bina chale 50 dete hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "court-rack-walk-reading-trail-run",
+          "alt": "Pehla sample. Har file ko baari-baari us par khatam hone wali trail ka best total milta hai.",
+          "data": {
+            "steps": {
+              "file": {
+                "caption": "File {i} (ginti 0 se) rack {ri} par hai, {wi} marks ki. Uski best trail ab {total[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "In totals me sabse bada print hota hai: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "DP: best[i] = w_i + max(best[j] - c·|r_i - r_j|), j < i aur v_j ≤ v_i. O(n log² n) me kaise?",
+        "back": "Index par CDQ: left solve, cross, right solve. Cross me v se sweep. Do prefix-max Fenwick: chhote racks ke liye best+c·r, bade ke liye best-c·r."
+      }
+    }
+  }
+}

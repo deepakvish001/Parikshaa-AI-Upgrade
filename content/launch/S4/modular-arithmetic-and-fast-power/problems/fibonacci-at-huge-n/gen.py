@@ -9,6 +9,8 @@
 #   small  - n in 0..2000
 #   mid    - n in 0..50000
 #   period - n = k * 1000000008 (F(n) mod 1000000007 = 0) or k * 2000000016 + 1 or k * 2000000016 - 1 (both give 1)
+#   fermat - n = k * 1000000006 + d or k * 1000000007 + d with small d (catches n reduced mod M - 1 or mod M)
+#   int32  - n = k * 2^32 + d with small d (catches n kept in 32 bits)
 #   mixed  - each n from rand, big, period or tiny
 import random
 import sys
@@ -40,6 +42,11 @@ def one(m):
             return ALPHA * rng.randint(1, TOP // ALPHA)
         k = rng.randint(1, TOP // PISANO - 1)
         return k * PISANO + (1 if kind == 1 else -1)
+    if m == "fermat":
+        base = rng.choice([1000000006, 1000000007])
+        return base * rng.randint(1, TOP // base - 1) + rng.randint(0, 50)
+    if m == "int32":
+        return (rng.randint(1, TOP // 2**32 - 1) << 32) + rng.randint(0, 50)
     if m == "mixed":
         return one(rng.choice(["rand", "big", "period", "tiny"]))
     raise SystemExit("unknown mode " + m)

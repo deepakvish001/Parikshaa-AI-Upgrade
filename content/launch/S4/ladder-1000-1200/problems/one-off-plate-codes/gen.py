@@ -6,6 +6,8 @@
 #   near   - a few base codes, each code is a base with 0, 1 or 2 places changed (many 1-off pairs)
 #   dups   - like near, but a third of the codes are exact copies of others (equal pairs)
 #   twins  - only 2 symbols, so codes are close and equal codes are common
+#   anagram - every code is a shuffle of the same L symbols: codes with the same symbols are never
+#             1 place apart (breaks keys that forget which place was hidden)
 import random
 import sys
 
@@ -38,6 +40,9 @@ if mode in ("near", "dups"):
 elif mode == "twins":
     SYM = SYM[:2]
     codes = [rnd() for _ in range(n)]
+elif mode == "anagram":
+    base = [SYM[i % len(SYM)] for i in range(L)]
+    codes = ["".join(rng.sample(base, L)) for _ in range(n)]
 else:
     codes = [rnd() for _ in range(n)]
 print(n, L)

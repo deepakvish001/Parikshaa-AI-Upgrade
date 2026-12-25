@@ -1,0 +1,507 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-copy-the-timetable-without-sharing",
+  "version": 1,
+  "title": "A copy of the timetable, truly its own",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "strings"
+    ],
+    "patterns": [
+      "deep-copy",
+      "array-of-strings"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a deep copy of an array of strings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines follow, each a word of small letters. Then `q` lines follow, each one of: `set i j c` (in the copy, letter `j` of row `i` becomes `c`), `old i j c` (the same in the first timetable), `swap i k` (in the copy, rows `i` and `k` change places), `cut i j` (in the copy, row `i` keeps only its first `j` letters). Rows and letters are counted from 1. A `set` or `old` past the end of the row does nothing; a `cut` with `j` not less than the length does nothing.",
+  "output_format": "The line `old`, then the `n` rows of the first timetable, then the line `new`, then the `n` rows of the copy.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 3000`\n- `1 ≤ length of a row ≤ 100`\n- `1 ≤ i, k ≤ n` and `1 ≤ j ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With `q = 0` both timetables are printed and are the same."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-same-table.c"
+      },
+      "expect": "WA",
+      "why": "It hands back the very same timetable, so both names point to one thing."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-only-the-pointers.c"
+      },
+      "expect": "WA",
+      "why": "The pointer array is new but every row is still shared, so a changed letter shows in both."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-fixed-row-width.c"
+      },
+      "expect": "WA",
+      "why": "It gives every row eight letters of room and cuts off the longer ones."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\ndrama\nquiz\nset 1 1 x\nold 2 1 y\nswap 1 2\n",
+          "expected": "old\ndrama\nyuiz\nnew\nquiz\nxrama\n",
+          "explanation": "The copy changes its first letter and then swaps its rows. The `old` change touches only the first timetable."
+        },
+        {
+          "input": "1 2\nstorytelling\ncut 1 5\nset 1 9 z\n",
+          "expected": "old\nstorytelling\nnew\nstory\n",
+          "explanation": "The copy is cut to `story`, so letter 9 does not exist any more and `set` does nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\na\n",
+          "note": "one letter, no changes"
+        },
+        {
+          "input": "1 1\na\nset 1 1 b\n",
+          "note": "one letter changed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\nset 1 100 z\n",
+          "note": "a row of 100 letters, its last letter changed"
+        },
+        {
+          "input": "2 2\nab\nc\nset 1 3 x\nold 2 2 y\n",
+          "note": "change past the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\ndance\nsong\nold 1 1 x\nold 2 4 y\n",
+          "note": "only the first timetable changes"
+        },
+        {
+          "input": "1 1\nplay\nswap 1 1\n",
+          "note": "swap a row with itself"
+        },
+        {
+          "input": "1 2\nplay\ncut 1 4\ncut 1 100\n",
+          "note": "cut to the full length does nothing"
+        },
+        {
+          "input": "3 3\naa\nbb\ncc\nswap 1 3\nset 1 1 z\nold 1 2 q\n",
+          "note": "swap, then change the moved row"
+        },
+        {
+          "input": "2 0\npuppetshowtime\nfolkmusic\n",
+          "note": "rows longer than eight letters, no changes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\na\na\na\nset 2 1 b\n",
+          "note": "the same word in every row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "short"
+        ],
+        [
+          2,
+          2,
+          4,
+          "short"
+        ],
+        [
+          3,
+          3,
+          5,
+          "short"
+        ],
+        [
+          4,
+          3,
+          8,
+          "one"
+        ],
+        [
+          5,
+          2,
+          6,
+          "one"
+        ],
+        [
+          6,
+          4,
+          4,
+          "same"
+        ],
+        [
+          7,
+          2,
+          8,
+          "same"
+        ],
+        [
+          8,
+          3,
+          6,
+          "wide"
+        ],
+        [
+          9,
+          4,
+          8,
+          "wide"
+        ],
+        [
+          10,
+          5,
+          10,
+          "wide"
+        ],
+        [
+          11,
+          2,
+          10,
+          "short"
+        ],
+        [
+          12,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          0,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          8,
+          "wide"
+        ],
+        [
+          16,
+          4,
+          10,
+          "short"
+        ],
+        [
+          17,
+          6,
+          6,
+          "long"
+        ],
+        [
+          18,
+          3,
+          5,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          3000,
+          "short"
+        ],
+        [
+          23,
+          500,
+          3000,
+          "long"
+        ],
+        [
+          24,
+          1000,
+          0,
+          "wide"
+        ],
+        [
+          25,
+          1000,
+          3000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          3000,
+          "wide"
+        ],
+        [
+          32,
+          1000,
+          3000,
+          "one"
+        ],
+        [
+          33,
+          800,
+          3000,
+          "long"
+        ],
+        [
+          34,
+          2,
+          3000,
+          "wide"
+        ],
+        [
+          35,
+          1,
+          3000,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many separate blocks of memory make up one timetable?",
+    "The array of pointers needs a new block, and so does every word.",
+    "For each row allocate `strlen + 1` bytes and `strcpy`; to free, release each row before the array."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total letters + q)",
+      "space": "O(total letters)",
+      "summary": "Copy every word letter by letter into a block of its own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total letters + q)",
+      "space": "O(total letters)",
+      "summary": "One new pointer array, and one new block of length plus one for every row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a deep copy of an array of strings need?",
+    "back": "A new pointer array and a new block of `strlen + 1` bytes for every string. Copying only the pointers shares the letters."
+  },
+  "related": [
+    "c-growing-list-of-guest-names",
+    "c-notepad-lines-with-snapshots",
+    "c-seat-rows-each-allocated-apart"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Timetable ki apni alag copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines hain, har ek chhote letters ka word. Phir `q` lines hain, har ek in mein se: `set i j c` (copy mein row `i` ka letter `j` `c` ban jaata hai), `old i j c` (yahi pehle timetable mein), `swap i k` (copy mein rows `i` aur `k` jagah badalti hain), `cut i j` (copy mein row `i` ke sirf pehle `j` letters bachte hain). Rows aur letters ki ginti 1 se hai. Row ke ant ke baad wala `set` ya `old` kuch nahi karta; `j` length se chhota na ho to `cut` kuch nahi karta.",
+      "output_format": "Line `old`, phir pehle timetable ki `n` rows, phir line `new`, phir copy ki `n` rows.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `0 ≤ q ≤ 3000`\n- `1 ≤ length of a row ≤ 100`\n- `1 ≤ i, k ≤ n` and `1 ≤ j ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "`q = 0` ho to dono timetable print hote hain aur ek jaise hote hain."
+      },
+      "hints": [
+        "Ek timetable memory ke kitne alag blocks se banta hai?",
+        "Pointers ki array ko naya block chahiye, aur har word ko bhi.",
+        "Har row ke liye `strlen + 1` bytes lo aur `strcpy` karo; free karte waqt array se pehle har row chhodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ko letter letter karke apne alag block mein copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek nayi pointer array, aur har row ke liye length plus ek ka ek naya block."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Copy apna pehla letter badalti hai aur phir rows swap karti hai. `old` wala badlav sirf pehle timetable ko chhoota hai."
+            },
+            {
+              "explanation": "Copy `story` tak kat jaati hai, isliye letter 9 ab hai hi nahi aur `set` kuch nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Strings ki array ki deep copy ko kya chahiye?",
+        "back": "Nayi pointer array aur har string ke liye `strlen + 1` bytes ka naya block. Sirf pointers copy karne se letters shared rehte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-hotel-shortlist",
+  "version": 1,
+  "title": "Hotels worth showing to a customer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "not-exists",
+      "dominance"
+    ],
+    "extra": [
+      "correlated-subquery",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency shows hotels to customers. It does not want to show a hotel when another hotel in the same city is at least as good on both price and rating, and better on one.\n\n**Table** `hotels`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `hotel_id` | INTEGER, primary key | |\n| `city` | TEXT, not null | City of the hotel |\n| `price` | INTEGER, not null | Price per night in rupees; lower is better |\n| `rating` | REAL | 1.0 to 5.0, higher is better; **NULL when there are no reviews yet** |\n\nHotel B **beats** hotel A when all of these are true:\n- B is in the same `city` as A.\n- B's `price` is lower than or equal to A's `price`.\n- B's score is higher than or equal to A's score.\n- At least one of the two is strictly better: a lower price or a higher score.\n\nThe **score** is the `rating`, and a NULL rating counts as 0. So two hotels with the same price and score do not beat each other.\n\n**Task:** return `city`, `hotel_id`, `price` and `rating` of every hotel that no hotel beats. Show `rating` as stored, so NULL stays NULL. Sort by `city`, then `price`, then `hotel_id`, all ascending. With no hotels, return no rows.",
+  "schema_sql": "CREATE TABLE hotels (\n  hotel_id INTEGER PRIMARY KEY,\n  city TEXT NOT NULL,\n  price INTEGER NOT NULL,\n  rating REAL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Manali',1200,3.5),(2,'Manali',2000,4.2),(3,'Manali',2500,4.0),(4,'Manali',4000,4.8),(5,'Shimla',4500,4.9),(6,'Shimla',5000,4.1);",
+      "expected": "Manali\t1\t1200\t3.5\nManali\t2\t2000\t4.2\nManali\t4\t4000\t4.8\nShimla\t5\t4500\t4.9\n",
+      "explanation": "In Manali, hotel 3 costs more than hotel 2 and is rated lower, so hotel 2 beats it. In Shimla, hotel 5 is cheaper and rated higher than hotel 6."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO hotels VALUES (11,'Kasol',900,3.0),(12,'Kasol',1500,4.4),(13,'Kasol',1800,3.9);",
+      "expected": "Kasol\t11\t900\t3.0\nKasol\t12\t1500\t4.4\n",
+      "explanation": "Hotel 13 costs more than hotel 12 and has a lower rating, so it is beaten."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "one-hotel",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Puri',800,NULL);"
+    },
+    {
+      "id": "unrated",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Diu',1000,NULL),(2,'Diu',900,4.0),(3,'Diu',700,NULL),(4,'Daman',1200,NULL),(5,'Daman',1500,3.1);"
+    },
+    {
+      "id": "all-unrated",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Tawang',2000,NULL),(2,'Tawang',1500,NULL),(3,'Tawang',1500,NULL);"
+    },
+    {
+      "id": "exact-twins",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Pune',1500,4.0),(2,'Pune',1500,4.0),(3,'Pune',1700,4.0),(4,'Pune',2000,4.5),(5,'Pune',2000,4.5);"
+    },
+    {
+      "id": "same-price",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Nashik',2000,3.0),(2,'Nashik',2000,4.0),(3,'Nashik',2000,4.5),(4,'Nashik',3000,4.6);"
+    },
+    {
+      "id": "same-rating",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Indore',1000,4.2),(2,'Indore',1100,4.2),(3,'Indore',5000,4.2),(4,'Indore',900,3.0);"
+    },
+    {
+      "id": "two-cities",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO hotels VALUES (1,'Alibag',500,4.9),(2,'Bhuj',800,3.0),(3,'Bhuj',800,3.0),(4,'Chamba',9000,1.5);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 60"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-window.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-strict.sql"
+      },
+      "why": "Without the strictly-better condition, two equal hotels remove each other."
+    },
+    {
+      "src": {
+        "$file": "wrong-both-strict.sql"
+      },
+      "why": "Demands better on both, so a hotel beaten at the same price or the same rating stays."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-rating.sql"
+      },
+      "why": "Compares NULL ratings directly, so an unrated hotel is never beaten."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-city.sql"
+      },
+      "why": "Forgets to tie the subquery to the city of the outer row."
+    }
+  ],
+  "starter": "-- city, hotel_id, price, rating of hotels that no hotel beats.\n-- Sorted by city, price, hotel_id.\nSELECT city, hotel_id, price, rating\nFROM hotels\nORDER BY city, price, hotel_id;",
+  "hints": [
+    "Ask for each hotel: is there a hotel that beats it?",
+    "Keep the hotel when `NOT EXISTS` finds no such hotel in the same city. Read the NULL rating as 0 with `COALESCE`.",
+    "The beating hotel needs `price <=`, score `>=`, and also one strict `<` or `>` joined with `OR`."
+  ],
+  "approaches": [
+    {
+      "name": "Correlated NOT EXISTS",
+      "summary": "Keep a hotel when no hotel of its city beats it."
+    },
+    {
+      "name": "Running best with windows",
+      "summary": "Keep the best score at each price only if it is above the best score of every cheaper price."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Customer ko dikhane layak hotels",
+      "stem": "Ek travel agency customers ko hotels dikhati hai. Agar same city ka koi dusra hotel price aur rating dono me kam se kam utna hi achha ho, aur ek me behtar ho, to wo hotel nahi dikhana.\n\n**Table** `hotels`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `hotel_id` | INTEGER, primary key | |\n| `city` | TEXT, not null | Hotel ki city |\n| `price` | INTEGER, not null | Ek raat ka price rupees me; kam behtar |\n| `rating` | REAL | 1.0 se 5.0, zyada behtar; **reviews na hon to NULL** |\n\nHotel B, hotel A ko **beat** karta hai jab ye sab sach ho:\n- B usi `city` me hai jisme A hai.\n- B ka `price`, A ke `price` se kam ya barabar hai.\n- B ka score, A ke score se zyada ya barabar hai.\n- Dono me se kam se kam ek strictly behtar hai: price kam ya score zyada.\n\n**Score** matlab `rating`, aur NULL rating 0 gini jaati hai. To same price aur score wale do hotels ek dusre ko beat nahi karte.\n\n**Task:** har us hotel ke `city`, `hotel_id`, `price` aur `rating` do jise koi hotel beat nahi karta. `rating` waisi hi dikhao jaisi stored hai, NULL ko NULL rehne do. Pehle `city`, phir `price`, phir `hotel_id`, sab ascending sort karo. Hotel hi na ho to koi row nahi.",
+      "hints": [
+        "Har hotel ke liye poochho: kya koi hotel ise beat karta hai?",
+        "Jab `NOT EXISTS` ko same city me aisa koi hotel na mile to hotel rakho. NULL rating ko `COALESCE` se 0 padho.",
+        "Beat karne wale hotel ko `price <=`, score `>=`, aur `OR` se juda ek strict `<` ya `>` bhi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "Correlated NOT EXISTS",
+          "summary": "Hotel tab rakho jab uski city ka koi hotel use beat na kare."
+        },
+        {
+          "name": "Running best with windows",
+          "summary": "Har price par best score tabhi rakho jab wo har saste price ke best score se upar ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

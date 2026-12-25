@@ -1,0 +1,767 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "runs-of-case-numbers-on-shelf",
+  "version": 1,
+  "title": "Case number runs on a shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "segment-tree"
+    ],
+    "patterns": [
+      "persistent-segment-tree",
+      "last-occurrence",
+      "adjacent-value-pairs",
+      "online-queries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of boxes in an evidence warehouse, with our own numbers and tests; keeping one version of a last-occurrence structure for every prefix is a classic idea, here used to count runs of consecutive values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `a_1, ..., a_n`. Each of the next `q` lines has two integers `x` and `y`: one locked question.",
+  "output_format": "Print `q` integers on one line: the number of runs for each question.",
+  "constraints": "- `1 ≤ n ≤ 45000`\n- `1 ≤ q ≤ 45000`\n- `1 ≤ a_i ≤ n`\n- `0 ≤ x_j, y_j < n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 45000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 45000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 45000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 44999
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 44999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A question always picks at least one box, so every answer is at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-different-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Counts the different case numbers in the range and forgets that neighbours join into one run."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-lower-number.cpp"
+      },
+      "expect": "WA",
+      "why": "Updates only the marks of the new case number, though the number just below it can stop ending a run."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-uses-the-final-shelf.cpp"
+      },
+      "expect": "WA",
+      "why": "Asks the newest version of the tree for every question, so boxes right of r are seen too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walks-every-question.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks over all boxes of each question, which is billions of steps when the ranges are long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\n4 2 3 5 2\n0 3\n4 0\n0 4\n1 3\n",
+          "expected": "1 2 1 2\n",
+          "explanation": "The questions unlock to boxes 1-4, 1-2, 2-3 and 3-5. They hold the numbers {2,3,4,5}, {2,4}, {2,3} and {2,3,5}: 1, 2, 1 and 2 runs."
+        },
+        {
+          "input": "3 2\n3 1 3\n0 2\n1 1\n",
+          "expected": "2 1\n",
+          "explanation": "The first question is boxes 1-3 with numbers 1 and 3, so 2 runs. The second unlocks to box 1 alone: 1 run."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n0 0\n",
+          "note": "one box, one question"
+        },
+        {
+          "input": "2 3\n2 1\n0 1\n1 1\n0 0\n",
+          "note": "two boxes with neighbouring numbers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 1\n1 0\n0 1\n",
+          "note": "the same number twice"
+        },
+        {
+          "input": "3 3\n3 1 3\n0 2\n0 1\n2 2\n",
+          "note": "the number n and the number 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 3 2\n0 1\n0 2\n1 0\n",
+          "note": "the middle number arrives last and joins two runs"
+        },
+        {
+          "input": "3 3\n2 1 3\n0 2\n1 0\n2 1\n",
+          "note": "the middle number arrives first"
+        },
+        {
+          "input": "4 3\n1 2 1 2\n0 3\n1 1\n3 0\n",
+          "note": "a repeat of the lower neighbour moves the marks"
+        },
+        {
+          "input": "7 4\n1 3 5 7 2 4 6\n0 6\n6 2\n3 4\n2 5\n",
+          "note": "runs that merge one by one"
+        },
+        {
+          "input": "6 4\n6 5 4 3 2 1\n4 1\n0 0\n5 2\n3 3\n",
+          "note": "swapped ends after unlocking"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 2\n1 3 5 7 9 1 3 5 7\n0 8\n3 3\n",
+          "note": "no two numbers are neighbours, so every box starts its own run"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          8,
+          "random",
+          "random"
+        ],
+        [
+          2,
+          5,
+          10,
+          "random",
+          "random"
+        ],
+        [
+          3,
+          6,
+          12,
+          "few",
+          "random"
+        ],
+        [
+          4,
+          7,
+          10,
+          "perm",
+          "random"
+        ],
+        [
+          5,
+          8,
+          12,
+          "sorted",
+          "random"
+        ],
+        [
+          6,
+          8,
+          12,
+          "reversed",
+          "random"
+        ],
+        [
+          7,
+          9,
+          10,
+          "equal",
+          "random"
+        ],
+        [
+          8,
+          9,
+          14,
+          "oddeven",
+          "random"
+        ],
+        [
+          9,
+          10,
+          12,
+          "gaps",
+          "random"
+        ],
+        [
+          10,
+          10,
+          15,
+          "zigzag",
+          "random"
+        ],
+        [
+          11,
+          12,
+          20,
+          "random",
+          "full"
+        ],
+        [
+          12,
+          12,
+          20,
+          "few",
+          "short"
+        ],
+        [
+          13,
+          15,
+          20,
+          "perm",
+          "long"
+        ],
+        [
+          14,
+          15,
+          20,
+          "random",
+          "half"
+        ],
+        [
+          15,
+          20,
+          25,
+          "few",
+          "random"
+        ],
+        [
+          16,
+          20,
+          25,
+          "perm",
+          "random"
+        ],
+        [
+          17,
+          20,
+          30,
+          "oddeven",
+          "short"
+        ],
+        [
+          18,
+          25,
+          30,
+          "random",
+          "random"
+        ],
+        [
+          19,
+          25,
+          30,
+          "zigzag",
+          "half"
+        ],
+        [
+          20,
+          30,
+          40,
+          "perm",
+          "full"
+        ],
+        [
+          21,
+          30,
+          40,
+          "gaps",
+          "long"
+        ],
+        [
+          22,
+          30,
+          30,
+          "few",
+          "full"
+        ],
+        [
+          23,
+          6,
+          20,
+          "perm",
+          "random"
+        ],
+        [
+          24,
+          3,
+          10,
+          "perm",
+          "random"
+        ],
+        [
+          25,
+          2,
+          8,
+          "random",
+          "random"
+        ],
+        [
+          26,
+          40,
+          40,
+          "random",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          45000,
+          45000,
+          "random",
+          "random"
+        ],
+        [
+          42,
+          45000,
+          45000,
+          "perm",
+          "random"
+        ],
+        [
+          43,
+          45000,
+          45000,
+          "few",
+          "random"
+        ],
+        [
+          44,
+          45000,
+          45000,
+          "zigzag",
+          "half"
+        ],
+        [
+          45,
+          40000,
+          45000,
+          "gaps",
+          "random"
+        ],
+        [
+          46,
+          45000,
+          45000,
+          "perm",
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          45000,
+          45000,
+          "perm",
+          "full"
+        ],
+        [
+          52,
+          45000,
+          45000,
+          "random",
+          "full"
+        ],
+        [
+          53,
+          45000,
+          45000,
+          "sorted",
+          "long"
+        ],
+        [
+          54,
+          45000,
+          45000,
+          "reversed",
+          "long"
+        ],
+        [
+          55,
+          45000,
+          45000,
+          "oddeven",
+          "full"
+        ],
+        [
+          56,
+          45000,
+          45000,
+          "equal",
+          "full"
+        ],
+        [
+          57,
+          45000,
+          45000,
+          "oddeven",
+          "half"
+        ],
+        [
+          58,
+          45000,
+          45000,
+          "zigzag",
+          "full"
+        ],
+        [
+          59,
+          45000,
+          45000,
+          "perm",
+          "long"
+        ],
+        [
+          60,
+          45000,
+          45000,
+          "random",
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A run is counted once if you count only its largest number: a number `v` that is present while `v + 1` is not.",
+    "Fix `r`. The number `v` ends a run for exactly those `l` with `last[v+1] < l ≤ last[v]`, where `last` is the latest position up to `r`.",
+    "Add +1 at `last[v]` and -1 at `last[v+1]`, and keep one version of a sum tree for every `r`. Each new box changes only a few points."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n log n)",
+      "space": "O(n)",
+      "summary": "Decode each question, collect the case numbers of the boxes into a set and count the numbers whose next one is missing."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "A number v ends a run for the left ends in (last[v+1], last[v]]. Store these marks in a persistent sum tree, one version for every right end, and ask version r for the sum from l on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "runs-of-case-numbers-on-shelf-run",
+      "kind": "dry-run",
+      "alt": "Five boxes with case numbers 4 2 3 5 2 and four locked questions. Each answer unlocks the next question. The answers are 1, 2, 1 and 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "l",
+          "r",
+          "previous",
+          "answers"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "The question unlocks to boxes {l} to {r}: version {r} of the tree gives {previous} runs.",
+            "focus": {
+              "layer": "vars",
+              "at": "'previous'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "r",
+              "previous"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many online questions: how many runs of consecutive values are inside positions l to r?",
+    "back": "Count run ends: v present, v+1 absent, which holds for l in (last[v+1], last[v]]. Mark +1 and -1 there, keep a persistent sum tree with one version per r, and take the suffix sum from l."
+  },
+  "related": [
+    "archive-first-empty-record-box",
+    "ledger-paste-range-from-edition",
+    "note-chain-first-rare-serial",
+    "office-route-codes-over-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf par case numbers ke runs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `a_1, ..., a_n` hain. Agli `q` lines me do integers `x` aur `y` hain: ek locked sawal.",
+      "output_format": "Ek line me `q` integers print karo: har sawal ke runs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 45000`\n- `1 ≤ q ≤ 45000`\n- `1 ≤ a_i ≤ n`\n- `0 ≤ x_j, y_j < n`",
+      "statement_rules": {
+        "output_when_empty": "Har sawal kam se kam ek box chunta hai, isliye har jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Har run ek hi baar ginega agar sirf uska sabse bada number gino: aisa `v` jo maujood hai aur `v + 1` nahi.",
+        "`r` fix karo. Number `v` theek un `l` ke liye run khatam karta hai jahan `last[v+1] < l ≤ last[v]`, aur `last` position `r` tak ki aakhri jagah hai.",
+        "`last[v]` par +1 aur `last[v+1]` par -1 rakho, aur har `r` ke liye sum tree ka ek version rakho. Har naya box bas kuch points badalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawal decode karo, boxes ke case numbers set me daalo aur wo numbers gino jinka agla number nahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Number v left ends (last[v+1], last[v]] ke liye run khatam karta hai. Ye marks persistent sum tree me rakho, har right end ka ek version, aur version r se l ke aage ka sum maango."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawal khul kar boxes 1-4, 1-2, 2-3 aur 3-5 bante hain. Unme numbers {2,3,4,5}, {2,4}, {2,3} aur {2,3,5} hain."
+            },
+            {
+              "explanation": "Pehla sawal boxes 1-3 hai, numbers 1 aur 3, to 2 runs. Doosra khul kar sirf box 1 banta hai: 1 run."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "runs-of-case-numbers-on-shelf-run",
+          "alt": "Paanch boxes, case numbers 4 2 3 5 2, aur chaar locked sawal. Har jawab agla sawal kholta hai. Jawab 1, 2, 1 aur 2 hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Sawal khul kar box {l} se {r} banta hai: tree ka version {r} batata hai {previous} runs."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai online sawal: positions l se r ke andar lagataar values ke kitne runs hain?",
+        "back": "Run ke ends gino: v ho aur v+1 nahi, jo l in (last[v+1], last[v]] ke liye hota hai. Wahan +1 aur -1 rakho, har r ka ek version wala persistent sum tree, aur l se suffix sum lo."
+      }
+    }
+  }
+}

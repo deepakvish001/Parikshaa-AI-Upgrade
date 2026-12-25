@@ -1,0 +1,178 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-newest-books",
+  "version": 1,
+  "title": "Library: newest arrivals first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "order-by"
+    ],
+    "patterns": [
+      "sort-descending"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A library wants a \"new arrivals\" board.\n\n`books`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `book_id` | INTEGER, primary key | Old catalogue number |\n| `title` | TEXT, not null | Book title |\n| `published_year` | INTEGER, not null | Year the book was printed |\n| `added_on` | TEXT, not null, unique | Date it reached the library, `'YYYY-MM-DD'` |\n\n**Task:** show `title` and `added_on` for every book, the one added most recently on top. No two books were added on the same date.",
+  "schema_sql": "CREATE TABLE books (\n  book_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  published_year INTEGER NOT NULL,\n  added_on TEXT NOT NULL UNIQUE\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO books VALUES (1, 'River Songs', 2001, '2025-03-10'), (2, 'Night Train', 2015, '2025-11-02'), (3, 'Kite Season', 2020, '2026-01-20');",
+      "expected": "Kite Season\t2026-01-20\nNight Train\t2025-11-02\nRiver Songs\t2025-03-10\n",
+      "explanation": "Kite Season arrived last, in January 2026, so it is on top. River Songs arrived first and is at the bottom."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "old-book-new-arrival",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Clay Lamps', 2022, '2024-05-05'), (2, 'Old Maps', 1968, '2026-08-01'), (3, 'Salt Road', 2010, '2025-02-14');"
+    },
+    {
+      "id": "ids-not-by-date",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (10, 'Blue Door', 2000, '2026-09-30'), (11, 'Green Hill', 2000, '2026-10-01'), (12, 'Red Sky', 2000, '2023-12-31'), (13, 'White Cloud', 2000, '2024-01-01');"
+    },
+    {
+      "id": "month-before-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Echo', 2012, '2026-02-28'), (2, 'Fern', 2011, '2026-01-31'), (3, 'Glass', 2013, '2024-02-29'), (4, 'Harbour', 2009, '2025-12-01'), (5, 'Ink', 2014, '2026-03-01');"
+    },
+    {
+      "id": "same-title",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Atlas', 2018, '2025-01-01'), (2, 'Atlas', 2018, '2026-06-15'), (3, 'Bird Book', 2003, '2025-07-07'), (4, 'Atlas', 1999, '2023-03-03'), (5, 'Cart', 2004, '2024-04-04'), (6, 'Drum', 2005, '2022-02-02');"
+    },
+    {
+      "id": "same-year",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Moss', 2020, '2025-04-04'), (2, 'Lake', 2020, '2026-04-04'), (3, 'Dune', 2020, '2024-04-04'), (4, 'Pine', 2020, '2026-04-03');"
+    },
+    {
+      "id": "one-book",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO books VALUES (5, 'Lone Star', 1990, '2020-02-29');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 70"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 260"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-julianday.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-by-id.sql"
+      },
+      "why": "A bigger catalogue number does not mean the book arrived later."
+    },
+    {
+      "src": {
+        "$file": "wrong-by-printed-year.sql"
+      },
+      "why": "This puts the newest printing first, not the newest arrival."
+    },
+    {
+      "src": {
+        "$file": "wrong-first-five.sql"
+      },
+      "why": "LIMIT 5 drops the older books, but the task asks for every book."
+    }
+  ],
+  "starter": "-- title and added_on, newest arrival first.\nSELECT title, added_on\nFROM books;",
+  "hints": [
+    "Sorting is done with ORDER BY. Which column tells when a book arrived?",
+    "Newest first means the largest date on top, which is the reverse of the usual order.",
+    "Sort with `ORDER BY added_on DESC`."
+  ],
+  "approaches": [
+    {
+      "name": "ORDER BY the date, descending",
+      "summary": "Sort by `added_on` with `DESC`; dates written as year-month-day sort correctly as text."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library: naye aaye books pehle",
+      "stem": "Ek library ko \"new arrivals\" board chahiye.\n\n`books`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `book_id` | INTEGER, primary key | Purana catalogue number |\n| `title` | TEXT, not null | Book ka title |\n| `published_year` | INTEGER, not null | Book kis saal chhapi |\n| `added_on` | TEXT, not null, unique | Library mein aane ki date, `'YYYY-MM-DD'` |\n\n**Task:** har book ka `title` aur `added_on` dikhao, sabse haal mein add hui sabse upar. Kinhi do books ki date same nahi hai.",
+      "hints": [
+        "Sorting ORDER BY se hoti hai. Kaunsa column batata hai ki book kab aayi?",
+        "Naya pehle matlab sabse badi date upar, jo aam order ka ulta hai.",
+        "`ORDER BY added_on DESC` se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "ORDER BY the date, descending",
+          "summary": "`added_on` par `DESC` ke saath sort karo; year-month-day mein likhi dates text ki tarah bhi sahi sort hoti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

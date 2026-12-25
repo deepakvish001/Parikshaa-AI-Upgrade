@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ferry-booking-extra-frame",
+  "version": 1,
+  "title": "What a fourth frame does to FIFO and LRU",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "paging-and-virtual-memory",
+  "tags": {
+    "topics": [
+      "paging-and-virtual-memory"
+    ],
+    "patterns": [
+      "belady-anomaly",
+      "fifo",
+      "lru"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A ferry booking process references pages 1, 6, 3, 5, 1, 6, 2, 1, 4, 6, 5, 2. It is run once with 3 frames and once with 4, empty at the start each time. How do the fault counts change from 3 frames to 4 under FIFO and under LRU?",
+  "options": [
+    "FIFO: 10 to 9; LRU: 11 to 8",
+    "FIFO: 9 to 10; LRU: 7 to 6",
+    "FIFO: 9 to 10; LRU: 11 to 8",
+    "FIFO: 9 to 8; LRU: 11 to 8"
+  ],
+  "correct": 2,
+  "explanation": "Simulate both, keeping FIFO in load order and LRU in order of last use.\n\n| Frames | FIFO faults | LRU faults |\n| --- | --- | --- |\n| 3 | 9 | 11 |\n| 4 | 10 | 8 |\n\nSo **FIFO goes from 9 to 10** although it has more memory. This is **Belady's anomaly**. LRU cannot show it: the pages it holds with 3 frames are always among those it holds with 4, so every hit stays a hit. Policies with this property are called stack algorithms; optimal is one too.\n\nLRU is worse than FIFO here at 3 frames, which is possible for a single string.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed more frames can never add faults and swapped the FIFO counts"
+    },
+    {
+      "option": 1,
+      "mistake": "evicted by the farthest future use in the LRU run, which is the optimal policy"
+    },
+    {
+      "option": 3,
+      "mistake": "assumed a fourth frame must save FIFO a fault without simulating it"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndef faults(refs, n, policy):\n    mem, count = [], 0\n    for i, p in enumerate(refs):\n        if p in mem:\n            if policy == \"lru\":\n                mem.remove(p)\n                mem.append(p)\n            continue\n        count += 1\n        if len(mem) == n:\n            if policy == \"opt\":\n                rest = refs[i + 1:]\n                mem.remove(max(mem, key=lambda x: rest.index(x) if x in rest else len(refs)))\n            else:\n                mem.pop(0)\n        mem.append(p)\n    return count\nr = [1, 6, 3, 5, 1, 6, 2, 1, 4, 6, 5, 2]\na, b, c, d = (faults(r, n, p) for p in (\"fifo\", \"lru\") for n in (3, 4))\nprint(json.dumps({\"answer\": f\"FIFO: {a} to {b}; LRU: {c} to {d}\"}))\n",
+  "revision_card": {
+    "front": "What is Belady's anomaly?",
+    "back": "More frames giving more faults; possible in FIFO, not in LRU or optimal."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chautha frame FIFO aur LRU par kya karta hai",
+      "stem": "Ek ferry booking process pages 1, 6, 3, 5, 1, 6, 2, 1, 4, 6, 5, 2 maangta hai. Ise ek baar 3 frames aur ek baar 4 frames ke saath chalate hain, har baar shuru me khaali. FIFO aur LRU me 3 se 4 frames karne par faults kaise badalte hain?",
+      "options": [
+        "FIFO: 10 se 9; LRU: 11 se 8",
+        "FIFO: 9 se 10; LRU: 7 se 6",
+        "FIFO: 9 se 10; LRU: 11 se 8",
+        "FIFO: 9 se 8; LRU: 11 se 8"
+      ],
+      "explanation": "Dono ko chalao; FIFO me load order rakho aur LRU me aakhri use ka order.\n\n| Frames | FIFO faults | LRU faults |\n| --- | --- | --- |\n| 3 | 9 | 11 |\n| 4 | 10 | 8 |\n\nYaani **FIFO 9 se 10** ho jaata hai, jabki memory badhi. Yeh **Belady's anomaly** hai. LRU me yeh nahi ho sakta: 3 frames me jo pages hote hain, woh 4 frames wale pages me hamesha shaamil hote hain, isliye har hit hit hi rehta hai. Aisi policies ko stack algorithms kehte hain; optimal bhi aisi hai.\n\nYahan 3 frames par LRU, FIFO se bura hai, jo kisi ek string par ho sakta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki zyada frames se faults kabhi nahi badhte aur FIFO ke counts ulat diye"
+        },
+        {
+          "option": 1,
+          "mistake": "LRU ki jagah aage ke use se victim chuna, jo optimal policy hai"
+        },
+        {
+          "option": 3,
+          "mistake": "simulate kiye bina maan liya ki chauthe frame se FIFO ka ek fault bachega"
+        }
+      ],
+      "revision_card": {
+        "front": "Belady's anomaly kya hai?",
+        "back": "Zyada frames par zyada faults; FIFO me mumkin, LRU ya optimal me nahi."
+      }
+    }
+  }
+}

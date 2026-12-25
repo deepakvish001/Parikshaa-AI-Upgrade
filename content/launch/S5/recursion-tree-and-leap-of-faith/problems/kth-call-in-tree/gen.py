@@ -5,6 +5,8 @@
 #   inner   pick a call by walking down from the root and stopping at a random depth: answers of every size.
 #   bound   a random call, then k is its first or last number, or the first or last number of one of
 #           its children: the places where "go left" and "go right" meet (k - 1 == size(n - 1) and friends).
+#   deep    walk many levels down (mostly into the second child) and take the first or last number of that
+#           subtree, or one next to it: a k that is only one off matters, though k is about 10^17.
 #   ends    k is 1 (the root) or size(n) (the very last call), or the two calls around the root's split.
 import random
 import sys
@@ -48,6 +50,18 @@ for _ in range(t):
         if m >= 2:
             picks += [start + size[m - 1], start + 1 + size[m - 1], start + 2 + size[m - 1]]
         k = rng.choice([p for p in picks if 1 <= p <= size[n]])
+    elif mode == "deep":
+        m, start = n, 1
+        low = rng.randint(2, 12)
+        while m > low:
+            if rng.random() < 0.3:
+                m, start = m - 1, start + 1
+            else:
+                start += 1 + size[m - 1]
+                m -= 2
+        last = start + size[m] - 1
+        k = rng.choice([start, last, start + size[m - 1], start + 1 + size[m - 1]])
+        k = min(max(k, 1), size[n])
     elif mode == "ends":
         picks = [1, size[n]]
         if n >= 2:

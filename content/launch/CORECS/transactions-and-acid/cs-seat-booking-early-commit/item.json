@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-seat-booking-early-commit",
+  "version": 1,
+  "title": "A booking that commits too early",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "transactions-and-acid",
+  "tags": {
+    "topics": [
+      "transactions-and-acid"
+    ],
+    "patterns": [
+      "recoverability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A seat booking system runs this schedule. Here r1(A) means T1 reads A, w1(A) means T1 writes A, c1 means T1 commits and a1 means T1 aborts.\n\n`w1(X) r2(X) w2(Y) c2 c1`\n\nWhich is the best description of the schedule?",
+  "options": [
+    "Recoverable but not cascadeless",
+    "Cascadeless but not strict",
+    "Strict",
+    "Not recoverable"
+  ],
+  "correct": 3,
+  "explanation": "T2 reads X from T1 while T1 is still uncommitted. A schedule is **recoverable** only if the writer (T1) commits before the reader (T2) commits. Here c2 comes before c1.\n\nIf T1 had failed just after c2, its write of X would be undone, but T2, which used that value to write Y, is already committed and cannot be rolled back. So the schedule is **not recoverable**.\n\nWhy not the others: **Recoverable but not cascadeless** needs the order c1 then c2. **Cascadeless** and **strict** both forbid reading X before T1 has committed, and r2(X) does exactly that. That T1 commits later does not help: the guarantee must hold at every moment of the schedule.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "saw the dirty read but did not check which transaction commits first"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the read is safe because T1 does commit in the end"
+    },
+    {
+      "option": 2,
+      "mistake": "checked only that there is no second write of X"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import re, json\nfrom itertools import permutations\ndef parse(s):\n    return [(o, int(t), x) for o, t, x in re.findall(r\"([rwca])(\\d)(?:\\((\\w)\\))?\", s)]\ndef classify(ops):\n    end = {t: (i, o) for i, (o, t, x) in enumerate(ops) if o in \"ca\"}\n    live = lambda t, i: t not in end or end[t][0] > i\n    rec = aca = strict = True\n    for i, (o, t, x) in enumerate(ops):\n        if o not in \"rw\": continue\n        prev = [(j, u) for j, (p, u, y) in enumerate(ops[:i]) if p == \"w\" and y == x and not (u in end and end[u][1] == \"a\" and end[u][0] < i)]\n        if not prev: continue\n        u = prev[-1][1]\n        if any(w != t and live(w, i) for _, w in prev): strict = False\n        if o == \"r\" and u != t:\n            if live(u, i): aca = False\n            if t in end and end[t][1] == \"c\" and not (u in end and end[u][1] == \"c\" and end[u][0] < end[t][0]): rec = False\n    if not rec: return \"Not recoverable\"\n    if not aca: return \"Recoverable but not cascadeless\"\n    if not strict: return \"Cascadeless but not strict\"\n    return \"Strict\"\nprint(json.dumps({\"answer\": classify(parse(\"w1(X) r2(X) w2(Y) c2 c1\"))}))\n",
+  "revision_card": {
+    "front": "When is a schedule recoverable?",
+    "back": "Each reader commits only after the writer it read from has committed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Booking jo jaldi commit ho gayi",
+      "stem": "Seat booking system yeh schedule chalata hai. Yahan r1(A) matlab T1 A ko read karta hai, w1(A) matlab T1 A ko write karta hai, c1 matlab T1 commit aur a1 matlab T1 abort.\n\n`w1(X) r2(X) w2(Y) c2 c1`\n\nSchedule ka sabse sahi varnan kaun sa hai?",
+      "options": [
+        "Recoverable hai par cascadeless nahi",
+        "Cascadeless hai par strict nahi",
+        "Strict hai",
+        "Recoverable nahi hai"
+      ],
+      "explanation": "T2 X ko T1 se padhta hai jab T1 abhi uncommitted hai. Schedule **recoverable** tabhi hai jab likhne wala (T1) padhne wale (T2) se pehle commit kare. Yahan c2, c1 se pehle hai.\n\nAgar c2 ke turant baad T1 fail ho jata, to X ka write undo hota, par T2, jisne us value se Y likha, commit ho chuka hai aur rollback nahi ho sakta. Isliye schedule **recoverable nahi** hai.\n\nBaaki kyun nahi: **Recoverable but not cascadeless** ke liye pehle c1 phir c2 chahiye. **Cascadeless** aur **strict** dono T1 ke commit se pehle X padhna mana karte hain, aur r2(X) wahi karta hai. T1 ka baad me commit hona madad nahi karta: guarantee schedule ke har pal par honi chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dirty read dekha par commit ka order nahi check kiya"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki T1 aakhir me commit hota hai to read safe hai"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf yeh dekha ki X par doosra write nahi hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Schedule recoverable kab hota hai?",
+        "back": "Har reader us writer ke commit ke baad commit kare jisse padha."
+      }
+    }
+  }
+}

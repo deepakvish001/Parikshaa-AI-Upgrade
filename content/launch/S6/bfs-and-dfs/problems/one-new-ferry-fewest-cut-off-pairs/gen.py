@@ -39,6 +39,15 @@ if kind == "path":
     p = perm(n)
     es = [(p[i], p[i + 1]) for i in range(min(m, n - 1))]
     rng.shuffle(es)
+elif kind == "equal":
+    # A[4] groups of the same size (as large as m allows), every other island alone
+    p = perm(n)
+    size = min(n // A[4], m // A[4] + 1)
+    es = []
+    for g in range(A[4]):
+        es += [(p[i], p[i + 1]) for i in range(g * size, (g + 1) * size - 1)]
+    rng.shuffle(es)
+    es = es[:m]
 elif kind == "groups":
     p = perm(n)
     cuts = sorted(rng.sample(range(1, n), A[4] - 1)) if n > 1 else []

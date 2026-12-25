@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-what-new-does-museum",
+  "version": 1,
+  "title": "The museum's maker function",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "prototypes",
+      "constructors"
+    ],
+    "patterns": [
+      "constructor-function",
+      "new-operator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of writing what the new operator does.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines, each one of:\n- `make t k a1 … ak` builds a record of kind `t` (1 ticket, 2 member, 3 stamp, 4 guide, 5 hall) with `k` arguments. Records are numbered 1, 2, … in order.\n- `tag t w` sets the property `tag` of the prototype of kind `t` to `w`.\n- `show i` shows record `i` again.\n\nKinds 1 and 2 get two arguments, kinds 3 and 4 one, kind 5 any number.",
+  "output_format": "For each `make` and `show` one line, written by the program: for an object, the kind whose prototype it has (`0` if none), its `total()`, its `tag` and its number of own fields; for a returned function, `fn` and what it gives; for a returned array, `list` and its numbers. If nothing is printed, print `closed`.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ k ≤ 50000`, the sum of all `k` is at most `200000`\n- `0 ≤ argument, w ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `closed` when there is no `make` and no `show`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-takes-any-truthy-result.js"
+      },
+      "expect": "WA",
+      "why": "Gives back whatever the constructor returns when it is not empty, even a number or a string."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-functions.js"
+      },
+      "expect": "WA",
+      "why": "Treats only typeof \"object\" as an object, so a returned function is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-null.js"
+      },
+      "expect": "WA",
+      "why": "typeof null is \"object\", so a constructor that returns null gives back null."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-copies-the-rest-every-step.js"
+      },
+      "expect": "TLE",
+      "why": "Takes the arguments off the list one at a time with slice, copying the rest every time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nmake 1 2 4 100\ntag 1 7\nshow 1\n",
+          "expected": "1 104 0 2\n1 104 7 2\n",
+          "explanation": "The ticket has two fields of its own and the prototype of kind 1. The tag is on the prototype, so the old ticket sees the new value."
+        },
+        {
+          "input": "2\nmake 5 3 2 3 4\nmake 5 0\n",
+          "expected": "5 12 0 2\n5 0 0 2\n",
+          "explanation": "A hall counts its items and adds them: 3 + 9 = 12. With no items both numbers are 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntag 1 1\n",
+          "note": "no record at all"
+        },
+        {
+          "input": "1\nmake 5 0\n",
+          "note": "an empty hall"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nmake 1 2 1000 1000\ntag 1 1000\nshow 1\n",
+          "note": "largest arguments and tag"
+        },
+        {
+          "input": "4\nmake 1 2 0 0\nmake 2 2 0 0\nmake 3 1 0\nmake 4 1 0\n",
+          "note": "zero everywhere"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmake 2 2 5 10\nmake 2 2 5 99\ntag 2 3\nshow 2\n",
+          "note": "the same member card twice"
+        },
+        {
+          "input": "3\nmake 3 1 3\nmake 3 1 4\nmake 3 1 5\n",
+          "note": "stamp returns null, a number and a string"
+        },
+        {
+          "input": "3\nmake 4 1 7\nmake 4 1 8\nshow 1\n",
+          "note": "guide returns a function or an array"
+        },
+        {
+          "input": "3\ntag 5 9\nmake 5 1 1\nmake 1 2 1 1\n",
+          "note": "tag set before the record is made"
+        },
+        {
+          "input": "3\nmake 3 1 0\ntag 3 2\nshow 1\n",
+          "note": "stamp that returns zero-like values"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntag 1 1\ntag 2 2\ntag 5 5\n",
+          "note": "tags only, nothing to print"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "members"
+        ],
+        [
+          3,
+          5,
+          "stamps"
+        ],
+        [
+          4,
+          5,
+          "guides"
+        ],
+        [
+          5,
+          6,
+          "halls"
+        ],
+        [
+          6,
+          6,
+          "tickets"
+        ],
+        [
+          7,
+          8,
+          "tags"
+        ],
+        [
+          8,
+          7,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          "members"
+        ],
+        [
+          10,
+          9,
+          "stamps"
+        ],
+        [
+          11,
+          8,
+          "guides"
+        ],
+        [
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          "tags"
+        ],
+        [
+          14,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          6,
+          "stamps"
+        ],
+        [
+          16,
+          9,
+          "halls"
+        ],
+        [
+          17,
+          14,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          "members"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "big"
+        ],
+        [
+          22,
+          3000,
+          "mix"
+        ],
+        [
+          23,
+          3000,
+          "members"
+        ],
+        [
+          24,
+          3000,
+          "tags"
+        ],
+        [
+          25,
+          3000,
+          "halls"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          "long"
+        ],
+        [
+          32,
+          6,
+          "long"
+        ],
+        [
+          33,
+          5,
+          "long"
+        ],
+        [
+          34,
+          3000,
+          "big"
+        ],
+        [
+          35,
+          3000,
+          "guides"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One built-in function makes an empty object with a prototype that you choose.",
+    "Make the object, then run the constructor with `apply`, and keep what it returns.",
+    "`typeof` says `\"object\"` for `null` too, and it says `\"function\"` for functions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total arguments)",
+      "space": "O(records)",
+      "summary": "Skip the constructors and work out each record's line from the rules of its kind."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total arguments)",
+      "space": "O(records)",
+      "summary": "Create an object linked to Ctor.prototype, apply Ctor to it, and prefer an object or function that Ctor returns."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the steps of `new`?",
+    "back": "Create an object linked to `Ctor.prototype`, run `Ctor` with it as `this`, and return it unless `Ctor` returns an object or a function."
+  },
+  "related": [
+    "js-prototype-chain-metro-settings",
+    "js-own-call-and-apply-bank"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Museum ka maker function",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines, har ek in mein se:\n- `make t k a1 … ak` kind `t` (1 ticket, 2 member, 3 stamp, 4 guide, 5 hall) ka record `k` arguments se banata hai. Records ko order mein 1, 2, … number milte hain.\n- `tag t w` kind `t` ke prototype ki property `tag` ko `w` karta hai.\n- `show i` record `i` dobara dikhata hai.\n\nKind 1 aur 2 ko do arguments milte hain, kind 3 aur 4 ko ek, kind 5 ko kitne bhi.",
+      "output_format": "Har `make` aur `show` ke liye program ek line likhta hai: object ke liye wo kind jiska prototype uske paas hai (koi nahi to `0`), uska `total()`, uska `tag` aur uske apne fields ki ginti; returned function ke liye `fn` aur uska result; returned array ke liye `list` aur uske numbers. Kuch print na ho to `closed` print karo.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ k ≤ 50000`, the sum of all `k` is at most `200000`\n- `0 ≤ argument, w ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Na `make` ho na `show`, to `closed` print karo."
+      },
+      "hints": [
+        "Ek built-in function chune hue prototype wala khaali object banata hai.",
+        "Object banao, phir constructor ko `apply` se chalao, aur uska return sambhalo.",
+        "`typeof` `null` ke liye bhi `\"object\"` bolta hai, aur functions ke liye `\"function\"`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Constructors chhodo aur har record ki line uske kind ke rules se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ctor.prototype se juda object banao, us par Ctor apply karo, aur Ctor ka returned object ya function ho to wahi lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ticket ke apne do fields hain aur kind 1 ka prototype hai. Tag prototype par hai, isliye purane ticket ko nayi value dikhti hai."
+            },
+            {
+              "explanation": "Hall apne items ginta hai aur jodta hai: 3 + 9 = 12. Koi item na ho to dono numbers 0 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`new` ke steps kya hain?",
+        "back": "`Ctor.prototype` se juda object banao, `Ctor` ko usse `this` banakar chalao, aur wahi do jab tak `Ctor` object ya function return na kare."
+      }
+    }
+  }
+}

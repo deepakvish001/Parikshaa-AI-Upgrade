@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-timetable-fetched-five-times",
+  "version": 1,
+  "title": "Five visits to a timetable file",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "dns-and-http",
+  "tags": {
+    "topics": [
+      "dns-and-http"
+    ],
+    "patterns": [
+      "etag-conditional-get",
+      "max-age"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A browser with an empty cache fetches a timetable file directly from its server at t = 0 s. Every full response carries `Cache-Control: max-age=120` and an `ETag`. The server answers a conditional request by comparing ETags, and its 304 carries the same `Cache-Control`.\n\nThe page asks for the file again at t = 60, 150, 200 and 300 s. The file is changed on the server at t = 250 s. Ignore network delay; the browser keeps the file and follows the standard rules.\n\nOver all five times, what happens?",
+  "options": [
+    "Two 200s, two 304s, one from cache",
+    "Two 200s, one 304, two from cache",
+    "Three 200s, no 304, two from cache",
+    "One 200, two 304s, two from cache"
+  ],
+  "correct": 1,
+  "explanation": "1. t = 0: the cache is empty, so **200** with the file. It is fresh for 120 s.\n2. t = 60: age 60, still fresh. Served **from cache**.\n3. t = 150: age 150, stale. The browser sends `If-None-Match` with the ETag. The file has not changed, so **304** with no body. The copy is fresh again from 150.\n4. t = 200: age 50. **From cache**.\n5. t = 300: age 150, stale. `If-None-Match` again, but the ETag now differs, so **200** with the new file.\n\n\"Two 200s, two 304s, one from cache\" counts age from 0 even after the 304. \"Three 200s, no 304, two from cache\" forgets that a stale copy can be revalidated. \"One 200, two 304s, two from cache\" misses that a changed file has a new ETag.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "did not restart the freshness time after the 304"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a stale copy is always downloaded again in full"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the server still says 304 after the file changed"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ncopy = None  # (etag, time last validated)\nn = {\"200\": 0, \"304\": 0, \"cache\": 0}\nfor t in (0, 60, 150, 200, 300):\n    server = \"v2\" if t >= 250 else \"v1\"\n    if copy and t - copy[1] < 120:\n        n[\"cache\"] += 1\n        continue\n    n[\"304\" if copy and copy[0] == server else \"200\"] += 1\n    copy = (server, t)\nw = [\"no\", \"one\", \"two\", \"three\"]\nprint(json.dumps({\"answer\": f\"{w[n['200']].title()} 200s, {w[n['304']]} 304, {w[n['cache']]} from cache\"}))\n",
+  "revision_card": {
+    "front": "What does a 304 do to a stale cached copy?",
+    "back": "It sends no body and makes the stored copy fresh again."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Timetable file par paanch visit",
+      "stem": "Khaali cache wala browser t = 0 s par ek timetable file seedhe server se laata hai. Har poore response me `Cache-Control: max-age=120` aur ek `ETag` hota hai. Conditional request par server ETags compare karta hai, aur uske 304 me wahi `Cache-Control` hota hai.\n\nPage yeh file t = 60, 150, 200 aur 300 s par dobara maangta hai. Server par file t = 250 s par badalti hai. Network delay ko chhod do; browser file rakhta hai aur standard rules follow karta hai.\n\nPaanchon baar milakar kya hota hai?",
+      "options": [
+        "Do 200, do 304, ek cache se",
+        "Do 200, ek 304, do cache se",
+        "Teen 200, koi 304 nahi, do cache se",
+        "Ek 200, do 304, do cache se"
+      ],
+      "explanation": "1. t = 0: cache khaali hai, isliye file ke saath **200**. Yeh 120 s tak fresh hai.\n2. t = 60: age 60, abhi fresh. **Cache se** milti hai.\n3. t = 150: age 150, stale. Browser ETag ke saath `If-None-Match` bhejta hai. File nahi badli, isliye bina body ka **304**. Copy 150 se phir fresh hai.\n4. t = 200: age 50. **Cache se**.\n5. t = 300: age 150, stale. Phir `If-None-Match`, par ab ETag alag hai, isliye nayi file ke saath **200**.\n\n\"Do 200, do 304, ek cache se\" 304 ke baad bhi age 0 se ginta hai. \"Teen 200, koi 304 nahi, do cache se\" bhool jaata hai ki stale copy revalidate ho sakti hai. \"Ek 200, do 304, do cache se\" yeh chhod deta hai ki badli hui file ka ETag naya hota hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "304 ke baad freshness ka time dobara shuru nahi kiya"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki stale copy hamesha poori dobara download hoti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki file badalne ke baad bhi server 304 dega"
+        }
+      ],
+      "revision_card": {
+        "front": "Stale cached copy par 304 kya karta hai?",
+        "back": "Body nahi aati, aur rakhi hui copy phir fresh ho jaati hai."
+      }
+    }
+  }
+}

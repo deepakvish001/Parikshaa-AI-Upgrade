@@ -3,7 +3,8 @@
 # Modes: random (default), ties (positions mirror each other around x, so many distances repeat),
 #        sorted (x = lo and positions lo+1, lo+2, ... in increasing order: the keys arrive sorted),
 #        far (x = lo and positions near hi: distances close to hi - lo, past 2^31 when the range is wide),
-#        same (every van at one position: all distances equal, only van numbers decide).
+#        same (every van at one position: all distances equal, only van numbers decide),
+#        falling (x = lo and positions in decreasing order: the keys arrive sorted from large to small).
 import random
 import sys
 
@@ -15,6 +16,9 @@ rng = random.Random(seed)
 if mode == "sorted":
     x = lo
     p = [lo + 1 + i for i in range(n)]
+elif mode == "falling":
+    x = lo
+    p = [lo + n - i for i in range(n)]
 elif mode == "far":
     x = lo
     p = [rng.randint(max(lo, hi - 1000), hi) for _ in range(n)]

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-bus-booking-lock-point",
+  "version": 1,
+  "title": "Finding the lock point of a booking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "lock-point"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A bus booking transaction follows two-phase locking and runs these steps in order:\n\n| Step | Action |\n|---|---|\n| 1 | lock-S(Route) |\n| 2 | read(Route) |\n| 3 | lock-X(Seat) |\n| 4 | write(Seat) |\n| 5 | lock-X(Wallet) |\n| 6 | unlock(Route) |\n| 7 | write(Wallet) |\n| 8 | unlock(Seat) |\n| 9 | unlock(Wallet) |\n\nWhich step is its lock point?",
+  "options": [
+    "Step 1",
+    "Step 6",
+    "Step 5",
+    "Step 9"
+  ],
+  "correct": 2,
+  "explanation": "The **lock point** is the moment a transaction gets its last lock, the end of its growing phase.\n\nThe lock requests are at steps 1, 3 and 5. After step 5 it takes no new lock, so step 5 is the lock point. Step 7 is a write, done under a lock it already holds.\n\nStep 1 is only where the growing phase starts. Step 6 is the first release: the shrinking phase has begun, so the peak was already reached. Step 9 is where the last lock is given up.\n\nWhy it matters: under 2PL, ordering transactions by their lock points gives a serial order equivalent to the schedule.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "took the first lock as the lock point"
+    },
+    {
+      "option": 1,
+      "mistake": "took the first unlock as the lock point"
+    },
+    {
+      "option": 3,
+      "mistake": "took the last unlock as the lock point"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json\nsteps = [\"lock-S\", \"read\", \"lock-X\", \"write\", \"lock-X\", \"unlock\", \"write\", \"unlock\", \"unlock\"]\nheld, peak, at = 0, 0, None\nfor i, a in enumerate(steps, 1):\n    held += 1 if a.startswith(\"lock\") else -1 if a == \"unlock\" else 0\n    if held > peak:\n        peak, at = held, i\nprint(json.dumps({\"answer\": f\"Step {at}\"}))\n",
+  "revision_card": {
+    "front": "What is the lock point in 2PL?",
+    "back": "The moment the transaction gets its last lock."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek booking ka lock point dhoondhna",
+      "stem": "Ek bus booking transaction two-phase locking follow karta hai aur ye steps isi order me chalata hai:\n\n| Step | Action |\n|---|---|\n| 1 | lock-S(Route) |\n| 2 | read(Route) |\n| 3 | lock-X(Seat) |\n| 4 | write(Seat) |\n| 5 | lock-X(Wallet) |\n| 6 | unlock(Route) |\n| 7 | write(Wallet) |\n| 8 | unlock(Seat) |\n| 9 | unlock(Wallet) |\n\nIska lock point kaunsa step hai?",
+      "options": [
+        "Step 1",
+        "Step 6",
+        "Step 5",
+        "Step 9"
+      ],
+      "explanation": "**Lock point** woh pal hai jab transaction ko uska aakhri lock milta hai, yaani growing phase ka ant.\n\nLock requests step 1, 3 aur 5 par hain. Step 5 ke baad koi naya lock nahi, isliye step 5 lock point hai. Step 7 ek write hai, jo pehle se liye lock ke andar hota hai.\n\nStep 1 par growing phase bas shuru hota hai. Step 6 pehla release hai: shrinking phase chal pada, yaani peak pehle hi aa chuka. Step 9 par aakhri lock chhodta hai.\n\nFaayda: 2PL me transactions ko lock points ke order me rakhne se schedule ke barabar ek serial order mil jaata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "pehle lock ko lock point maan liya"
+        },
+        {
+          "option": 1,
+          "mistake": "pehle unlock ko lock point maan liya"
+        },
+        {
+          "option": 3,
+          "mistake": "aakhri unlock ko lock point maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "2PL me lock point kya hai?",
+        "back": "Woh pal jab transaction ko aakhri lock milta hai."
+      }
+    }
+  }
+}

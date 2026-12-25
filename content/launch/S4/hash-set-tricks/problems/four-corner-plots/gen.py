@@ -10,6 +10,8 @@
 #   rows     - pegs on only 2 or 3 horizontal lines (many pairs on 1 line: zero-area traps)
 #   collide  - plots with 1 corner missing, plus a decoy peg whose 32-bit key x * 1000000001 + y
 #              (int arithmetic, wrapped) equals the key of the missing corner; the true count ignores it
+#   base     - plots with the upper-left corner (x, 10^9) missing, plus a decoy peg (x + 1, 0): both get
+#              the same key if the key is x * 10^9 + y; use only with C = 10^9
 import random
 import sys
 
@@ -86,6 +88,13 @@ elif mode == "collide":
                 for x, y in ((x1, y1), (x1, y2), (x2, y2), (x3, y3)):
                     add(x, y)
                 break
+    fill_random()
+elif mode == "base":
+    while len(pts) + 4 <= n:
+        x1, x2 = sorted(rng.sample(range(C), 2))
+        y1 = rng.randint(1, C - 1)
+        for x, y in ((x1, y1), (x2, y1), (x2, C), (x1 + 1, 0)):
+            add(x, y)
     fill_random()
 else:
     raise SystemExit("unknown mode " + mode)

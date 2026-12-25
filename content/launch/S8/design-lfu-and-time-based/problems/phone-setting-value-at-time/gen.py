@@ -5,7 +5,49 @@ A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().spli
 rng = random.Random(A[0])
 
 mode = A[1]
-if mode == "anti":
+# Args: seed mode [q keys big]. "anti": one setting with a long history (reading all is slow).
+# "exact": questions exactly at a change time, one before it or one after it.
+# "before": questions before a setting's first change or about settings never changed.
+# "many": up to 100000 different settings with short histories.
+# "late": times near 10^9 and questions about the oldest moments of long histories.
+if mode == "exact":
+    print(40000)
+    seen, now = [], 1
+    for i in range(40000):
+        if i % 2 == 0:
+            now += rng.randint(1, 3)
+            k = rng.randint(1, 3)
+            seen.append((k, now))
+            print("S", k, now, rng.randint(0, 10**6))
+        else:
+            k, t = rng.choice(seen)
+            print("G", k, t + rng.choice((-1, 0, 0, 1)))
+elif mode == "before":
+    print(40000)
+    now = 500000
+    for i in range(40000):
+        if i % 2 == 0:
+            now += rng.randint(1, 100)
+            print("S", rng.randint(1, 50), now, rng.randint(0, 10**6))
+        else:
+            print("G", rng.randint(1, 100), rng.choice((1, rng.randint(1, now), now, 10**9)))
+elif mode == "many":
+    print(50000)
+    now = 0
+    for i in range(50000):
+        if i % 5 < 3:
+            now += 1
+            print("S", rng.randint(1, 100000), now, rng.randint(0, 10**6))
+        else:
+            print("G", rng.randint(1, 100000), rng.randint(1, now))
+elif mode == "late":
+    print(40000)
+    base = 10**9 - 30000
+    for i in range(20000):
+        print("S", 100000, base + i, rng.randint(0, 10**6))
+    for i in range(20000):
+        print("G", 100000, rng.choice((base - 1, base, base + rng.randint(0, 50), 10**9)))
+elif mode == "anti":
     q = 40000
     print(q)
     for i in range(q // 2):

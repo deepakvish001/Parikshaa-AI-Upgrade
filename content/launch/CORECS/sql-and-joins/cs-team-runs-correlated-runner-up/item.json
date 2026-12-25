@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-team-runs-correlated-runner-up",
+  "version": 1,
+  "title": "A correlated subquery with tied scores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "correlated-subquery",
+      "ties"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The table is `score`:\n\n| team | player | runs |\n|---|---|---|\n| Red | Asha | 70 |\n| Red | Bala | 70 |\n| Red | Chetan | 50 |\n| Blue | Divya | 90 |\n| Blue | Esha | 60 |\n| Blue | Farhan | 60 |\n| Green | Gita | 80 |\n| Green | Hari | 30 |\n\n```sql\nSELECT player FROM score s\nWHERE 1 = (SELECT COUNT(*) FROM score t\n           WHERE t.team = s.team AND t.runs > s.runs);\n```\n\nWhich players does the query return?",
+  "options": [
+    "Chetan, Esha, Farhan, Hari",
+    "Esha, Hari",
+    "Bala, Esha, Hari",
+    "Esha, Farhan, Hari"
+  ],
+  "correct": 3,
+  "explanation": "The subquery is **correlated**: it runs for each outer row and counts the rows of the same team with strictly more runs. A player is kept when that count is exactly 1.\n\n- Red: Asha and Bala have 0 above them. Chetan has **2** above him, both 70s. Nobody is returned.\n- Blue: Divya has 0. Esha and Farhan each have 1 above, so both are returned.\n- Green: Gita has 0, Hari has 1, so Hari is returned.\n\nResult: **Esha, Farhan, Hari**.\n\nAdding Chetan needs `COUNT(DISTINCT t.runs)`, the \"second highest value\" form. \"Esha, Hari\" drops one of two equal rows, which the condition cannot do. \"Bala, Esha, Hari\" depends on row order, which this query never uses.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "counted distinct higher scores, so tied leaders counted once"
+    },
+    {
+      "option": 1,
+      "mistake": "assumed the query returns one runner-up per team"
+    },
+    {
+      "option": 2,
+      "mistake": "took the second row of each team in the listed order"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.execute('CREATE TABLE score(team TEXT, player TEXT, runs INT)')\ndb.executemany('INSERT INTO score VALUES (?,?,?)', [('Red','Asha',70),('Red','Bala',70),('Red','Chetan',50),('Blue','Divya',90),('Blue','Esha',60),('Blue','Farhan',60),('Green','Gita',80),('Green','Hari',30)])\nrows = db.execute('SELECT player FROM score s WHERE 1 = (SELECT COUNT(*) FROM score t WHERE t.team = s.team AND t.runs > s.runs)').fetchall()\nprint(json.dumps({\"answer\": \", \".join(sorted(r[0] for r in rows))}))\n",
+  "revision_card": {
+    "front": "COUNT(*) of higher rows = 1: what about ties at the top?",
+    "back": "Two leaders give the next row a count of 2; use COUNT(DISTINCT value) for the second highest value."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tie scores par correlated subquery",
+      "stem": "Table `score` hai:\n\n| team | player | runs |\n|---|---|---|\n| Red | Asha | 70 |\n| Red | Bala | 70 |\n| Red | Chetan | 50 |\n| Blue | Divya | 90 |\n| Blue | Esha | 60 |\n| Blue | Farhan | 60 |\n| Green | Gita | 80 |\n| Green | Hari | 30 |\n\n```sql\nSELECT player FROM score s\nWHERE 1 = (SELECT COUNT(*) FROM score t\n           WHERE t.team = s.team AND t.runs > s.runs);\n```\n\nQuery kaun se players lautati hai?",
+      "options": [
+        "Chetan, Esha, Farhan, Hari",
+        "Esha, Hari",
+        "Bala, Esha, Hari",
+        "Esha, Farhan, Hari"
+      ],
+      "explanation": "Subquery **correlated** hai: har outer row ke liye chalti hai aur usi team ki zyada runs wali rows ginti hai. Count theek 1 ho to player rakha jaata hai.\n\n- Red: Asha aur Bala ke upar 0 rows. Chetan ke upar **2** hain, dono 70. Koi nahi aata.\n- Blue: Divya ke upar 0. Esha aur Farhan me har ek ke upar 1, dono aate hain.\n- Green: Gita ke upar 0, Hari ke upar 1, to Hari aata hai.\n\nResult: **Esha, Farhan, Hari**.\n\nChetan tab aata jab `COUNT(DISTINCT t.runs)` hota, yaani \"doosri sabse badi value\". \"Esha, Hari\" do barabar rows me se ek hata deta hai, jo condition kar hi nahi sakti. \"Bala, Esha, Hari\" row order par tika hai, jise query use nahi karti.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "upar ke distinct scores gine, to tie wale leaders ek gine gaye"
+        },
+        {
+          "option": 1,
+          "mistake": "maan liya ki har team se ek hi runner-up aata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "har team ki list me doosri row utha li"
+        }
+      ],
+      "revision_card": {
+        "front": "Upar wali rows ka COUNT(*) = 1: top par tie ho to?",
+        "back": "Do leaders se agli row ka count 2 hota hai; doosri badi value ke liye COUNT(DISTINCT value)."
+      }
+    }
+  }
+}

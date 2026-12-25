@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n kind breaks. kind: random, left, right, zig; breaks is the number of swaps.
+# kind shut: right path, one name moved to the end; breaks is its place in percent.
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -9,9 +11,11 @@ L = [0] * (n + 1)
 R = [0] * (n + 1)
 free = [(1, 0), (1, 1)]
 for v in range(2, n + 1):
-    if kind == "left":
+    if kind == "zig":
+        p, s = v - 1, v % 2
+    elif kind == "left":
         p, s = v - 1, 0
-    elif kind == "right":
+    elif kind in ("right", "shut"):
         p, s = v - 1, 1
     else:
         k = rng.randrange(len(free))
@@ -37,6 +41,10 @@ while st or v:
     v = st.pop()
     ino.append(name[v])
     v = R[v]
+if kind == "shut":
+    # one path to the right, with the name at breaks percent of it moved to the end
+    pre.append(pre.pop(n * breaks // 100))
+    breaks = 0
 for _ in range(breaks if n > 1 else 0):
     i = rng.randrange(n - 1)
     j = rng.randrange(i + 1, min(n, i + 4))

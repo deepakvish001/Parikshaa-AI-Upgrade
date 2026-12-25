@@ -15,6 +15,10 @@
 #              so taking the best block first is wrong
 #   climb    - v[i] grows with i (best blocks are at the right end, touching)
 #   spikes   - mostly 0 with a few huge days: overlapping blocks would count one spike twice
+#   touch    - small days (0..9) and 1 run of 2k days of 99: the 2 blocks must touch (catches leaving a
+#              gap day between them)
+#   ends     - small days (0..9), k days of 99 at the very start and k at the very end (catches a loop
+#              that misses the first or the last block)
 import random
 import sys
 
@@ -51,6 +55,14 @@ elif vmode == "spikes":
     v = [0] * n
     for _ in range(max(1, n // 50)):
         v[rng.randrange(n)] = rng.randint(V // 2, V)
+elif vmode == "touch":
+    v = [rng.randint(0, 9) for _ in range(n)]
+    st = rng.randint(0, n - 2 * k)
+    v[st:st + 2 * k] = [99] * (2 * k)
+elif vmode == "ends":
+    v = [rng.randint(0, 9) for _ in range(n)]
+    v[:k] = [99] * k
+    v[n - k:] = [99] * k
 else:
     raise SystemExit("unknown vmode " + vmode)
 

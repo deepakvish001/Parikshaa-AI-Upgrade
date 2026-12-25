@@ -1,0 +1,232 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-wallet-expiring-credit-statement",
+  "version": 1,
+  "title": "Wallet statement with expiring credits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "state-simulation",
+      "running-total"
+    ],
+    "extra": [
+      "json",
+      "expiry",
+      "null-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food app keeps a wallet of promo credits for each user. When the user spends, the wallet pays first and the card pays the rest. Some credits expire, so the app must always use the credit that **expires soonest**.\n\n**Table** `credits`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `credit_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `credited_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees, more than 0 |\n| `expires_on` | TEXT | ISO date, the last day it can be used; NULL means never expires |\n\n**Table** `debits`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `debit_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `spent_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees, more than 0 |\n\n**Rules**\n\n- A user's debits happen in order of `spent_on`, then `debit_id`.\n- A credit is **usable** for a debit if it belongs to that user, `credited_on` <= `spent_on`, and `expires_on` is NULL or >= `spent_on`.\n- A debit takes from usable credits in order of `expires_on` (NULL comes **last**), then `credit_id`. One debit can use several credits, and a credit can be used partly.\n- If the usable credits are not enough, the wallet gives all it can and the card pays the rest. A wallet balance never goes below 0.\n- Money left in an expired credit is lost.\n\n**Task:** one row per debit: `user_id`, `debit_id`, `spent_on`, `amount`, `from_wallet`, `from_card`, `balance_after`. `balance_after` is what is left, right after this debit, in all credits usable on `spent_on`. Sort by `user_id`, `spent_on`, `debit_id`. A user with no debits does not appear. A user has at most a few dozen credits.",
+  "schema_sql": "CREATE TABLE credits (\n  credit_id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  credited_on TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  expires_on TEXT\n);\nCREATE TABLE debits (\n  debit_id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  spent_on TEXT NOT NULL,\n  amount INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-11-01', 100, '2026-11-10'), (2, 1, '2026-11-02', 200, '2026-11-30'), (3, 2, '2026-11-01', 50, NULL);\nINSERT INTO debits VALUES (1, 1, '2026-11-05', 60), (2, 1, '2026-11-20', 50), (3, 2, '2026-11-03', 80);",
+      "explanation": "User 1 pays 60 from the credit ending 10 November; its other 40 is lost, so on 20 November only the second credit is left: 200 - 50 = 150. User 2 has 50 and the card pays 30."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-10-01', 100, '2026-10-31'), (2, 1, '2026-10-01', 100, '2026-12-31');\nINSERT INTO debits VALUES (1, 1, '2026-10-15', 130), (2, 1, '2026-10-20', 100), (3, 1, '2026-10-21', 10);",
+      "explanation": "The first debit empties the October credit and takes 30 from the next one. The second debit finds only 70, so the card pays 30, and the third is paid by card alone."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "never-expiring",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-11-01', 100, NULL), (2, 1, '2026-11-02', 100, '2026-11-15'), (3, 2, '2026-11-01', 40, NULL), (4, 2, '2026-11-01', 40, NULL);\nINSERT INTO debits VALUES (1, 1, '2026-11-05', 80), (2, 1, '2026-11-20', 90), (3, 2, '2026-11-05', 50);"
+    },
+    {
+      "id": "same-expiry-same-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO credits VALUES (5, 1, '2026-11-01', 30, '2026-11-30'), (2, 1, '2026-11-03', 30, '2026-11-30'), (9, 1, '2026-11-02', 30, '2026-11-30'), (4, 1, '2026-11-02', 30, '2026-12-31');\nINSERT INTO debits VALUES (8, 1, '2026-11-10', 40), (3, 1, '2026-11-10', 40), (1, 1, '2026-12-05', 25);"
+    },
+    {
+      "id": "repeated-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-11-01', 50, '2026-11-08'), (2, 1, '2026-11-01', 50, '2026-11-08'), (3, 1, '2026-11-01', 50, '2026-12-08');\nINSERT INTO debits VALUES (1, 1, '2026-11-08', 60), (2, 1, '2026-11-08', 60), (3, 1, '2026-11-08', 60);"
+    },
+    {
+      "id": "no-credits",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO credits VALUES (1, 2, '2026-11-01', 500, NULL);\nINSERT INTO debits VALUES (1, 1, '2026-11-05', 60), (2, 1, '2026-11-06', 70);"
+    },
+    {
+      "id": "expiry-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2028-02-01', 100, '2028-02-29'), (2, 1, '2028-02-01', 100, '2028-03-31');\nINSERT INTO debits VALUES (1, 1, '2028-02-29', 40), (2, 1, '2028-03-01', 40);"
+    },
+    {
+      "id": "credit-after-debit",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-11-01', 20, '2026-12-31'), (2, 1, '2026-11-10', 100, '2026-11-20'), (3, 1, '2026-11-11', 100, NULL);\nINSERT INTO debits VALUES (1, 1, '2026-11-05', 50), (2, 1, '2026-11-10', 30), (3, 1, '2026-11-25', 150);"
+    },
+    {
+      "id": "later-credit-expires-first",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-11-01', 100, '2026-12-31'), (2, 1, '2026-11-05', 100, '2026-11-10');\nINSERT INTO debits VALUES (1, 1, '2026-11-08', 80), (2, 1, '2026-11-15', 80), (3, 1, '2026-11-16', 80);"
+    },
+    {
+      "id": "all-lapsed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-09-01', 100, '2026-09-30'), (2, 1, '2026-09-01', 100, '2026-10-31');\nINSERT INTO debits VALUES (1, 1, '2026-11-01', 10), (2, 1, '2026-12-01', 20);"
+    },
+    {
+      "id": "exact-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO credits VALUES (1, 1, '2026-11-01', 70, '2026-11-30'), (2, 1, '2026-11-01', 30, NULL), (3, 2, '2026-11-01', 10, NULL);\nINSERT INTO debits VALUES (1, 1, '2026-11-02', 100), (2, 1, '2026-11-03', 1), (3, 2, '2026-11-02', 10);"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 30 20 25"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 60 25 30"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-credit-per-step.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-spends-oldest-credit.sql"
+      },
+      "why": "Spends in order of the credit date instead of the expiry date."
+    },
+    {
+      "src": {
+        "$file": "wrong-expiry-day-excluded.sql"
+      },
+      "why": "Treats a credit as dead on its own expiry day."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-expiry-first.sql"
+      },
+      "why": "SQLite sorts NULL first, so never-expiring money is spent before money about to lapse."
+    },
+    {
+      "src": {
+        "$file": "wrong-future-credits.sql"
+      },
+      "why": "Forgets credited_on and lets a debit spend money that arrives later."
+    }
+  ],
+  "starter": "-- user_id, debit_id, spent_on, amount, from_wallet, from_card, balance_after\n-- Sorted by user_id, spent_on, debit_id.\nSELECT user_id, debit_id, spent_on, amount, 0 AS from_wallet, amount AS from_card, 0 AS balance_after\nFROM debits\nORDER BY user_id, spent_on, debit_id;",
+  "hints": [
+    "The result of one debit changes what the next debit sees. Process the debits of a user one at a time, in order.",
+    "Use a recursive CTE whose state is a JSON object `credit_id -> remaining`. Start it with the full amount of every credit of the user.",
+    "A usable credit gives `MIN(rem, MAX(0, amount - ahead))`, where `ahead` sums the usable money that sorts before it by (`expires_on IS NULL`, `expires_on`, `credit_id`)."
+  ],
+  "approaches": [
+    {
+      "name": "One debit per step, window inside",
+      "summary": "Each recursive step spends a whole debit, splitting it over the credits with a running sum in spending order."
+    },
+    {
+      "name": "One credit per step",
+      "summary": "Each recursive step takes from a single credit and moves to the next debit after the last credit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "revision_card": {
+    "front": "Wallet credits expire and must be used soonest-expiry first. Why not a running SUM, and what instead?",
+    "back": "Lapsed money depends on the whole history. Recurse over debits carrying remaining amounts (JSON); sort NULL expiry last."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Expire hone wale credits ka wallet statement",
+      "stem": "Ek food app har user ke liye promo credits ka wallet rakhta hai. User kharch kare to pehle wallet deta hai aur baaki card. Kuch credits expire hote hain, isliye app ko hamesha wahi credit pehle lagana hai jo **sabse jaldi expire** hota hai.\n\n**Table** `credits`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `credit_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `credited_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupaye, 0 se zyada |\n| `expires_on` | TEXT | ISO date, aakhri din jab use ho sakta hai; NULL matlab kabhi expire nahi |\n\n**Table** `debits`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `debit_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `spent_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupaye, 0 se zyada |\n\n**Niyam**\n\n- User ke debits `spent_on`, phir `debit_id` ke order mein hote hain.\n- Credit kisi debit ke liye **usable** hai agar wo usi user ka ho, `credited_on` <= `spent_on` ho, aur `expires_on` NULL ho ya >= `spent_on`.\n- Debit usable credits se `expires_on` ke order mein leta hai (NULL **sabse aakhir**), phir `credit_id` se. Ek debit kai credits use kar sakta hai, aur ek credit thoda-thoda bhi.\n- Usable credits kam pade to wallet jitna hai utna deta hai aur baaki card deta hai. Wallet balance kabhi 0 se neeche nahi jata.\n- Expire hue credit mein bacha paisa chala jata hai.\n\n**Kaam:** har debit ki ek row: `user_id`, `debit_id`, `spent_on`, `amount`, `from_wallet`, `from_card`, `balance_after`. `balance_after` wo hai jo is debit ke turant baad, `spent_on` par usable saare credits mein bacha hai. Sort `user_id`, `spent_on`, `debit_id` se. Jis user ka koi debit nahi wo nahi aata. Ek user ke zyada se zyada kuch dozen credits hote hain.",
+      "hints": [
+        "Ek debit ka result agle debit ko dikhne wala balance badal deta hai. User ke debits ek-ek karke, order mein chalao.",
+        "Aisa recursive CTE lo jiska state JSON object `credit_id -> remaining` ho. Shuru mein user ke har credit ka poora amount rakho.",
+        "Usable credit `MIN(rem, MAX(0, amount - ahead))` deta hai, jahan `ahead` un usable paison ka jod hai jo (`expires_on IS NULL`, `expires_on`, `credit_id`) mein usse pehle aate hain."
+      ],
+      "approaches": [
+        {
+          "name": "One debit per step, window inside",
+          "summary": "Har recursive step ek poora debit kharch karta hai, aur running sum se use kharch ke order mein credits par baant-ta hai."
+        },
+        {
+          "name": "One credit per step",
+          "summary": "Har recursive step ek hi credit se leta hai aur aakhri credit ke baad agle debit par jata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Wallet credits expire hote hain aur jaldi expire wala pehle lagta hai. Running SUM kyun nahi, to kya?",
+        "back": "Lapse hua paisa poori history par tika hai. Debits par recursion chalao, bache amounts (JSON) saath rakho; NULL expiry aakhir mein sort karo."
+      }
+    }
+  }
+}

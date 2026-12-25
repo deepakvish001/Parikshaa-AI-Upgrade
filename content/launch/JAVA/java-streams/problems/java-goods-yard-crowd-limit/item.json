@@ -1,0 +1,541 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-goods-yard-crowd-limit",
+  "version": 1,
+  "title": "When the platform gets too full",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "streams",
+      "loops"
+    ],
+    "patterns": [
+      "running-state",
+      "early-exit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a running total that is never allowed to go below zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `cap`. The second line holds the `n` changes.",
+  "output_format": "One line with the two numbers.",
+  "constraints": "- `1 ≤ n ≤ 70000`\n- `0 ≤ cap ≤ 10^14`\n- `-10^9 ≤ d ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "cap",
+      "type": "int64",
+      "min": 0,
+      "max": 100000000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one change."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-restart_every_time.java"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds the count with a new stream from the first change for every position, which is quadratic."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-plain_sum.java"
+      },
+      "expect": "WA",
+      "why": "Uses a plain running sum and lets the count go below zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int_count.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in an int, which wraps around when many people arrive."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-full_is_crowded.java"
+      },
+      "expect": "WA",
+      "why": "Treats a count equal to cap as crowded."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 10\n4 -9 8 3 5\n",
+          "expected": "4 11\n",
+          "explanation": "The counts are 4, 0, 8, 11. 11 is more than 10, so the guard stops at change 4."
+        },
+        {
+          "input": "3 7\n7 -2 2\n",
+          "expected": "-1 7\n",
+          "explanation": "The counts are 7, 5, 7. A count of 7 is not more than 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n1\n",
+          "note": "one change, crowded at once"
+        },
+        {
+          "input": "1 0\n-5\n",
+          "note": "one change, people leave an empty platform"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\n5 0 1\n",
+          "note": "exactly cap, then one more"
+        },
+        {
+          "input": "3 100000000000000\n1000000000 1000000000 1000000000\n",
+          "note": "largest cap and large values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2500000000\n1000000000 1000000000 1000000000\n",
+          "note": "int would wrap"
+        },
+        {
+          "input": "4 3\n-100 2 -100 4\n",
+          "note": "goes below zero and recovers"
+        },
+        {
+          "input": "4 100\n9 -9 3 1\n",
+          "note": "the peak is before a fall"
+        },
+        {
+          "input": "4 0\n0 0 0 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "4 9\n3 3 3 1\n",
+          "note": "crowded only at the last change"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\n-1 -1 0\n",
+          "note": "nothing ever arrives"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "never"
+        ],
+        [
+          6,
+          7,
+          "never"
+        ],
+        [
+          7,
+          6,
+          "up"
+        ],
+        [
+          8,
+          8,
+          "up"
+        ],
+        [
+          9,
+          5,
+          "last"
+        ],
+        [
+          10,
+          7,
+          "last"
+        ],
+        [
+          11,
+          6,
+          "full"
+        ],
+        [
+          12,
+          6,
+          "down"
+        ],
+        [
+          13,
+          8,
+          "dip"
+        ],
+        [
+          14,
+          9,
+          "dip"
+        ],
+        [
+          15,
+          6,
+          "tiny"
+        ],
+        [
+          16,
+          8,
+          "tiny"
+        ],
+        [
+          17,
+          10,
+          "tiny"
+        ],
+        [
+          18,
+          1,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          "mix"
+        ],
+        [
+          20,
+          10,
+          "mix"
+        ],
+        [
+          21,
+          9,
+          "never"
+        ],
+        [
+          22,
+          12,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          70000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          32,
+          70000,
+          "up",
+          "nobrute"
+        ],
+        [
+          33,
+          70000,
+          "dip",
+          "nobrute"
+        ],
+        [
+          34,
+          69999,
+          "mix",
+          "nobrute"
+        ],
+        [
+          35,
+          70000,
+          "down",
+          "nobrute"
+        ],
+        [
+          36,
+          50000,
+          "never",
+          "nobrute"
+        ],
+        [
+          37,
+          70000,
+          "tiny",
+          "nobrute"
+        ],
+        [
+          38,
+          70000,
+          "up",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          "never"
+        ],
+        [
+          42,
+          70000,
+          "full"
+        ],
+        [
+          43,
+          70000,
+          "last"
+        ],
+        [
+          44,
+          69999,
+          "never"
+        ],
+        [
+          45,
+          70000,
+          "last"
+        ],
+        [
+          46,
+          68000,
+          "full"
+        ],
+        [
+          47,
+          70000,
+          "never"
+        ],
+        [
+          48,
+          69000,
+          "last"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The count after a change depends only on the count before it and on that change.",
+    "Do not rebuild the count from the start for every change. Carry it along.",
+    "A plain loop with two `long` variables can stop with `return` at the first crowded moment."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(1)",
+      "summary": "For every change, work out the count again from the first change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Carry the count and the highest count in two variables and return at the first crowded change."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is a plain loop better than a stream?",
+    "back": "When each step needs the state left by the one before and you want to stop early; a stream that rebuilds the state for every position does quadratic work."
+  },
+  "related": [
+    "java-screen-test-call-log",
+    "java-local-train-late-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Platform zyada bhar jaaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `cap` hain. Doosri line mein `n` changes hain.",
+      "output_format": "Ek line mein dono numbers.",
+      "constraints": "- `1 ≤ n ≤ 70000`\n- `0 ≤ cap ≤ 10^14`\n- `-10^9 ≤ d ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek change hamesha hota hai."
+      },
+      "hints": [
+        "Kisi change ke baad ka count sirf pichhle count aur us change par depend karta hai.",
+        "Har change ke liye count ko shuru se dobara mat banao. Use saath lekar chalo.",
+        "Do `long` variables wala seedha loop pehle crowded moment par `return` karke ruk sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har change ke liye count pehle change se dobara nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Count aur sabse bade count ko do variables mein lekar chalo aur pehle crowded change par return karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Counts 4, 0, 8, 11 hain. 11, 10 se zyada hai, isliye guard change 4 par ruk jaata hai."
+            },
+            {
+              "explanation": "Counts 7, 5, 7 hain. 7 ka count 7 se zyada nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Seedha loop stream se behtar kab hai?",
+        "back": "Jab har step ko pichhle step ki state chahiye aur jaldi rukna ho; har position ke liye state dobara banane wala stream quadratic kaam karta hai."
+      }
+    }
+  }
+}

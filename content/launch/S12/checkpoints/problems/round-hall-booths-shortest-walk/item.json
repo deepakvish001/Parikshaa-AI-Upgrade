@@ -1,0 +1,767 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "round-hall-booths-shortest-walk",
+  "version": 1,
+  "title": "How far must the voters walk?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "math",
+      "greedy"
+    ],
+    "patterns": [
+      "hall-condition",
+      "circular-max-subarray",
+      "segment-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of voting booths standing in a circle, with our own numbers and tests; Hall's condition on a circle and the circular maximum subarray are classic ideas, joined here with live changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n q c`. The second line has `a_1, ..., a_n`. Then `q` lines follow, each with `j x`.",
+  "output_format": "Print `q` lines: the answer after each change.",
+  "constraints": "- `1 ≤ n, q ≤ 3·10^4`\n- `1 ≤ c ≤ 10^9`\n- `0 ≤ a_i, x ≤ 10^9`\n- `1 ≤ j ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "c",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "a",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nobody is waiting, the answer is 0.",
+    "no_answer": "If there are more voters than all booths can serve together, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-wrap.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at blocks that do not pass from booth n to booth 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-capacity-check.py"
+      },
+      "expect": "WA",
+      "why": "Never prints -1, although the voters may be more than all booths can serve."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rounds-down.cpp"
+      },
+      "expect": "WA",
+      "why": "Rounds the walk down when the block sum is not a multiple of c."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-kadane-after-every-change.py"
+      },
+      "expect": "TLE",
+      "why": "Scans the whole circle again after each change, which is q times n steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 2\n0 0 0 0\n4 5\n1 3\n2 4\n",
+          "expected": "2\n2\n-1\n",
+          "explanation": "First booth 4 has 5 voters: they use booths 4, 1 and 2, so d = 2. Then booth 1 has 3 too: 8 voters fill all 4 booths, and d = 2 is enough. Then 12 voters are more than 8."
+        },
+        {
+          "input": "3 2 3\n3 0 0\n1 7\n1 4\n",
+          "expected": "2\n1\n",
+          "explanation": "With queues 7 0 0, booth 1 alone holds 7 voters: booths 1 and 2 offer only 6 places, so d = 2. With 4 0 0, one voter walks 1 booth."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 5\n0\n1 5\n",
+          "note": "one booth, fits"
+        },
+        {
+          "input": "1 2 5\n0\n1 6\n1 0\n",
+          "note": "one booth, too many"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 7\n7 7 7 7\n2 7\n",
+          "note": "every queue exactly full"
+        },
+        {
+          "input": "4 1 7\n7 7 7 7\n2 8\n",
+          "note": "one voter too many in the whole circle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2 3\n0 0 0 0 0 0\n6 6\n1 6\n",
+          "note": "the heavy block goes across the end"
+        },
+        {
+          "input": "5 1 10\n0 0 0 0 0\n1 50\n",
+          "note": "the walk must be n minus 1"
+        },
+        {
+          "input": "4 3 4\n0 0 0 0\n2 5\n2 8\n2 9\n",
+          "note": "the remainder forces rounding up"
+        },
+        {
+          "input": "8 2 2\n0 0 0 0 0 0 0 0\n1 5\n5 5\n",
+          "note": "two far heavy queues do not add up"
+        },
+        {
+          "input": "3 2 1000000000\n1000000000 1000000000 0\n1 0\n3 1000000000\n",
+          "note": "large values"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 1000000000\n0 0 0 0 0\n5 1000000000\n",
+          "note": "the walk and the sums are the largest possible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          2,
+          "spiky"
+        ],
+        [
+          4,
+          4,
+          6,
+          5,
+          "low"
+        ],
+        [
+          5,
+          5,
+          6,
+          3,
+          "edge"
+        ],
+        [
+          6,
+          6,
+          6,
+          1,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          8,
+          4,
+          "wrap"
+        ],
+        [
+          8,
+          3,
+          5,
+          7,
+          "spiky"
+        ],
+        [
+          9,
+          4,
+          8,
+          1,
+          "edge"
+        ],
+        [
+          10,
+          5,
+          8,
+          6,
+          "spiky"
+        ],
+        [
+          11,
+          6,
+          8,
+          2,
+          "wrap"
+        ],
+        [
+          12,
+          8,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          7,
+          8,
+          5,
+          "edge"
+        ],
+        [
+          14,
+          8,
+          6,
+          2,
+          "full"
+        ],
+        [
+          15,
+          2,
+          6,
+          9,
+          "edge"
+        ],
+        [
+          16,
+          5,
+          6,
+          4,
+          "zero"
+        ],
+        [
+          17,
+          8,
+          8,
+          8,
+          "spiky"
+        ],
+        [
+          18,
+          6,
+          7,
+          100,
+          "wrap"
+        ],
+        [
+          19,
+          4,
+          5,
+          1000,
+          "mix"
+        ],
+        [
+          20,
+          3,
+          6,
+          1,
+          "spiky"
+        ],
+        [
+          21,
+          8,
+          8,
+          1000000,
+          "edge"
+        ],
+        [
+          22,
+          7,
+          6,
+          10,
+          "low"
+        ],
+        [
+          23,
+          6,
+          8,
+          3,
+          "spiky"
+        ],
+        [
+          24,
+          5,
+          8,
+          2,
+          "edge"
+        ],
+        [
+          25,
+          8,
+          8,
+          4,
+          "wrap"
+        ],
+        [
+          26,
+          8,
+          8,
+          5,
+          "spiky"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          1000000000,
+          "mix"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          100000,
+          "spiky"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          50,
+          "edge"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          1000,
+          "low"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          7,
+          "spiky"
+        ],
+        [
+          36,
+          30000,
+          20000,
+          1000000000,
+          "spiky"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          5,
+          "wrap"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          100000,
+          "wrap"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          300000000,
+          "full"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          3,
+          "edge"
+        ],
+        [
+          45,
+          29999,
+          30000,
+          1000000000,
+          "low"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          1,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If all voters together fit into all booths, which groups of queues can still cause trouble for a small `d`?",
+    "A block of `L` neighbouring queues can reach only `L + d` booths. So its sum must be at most `c · (L + d)`.",
+    "Rewrite it with `b_i = a_i - c`: the largest circular block sum of `b` must be at most `c · d`. Keep that sum in a segment tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n²)",
+      "space": "O(n)",
+      "summary": "For each d, walk around the circle three times, keeping the waiting voters in order of deadline, and see whether anyone is left behind."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "With b = a − c, everyone fits exactly when the total of b is at most 0 and every circular block sum of b is at most c·d. A segment tree keeps the largest and smallest block sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "round-hall-booths-shortest-wal-run",
+      "kind": "dry-run",
+      "alt": "The first sample: three booths, each change updates one queue and then an answer is found.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "answers",
+          "j",
+          "x",
+          "total",
+          "size"
+        ],
+        "steps": {
+          "set": {
+            "caption": "Booth {j} now has {x} waiting.",
+            "focus": {
+              "layer": "total",
+              "at": "size + j - 1"
+            }
+          },
+          "answer": {
+            "caption": "The worst block gives the smallest walk after this change.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          },
+          "full": {
+            "caption": "More voters than all booths can serve.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed one answer for each change."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "segment tree of queue minus c (leaves start at index size)",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n places on a circle, each serves c; group i may move up to d places clockwise. When can all be served?",
+    "back": "Total at most n·c and every circular block: sum ≤ c·(length + d). With b = a − c this is max circular subarray of b ≤ c·d."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Voters ko kitna chalna padega?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n q c` hain. Doosri line me `a_1, ..., a_n` hain. Phir `q` lines hain, har ek me `j x`.",
+      "output_format": "`q` lines print karo: har badlav ke baad ka jawab.",
+      "constraints": "- `1 ≤ n, q ≤ 3·10^4`\n- `1 ≤ c ≤ 10^9`\n- `0 ≤ a_i, x ≤ 10^9`\n- `1 ≤ j ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi wait nahi kar raha to jawab 0 hai.",
+        "no_answer": "Agar voters itne hain ki saare booths milkar bhi serve nahi kar sakte, to -1 print karo."
+      },
+      "hints": [
+        "Agar saare voters saare booths me fit ho jaate hain, to chhote `d` par kaunse line groups dikkat de sakte hain?",
+        "`L` padosi lines ka block sirf `L + d` booths tak pahunch sakta hai. To uska sum `c · (L + d)` se zyada nahi hona chahiye.",
+        "Ise `b_i = a_i - c` se likho: `b` ka sabse bada circular block sum `c · d` se zyada na ho. Wo sum segment tree me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har d ke liye circle par teen chakkar lagao, waiting voters ko deadline ke kram me rakho, aur dekho koi chhoot-ta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "b = a − c lo: sab tabhi fit hote hain jab b ka total 0 se zyada na ho aur har circular block sum c·d se zyada na ho. Segment tree sabse bada aur sabse chhota block sum rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle booth 4 par 5 voters: wo booth 4, 1 aur 2 use karte hain, to d = 2. Phir booth 1 par 3 aur: 8 voters chaaron booths bharte hain, d = 2 kaafi hai. Phir 12 voters 8 se zyada hain."
+            },
+            {
+              "explanation": "Lines 7 0 0 me booth 1 par hi 7 voters hain: booth 1 aur 2 me sirf 6 jagah hai, to d = 2. Lines 4 0 0 me ek voter 1 booth chalta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "round-hall-booths-shortest-wal-run",
+          "alt": "Pehla sample: teen booths, har badlav ek line badalta hai aur phir jawab nikalta hai.",
+          "data": {
+            "steps": {
+              "set": {
+                "caption": "Booth {j} par ab {x} voters hain."
+              },
+              "answer": {
+                "caption": "Sabse bhaari block se is badlav ke baad ki sabse chhoti walk milti hai."
+              },
+              "full": {
+                "caption": "Voters saare booths ki total jagah se zyada hain."
+              }
+            },
+            "end": {
+              "caption": "Har badlav ke liye ek jawab print hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Circle par n jagah, har ek c serve karti hai; group i clockwise d jagah tak ja sakta hai. Sab kab serve honge?",
+        "back": "Total zyada se zyada n·c aur har circular block: sum ≤ c·(length + d). b = a − c lo, to b ka max circular subarray ≤ c·d."
+      }
+    }
+  }
+}

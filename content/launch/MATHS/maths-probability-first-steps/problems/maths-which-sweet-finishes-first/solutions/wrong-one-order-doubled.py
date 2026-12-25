@@ -1,0 +1,29 @@
+import sys
+
+
+M = 998244353
+
+
+def inverse(x):
+    return pow(x, M - 2, M)
+
+
+def first_to_finish(a, b, c):
+    # Return (kaju, barfi, peda): the chance of finishing first, modulo M.
+    s = inverse(a + b + c)
+    ab = inverse(a + b)
+    ac = inverse(a + c)
+    bc = inverse(b + c)
+    kaju = b * c % M * s % M * (2 * ab) % M  # viz: kaju
+    barfi = a * c % M * s % M * (2 * bc) % M  # viz: barfi
+    peda = a * b % M * s % M * (2 * ac) % M
+    return kaju, barfi, peda
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    for t in range(data[0]):
+        print(*first_to_finish(*data[1 + 3 * t:4 + 3 * t]))
+
+
+main()

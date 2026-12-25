@@ -11,6 +11,10 @@
 #            many shortest windows of the same length, with different text
 #   whole  - t = 'a', then letters from b..y, then 'c'... the only window is all of t (p = "ac")
 #   same   - t is n copies of 'k', p is m copies of 'k'
+#   late   - the first window that covers p is long and the shortest one (exactly the letters of p)
+#            comes near the end, followed by more letters: stopping at the first window, or keeping
+#            a window that is never shrunk fully, is wrong
+
 import random
 import sys
 
@@ -70,6 +74,15 @@ elif mode == "whole":
 elif mode == "same":
     t = "k" * n
     p = "k" * m
+elif mode == "late":
+    p = "".join(rng.choice("abc") for _ in range(m - 1)) + "a"
+    filler = "defghijklmnopqrstuvwxyz"
+    head = list(rand_text(n // 2, filler))
+    for i, ch in enumerate(p):
+        head[i * (len(head) - 1) // max(1, len(p) - 1)] = ch
+    block = "".join(rng.sample(p, len(p)))
+    t = "".join(head) + rand_text(n // 4, filler) + block
+    t += rand_text(n - len(t), filler)
 else:
     raise SystemExit("unknown mode " + mode)
 

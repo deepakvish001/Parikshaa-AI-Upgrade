@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-notice-board-word-lines",
+  "version": 1,
+  "title": "The notice board search",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grep",
+      "regex"
+    ],
+    "patterns": [
+      "whole-word-match",
+      "line-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of counting lines that hold a whole word.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the word, in small English letters. Every other line is one notice. There may be no notice at all.",
+  "output_format": "One number: how many notices contain the word as a whole word.",
+  "constraints": "- `1 ≤ length of the word ≤ 10`\n- `0 ≤ number of notices ≤ 3000`\n- `0 ≤ length of a notice ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no matching notice, print 0."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-substring.sh"
+      },
+      "expect": "WA",
+      "why": "Counts lines where the word is only a part of a longer word."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-counts-matches.sh"
+      },
+      "expect": "WA",
+      "why": "Counts every occurrence with -o instead of counting lines."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-ignores-case.sh"
+      },
+      "expect": "WA",
+      "why": "Adds -i, so Test and TEST are counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-spaces-only.sh"
+      },
+      "expect": "WA",
+      "why": "Treats only spaces as word borders, so a word next to a full stop or a hyphen is missed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "test\nmaths test on monday\nsports day on friday\nscience test moved\n",
+          "expected": "2\n",
+          "explanation": "The first and third notices hold the word test."
+        },
+        {
+          "input": "bus\nBus fee is due\nthe bus, and the next bus, are late\nbuses stop at noon\nschool-bus route changed\n",
+          "expected": "2\n",
+          "explanation": "Line 2 (two hits, one line) and line 4 count; Bus has a capital and buses is a longer word."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "exam\n",
+          "note": "no notices at all"
+        },
+        {
+          "input": "fee\nfee\n",
+          "note": "one notice that is just the word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "assignment\nassignment due today\nassignments due tomorrow\n",
+          "note": "word of ten letters"
+        },
+        {
+          "input": "a\na bus\nbus at a gate\nbanana\n",
+          "note": "word of one letter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "art\nstart the party\nsmart cart\n",
+          "note": "word only inside longer words"
+        },
+        {
+          "input": "exam\nExam hall\nEXAM date\nthe exam\n",
+          "note": "capital letters do not match"
+        },
+        {
+          "input": "test\ntest.\n(test)\nre-test\ntest_1\ntest2\n",
+          "note": "punctuation around the word"
+        },
+        {
+          "input": "day\nday one\nlast day\ndaylight\nholiday\n",
+          "note": "word at start and end of lines"
+        },
+        {
+          "input": "fee\n\nfee paid\n\nno dues\n",
+          "note": "empty lines between notices"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "bus\nbus bus bus\nbus, bus\n(bus) bus\n",
+          "note": "every notice matches several times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          3
+        ],
+        [
+          2,
+          "mix",
+          6
+        ],
+        [
+          3,
+          "mix",
+          8
+        ],
+        [
+          4,
+          "none",
+          5
+        ],
+        [
+          5,
+          "all",
+          5
+        ],
+        [
+          6,
+          "twice",
+          4
+        ],
+        [
+          7,
+          "mix",
+          10
+        ],
+        [
+          8,
+          "mix",
+          1
+        ],
+        [
+          9,
+          "none",
+          1
+        ],
+        [
+          10,
+          "all",
+          1
+        ],
+        [
+          11,
+          "twice",
+          7
+        ],
+        [
+          12,
+          "mix",
+          12
+        ],
+        [
+          13,
+          "mix",
+          15
+        ],
+        [
+          14,
+          "mix",
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "mix",
+          2000
+        ],
+        [
+          16,
+          "mix",
+          3000
+        ],
+        [
+          17,
+          "all",
+          1500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "none",
+          3000
+        ],
+        [
+          19,
+          "twice",
+          1500
+        ],
+        [
+          20,
+          "mix",
+          2500
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The tool that picks lines from text is `grep`; it can also count them.",
+    "One flag counts matching lines, another flag asks for whole words only.",
+    "Combine the counting flag and the whole-word flag, and pass `\"$1\"` as the pattern."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L)",
+      "space": "O(1)",
+      "summary": "Read the notices line by line in a bash loop and check the neighbours of every match by hand; long and slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(1)",
+      "summary": "One grep with the count flag and the whole-word flag reads the input once and prints the number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count the lines that hold a whole word?",
+    "back": "`grep -c -w word`. `-c` counts matching lines, not matches. `-w` needs a non-word character (or the line's end) on both sides. Letters, digits and `_` are word characters."
+  },
+  "related": [
+    "sh-attendance-register-clean-lines",
+    "sh-chat-library-code-finder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Notice board par search",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein word hai, chhote English letters mein. Baaki har line ek notice hai. Ho sakta hai koi notice na ho.",
+      "output_format": "Ek number: kitne notices mein word poore word ki tarah aata hai.",
+      "constraints": "- `1 ≤ length of the word ≤ 10`\n- `0 ≤ number of notices ≤ 3000`\n- `0 ≤ length of a notice ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi notice match na ho to 0 print karo."
+      },
+      "hints": [
+        "Text se lines chunne wala tool `grep` hai; wo gin bhi sakta hai.",
+        "Ek flag matching lines ginta hai, doosra flag sirf poore word maangta hai.",
+        "Ginne wala aur whole-word wala flag saath lagao, aur pattern mein `\"$1\"` do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bash loop mein har line padho aur har match ke aas paas ke characters haath se check karo; lamba aur dheema."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek grep, count flag aur whole-word flag ke saath, input ek baar padhta hai aur number print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli aur teesri notice mein test word hai."
+            },
+            {
+              "explanation": "Line 2 (do baar, par ek line) aur line 4 gine jaate hain; Bus mein capital hai aur buses lamba word hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jin lines mein poora word hai, unhe kaise ginte hain?",
+        "back": "`grep -c -w word`. `-c` matching lines ginta hai, matches nahi. `-w` ko dono taraf non-word character (ya line ka end) chahiye. Letters, digits aur `_` word characters hain."
+      }
+    }
+  }
+}

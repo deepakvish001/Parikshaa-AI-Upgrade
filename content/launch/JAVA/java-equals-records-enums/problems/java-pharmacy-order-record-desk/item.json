@@ -1,0 +1,557 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-pharmacy-order-record-desk",
+  "version": 1,
+  "title": "The hospital pharmacy desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "records",
+      "enums",
+      "enum-map",
+      "immutability"
+    ],
+    "patterns": [
+      "compact-constructor",
+      "defensive-copy",
+      "array-equality"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an immutable value object used in priority queues by department.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `s patient dept k d1 ... dk` (submit `k` doses), `peek`, or `serve`.",
+  "output_format": "For `s` print `OK`, `BAD` or `DUP`. For `peek` and `serve` print the department, the patient and the total of the doses, or `NONE`.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ patient ≤ 100000`\n- `0 ≤ k ≤ 8`\n- `0 ≤ d ≤ 1000`\n- The input has at most `800000` characters.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "patient",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`peek` and `serve` print `NONE` when no order is waiting."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-callers-array.java"
+      },
+      "expect": "WA",
+      "why": "The record stores the caller's array itself, which main overwrites afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-hands-out-the-array.java"
+      },
+      "expect": "WA",
+      "why": "The accessor returns the inner array, so whoever reads an order can change it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-record-default-equals.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the record's own equals and hashCode, which compare the array by reference."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-scan-for-duplicates.java"
+      },
+      "expect": "TLE",
+      "why": "Looks through the whole queue for a duplicate at every submit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\ns 5 OPD 2 100 200\ns 9 WARD 1 50\ns 5 OPD 2 100 200\npeek\nserve\nserve\n",
+          "expected": "OK\nOK\nDUP\nWARD 9 50\nWARD 9 50\nOPD 5 300\n",
+          "explanation": "300 is exactly the OPD limit. The third order repeats the first. The ward order goes first although it came later."
+        },
+        {
+          "input": "5\ns 1 ICU 0\ns 2 OPD 2 200 101\ns 3 ICU 1 500\nserve\nserve\n",
+          "expected": "BAD\nBAD\nOK\nICU 3 500\nNONE\n",
+          "explanation": "No doses is bad, and 301 is over the OPD limit. Only one order waits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nserve\n",
+          "note": "serve with nothing"
+        },
+        {
+          "input": "1\ns 1 OPD 1 1\n",
+          "note": "the smallest order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ns 1 ICU 2 500 500\ns 1 ICU 3 500 500 1\ns 2 WARD 2 500 100\ns 2 WARD 2 500 101\ns 3 OPD 1 300\ns 3 OPD 1 301\n",
+          "note": "each limit exactly and one above"
+        },
+        {
+          "input": "5\ns 0 ICU 1 5\ns 1 ICU 1 0\ns 1 ICU 1 501\ns 100000 ICU 1 500\npeek\n",
+          "note": "bad patient and bad doses"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ns 1 ICU 2 5 6\ns 1 ICU 2 6 5\nserve\nserve\n",
+          "note": "same doses in another sequence are not a duplicate"
+        },
+        {
+          "input": "4\ns 1 ICU 1 5\ns 1 WARD 1 5\ns 2 ICU 1 5\ns 1 ICU 1 5\n",
+          "note": "same doses, another department or patient"
+        },
+        {
+          "input": "5\ns 4 WARD 1 9\ns 4 WARD 1 9\nserve\ns 4 WARD 1 9\ns 4 WARD 1 9\n",
+          "note": "submit again after serving"
+        },
+        {
+          "input": "5\ns 7 OPD 3 1 2 3\npeek\npeek\nserve\npeek\n",
+          "note": "peek twice then serve"
+        },
+        {
+          "input": "6\ns 1 OPD 1 10\ns 2 WARD 1 20\nserve\ns 3 ICU 1 30\nserve\nserve\n",
+          "note": "a later ICU order jumps ahead"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ns 0 OPD 0\npeek\ns 5 OPD 1 999\nserve\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "dup"
+        ],
+        [
+          2,
+          12,
+          "dup"
+        ],
+        [
+          3,
+          16,
+          "dup"
+        ],
+        [
+          4,
+          24,
+          "dup"
+        ],
+        [
+          5,
+          30,
+          "dup"
+        ],
+        [
+          6,
+          40,
+          "dup"
+        ],
+        [
+          7,
+          10,
+          "tight"
+        ],
+        [
+          8,
+          20,
+          "tight"
+        ],
+        [
+          9,
+          30,
+          "tight"
+        ],
+        [
+          10,
+          40,
+          "tight"
+        ],
+        [
+          11,
+          50,
+          "tight"
+        ],
+        [
+          12,
+          10,
+          "bad"
+        ],
+        [
+          13,
+          20,
+          "bad"
+        ],
+        [
+          14,
+          30,
+          "bad"
+        ],
+        [
+          15,
+          40,
+          "bad"
+        ],
+        [
+          16,
+          15,
+          "limit"
+        ],
+        [
+          17,
+          25,
+          "limit"
+        ],
+        [
+          18,
+          35,
+          "limit"
+        ],
+        [
+          19,
+          50,
+          "limit"
+        ],
+        [
+          20,
+          20,
+          "fill"
+        ],
+        [
+          21,
+          40,
+          "fill"
+        ],
+        [
+          22,
+          60,
+          "fill"
+        ],
+        [
+          23,
+          30,
+          "mix"
+        ],
+        [
+          24,
+          50,
+          "mix"
+        ],
+        [
+          25,
+          60,
+          "dup"
+        ],
+        [
+          26,
+          70,
+          "tight"
+        ],
+        [
+          27,
+          45,
+          "bad"
+        ],
+        [
+          28,
+          55,
+          "limit"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          32,
+          30000,
+          "fill",
+          "nobrute"
+        ],
+        [
+          33,
+          40000,
+          "dup",
+          "nobrute"
+        ],
+        [
+          34,
+          40000,
+          "tight",
+          "nobrute"
+        ],
+        [
+          35,
+          35000,
+          "limit",
+          "nobrute"
+        ],
+        [
+          36,
+          45000,
+          "bad",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          42000,
+          "flood",
+          "nobrute"
+        ],
+        [
+          42,
+          43000,
+          "flood",
+          "nobrute"
+        ],
+        [
+          43,
+          44000,
+          "flood",
+          "nobrute"
+        ],
+        [
+          44,
+          41000,
+          "flood",
+          "nobrute"
+        ],
+        [
+          45,
+          44500,
+          "flood",
+          "nobrute"
+        ],
+        [
+          46,
+          30000,
+          "fill",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A record compares an array field by its reference, not by what is inside.",
+    "Copy the array when the order is made and again when it is handed out, and write `equals` and `hashCode` yourself.",
+    "Keep an `EnumMap<Dept, ArrayDeque<Order>>` for the order of serving and a `HashSet<Order>` for the duplicates."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep all waiting orders in one list and walk it for every submit and every serve."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(q * k)",
+      "summary": "One queue per department in an EnumMap and one hash set of waiting orders, with equality on the array's contents."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What goes wrong with an array inside a record, and how do you fix it?",
+    "back": "It can be changed from outside and `equals` compares references. Clone it on the way in and out, and use `Arrays.equals` and `Arrays.hashCode`."
+  },
+  "related": [
+    "java-two-barn-crop-ledger",
+    "java-hospital-bed-state-table",
+    "java-herd-ranking-two-sets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hospital pharmacy ka desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `s patient dept k d1 ... dk` (`k` doses submit), `peek`, ya `serve` hai.",
+      "output_format": "`s` ke liye `OK`, `BAD` ya `DUP` print karo. `peek` aur `serve` ke liye department, patient aur doses ka total, ya `NONE`.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ patient ≤ 100000`\n- `0 ≤ k ≤ 8`\n- `0 ≤ d ≤ 1000`\n- Input mein zyada se zyada `800000` characters hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi order wait nahi kar raha to `peek` aur `serve` `NONE` print karte hain."
+      },
+      "hints": [
+        "Record array field ko uske reference se compare karta hai, andar ke data se nahi.",
+        "Order bante waqt array copy karo aur dete waqt bhi, aur `equals` aur `hashCode` khud likho.",
+        "Serve ke order ke liye `EnumMap<Dept, ArrayDeque<Order>>` aur duplicates ke liye `HashSet<Order>` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare waiting orders ek list mein rakho aur har submit aur serve par use chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "EnumMap mein har department ki ek queue aur waiting orders ka ek hash set, jisme equality array ke data par hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "300 theek OPD ki limit hai. Teesra order pehle wala hi hai. Ward wala order baad mein aaya phir bhi pehle jaata hai."
+            },
+            {
+              "explanation": "Bina dose ka order bad hai, aur 301 OPD limit se upar hai. Sirf ek order wait karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Record ke andar array ho to kya bigadta hai, aur theek kaise karte ho?",
+        "back": "Bahar se badal sakta hai aur `equals` reference compare karta hai. Aate aur jaate waqt clone karo, aur `Arrays.equals` aur `Arrays.hashCode` use karo."
+      }
+    }
+  }
+}

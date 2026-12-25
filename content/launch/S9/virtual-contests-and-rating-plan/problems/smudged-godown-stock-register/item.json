@@ -1,0 +1,607 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smudged-godown-stock-register",
+  "version": 1,
+  "title": "The smudged stock register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "arrays",
+      "constructive"
+    ],
+    "patterns": [
+      "two-pass-bounds",
+      "parity-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a godown register with our own numbers and tests; tightening upper bounds from both sides is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The rating plan and the S9 ladder",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers: the entries in scan order, `-1` for a smudged one.",
+  "output_format": "Print one integer: the largest possible sum, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-1 ≤ entry ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "seen",
+      "type": "int",
+      "min": -1,
+      "max": 100000,
+      "note": "-1 means smudged"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no register fits the readable entries, print -1.",
+    "no_answer": "Print -1 when the readable entries contradict each other or the empty start."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-left-sweep.py"
+      },
+      "expect": "WA",
+      "why": "Lowers values only from the left, so a smaller entry that comes later does not pull the earlier ones down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-step-check.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the readable entries survived, and forgets that every scan must change the count by exactly 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the entries in a 32-bit int, which overflows when the counts are large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-entries.py"
+      },
+      "expect": "TLE",
+      "why": "For every scan it looks at every readable entry to find the ceiling, about 10 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n-1 2 -1 -1\n",
+          "expected": "10\n",
+          "explanation": "The counts can be 1, 2, 3, 4. No count can be larger, because the godown starts empty and the second entry is 2."
+        },
+        {
+          "input": "3\n-1 -1 5\n",
+          "expected": "-1\n",
+          "explanation": "After 3 scans there can be at most 3 parcels, so the entry 5 is impossible."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-1\n",
+          "note": "one smudged entry"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "one impossible zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-1 0\n",
+          "note": "back to empty"
+        },
+        {
+          "input": "5\n-1 -1 -1 -1 -1\n",
+          "note": "blank short register"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n-1 -1 -1 -1 -1 -1 1\n",
+          "note": "the late entry pulls earlier ones down"
+        },
+        {
+          "input": "5\n-1 2 -1 -1 2\n",
+          "note": "wrong parity between two entries"
+        },
+        {
+          "input": "6\n1 -1 -1 -1 -1 8\n",
+          "note": "entries too far apart"
+        },
+        {
+          "input": "6\n1 2 1 0 1 2\n",
+          "note": "every entry readable"
+        },
+        {
+          "input": "4\n1 2 2 3\n",
+          "note": "two equal neighbours"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n-1 -1 -1 -1 -1 -1 -1 -1 -1 10\n",
+          "note": "the register only rises"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          11,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "parity"
+        ],
+        [
+          10,
+          7,
+          "parity"
+        ],
+        [
+          11,
+          9,
+          "far"
+        ],
+        [
+          12,
+          11,
+          "far"
+        ],
+        [
+          13,
+          8,
+          "wild"
+        ],
+        [
+          14,
+          3,
+          "wild"
+        ],
+        [
+          15,
+          12,
+          "lateDrop"
+        ],
+        [
+          16,
+          9,
+          "low"
+        ],
+        [
+          17,
+          10,
+          "full"
+        ],
+        [
+          18,
+          12,
+          "blank"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          100000,
+          "mix"
+        ],
+        [
+          23,
+          100000,
+          "low"
+        ],
+        [
+          24,
+          100000,
+          "full"
+        ],
+        [
+          25,
+          100000,
+          "lateDrop"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "blank"
+        ],
+        [
+          32,
+          100000,
+          "up"
+        ],
+        [
+          33,
+          100000,
+          "lateDrop"
+        ],
+        [
+          34,
+          100000,
+          "parity"
+        ],
+        [
+          35,
+          99999,
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How large can one entry be, if you look only at what happened before it? And only after it?",
+    "From a known value, the count can change by at most 1 per scan, in both directions of time. Take the smallest ceiling at every place.",
+    "Sweep left to right, then right to left, lowering each value to its neighbour plus 1. Then check that known entries survived and every step is exactly 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every in or out choice for all scans, keep the choices that never go below 0 and match the readable entries, and take the largest sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Two sweeps give every scan its highest ceiling from the empty start and from all readable entries. The ceilings form the answer if they keep every readable entry and each step is exactly 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "smudged-godown-stock-register-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The ceilings become 1, 2, 3, 4 in the left sweep, the right sweep changes nothing, and their sum is 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "seen",
+          "top",
+          "i"
+        ],
+        "steps": {
+          "left": {
+            "caption": "Left sweep: after scan {i} the count can be at most {top[i]}.",
+            "focus": {
+              "layer": "top",
+              "at": "i"
+            }
+          },
+          "right": {
+            "caption": "Right sweep: seen from later scans, the ceiling after scan {i} is {top[i]}.",
+            "focus": {
+              "layer": "top",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every step is exactly 1 and the readable entry is kept, so the ceilings are the answer."
+        },
+        "view": [
+          {
+            "id": "top",
+            "layer": "array",
+            "label": "highest possible count after each scan (index 0 is the empty start)",
+            "value": "top"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A list changes by exactly 1 each step and some values are known. How do you maximize the sum?",
+    "back": "Each place gets the smallest ceiling: value + distance over all known points. Two sweeps do it in O(n). Then check known values and every step of 1."
+  },
+  "related": [
+    "rating-stays-above",
+    "upsolve-time-budget"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhundhla stock register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers hain: scan ke kram me entries, dhundhli ke liye `-1`.",
+      "output_format": "Ek integer print karo: sabse bada mumkin sum, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-1 ≤ entry ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Agar padhi ja sakne wali entries par koi register fit nahi hota, to -1 print karo.",
+        "no_answer": "Jab entries aapas me ya khaali shuruaat se takraati hain, tab -1 print karo."
+      },
+      "hints": [
+        "Ek entry kitni badi ho sakti hai, agar sirf pehle wale scans dekho? Aur sirf baad wale?",
+        "Kisi pata value se ginti har scan me zyada se zyada 1 badalti hai, time ki dono dishaon me. Har jagah sabse chhoti ceiling lo.",
+        "Left se right, phir right se left chalo aur har value ko padosi plus 1 tak neeche lao. Phir check karo ki pata entries bachi rahi aur har step theek 1 ka hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har scan ke liye andar ya bahar, saare choices try karo; jo 0 se neeche na jaayein aur padhi entries se milein unme sabse bada sum lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do sweeps se har scan ko khaali shuruaat aur saari padhi entries se sabse unchi ceiling milti hai. Agar har padhi entry bachi rahe aur har step theek 1 ho, to yahi ceilings jawab hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ginti 1, 2, 3, 4 ho sakti hai. Isse badi ginti mumkin nahi, kyunki godown khaali shuru hota hai aur doosri entry 2 hai."
+            },
+            {
+              "explanation": "3 scan ke baad zyada se zyada 3 parcel ho sakte hain, isliye entry 5 naamumkin hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smudged-godown-stock-register-run",
+          "alt": "Pehla sample. Left sweep me ceilings 1, 2, 3, 4 banti hain, right sweep kuch nahi badalta, aur sum 10 hai.",
+          "data": {
+            "steps": {
+              "left": {
+                "caption": "Left sweep: scan {i} ke baad ginti zyada se zyada {top[i]} ho sakti hai."
+              },
+              "right": {
+                "caption": "Right sweep: baad wale scans se dekhne par scan {i} ki ceiling {top[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har step theek 1 hai aur padhi entry bachi hai, to ceilings hi jawab hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "List har step me theek 1 badalti hai aur kuch values pata hain. Sum maximum kaise karoge?",
+        "back": "Har jagah ko sabse chhoti ceiling do: pata values par value + doori. Do sweeps me O(n). Phir pata values aur har 1 ka step check karo."
+      }
+    }
+  }
+}

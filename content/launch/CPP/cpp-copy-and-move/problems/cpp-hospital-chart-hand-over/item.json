@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hospital-chart-hand-over",
+  "version": 1,
+  "title": "Charts handed to the next desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "move-semantics"
+    ],
+    "patterns": [
+      "move-constructor",
+      "std-move"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of a move constructor that steals the buffer and moves its members.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Line `i` of the next `k` lines holds `len` and `start` of the chart first on desk `i`, stamped with ward `i`. Then `q` lines follow: `1 i j` hands the chart of desk `i` over to desk `j`; `2 i j` puts a photocopy of it on desk `j`; `3 i` looks at desk `i`; `4 i p v` sets reading `p` of desk `i` to `v`. The chart that was on desk `j` is thrown away afterwards.",
+  "output_format": "Your lines appear as charts are copied and moved. After kinds `1` and `2` the program prints the ward and size on desk `i`, then on desk `j`. Kind `3` prints ward, size, first reading and last reading (`-1 -1` when empty). Kind `4` prints nothing. The last line is `left N`, the arrays still held after all desks are cleared.",
+  "constraints": "- `1 ≤ k ≤ 8`, `1 ≤ q ≤ 15000`\n- `1 ≤ len ≤ 500000`\n- `0 ≤ start, v ≤ 1000000`\n- `1 ≤ i, j ≤ k`, `0 ≤ p < 500000` (a `p` past the end changes nothing)\n- kind `2` appears at most `100` times",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 500000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line `left 0` is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copies-the-stamp.cpp"
+      },
+      "expect": "WA",
+      "why": "The named parameter is used without std::move, so the stamp is copied."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copies-the-readings.cpp"
+      },
+      "expect": "TLE",
+      "why": "The move constructor copies every reading before emptying the old chart."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-length.cpp"
+      },
+      "expect": "WA",
+      "why": "The old chart gives up its readings but still says it has them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\n3 5\n1 9\n1 1 2\n3 2\n",
+          "expected": "stamp moved\nchart moved 1\n0 0 1 3\n1 3 5 7\nleft 0\n",
+          "explanation": "The chart of ward 1 moves to desk 2. The stamp line comes first because members are built before the body runs."
+        },
+        {
+          "input": "2 4\n2 4\n1 8\n2 1 2\n4 1 0 7\n3 1\n3 2\n",
+          "expected": "stamp copied\nchart copied 1\n1 2 1 2\n1 2 7 5\n1 2 4 5\nleft 0\n",
+          "explanation": "A photocopy has its own readings, so setting a reading on desk 1 does not change desk 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 0\n3 1\n",
+          "note": "one desk, one look"
+        },
+        {
+          "input": "1 2\n1 5\n1 1 1\n3 1\n",
+          "note": "one hand over to the same desk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n500000 1000000\n1 0\n3 1\n1 1 2\n3 2\n3 1\n",
+          "note": "the longest chart and largest reading"
+        },
+        {
+          "input": "8 3\n1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n1 8 1\n3 1\n3 8\n",
+          "note": "eight desks, along the row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n2 3\n2 3\n1 1 2\n1 1 2\n3 1\n3 2\n",
+          "note": "hand over an empty chart again"
+        },
+        {
+          "input": "3 3\n2 0\n2 0\n2 0\n1 1 2\n2 1 3\n3 3\n",
+          "note": "photocopy of an empty chart"
+        },
+        {
+          "input": "2 4\n3 0\n3 0\n2 1 2\n4 2 2 99\n3 1\n3 2\n",
+          "note": "the copy is independent"
+        },
+        {
+          "input": "2 4\n2 2\n2 2\n1 1 2\n4 1 0 5\n4 2 2 5\n3 2\n",
+          "note": "set on an empty chart and past the end"
+        },
+        {
+          "input": "1 3\n2 6\n2 1 1\n2 1 1\n3 1\n",
+          "note": "photocopy onto the same desk"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 0\n1 0\n4 1 0 5\n4 2 0 5\n",
+          "note": "only settings, one last line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1,
+          8,
+          3
+        ],
+        [
+          2,
+          "mix",
+          2,
+          10,
+          3
+        ],
+        [
+          3,
+          "mix",
+          3,
+          12,
+          4
+        ],
+        [
+          4,
+          "mix",
+          3,
+          12,
+          2
+        ],
+        [
+          5,
+          "self",
+          2,
+          10,
+          4
+        ],
+        [
+          6,
+          "self",
+          3,
+          10,
+          3
+        ],
+        [
+          7,
+          "mix",
+          2,
+          12,
+          4
+        ],
+        [
+          8,
+          "mix",
+          4,
+          12,
+          3
+        ],
+        [
+          9,
+          "max",
+          3,
+          10,
+          3
+        ],
+        [
+          10,
+          "mix",
+          4,
+          15,
+          5
+        ],
+        [
+          11,
+          "mix",
+          5,
+          15,
+          5
+        ],
+        [
+          12,
+          "mix",
+          8,
+          20,
+          4
+        ],
+        [
+          13,
+          "mix",
+          2,
+          20,
+          6
+        ],
+        [
+          14,
+          "chain",
+          2,
+          8,
+          3
+        ],
+        [
+          15,
+          "chain",
+          3,
+          9,
+          4
+        ],
+        [
+          16,
+          "mix",
+          1,
+          10,
+          1
+        ],
+        [
+          17,
+          "mix",
+          4,
+          20,
+          2
+        ],
+        [
+          18,
+          "max",
+          2,
+          12,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "mix",
+          8,
+          8000,
+          1000
+        ],
+        [
+          22,
+          "mix",
+          8,
+          15000,
+          1000
+        ],
+        [
+          23,
+          "self",
+          8,
+          5000,
+          1000
+        ],
+        [
+          24,
+          "max",
+          8,
+          10000,
+          2000
+        ],
+        [
+          25,
+          "chain",
+          5,
+          15000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "chain",
+          8,
+          15000,
+          500000
+        ],
+        [
+          32,
+          "chain",
+          2,
+          15000,
+          500000
+        ],
+        [
+          33,
+          "chain",
+          8,
+          14000,
+          500000
+        ],
+        [
+          34,
+          "chain",
+          4,
+          15000,
+          450000
+        ],
+        [
+          35,
+          "chain",
+          3,
+          15000,
+          500000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Inside the move constructor the parameter has a name, so using it as it is gives a copy, not a move.",
+    "Initialise the member with `std::move`, take the pointer and the length, and empty the source.",
+    "`stamp(std::move(o.stamp))` in the initialiser list; `handOver` is `return new Chart(std::move(c));`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * len)",
+      "space": "O(k * len)",
+      "summary": "Hand over by copying every reading into new memory and then emptying the old chart."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) a hand over",
+      "space": "O(k * len)",
+      "summary": "The move constructor passes the pointer on and leaves the source with nothing to free."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a move constructor do with a member object?",
+    "back": "Move it with `std::move`; a named parameter used plainly is copied. Then take the raw resources and leave the source safe to destroy."
+  },
+  "related": [
+    "cpp-farm-seed-store-exchange",
+    "cpp-post-office-mailbag-transfer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agli desk ko diye gaye charts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q`. Agli `k` lines mein se line `i` mein desk `i` ke pehle chart ka `len` aur `start`, ward `i` stamp ke saath. Phir `q` lines: `1 i j` desk `i` ka chart desk `j` ko hand over karta hai; `2 i j` uski photocopy desk `j` par rakhta hai; `3 i` desk `i` dekhta hai; `4 i p v` desk `i` ki reading `p` ko `v` karta hai. Desk `j` ka purana chart baad mein phenk diya jaata hai.",
+      "output_format": "Charts copy aur move hote waqt tumhari lines aati hain. Kind `1` aur `2` ke baad program desk `i` ka ward aur size, phir desk `j` ka print karta hai. Kind `3` ward, size, pehli aur aakhri reading print karta hai (khali ho to `-1 -1`). Kind `4` kuch print nahi karta. Aakhri line `left N` hai, yani sab desks saaf karne ke baad bache arrays.",
+      "constraints": "- `1 ≤ k ≤ 8`, `1 ≤ q ≤ 15000`\n- `1 ≤ len ≤ 500000`\n- `0 ≤ start, v ≤ 1000000`\n- `1 ≤ i, j ≤ k`, `0 ≤ p < 500000` (end ke baad wala `p` kuch nahi badalta)\n- kind `2` zyada se zyada `100` baar aata hai",
+      "statement_rules": {
+        "output_when_empty": "Line `left 0` hamesha print hoti hai."
+      },
+      "hints": [
+        "Move constructor ke andar parameter ka naam hai, isliye use seedha likhne se copy hoti hai, move nahi.",
+        "Member ko `std::move` se initialise karo, pointer aur length le lo, aur source ko khali karo.",
+        "Initialiser list mein `stamp(std::move(o.stamp))`; `handOver` bas `return new Chart(std::move(c));` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reading nayi memory mein copy karke purana chart khali karke hand over karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Move constructor pointer aage de deta hai aur source ke paas free karne ko kuch nahi chhodta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ward 1 ka chart desk 2 par jaata hai. Stamp ki line pehle aati hai kyunki members body chalne se pehle bante hain."
+            },
+            {
+              "explanation": "Photocopy ki apni readings hoti hain, isliye desk 1 par reading badalne se desk 2 nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Move constructor ko member object ke saath kya karna chahiye?",
+        "back": "Use `std::move` se move karo; naam wala parameter seedha likhne par copy hota hai. Phir raw resources lo aur source ko destroy karne layak safe chhodo."
+      }
+    }
+  }
+}

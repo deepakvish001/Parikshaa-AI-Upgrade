@@ -1,0 +1,528 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-library-night-rack-tidy",
+  "version": 1,
+  "title": "The night clean-up of the digital racks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "shell-scripting",
+      "files"
+    ],
+    "patterns": [
+      "find",
+      "renaming",
+      "parameter-expansion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of bulk renaming without losing a file.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines is `path|text`: a file and the one line in it. An empty text means an empty file.",
+  "output_format": "`folders K`, then the files. A path is written from the temporary folder, like `rack1/rack2/notes.txt`.",
+  "constraints": "- `1 ≤ n ≤ 150`\n- a path is one or two folders `rack1` to `rack9` and a file name, all paths different\n- a file name has at most `20` letters, digits, spaces, `_` and dots; it starts and ends with a letter or digit, never has two spaces together and does not start with `rack` in any case\n- a text has at most `20` lower case letters and spaces, with no space at either end",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every file is deleted, print only `folders 0`.",
+    "ties": "Byte order puts a space before digits, digits before capitals, capitals before `_`, and `_` before small letters."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-overwrites-on-clash.sh"
+      },
+      "expect": "WA",
+      "why": "Renames without looking at the target, so a file with the same clean name is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-only-lowercase-tmp.sh"
+      },
+      "expect": "WA",
+      "why": "`-name` sees only `.tmp` in small letters, so `A.TMP` stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-tries-only-two.sh"
+      },
+      "expect": "WA",
+      "why": "Checks the target once and then uses `_2` even when that is taken too."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-number-after-extension.sh"
+      },
+      "expect": "WA",
+      "why": "Puts the number at the very end, which spoils the extension."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nrack1/My Notes.TXT|maths\nrack1/draft.tmp|old\nrack2/x|\n",
+          "expected": "folders 1\nrack1/my_notes.txt|maths\n",
+          "explanation": "`draft.tmp` and the empty file `x` go. The notes get a clean name, and `rack2` is left empty, so it goes too."
+        },
+        {
+          "input": "4\nrack3/a b.txt|one\nrack3/A B.txt|two\nrack3/a_b.txt|three\nrack3/rack1/Plan|four\n",
+          "expected": "folders 2\nrack3/a_b.txt|three\nrack3/a_b_2.txt|two\nrack3/a_b_3.txt|one\nrack3/rack1/plan|four\n",
+          "explanation": "`a_b.txt` is already clean and stays. `A B.txt` comes before `a b.txt` in byte order, so it takes `_2`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrack1/a|x\n",
+          "note": "one clean file"
+        },
+        {
+          "input": "1\nrack1/a|\n",
+          "note": "one empty file"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nrack9/rack9/a.tmp|x\nrack9/rack9/b|\n",
+          "note": "two folders deep, all deleted"
+        },
+        {
+          "input": "1\nrack1/rack2/ABCDEFGHIJ KLMNO.TXT|abc\n",
+          "note": "longest name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrack1/a.TMP|x\nrack1/b.Tmp|y\nrack1/tmp|z\nrack1/c.tmp.txt|w\n",
+          "note": "tmp in other cases"
+        },
+        {
+          "input": "3\nrack1/a_2.txt|two\nrack1/a.txt|one\nrack1/A.txt|three\n",
+          "note": "number already taken by a clean file"
+        },
+        {
+          "input": "3\nrack1/N|one\nrack1/n|two\nrack1/n_2|three\n",
+          "note": "no dot"
+        },
+        {
+          "input": "2\nrack1/A B|x\nrack2/a_b|y\n",
+          "note": "same name in two folders"
+        },
+        {
+          "input": "3\nrack1/keep|k\nrack1/rack2/z.tmp|x\nrack3/rack4/File One|y\n",
+          "note": "parent keeps a file, child is emptied"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nrack1/a|\nrack2/b.TMP|q\nrack3/rack1/c.tmp|r\n",
+          "note": "nothing left"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "clash"
+        ],
+        [
+          3,
+          6,
+          "one"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "gone"
+        ],
+        [
+          6,
+          6,
+          "deep"
+        ],
+        [
+          7,
+          8,
+          "plain"
+        ],
+        [
+          8,
+          10,
+          "clash"
+        ],
+        [
+          9,
+          7,
+          "wide"
+        ],
+        [
+          10,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          "clash"
+        ],
+        [
+          12,
+          6,
+          "one"
+        ],
+        [
+          13,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          "gone"
+        ],
+        [
+          15,
+          6,
+          "deep"
+        ],
+        [
+          16,
+          8,
+          "plain"
+        ],
+        [
+          17,
+          10,
+          "clash"
+        ],
+        [
+          18,
+          7,
+          "wide"
+        ],
+        [
+          19,
+          3,
+          "mix"
+        ],
+        [
+          20,
+          5,
+          "clash"
+        ],
+        [
+          21,
+          6,
+          "one"
+        ],
+        [
+          22,
+          8,
+          "mix"
+        ],
+        [
+          23,
+          4,
+          "gone"
+        ],
+        [
+          24,
+          6,
+          "deep"
+        ],
+        [
+          25,
+          8,
+          "plain"
+        ],
+        [
+          26,
+          10,
+          "clash"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          150,
+          "mix"
+        ],
+        [
+          102,
+          150,
+          "clash"
+        ],
+        [
+          103,
+          150,
+          "wide"
+        ],
+        [
+          104,
+          150,
+          "deep"
+        ],
+        [
+          105,
+          150,
+          "one"
+        ],
+        [
+          106,
+          150,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          150,
+          "clash"
+        ],
+        [
+          202,
+          60,
+          "clash"
+        ],
+        [
+          203,
+          150,
+          "gone"
+        ],
+        [
+          204,
+          150,
+          "mix"
+        ],
+        [
+          205,
+          40,
+          "clash"
+        ],
+        [
+          206,
+          150,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`find` can delete by name in any case, and by emptiness, in one go.",
+    "Names have spaces: read the output of `find` with `-print0`, `sort -z` and `read -d ''`.",
+    "Before every `mv`, loop while the target exists and try the next number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Keep a list of all names by hand and search it before each rename; the folder itself already is that list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Delete with `find`, rename in sorted order while testing `-e` on the target, then delete empty folders."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you rename many files safely in a script?",
+    "back": "Read names with `find -print0` and `read -d ''`, quote them, and test `-e` on the target before `mv`, because `mv` overwrites without a word."
+  },
+  "related": [
+    "sh-library-scan-path-catalog-card",
+    "sh-library-shelf-box-archive",
+    "sh-library-shift-closing-slip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Digital racks ki raat ki safai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein har ek `path|text` hai: ek file aur uske andar ki ek line. Khaali text matlab khaali file.",
+      "output_format": "`folders K`, phir files. Path temporary folder se likha jaata hai, jaise `rack1/rack2/notes.txt`.",
+      "constraints": "- `1 ≤ n ≤ 150`\n- path mein ek ya do folders `rack1` se `rack9` aur ek file name hai, saare paths alag\n- file name mein zyada se zyada `20` letters, digits, spaces, `_` aur dots hain; wo letter ya digit se shuru aur khatam hota hai, usme do space saath nahi aate aur wo kisi bhi case mein `rack` se shuru nahi hota\n- text mein zyada se zyada `20` lower case letters aur spaces hain, dono siron par space nahi",
+      "statement_rules": {
+        "output_when_empty": "Saari files delete ho jaayein to sirf `folders 0` print karo.",
+        "ties": "Byte order mein space digits se pehle, digits capitals se pehle, capitals `_` se pehle, aur `_` small letters se pehle aata hai."
+      },
+      "hints": [
+        "`find` ek hi baar mein kisi bhi case wale naam se aur khaali hone par delete kar sakta hai.",
+        "Naamon mein space hai: `find` ka output `-print0`, `sort -z` aur `read -d ''` se padho.",
+        "Har `mv` se pehle, jab tak target maujood hai loop chalao aur agla number try karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare naamon ki list haath se rakho aur har rename se pehle dhundho; folder khud wahi list hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "`find` se delete karo, sorted order mein rename karo aur target par `-e` check karo, phir khaali folders hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`draft.tmp` aur khaali file `x` hat jaati hain. Notes ko saaf naam milta hai, aur `rack2` khaali reh jaata hai, to wo bhi hat-ta hai."
+            },
+            {
+              "explanation": "`a_b.txt` pehle se saaf hai aur rehti hai. Byte order mein `A B.txt` `a b.txt` se pehle hai, isliye use `_2` milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Script mein bahut saari files safely rename kaise karte ho?",
+        "back": "Naam `find -print0` aur `read -d ''` se padho, quote karo, aur `mv` se pehle target par `-e` check karo, kyunki `mv` bina bataye overwrite karta hai."
+      }
+    }
+  }
+}

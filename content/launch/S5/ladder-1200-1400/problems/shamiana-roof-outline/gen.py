@@ -2,7 +2,9 @@
 # Modes: random, nested (roofs inside each other like a step pyramid), touch (roofs that end exactly
 #        where another starts, often with the same height: no point must be printed there), equal
 #        (many roofs of the same height), short (many narrow roofs: many points), wide (a few wide
-#        tall roofs over many low ones: few points but many roofs to look at for each position).
+#        tall roofs over many low ones: few points but many roofs to look at for each position),
+#        clusters (separate small groups of overlapping roofs with heights 1..3: repeated heights
+#        in every group, so a set of heights or a point at every event goes wrong).
 import random
 import sys
 
@@ -12,7 +14,12 @@ mode = args[4] if len(args) > 4 else "random"
 rng = random.Random(seed)
 out = []
 for i in range(n):
-    if mode == "nested":
+    if mode == "clusters":
+        base = 12 * ((i // 4) % max(1, maxx // 12))
+        l = base + rng.randint(0, 8)
+        r = rng.randint(l + 1, base + 10)
+        h = rng.randint(1, 3)
+    elif mode == "nested":
         c = maxx // 2
         w = rng.randint(1, max(1, c - 1))
         l, r = c - w, c + w

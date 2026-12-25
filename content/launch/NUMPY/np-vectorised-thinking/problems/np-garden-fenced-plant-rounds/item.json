@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-garden-fenced-plant-rounds",
+  "version": 1,
+  "title": "Plants spreading round the garden",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "vectorisation"
+    ],
+    "patterns": [
+      "grid-shifts",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; a neighbour-count cellular automaton with our own rules, stones and one wrapping direction.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `r`, `c` and `weeks`, then `r` lines of `c` characters.",
+  "output_format": "For every case print the `r` lines of the garden after the last week, with the same characters.",
+  "constraints": "- `1 ≤ t ≤ 300`\n- `1 ≤ r`, `3 ≤ c`, and the sum of `r × c` over all cases is at most `20000`\n- `0 ≤ weeks ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 6666
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 3,
+      "max": 20000
+    },
+    {
+      "name": "weeks",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row. With `weeks = 0` the garden is printed as it is."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wraps-rows-too.py"
+      },
+      "expect": "WA",
+      "why": "Rolling the unpadded map makes the top and bottom rows neighbours."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-itself.py"
+      },
+      "expect": "WA",
+      "why": "The sum of the nine shifts includes the cell, which is never taken away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stones-counted.py"
+      },
+      "expect": "WA",
+      "why": "Every cell that is not soil is counted, so stones act as plants."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-usual-survival.py"
+      },
+      "expect": "WA",
+      "why": "The familiar rule lets a plant stay only with 2 or 3 neighbours, but here 4 is enough too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n7 7 1\nX......\n.......\n...#...\n...#...\n...#...\n.......\n.......\n",
+          "expected": "X......\n.......\n.......\n..###..\n.......\n.......\n.......\n",
+          "explanation": "The two end plants have one neighbour each and go. The middle one has two and stays. The soil on both its sides has three and gets a plant."
+        },
+        {
+          "input": "1\n2 4 1\n#..#\n#..X\n",
+          "expected": "#..#\n#..X\n",
+          "explanation": "The columns wrap, so the three plants in the first and last columns are neighbours. Each has 2 and stays; the stone stays too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 1\n###\n",
+          "note": "one row of three"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3 0\n#X.\n.#X\n3 3 30\n...\n###\n...\n",
+          "note": "no weeks, then the most weeks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 5 1\n.###.\n.....\n.....\n.....\n.###.\n",
+          "note": "plants in top and bottom rows only"
+        },
+        {
+          "input": "1\n5 5 1\n.....\n.#.#.\n..#..\n.#.#.\n.....\n",
+          "note": "a plant with four neighbours"
+        },
+        {
+          "input": "1\n4 5 1\n.....\n.#X..\n.#...\n.....\n",
+          "note": "a stone beside two plants"
+        },
+        {
+          "input": "1\n4 4 2\n####\n####\n####\n####\n",
+          "note": "all plants"
+        },
+        {
+          "input": "1\n3 4 5\nX..X\n.XX.\nX..X\n",
+          "note": "only stones and soil"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          30,
+          "small"
+        ],
+        [
+          2,
+          8,
+          30,
+          "small"
+        ],
+        [
+          3,
+          10,
+          30,
+          "small"
+        ],
+        [
+          4,
+          10,
+          30,
+          "small"
+        ],
+        [
+          5,
+          6,
+          30,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          4,
+          5000,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          20000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1,
+          18000,
+          "flat"
+        ],
+        [
+          9,
+          1,
+          19998,
+          "thin"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Shift the whole plant map one step in each of the 8 directions and add the results.",
+    "`np.roll` wraps both ways, which is right for columns and wrong for rows.",
+    "Pad one row of zeros above and below before rolling, cut them off after, and subtract the cell itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(weeks * r * c)",
+      "space": "O(r * c)",
+      "summary": "For every cell look at its 8 neighbours one by one and build the next garden in a new list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(weeks * r * c)",
+      "space": "O(r * c)",
+      "summary": "Count neighbours for all cells at once by adding shifted copies of the plant map, then apply the rules with masks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count the 8 neighbours of every grid cell without looping over cells?",
+    "back": "Add the grid shifted in all directions; pad with zeros where the edge must not wrap, and subtract the cell itself."
+  },
+  "related": [
+    "np-warehouse-shelf-leftover-weight",
+    "np-photo-dead-pixel-box-blur"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Garden mein failte paudhe",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti. Har case mein ek line `r`, `c` aur `weeks`, phir `c` characters ki `r` lines.",
+      "output_format": "Har case ke liye aakhri hafte ke baad garden ki `r` lines usi tarah ke characters mein print karo.",
+      "constraints": "- `1 ≤ t ≤ 300`\n- `1 ≤ r`, `3 ≤ c`, and the sum of `r × c` over all cases is at most `20000`\n- `0 ≤ weeks ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai. `weeks = 0` ho to garden waise hi print hota hai."
+      },
+      "hints": [
+        "Poore plant map ko 8 directions mein ek kadam khiskao aur jodo.",
+        "`np.roll` dono taraf ghumata hai, jo columns ke liye sahi aur rows ke liye galat hai.",
+        "Roll se pehle upar aur neeche zero ki ek row pad karo, baad mein kaat do, aur cell ko khud ghata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell ke 8 padosi ek ek karke dekho aur agla garden nayi list mein banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Plant map ki khiski hui copies jodkar sab cells ke padosi ek saath gino, phir masks se rules lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono siron ke paudhon ka ek hi padosi hai, wo hat jaate hain. Beech wale ke do hain, wo rehta hai. Uske dono taraf ki mitti ke teen padosi hain, wahan paudhe ugte hain."
+            },
+            {
+              "explanation": "Columns gol hain, isliye pehle aur aakhri column ke teeno paudhe padosi hain. Har ek ke 2 padosi hain, to rehte hain; pathar bhi rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cells par loop bina har cell ke 8 padosi kaise ginte ho?",
+        "back": "Grid ko sab directions mein khiskakar jodo; jahan edge ghumna nahi chahiye wahan zero pad karo, aur cell ko ghata do."
+      }
+    }
+  }
+}

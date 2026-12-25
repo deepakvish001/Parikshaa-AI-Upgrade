@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-journey-riders-board-and-leave",
+  "version": 1,
+  "title": "Riders board and leave",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "synchronizers"
+    ],
+    "patterns": [
+      "phaser",
+      "dynamic-parties"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of a phase barrier whose number of parties changes between phases.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` and `r`. Then `r` lines follow, one for each rider: `b`, `d` and `v`. The rider's task at every station from `b` to `d` is worth `v` points.",
+  "output_format": "One line per station: `station x: work W, aboard k`, where `W` is the sum of the points finished at station `x` when the train leaves, and `k` is what `leaveStation` returned.",
+  "constraints": "- `1 ≤ s ≤ 20`\n- `0 ≤ r ≤ 30`\n- `1 ≤ b ≤ d ≤ s`\n- `1 ≤ v ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A station with nobody on board still prints its line, with work `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-guard-does-not-wait.java"
+      },
+      "expect": "WA",
+      "why": "The guard only arrives at the phaser and goes on, so the train leaves before the riders have finished."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-getting-off-stays-registered.java"
+      },
+      "expect": "WA",
+      "why": "A rider who gets off arrives but never deregisters, so later stations wait for someone who has gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-registers-late.java"
+      },
+      "expect": "WA",
+      "why": "A rider is registered only at the first call, so the train can leave while a new rider is still working."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n1 3 5\n2 3 7\n",
+          "expected": "station 1: work 5, aboard 1\nstation 2: work 12, aboard 2\nstation 3: work 12, aboard 0\n",
+          "explanation": "The first rider is alone at station 1. The second boards at station 2, so the train waits there for both: `5 + 7 = 12`. Both get off at station 3."
+        },
+        {
+          "input": "3 2\n1 1 4\n3 3 6\n",
+          "expected": "station 1: work 4, aboard 0\nstation 2: work 0, aboard 0\nstation 3: work 6, aboard 0\n",
+          "explanation": "The first rider leaves at station 1, so at station 2 nobody is on board. A new rider boards at station 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "no rider at all"
+        },
+        {
+          "input": "1 1\n1 1 1\n",
+          "note": "one rider, one station"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 30\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n1 20 1000000\n",
+          "note": "thirty riders on the whole journey"
+        },
+        {
+          "input": "20 0\n",
+          "note": "twenty empty stations"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 5 1\n2 5 2\n3 5 3\n4 5 4\n5 5 5\n",
+          "note": "a new rider at every station"
+        },
+        {
+          "input": "5 5\n1 1 1\n1 2 2\n1 3 3\n1 4 4\n1 5 5\n",
+          "note": "one leaves at every station"
+        },
+        {
+          "input": "4 4\n1 1 10\n2 2 20\n3 3 30\n4 4 40\n",
+          "note": "one out, one in"
+        },
+        {
+          "input": "6 3\n1 2 3\n5 6 4\n5 5 5\n",
+          "note": "a gap in the middle of the journey"
+        },
+        {
+          "input": "6 4\n1 6 100\n2 2 1\n4 4 2\n4 6 3\n",
+          "note": "one stays while others come and go"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n4 4 9\n",
+          "note": "nothing happens until the last station"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "any"
+        ],
+        [
+          2,
+          3,
+          3,
+          "any"
+        ],
+        [
+          3,
+          4,
+          3,
+          "any"
+        ],
+        [
+          4,
+          3,
+          4,
+          "early"
+        ],
+        [
+          5,
+          5,
+          4,
+          "late"
+        ],
+        [
+          6,
+          4,
+          5,
+          "relay"
+        ],
+        [
+          7,
+          5,
+          5,
+          "hop"
+        ],
+        [
+          8,
+          6,
+          4,
+          "any"
+        ],
+        [
+          9,
+          3,
+          6,
+          "all"
+        ],
+        [
+          10,
+          6,
+          6,
+          "early"
+        ],
+        [
+          11,
+          7,
+          5,
+          "any"
+        ],
+        [
+          12,
+          4,
+          7,
+          "relay"
+        ],
+        [
+          13,
+          8,
+          6,
+          "late"
+        ],
+        [
+          14,
+          5,
+          8,
+          "any"
+        ],
+        [
+          15,
+          2,
+          6,
+          "hop"
+        ],
+        [
+          16,
+          9,
+          4,
+          "any"
+        ],
+        [
+          17,
+          7,
+          7,
+          "early"
+        ],
+        [
+          18,
+          6,
+          8,
+          "relay"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          30,
+          "any"
+        ],
+        [
+          22,
+          20,
+          30,
+          "late"
+        ],
+        [
+          23,
+          15,
+          30,
+          "early"
+        ],
+        [
+          24,
+          20,
+          30,
+          "relay"
+        ],
+        [
+          25,
+          10,
+          30,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          30,
+          "all"
+        ],
+        [
+          32,
+          20,
+          30,
+          "hop"
+        ],
+        [
+          33,
+          20,
+          20,
+          "relay"
+        ],
+        [
+          34,
+          2,
+          30,
+          "any"
+        ],
+        [
+          35,
+          20,
+          30,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The number of threads that must meet changes from station to station. A barrier with a fixed number cannot follow that.",
+    "Java's `Phaser` lets parties join and leave. The guard is one party that is always there.",
+    "Use `register()` in `board`, `arriveAndAwaitAdvance()` for waiting, `arriveAndDeregister()` for getting off, and count the riders in `onAdvance`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s * r)",
+      "space": "O(1)",
+      "summary": "Keep the number aboard, the number finished and a station number under `synchronized`; wake everyone when the finished count reaches the number aboard."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s * r)",
+      "space": "O(1)",
+      "summary": "A `Phaser` with the guard registered from the start; riders register when they board and deregister when they get off."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you wait for a group of threads whose size changes between rounds?",
+    "back": "Use a `Phaser`: `register()` to join, `arriveAndAwaitAdvance()` to wait for the round, `arriveAndDeregister()` to leave. Register before the newcomer starts."
+  },
+  "related": [
+    "cc-porter-crew-halt-by-halt",
+    "cc-night-block-gangs-two-gates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rider chadhte aur utarte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` aur `r` hain. Phir `r` lines hain, har rider ki ek: `b`, `d` aur `v`. `b` se `d` tak har station par rider ka kaam `v` points ka hai.",
+      "output_format": "Har station ki ek line: `station x: work W, aboard k`, jahan `W` train chalne ke waqt station `x` par khatam hue points ka jod hai, aur `k` wo hai jo `leaveStation` ne lautaya.",
+      "constraints": "- `1 ≤ s ≤ 20`\n- `0 ≤ r ≤ 30`\n- `1 ≤ b ≤ d ≤ s`\n- `1 ≤ v ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jis station par koi sawaar nahi, uski line bhi print hoti hai, work `0` ke saath."
+      },
+      "hints": [
+        "Milne wale threads ki ginti har station par badalti hai. Fixed number wala barrier ye nahi sambhal sakta.",
+        "Java ka `Phaser` parties ko judne aur chhodne deta hai. Guard ek party hai jo hamesha rehti hai.",
+        "`board` mein `register()`, rukne ke liye `arriveAndAwaitAdvance()`, utarne ke liye `arriveAndDeregister()`, aur riders ko `onAdvance` mein gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "`synchronized` mein sawaar ginti, khatam ginti aur station number rakho; khatam ginti sawaar ginti ke barabar ho to sabko jagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek `Phaser` jisme guard shuru se registered hai; rider chadhte waqt register aur utarte waqt deregister karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Station 1 par pehla rider akela hai. Doosra station 2 par chadhta hai, to train wahan dono ka intezaar karti hai: `5 + 7 = 12`. Station 3 par dono utarte hain."
+            },
+            {
+              "explanation": "Pehla rider station 1 par utar jaata hai, to station 2 par koi sawaar nahi. Station 3 par naya rider chadhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aise threads ka intezaar kaise karein jinki ginti rounds ke beech badalti hai?",
+        "back": "`Phaser` lo: judne ko `register()`, round ke intezaar ko `arriveAndAwaitAdvance()`, chhodne ko `arriveAndDeregister()`. Naye thread ko start hone se pehle register karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,712 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ranger-start-hours-either-or",
+  "version": 1,
+  "title": "Start hours of the rangers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "two-sat",
+      "binary-search",
+      "graphs"
+    ],
+    "patterns": [
+      "two-sat-ordered-values",
+      "strongly-connected-components"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of rangers choosing patrol hours, with our own numbers and tests; 2-SAT with one yes/no variable per threshold is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines is one note: `a s p b t q`. Here `a` and `b` are rangers, `p` and `q` are hours, and `s` and `t` are each `>=` (starts at this hour or later) or `<=` (at this hour or earlier). The first half of the note is `a s p`, the second is `b t q`.",
+  "output_format": "Print one integer: the smallest possible latest start hour, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ m ≤ 2·10^4`\n- `1 ≤ a, b ≤ n`\n- `0 ≤ p, q ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one note.",
+    "no_answer": "Print -1 when the notes cannot all be obeyed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-not-chained.py"
+      },
+      "expect": "WA",
+      "why": "Treats the cuts of one ranger as free of each other, so he can be \"at 5 or later\" and not \"at 3 or later\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raise-when-broken.py"
+      },
+      "expect": "WA",
+      "why": "Starts everybody at hour 0 and pushes a ranger later whenever a note is broken, without ever choosing the other half."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-early-half-off-by-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads \"p or earlier\" as \"not p or later\", one hour too strict."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-limit-in-turn.py"
+      },
+      "expect": "TLE",
+      "why": "Tries the limits one by one from the smallest, one full graph search each."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n1 >= 5 2 >= 4\n1 <= 0 1 <= 0\n2 <= 3 3 >= 1\n3 <= 2 2 >= 9\n",
+          "expected": "4\n",
+          "explanation": "The second note puts ranger 1 at hour 0, so the first note needs ranger 2 at 4 or later. Then the third needs ranger 3 at 1 or later, and the fourth allows 2 or earlier. Hours 0, 4, 1 obey everything."
+        },
+        {
+          "input": "1 2\n1 >= 2 1 >= 2\n1 <= 1 1 <= 1\n",
+          "expected": "-1\n",
+          "explanation": "One note wants the only ranger at 2 or later, the other at 1 or earlier. Both cannot be true."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 >= 0 1 <= 0\n",
+          "note": "one note that is always true"
+        },
+        {
+          "input": "1 1\n1 >= 7 1 >= 7\n",
+          "note": "one ranger forced late"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 >= 0 2 >= 5\n2 <= 3 2 <= 3\n",
+          "note": "at 0 or later is always true"
+        },
+        {
+          "input": "1 1\n1 >= 1000000 1 >= 1000000\n",
+          "note": "the largest hour, forced one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1 >= 5 1 >= 5\n1 <= 5 1 <= 5\n",
+          "note": "the same hour from both sides is fine"
+        },
+        {
+          "input": "2 4\n1 >= 3 2 >= 3\n1 >= 3 2 <= 2\n1 <= 2 2 >= 3\n1 <= 2 2 <= 2\n",
+          "note": "all four combinations, impossible"
+        },
+        {
+          "input": "2 3\n1 >= 1 2 >= 8\n1 <= 0 1 <= 0\n2 >= 0 2 >= 0\n",
+          "note": "the cheap half leads to a dead end"
+        },
+        {
+          "input": "2 3\n1 >= 1 2 >= 4\n1 <= 0 2 >= 9\n2 <= 8 2 <= 8\n",
+          "note": "the cheaper choice forces something dearer later"
+        },
+        {
+          "input": "2 3\n1 >= 6 1 >= 6\n1 <= 3 2 >= 2\n2 <= 9 2 <= 9\n",
+          "note": "two cuts of one ranger must agree"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 <= 1000000 1 <= 1000000\n2 >= 1000000 2 >= 1000000\n",
+          "note": "the answer is just past the largest written hour"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          2,
+          6,
+          "random"
+        ],
+        [
+          3,
+          3,
+          8,
+          "random"
+        ],
+        [
+          4,
+          4,
+          10,
+          "random"
+        ],
+        [
+          5,
+          2,
+          8,
+          "pairs"
+        ],
+        [
+          6,
+          3,
+          7,
+          "pairs"
+        ],
+        [
+          7,
+          4,
+          9,
+          "pairs"
+        ],
+        [
+          8,
+          3,
+          9,
+          "planted"
+        ],
+        [
+          9,
+          4,
+          12,
+          "planted"
+        ],
+        [
+          10,
+          4,
+          6,
+          "chain"
+        ],
+        [
+          11,
+          3,
+          3,
+          "chain"
+        ],
+        [
+          12,
+          3,
+          8,
+          "loop"
+        ],
+        [
+          13,
+          4,
+          6,
+          "loop"
+        ],
+        [
+          14,
+          2,
+          4,
+          "cross"
+        ],
+        [
+          15,
+          3,
+          6,
+          "cross"
+        ],
+        [
+          16,
+          2,
+          6,
+          "ladder"
+        ],
+        [
+          17,
+          4,
+          10,
+          "ladder"
+        ],
+        [
+          18,
+          3,
+          5,
+          "random"
+        ],
+        [
+          19,
+          4,
+          7,
+          "random"
+        ],
+        [
+          20,
+          2,
+          3,
+          "pairs"
+        ],
+        [
+          21,
+          4,
+          4,
+          "chain"
+        ],
+        [
+          22,
+          3,
+          7,
+          "planted"
+        ],
+        [
+          23,
+          2,
+          5,
+          "cross"
+        ],
+        [
+          24,
+          4,
+          8,
+          "ladder"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          20000,
+          "random"
+        ],
+        [
+          32,
+          20000,
+          20000,
+          "planted"
+        ],
+        [
+          33,
+          10000,
+          20000,
+          "planted"
+        ],
+        [
+          34,
+          20000,
+          20000,
+          "pairs"
+        ],
+        [
+          35,
+          3000,
+          20000,
+          "pairs"
+        ],
+        [
+          36,
+          5000,
+          20000,
+          "ladder"
+        ],
+        [
+          37,
+          2000,
+          20000,
+          "planted"
+        ],
+        [
+          38,
+          20000,
+          20000,
+          "ladder"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          "chain"
+        ],
+        [
+          42,
+          19999,
+          19999,
+          "chain"
+        ],
+        [
+          43,
+          20000,
+          20000,
+          "loop"
+        ],
+        [
+          44,
+          10000,
+          10002,
+          "loop"
+        ],
+        [
+          45,
+          20000,
+          20000,
+          "cross"
+        ],
+        [
+          46,
+          1500,
+          20000,
+          "ladder"
+        ],
+        [
+          47,
+          20000,
+          20000,
+          "pairs"
+        ],
+        [
+          48,
+          1001,
+          20000,
+          "planted"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 4000,
+      "cpp": 4000,
+      "java": 8000,
+      "python": 10000,
+      "javascript": 8000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose no ranger may start after hour `T`. If some `T` works, every larger `T` works too.",
+    "A note never asks for an exact hour. For each ranger, what matters is which of the mentioned hours he has reached: that is a row of yes/no questions.",
+    "Make a variable \"ranger `i` starts at `c` or later\" for each mentioned cut `c`. A larger cut being true forces the smaller one. Each note is then an OR of two such facts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((V+1)^n · m)",
+      "space": "O(n)",
+      "summary": "Only hour 0 and the written hours, or one more, can matter. Try each as the limit, with every choice of such hours up to it."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Turn each mentioned cut into a yes/no variable, chain the cuts of one ranger, add one clause per note, and binary search the limit with a 2-SAT test on strongly connected components."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ranger-start-hours-either-or-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Ranger 1 must start at 0, so ranger 2 starts at 4 or later, and the answer is 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "p",
+          "b",
+          "q",
+          "u",
+          "v",
+          "n"
+        ],
+        "steps": {
+          "note": {
+            "caption": "A note about ranger {a} (hour {p}) and ranger {b} (hour {q}) becomes two arrows: if one half is false, the other must be true.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest limit at which no variable sits in one loop with its opposite."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "this note: ranger, hour, ranger, hour",
+            "value": "[a, p, b, q]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "p",
+              "b",
+              "q"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Variables are integers and every clause is \"x ≥ p or y ≤ q\". How do you decide it?",
+    "back": "One boolean per mentioned cut \"x ≥ c\", with arrows from a larger cut to the smaller one. Then it is 2-SAT. Binary search the largest allowed value."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "forest-guard-stretches-pieces-and-share",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangers ke nikalne ke ghante",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `m` lines me har line ek note hai: `a s p b t q`. Yahan `a` aur `b` rangers hain, `p` aur `q` hours, aur `s` aur `t` me se har ek `>=` (is hour par ya baad me) ya `<=` (is hour par ya pehle) hai. Note ka pehla hissa `a s p` hai, doosra `b t q`.",
+      "output_format": "Ek integer print karo: sabse der wale start hour ki sabse chhoti possible value, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ m ≤ 2·10^4`\n- `1 ≤ a, b ≤ n`\n- `0 ≤ p, q ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek note hamesha hota hai.",
+        "no_answer": "Jab saare notes ek saath nahi maane ja sakte, -1 print karo."
+      },
+      "hints": [
+        "Maan lo koi ranger hour `T` ke baad nahi nikal sakta. Agar koi `T` chalta hai to har bada `T` bhi chalta hai.",
+        "Note kabhi exact hour nahi maangta. Har ranger ke liye bas ye matter karta hai ki likhe gaye hours me se wo kahan tak pahuncha: yaani haan/na sawaalon ki ek line.",
+        "Har likhe gaye cut `c` ke liye variable banao \"ranger `i` hour `c` par ya baad me nikalta hai\". Bada cut sach ho to chhota bhi sach. Tab har note aisi do baaton ka OR hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf hour 0, likhe gaye hours, ya unse ek zyada matter karte hain. Har ek ko limit banao aur us tak ke saare choices check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har likhe gaye cut ko haan/na variable banao, ek ranger ke cuts ko chain karo, har note ka ek clause jodo, aur limit par binary search karke strongly connected components se 2-SAT test karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra note ranger 1 ko hour 0 par rakhta hai, to pehle note ke liye ranger 2 hour 4 ya baad me chahiye. Phir teesre ke liye ranger 3 hour 1 ya baad me, aur chautha use 2 tak allow karta hai. Hours 0, 4, 1 sab notes maante hain."
+            },
+            {
+              "explanation": "Ek note akele ranger ko 2 ya baad me chahta hai, doosra 1 ya pehle. Dono saath sach nahi ho sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ranger-start-hours-either-or-run",
+          "alt": "Pehla sample. Ranger 1 ko 0 par nikalna hai, to ranger 2 hour 4 ya baad me nikalta hai, aur jawab 4 hai.",
+          "data": {
+            "steps": {
+              "note": {
+                "caption": "Ranger {a} (hour {p}) aur ranger {b} (hour {q}) wala note do arrows banta hai: ek hissa jhootha ho to doosra sach hona chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse chhoti limit jahan koi variable apne ulte ke saath ek loop me nahi hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Variables integers hain aur har clause \"x ≥ p ya y ≤ q\" hai. Kaise decide karoge?",
+        "back": "Har likhe cut \"x ≥ c\" ka ek boolean, bade cut se chhote cut par arrow. Phir ye 2-SAT hai. Sabse badi allowed value par binary search."
+      }
+    }
+  }
+}

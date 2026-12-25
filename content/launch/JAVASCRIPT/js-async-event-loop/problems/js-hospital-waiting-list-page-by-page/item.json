@@ -1,0 +1,528 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hospital-waiting-list-page-by-page",
+  "version": 1,
+  "title": "Call the next patient",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "async-generators",
+      "async-await"
+    ],
+    "patterns": [
+      "lazy-paging",
+      "for-await"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reading a paged source lazily through an async generator.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `p`. Each of the next `p` lines is one page: a count `c` and `c` names. The next line holds `q`, and the last line holds `q` numbers, the `k` of each doctor.",
+  "output_format": "For each doctor: `fetch i` when page `i` is asked for, `call name` for every name read, and at the end `seen:` with the number of names read.",
+  "constraints": "- `1 ≤ p ≤ 200`\n- `0 ≤ c ≤ 50`\n- `1 ≤ q ≤ 20`\n- `0 ≤ k ≤ 10000`\n- at most `2000` names in all",
+  "constraints_structured": [
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A doctor with `k = 0` asks for nothing: only `seen: 0` is printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-all-pages-first.js"
+      },
+      "expect": "WA",
+      "why": "Collecting every page before the first yield fetches pages nobody reads."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-empty-page-ends.js"
+      },
+      "expect": "WA",
+      "why": "An empty page does not end the list while more is true."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-fetch-ahead.js"
+      },
+      "expect": "WA",
+      "why": "Asking for the next page before yielding the current one is one fetch too early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 Asha Ravi\n0\n1 Meena\n2\n2 3\n",
+          "expected": "fetch 0\ncall Asha\ncall Ravi\nseen: 2\nfetch 0\ncall Asha\ncall Ravi\nfetch 1\nfetch 2\ncall Meena\nseen: 3\n",
+          "explanation": "The first doctor stops after two names, so page 1 is never asked for. The second needs a third name and passes over the empty page."
+        },
+        {
+          "input": "1\n2 Om Tara\n1\n5\n",
+          "expected": "fetch 0\ncall Om\ncall Tara\nseen: 2\n",
+          "explanation": "The only page has `more` false, so the list ends after two names."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n1\n3\n",
+          "note": "one empty page"
+        },
+        {
+          "input": "1\n1 A\n1\n0\n",
+          "note": "k is zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 A B\n2 C D\n3\n2 3 4\n",
+          "note": "k exactly at the end of page 0"
+        },
+        {
+          "input": "2\n1 A\n1 B\n1\n10000\n",
+          "note": "k far beyond the list"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0\n0\n0\n1 Zed\n1\n1\n",
+          "note": "empty first pages"
+        },
+        {
+          "input": "3\n1 A\n0\n0\n2\n1 2\n",
+          "note": "empty last pages"
+        },
+        {
+          "input": "3\n0\n0\n0\n1\n1\n",
+          "note": "all pages empty"
+        },
+        {
+          "input": "2\n1 A\n1 B\n4\n2 1 0 2\n",
+          "note": "every doctor starts from page 0 again"
+        },
+        {
+          "input": "2\n2 Sam Sam\n1 Sam\n1\n3\n",
+          "note": "repeated names"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 A\n1 B\n3\n0 0 0\n",
+          "note": "nobody is called"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          3,
+          4,
+          "gaps"
+        ],
+        [
+          4,
+          4,
+          2,
+          5,
+          "edges"
+        ],
+        [
+          5,
+          4,
+          3,
+          4,
+          "full"
+        ],
+        [
+          6,
+          5,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          2,
+          5,
+          "gaps"
+        ],
+        [
+          8,
+          3,
+          1,
+          6,
+          "edges"
+        ],
+        [
+          9,
+          2,
+          4,
+          4,
+          "all"
+        ],
+        [
+          10,
+          5,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          1,
+          4,
+          "none"
+        ],
+        [
+          12,
+          6,
+          3,
+          6,
+          "edges"
+        ],
+        [
+          13,
+          8,
+          2,
+          6,
+          "gaps"
+        ],
+        [
+          14,
+          3,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          7,
+          2,
+          5,
+          "full"
+        ],
+        [
+          16,
+          1,
+          6,
+          4,
+          "edges"
+        ],
+        [
+          17,
+          9,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          18,
+          5,
+          4,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          20,
+          20,
+          "edges"
+        ],
+        [
+          23,
+          40,
+          50,
+          20,
+          "full"
+        ],
+        [
+          24,
+          200,
+          30,
+          10,
+          "gaps"
+        ],
+        [
+          25,
+          200,
+          10,
+          20,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          10,
+          20,
+          "full"
+        ],
+        [
+          32,
+          200,
+          1,
+          20,
+          "edges"
+        ],
+        [
+          33,
+          200,
+          50,
+          20,
+          "gaps"
+        ],
+        [
+          34,
+          200,
+          0,
+          5,
+          "none"
+        ],
+        [
+          35,
+          200,
+          20,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A generator runs only when the reader asks for the next value, and pauses at each `yield`.",
+    "Put the `await getPage(i)` inside the loop, not before it.",
+    "Loop: fetch a page, `yield*` its names, stop when `more` is false."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total names + p)",
+      "space": "O(total names)",
+      "summary": "Fetch every page first, collect all names, then yield them; the reader waits for pages it never uses."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k + pages fetched)",
+      "space": "O(c)",
+      "summary": "A loop that fetches one page, yields its names and fetches the next only when the generator is resumed past them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does an async generator give you over an array of all results?",
+    "back": "Values are produced only when the reader asks, so later requests are never made after the reader stops."
+  },
+  "related": [
+    "js-shop-ask-every-counter-together",
+    "js-shop-payment-retry-with-waits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agla patient bulao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `p` hai. Agli `p` lines mein har ek ek page hai: count `c` aur `c` names. Agli line mein `q` hai, aur aakhri line mein `q` numbers, har doctor ka `k`.",
+      "output_format": "Har doctor ke liye: page `i` maangne par `fetch i`, har padhe naam par `call name`, aur aakhir mein `seen:` ke saath padhe naamon ki ginti.",
+      "constraints": "- `1 ≤ p ≤ 200`\n- `0 ≤ c ≤ 50`\n- `1 ≤ q ≤ 20`\n- `0 ≤ k ≤ 10000`\n- at most `2000` names in all",
+      "statement_rules": {
+        "output_when_empty": "`k = 0` wala doctor kuch nahi maangta: sirf `seen: 0` print hota hai."
+      },
+      "hints": [
+        "Generator tabhi chalta hai jab reader agli value maange, aur har `yield` par ruk jaata hai.",
+        "`await getPage(i)` ko loop ke andar rakho, usse pehle nahi.",
+        "Loop: page fetch karo, uske names `yield*` karo, `more` false ho to ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle saare pages fetch karo, sab names jama karo, phir yield karo; reader un pages ka bhi wait karta hai jo kabhi use nahi hote."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop jo ek page fetch kare, uske names yield kare, aur agla tabhi fetch kare jab generator unke aage resume ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla doctor do naam ke baad ruk jaata hai, isliye page 1 maanga hi nahi jaata. Doosre ko teesra naam chahiye aur wo khali page paar karta hai."
+            },
+            {
+              "explanation": "Ek hi page hai aur `more` false hai, isliye do naam ke baad list khatam."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saare results ke array ke mukable async generator kya deta hai?",
+        "back": "Values tabhi banti hain jab reader maange, isliye reader ke rukne ke baad aage ki requests kabhi nahi hoti."
+      }
+    }
+  }
+}

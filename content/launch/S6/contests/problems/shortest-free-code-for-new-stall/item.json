@@ -1,0 +1,661 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-free-code-for-new-stall",
+  "version": 1,
+  "title": "A code for the new fest stall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "trie",
+      "strings",
+      "bfs"
+    ],
+    "patterns": [
+      "trie",
+      "level-by-level-search",
+      "prefix-free-codes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own college fest story with our own names and tests; it uses the classic letter tree of a set of words and looks for the nearest empty place that no word covers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. Each of the next `n` lines has one code in use.",
+  "output_format": "Print the new code, or `-` if there is none.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `2 ≤ k ≤ 26`\n- every code has at least one letter, and uses only the first `k` letters\n- the total length of all codes is at most `2 · 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 26
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "min": 1,
+      "max": 200000,
+      "note": "only the first k letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every possible code clashes with a code in use, print -.",
+    "ties": "Shorter is better. Among codes of the same length, the first in dictionary order wins."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-deep-first.py"
+      },
+      "expect": "WA",
+      "why": "Walks the letter tree depth first and returns the first gap it meets, which is early in dictionary order but often not the shortest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-below-used-codes.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a longer string starting with a code in use also clashes, and searches under the end of a code."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-exact-matches.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns the first string that no code passes through or equals at its node, but treats a used code with longer codes below it as open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-test-every-string.py"
+      },
+      "expect": "TLE",
+      "why": "Tries strings one by one and compares each with every code in use, which is hundreds of millions of comparisons."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\na\nbaa\nc\nbb\nbcc\n",
+          "expected": "bab\n",
+          "explanation": "Every string starting with `a` or `c` clashes. `b`, `ba` and `bc` are beginnings of used codes, and `bb` is used. `bab` clashes with nothing."
+        },
+        {
+          "input": "3 2\nb\naa\nab\n",
+          "expected": "-\n",
+          "explanation": "Every code must start with `a` or `b`. All codes starting with `b` clash with `b`, and those starting with `a` clash with `a`, `aa` or `ab`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\na\n",
+          "note": "one code, the next letter is free"
+        },
+        {
+          "input": "1 2\nbbb\n",
+          "note": "one long code, a whole letter is free"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\na\nb\n",
+          "note": "both letters taken"
+        },
+        {
+          "input": "25 26\na\nb\nc\nd\ne\nf\ng\nh\ni\nj\nk\nl\nm\nn\no\np\nq\nr\ns\nt\nu\nv\nw\nx\ny\n",
+          "note": "26 letters, only the last is free"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\naaaa\nb\nca\n",
+          "note": "the early gap is deep and the later gap is short"
+        },
+        {
+          "input": "3 2\na\nab\nba\n",
+          "note": "a used code with longer codes under it"
+        },
+        {
+          "input": "3 2\na\na\nba\n",
+          "note": "the same code twice"
+        },
+        {
+          "input": "4 3\nabc\na\ncc\nb\n",
+          "note": "the longer code comes first in the input"
+        },
+        {
+          "input": "4 2\na\nba\nbba\nbbba\n",
+          "note": "gap only at the third letter of a chain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\naaa\naab\nab\nba\nbba\nbbb\n",
+          "note": "the codes cover everything through uneven lengths"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          "random"
+        ],
+        [
+          3,
+          5,
+          3,
+          "random"
+        ],
+        [
+          4,
+          9,
+          3,
+          "random"
+        ],
+        [
+          5,
+          8,
+          4,
+          "long"
+        ],
+        [
+          6,
+          12,
+          2,
+          "long"
+        ],
+        [
+          7,
+          7,
+          2,
+          "cover"
+        ],
+        [
+          8,
+          9,
+          3,
+          "cover"
+        ],
+        [
+          9,
+          12,
+          2,
+          "cover"
+        ],
+        [
+          10,
+          10,
+          3,
+          "cover"
+        ],
+        [
+          11,
+          8,
+          2,
+          "full"
+        ],
+        [
+          12,
+          9,
+          3,
+          "full"
+        ],
+        [
+          13,
+          14,
+          2,
+          "full"
+        ],
+        [
+          14,
+          0,
+          3,
+          "deeptrap"
+        ],
+        [
+          15,
+          0,
+          4,
+          "deeptrap"
+        ],
+        [
+          16,
+          12,
+          2,
+          "caterpillar"
+        ],
+        [
+          17,
+          14,
+          3,
+          "caterpillar"
+        ],
+        [
+          18,
+          20,
+          3,
+          "cover"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          26,
+          "random"
+        ],
+        [
+          22,
+          20000,
+          3,
+          "long"
+        ],
+        [
+          23,
+          20000,
+          2,
+          "bushy"
+        ],
+        [
+          24,
+          20000,
+          4,
+          "cover"
+        ],
+        [
+          25,
+          16000,
+          3,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          17576,
+          26,
+          "layer",
+          3,
+          1
+        ],
+        [
+          32,
+          17576,
+          26,
+          "layer",
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          33,
+          560,
+          2,
+          "caterpillar"
+        ],
+        [
+          34,
+          8192,
+          2,
+          "layer",
+          13,
+          1
+        ],
+        [
+          35,
+          200000,
+          26,
+          "one"
+        ],
+        [
+          36,
+          16000,
+          26,
+          "bushy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw all codes in use as a tree of letters. Where in this drawing is there room for a new code?",
+    "A new code is free when its last step leaves the tree, and no step before it passes the end of a code in use.",
+    "Visit the tree one length at a time, letters from `a` upwards, never going below the end of a code. The first missing letter you meet gives the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^L · n), L is the answer length",
+      "space": "O(k^L)",
+      "summary": "List all strings of length 1, then 2, and so on in dictionary order, and test each against every code in use."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S · k), S is the total length",
+      "space": "O(S · k)",
+      "summary": "Put the codes in a trie and search it level by level, never entering a node where a code ends; the first missing child is the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shortest-free-code-for-new-sta-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search goes under b, then under ba and bc. Under ba the letter b is missing, so bab is the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "node",
+          "letter",
+          "head",
+          "child",
+          "used"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Letter '{letter}' leads on and no code ends there, so search below it later.",
+            "focus": {
+              "layer": "used",
+              "at": "head"
+            }
+          },
+          "found": {
+            "caption": "Letter '{letter}' is missing here: nobody uses this path, so it ends the new code.",
+            "focus": {
+              "layer": "used",
+              "at": "head"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the first gap, at the smallest length."
+        },
+        "view": [
+          {
+            "id": "used",
+            "layer": "array",
+            "label": "letter leading to each place to search, shortest first",
+            "value": "used"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "letter",
+              "head"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n codes are used; codes clash when one begins the other. How do you find the shortest free code?",
+    "back": "Put the codes in a trie. Search level by level, letters in order, never going below a node where a code ends. The first missing child is the answer; if the search runs out, none exists."
+  },
+  "related": [
+    "bus-display-letters-before-suggestion",
+    "biggest-fruit-pile-under-old-tree",
+    "office-title-longest-rank-ladder",
+    "clerk-tray-largest-pile-of-files"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye fest stall ke liye code",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Agli `n` lines me se har ek me use ho raha ek code hai.",
+      "output_format": "Naya code print karo, ya `-` agar koi nahi hai.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `2 ≤ k ≤ 26`\n- har code me kam se kam ek letter hai, aur sirf pehle `k` letters\n- saare codes ki kul length `2 · 10^5` se zyada nahi",
+      "statement_rules": {
+        "output_when_empty": "Agar har possible code kisi use ho rahe code se takraata hai, to - print karo.",
+        "ties": "Chhota code behtar hai. Same length me dictionary order me pehla jeetta hai."
+      },
+      "hints": [
+        "Saare use ho rahe codes ko letters ke tree ki tarah banao. Is drawing me naye code ki jagah kahan hai?",
+        "Naya code tab free hai jab uska aakhri kadam tree se bahar jaaye, aur usse pehle koi kadam kisi code ke end se na guzre.",
+        "Tree ko ek-ek length karke dekho, letters `a` se upar, aur kisi code ke end ke neeche kabhi mat jao. Pehla missing letter jawab deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Length 1, phir 2, aise saare strings dictionary order me banao, aur har ek ko har code se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Codes ko trie me daalo aur level by level dhoondho, jis node par code khatam hota hai usme kabhi mat jao; pehla missing child jawab hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`a` ya `c` se shuru hone wala har string takraata hai. `b`, `ba` aur `bc` used codes ki shuruaat hain, aur `bb` use me hai. `bab` kisi se nahi takraata."
+            },
+            {
+              "explanation": "Har code `a` ya `b` se shuru hoga. `b` wale sab `b` se takraate hain, aur `a` wale `a`, `aa` ya `ab` se."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shortest-free-code-for-new-sta-run",
+          "alt": "Pehla sample. Search b ke neeche jaati hai, phir ba aur bc ke neeche. ba ke neeche letter b missing hai, to jawab bab hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Letter '{letter}' aage jaata hai aur wahan koi code khatam nahi hota, to iske neeche baad me dhoondho."
+              },
+              "found": {
+                "caption": "Letter '{letter}' yahan missing hai: is raaste par koi nahi, to naya code yahin poora hota hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse chhoti length par pehla khaali raasta."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n codes use me hain; codes tab takraate hain jab ek doosre ki shuruaat ho. Sabse chhota free code kaise nikaaloge?",
+        "back": "Codes trie me daalo. Level by level dhoondho, letters kram me, code ke end wale node ke neeche kabhi nahi. Pehla missing child jawab hai; search khatam ho jaaye to koi nahi."
+      }
+    }
+  }
+}

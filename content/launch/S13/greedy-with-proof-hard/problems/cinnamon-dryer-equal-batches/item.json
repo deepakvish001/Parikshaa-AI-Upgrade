@@ -1,0 +1,935 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cinnamon-dryer-equal-batches",
+  "version": 1,
+  "title": "One dryer, equal batches, and time to wait",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "greedy",
+      "scheduling",
+      "binary-search"
+    ],
+    "patterns": [
+      "forbidden-regions",
+      "binary-search-on-answer",
+      "backward-greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cinnamon farm with one dryer, with our own numbers and tests; it builds on the classic result about equal jobs with arrival times and deadlines, which uses regions where no job may start.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard ad hoc, constructive and games",
+      "position": 316
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `p`. Each of the next `n` lines has two integers `r_i` and `d_i` of one batch.",
+  "output_format": "Print one integer: the smallest possible value of the largest delay.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ p ≤ 10^6`\n- `0 ≤ r_i ≤ 10^9`\n- `1 ≤ d_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "r_i",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "d_i",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "can be smaller than r_i + p, then the batch is late in any case"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every batch can be dry in time, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-one-batch-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Waits only when the next start would make one coming batch late, but two or more coming batches together can also need the dryer earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-deadline-order.py"
+      },
+      "expect": "WA",
+      "why": "Dries the batches in the order of their deadlines and waits for each, although a free gap could take a batch with a later deadline."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-packs-through-the-regions.py"
+      },
+      "expect": "WA",
+      "why": "Finds the forbidden regions but still starts batches inside them when it packs backwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-region-one-minute-short.py"
+      },
+      "expect": "WA",
+      "why": "Makes every forbidden region one minute too short, so a batch may still run into the urgent one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-delay.py"
+      },
+      "expect": "TLE",
+      "why": "Tries the delays 0, 1, 2, ... one after the other, and the answer can be hundreds of millions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n0 20\n3 8\n9 13\n",
+          "expected": "1\n",
+          "explanation": "The dryer waits until minute 3 and dries batch 2 until 8. Batch 3 comes at 9 and is done at 14, one minute late. Batch 1 goes last, from 14 to 19. Batch 3 cannot be done before minute 14, so 1 is the best."
+        },
+        {
+          "input": "2 7\n2 5\n2 30\n",
+          "expected": "4\n",
+          "explanation": "Batch 1 is done at minute 9 at the earliest, and that is 4 minutes late. Batch 2 follows and is done at 16."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n3 8\n",
+          "note": "one batch in time"
+        },
+        {
+          "input": "1 5\n3 4\n",
+          "note": "one batch that is always late"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000\n1000000000 1\n1000000000 1000000000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "4 1\n0 1\n0 1\n1 2\n1 9\n",
+          "note": "the shortest batches"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n0 40\n2 10\n2 10\n",
+          "note": "starting at once blocks two urgent batches"
+        },
+        {
+          "input": "3 5\n0 14\n4 9\n14 19\n",
+          "note": "the gap is one minute too small"
+        },
+        {
+          "input": "3 5\n0 14\n4 9\n0 100\n",
+          "note": "the gap is exactly large enough"
+        },
+        {
+          "input": "4 4\n0 30\n3 11\n7 11\n9 15\n",
+          "note": "a late batch forces a wait much earlier"
+        },
+        {
+          "input": "3 3\n0 20\n8 11\n4 21\n",
+          "note": "a free gap takes the patient batch"
+        },
+        {
+          "input": "4 3\n5 8\n5 11\n5 9\n5 20\n",
+          "note": "all batches come together"
+        },
+        {
+          "input": "4 3\n0 10\n2 10\n7 10\n1 10\n",
+          "note": "all have the same deadline"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n0 4\n4 8\n8 12\n",
+          "note": "nothing is late, just in time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          "random",
+          6,
+          6
+        ],
+        [
+          2,
+          5,
+          3,
+          "random",
+          8,
+          8
+        ],
+        [
+          3,
+          6,
+          3,
+          "random",
+          10,
+          9
+        ],
+        [
+          4,
+          6,
+          4,
+          "random",
+          12,
+          12
+        ],
+        [
+          5,
+          7,
+          4,
+          "random",
+          14,
+          14
+        ],
+        [
+          6,
+          7,
+          5,
+          "random",
+          20,
+          20
+        ],
+        [
+          7,
+          7,
+          3,
+          "random",
+          6,
+          12
+        ],
+        [
+          8,
+          6,
+          1,
+          "random",
+          4,
+          3
+        ],
+        [
+          9,
+          7,
+          2,
+          "random",
+          8,
+          6
+        ],
+        [
+          10,
+          5,
+          4,
+          "gaps",
+          0,
+          1
+        ],
+        [
+          11,
+          6,
+          4,
+          "gaps",
+          0,
+          2
+        ],
+        [
+          12,
+          7,
+          4,
+          "gaps",
+          0,
+          1
+        ],
+        [
+          13,
+          7,
+          5,
+          "gaps",
+          0,
+          3
+        ],
+        [
+          14,
+          7,
+          3,
+          "gaps",
+          0,
+          0
+        ],
+        [
+          15,
+          6,
+          6,
+          "gaps",
+          0,
+          2
+        ],
+        [
+          16,
+          4,
+          4,
+          "pairs",
+          0,
+          1
+        ],
+        [
+          17,
+          7,
+          4,
+          "pairs",
+          0,
+          2
+        ],
+        [
+          18,
+          7,
+          5,
+          "pairs",
+          0,
+          3
+        ],
+        [
+          19,
+          6,
+          5,
+          "pairs",
+          0,
+          0
+        ],
+        [
+          20,
+          7,
+          3,
+          "pairs",
+          0,
+          1
+        ],
+        [
+          21,
+          6,
+          4,
+          "chain",
+          0,
+          2
+        ],
+        [
+          22,
+          7,
+          4,
+          "chain",
+          0,
+          1
+        ],
+        [
+          23,
+          7,
+          5,
+          "chain",
+          0,
+          3
+        ],
+        [
+          24,
+          7,
+          6,
+          "chain",
+          0,
+          4
+        ],
+        [
+          25,
+          6,
+          3,
+          "together",
+          5,
+          2
+        ],
+        [
+          26,
+          7,
+          4,
+          "samedue",
+          20,
+          0
+        ],
+        [
+          27,
+          7,
+          4,
+          "opposite",
+          14,
+          2
+        ],
+        [
+          28,
+          7,
+          5,
+          "opposite",
+          20,
+          0
+        ],
+        [
+          29,
+          6,
+          4,
+          "late",
+          9,
+          9
+        ],
+        [
+          30,
+          7,
+          7,
+          "random",
+          30,
+          25
+        ],
+        [
+          31,
+          7,
+          7,
+          "chain",
+          0,
+          2
+        ],
+        [
+          32,
+          7,
+          7,
+          "pairs",
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          1000000,
+          "random",
+          505000000,
+          60000000
+        ],
+        [
+          42,
+          500,
+          999983,
+          "random",
+          400000000,
+          1000000
+        ],
+        [
+          43,
+          500,
+          1000,
+          "random",
+          520000,
+          30000
+        ],
+        [
+          44,
+          500,
+          1000000,
+          "opposite",
+          480000000,
+          0
+        ],
+        [
+          45,
+          499,
+          1000000,
+          "samedue",
+          300000000,
+          0
+        ],
+        [
+          46,
+          500,
+          777777,
+          "together",
+          1000000,
+          5
+        ],
+        [
+          47,
+          500,
+          1000,
+          "random",
+          490000,
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          500,
+          1000000,
+          "gaps",
+          0,
+          100
+        ],
+        [
+          62,
+          500,
+          999999,
+          "gaps",
+          0,
+          0
+        ],
+        [
+          63,
+          500,
+          1000,
+          "gaps",
+          0,
+          10
+        ],
+        [
+          64,
+          500,
+          1000000,
+          "pairs",
+          0,
+          1000
+        ],
+        [
+          65,
+          500,
+          1000,
+          "pairs",
+          0,
+          3
+        ],
+        [
+          66,
+          500,
+          900000,
+          "chain",
+          0,
+          1000
+        ],
+        [
+          67,
+          500,
+          1000,
+          "chain",
+          0,
+          20
+        ],
+        [
+          68,
+          500,
+          1000000,
+          "chain",
+          0,
+          300000
+        ],
+        [
+          69,
+          500,
+          1000000,
+          "late",
+          100000000,
+          1000
+        ],
+        [
+          70,
+          500,
+          1,
+          "random",
+          400,
+          50
+        ],
+        [
+          71,
+          500,
+          1000000,
+          "random",
+          0,
+          0
+        ],
+        [
+          72,
+          40,
+          1000000,
+          "random",
+          30000000,
+          9000000
+        ],
+        [
+          73,
+          500,
+          1000,
+          "random",
+          510000,
+          12000
+        ],
+        [
+          74,
+          500,
+          999999,
+          "random",
+          530000000,
+          9000000
+        ],
+        [
+          75,
+          200,
+          1000,
+          "random",
+          205000,
+          9000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose a delay `x` is allowed: then every batch has a hard end `d_i + x`. Can you answer yes or no for one `x`? And why is this enough?",
+    "Always starting the ready batch with the earliest deadline fails, because a batch that starts now can block an urgent one that comes a little later. When must the dryer wait? Look at a minute `t` and the batches that come at `t` or later, and pack them as late as their deadlines allow.",
+    "If the first of those late packed batches starts at `c`, with `c < t + p`, then no batch at all may start strictly between `c - p` and `t`. Go through the arrival times from the last to the first, collect these forbidden minutes, and jump over them in every later packing. If `c < t` ever happens, `x` is too small."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n)",
+      "space": "O(n)",
+      "summary": "Try every order of the batches, start each batch as early as it can after the one before, and take the best largest delay."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2 log(answer range))",
+      "space": "O(n)",
+      "summary": "Search the delay by halving. For one delay, go through the arrivals from the last to the first, pack the batches so far backwards from every deadline, and collect the regions where no batch may start; the delay works when no packing starts before the arrival at hand."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cinnamon-dryer-equal-batches-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search halves the range of delays five times. A delay of 1 works and 0 does not.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "r",
+          "d",
+          "span",
+          "middle",
+          "works"
+        ],
+        "steps": {
+          "try": {
+            "caption": "The least delay is between {span[0]} and {span[1]}. Can all batches keep a delay of {middle}? The check says {works}.",
+            "focus": {
+              "layer": "span",
+              "at": "works + 0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "span",
+            "layer": "array",
+            "label": "smallest and largest delay that is still open",
+            "value": "span"
+          },
+          {
+            "id": "r",
+            "layer": "array",
+            "label": "minutes at which the batches come (index 0 is batch 1)",
+            "value": "r"
+          },
+          {
+            "id": "d",
+            "layer": "array",
+            "label": "minutes at which they should be dry (index 0 is batch 1)",
+            "value": "d"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "middle"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Equal jobs with arrival times and deadlines on one machine that may wait. Can all be in time?",
+    "back": "From the last arrival back, pack the jobs so far as late as possible. If the first one starts at c < r + p, no job may start in (c - p, r). Jump over these regions in later packings; if c < r, the answer is no."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "ant-nest-least-late-room",
+    "saffron-orders-smallest-serving-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek dryer, barabar batches, aur rukne ka waqt",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `p` hain. Agli `n` lines me se har ek me ek batch ke do integers `r_i` aur `d_i` hain.",
+      "output_format": "Ek integer print karo: sabse bade delay ki sabse chhoti possible value.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ p ≤ 10^6`\n- `0 ≤ r_i ≤ 10^9`\n- `1 ≤ d_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar har batch waqt par sookh sakta hai, to 0 print karo."
+      },
+      "hints": [
+        "Maan lo delay `x` allowed hai: tab har batch ka pakka ant `d_i + x` hai. Kya ek `x` ke liye haan ya na bata sakte ho? Aur itna kaafi kyun hai?",
+        "Hamesha sabse pehli deadline wala ready batch shuru karna galat ho jaata hai, kyunki abhi shuru hua batch thodi der baad aane wale urgent batch ko rok sakta hai. Dryer ko kab rukna hi hoga? Ek minute `t` lo aur wo batches jo `t` par ya baad me aate hain, aur unhe deadlines ke hisaab se jitna late ho sake utna late pack karo.",
+        "Agar un late pack hue batches me pehla `c` par shuru hota hai, aur `c < t + p` hai, to koi bhi batch `c - p` aur `t` ke theek beech me shuru nahi ho sakta. Aane ke waqt aakhri se pehle tak dekho, ye mana kiye hue minutes jama karo, aur aage ki har packing me unhe chhod kar kood jao. Agar kabhi `c < t` ho, to `x` bahut chhota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Batches ka har kram try karo, har batch ko pichhle ke baad jitni jaldi ho sake shuru karo, aur sabse achha largest delay lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Delay ko aadha karke dhoondho. Ek delay ke liye arrivals ko aakhri se pehle tak dekho, ab tak ke batches ko har deadline se ulta pack karo, aur wo regions jama karo jinme koi batch shuru nahi ho sakta; delay tab chalta hai jab koi packing us arrival se pehle shuru nahi hoti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dryer minute 3 tak rukta hai aur batch 2 ko 8 tak sukhata hai. Batch 3 minute 9 par aata hai aur 14 par poora hota hai, ek minute late. Batch 1 aakhir me jaata hai, 14 se 19. Batch 3 minute 14 se pehle poora nahi ho sakta, to 1 best hai."
+            },
+            {
+              "explanation": "Batch 1 jaldi se jaldi minute 9 par poora hota hai, aur ye 4 minute late hai. Uske baad batch 2 aata hai aur 16 par poora hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cinnamon-dryer-equal-batches-run",
+          "alt": "Pehla sample. Search delays ki range ko paanch baar aadha karti hai. Delay 1 chalta hai aur 0 nahi.",
+          "data": {
+            "steps": {
+              "try": {
+                "caption": "Sabse chhota delay {span[0]} aur {span[1]} ke beech hai. Kya saare batches {middle} ka delay rakh sakte hain? Check kehta hai {works}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar jobs, arrival time aur deadline ke saath, ek machine par jo ruk sakti hai. Kya sab waqt par ho sakte hain?",
+        "back": "Aakhri arrival se peeche jao aur ab tak ke jobs jitna late ho sake pack karo. Agar pehla c < r + p par shuru hota hai, to (c - p, r) me koi job shuru nahi ho sakta. Aage ki packing in regions ko kood jaati hai; c < r ho to jawab na hai."
+      }
+    }
+  }
+}

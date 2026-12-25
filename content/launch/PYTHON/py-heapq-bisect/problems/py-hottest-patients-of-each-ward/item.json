@@ -1,0 +1,508 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-hottest-patients-of-each-ward",
+  "version": 1,
+  "title": "The hottest patients of each ward",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "heap",
+      "dicts"
+    ],
+    "patterns": [
+      "nlargest",
+      "sort-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of picking the top k items without sorting everything.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `k`. Then `n` lines follow, each with `ward patient temp`.",
+  "output_format": "One line for each ward: the ward name, then its chosen patients, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ k ≤ 40000`\n- `950 ≤ temp ≤ 1100`\n- names have 1 to 8 lowercase letters; patient names may repeat",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "temp",
+      "type": "int",
+      "min": 950,
+      "max": 1100
+    },
+    {
+      "name": "ward",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "patient",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one reading, so there is at least one line. A ward with fewer than `k` readings shows them all.",
+    "ties": "Equal temperatures keep the order of the readings."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-name.py"
+      },
+      "expect": "WA",
+      "why": "Comparing (temperature, name) tuples lets the name decide between equal temperatures."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wards-in-name-order.py"
+      },
+      "expect": "WA",
+      "why": "The wards are printed alphabetically instead of in order of first appearance."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-one-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Scanning the whole ward for each of the k places is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\nicu ravi 1010\ngeneral sita 990\nicu gita 1030\nicu anil 1010\ngeneral om 1000\n",
+          "expected": "icu gita ravi\ngeneral om sita\n",
+          "explanation": "In icu Gita is hottest; Ravi and Anil are equal and Ravi was noted first."
+        },
+        {
+          "input": "2 3\neye tara 970\neye bina 980\n",
+          "expected": "eye bina tara\n",
+          "explanation": "The ward has only two readings, fewer than k."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na om 950\n",
+          "note": "one reading"
+        },
+        {
+          "input": "1 40000\na om 1100\n",
+          "note": "one reading large k"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\na om 950\na dev 1100\na raj 1000\n",
+          "note": "coldest and hottest"
+        },
+        {
+          "input": "2 2\nabcdefgh hgfedcba 950\nabcdefgh abcdefgh 1100\n",
+          "note": "longest names"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\na mina 1000\na zoya 1000\na asha 1000\na tara 1000\na bina 1000\n",
+          "note": "all equal, names out of order"
+        },
+        {
+          "input": "4 2\na om 1050\na raj 1000\na dev 1000\na anu 1000\n",
+          "note": "tie at the cut"
+        },
+        {
+          "input": "6 1\nzed om 1000\nbed dev 990\nzed raj 1010\nant anu 970\nbed om 995\nant om 960\n",
+          "note": "wards by turns, not alphabetical"
+        },
+        {
+          "input": "3 2\na om 1000\na om 1020\na dev 1010\n",
+          "note": "same patient name twice"
+        },
+        {
+          "input": "3 3\na om 960\na dev 980\na raj 970\n",
+          "note": "k equals the ward size"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\nd om 1000\nc om 1000\nb om 1000\na om 1000\n",
+          "note": "every ward has one patient"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          2,
+          "flat"
+        ],
+        [
+          3,
+          7,
+          2,
+          "two"
+        ],
+        [
+          4,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          9,
+          3,
+          "one"
+        ],
+        [
+          6,
+          10,
+          2,
+          "many"
+        ],
+        [
+          7,
+          10,
+          4,
+          "rising"
+        ],
+        [
+          8,
+          12,
+          3,
+          "two"
+        ],
+        [
+          9,
+          12,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          14,
+          5,
+          "flat"
+        ],
+        [
+          11,
+          15,
+          1,
+          "two"
+        ],
+        [
+          12,
+          16,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          18,
+          6,
+          "one"
+        ],
+        [
+          14,
+          20,
+          3,
+          "many"
+        ],
+        [
+          15,
+          20,
+          7,
+          "two"
+        ],
+        [
+          16,
+          25,
+          4,
+          "mix"
+        ],
+        [
+          17,
+          25,
+          2,
+          "rising"
+        ],
+        [
+          18,
+          30,
+          8,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          10,
+          "mix"
+        ],
+        [
+          22,
+          40000,
+          40000,
+          "two"
+        ],
+        [
+          23,
+          40000,
+          1,
+          "flat"
+        ],
+        [
+          24,
+          40000,
+          5,
+          "many"
+        ],
+        [
+          25,
+          39999,
+          100,
+          "rising"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          20000,
+          "one"
+        ],
+        [
+          32,
+          40000,
+          39999,
+          "one"
+        ],
+        [
+          33,
+          40000,
+          30000,
+          "mix"
+        ],
+        [
+          34,
+          40000,
+          40000,
+          "one"
+        ],
+        [
+          35,
+          36000,
+          36000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First collect the readings of each ward. A dictionary keeps the order in which its keys were added.",
+    "`heapq` has a function that returns the `k` largest items, in order.",
+    "Give `heapq.nlargest` a `key` that looks only at the temperature; then ties keep their first order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Take out the first hottest reading of a ward again and again, up to k times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Group by ward in a dictionary, then heapq.nlargest with the temperature as the key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the `k` largest items by one field, keeping ties in first order?",
+    "back": "`heapq.nlargest(k, items, key=...)`; it returns them largest first, and equal keys keep their input order."
+  },
+  "related": [
+    "py-casualty-ward-next-patient",
+    "py-post-counters-who-serves-next"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har ward ke sabse garam patients",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `k` hain. Phir `n` lines hain, har ek mein `ward patient temp`.",
+      "output_format": "Har ward ke liye ek line: ward ka naam, phir chune hue patients, space se alag.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ k ≤ 40000`\n- `950 ≤ temp ≤ 1100`\n- naam mein 1 se 8 lowercase letters hain; patient names repeat ho sakte hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hai, to kam se kam ek line hai. `k` se kam readings wala ward sab dikhata hai.",
+        "ties": "Barabar temperature readings ke order mein rehte hain."
+      },
+      "hints": [
+        "Pehle har ward ki readings jama karo. Dictionary keys ko add hone ke order mein rakhti hai.",
+        "`heapq` mein ek function hai jo `k` sabse bade items order mein deta hai.",
+        "`heapq.nlargest` ko aisa `key` do jo sirf temperature dekhe; tab ties pehle wale order mein rehti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ward ki pehli sabse garam reading baar baar nikalo, k baar tak."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dictionary mein ward se group karo, phir temperature ko key bana kar heapq.nlargest."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "icu mein Gita sabse garam hai; Ravi aur Anil barabar hain aur Ravi pehle likha gaya."
+            },
+            {
+              "explanation": "Ward mein sirf do readings hain, k se kam."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek field ke hisaab se `k` sabse bade items, ties pehle order mein, kaise nikalein?",
+        "back": "`heapq.nlargest(k, items, key=...)`; wo bade se shuru karke deta hai aur barabar keys input order mein rehti hain."
+      }
+    }
+  }
+}

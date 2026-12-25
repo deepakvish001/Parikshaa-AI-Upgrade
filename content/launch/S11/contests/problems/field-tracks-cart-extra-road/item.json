@@ -1,0 +1,764 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "field-tracks-cart-extra-road",
+  "version": 1,
+  "title": "The sweeper cart and the field tracks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "euler-paths",
+      "dsu"
+    ],
+    "patterns": [
+      "odd-degree-parity",
+      "cut-parity-on-a-line",
+      "kruskal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cart at a row of brick kilns, with our own numbers and tests; it uses the classic even-degree condition for a closed walk and joins the pieces along a line.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n m s`. The second line has `n` integers `x[1..n]` in increasing order. Each of the next `m` lines has two kilns `a b` joined by a track. A track may join a kiln to itself, and two kilns may have several tracks.",
+  "output_format": "Print one integer: the smallest road distance.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ m ≤ 3·10^4`\n- `0 ≤ x[1] < x[2] < ... < x[n] ≤ 10^9`\n- `1 ≤ s, a, b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "strictly increasing"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no tracks the cart does not have to move, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-every-kiln.py"
+      },
+      "expect": "WA",
+      "why": "Joins all kilns of the road, also those with no track that the cart never has to visit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-start.py"
+      },
+      "expect": "WA",
+      "why": "Joins only the kilns with tracks, so the drive to reach them from kiln s is not paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forced-gaps-not-joined.py"
+      },
+      "expect": "WA",
+      "why": "Pays the gaps that are driven once but does not count them as joining, so some pieces are joined twice over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-in-road-order.py"
+      },
+      "expect": "WA",
+      "why": "Joins the leftover pieces from left to right as it meets them, instead of taking the cheapest gaps first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relabel-on-every-join.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps a piece number on every kiln and rewrites the whole list at every join, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3 1\n0 2 5 9 14\n1 3\n4 5\n5 4\n",
+          "expected": "13\n",
+          "explanation": "Track 1-3 needs one road drive back, of length 5. The two tracks between 4 and 5 form a round of their own, so the cart goes there and back over the gap from 3 to 4, which costs 8."
+        },
+        {
+          "input": "3 3 2\n1 4 10\n1 2\n2 3\n3 1\n",
+          "expected": "0\n",
+          "explanation": "The three tracks already form a round through kiln 2, so the road is not needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n5\n",
+          "note": "one kiln, no track"
+        },
+        {
+          "input": "1 1 1\n0\n1 1\n",
+          "note": "one track from a kiln to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n0 1000000000\n1 2\n",
+          "note": "one track between the two ends, the largest gap"
+        },
+        {
+          "input": "4 0 3\n1 2 3 4\n",
+          "note": "no track at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 4\n0 3 4 10\n1 2\n1 2\n",
+          "note": "the start is far from every track"
+        },
+        {
+          "input": "5 4 1\n0 1 50 99 100\n1 2\n2 1\n4 5\n5 4\n",
+          "note": "an unused kiln between two pieces is only passed"
+        },
+        {
+          "input": "4 2 1\n0 1 11 12\n1 3\n2 4\n",
+          "note": "a forced gap already joins two pieces"
+        },
+        {
+          "input": "6 3 1\n0 7 8 20 21 40\n1 1\n3 4\n4 3\n",
+          "note": "three pieces, the cheap gaps must be chosen"
+        },
+        {
+          "input": "4 4 1\n0 1 999999999 1000000000\n1 2\n2 1\n3 4\n4 3\n",
+          "note": "the answer is close to twice the whole road"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2\n0 1000000000\n2 2\n",
+          "note": "the largest answer for one track"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          "random",
+          5
+        ],
+        [
+          2,
+          3,
+          2,
+          "random",
+          9
+        ],
+        [
+          3,
+          4,
+          2,
+          "random",
+          20
+        ],
+        [
+          4,
+          5,
+          3,
+          "random",
+          20
+        ],
+        [
+          5,
+          6,
+          2,
+          "random",
+          30
+        ],
+        [
+          6,
+          6,
+          4,
+          "pairs",
+          20
+        ],
+        [
+          7,
+          7,
+          3,
+          "pairs",
+          30
+        ],
+        [
+          8,
+          8,
+          4,
+          "doubles",
+          40
+        ],
+        [
+          9,
+          8,
+          3,
+          "loops",
+          40
+        ],
+        [
+          10,
+          6,
+          5,
+          "doubles",
+          12
+        ],
+        [
+          11,
+          7,
+          2,
+          "few",
+          50
+        ],
+        [
+          12,
+          8,
+          6,
+          "nested",
+          30
+        ],
+        [
+          13,
+          8,
+          5,
+          "random",
+          100
+        ],
+        [
+          14,
+          5,
+          6,
+          "random",
+          10
+        ],
+        [
+          15,
+          4,
+          1,
+          "loops",
+          1000000000
+        ],
+        [
+          16,
+          8,
+          3,
+          "nested",
+          1000000000
+        ],
+        [
+          17,
+          6,
+          3,
+          "random",
+          1000000000
+        ],
+        [
+          18,
+          2,
+          0,
+          "random",
+          4
+        ],
+        [
+          19,
+          4,
+          4,
+          "far",
+          1000000000
+        ],
+        [
+          20,
+          7,
+          4,
+          "far",
+          1000000000
+        ],
+        [
+          21,
+          8,
+          2,
+          "random",
+          60
+        ],
+        [
+          22,
+          8,
+          7,
+          "random",
+          25
+        ],
+        [
+          23,
+          7,
+          5,
+          "doubles",
+          9
+        ],
+        [
+          24,
+          8,
+          4,
+          "few",
+          8
+        ],
+        [
+          25,
+          8,
+          6,
+          "random",
+          7
+        ],
+        [
+          26,
+          6,
+          2,
+          "pairs",
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "random",
+          1000000000
+        ],
+        [
+          32,
+          30000,
+          10000,
+          "random",
+          1000000000
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "few",
+          1000000000
+        ],
+        [
+          34,
+          30000,
+          15000,
+          "pairs",
+          100000
+        ],
+        [
+          35,
+          30000,
+          30000,
+          "doubles",
+          1000000000
+        ],
+        [
+          36,
+          300,
+          100,
+          "random",
+          5000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "loops",
+          1000000000
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "pairs",
+          1000000000
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "nested",
+          1000000000
+        ],
+        [
+          44,
+          30000,
+          29999,
+          "loops",
+          30000
+        ],
+        [
+          45,
+          30000,
+          4,
+          "far",
+          1000000000
+        ],
+        [
+          46,
+          29999,
+          30000,
+          "doubles",
+          30000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the road trips as extra tracks you add. What must be true at every kiln for one closed drive to exist?",
+    "Cut the road between two neighbouring kilns. The parity of road drives across the cut is fixed by the number of odd kilns on one side.",
+    "First take every gap that must be driven once. Then the pieces that are still apart are joined by the cheapest gaps, each driven twice. Only kilns with a track, and `s`, need joining."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try driving every gap of the road 0, 1 or 2 times, and keep the cheapest choice with even degrees and everything joined."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n)",
+      "space": "O(n + m)",
+      "summary": "Drive once every gap with an odd number of odd kilns to its left, then join the remaining pieces with Kruskal, paying each gap twice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "field-tracks-cart-extra-road-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The gaps from kiln 1 to kiln 3 are driven once, and the gap from kiln 3 to kiln 4 twice.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "gap",
+          "odd",
+          "total",
+          "x"
+        ],
+        "steps": {
+          "once": {
+            "caption": "An odd number of odd kilns lie up to kiln {u}, so the gap to kiln {v} is driven once: total {total}.",
+            "focus": {
+              "layer": "x",
+              "at": "v - 1"
+            }
+          },
+          "twice": {
+            "caption": "Kilns {u} and {v} are still in different pieces, so this gap of {gap} is driven twice: total {total}.",
+            "focus": {
+              "layer": "x",
+              "at": "v - 1"
+            }
+          },
+          "later": {
+            "caption": "The gap of {gap} from kiln {u} to kiln {v} is not forced; keep it for later.",
+            "focus": {
+              "layer": "x",
+              "at": "v - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "x",
+            "layer": "array",
+            "label": "positions of the kilns",
+            "value": "x"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "odd",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Traverse every edge once in a closed walk, and you may add moves between points on a line. What is the cheapest addition?",
+    "back": "A gap with an odd number of odd-degree points on one side is used once. Count those as joins, then join the remaining needed pieces with the cheapest gaps, each used twice."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "earliest-and-latest-gate-turn",
+    "ant-nest-least-late-room",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jhaadu gaadi aur khet ke raaste",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n m s` hain. Doosri line me badhte order me `n` integers `x[1..n]` hain. Agli `m` lines me har ek me do bhatte `a b` hain jinke beech track hai. Track ek bhatte ko khud se jod sakta hai, aur do bhatton ke beech kai tracks ho sakte hain.",
+      "output_format": "Ek integer print karo: sabse kam road doori.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ m ≤ 3·10^4`\n- `0 ≤ x[1] < x[2] < ... < x[n] ≤ 10^9`\n- `1 ≤ s, a, b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Koi track nahi ho to gaadi ko hilna nahi padta, to 0 print karo."
+      },
+      "hints": [
+        "Road wale safar ko extra tracks samjho jo tum jod rahe ho. Ek band chakkar ke liye har bhatte par kya sach hona chahiye?",
+        "Do padosi bhatton ke beech road kaato. Cut ke paar road par kitni baar (even ya odd) jaana hai, ye ek taraf ke odd bhatton se tay hai.",
+        "Pehle wo saare gap lo jo ek baar chalane hi padenge. Phir jo tukde alag bache unhe sabse saste gaps se jodo, har ek do baar. Sirf track wale bhatton aur `s` ko jodna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Road ke har gap ko 0, 1 ya 2 baar chalakar dekho, aur even degree wala aur juda hua sabse sasta chunav rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jis gap ke left me odd bhatton ki ginti odd ho use ek baar chalao, phir bache tukdon ko Kruskal se jodo, har gap ka kharch dugna."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Track 1-3 ke liye ek baar road se wapas aana padta hai, lambai 5. 4 aur 5 ke beech ke do tracks ka apna chakkar hai, to gaadi 3 se 4 wale gap par jaakar lautti hai, kharch 8."
+            },
+            {
+              "explanation": "Teeno tracks pehle se bhatta 2 se hokar ek chakkar banate hain, to road ki zarurat nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "field-tracks-cart-extra-road-run",
+          "alt": "Pehla sample. Bhatta 1 se 3 tak ke gaps ek baar, aur bhatta 3 se 4 wala gap do baar chalta hai.",
+          "data": {
+            "steps": {
+              "once": {
+                "caption": "Bhatta {u} tak odd bhatton ki ginti odd hai, to bhatta {v} tak ka gap ek baar chalega: total {total}."
+              },
+              "twice": {
+                "caption": "Bhatte {u} aur {v} abhi alag tukdon me hain, to {gap} wala gap do baar chalega: total {total}."
+              },
+              "later": {
+                "caption": "Bhatta {u} se {v} ka {gap} wala gap majboori nahi; baad ke liye rakho."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har edge ek baar wala band chakkar chahiye, aur line ke points ke beech moves jod sakte ho. Sabse sasta kya jodoge?",
+        "back": "Jis gap ke ek taraf odd-degree points odd hon wo ek baar. Unhe juda maano, phir bache zaroori tukdon ko sabse saste gaps se jodo, har ek do baar."
+      }
+    }
+  }
+}

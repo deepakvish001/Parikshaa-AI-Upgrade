@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-earliest-term-plan",
+  "version": 1,
+  "title": "The earliest term for every course",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "graphs"
+    ],
+    "patterns": [
+      "topological-levels",
+      "longest-path",
+      "cycle-detection"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app builds a term-by-term study plan. A learner may take **any number** of courses in one term, but a course can be taken only when **all** its prerequisites were finished in **earlier** terms. Terms are numbered 1, 2, 3 and so on.\n\n**Table** `courses`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `course_id` | INTEGER, primary key | Not in teaching order |\n| `title` | TEXT, not null | Titles can repeat |\n\n**Table** `prerequisites` (no key; the same row can appear many times)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `course_id` | INTEGER, not null | The course |\n| `prereq_id` | INTEGER | A course that must be finished first; **NULL** is a blank row of the form and means nothing |\n\nThe course authors make mistakes: courses can require each other in a circle, directly or through others, and a course can even require itself. Such a course can **never** be taken, and neither can any course that needs it, directly or through others, even if its other prerequisites are fine.\n\n**Task:** return **every** course as `course_id`, `title`, `earliest_term`: the smallest term number in which it can be taken, or **NULL** if it can never be taken. Sort the courses that can be taken first, by `earliest_term` then `course_id`; after them the others, by `course_id`. The largest `earliest_term` is then the fewest terms needed to finish everything that can be finished.",
+  "schema_sql": "CREATE TABLE courses (\n  course_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL\n);\nCREATE TABLE prerequisites (\n  course_id INTEGER NOT NULL REFERENCES courses(course_id),\n  prereq_id INTEGER REFERENCES courses(course_id)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Python Basics'), (2, 'Data Structures'), (3, 'Algorithms'), (4, 'Spoken English');INSERT INTO prerequisites VALUES (2, 1), (3, 2);",
+      "expected": "1\tPython Basics\t1\n4\tSpoken English\t1\n2\tData Structures\t2\n3\tAlgorithms\t3\n",
+      "explanation": "Python Basics and Spoken English need nothing (term 1). Data Structures follows in term 2 and Algorithms in term 3."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Python Basics'), (2, 'Maths for ML'), (3, 'Data Structures'), (4, 'Machine Learning'), (5, 'Cloud Labs'), (6, 'DevOps'), (7, 'Capstone');INSERT INTO prerequisites VALUES (3, 1), (4, 2), (4, 3), (5, 6), (6, 5), (6, 1), (7, 6);",
+      "expected": "1\tPython Basics\t1\n2\tMaths for ML\t1\n3\tData Structures\t2\n4\tMachine Learning\t3\n5\tCloud Labs\tNULL\n6\tDevOps\tNULL\n7\tCapstone\tNULL\n",
+      "explanation": "Machine Learning needs Maths for ML (term 1) and Data Structures (term 2), so it waits for term 3. Cloud Labs and DevOps require each other, and Capstone needs DevOps, so none of the three can ever be taken."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "blank-rows",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Course 1'), (2, 'Course 2'), (3, 'Course 3');INSERT INTO prerequisites VALUES (1, NULL), (2, NULL), (2, 1), (3, NULL);"
+    },
+    {
+      "id": "uneven-paths",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO courses VALUES (8, 'Course 8'), (3, 'Course 3'), (5, 'Course 5'), (9, 'Course 9'), (2, 'Course 2'), (7, 'Course 7');INSERT INTO prerequisites VALUES (3, 8), (5, 3), (9, 5), (9, 8), (2, 8), (2, 3), (7, 8);"
+    },
+    {
+      "id": "repeated-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Course 1'), (2, 'Course 2'), (3, 'Course 3'), (4, 'Course 4');INSERT INTO prerequisites VALUES (2, 1), (2, 1), (3, 2), (3, 2), (3, 1), (4, 3), (4, 3);"
+    },
+    {
+      "id": "behind-a-cycle",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Course 1'), (2, 'Course 2'), (3, 'Course 3'), (4, 'Course 4'), (5, 'Course 5'), (6, 'Course 6');INSERT INTO prerequisites VALUES (2, 3), (3, 4), (4, 2), (5, 4), (5, 1), (6, 5), (6, 1);"
+    },
+    {
+      "id": "requires-itself",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Course 1'), (2, 'Course 2'), (3, 'Course 3');INSERT INTO prerequisites VALUES (2, 2), (2, 1), (3, 1);"
+    },
+    {
+      "id": "one-course",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO courses VALUES (42, 'Course 42');"
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "gen": {
+        "src": "import sys\nn = int(sys.stdin.readline())\nprint('INSERT INTO courses VALUES ' + ','.join(f\"({k}, 'Step {k}')\" for k in range(1, n + 1)) + ';')\nprint('INSERT INTO prerequisites VALUES ' + ','.join(f\"({k}, {k - 1})\" for k in range(2, n + 1)) + ';')\n",
+        "args": "150"
+      }
+    },
+    {
+      "id": "big-catalogue",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 250 0"
+      }
+    },
+    {
+      "id": "big-catalogue-with-cycles",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 250 3"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-remove-stuck-first.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-shortest-path.sql"
+      },
+      "why": "Takes the shortest path, so a course opens as soon as one of its chains is done."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-cycle-check.sql"
+      },
+      "why": "Caps the recursion but never turns a capped walk into NULL, so courses behind a cycle get a large term number."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-prerequisites.sql"
+      },
+      "why": "Counts all prerequisites plus one, as if only one course could be taken per term."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-the-loop.sql"
+      },
+      "why": "Marks only the courses on a cycle, not the courses that need them."
+    }
+  ],
+  "starter": "-- course_id, title, earliest_term (NULL if it can never be taken).\n-- Takeable courses first, by term then id; then the rest by id.\nSELECT course_id, title, 1 AS earliest_term\nFROM courses\nORDER BY course_id;",
+  "hints": [
+    "A course's term is one more than the **latest** term among its prerequisites. Think of the longest chain that ends at the course, not the shortest.",
+    "A recursive CTE can produce (`course_id`, term) pairs: every course at term 1, then each dependent one term later. On a circle this never ends, so how long can an honest chain be?",
+    "An honest chain has at most as many courses as the table. Let the walk go one step past that with `UNION`; a course whose `MAX(term)` is larger than the number of courses is stuck on or behind a circle."
+  ],
+  "approaches": [
+    {
+      "name": "Bounded longest path",
+      "summary": "Walk from every course, stop just past the number of courses, and treat that overflow as impossible."
+    },
+    {
+      "name": "Remove stuck courses first",
+      "summary": "Find cycles with a transitive closure, drop them and everything that needs them, then take the longest path in what is left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Earliest term for each course in a prerequisite graph that may have cycles?",
+    "back": "Term = longest chain ending at the course. Recursive (course, term) with UNION, stop once term passes COUNT(courses). MAX(term) over the limit means on or behind a cycle."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har course ka sabse pehla term",
+      "stem": "Ek learning app term-by-term study plan banata hai. Learner ek term mein **kitne bhi** courses le sakta hai, par koi course tabhi liya ja sakta hai jab uske **saare** prerequisites **pehle** ke terms mein khatam ho chuke hon. Terms 1, 2, 3 aur aage number hote hain.\n\n**Table** `courses`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `course_id` | INTEGER, primary key | Padhane ke order mein nahi |\n| `title` | TEXT, not null | Titles repeat ho sakte hain |\n\n**Table** `prerequisites` (koi key nahi; ek hi row kai baar aa sakti hai)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `course_id` | INTEGER, not null | Course |\n| `prereq_id` | INTEGER | Woh course jo pehle khatam karna hai; **NULL** form ki khali row hai aur uska koi matlab nahi |\n\nCourse authors galtiyan karte hain: courses ek dusre ko ghera bana kar maang sakte hain, seedhe ya dusron ke through, aur koi course khud ko bhi maang sakta hai. Aisa course **kabhi nahi** liya ja sakta, aur na woh course jise iski zaroorat hai, seedhe ya dusron ke through, chahe uske baaki prerequisites theek hon.\n\n**Kaam:** **har** course ko `course_id`, `title`, `earliest_term` ke saath lautao: sabse chhota term number jisme woh liya ja sakta hai, ya **NULL** agar kabhi nahi liya ja sakta. Pehle liye ja sakne wale courses, `earliest_term` phir `course_id` se sort; unke baad baaki, `course_id` se. Tab sabse bada `earliest_term` hi woh kam se kam terms hain jinme saare liye ja sakne wale courses khatam ho sakte hain.",
+      "hints": [
+        "Kisi course ka term uske prerequisites ke **sabse late** term se ek zyada hota hai. Course par khatam hone wali sabse lambi chain socho, sabse chhoti nahi.",
+        "Recursive CTE (`course_id`, term) pairs bana sakta hai: har course term 1 par, phir har dependent ek term baad. Ghere par yeh kabhi khatam nahi hota, to ek sahi chain kitni lambi ho sakti hai?",
+        "Sahi chain mein table ke courses se zyada courses nahi ho sakte. Walk ko `UNION` ke saath usse ek kadam aage tak jane do; jis course ka `MAX(term)` courses ki ginti se bada hai woh ghere par ya uske peechhe atka hai."
+      ],
+      "approaches": [
+        {
+          "name": "Bounded longest path",
+          "summary": "Har course se walk karo, courses ki ginti ke theek aage ruko, aur us overflow ko namumkin maano."
+        },
+        {
+          "name": "Remove stuck courses first",
+          "summary": "Transitive closure se cycles dhoondo, unhe aur unhe maangne walon ko hatao, phir bache hue graph mein sabse lamba path lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Cycle ho sakne wale prerequisite graph mein har course ka sabse pehla term?",
+        "back": "Term = course par khatam hone wali sabse lambi chain. Recursive (course, term) UNION ke saath, term COUNT(courses) paar kare to ruko. Limit se bada MAX(term) matlab cycle par ya uske peechhe."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-farid-gul-isha-chain",
+  "version": 1,
+  "title": "Farid, Gul, Hamid and Isha",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "family-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Farid is the father of Gul. Gul is the sister of Hamid. Hamid is the father of Isha. There are no half-siblings. What is Farid to Isha?",
+  "options": [
+    "Maternal grandfather",
+    "Great-grandfather",
+    "Paternal grandfather",
+    "Paternal uncle"
+  ],
+  "correct": 2,
+  "explanation": "### Understand\nThree links join Farid to Isha. One link is between a sister and a brother, so it stays in the same generation.\n\n### Plan\nDraw the tree: parents above children, siblings side by side.\n\n### Solve\n1. Farid is above Gul.\n2. Gul and Hamid are full siblings, so Farid is also **Hamid's father**.\n3. Hamid is Isha's father, so Farid is the father of Isha's father: her **paternal grandfather**.\n\n### Check\nThe link to Isha goes through her father, so \"Maternal grandfather\" is wrong. Gul and Hamid share one generation, so \"Great-grandfather\" counts one level too many. \"Paternal uncle\" would need Farid to be Hamid's brother, but he is Hamid's father.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "took Hamid to be Isha's mother's side, though Hamid is her father"
+    },
+    {
+      "option": 1,
+      "mistake": "counted Gul to Hamid as one more generation"
+    },
+    {
+      "option": 3,
+      "mistake": "put Farid in the same generation as Hamid"
+    }
+  ],
+  "time_target_sec": 40,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\nout = set()\nfor s, p in worlds({\"Farid\": 0, \"Gul\": 1, \"Hamid\": 1, \"Isha\": 2}, {\"Farid\": \"M\", \"Gul\": \"F\", \"Hamid\": \"M\"}):\n    if p[\"Gul\"][0] != \"Farid\" or not sib(p, \"Gul\", \"Hamid\") or p[\"Isha\"][0] != \"Hamid\": continue\n    out.add(rel(s, p, (), \"Farid\", \"Isha\"))\nassert out == {\"paternal grandfather\"}, out\nprint(json.dumps({\"answer\": \"Paternal grandfather\"}))\n",
+  "revision_card": {
+    "front": "Does a brother-sister link change the generation?",
+    "back": "No. Siblings sit on the same level of the tree."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Farid, Gul, Hamid aur Isha",
+      "stem": "Farid, Gul ka pita hai. Gul, Hamid ki behen hai. Hamid, Isha ka pita hai. Koi half-sibling nahi hai. Farid, Isha ka kya lagta hai?",
+      "options": [
+        "Maternal grandfather",
+        "Great-grandfather",
+        "Paternal grandfather",
+        "Paternal uncle"
+      ],
+      "explanation": "### Samjho\nFarid se Isha tak teen kadiyan hain. Ek kadi behen aur bhai ki hai, isliye wahan peedhi nahi badalti.\n\n### Plan\nTree banao: maa-baap upar, bachche neeche, bhai-behen saath-saath.\n\n### Hal\n1. Farid, Gul se upar hai.\n2. Gul aur Hamid sage bhai-behen hain, isliye Farid **Hamid ka bhi pita** hai.\n3. Hamid, Isha ka pita hai, to Farid Isha ke pita ka pita hai: **dada (paternal grandfather)**.\n\n### Jaancho\nIsha tak ka raasta uske pita se jaata hai, isliye \"Maternal grandfather\" galat hai. Gul aur Hamid ek hi peedhi me hain, to \"Great-grandfather\" ek level zyada ginta hai. \"Paternal uncle\" ke liye Farid ko Hamid ka bhai hona padta, par woh uska pita hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Hamid ko maa ki taraf ka maan liya, jabki woh pita hai"
+        },
+        {
+          "option": 1,
+          "mistake": "Gul se Hamid ko ek aur peedhi gin liya"
+        },
+        {
+          "option": 3,
+          "mistake": "Farid ko Hamid ki peedhi me rakh diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya bhai-behen ki kadi se peedhi badalti hai?",
+        "back": "Nahi. Bhai-behen tree me ek hi level par hote hain."
+      }
+    }
+  }
+}

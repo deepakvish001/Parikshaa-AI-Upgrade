@@ -1,0 +1,647 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "turning-counter-queue-families",
+  "version": 1,
+  "title": "The counter line that turns around",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "queues",
+      "design"
+    ],
+    "patterns": [
+      "deque",
+      "run-length-blocks",
+      "lazy-reverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a temple prasad counter whose window moves to the other end of the line; a double ended queue of family blocks with a direction flag.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `q`, the number of commands. Each of the next `q` lines is one command: `JOIN name k`, `SERVE k`, `QUIT k`, `TURN` or `FRONT`.",
+  "output_format": "Print one line for every command, as described above.",
+  "constraints": "- `1 ≤ q ≤ 40000`\n- `1 ≤ k ≤ 10^9`\n- `name` is 1 to 10 small English letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "On an empty line, FRONT and TURN print EMPTY, and SERVE or QUIT print NOT ENOUGH."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-merge-on-join.cpp"
+      },
+      "expect": "WA",
+      "why": "Always makes a new group, so FRONT shows too few people when a family joins right behind itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-serves-what-it-can.cpp"
+      },
+      "expect": "WA",
+      "why": "Serves whoever is there when fewer than k people wait, instead of refusing and changing nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-people.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of people in 32 bits, which overflows after a few large families."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-person-at-a-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Removes people one by one, which is up to 10^14 steps for large families."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nJOIN rao 3\nJOIN sen 2\nTURN\nJOIN rao 4\nSERVE 3\nFRONT\nSERVE 10\n",
+          "expected": "3\n5\nsen\n9\nrao\nrao 6\nNOT ENOUGH\n",
+          "explanation": "After TURN the rao family is at the back, so the 4 newcomers join it and make 7. Serving 3 takes both sen and one rao."
+        },
+        {
+          "input": "8\nFRONT\nJOIN ali 1\nJOIN bose 5\nQUIT 2\nTURN\nFRONT\nQUIT 4\nTURN\n",
+          "expected": "EMPTY\n1\n6\n4\nbose\nbose 3\n0\nEMPTY\n",
+          "explanation": "Two bose members leave from the back. After TURN, bose is at the front with 3. Then all 4 people leave."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nFRONT\n",
+          "note": "one command on an empty line"
+        },
+        {
+          "input": "2\nSERVE 1\nQUIT 1\n",
+          "note": "serve from an empty line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nJOIN a 5\nSERVE 5\nFRONT\nTURN\n",
+          "note": "exactly as many as wait"
+        },
+        {
+          "input": "4\nJOIN abcdefghij 1000000000\nJOIN abcdefghij 1000000000\nJOIN abcdefghij 1000000000\nFRONT\n",
+          "note": "the largest k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nJOIN a 2\nTURN\nJOIN a 3\nFRONT\nTURN\nFRONT\n",
+          "note": "merge at the front end after a turn"
+        },
+        {
+          "input": "8\nJOIN a 1\nJOIN b 1\nJOIN a 2\nFRONT\nTURN\nFRONT\nSERVE 3\nFRONT\n",
+          "note": "same family in two separate groups"
+        },
+        {
+          "input": "6\nJOIN x 4\nSERVE 5\nQUIT 5\nFRONT\nQUIT 4\nSERVE 1\n",
+          "note": "refusals change nothing"
+        },
+        {
+          "input": "6\nJOIN p 2\nJOIN q 2\nSERVE 2\nFRONT\nTURN\nTURN\n",
+          "note": "the last served person ends a group exactly"
+        },
+        {
+          "input": "7\nTURN\nJOIN a 2\nJOIN b 1\nFRONT\nSERVE 3\nJOIN c 1\nFRONT\n",
+          "note": "join after the line became empty while turned"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nJOIN a 100000\nJOIN b 100000\nQUIT 100000\nSERVE 100001\nTURN\nSERVE 100000\nTURN\nFRONT\n",
+          "note": "every kind of output line, with refusals between them"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          "one"
+        ],
+        [
+          4,
+          12,
+          "turny"
+        ],
+        [
+          5,
+          15,
+          "small"
+        ],
+        [
+          6,
+          20,
+          "turny"
+        ],
+        [
+          7,
+          25,
+          "small"
+        ],
+        [
+          8,
+          30,
+          "one"
+        ],
+        [
+          9,
+          30,
+          "turny"
+        ],
+        [
+          10,
+          40,
+          "small"
+        ],
+        [
+          11,
+          50,
+          "turny"
+        ],
+        [
+          12,
+          60,
+          "small"
+        ],
+        [
+          13,
+          6,
+          "turny"
+        ],
+        [
+          14,
+          7,
+          "one"
+        ],
+        [
+          15,
+          35,
+          "small"
+        ],
+        [
+          16,
+          45,
+          "turny"
+        ],
+        [
+          17,
+          55,
+          "one"
+        ],
+        [
+          18,
+          60,
+          "turny"
+        ],
+        [
+          19,
+          20,
+          "small"
+        ],
+        [
+          20,
+          18,
+          "one"
+        ],
+        [
+          21,
+          40,
+          "turny"
+        ],
+        [
+          22,
+          50,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random"
+        ],
+        [
+          32,
+          40000,
+          "huge"
+        ],
+        [
+          33,
+          40000,
+          "many"
+        ],
+        [
+          34,
+          39999,
+          "random"
+        ],
+        [
+          35,
+          40000,
+          "turny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "huge"
+        ],
+        [
+          42,
+          40000,
+          "huge"
+        ],
+        [
+          43,
+          39999,
+          "huge"
+        ],
+        [
+          44,
+          40000,
+          "huge"
+        ],
+        [
+          45,
+          40000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "People of one family next to each other can be stored as one pair of name and count.",
+    "Turning the line does not need to move anyone. What changes is which end you call the front.",
+    "Keep a double ended queue of groups, a flag for the direction, and the total number of people. Every group is removed only once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total people) per command",
+      "space": "O(total people)",
+      "summary": "Keep a list with one name for every person, and cut or reverse it for each command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) amortised per command",
+      "space": "O(q)",
+      "summary": "Keep a double ended queue of family groups and a flag that says which end is the front. Never move the groups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "turning-counter-queue-families-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two families join, the line turns, one family merges at the new back, and three people are served.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "name",
+          "names",
+          "counts",
+          "people",
+          "k",
+          "turned",
+          "last"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Family {name} joined with {k}, so {people} people wait.",
+            "focus": {
+              "layer": "names",
+              "at": "0"
+            }
+          },
+          "turn": {
+            "caption": "The line turns around: the other end is now the front. No group moves.",
+            "focus": {
+              "layer": "names",
+              "at": "0"
+            }
+          },
+          "serve": {
+            "caption": "Served from family {last}, {k} more still to serve.",
+            "focus": {
+              "layer": "counts",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "The last line says NOT ENOUGH, because only 6 people remain."
+        },
+        "view": [
+          {
+            "id": "names",
+            "layer": "queue",
+            "label": "family of each group",
+            "value": "names"
+          },
+          {
+            "id": "counts",
+            "layer": "queue",
+            "label": "people in each group",
+            "value": "counts"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "people"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A queue of families that must also reverse and remove from both ends. What do you store?",
+    "back": "A deque of (name, count) groups, a direction flag and the total. Turning flips the flag. Check the total before removing. O(1) amortised."
+  },
+  "related": [
+    "carrom-turn-queue",
+    "cyber-cafe-undo-redo",
+    "mess-line-about-turn",
+    "lab-terminal-cd-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter ki line jo ulti ho jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `q` hai, commands ki ginti. Agli `q` lines me har ek me ek command hai: `JOIN name k`, `SERVE k`, `QUIT k`, `TURN` ya `FRONT`.",
+      "output_format": "Har command ke liye ek line print karo, jaisa upar likha hai.",
+      "constraints": "- `1 ≤ q ≤ 40000`\n- `1 ≤ k ≤ 10^9`\n- `name` is 1 to 10 small English letters",
+      "statement_rules": {
+        "output_when_empty": "Khaali line par FRONT aur TURN EMPTY print karte hain, aur SERVE ya QUIT NOT ENOUGH."
+      },
+      "hints": [
+        "Saath saath khade ek family ke logon ko naam aur ginti ke ek jode me rakh sakte ho.",
+        "Line ulti karne ke liye kisi ko hilana nahi padta. Bas ye badalta hai ki aage kaun sa sira hai.",
+        "Groups ka double ended queue rakho, direction ka ek flag, aur logon ki total ginti. Har group sirf ek baar hatta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har aadmi ka ek naam wali list rakho, aur har command par use kaato ya ulta karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Family groups ka double ended queue aur ek flag rakho jo batata hai ki aage kaun sa sira hai. Groups ko kabhi hilao mat."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "TURN ke baad rao family peeche hai, to 4 naye log usme jud kar 7 ho jaate hain. 3 serve karne me dono sen aur ek rao jaata hai."
+            },
+            {
+              "explanation": "Peeche se do bose chale jaate hain. TURN ke baad 3 wala bose aage hai. Phir saare 4 log chale jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "turning-counter-queue-families-run",
+          "alt": "Pehla sample. Do families judti hain, line ulti hoti hai, naye peeche ek family merge hoti hai, aur teen log serve hote hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Family {name} ke {k} log jude, ab line me {people} log hain."
+              },
+              "turn": {
+                "caption": "Line ulti hui: ab doosra sira aage hai. Koi group nahi hila."
+              },
+              "serve": {
+                "caption": "Family {last} se serve kiya, abhi {k} aur baaki hain."
+              }
+            },
+            "end": {
+              "caption": "Aakhri line NOT ENOUGH hai, kyunki sirf 6 log bache hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Families ki queue jo ulti bhi ho aur dono siron se log hataye. Kya store karoge?",
+        "back": "(name, count) groups ka deque, direction ka flag aur total. Turn par sirf flag palto. Hatane se pehle total check karo. O(1) amortised."
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
+import type { StageTestKind } from "@parikshaa/core/browser";
 import type { RunOutcome } from "../api.ts";
 import type { CodeLang } from "./code-language.ts";
 import type { PracticeClient, Problem, ReadingOptions, Submission, Verdict, VisualDoc } from "../practice/client.ts";
@@ -19,6 +20,8 @@ export interface TestCalls {
 export interface TestWork {
   /** The attempt. */
   readonly id: string;
+  /** What the words call it. */
+  readonly kind: StageTestKind;
   /** Its time is up or the learner ended it: its editorials are open, and nothing more is taken. */
   readonly over: boolean;
   /** Its page (`stage-tests/attempts/<id>`): the way back, and what its problems' addresses start with. */
@@ -82,6 +85,7 @@ export function keepTestLang(site: string, lang: CodeLang): void {
  */
 export interface KeptTest {
   readonly id: string;
+  readonly kind: StageTestKind;
   readonly title: string;
   readonly endsAt: number;
 }
@@ -94,7 +98,7 @@ export function keptTest(site: string, now = Date.now()): KeptTest | null {
   try {
     const kept = JSON.parse(localStorage.getItem(keyOf(site)) ?? "null") as Partial<KeptTest> | null;
     if (typeof kept?.id !== "string" || typeof kept.title !== "string" || typeof kept.endsAt !== "number" || kept.endsAt < now - DAY_MS) return null;
-    return { id: kept.id, title: kept.title, endsAt: kept.endsAt };
+    return { id: kept.id, kind: kept.kind === "contest" ? "contest" : "test", title: kept.title, endsAt: kept.endsAt };
   } catch {
     return null;
   }

@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-seat-row-and-number",
+  "version": 1,
+  "title": "Row and seat for the usher's list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "strings",
+      "sorting"
+    ],
+    "patterns": [
+      "substring-split"
+    ],
+    "extra": [
+      "instr",
+      "cast"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The ushers at Chitra Talkies want the tickets of a show listed row by row, seat by seat. The booking system stores the seat as one piece of text.\n\n**Table** `tickets`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ticket_id` | INTEGER, primary key | |\n| `seat_code` | TEXT | Row letters, a hyphen, then the seat number, such as `'C-7'` or `'AA-12'`; **NULL for a standing ticket** |\n\nA row label has one or two capital letters. A seat number is from 1 to 99, with no leading zero.\n\n**Task:** for every ticket **with a seat**, return `ticket_id`, `row_label` (the letters) and `seat_no` (the number, as an integer). Sort by `row_label` as text (so `A`, `AA`, `B`), then `seat_no` as a number, then `ticket_id`.",
+  "schema_sql": "CREATE TABLE tickets (\n  ticket_id INTEGER PRIMARY KEY,\n  seat_code TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO tickets VALUES (1, 'C-14'), (2, 'A-11'), (3, 'C-10'), (4, 'B-12');",
+      "explanation": "A-11 is split into row A and seat 11. Row A comes first, then B, then row C with seat 10 before seat 14."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO tickets VALUES (1, 'D-5'), (2, 'D-3'), (3, 'B-8');",
+      "explanation": "Row B comes before row D; inside D, seat 3 comes before seat 5."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "standing",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO tickets VALUES (1, NULL), (2, 'A-1'), (3, NULL), (4, 'B-2');"
+    },
+    {
+      "id": "two-letter-rows",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tickets VALUES (1, 'AA-4'), (2, 'B-1'), (3, 'A-9'), (4, 'AA-12'), (5, 'BB-99');"
+    },
+    {
+      "id": "ten-and-two",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tickets VALUES (1, 'E-10'), (2, 'E-2'), (3, 'E-1'), (4, 'E-21'), (5, 'E-3');"
+    },
+    {
+      "id": "same-seat",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO tickets VALUES (9, 'F-6'), (2, 'F-6'), (5, 'F-6'), (1, 'F-7');"
+    },
+    {
+      "id": "same-number-across-rows",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO tickets VALUES (4, 'B-3'), (3, 'A-3'), (2, 'AA-3'), (1, 'B-3');"
+    },
+    {
+      "id": "only-standing",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO tickets VALUES (1, NULL);"
+    },
+    {
+      "id": "full-house",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 400"
+      }
+    },
+    {
+      "id": "all-week",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "58 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-trim-sets.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-fixed-positions.sql"
+      },
+      "why": "Assumes the row label is always one letter."
+    },
+    {
+      "src": {
+        "$file": "wrong-sort-by-code.sql"
+      },
+      "why": "Sorting the raw text puts seat 10 before seat 2."
+    },
+    {
+      "src": {
+        "$file": "wrong-keeps-standing.sql"
+      },
+      "why": "Keeps standing tickets, which have no seat."
+    }
+  ],
+  "starter": "-- ticket_id, row_label, seat_no for tickets that have a seat.\nSELECT ticket_id, seat_code AS row_label, 0 AS seat_no\nFROM tickets;",
+  "hints": [
+    "The hyphen tells you where the letters end. Do not count on the letters being one character long.",
+    "`instr(seat_code, '-')` gives the position of the hyphen; `substr` can take what is before and after it.",
+    "`substr(seat_code, 1, instr(seat_code,'-') - 1)` is the row, `CAST(substr(seat_code, instr(seat_code,'-') + 1) AS INTEGER)` is the seat. Filter out NULL and sort by the two new columns."
+  ],
+  "approaches": [
+    {
+      "name": "Cut at the hyphen",
+      "summary": "Find the hyphen with instr, take both sides with substr and cast the number."
+    },
+    {
+      "name": "Trim away one side",
+      "summary": "RTRIM the digits and hyphen to leave the letters; LTRIM the letters and hyphen to leave the digits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you split a code like AA-12 when the parts have different lengths?",
+    "back": "Find the separator with instr, take substr before and after it, and CAST the digits so that 2 sorts before 10."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Usher ki list ke liye row aur seat",
+      "stem": "Chitra Talkies ke ushers ko show ke tickets row dar row, seat dar seat chahiye. Booking system seat ko ek hi text mein rakhta hai.\n\n**Table** `tickets`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ticket_id` | INTEGER, primary key | |\n| `seat_code` | TEXT | Row ke letters, ek hyphen, phir seat number, jaise `'C-7'` ya `'AA-12'`; **standing ticket ke liye NULL** |\n\nRow label mein ek ya do capital letters hote hain. Seat number 1 se 99 tak hota hai, aage zero ke bina.\n\n**Kaam:** **seat wale** har ticket ke liye `ticket_id`, `row_label` (letters) aur `seat_no` (number, integer ki tarah) return karo. Pehle `row_label` se text ki tarah sort karo (yaani `A`, `AA`, `B`), phir `seat_no` se number ki tarah, phir `ticket_id` se.",
+      "hints": [
+        "Hyphen batata hai ki letters kahan khatam hote hain. Ye mat maano ki letters ek hi character ke hain.",
+        "`instr(seat_code, '-')` hyphen ki position deta hai; `substr` usse pehle aur baad ka hissa le sakta hai.",
+        "Row hai `substr(seat_code, 1, instr(seat_code,'-') - 1)`, seat hai `CAST(substr(seat_code, instr(seat_code,'-') + 1) AS INTEGER)`. NULL hatao aur dono naye columns se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "Cut at the hyphen",
+          "summary": "instr se hyphen dhoondo, substr se dono taraf ka hissa lo aur number ko cast karo."
+        },
+        {
+          "name": "Trim away one side",
+          "summary": "RTRIM se digits aur hyphen hatao to letters bachte hain; LTRIM se letters aur hyphen hatao to digits bachte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "AA-12 jaise code ko kaise todein jab hisson ki length alag-alag ho?",
+        "back": "instr se separator dhoondo, substr se pehle aur baad ka hissa lo, aur digits ko CAST karo taaki 2, 10 se pehle aaye."
+      }
+    }
+  }
+}

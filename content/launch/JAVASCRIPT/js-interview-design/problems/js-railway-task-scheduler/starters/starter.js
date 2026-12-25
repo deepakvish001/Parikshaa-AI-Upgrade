@@ -1,0 +1,30 @@
+// Write the class Scheduler.
+class Scheduler {
+  now() {}
+  schedule(id, delay, priority, fn) {}
+  cancel(id) {}
+  runUntil(t) {}
+}
+
+const rows = require("fs").readFileSync(0, "utf8").split("\n");
+const q = Number(rows[0]);
+const cabin = new Scheduler();
+const out = [];
+const cancel = (id) => out.push("cancel " + id + (cabin.cancel(id) === true ? " yes" : " no"));
+const report = (id) => () => out.push(id + " " + cabin.now());
+for (let i = 1; i <= q; i++) {
+  const w = rows[i].split(" ");
+  if (w[0] === "add") {
+    const [, id, delay, p, what, c, d, r] = w;
+    cabin.schedule(id, Number(delay), Number(p), () => {
+      report(id)();
+      if (what === "spawn") cabin.schedule(c, Number(d), Number(r), report(c));
+      else if (what === "kill") cancel(c);
+    });
+  } else if (w[0] === "cancel") cancel(w[1]);
+  else {
+    cabin.runUntil(cabin.now() + Number(w[1]));
+    out.push("now " + cabin.now());
+  }
+}
+console.log(out.join("\n"));

@@ -1,0 +1,557 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-library-deep-clone-cycles",
+  "version": 1,
+  "title": "A spare copy of the catalogue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "objects",
+      "maps-and-sets"
+    ],
+    "patterns": [
+      "deep-clone",
+      "memoised-traversal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own library story and tests; the classic idea of a deep copy that survives cycles and shared references.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines describe containers `0` to `n-1`; container `0` is the catalogue. A line is a type (`O` object, `C` card, `A` array, `M` map, `S` set), a count `k`, and then `k` entries. For `O` and `C` an entry is a key and a value, for `M` a key value and a value, for `A` and `S` one value. A value is a number such as `7`, or `@j`, which means container `j`. Then `q` lines hold `i x`.",
+  "output_format": "The original, then the copy, then one line `shared s`. To print a structure, containers are numbered in the order they are first met, starting from the catalogue as `0` and reading level by level. First a line with their number, then one line for each: type, count, entries, with `@j` using these new numbers. The change numbers `i` use the same numbering of the copy, taken before any change.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `0 ≤ q ≤ 200`\n- at most `3000` entries in all\n- `0 ≤ x, number ≤ 1000`\n- keys of an object or card are words of lowercase letters, never `new`; keys of one map and members of one set are all different",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty container is printed with count `0`; with `q = 0` both structures are alike."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keys-not-copied.js"
+      },
+      "expect": "WA",
+      "why": "The keys of a map are put into the copy as they are, so an object used as a key stays the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-loses-the-class.js"
+      },
+      "expect": "WA",
+      "why": "Every object is rebuilt as a plain object, so a card stops being a card."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-set-members-shared.js"
+      },
+      "expect": "WA",
+      "why": "A set is copied by its members only one level deep."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-map-remembered-late.js"
+      },
+      "expect": "RE",
+      "why": "A map is remembered only after it is filled, so a loop through a map never ends."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\nO 2 books @1 again @1\nA 2 7 @2\nO 1 back @0\n1 5\n2 9\n",
+          "expected": "3\nO 2 books @1 again @1\nA 2 7 @2\nO 1 back @0\n3\nO 2 books @1 again @1\nA 3 7 @2 5\nO 2 back @0 new 9\nshared 0\n",
+          "explanation": "`books` and `again` are the same array, and the last object points back to the start. The copy keeps both facts, and the two changes touch only the copy."
+        },
+        {
+          "input": "3 1\nM 1 @1 @2\nC 1 id 4\nS 2 @1 8\n1 6\n",
+          "expected": "3\nM 1 @1 @2\nC 1 id 4\nS 2 @1 8\n3\nM 1 @1 @2\nC 2 id 4 new 6\nS 2 @1 8\nshared 0\n",
+          "explanation": "A card is used as a key of the map and is also a member of the set. Its copy is one card, used in both places."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\nO 0\n",
+          "note": "one empty object"
+        },
+        {
+          "input": "1 1\nA 0\n0 3\n",
+          "note": "one empty array, one change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nA 2 @0 @0\n0 1\n",
+          "note": "an array that holds itself"
+        },
+        {
+          "input": "1 1\nM 1 @0 @0\n0 2\n",
+          "note": "a map that is its own key and value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\nC 1 next @1\nC 1 next @0\n0 4\n",
+          "note": "a card as the root"
+        },
+        {
+          "input": "3 2\nS 1 @1\nS 2 @2 3\nS 1 @0\n1 3\n2 5\n",
+          "note": "a set inside a set"
+        },
+        {
+          "input": "2 1\nA 3 @1 @1 @1\nM 0\n1 7\n",
+          "note": "one empty map shared three times"
+        },
+        {
+          "input": "3 0\nM 1 1 @1\nM 1 @2 @0\nM 0\n",
+          "note": "a loop through two maps"
+        },
+        {
+          "input": "2 1\nM 1 5 @1\nA 1 2\n0 5\n",
+          "note": "a change that overwrites a reference in a map"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\nO 1 a 1\nA 1 @0\nA 0\nS 0\n3 1\n",
+          "note": "containers nothing points to are not printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          4,
+          "shared"
+        ],
+        [
+          5,
+          6,
+          2,
+          "shared"
+        ],
+        [
+          6,
+          5,
+          3,
+          "ring"
+        ],
+        [
+          7,
+          7,
+          3,
+          "ring"
+        ],
+        [
+          8,
+          4,
+          3,
+          "self"
+        ],
+        [
+          9,
+          6,
+          4,
+          "self"
+        ],
+        [
+          10,
+          6,
+          3,
+          "arrays"
+        ],
+        [
+          11,
+          6,
+          3,
+          "objects"
+        ],
+        [
+          12,
+          6,
+          3,
+          "maps"
+        ],
+        [
+          13,
+          7,
+          3,
+          "maps"
+        ],
+        [
+          14,
+          6,
+          3,
+          "sets"
+        ],
+        [
+          15,
+          7,
+          4,
+          "sets"
+        ],
+        [
+          16,
+          6,
+          4,
+          "cards"
+        ],
+        [
+          17,
+          7,
+          3,
+          "cards"
+        ],
+        [
+          18,
+          8,
+          0,
+          "mix"
+        ],
+        [
+          19,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          21,
+          8,
+          5,
+          "tree"
+        ],
+        [
+          22,
+          8,
+          3,
+          "chain"
+        ],
+        [
+          23,
+          8,
+          3,
+          "star"
+        ],
+        [
+          24,
+          9,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          200,
+          "mix"
+        ],
+        [
+          32,
+          500,
+          200,
+          "shared"
+        ],
+        [
+          33,
+          500,
+          100,
+          "ring"
+        ],
+        [
+          34,
+          400,
+          200,
+          "cards"
+        ],
+        [
+          35,
+          500,
+          200,
+          "maps"
+        ],
+        [
+          36,
+          500,
+          200,
+          "sets"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          200,
+          "maps"
+        ],
+        [
+          42,
+          500,
+          200,
+          "chain"
+        ],
+        [
+          43,
+          500,
+          0,
+          "shared"
+        ],
+        [
+          44,
+          500,
+          200,
+          "self"
+        ],
+        [
+          45,
+          500,
+          200,
+          "arrays"
+        ],
+        [
+          46,
+          500,
+          200,
+          "star"
+        ],
+        [
+          47,
+          500,
+          200,
+          "objects"
+        ],
+        [
+          48,
+          500,
+          200,
+          "tree"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A second visit to the same container must not build a second copy.",
+    "Remember, for each old container, its new one, and look there first.",
+    "Put the empty new container into that memory **before** you fill it; then a loop finds it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e * n)",
+      "space": "O(n)",
+      "summary": "Keep a list of pairs of old and new containers and search it from the start at every value."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + e)",
+      "space": "O(n)",
+      "summary": "A Map from old container to new one, filled before the children are copied, gives one copy each and ends every loop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a deep copy survive loops and shared values?",
+    "back": "Keep a `Map` from each old container to its copy, and store the empty copy there before filling it."
+  },
+  "related": [
+    "js-mess-shelf-lru-cache",
+    "js-hostel-slip-template-engine"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Catalogue ki spare copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines containers `0` se `n-1` batati hain; container `0` catalogue hai. Har line mein type (`O` object, `C` card, `A` array, `M` map, `S` set), ginti `k`, aur phir `k` entries hain. `O` aur `C` ki entry ek key aur ek value hai, `M` ki entry ek key value aur ek value, `A` aur `S` ki entry ek value. Value ek number jaise `7` hai, ya `@j`, matlab container `j`. Phir `q` lines mein `i x` hain.",
+      "output_format": "Pehle original, phir copy, phir ek line `shared s`. Structure print karte waqt containers ko usi order mein number milta hai jismein wo pehli baar dikhte hain, catalogue `0` se shuru karke level by level. Pehle unki ginti ki line, phir har ek ki line: type, ginti, entries, jahan `@j` mein yahi naye numbers hote hain. Change ke numbers `i` copy ki isi numbering se hain, kisi bhi change se pehle li hui.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `0 ≤ q ≤ 200`\n- kul milakar zyada se zyada `3000` entries\n- `0 ≤ x, number ≤ 1000`\n- object ya card ki keys lowercase letters ke words hain, kabhi `new` nahi; ek map ki keys aur ek set ke members sab alag hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali container ginti `0` ke saath print hota hai; `q = 0` ho to dono structures ek jaise hain."
+      },
+      "hints": [
+        "Usi container par doosri baar aane se doosri copy nahi banni chahiye.",
+        "Har purane container ke liye uska naya container yaad rakho, aur sabse pehle wahin dekho.",
+        "Khaali naya container us memory mein **bharne se pehle** daalo; tab loop use dhoondh leta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Purane aur naye containers ke pairs ki list rakho aur har value par use shuru se dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purane se naye container ka Map, jo bachchon ko copy karne se pehle bhara jaata hai, har ek ki ek hi copy deta hai aur har loop rok deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`books` aur `again` ek hi array hain, aur aakhri object wapas shuruaat ko point karta hai. Copy dono baatein rakhti hai, aur dono changes sirf copy mein hote hain."
+            },
+            {
+              "explanation": "Ek card map ki key hai aur set ka member bhi. Uski copy ek hi card hai jo dono jagah lagta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Deep copy loops aur shared values ko kaise jhelti hai?",
+        "back": "Har purane container se uski copy tak ka `Map` rakho, aur khaali copy ko bharne se pehle hi usmein daal do."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-museum-vlsm-ticketing",
+  "version": 1,
+  "title": "VLSM plan for a museum's counters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "ip-addressing-and-subnets",
+  "tags": {
+    "topics": [
+      "ip-addressing-and-subnets"
+    ],
+    "patterns": [
+      "vlsm"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A museum divides 192.168.30.0/24 by VLSM. Needs (hosts, router interface included): guides 25, galleries 100, tickets 10, offices 50. Each gets the smallest subnet that fits. Blocks are given from the lowest address, largest need first. Which subnet do the guides get?",
+  "options": [
+    "192.168.30.0/27",
+    "192.168.30.128/27",
+    "192.168.30.160/27",
+    "192.168.30.192/27"
+  ],
+  "correct": 3,
+  "explanation": "Sort by need: galleries 100, offices 50, guides 25, tickets 10. Each block must be a power of two with room for 2 reserved addresses.\n\n1. Galleries: 100 + 2 → 128 addresses (/25): 192.168.30.0 to .127.\n2. Offices: 50 + 2 → 64 addresses (/26): .128 to .191.\n3. Guides: 25 + 2 → 32 addresses (/27): **192.168.30.192/27**, .192 to .223.\n4. Tickets: 10 + 2 → 16 addresses (/28): .224 to .239.\n\n192.168.30.0/27 ignores the largest-first order. 192.168.30.128/27 is where the offices must start, so it forgets their 50 hosts. 192.168.30.160/27 would mean the offices got just 32 addresses, too few for 50 hosts.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "allotted in the order listed, with the guides first"
+    },
+    {
+      "option": 1,
+      "mistake": "skipped the offices block and gave guides the next block after the galleries"
+    },
+    {
+      "option": 2,
+      "mistake": "gave the offices only a /27 before the guides"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json, ipaddress\nneeds = {\"guides\": 25, \"galleries\": 100, \"tickets\": 10, \"offices\": 50}\nnxt = int(ipaddress.ip_address(\"192.168.30.0\")); got = {}\nfor name, h in sorted(needs.items(), key=lambda kv: -kv[1]):\n    size = 1\n    while size < h + 2: size *= 2\n    assert nxt % size == 0\n    got[name] = f\"{ipaddress.ip_address(nxt)}/{32 - size.bit_length() + 1}\"\n    nxt += size\nassert nxt <= int(ipaddress.ip_address(\"192.168.30.255\")) + 1\nprint(json.dumps({\"answer\": got[\"guides\"]}))\n",
+  "revision_card": {
+    "front": "VLSM order?",
+    "back": "Largest need first, each in the smallest power-of-two block with 2 spare addresses, so every block stays aligned."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Museum ke counters ka VLSM plan",
+      "stem": "Ek museum 192.168.30.0/24 ko VLSM se baantta hai. Zaroorat (hosts, router interface samet): guides 25, galleries 100, tickets 10, offices 50. Har ek ko sabse chhota fit hone wala subnet milta hai. Block sabse chhote address se diye jaate hain, sabse badi zaroorat pehle. Guides ko kaun sa subnet milega?",
+      "options": [
+        "192.168.30.0/27",
+        "192.168.30.128/27",
+        "192.168.30.160/27",
+        "192.168.30.192/27"
+      ],
+      "explanation": "Zaroorat ke hisaab se lagao: galleries 100, offices 50, guides 25, tickets 10. Har block power of two ho aur 2 reserved address ki jagah ho.\n\n1. Galleries: 100 + 2 → 128 address (/25): 192.168.30.0 se .127.\n2. Offices: 50 + 2 → 64 address (/26): .128 se .191.\n3. Guides: 25 + 2 → 32 address (/27): **192.168.30.192/27**, .192 se .223.\n4. Tickets: 10 + 2 → 16 address (/28): .224 se .239.\n\n192.168.30.0/27 sabse-badi-pehle wala order nahi maanta. 192.168.30.128/27 wahan se shuru hota hai jahan offices ko aana hai, yaani unke 50 host bhool gaye. 192.168.30.160/27 ka matlab offices ko sirf 32 address mile, jo 50 host ke liye kam hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "list ke order me baanta, guides ko pehle"
+        },
+        {
+          "option": 1,
+          "mistake": "offices ka block chhod diya aur galleries ke turant baad guides ko de diya"
+        },
+        {
+          "option": 2,
+          "mistake": "guides se pehle offices ko sirf /27 de diya"
+        }
+      ],
+      "revision_card": {
+        "front": "VLSM ka order?",
+        "back": "Sabse badi zaroorat pehle, har ek 2 extra address wale sabse chhote power-of-two block me, taaki har block aligned rahe."
+      }
+    }
+  }
+}

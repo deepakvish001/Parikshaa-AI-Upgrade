@@ -1,0 +1,734 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "book-exchange-pairs-within-weakest-link",
+  "version": 1,
+  "title": "Libraries that can swap whole collections",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "graphs",
+      "union-find",
+      "binary-indexed-tree"
+    ],
+    "patterns": [
+      "offline-queries",
+      "dsu",
+      "small-to-large",
+      "range-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of libraries swapping collections over a tree of van routes, with our own numbers and tests; adding links from strongest to weakest and counting across two merging groups is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 709
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `books[1], ..., books[n]`. Then `n - 1` lines follow, each with `u v c`.",
+  "output_format": "Print one integer, the number of pairs.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ books[i] ≤ 10^5`\n- `0 ≤ c ≤ 10^5`\n- `1 ≤ u, v ≤ n`, the routes form one tree",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "books",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "links",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "n - 1 triples u v c"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no pair can swap, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-adds-weakest-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds routes from the smallest value upwards, so each pair is judged by the strongest route on its path instead of the weakest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-smaller-difference.py"
+      },
+      "expect": "WA",
+      "why": "Demands a difference below the route value, though a difference equal to it is allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inserts-while-counting.py"
+      },
+      "expect": "WA",
+      "why": "Puts each size into the larger group right after counting it, so pairs inside the smaller group are counted a second time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-upper-side.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the sizes from x up to x + c and forgets the libraries with fewer books."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-from-every-library.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole tree from each library, about 4.5 times 10^8 pairs at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n5 9 6 20\n1 2 4\n2 3 3\n3 4 15\n",
+          "expected": "4\n",
+          "explanation": "Pairs (1,2), (1,3), (2,3) and (3,4) work. Pair (2,4) differs by 11, but its path has a route of value 3."
+        },
+        {
+          "input": "3\n1 10 2\n1 2 5\n2 3 5\n",
+          "expected": "1\n",
+          "explanation": "Libraries 1 and 3 differ by 1 and can swap through library 2, although neither can swap with library 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one library"
+        },
+        {
+          "input": "2\n1 100\n1 2 5\n",
+          "note": "two libraries too far apart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 100000\n2 1 99999\n",
+          "note": "difference equal to the route value"
+        },
+        {
+          "input": "4\n6 6 6 6\n1 2 0\n2 3 0\n3 4 0\n",
+          "note": "routes of value zero and equal sizes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n10 20 30 40\n1 2 100\n2 3 15\n3 4 100\n",
+          "note": "a weak route in the middle of a path"
+        },
+        {
+          "input": "5\n1000 1 2 3 4\n1 2 10\n1 3 10\n1 4 10\n1 5 10\n",
+          "note": "a star whose centre matches nobody"
+        },
+        {
+          "input": "5\n5 90 7 91 6\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n",
+          "note": "the middle size is the large one"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n1 2 1\n2 3 2\n3 4 3\n4 5 4\n5 6 5\n",
+          "note": "strong routes listed last"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n1 2 9\n2 3 9\n4 5 9\n5 6 9\n3 4 1\n",
+          "note": "two clusters joined by a route of value one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n3 3 3 3 3 3\n1 2 100000\n1 3 100000\n1 4 100000\n1 5 100000\n1 6 100000\n",
+          "note": "every pair works"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random",
+          "tiny"
+        ],
+        [
+          2,
+          6,
+          "random",
+          "small"
+        ],
+        [
+          3,
+          7,
+          "path",
+          "tiny"
+        ],
+        [
+          4,
+          7,
+          "path",
+          "small"
+        ],
+        [
+          5,
+          8,
+          "star",
+          "tiny"
+        ],
+        [
+          6,
+          9,
+          "binary",
+          "tiny"
+        ],
+        [
+          7,
+          10,
+          "comb",
+          "small"
+        ],
+        [
+          8,
+          11,
+          "halves",
+          "small"
+        ],
+        [
+          9,
+          12,
+          "random",
+          "same"
+        ],
+        [
+          10,
+          9,
+          "random",
+          "wide"
+        ],
+        [
+          11,
+          9,
+          "random",
+          "all"
+        ],
+        [
+          12,
+          9,
+          "random",
+          "order"
+        ],
+        [
+          13,
+          13,
+          "random",
+          "weak"
+        ],
+        [
+          14,
+          14,
+          "binary",
+          "small"
+        ],
+        [
+          15,
+          15,
+          "path",
+          "order"
+        ],
+        [
+          16,
+          16,
+          "comb",
+          "tiny"
+        ],
+        [
+          17,
+          18,
+          "random",
+          "small"
+        ],
+        [
+          18,
+          20,
+          "halves",
+          "tiny"
+        ],
+        [
+          19,
+          22,
+          "star",
+          "small"
+        ],
+        [
+          20,
+          25,
+          "path",
+          "wide"
+        ],
+        [
+          21,
+          30,
+          "random",
+          "tiny"
+        ],
+        [
+          22,
+          30,
+          "binary",
+          "wide"
+        ],
+        [
+          23,
+          40,
+          "random",
+          "small"
+        ],
+        [
+          24,
+          2,
+          "path",
+          "tiny"
+        ],
+        [
+          25,
+          3,
+          "star",
+          "small"
+        ],
+        [
+          26,
+          21,
+          "halves",
+          "order"
+        ],
+        [
+          27,
+          35,
+          "random",
+          "small"
+        ],
+        [
+          28,
+          50,
+          "random",
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "random",
+          "wide"
+        ],
+        [
+          42,
+          30000,
+          "random",
+          "small"
+        ],
+        [
+          43,
+          30000,
+          "binary",
+          "wide"
+        ],
+        [
+          44,
+          30000,
+          "comb",
+          "order"
+        ],
+        [
+          45,
+          30000,
+          "random",
+          "weak"
+        ],
+        [
+          46,
+          30000,
+          "halves",
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "path",
+          "order"
+        ],
+        [
+          52,
+          30000,
+          "path",
+          "all"
+        ],
+        [
+          53,
+          30000,
+          "halves",
+          "all"
+        ],
+        [
+          54,
+          30000,
+          "star",
+          "order"
+        ],
+        [
+          55,
+          30000,
+          "binary",
+          "tiny"
+        ],
+        [
+          56,
+          30000,
+          "random",
+          "same"
+        ],
+        [
+          57,
+          30000,
+          "path",
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What decides a pair is the weakest route between them. Which routes should you add first, so that this value is known the moment two libraries get connected?",
+    "Add routes from the largest `c` to the smallest. When a route joins two groups, it is the weakest one for every pair across them.",
+    "For each size in the smaller group, count the sizes of the larger group inside `[x - c, x + c]`. A sorted list does it, or note the two positions and answer all such counts later with a Fenwick tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "From every library walk the whole tree, carry the smallest route value along and compare the two sizes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n log n)",
+      "summary": "Add routes from strongest to weakest with a union-find, and for every library of the smaller group count the fitting sizes in the larger one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "book-exchange-pairs-within-wea-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Routes are added from the strongest, and each join counts the fitting pairs across the two groups.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "c",
+          "total",
+          "a",
+          "b",
+          "books"
+        ],
+        "steps": {
+          "pair": {
+            "caption": "A library with {x} books counts its matches within {c} in the other group: total is now {total}.",
+            "focus": {
+              "layer": "books",
+              "at": "a"
+            }
+          },
+          "join": {
+            "caption": "The route of value {c} has joined two groups.",
+            "focus": {
+              "layer": "books",
+              "at": "b"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of pairs that can swap."
+        },
+        "view": [
+          {
+            "id": "books",
+            "layer": "array",
+            "label": "books of each library (index 0 is not used)",
+            "value": "books"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs (a, b) with |x_a - x_b| at most the smallest edge on their tree path. How?",
+    "back": "Add edges from largest to smallest. The new edge is the minimum for all cross pairs. For each x of the smaller group count the larger group inside [x-c, x+c]."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "shared-trench-from-any-substation",
+    "partner-libraries-reachable-within-fare-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poora collection adla-badli karne wali libraries",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `books[1], ..., books[n]` hain. Phir `n - 1` lines hain, har ek me `u v c`.",
+      "output_format": "Ek integer print karo, pairs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ books[i] ≤ 10^5`\n- `0 ≤ c ≤ 10^5`\n- `1 ≤ u, v ≤ n`, the routes form one tree",
+      "statement_rules": {
+        "output_when_empty": "Jab koi pair swap na kar sake, to 0 print karo."
+      },
+      "hints": [
+        "Kisi pair ka faisla unke beech ka sabse kamzor route karta hai. Kaunse routes pehle jodein ki connect hote hi ye value pata ho?",
+        "Routes sabse bade `c` se sabse chhote tak jodo. Jab koi route do groups jodta hai, to wahi un dono ke aar-paar har pair ka sabse kamzor route hai.",
+        "Chhote group ke har size ke liye bade group me `[x - c, x + c]` wale sizes gino. Sorted list se ho jaata hai, ya positions note karke saare counts baad me Fenwick tree se nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har library se poora tree ghoomo, saath me sabse chhoti route value rakho aur dono sizes compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Union-find se routes mazboot se kamzor ki taraf jodo, aur chhote group ki har library ke liye bade group me fit hone wale sizes gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pairs (1,2), (1,3), (2,3) aur (3,4) chalte hain. Pair (2,4) ka fark 11 hai, par uske path me value 3 wala route hai."
+            },
+            {
+              "explanation": "Libraries 1 aur 3 ka fark 1 hai aur wo library 2 se hokar swap kar sakti hain, chahe koi bhi library 2 ke saath swap na kar sake."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "book-exchange-pairs-within-wea-run",
+          "alt": "Pehla sample. Routes sabse mazboot se jodte hain, aur har join dono groups ke aar-paar fit pairs ginta hai.",
+          "data": {
+            "steps": {
+              "pair": {
+                "caption": "{x} kitaabon wali library doosre group me {c} ke andar wale matches ginti hai: total ab {total}."
+              },
+              "join": {
+                "caption": "Value {c} wale route ne do groups jod diye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: swap kar sakne wale pairs ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise pairs (a, b) gino jahan |x_a - x_b| unke tree path ke sabse chhote edge se zyada na ho.",
+        "back": "Edges bade se chhote jodo. Naya edge har cross pair ka minimum hai. Chhote group ke har x ke liye bade group me [x-c, x+c] wale gino."
+      }
+    }
+  }
+}

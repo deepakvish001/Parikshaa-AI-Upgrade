@@ -1,0 +1,507 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-scoreboard-memmove-memset-tape",
+  "version": 1,
+  "title": "The farm fair scoreboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "memory-functions",
+      "arrays"
+    ],
+    "patterns": [
+      "memmove",
+      "memset",
+      "overlap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of shifting blocks of an array that overlap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` scores. Then `q` lines follow: `I p k v`, `D p k v`, `C from to len` or `P p`.",
+  "output_format": "For every `P p` the score at position `p` on its own line. After the last line of input, all `n` scores on one line.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ p < n`, `0 ≤ k ≤ 1000000000`\n- `from + len ≤ n`, `to + len ≤ n`, `from, to, len ≥ 0`\n- scores and `v` are from `-1000` to `1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The final line with `n` scores is always printed."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-memset-with-value.c"
+      },
+      "expect": "WA",
+      "why": "memset writes the value into every byte, so an int cell does not get the value."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-copies-left-to-right.c"
+      },
+      "expect": "WA",
+      "why": "A plain loop from the front overwrites cells before it has read them."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-one-place-at-a-time.c"
+      },
+      "expect": "TLE",
+      "why": "Inserts the k cells one by one and moves the whole tail every time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n4 8 2 9 5\nI 1 2 0\nP 3\nD 0 1 0\n",
+          "expected": "8\n0 0 8 2 0\n",
+          "explanation": "After the insert the board is `4 0 0 8 2`, so position 3 holds 8. Removing the first score moves the rest left and puts 0 at the end."
+        },
+        {
+          "input": "5 3\n1 2 3 4 5\nC 0 1 4\nI 3 100 7\nP 1\n",
+          "expected": "1\n1 1 2 7 7\n",
+          "explanation": "The copy gives `1 1 2 3 4`: every old value is read before it is overwritten. The insert asks for more places than are left, so positions 3 and 4 get 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\nI 0 1 -3\n",
+          "note": "one cell, insert"
+        },
+        {
+          "input": "1 2\n5\nI 0 0 9\nD 0 0 9\n",
+          "note": "one cell, insert nothing and delete nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 2 3 4\nI 2 1000000000 6\nD 1 1000000000 -6\n",
+          "note": "k far past the end"
+        },
+        {
+          "input": "4 2\n1 2 3 4\nC 0 0 4\nC 4 0 0\n",
+          "note": "copy of the whole board onto itself and of nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n1 2 3 4 5 6\nC 2 0 4\n",
+          "note": "overlap to the left"
+        },
+        {
+          "input": "6 1\n1 2 3 4 5 6\nC 0 2 4\n",
+          "note": "overlap to the right"
+        },
+        {
+          "input": "5 1\n9 9 9 9 9\nI 0 3 1\n",
+          "note": "fill value 1"
+        },
+        {
+          "input": "5 2\n1 2 3 4 5\nD 4 1 100\nP 4\n",
+          "note": "delete at the last place"
+        },
+        {
+          "input": "5 3\n1 2 3 4 5\nI 2 1 -1\nP 2\nD 1 2 1000\n",
+          "note": "fill with minus one, then a large value"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n-1000 0 1000\nP 0\nP 2\nP 1\n",
+          "note": "only prints"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          6,
+          "copy"
+        ],
+        [
+          6,
+          6,
+          6,
+          "copy"
+        ],
+        [
+          7,
+          7,
+          6,
+          "delete"
+        ],
+        [
+          8,
+          8,
+          6,
+          "delete"
+        ],
+        [
+          9,
+          5,
+          6,
+          "insert"
+        ],
+        [
+          10,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          9,
+          9,
+          "wide"
+        ],
+        [
+          14,
+          10,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          5,
+          "insert"
+        ],
+        [
+          16,
+          8,
+          4,
+          "copy"
+        ],
+        [
+          17,
+          10,
+          10,
+          "wide"
+        ],
+        [
+          18,
+          3,
+          8,
+          "delete"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          100000,
+          500,
+          "copy"
+        ],
+        [
+          23,
+          100000,
+          500,
+          "delete"
+        ],
+        [
+          24,
+          1000,
+          500,
+          "wide"
+        ],
+        [
+          25,
+          50000,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          500,
+          "insert"
+        ],
+        [
+          32,
+          100000,
+          500,
+          "insert"
+        ],
+        [
+          33,
+          99999,
+          500,
+          "insert"
+        ],
+        [
+          34,
+          80000,
+          500,
+          "insert"
+        ],
+        [
+          35,
+          100000,
+          500,
+          "insert"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of the standard block copies is safe when the source and the target share cells?",
+    "`memmove` counts bytes, not cells. First cut `k` down to `n - p`.",
+    "`memset` writes the same byte everywhere, so for an `int` value such as `5` you need your own loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(1)",
+      "summary": "Shift the board by one place, `k` times over."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per operation",
+      "space": "O(1)",
+      "summary": "Move the surviving block once with `memmove`, then fill the freed places in a loop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you use memmove, and what can memset fill an int array with?",
+    "back": "memmove is for blocks that may overlap; memset sets bytes, so for int it is safe only for 0 (and -1), other values need a loop."
+  },
+  "related": [
+    "c-badge-strncpy-and-strcat",
+    "c-bus-ticket-snprintf-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisan mele ka scoreboard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` scores hain. Phir `q` lines hain: `I p k v`, `D p k v`, `C from to len` ya `P p`.",
+      "output_format": "Har `P p` ke liye position `p` ka score apni alag line mein. Input ki aakhri line ke baad saare `n` scores ek line mein.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ p < n`, `0 ≤ k ≤ 1000000000`\n- `from + len ≤ n`, `to + len ≤ n`, `from, to, len ≥ 0`\n- scores aur `v` `-1000` se `1000` tak hain",
+      "statement_rules": {
+        "output_when_empty": "`n` scores wali aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "Standard block copy mein se kaunsa tab safe hai jab source aur target ke cells saanjhe hon?",
+        "`memmove` bytes ginta hai, cells nahi. Pehle `k` ko ghata kar `n - p` tak lao.",
+        "`memset` har jagah same byte likhta hai, isliye `5` jaisi `int` value ke liye apna loop chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Board ko ek jagah khisakao, aur ye `k` baar karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bachne wale block ko `memmove` se ek hi baar khisakao, phir khaali jagahon ko loop se bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Insert ke baad board `4 0 0 8 2` hai, to position 3 par 8 hai. Pehla score hatane par baaki left khisakte hain aur end mein 0 aata hai."
+            },
+            {
+              "explanation": "Copy se `1 1 2 3 4` banta hai: har purani value overwrite hone se pehle padhi jaati hai. Insert bachi jagah se zyada maangta hai, to positions 3 aur 4 mein 7 aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "memmove kab use karte hain, aur memset se int array mein kya bhar sakte ho?",
+        "back": "memmove un blocks ke liye hai jo overlap kar sakte hain; memset bytes set karta hai, isliye int mein wo sirf 0 (aur -1) ke liye safe hai, baaki ke liye loop."
+      }
+    }
+  }
+}

@@ -1,0 +1,520 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-festival-tent-startup-log",
+  "version": 1,
+  "title": "What the tents say first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "static-members",
+      "initialisation",
+      "inheritance"
+    ],
+    "patterns": [
+      "initialisation-order",
+      "static-final",
+      "constructor-override"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own festival story and tests; the classic puzzle of class loading and constructor order in Java.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is a command:\n\n- `tent`: run `new Tent()`.\n- `light b`: run `new LightTent(b)`.\n- `rows`: read `LightTent.ROWS`, then print `rows <value>`.\n- `made`: read `Tent.made`, then print `made <value>`.\n- `shared`: read `LightTent.made`, then print `shared <value>`.\n- `lit`: read `LightTent.lit`, then print `lit <value>`.",
+  "output_format": "All lines in the order they are printed, from your classes and from the program.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ b ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints at least one line."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-hooks-set-in-constructor.java"
+      },
+      "expect": "WA",
+      "why": "`hooks` gets its value in the constructor, so it is not a constant and `show` sees 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-rows-not-final.java"
+      },
+      "expect": "WA",
+      "why": "Without `final` the field is no constant, so reading it loads both classes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-show-after-fields.java"
+      },
+      "expect": "WA",
+      "why": "The light tent's line is printed at the end of its own constructor, where all fields already have values."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-block-above-ropes.java"
+      },
+      "expect": "WA",
+      "why": "The instance block stands above `ropes`, so it runs before `tie` and sees 0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nmade\ntent\nshared\n",
+          "expected": "load Tent\nmade 0\nblock Tent\nshow 1\nend Tent 1\nshared 1\n",
+          "explanation": "Reading `Tent.made` loads `Tent`. `LightTent.made` is the same field of `Tent`, so `LightTent` is still not loaded."
+        },
+        {
+          "input": "2\nrows\nlight 9\n",
+          "expected": "rows 12\nload Tent\nload LightTent\nblock Tent\nshow 1 0 4 0\nend Tent 1\ntie\nblock LightTent 4 6\nend LightTent 1 9 4 6\n",
+          "explanation": "`ROWS` is a constant, so nothing is loaded for it. Inside the `Tent` constructor `bulbs` and `ropes` are still 0, but the constant `hooks` already reads 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrows\n",
+          "note": "only the constant"
+        },
+        {
+          "input": "1\ntent\n",
+          "note": "one plain tent"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlight 1000\n",
+          "note": "largest bulbs"
+        },
+        {
+          "input": "2\nlight 1\nlight 1\n",
+          "note": "smallest bulbs twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nlit\nlit\n",
+          "note": "lit first loads both"
+        },
+        {
+          "input": "3\nshared\nlit\nshared\n",
+          "note": "shared first loads only the parent"
+        },
+        {
+          "input": "4\ntent\nlight 5\nlit\nmade\n",
+          "note": "plain tent before the first light"
+        },
+        {
+          "input": "3\nlight 5\ntent\nshared\n",
+          "note": "light first then plain tent"
+        },
+        {
+          "input": "4\nrows\nlight 7\nrows\nmade\n",
+          "note": "rows after everything"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nrows\nrows\nrows\nrows\n",
+          "note": "every line is the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "quiet"
+        ],
+        [
+          4,
+          4,
+          "parent"
+        ],
+        [
+          5,
+          4,
+          "lights"
+        ],
+        [
+          6,
+          5,
+          "late"
+        ],
+        [
+          7,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          "quiet"
+        ],
+        [
+          10,
+          6,
+          "parent"
+        ],
+        [
+          11,
+          8,
+          "late"
+        ],
+        [
+          12,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          "lights"
+        ],
+        [
+          14,
+          7,
+          "late"
+        ],
+        [
+          15,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          "quiet"
+        ],
+        [
+          17,
+          12,
+          "parent"
+        ],
+        [
+          18,
+          12,
+          "mix"
+        ],
+        [
+          19,
+          4,
+          "mix"
+        ],
+        [
+          20,
+          9,
+          "late"
+        ],
+        [
+          21,
+          5,
+          "lights"
+        ],
+        [
+          22,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          "mix"
+        ],
+        [
+          42,
+          1000,
+          "late"
+        ],
+        [
+          43,
+          1000,
+          "lights"
+        ],
+        [
+          44,
+          1000,
+          "parent"
+        ],
+        [
+          45,
+          900,
+          "mix"
+        ],
+        [
+          46,
+          800,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          "mix"
+        ],
+        [
+          52,
+          2,
+          "late"
+        ],
+        [
+          53,
+          3,
+          "late"
+        ],
+        [
+          54,
+          1000,
+          "quiet"
+        ],
+        [
+          55,
+          1000,
+          "lights"
+        ],
+        [
+          56,
+          1000,
+          "late"
+        ],
+        [
+          57,
+          1000,
+          "mix"
+        ],
+        [
+          58,
+          5,
+          "quiet"
+        ],
+        [
+          59,
+          4,
+          "late"
+        ],
+        [
+          60,
+          1000,
+          "parent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A class is loaded only once, and only when it is really needed. Parent first.",
+    "A parent constructor runs before the child's fields get their values, but it already calls the child's `show()`.",
+    "Write the members exactly as listed and let Java decide the order; do not fake any line by hand."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Print every line by hand with flags that remember which class was already loaded and which fields are set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Declare the two classes as listed; Java's own loading and construction rules print the log."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens when a parent constructor calls a method that the child overrides?",
+    "back": "The child's method runs while the child's fields still hold 0 or null; only compile-time constants show their value."
+  },
+  "related": [
+    "java-film-take-knows-its-scene",
+    "java-film-call-sheet-overloads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tent sabse pehle kya kehte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai:\n\n- `tent`: `new Tent()` chalao.\n- `light b`: `new LightTent(b)` chalao.\n- `rows`: `LightTent.ROWS` padho, phir `rows <value>` print karo.\n- `made`: `Tent.made` padho, phir `made <value>` print karo.\n- `shared`: `LightTent.made` padho, phir `shared <value>` print karo.\n- `lit`: `LightTent.lit` padho, phir `lit <value>` print karo.",
+      "output_format": "Saari lines usi order mein jisme print hoti hain, tumhari classes se aur program se.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ b ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har command kam se kam ek line print karti hai."
+      },
+      "hints": [
+        "Class sirf ek baar load hoti hai, aur tabhi jab sach mein zaroorat ho. Pehle parent.",
+        "Parent ka constructor child ke fields ko value milne se pehle chalta hai, par wo child ka `show()` pehle hi call karta hai.",
+        "Members bilkul waise likho jaise diye hain aur order Java ko tay karne do; koi line haath se mat banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line haath se print karo, flags ke saath jo yaad rakhein ki kaunsi class load hui aur kaunse fields set hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono classes jaise likhi hain waise declare karo; Java ke apne loading aur construction rules log print kar dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Tent.made` padhne se `Tent` load hota hai. `LightTent.made` `Tent` ka hi field hai, isliye `LightTent` ab bhi load nahi hota."
+            },
+            {
+              "explanation": "`ROWS` constant hai, isliye uske liye kuch load nahi hota. `Tent` constructor ke andar `bulbs` aur `ropes` abhi 0 hain, par constant `hooks` 4 padha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parent ka constructor aisa method call kare jo child ne override kiya ho, to kya hota hai?",
+        "back": "Child ka method chalta hai jab child ke fields abhi 0 ya null hain; sirf compile-time constants apni value dikhate hain."
+      }
+    }
+  }
+}

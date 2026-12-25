@@ -1,3 +1,5 @@
+# spoil may also be: far = the whole left side of the top is above the top (parents still agree);
+# same = every number equals 10^9; widen = both houses under the top carry wrong extreme numbers.
 import random
 import sys
 
@@ -42,6 +44,18 @@ def show(val, left, right):
         print(val[i], left[i], right[i])
 n, kind, spoil = A[1], A[2], A[3]
 val, left, right = build(sorted(rng.sample(range(1, max(20, 3 * n)), n)), kind)
-for _ in range(n * spoil // 100):
-    val[rng.randint(1, n)] = rng.randint(1, max(20, 3 * n))
+if spoil == "far":
+    todo = [left[1]]
+    while todo:
+        u = todo.pop()
+        val[u] += 4 * n
+        todo += [c for c in (left[u], right[u]) if c]
+elif spoil == "same":
+    val = [0] + [10**9] * n
+elif spoil == "widen":
+    val[left[1]] = 10**9
+    val[right[1]] = 1
+else:
+    for _ in range(n * spoil // 100):
+        val[rng.randint(1, n)] = rng.randint(1, max(20, 3 * n))
 show(val, left, right)

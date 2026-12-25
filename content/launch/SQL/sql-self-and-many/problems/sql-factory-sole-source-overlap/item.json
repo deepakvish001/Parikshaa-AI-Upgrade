@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-sole-source-overlap",
+  "version": 1,
+  "title": "Hidden risk: products that share a sole supplier",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "many-to-many"
+    ],
+    "patterns": [
+      "link-table-self-join",
+      "distinct-before-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 206
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A pump factory wants to find **hidden shared risk**: two products can both stop if one supplier stops, even when they use no common part.\n\n**Tables**\n\n`products`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `product_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n\n`bom` (bill of materials: the parts a product needs)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | |\n| `part_id` | INTEGER, not null | The same part can be on several lines of one product |\n| `qty` | INTEGER, not null | Pieces used on this line |\n\n`offers` (who sells which part)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `offer_id` | INTEGER, primary key | |\n| `part_id` | INTEGER, not null | |\n| `supplier_id` | INTEGER, not null | |\n| `ended_on` | TEXT | ISO date the offer ended; **NULL if it is still open** |\n\nA supplier can have several offers for one part.\n\nA part is **single sourced** when exactly 1 different supplier has an open offer for it. That supplier is its **sole supplier**. A part with no open offer has no sole supplier. A product **depends** on a supplier if at least 1 of its parts has that supplier as sole supplier.\n\n**Task:** for every pair of products that depend on at least 1 common supplier, return `product_a`, `name_a`, `product_b`, `name_b` and `common_suppliers` (the number of different suppliers both depend on). `product_a` and `product_b` are product ids with `product_a < product_b`. The common supplier may reach the 2 products through different parts. Sort by `common_suppliers` descending, then `product_a` and `product_b` ascending.",
+  "schema_sql": "CREATE TABLE products (\n  product_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE bom (\n  line_id INTEGER PRIMARY KEY,\n  product_id INTEGER NOT NULL REFERENCES products(product_id),\n  part_id INTEGER NOT NULL,\n  qty INTEGER NOT NULL\n);\nCREATE TABLE offers (\n  offer_id INTEGER PRIMARY KEY,\n  part_id INTEGER NOT NULL,\n  supplier_id INTEGER NOT NULL,\n  ended_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump'), (3, 'Jet Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 1, 11, 1), (3, 2, 10, 1), (4, 3, 12, 1);\nINSERT INTO offers VALUES (1, 10, 501, NULL), (2, 11, 502, NULL), (3, 11, 503, NULL), (4, 12, 504, NULL);",
+      "expected": "1\tBooster Pump\t2\tDrain Pump\t1\n",
+      "explanation": "Parts 10 and 12 are single sourced (501 and 504). Part 11 has 2 suppliers. Products 1 and 2 both need part 10, so they share supplier 501. Product 3 depends only on 504."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-ended",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 2, 10, 1);\nINSERT INTO offers VALUES (1, 10, 501, '2026-03-01'), (2, 10, 502, '2026-12-31');"
+    },
+    {
+      "id": "replaced-supplier",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump'), (3, 'Jet Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 2, 11, 1), (3, 3, 12, 1);\nINSERT INTO offers VALUES (1, 10, 501, '2025-02-28'), (2, 10, 502, NULL), (3, 11, 502, NULL), (4, 12, 502, '2026-01-15'), (5, 12, 501, NULL);"
+    },
+    {
+      "id": "equal-counts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump'), (3, 'Jet Pump'), (4, 'Well Pump');\nINSERT INTO bom VALUES (1, 4, 10, 1), (2, 3, 10, 1), (3, 2, 11, 1), (4, 1, 11, 1), (5, 4, 11, 1), (6, 1, 10, 1);\nINSERT INTO offers VALUES (1, 10, 7, NULL), (2, 11, 8, NULL);"
+    },
+    {
+      "id": "repeat-lines-and-parts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump'), (3, 'Jet Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 1, 10, 1), (3, 1, 11, 1), (4, 2, 12, 1), (5, 2, 12, 1), (6, 3, 13, 1);\nINSERT INTO offers VALUES (1, 10, 501, NULL), (2, 11, 501, NULL), (3, 12, 501, NULL), (4, 13, 509, NULL);"
+    },
+    {
+      "id": "repeat-offers",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 2, 11, 1);\nINSERT INTO offers VALUES (1, 10, 601, NULL), (2, 10, 601, NULL), (3, 11, 601, NULL), (4, 11, 601, NULL), (5, 11, 601, '2026-04-30');"
+    },
+    {
+      "id": "one-product",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 1, 11, 1);\nINSERT INTO offers VALUES (1, 10, 501, NULL), (2, 11, 501, NULL);"
+    },
+    {
+      "id": "different-parts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump'), (3, 'Jet Pump'), (4, 'Well Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 2, 20, 1), (3, 3, 30, 1), (4, 4, 40, 1), (5, 1, 11, 1), (6, 2, 21, 1);\nINSERT INTO offers VALUES (1, 10, 501, NULL), (2, 20, 501, NULL), (3, 11, 502, NULL), (4, 21, 502, NULL), (5, 30, 503, NULL), (6, 30, 504, NULL), (7, 40, 505, NULL);"
+    },
+    {
+      "id": "no-offer-for-part",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO products VALUES (1, 'Booster Pump'), (2, 'Drain Pump'), (3, 'Jet Pump');\nINSERT INTO bom VALUES (1, 1, 10, 1), (2, 2, 10, 1), (3, 3, 99, 1), (4, 1, 99, 1);\nINSERT INTO offers VALUES (1, 10, 501, NULL), (2, 10, 502, NULL), (3, 77, 501, NULL);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "81 25 60"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "82 90 400"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-same-part-only.sql"
+      },
+      "why": "Pairs products only through the same part, so a supplier that reaches them through different parts is missed."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-parts.sql"
+      },
+      "why": "Does not make (product, supplier) rows unique, so one supplier is counted once per line or part."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-offers.sql"
+      },
+      "why": "Treats a part as single sourced only when it has 1 offer row, so repeat offers from one supplier hide the risk."
+    },
+    {
+      "src": {
+        "$file": "wrong-ended-offers.sql"
+      },
+      "why": "Counts ended offers as still open."
+    }
+  ],
+  "starter": "-- product_a, name_a, product_b, name_b, common_suppliers\n-- product_a < product_b, most common suppliers first.\nSELECT product_id, name\nFROM products;",
+  "hints": [
+    "First ask, for each part, how many different suppliers can sell it today.",
+    "Turn the answer into one list with a row per product and supplier that it cannot do without. Then compare that list with itself.",
+    "Self join the unique (product, supplier) list on `supplier_id` with `x.product_id < y.product_id`, then count per pair."
+  ],
+  "approaches": [
+    {
+      "name": "Build a dependency list",
+      "summary": "Find single sourced parts, make unique product-supplier rows, then self join on the supplier."
+    },
+    {
+      "name": "Direct joins with NOT EXISTS",
+      "summary": "Join offers and lines twice, test each part with NOT EXISTS, and count distinct suppliers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhupa risk: ek hi sole supplier par tike products",
+      "stem": "Ek pump factory **chhupa hua shared risk** dhoondhna chahti hai: ek supplier ruk jaaye to 2 products ruk sakte hain, chahe unka koi part common na ho.\n\n**Tables**\n\n`products`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `product_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n\n`bom` (bill of materials: product ko kaunse parts chahiye)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | |\n| `part_id` | INTEGER, not null | Ek product ki kai lines par wahi part ho sakta hai |\n| `qty` | INTEGER, not null | Is line par kitne pieces lagte hain |\n\n`offers` (kaun kaunsa part bechta hai)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `offer_id` | INTEGER, primary key | |\n| `part_id` | INTEGER, not null | |\n| `supplier_id` | INTEGER, not null | |\n| `ended_on` | TEXT | Offer khatam hone ki ISO date; **khula hai to NULL** |\n\nEk part ke liye supplier ke kai offers ho sakte hain.\n\nPart **single sourced** tab hai jab uske liye theek 1 alag supplier ka offer khula ho. Wahi uska **sole supplier** hai. Jis part ka koi offer khula nahi, uska koi sole supplier nahi. Product kisi supplier par **depend** karta hai agar uske kam se kam 1 part ka sole supplier woh hai.\n\n**Task:** har aise product pair ke liye jo kam se kam 1 common supplier par depend karta hai, `product_a`, `name_a`, `product_b`, `name_b` aur `common_suppliers` (dono jin alag suppliers par depend karte hain unki ginti) return karo. `product_a` aur `product_b` product ids hain aur `product_a < product_b`. Common supplier dono products tak alag parts se bhi pahunch sakta hai. `common_suppliers` descending, phir `product_a` aur `product_b` ascending se sort karo.",
+      "hints": [
+        "Pehle har part ke liye poochho ki aaj use kitne alag suppliers bech sakte hain.",
+        "Is jawab se ek list banao jisme har product aur uske zaroori supplier ki ek row ho. Phir us list ko khud se compare karo.",
+        "Unique (product, supplier) list ko `supplier_id` par khud se join karo, `x.product_id < y.product_id` ke saath, phir pair ke hisaab se gino."
+      ],
+      "approaches": [
+        {
+          "name": "Build a dependency list",
+          "summary": "Single sourced parts dhoondho, unique product-supplier rows banao, phir supplier par self join karo."
+        },
+        {
+          "name": "Direct joins with NOT EXISTS",
+          "summary": "Offers aur lines ko do baar join karo, har part ko NOT EXISTS se jaancho, aur distinct suppliers gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

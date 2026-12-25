@@ -1,0 +1,166 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-not-relay",
+  "version": 1,
+  "title": "Sports day: everything except the relay",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "where-not"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "On sports day the relay has its own list. The coach now wants the entries for **all the other events**.\n\n**Table** `entries`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `student` | TEXT, not null | |\n| `event` | TEXT, not null | Event name, such as `'Relay'` or `'Long jump'` |\n\n**Task:** return `student` and `event` of every entry whose event is not exactly `'Relay'`, in any order. Two entries with the same student and event give two rows.",
+  "schema_sql": "CREATE TABLE entries (\n  entry_id INTEGER PRIMARY KEY,\n  student TEXT NOT NULL,\n  event TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Meera', 'Relay'), (2, 'Nitin', 'Long jump'), (3, 'Omar', '100m'), (4, 'Priya', 'Relay');",
+      "expected": "Nitin\tLong jump\nOmar\t100m\n",
+      "explanation": "Meera and Priya are relay entries, so they are left out."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "after-r",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Sara', 'Shot put'), (2, 'Tarun', 'Relay'), (3, 'Uma', 'Rope skipping'), (4, 'Vik', 'Tug of war'), (5, 'Sara', 'High jump');"
+    },
+    {
+      "id": "same-entry-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Asha', '100m'), (2, 'Asha', '100m'), (3, 'Asha', 'Relay'), (4, 'Bala', 'Relay'), (5, 'Bala', 'Long jump');"
+    },
+    {
+      "id": "only-relay",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Meera', 'Relay'), (2, 'Nitin', 'Relay'), (3, 'Omar', 'Relay');"
+    },
+    {
+      "id": "near-names",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'Charu', 'Relay walk'), (2, 'Dev', 'Sack relay'), (3, 'Esha', 'Relay'), (4, 'Faiz', 'Race');"
+    },
+    {
+      "id": "many-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 250"
+      }
+    },
+    {
+      "id": "many-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 700"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-less-than.sql"
+      },
+      "why": "Only events that come before Relay in the alphabet stay; Shot put is lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-like-r.sql"
+      },
+      "why": "Every event starting with R is dropped, such as Rope skipping."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "Two equal entries become one row."
+    }
+  ],
+  "starter": "-- student and event for every entry that is not the relay.\nSELECT student, event\nFROM entries;",
+  "hints": [
+    "You want to throw away some rows and keep the rest. Which clause does the choosing?",
+    "SQL has a sign for \"not equal\", and also the word `NOT`.",
+    "Use `WHERE event <> 'Relay'`."
+  ],
+  "approaches": [
+    {
+      "name": "Not equal",
+      "summary": "Keep every row whose event is different from Relay."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: relay chhodkar sab",
+      "stem": "Sports day par relay ki apni alag list hai. Ab coach ko **baaki sab events** ki entries chahiye.\n\n**Table** `entries`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `student` | TEXT, not null | |\n| `event` | TEXT, not null | Event ka naam, jaise `'Relay'` ya `'Long jump'` |\n\n**Kaam:** har us entry ka `student` aur `event` lautao jiska event theek `'Relay'` nahi hai, kisi bhi order me. Same student aur event wali do entries ki do rows aayengi.",
+      "hints": [
+        "Aapko kuch rows hatani hain aur baaki rakhni hain. Chunne ka kaam kaunsa clause karta hai?",
+        "SQL me \"barabar nahi\" ka ek sign hai, aur `NOT` shabd bhi hai.",
+        "`WHERE event <> 'Relay'` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Not equal",
+          "summary": "Har wo row rakho jiska event Relay se alag hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

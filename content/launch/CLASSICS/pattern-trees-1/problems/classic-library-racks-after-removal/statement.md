@@ -1,0 +1,7 @@
+A library draws its `n` racks as a chart. Rack `1` is at the top. Under each rack there is at most one rack on the **left** and one on the **right**, and every rack other than `1` hangs under exactly one rack.
+
+The librarian removes the `k` racks in the list `gone`. A removed rack vanishes with its own links, but the racks under it stay, with everything hanging under them. So the chart may break into several separate charts. The **top** of a chart is its rack that no longer hangs under any rack.
+
+**Find the tops of all the charts that are left.** List them in the order in which you meet them when you read the original chart like this: a rack first, then everything on its left, then everything on its right.
+
+Write the function `chartTops(n, left, right, gone)` (in Python and C: `chart_tops`) that returns the tops in that order.

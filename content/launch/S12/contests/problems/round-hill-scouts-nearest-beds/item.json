@@ -1,0 +1,667 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "round-hill-scouts-nearest-beds",
+  "version": 1,
+  "title": "Beds around the round hill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "bipartite-matching",
+      "binary-search",
+      "sliding-window"
+    ],
+    "patterns": [
+      "halls-theorem",
+      "circular-prefix-sums",
+      "monotonic-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of scouts at a round camp ground, with our own numbers and tests; Hall's marriage condition is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `n` integers, the scouts at spots `1..n`. The third line has `n` integers, the beds at spots `1..n`.",
+  "output_format": "Print one integer: the smallest `d`, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ scouts[i], beds[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "scouts",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "beds",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are no scouts at all, the answer is 0.",
+    "no_answer": "Print -1 when there are fewer beds than scouts."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hill-cut-into-a-line.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks only stretches that start and end without crossing from spot n to spot 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-spot-alone.py"
+      },
+      "expect": "WA",
+      "why": "Checks that every single spot can reach enough beds, but not groups of spots that share them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-sums.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running totals in 32-bit numbers, which overflow when many spots hold a million."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-distance-in-turn.py"
+      },
+      "expect": "TLE",
+      "why": "Tries d = 0, 1, 2 and so on, so a far answer costs n tests of size n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n0 0 0 4 0\n1 1 1 1 1\n",
+          "expected": "2\n",
+          "explanation": "With `d = 1` the four scouts at spot 4 reach only spots 3, 4 and 5, which have 3 beds. With `d = 2` they reach all 5 spots."
+        },
+        {
+          "input": "4\n3 0 0 2\n0 2 0 3\n",
+          "expected": "1\n",
+          "explanation": "Spot 1 sends 2 scouts to spot 2 and 1 scout one step back to spot 4. Spot 4 puts its 2 scouts in its own tent. With `d = 0` spot 1 has no bed at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n3\n",
+          "note": "one spot, enough beds"
+        },
+        {
+          "input": "1\n4\n3\n",
+          "note": "one spot, one bed short"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 0\n0 5\n",
+          "note": "two spots, must cross"
+        },
+        {
+          "input": "3\n0 0 0\n0 0 0\n",
+          "note": "nobody to seat"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n7 0 0 0 0 0\n0 0 0 0 0 7\n",
+          "note": "the only way is across the join of the circle"
+        },
+        {
+          "input": "8\n9 0 0 0 0 0 0 0\n0 0 0 0 9 0 0 0\n",
+          "note": "the answer is half the circle"
+        },
+        {
+          "input": "7\n3 0 0 3 0 0 0\n0 0 6 0 0 0 0\n",
+          "note": "two far groups share one tent in the middle"
+        },
+        {
+          "input": "7\n5 0 0 0 0 0 0\n0 0 0 2 3 0 0\n",
+          "note": "odd circle, far side"
+        },
+        {
+          "input": "6\n2 2 2 0 0 0\n0 2 0 2 2 0\n",
+          "note": "each spot alone looks fine but the group is not"
+        },
+        {
+          "input": "5\n3 0 0 0 3\n3 2 2 0 0\n",
+          "note": "the longest stretch that starts at the last spot is the one that fails"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1 1 1 2\n1 1 1 1 1\n",
+          "note": "not enough beds anywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          5,
+          "tight"
+        ],
+        [
+          3,
+          6,
+          "sparse"
+        ],
+        [
+          4,
+          7,
+          "opposite"
+        ],
+        [
+          5,
+          8,
+          "seam"
+        ],
+        [
+          6,
+          6,
+          "short"
+        ],
+        [
+          7,
+          5,
+          "full"
+        ],
+        [
+          8,
+          7,
+          "same"
+        ],
+        [
+          9,
+          2,
+          "random"
+        ],
+        [
+          10,
+          3,
+          "tight"
+        ],
+        [
+          11,
+          8,
+          "sparse"
+        ],
+        [
+          12,
+          8,
+          "tight"
+        ],
+        [
+          13,
+          7,
+          "random"
+        ],
+        [
+          14,
+          6,
+          "seam"
+        ],
+        [
+          15,
+          8,
+          "opposite"
+        ],
+        [
+          16,
+          3,
+          "sparse"
+        ],
+        [
+          17,
+          8,
+          "random"
+        ],
+        [
+          18,
+          5,
+          "sparse"
+        ],
+        [
+          19,
+          4,
+          "full"
+        ],
+        [
+          20,
+          7,
+          "tight"
+        ],
+        [
+          21,
+          6,
+          "sparse"
+        ],
+        [
+          22,
+          8,
+          "full"
+        ],
+        [
+          23,
+          5,
+          "seam"
+        ],
+        [
+          24,
+          7,
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          "tight"
+        ],
+        [
+          33,
+          50000,
+          "sparse"
+        ],
+        [
+          34,
+          49999,
+          "random"
+        ],
+        [
+          35,
+          50000,
+          "sparse"
+        ],
+        [
+          36,
+          40001,
+          "tight"
+        ],
+        [
+          37,
+          50000,
+          "short"
+        ],
+        [
+          38,
+          50000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "opposite"
+        ],
+        [
+          42,
+          49999,
+          "opposite"
+        ],
+        [
+          43,
+          50000,
+          "seam"
+        ],
+        [
+          44,
+          49999,
+          "seam"
+        ],
+        [
+          45,
+          50000,
+          "full"
+        ],
+        [
+          46,
+          49999,
+          "full"
+        ],
+        [
+          47,
+          50000,
+          "opposite"
+        ],
+        [
+          48,
+          30000,
+          "sparse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If `d` works, `d+1` works too. Now you only have to test one fixed `d`.",
+    "For a fixed `d`, everybody gets a bed exactly when no group of spots has more scouts than all the beds it can reach. Which groups are the worst ones?",
+    "Only stretches of neighbouring spots matter, plus the whole circle. With prefix sums the test becomes \"is some end value larger than some start value\", inside a sliding window."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · flow)",
+      "space": "O(n²)",
+      "summary": "Try every d from 0 and run a maximum flow from the spots to the tents they can reach."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Binary search d. By Hall's condition only circular stretches and the total matter; test all stretches at once with prefix sums and a sliding minimum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "round-hill-scouts-nearest-beds-run",
+      "kind": "dry-run",
+      "alt": "The first sample. With 1 step the scouts at spot 4 reach only 3 beds, so 1 is not enough and the answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "d",
+          "short",
+          "have",
+          "room"
+        ],
+        "steps": {
+          "arc": {
+            "caption": "With d = {d}, the worst stretch ending at spot {r % n + 1} lacks {short} beds (a value of 0 or less is fine).",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "scouts",
+            "layer": "array",
+            "label": "scouts at each spot",
+            "value": "scouts"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sources on a circle may use capacity within d steps. When can all be served?",
+    "back": "Hall: the total fits, and every circular stretch of sources fits in the stretch widened by d on both sides. Binary search d; test with prefix sums and a sliding minimum."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gol pahadi ke charon taraf bistar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `n` integers hain, spots `1..n` ke scouts. Teesri line me `n` integers hain, spots `1..n` ke bistar.",
+      "output_format": "Ek integer print karo: sabse chhota `d`, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ scouts[i], beds[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar ek bhi scout nahi hai, to jawab 0 hai.",
+        "no_answer": "Jab bistar scouts se kam hain, -1 print karo."
+      },
+      "hints": [
+        "Agar `d` chalta hai to `d+1` bhi chalega. Ab bas ek tay `d` ko test karna hai.",
+        "Tay `d` ke liye sabko bistar tabhi milta hai jab kisi bhi spot-group me scouts uske pahunch wale saare bistaron se zyada na hon. Sabse kharab group kaunse hain?",
+        "Sirf lagataar spots ke tukde matter karte hain, aur poora circle. Prefix sums se test ban jaata hai: kya koi end value kisi start value se badi hai, ek sliding window ke andar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "0 se har d try karo aur spots se pahunch wale tents tak maximum flow chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "d par binary search. Hall ki condition se sirf circle ke lagataar tukde aur total matter karte hain; prefix sums aur sliding minimum se sab tukde ek saath test karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`d = 1` par spot 4 ke chaar scouts sirf spots 3, 4 aur 5 tak pahunchte hain, jahan 3 bistar hain. `d = 2` par wo saare 5 spots tak pahunchte hain."
+            },
+            {
+              "explanation": "Spot 1 se 2 scouts spot 2 jaate hain aur 1 scout ek kadam peeche spot 4. Spot 4 ke 2 scouts apne hi tent me so jaate hain. `d = 0` par spot 1 ke paas koi bistar nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "round-hill-scouts-nearest-beds-run",
+          "alt": "Pehla sample. 1 kadam me spot 4 ke scouts sirf 3 bistar tak pahunchte hain, to 1 kaafi nahi aur jawab 2 hai.",
+          "data": {
+            "steps": {
+              "arc": {
+                "caption": "d = {d} ke saath spot {r % n + 1} par khatam hone wale sabse kharab tukde me {short} bistar kam hain (0 ya kam ho to theek)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Circle par sources d kadam tak ki capacity le sakte hain. Sab kab serve honge?",
+        "back": "Hall: total fit ho, aur sources ka har lagataar tukda dono taraf d chauda karke fit ho. d par binary search; prefix sums aur sliding minimum se test."
+      }
+    }
+  }
+}

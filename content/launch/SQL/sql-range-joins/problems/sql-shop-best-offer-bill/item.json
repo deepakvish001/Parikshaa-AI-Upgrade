@@ -1,0 +1,211 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-shop-best-offer-bill",
+  "version": 1,
+  "title": "Best offer only: what does each order pay?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "range-joins",
+      "grouping"
+    ],
+    "patterns": [
+      "range-join",
+      "max-per-group",
+      "two-level-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own online shop story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 306
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An online shop runs category offers, and several offers can be live on the same day. Its billing rule: **each order line gets only the single biggest offer that fits it.** Offers never add up.\n\n**Tables**\n\n`orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `ordered_on` | TEXT, not null | ISO date of the order |\n\n`order_lines`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `order_id` | INTEGER, not null | |\n| `category` | TEXT, not null | |\n| `amount` | INTEGER, not null | Line value in rupees, always a multiple of 100 |\n\n`offers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `offer_id` | INTEGER, primary key | |\n| `category` | TEXT, not null | The category it applies to |\n| `starts_on` | TEXT, not null | First day, included |\n| `ends_on` | TEXT | Last day, included; **NULL means the offer has no end** |\n| `percent` | INTEGER, not null | Percent off, a whole number |\n\nAn offer fits a line when it has the line's category and the order date is inside the offer's days. A line with no fitting offer gets 0 off. The discount of a line is `amount * percent / 100`, which is always a whole number here.\n\n**Task:** for every order that has lines return `order_id`, `gross` (sum of `amount`), `discount` (sum of the line discounts) and `payable` (`gross` minus `discount`). Sort by `discount` descending, then `order_id` ascending.",
+  "schema_sql": "CREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  ordered_on TEXT NOT NULL\n);\nCREATE TABLE order_lines (\n  line_id INTEGER PRIMARY KEY,\n  order_id INTEGER NOT NULL REFERENCES orders(order_id),\n  category TEXT NOT NULL,\n  amount INTEGER NOT NULL\n);\nCREATE TABLE offers (\n  offer_id INTEGER PRIMARY KEY,\n  category TEXT NOT NULL,\n  starts_on TEXT NOT NULL,\n  ends_on TEXT,\n  percent INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-11-03'), (2, '2026-11-10');\nINSERT INTO order_lines VALUES (1, 1, 'Books', 500), (2, 1, 'Toys', 1000), (3, 2, 'Shoes', 2000);\nINSERT INTO offers VALUES (1, 'Books', '2026-11-01', '2026-11-05', 10), (2, 'Toys', '2026-11-03', '2026-11-03', 10), (3, 'Shoes', '2026-11-08', '2026-11-30', 20), (4, 'Shoes', '2026-10-01', '2026-10-31', 50);",
+      "expected": "2\t2000\t400\t1600\n1\t1500\t150\t1350\n",
+      "explanation": "Order 1 gets 10 percent on both lines: 50 + 100 = 150 off 1500. Order 2 gets 20 percent of 2000, which is 400. The Shoes offer of 50 percent ended before the order."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "open-offer",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2027-05-01'), (2, '2026-01-01');\nINSERT INTO order_lines VALUES (1, 1, 'Books', 800), (2, 2, 'Books', 800);\nINSERT INTO offers VALUES (1, 'Books', '2026-06-01', NULL, 25), (2, 'Books', '2025-01-01', '2025-12-31', 40);"
+    },
+    {
+      "id": "same-discount",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO orders VALUES (7, '2026-04-02'), (3, '2026-04-02'), (5, '2026-04-02');\nINSERT INTO order_lines VALUES (1, 7, 'Toys', 1000), (2, 3, 'Toys', 1000), (3, 5, 'Garden', 900);\nINSERT INTO offers VALUES (1, 'Toys', '2026-04-01', '2026-04-09', 10), (2, 'Toys', '2026-04-02', '2026-04-02', 10);"
+    },
+    {
+      "id": "repeated-lines",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-07-07');\nINSERT INTO order_lines VALUES (1, 1, 'Kitchen', 300), (2, 1, 'Kitchen', 300);\nINSERT INTO offers VALUES (1, 'Kitchen', '2026-07-01', '2026-07-31', 15), (2, 'Kitchen', '2026-07-01', '2026-07-31', 15);"
+    },
+    {
+      "id": "no-offers",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO orders VALUES (2, '2026-03-03'), (1, '2026-03-04'), (9, '2026-03-05');\nINSERT INTO order_lines VALUES (1, 2, 'Books', 400), (2, 1, 'Toys', 600);"
+    },
+    {
+      "id": "boundary-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2028-02-27'), (2, '2028-02-28'), (3, '2028-02-29'), (4, '2028-03-01');\nINSERT INTO order_lines VALUES (1, 1, 'Shoes', 1000), (2, 2, 'Shoes', 1000), (3, 3, 'Shoes', 1000), (4, 4, 'Shoes', 1000), (5, 4, 'Books', 0);\nINSERT INTO offers VALUES (1, 'Shoes', '2028-02-28', '2028-02-29', 30), (2, 'Books', '2028-03-01', '2028-03-01', 50);"
+    },
+    {
+      "id": "mixed-basket",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-12-31');\nINSERT INTO order_lines VALUES (1, 1, 'Books', 2000), (2, 1, 'Toys', 5000), (3, 1, 'Garden', 700);\nINSERT INTO offers VALUES (1, 'Books', '2026-12-01', '2026-12-31', 50), (2, 'Toys', '2026-12-31', NULL, 5), (3, 'Toys', '2026-12-01', '2026-12-30', 60);"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (4, '2027-01-15');\nINSERT INTO order_lines VALUES (1, 4, 'Garden', 300), (2, 4, 'Garden', 700);\nINSERT INTO offers VALUES (1, 'Garden', '2027-01-01', '2027-01-31', 10);",
+      "expected": "4\t1000\t100\t900\n",
+      "explanation": "Both Garden lines get 10 percent: 30 + 70 = 100 off 1000."
+    },
+    {
+      "id": "other-categories",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-02-28'), (2, '2026-03-01');\nINSERT INTO order_lines VALUES (1, 1, 'Books', 500), (2, 2, 'Books', 500), (3, 2, 'Toys', 500);\nINSERT INTO offers VALUES (1, 'Toys', '2026-02-01', '2026-02-28', 90), (2, 'Books', '2026-03-01', '2026-03-31', 20), (3, 'Garden', '2026-01-01', NULL, 50);"
+    },
+    {
+      "id": "big-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 350 40"
+      }
+    },
+    {
+      "id": "big-crowded-offers",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 200 90"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-subquery-max.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-stacked.sql"
+      },
+      "why": "Joins every fitting offer, so lines are counted several times and offers add up."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Drops lines that have no offer, and orders where no line has one."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-end.sql"
+      },
+      "why": "An offer with no end never matches because the comparison with NULL is unknown."
+    },
+    {
+      "src": {
+        "$file": "wrong-best-per-order.sql"
+      },
+      "why": "Applies the biggest percent of the order to all of its lines."
+    }
+  ],
+  "starter": "-- order_id, gross, discount, payable per order, best offer on each line.\n-- Biggest discount first, then order_id.\nSELECT order_id, SUM(amount) AS gross, 0 AS discount, SUM(amount) AS payable\nFROM order_lines\nGROUP BY order_id;",
+  "hints": [
+    "How many rows does 1 line become when you join it to `offers` and 2 offers fit?",
+    "Pick the best percent for each line first, matching category and date. Only then add up the order.",
+    "LEFT JOIN `offers` on `category`, `ordered_on >= starts_on` and (`ends_on` NULL or `ordered_on <= ends_on`), `MAX(percent)` GROUP BY `line_id`, then SUM GROUP BY `order_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Max per line, then sum",
+      "summary": "Range join offers to lines, reduce to one row per line with MAX, then group by order."
+    },
+    {
+      "name": "Subquery per line",
+      "summary": "Look up the biggest fitting percent for each line with a correlated subquery."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf best offer: har order kitna pay karega?",
+      "stem": "Ek online shop category offers chalati hai, aur ek hi din kai offers live ho sakte hain. Billing rule yeh hai: **har order line ko sirf woh ek sabse bada offer milta hai jo us par fit ho.** Offers kabhi judte nahi.\n\n**Tables**\n\n`orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `ordered_on` | TEXT, not null | Order ki ISO date |\n\n`order_lines`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `order_id` | INTEGER, not null | |\n| `category` | TEXT, not null | |\n| `amount` | INTEGER, not null | Line ki value rupees mein, hamesha 100 ka multiple |\n\n`offers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `offer_id` | INTEGER, primary key | |\n| `category` | TEXT, not null | Kis category par lagta hai |\n| `starts_on` | TEXT, not null | Pehla din, shaamil |\n| `ends_on` | TEXT | Aakhri din, shaamil; **NULL matlab offer ka koi end nahi** |\n| `percent` | INTEGER, not null | Kitne percent off, poora number |\n\nOffer line par tab fit hota hai jab uski category line wali ho aur order date offer ke dino ke andar ho. Jis line par koi offer fit nahi, use 0 off. Line ka discount `amount * percent / 100` hai, jo yahan hamesha poora number hota hai.\n\n**Task:** har us order ke liye jisme lines hain, `order_id`, `gross` (`amount` ka sum), `discount` (line discounts ka sum) aur `payable` (`gross` minus `discount`) return karo. `discount` descending, phir `order_id` ascending se sort karo.",
+      "hints": [
+        "Jab 2 offers fit hon aur tum line ko `offers` se join karo, to 1 line kitni rows banti hai?",
+        "Pehle category aur date match karke har line ka best percent chuno. Uske baad hi order ka total karo.",
+        "`offers` ko `category`, `ordered_on >= starts_on` aur (`ends_on` NULL ya `ordered_on <= ends_on`) par LEFT JOIN karo, `line_id` se GROUP BY karke `MAX(percent)` lo, phir `order_id` se GROUP BY karke SUM."
+      ],
+      "approaches": [
+        {
+          "name": "Max per line, then sum",
+          "summary": "Offers ko lines se range join karo, MAX se har line ki ek row banao, phir order se group karo."
+        },
+        {
+          "name": "Subquery per line",
+          "summary": "Har line ke liye sabse bada fit percent correlated subquery se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

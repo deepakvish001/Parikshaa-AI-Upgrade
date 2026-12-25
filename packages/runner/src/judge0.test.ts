@@ -166,7 +166,7 @@ const judge0 = (fake: Fake, options: ConstructorParameters<typeof Judge0CodeRunn
 describe("Judge0's languages", () => {
   it("are found by name, the newest version of each; SQL runs as Python", () => {
     expect(mapLanguages(LANGUAGES)).toEqual({ python: 100, javascript: 102, c: 103, cpp: 105, java: 91, sql: 100 });
-    expect(mapLanguages([{ id: 1, name: "Bash (5.0.0)" }])).toEqual({});
+    expect(mapLanguages([{ id: 1, name: "Bash (5.0.0)" }, { id: 2, name: "Lua (5.4)" }])).toEqual({ bash: 1 });
   });
 });
 

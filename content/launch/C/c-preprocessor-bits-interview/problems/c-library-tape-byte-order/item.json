@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-library-tape-byte-order",
+  "version": 1,
+  "title": "The library's byte tape",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "endianness",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of building a 32-bit value from bytes in big-endian or little-endian order, with range totals.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `2n` hexadecimal digits, two for every byte. Then `q` lines follow, each with `order p k`.",
+  "output_format": "For every question one line with the sum in decimal.",
+  "constraints": "- `4 ≤ n ≤ 120000`\n- `1 ≤ q ≤ 40000`\n- `0 ≤ p` and `1 ≤ k` and `p + 4k ≤ n`\n- `order` is `B` or `L`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 4,
+      "max": 120000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question, and every question has at least one record."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-decode-whole-tape-each-time.c"
+      },
+      "expect": "TLE",
+      "why": "Decodes every position of the tape again for each question."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-orders-swapped.c"
+      },
+      "expect": "WA",
+      "why": "Treats B as the order in which the first byte is the lowest."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-sum-in-32-bits.c"
+      },
+      "expect": "WA",
+      "why": "The sum of many records is cut down to 32 bits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n01020304\nB 0 1\nL 0 1\n",
+          "expected": "16909060\n67305985\n",
+          "explanation": "The same four bytes are 0x01020304 in order B and 0x04030201 in order L."
+        },
+        {
+          "input": "9 2\n000000000100000002\nB 1 2\nL 1 2\n",
+          "expected": "3\n50331648\n",
+          "explanation": "From byte 1 the records are `00 00 00 01` and `00 00 00 02`. In order B they are 1 and 2. In order L they are `0x01000000` and `0x02000000`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n00000000\nB 0 1\n",
+          "note": "one zero record"
+        },
+        {
+          "input": "4 1\n80000000\nB 0 1\n",
+          "note": "one record of the highest byte first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\nffffffff\nB 0 1\nL 0 1\n",
+          "note": "the largest value"
+        },
+        {
+          "input": "10 2\n0102030405060708090a\nB 6 1\nL 6 1\n",
+          "note": "the last possible start"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12 2\nffffffffffffffffffffffff\nB 0 3\nL 0 3\n",
+          "note": "sum passes 32 bits"
+        },
+        {
+          "input": "12 4\n112233445566778899aabbcc\nB 0 2\nB 1 2\nB 2 2\nB 3 2\n",
+          "note": "start at each remainder"
+        },
+        {
+          "input": "8 2\nff00ff0080008000\nL 0 2\nB 4 1\n",
+          "note": "bytes with the top bit set"
+        },
+        {
+          "input": "8 2\n0000000100000001\nB 0 2\nB 0 2\n",
+          "note": "same question twice"
+        },
+        {
+          "input": "8 2\ndeadbeefcafef00d\nB 4 1\nL 4 1\n",
+          "note": "second record only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 2\n000000000000000000\nB 0 2\nL 5 1\n",
+          "note": "all sums are zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "any"
+        ],
+        [
+          2,
+          5,
+          3,
+          "any"
+        ],
+        [
+          3,
+          8,
+          5,
+          "any"
+        ],
+        [
+          4,
+          9,
+          6,
+          "any"
+        ],
+        [
+          5,
+          12,
+          8,
+          "any"
+        ],
+        [
+          6,
+          13,
+          8,
+          "high"
+        ],
+        [
+          7,
+          16,
+          10,
+          "low"
+        ],
+        [
+          8,
+          17,
+          10,
+          "any"
+        ],
+        [
+          9,
+          20,
+          12,
+          "long"
+        ],
+        [
+          10,
+          21,
+          10,
+          "any"
+        ],
+        [
+          11,
+          24,
+          10,
+          "high"
+        ],
+        [
+          12,
+          25,
+          10,
+          "low"
+        ],
+        [
+          13,
+          6,
+          5,
+          "any"
+        ],
+        [
+          14,
+          7,
+          5,
+          "long"
+        ],
+        [
+          15,
+          30,
+          15,
+          "any"
+        ],
+        [
+          16,
+          32,
+          15,
+          "long"
+        ],
+        [
+          17,
+          40,
+          20,
+          "any"
+        ],
+        [
+          18,
+          10,
+          8,
+          "high"
+        ],
+        [
+          19,
+          11,
+          8,
+          "any"
+        ],
+        [
+          20,
+          64,
+          20,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          120000,
+          20000,
+          "any"
+        ],
+        [
+          22,
+          120000,
+          20000,
+          "high"
+        ],
+        [
+          23,
+          100000,
+          30000,
+          "low"
+        ],
+        [
+          24,
+          119999,
+          20000,
+          "any"
+        ],
+        [
+          25,
+          120000,
+          30000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          120000,
+          40000,
+          "long"
+        ],
+        [
+          32,
+          120000,
+          40000,
+          "high"
+        ],
+        [
+          33,
+          119997,
+          40000,
+          "long"
+        ],
+        [
+          34,
+          120000,
+          40000,
+          "any"
+        ],
+        [
+          35,
+          100000,
+          40000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build the value with shifts and OR; then the machine's own byte order never matters.",
+    "There can be many long questions. The records of one question start at `p`, `p+4`, `p+8` and so on.",
+    "Store for every start `i` the sum of the records at `i`, `i-4`, `i-8`, ...; do it once for each order. A question is then one subtraction."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Add the k records one by one for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Keep running sums of records that are four bytes apart, one table for each order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you read a 32-bit value from bytes without depending on the machine?",
+    "back": "Shift each byte to its place and OR them: `(uint32_t)b[0] << 24 | ...` for big-endian, the reverse for little-endian."
+  },
+  "related": [
+    "c-festival-bulb-strip-ranges",
+    "c-ward-monitor-lamp-flashes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ka byte tape",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `2n` hexadecimal digits hain, har byte ke do. Phir `q` lines hain, har ek mein `order p k`.",
+      "output_format": "Har sawaal ke liye ek line mein decimal jod.",
+      "constraints": "- `4 ≤ n ≤ 120000`\n- `1 ≤ q ≤ 40000`\n- `0 ≤ p` and `1 ≤ k` and `p + 4k ≤ n`\n- `order` is `B` or `L`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai, aur har sawaal mein kam se kam ek record."
+      },
+      "hints": [
+        "Value ko shifts aur OR se banao; tab machine ka apna byte order kabhi matter nahi karta.",
+        "Lambe sawaal bahut ho sakte hain. Ek sawaal ke records `p`, `p+4`, `p+8` aur aage se shuru hote hain.",
+        "Har start `i` ke liye `i`, `i-4`, `i-8`, ... wale records ka jod rakho; dono orders ke liye ek ek baar. Phir sawaal bas ek subtraction hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye k records ek ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaar byte door wale records ke running sums rakho, har order ki apni table."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Wahi chaar bytes order B mein 0x01020304 aur order L mein 0x04030201 hain."
+            },
+            {
+              "explanation": "Byte 1 se records `00 00 00 01` aur `00 00 00 02` hain. Order B mein ye 1 aur 2 hain. Order L mein ye `0x01000000` aur `0x02000000` hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Machine par depend hue bina bytes se 32-bit value kaise padhte ho?",
+        "back": "Har byte ko uski jagah shift karo aur OR karo: big-endian ke liye `(uint32_t)b[0] << 24 | ...`, little-endian ke liye ulta."
+      }
+    }
+  }
+}

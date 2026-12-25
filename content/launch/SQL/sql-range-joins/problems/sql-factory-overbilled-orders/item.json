@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-overbilled-orders",
+  "version": 1,
+  "title": "Billed more than received",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "grouping"
+    ],
+    "patterns": [
+      "aggregate-before-join",
+      "fan-out"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 303
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Before a fan factory pays a supplier, the accounts clerk checks that nobody is billing for more pieces than the store actually accepted. One purchase order can arrive in **several lots** and can be billed through **several invoices**.\n\n**Tables**\n\n`purchase_orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `po_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n\n`receipts` (one row for each lot the store received)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `receipt_id` | INTEGER, primary key | |\n| `po_id` | INTEGER, not null | |\n| `accepted_qty` | INTEGER, not null | Pieces accepted from this lot, 0 if the whole lot was rejected |\n\n`invoices`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `invoice_id` | INTEGER, primary key | |\n| `po_id` | INTEGER, not null | |\n| `billed_qty` | INTEGER | Pieces billed; negative for a credit note; **NULL if not typed in yet** |\n\nFor one purchase order, `received_qty` is the total of `accepted_qty` over its receipts and `billed_qty` is the total of `billed_qty` over its invoices. A missing total counts as 0, and a NULL `billed_qty` adds nothing.\n\n**Task:** for every purchase order where `billed_qty` is **greater** than `received_qty`, return `po_id`, `supplier_id`, `received_qty`, `billed_qty` and `excess` (`billed_qty - received_qty`). Sort by `excess` descending, then `po_id` ascending.",
+  "schema_sql": "CREATE TABLE purchase_orders (\n  po_id INTEGER PRIMARY KEY,\n  supplier_id INTEGER NOT NULL\n);\nCREATE TABLE receipts (\n  receipt_id INTEGER PRIMARY KEY,\n  po_id INTEGER NOT NULL REFERENCES purchase_orders(po_id),\n  accepted_qty INTEGER NOT NULL\n);\nCREATE TABLE invoices (\n  invoice_id INTEGER PRIMARY KEY,\n  po_id INTEGER NOT NULL REFERENCES purchase_orders(po_id),\n  billed_qty INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (101, 5), (102, 6), (103, 7);\nINSERT INTO receipts VALUES (1, 101, 100), (2, 102, 80), (3, 103, 60);\nINSERT INTO invoices VALUES (1, 101, 100), (2, 102, 90), (3, 103, 45);",
+      "expected": "102\t6\t80\t90\t10\n",
+      "explanation": "PO 101 matches exactly. PO 102 bills 90 against 80 accepted, so the excess is 10. PO 103 bills less than it received, so it is not listed."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "untyped-invoices",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (1, 5), (2, 5), (3, 6);\nINSERT INTO receipts VALUES (1, 1, 10), (2, 2, 10);\nINSERT INTO invoices VALUES (1, 1, NULL), (2, 2, NULL), (3, 2, 25), (4, 3, NULL);"
+    },
+    {
+      "id": "equal-excess",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (9, 5), (4, 6), (7, 7);\nINSERT INTO receipts VALUES (1, 9, 10), (2, 4, 30), (3, 7, 1);\nINSERT INTO invoices VALUES (1, 9, 15), (2, 4, 35), (3, 7, 6);"
+    },
+    {
+      "id": "equal-lots",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (1, 5), (2, 6);\nINSERT INTO receipts VALUES (1, 1, 50), (2, 1, 50), (3, 2, 40);\nINSERT INTO invoices VALUES (1, 1, 60), (2, 1, 60), (3, 2, 25), (4, 2, 25);"
+    },
+    {
+      "id": "one-order",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (1, 5);\nINSERT INTO receipts VALUES (1, 1, 20), (2, 1, 30);\nINSERT INTO invoices VALUES (1, 1, 51);"
+    },
+    {
+      "id": "billed-without-receipt",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (1, 5), (2, 6), (3, 7);\nINSERT INTO receipts VALUES (1, 3, 0);\nINSERT INTO invoices VALUES (1, 1, 500), (2, 3, 12);"
+    },
+    {
+      "id": "many-lots-many-bills",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (1, 5), (2, 6);\nINSERT INTO receipts VALUES (1, 1, 10), (2, 1, 20), (3, 1, 30), (4, 2, 100), (5, 2, 5);\nINSERT INTO invoices VALUES (1, 1, 31), (2, 1, 30), (3, 2, 50), (4, 2, 55), (5, 2, 1);"
+    },
+    {
+      "id": "credit-notes-and-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (1, 5), (2, 6), (3, 7), (4, 8);\nINSERT INTO receipts VALUES (1, 1, 40), (2, 2, 0), (3, 3, 10);\nINSERT INTO invoices VALUES (1, 1, 60), (2, 1, -20), (3, 2, 0), (4, 3, 30), (5, 3, -5), (6, 4, -8);"
+    },
+    {
+      "id": "receipts-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO purchase_orders VALUES (1, 5), (2, 6);\nINSERT INTO receipts VALUES (1, 1, 70), (2, 2, 15);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "95 100"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "96 1200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-union-all.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-join-then-sum.sql"
+      },
+      "why": "Joins both child tables first, so each lot is paired with each invoice and the sums are multiplied."
+    },
+    {
+      "src": {
+        "$file": "wrong-sum-distinct.sql"
+      },
+      "why": "Uses SUM(DISTINCT) to hide the multiplied rows, which also merges real lots or invoices of equal size."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-receipts.sql"
+      },
+      "why": "Drops orders that are billed but have no receipt at all."
+    }
+  ],
+  "starter": "-- po_id, supplier_id, received_qty, billed_qty, excess\n-- Only orders billed for more than received.\nSELECT po_id, supplier_id\nFROM purchase_orders;",
+  "hints": [
+    "What happens to the rows if an order with 2 lots and 2 invoices joins both tables at once?",
+    "Bring `receipts` and `invoices` down to one row per `po_id` before joining them to the orders.",
+    "Group each table by `po_id` in its own CTE, `LEFT JOIN` both to `purchase_orders`, and compare the `COALESCE` totals in `WHERE`."
+  ],
+  "approaches": [
+    {
+      "name": "Aggregate then join",
+      "summary": "Total receipts and invoices separately per order, then left join both totals."
+    },
+    {
+      "name": "Stack and sum",
+      "summary": "Put receipts and invoices into one list with UNION ALL and sum each side once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jitna aaya usse zyada ka bill",
+      "stem": "Ek fan factory supplier ko pay karne se pehle accounts clerk check karta hai ki koi utne se zyada pieces ka bill to nahi bana raha jitne store ne sach mein accept kiye. Ek purchase order **kai lots** mein aa sakta hai aur uska bill **kai invoices** mein ban sakta hai.\n\n**Tables**\n\n`purchase_orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `po_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n\n`receipts` (store mein aaye har lot ki ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `receipt_id` | INTEGER, primary key | |\n| `po_id` | INTEGER, not null | |\n| `accepted_qty` | INTEGER, not null | Is lot se accept hue pieces, poora lot reject ho to 0 |\n\n`invoices`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `invoice_id` | INTEGER, primary key | |\n| `po_id` | INTEGER, not null | |\n| `billed_qty` | INTEGER | Jitne pieces ka bill bana; credit note ke liye negative; **abhi type nahi hua to NULL** |\n\nEk purchase order ke liye `received_qty` uski receipts ke `accepted_qty` ka total hai aur `billed_qty` uske invoices ke `billed_qty` ka total hai. Total gayab ho to 0 maano, aur NULL `billed_qty` kuch nahi jodta.\n\n**Task:** har aise purchase order ke liye jahan `billed_qty`, `received_qty` se **zyada** hai, `po_id`, `supplier_id`, `received_qty`, `billed_qty` aur `excess` (`billed_qty - received_qty`) return karo. `excess` descending, phir `po_id` ascending se sort karo.",
+      "hints": [
+        "Agar 2 lots aur 2 invoices wala order dono tables se ek saath join ho, to rows ka kya hota hai?",
+        "Orders se join karne se pehle `receipts` aur `invoices` ko har `po_id` ki ek row par le aao.",
+        "Har table ko apne CTE mein `po_id` par group karo, dono ko `purchase_orders` se `LEFT JOIN` karo, aur `WHERE` mein `COALESCE` wale totals compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "Aggregate then join",
+          "summary": "Har order ke receipts aur invoices alag total karo, phir dono totals ko left join karo."
+        },
+        {
+          "name": "Stack and sum",
+          "summary": "Receipts aur invoices ko UNION ALL se ek list banao aur har side ko ek baar sum karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-count-above-the-cutoff",
+  "version": 1,
+  "title": "Each checker remembers its cutoff",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "algorithms",
+      "lambdas"
+    ],
+    "patterns": [
+      "count-if",
+      "capture-by-value",
+      "closures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story and tests; the classic idea of a closure that copies a value when it is made.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `q` and the first number on the board. The second line holds the `n` marks. Then `q` lines follow: `B x` writes `x` on the board, `M` makes a new checker, `A i` asks how many marks pass checker `i`.",
+  "output_format": "For every `A` line, one number on its own line.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `-1000 ≤ marks, x ≤ 1000`, and so is the first board number\n- `1 ≤ i ≤ k`, where `k` is the number of checkers made so far\n- There is at least one `A` line",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question, so the output is never empty.",
+    "ties": "A mark equal to the cutoff does not pass."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-captures-reference.cpp"
+      },
+      "expect": "WA",
+      "why": "The lambda looks at the board itself, so later changes reach old checkers."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-equal.cpp"
+      },
+      "expect": "WA",
+      "why": "A mark equal to the cutoff is counted as above it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-cutoff-sticks.cpp"
+      },
+      "expect": "WA",
+      "why": "A static variable is set only once, so every checker uses the first cutoff."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 30\n40 30 50 10\nB 35\nM\nA 1\n",
+          "expected": "2\n",
+          "explanation": "The checker is made when the board shows 35, so only 40 and 50 pass."
+        },
+        {
+          "input": "3 4 5\n6 8 4\nM\nB 7\nA 1\nA 1\n",
+          "expected": "2\n2\n",
+          "explanation": "The checker was made with 5 on the board. Writing 7 later does not change it: 6 and 8 still pass."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 0\n0\nM\nA 1\n",
+          "note": "one mark equal to the cutoff"
+        },
+        {
+          "input": "1 2 0\n1\nM\nA 1\n",
+          "note": "one mark just above"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 -1000\n-1000 -999 1000\nM\nA 1\n",
+          "note": "lowest cutoff"
+        },
+        {
+          "input": "2 2 1000\n1000 999\nM\nA 1\n",
+          "note": "highest cutoff"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 6 10\n5 15 25 35\nM\nB 20\nM\nB 0\nA 1\nA 2\n",
+          "note": "two checkers with different cutoffs"
+        },
+        {
+          "input": "3 6 1\n1 2 3\nM\nB 3\nA 1\nB -5\nA 1\nA 1\n",
+          "note": "the board changes before every question"
+        },
+        {
+          "input": "3 6 -1\n-2 0 2\nM\nB 1\nM\nB 2\nA 2\nA 1\n",
+          "note": "checkers asked in reverse order"
+        },
+        {
+          "input": "4 5 7\n7 7 7 7\nM\nB 6\nM\nA 1\nA 2\n",
+          "note": "all marks the same"
+        },
+        {
+          "input": "2 6 4\n3 5\nM\nM\nM\nB 9\nA 3\nA 1\n",
+          "note": "many checkers from one board"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 100\n1 2\nM\nA 1\nA 1\nA 1\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          9,
+          "few"
+        ],
+        [
+          7,
+          3,
+          7,
+          "few"
+        ],
+        [
+          8,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          7,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          11,
+          "few"
+        ],
+        [
+          11,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          5,
+          8,
+          "wide"
+        ],
+        [
+          14,
+          6,
+          10,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "wide"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          999,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "few"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The checker must not look at the board again after it has been made.",
+    "A lambda can take its own copy of a variable, or only refer to it; the square brackets decide which.",
+    "Copy the number into a local `int`, capture it by value, and use `count_if` for the counting."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(q)",
+      "summary": "Store the board number of every checker in a list and compare all marks for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(q)",
+      "summary": "The lambda captures a copy of the cutoff; count_if counts the marks it accepts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between capturing [x] and [&x] in a lambda?",
+    "back": "[x] stores a copy made when the lambda is created; [&x] reads the variable as it is when the lambda runs."
+  },
+  "related": [
+    "cpp-marks-list-in-order",
+    "cpp-mess-bill-total",
+    "cpp-new-price-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har checker apna cutoff yaad rakhta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `q` aur board ka pehla number hai. Doosri line mein `n` marks hain. Phir `q` lines hain: `B x` board par `x` likhta hai, `M` naya checker banata hai, `A i` poochta hai ki checker `i` ko kitne marks pass karte hain.",
+      "output_format": "Har `A` line ke liye ek alag line mein ek number.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `-1000 ≤ marks, x ≤ 1000`, aur board ka pehla number bhi\n- `1 ≤ i ≤ k`, jahan `k` ab tak bane checkers ki ginti hai\n- Kam se kam ek `A` line hoti hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai, output kabhi khali nahi hota.",
+        "ties": "Cutoff ke barabar wala mark pass nahi hota."
+      },
+      "hints": [
+        "Checker bann jaane ke baad board ko dobara nahi dekhna chahiye.",
+        "Lambda variable ki apni copy rakh sakta hai, ya sirf usko refer kar sakta hai; ye square brackets tay karte hain.",
+        "Number ko ek local `int` mein copy karo, use value se capture karo, aur ginti ke liye `count_if` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har checker ka board number ek list mein rakho aur har sawaal par saare marks compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lambda cutoff ki copy capture karta hai; count_if usse pass hone wale marks ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Checker tab banta hai jab board par 35 hai, isliye sirf 40 aur 50 pass hote hain."
+            },
+            {
+              "explanation": "Checker tab bana jab board par 5 tha. Baad mein 7 likhne se wo nahi badalta: 6 aur 8 ab bhi pass hote hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lambda mein [x] aur [&x] capture mein kya fark hai?",
+        "back": "[x] lambda bante waqt ki copy rakhta hai; [&x] variable ko waisa padhta hai jaisa wo lambda chalte waqt hai."
+      }
+    }
+  }
+}

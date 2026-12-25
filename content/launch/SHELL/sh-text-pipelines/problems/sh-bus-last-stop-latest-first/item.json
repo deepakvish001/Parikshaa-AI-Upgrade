@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-bus-last-stop-latest-first",
+  "version": 1,
+  "title": "Where each bus ended",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "text-processing"
+    ],
+    "patterns": [
+      "rev-cut",
+      "reverse-lines"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reversing a line to reach its last field and listing a log backwards.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each a trip: stop names in small letters joined by `-`.",
+  "output_format": "The line `Newest first`, then `n` stop names, one a line, then the line `End of log`.",
+  "constraints": "- `0 ≤ n ≤ 10000`\n- `1 ≤ stops in one trip ≤ 20`\n- `1 ≤ length of a stop name ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "trip",
+      "type": "string",
+      "min": 1,
+      "max": 180
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no trips, print only `Newest first` and `End of log`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-second-field.sh"
+      },
+      "expect": "WA",
+      "why": "`-f2` is the last stop only when a trip has exactly two stops."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-name-left-backwards.sh"
+      },
+      "expect": "WA",
+      "why": "The second `rev` is missing, so every name comes out spelt backwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-sorted-not-reversed.sh"
+      },
+      "expect": "WA",
+      "why": "`sort -r` orders the lines by their text; it does not turn the log around."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\ndepot-noon\nlake-level\n",
+          "expected": "Newest first\nlevel\nnoon\nEnd of log\n",
+          "explanation": "The second trip is newer, so its last stop `level` comes first."
+        },
+        {
+          "input": "3\ndepot-market-school\ngate\nmill-park\n",
+          "expected": "Newest first\npark\ngate\nschool\nEnd of log\n",
+          "explanation": "The trips are read from the bottom up. The trip `gate` has one stop, which is also its last."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "no trips"
+        },
+        {
+          "input": "1\ndepot\n",
+          "note": "one trip with one stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na-b-c-d-e-f-g-h-i-j-k-l-m-n-o-p-q-r-s-t\n",
+          "note": "twenty stops"
+        },
+        {
+          "input": "2\nabcdefgh-hgfedcba\nabcdefgh\n",
+          "note": "longest names"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na-depot\nb-depot\nc-depot\n",
+          "note": "the same last stop repeats"
+        },
+        {
+          "input": "3\nx-y\ny-x\nz\n",
+          "note": "one-letter names"
+        },
+        {
+          "input": "2\nzoo-mill\nant-lake\n",
+          "note": "older trip sorts after newer"
+        },
+        {
+          "input": "2\ngate-park-gate\npark-gate-park\n",
+          "note": "a stop visited twice in a trip"
+        },
+        {
+          "input": "4\none\ntwo-three\nfour-five-six\nseven-eight-nine-ten\n",
+          "note": "different lengths together"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nab-cd\nab-cd\nab-cd\n",
+          "note": "identical trips"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "single"
+        ],
+        [
+          2,
+          4,
+          "pair"
+        ],
+        [
+          3,
+          5,
+          "few"
+        ],
+        [
+          4,
+          6,
+          "long"
+        ],
+        [
+          5,
+          7,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "single"
+        ],
+        [
+          7,
+          9,
+          "pair"
+        ],
+        [
+          8,
+          2,
+          "few"
+        ],
+        [
+          9,
+          3,
+          "long"
+        ],
+        [
+          10,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          "single"
+        ],
+        [
+          12,
+          6,
+          "pair"
+        ],
+        [
+          13,
+          7,
+          "few"
+        ],
+        [
+          14,
+          8,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10000,
+          "mix"
+        ],
+        [
+          22,
+          4000,
+          "long"
+        ],
+        [
+          23,
+          9999,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          "single"
+        ],
+        [
+          32,
+          10000,
+          "pair"
+        ],
+        [
+          33,
+          4000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`cut` can count fields only from the left, and the trips have different lengths.",
+    "`rev` turns every line backwards, so the last field becomes the first. Another command prints the lines from bottom to top.",
+    "Use `tac`, then `rev`, then take field 1 with `cut`, then `rev` once more."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(total length)",
+      "summary": "Read all lines into an array, walk it from the end and strip everything up to the last dash."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(total length)",
+      "summary": "tac reverses the order of the lines; rev, cut and rev again pick the last field of each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take the last field of lines that have different numbers of fields?",
+    "back": "`rev | cut -d- -f1 | rev`. And `tac` prints the lines of a file from last to first."
+  },
+  "related": [
+    "sh-bus-ticket-route-stop-list",
+    "sh-bus-boarding-back-rows-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har bus kahan ruki",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek ek trip: small letters ke stop names `-` se jude hue.",
+      "output_format": "Line `Newest first`, phir `n` stop names, har line par ek, phir line `End of log`.",
+      "constraints": "- `0 ≤ n ≤ 10000`\n- `1 ≤ stops in one trip ≤ 20`\n- `1 ≤ length of a stop name ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Koi trip na ho to sirf `Newest first` aur `End of log` print karo."
+      },
+      "hints": [
+        "`cut` fields sirf left se ginta hai, aur trips ki lambai alag hai.",
+        "`rev` har line ko ulta karta hai, to aakhri field pehli ban jaati hai. Ek aur command lines ko neeche se upar print karti hai.",
+        "`tac`, phir `rev`, phir `cut` se field 1, phir ek baar aur `rev`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari lines array mein padho, peeche se chalo aur aakhri dash tak sab hata do."
+        },
+        {
+          "name": "optimal",
+          "summary": "tac lines ka order ulta karta hai; rev, cut aur phir rev har line ki aakhri field nikaalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri trip nayi hai, isliye uska aakhri stop `level` pehle aata hai."
+            },
+            {
+              "explanation": "Trips neeche se upar padhi jaati hain. Trip `gate` mein ek hi stop hai, wahi aakhri bhi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Alag alag fields wali lines se aakhri field kaise nikaalte ho?",
+        "back": "`rev | cut -d- -f1 | rev`. Aur `tac` file ki lines ko aakhri se pehli tak print karta hai."
+      }
+    }
+  }
+}

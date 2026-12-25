@@ -1,0 +1,243 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-artist-radio-collab-degrees",
+  "version": 1,
+  "title": "Artist radio: collaborators within N degrees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "graphs"
+    ],
+    "patterns": [
+      "shortest-path",
+      "self-join-edges"
+    ],
+    "extra": [
+      "distinct"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A music streaming app builds an \"artist radio\": you pick one artist, and it plays artists who are close to that one through collaborations.\n\n**Table** `artists`: `artist_id` (INTEGER, primary key), `name` (TEXT, not null; names can repeat).\n\n**Table** `tracks`: `track_id` (INTEGER, primary key), `title` (TEXT), `released_on` (TEXT, ISO date; **NULL means not yet released**).\n\n**Table** `credits`: one row for each credit: `track_id`, `artist_id`, `role` (TEXT, such as `'singer'` or `'composer'`). One artist can have several roles on the same track, so they then have several rows.\n\n**Table** `radio_seed`: at most one row: `artist_id` (the chosen artist) and `max_degree` (INTEGER, 0 or more).\n\nTwo different artists **are collaborators** if both are credited on the same released track, in any roles. Unreleased tracks do not count. An artist's **degree** is the smallest number of collaboration steps from the seed: a collaborator of the seed has degree 1, their collaborator (not already closer) has degree 2, and so on.\n\n**Task:** return every artist whose degree is between 1 and `max_degree`, with `artist_id`, `name`, `degree` and `bridges`. `bridges` is the number of **different** artists of degree `degree - 1` who are collaborators of this artist (for degree 1 it is always 1: the seed). The seed itself is never listed. Sort by `degree` ascending, then `bridges` descending, then `artist_id` ascending. If `radio_seed` is empty, return no rows.",
+  "schema_sql": "CREATE TABLE artists (\n  artist_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE tracks (\n  track_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  released_on TEXT\n);\nCREATE TABLE credits (\n  track_id INTEGER NOT NULL REFERENCES tracks(track_id),\n  artist_id INTEGER NOT NULL REFERENCES artists(artist_id),\n  role TEXT NOT NULL\n);\nCREATE TABLE radio_seed (\n  artist_id INTEGER NOT NULL REFERENCES artists(artist_id),\n  max_degree INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Aarohi'), (2, 'Kabir'), (3, 'Meher'), (4, 'Nikhil'), (5, 'Tara'), (6, 'Vivaan'), (7, 'Zoya'); INSERT INTO tracks VALUES (1, 'Monsoon', '2026-02-01'), (2, 'Kite', '2026-03-10'), (3, 'Lamp', '2026-04-05'), (4, 'River', '2026-05-20'), (6, 'Dawn', '2026-07-07'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer'), (2, 1, 'singer'), (2, 3, 'singer'), (3, 2, 'singer'), (3, 4, 'composer'), (4, 3, 'singer'), (4, 4, 'singer'), (6, 4, 'singer'), (6, 5, 'composer'); INSERT INTO radio_seed VALUES (1, 2);",
+      "expected": "2\tKabir\t1\t1\n3\tMeher\t1\t1\n4\tNikhil\t2\t2\n",
+      "explanation": "Kabir and Meher share a song with Aarohi (degree 1). Nikhil is reached through both of them, so bridges is 2. Tara is at degree 3, beyond the limit of 2."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Dev'), (2, 'Isha'), (3, 'Ojas'), (4, 'Pari'); INSERT INTO tracks VALUES (1, 'Salt', '2026-01-15'), (2, 'Sugar', '2026-02-15'), (3, 'Pepper', '2026-03-15'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'singer'), (3, 2, 'singer'), (3, 3, 'singer'), (2, 3, 'singer'), (2, 4, 'singer'); INSERT INTO radio_seed VALUES (2, 3);",
+      "expected": "1\tDev\t1\t1\n3\tOjas\t1\t1\n4\tPari\t2\t1\n",
+      "explanation": "The seed is Isha. Dev and Ojas each share a song with her. Pari is reached only through Ojas."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unreleased",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'), (4, 'Artist 4'); INSERT INTO tracks VALUES (1, 'A', '2026-01-01'), (2, 'B', NULL), (3, 'C', '2026-01-03'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'singer'), (2, 1, 'singer'), (2, 3, 'singer'), (3, 3, 'singer'), (3, 4, 'singer'); INSERT INTO radio_seed VALUES (1, 3);"
+    },
+    {
+      "id": "double-roles",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'); INSERT INTO tracks VALUES (1, 'A', '2026-01-01'), (2, 'B', '2026-01-02'), (3, 'C', '2026-01-03'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 1, 'composer'), (1, 2, 'singer'), (2, 1, 'singer'), (2, 2, 'singer'), (3, 2, 'singer'), (3, 3, 'singer'), (3, 3, 'composer'); INSERT INTO radio_seed VALUES (1, 2);"
+    },
+    {
+      "id": "bridge-ties",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'), (4, 'Artist 4'), (5, 'Artist 5'), (6, 'Artist 6'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'), (2, 'Song 2', '2026-01-01'), (3, 'Song 3', '2026-01-01'), (4, 'Song 4', '2026-01-01'), (5, 'Song 5', '2026-01-01'), (6, 'Song 6', '2026-01-01'), (7, 'Song 7', '2026-01-01'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer'), (2, 1, 'singer'), (2, 3, 'composer'), (3, 2, 'singer'), (3, 4, 'composer'), (4, 3, 'singer'), (4, 4, 'composer'), (5, 2, 'singer'), (5, 5, 'composer'), (6, 3, 'singer'), (6, 5, 'composer'), (7, 3, 'singer'), (7, 6, 'composer'); INSERT INTO radio_seed VALUES (1, 3);"
+    },
+    {
+      "id": "lonely-seed",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'); INSERT INTO credits VALUES (1, 2, 'singer'), (1, 3, 'composer'); INSERT INTO radio_seed VALUES (1, 3);"
+    },
+    {
+      "id": "zero-degree",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'), (2, 'Song 2', '2026-01-01'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer'), (2, 2, 'singer'), (2, 3, 'composer'); INSERT INTO radio_seed VALUES (1, 0);"
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'), (4, 'Artist 4'), (5, 'Artist 5'), (6, 'Artist 6'), (7, 'Artist 7'), (8, 'Artist 8'), (9, 'Artist 9'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'), (2, 'Song 2', '2026-01-01'), (3, 'Song 3', '2026-01-01'), (4, 'Song 4', '2026-01-01'), (5, 'Song 5', '2026-01-01'), (6, 'Song 6', '2026-01-01'), (7, 'Song 7', '2026-01-01'), (8, 'Song 8', '2026-01-01'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer'), (2, 2, 'singer'), (2, 3, 'composer'), (3, 3, 'singer'), (3, 4, 'composer'), (4, 4, 'singer'), (4, 5, 'composer'), (5, 5, 'singer'), (5, 6, 'composer'), (6, 6, 'singer'), (6, 7, 'composer'), (7, 7, 'singer'), (7, 8, 'composer'), (8, 8, 'singer'), (8, 9, 'composer'); INSERT INTO radio_seed VALUES (1, 8);"
+    },
+    {
+      "id": "short-limit",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'), (4, 'Artist 4'), (5, 'Artist 5'), (6, 'Artist 6'), (7, 'Artist 7'), (8, 'Artist 8'), (9, 'Artist 9'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'), (2, 'Song 2', '2026-01-01'), (3, 'Song 3', '2026-01-01'), (4, 'Song 4', '2026-01-01'), (5, 'Song 5', '2026-01-01'), (6, 'Song 6', '2026-01-01'), (7, 'Song 7', '2026-01-01'), (8, 'Song 8', '2026-01-01'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer'), (2, 2, 'singer'), (2, 3, 'composer'), (3, 3, 'singer'), (3, 4, 'composer'), (4, 4, 'singer'), (4, 5, 'composer'), (5, 5, 'singer'), (5, 6, 'composer'), (6, 6, 'singer'), (6, 7, 'composer'), (7, 7, 'singer'), (7, 8, 'composer'), (8, 8, 'singer'), (8, 9, 'composer'); INSERT INTO radio_seed VALUES (1, 1);"
+    },
+    {
+      "id": "ring",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'), (4, 'Artist 4'), (5, 'Artist 5'), (6, 'Artist 6'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'), (2, 'Song 2', '2026-01-01'), (3, 'Song 3', '2026-01-01'), (4, 'Song 4', '2026-01-01'), (5, 'Song 5', '2026-01-01'), (6, 'Song 6', '2026-01-01'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer'), (2, 2, 'singer'), (2, 3, 'composer'), (3, 3, 'singer'), (3, 4, 'composer'), (4, 4, 'singer'), (4, 5, 'composer'), (5, 5, 'singer'), (5, 6, 'composer'), (6, 6, 'singer'), (6, 1, 'composer'); INSERT INTO radio_seed VALUES (1, 6);"
+    },
+    {
+      "id": "same-degree-pair",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'), (4, 'Artist 4'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'), (2, 'Song 2', '2026-01-01'), (3, 'Song 3', '2026-01-01'), (4, 'Song 4', '2026-01-01'), (5, 'Song 5', '2026-01-01'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer'), (2, 1, 'singer'), (2, 3, 'composer'), (3, 2, 'singer'), (3, 3, 'composer'), (4, 3, 'singer'), (4, 4, 'composer'), (5, 2, 'singer'), (5, 4, 'composer'); INSERT INTO radio_seed VALUES (1, 3);"
+    },
+    {
+      "id": "empty-seed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'); INSERT INTO tracks VALUES (1, 'Song 1', '2026-01-01'); INSERT INTO credits VALUES (1, 1, 'singer'), (1, 2, 'composer');"
+    },
+    {
+      "id": "solo-tracks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO artists VALUES (1, 'Artist 1'), (2, 'Artist 2'), (3, 'Artist 3'); INSERT INTO tracks VALUES (1, 'A', '2026-01-01'), (2, 'B', '2026-01-02'); INSERT INTO credits VALUES (1, 1, 'singer'), (2, 1, 'singer'), (2, 2, 'composer'); INSERT INTO radio_seed VALUES (1, 3);"
+    },
+    {
+      "id": "scene-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 600 4"
+      }
+    },
+    {
+      "id": "scene-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 900 3"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-path-guard.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-unreleased.sql"
+      },
+      "why": "Counts collaborations on tracks that are not released yet."
+    },
+    {
+      "src": {
+        "$file": "wrong-repeat-pairs.sql"
+      },
+      "why": "Keeps one edge per shared track and role, so bridges counts the same artist several times."
+    },
+    {
+      "src": {
+        "$file": "wrong-same-degree.sql"
+      },
+      "why": "Counts collaborators of the same degree as bridges, not only those one step closer."
+    },
+    {
+      "src": {
+        "$file": "wrong-fixed-limit.sql"
+      },
+      "why": "Hard-codes a limit of two instead of reading max_degree."
+    }
+  ],
+  "starter": "-- artist_id, name, degree, bridges for artists within max_degree of the seed.\nSELECT artist_id, name, 1 AS degree, 1 AS bridges\nFROM artists\nORDER BY artist_id;",
+  "hints": [
+    "First list who is a collaborator of whom. Which join pairs two artists on one track?",
+    "Self-join `credits`, keep released tracks and `DISTINCT` pairs, then walk from `radio_seed` with a `degree` column that stops at `max_degree`.",
+    "Take `MIN(degree)` per artist, drop degree 0, and count the neighbours whose degree is exactly one less."
+  ],
+  "approaches": [
+    {
+      "name": "Degree-bounded walk",
+      "summary": "Recursive CTE over a clean edge list, UNION and a degree limit, then MIN per artist and a join back for bridges."
+    },
+    {
+      "name": "Path-guarded walk",
+      "summary": "Carry the visited ids so a route never repeats an artist; correct, but lists every route."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "Credits per track. Who is within N collaboration steps of one artist, at the shortest distance?",
+    "back": "Self-join credits into DISTINCT pairs, recursive walk from the seed with degree < N, UNION, MIN(degree) per artist, drop the seed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Artist radio: N degree ke andar ke collaborators",
+      "stem": "Ek music streaming app \"artist radio\" banata hai: aap ek artist chunte ho, aur woh un artists ko bajata hai jo collaboration ke zariye us artist ke kareeb hain.\n\n**Table** `artists`: `artist_id` (INTEGER, primary key), `name` (TEXT, not null; naam repeat ho sakte hain).\n\n**Table** `tracks`: `track_id` (INTEGER, primary key), `title` (TEXT), `released_on` (TEXT, ISO date; **NULL matlab abhi release nahi hua**).\n\n**Table** `credits`: har credit ki ek row: `track_id`, `artist_id`, `role` (TEXT, jaise `'singer'` ya `'composer'`). Ek artist ke ek hi track par kai roles ho sakte hain, tab uski kai rows hoti hain.\n\n**Table** `radio_seed`: zyada se zyada ek row: `artist_id` (chuna hua artist) aur `max_degree` (INTEGER, 0 ya zyada).\n\nDo alag artists **collaborators** hain agar dono ek hi released track par credited hain, role kuch bhi ho. Unreleased tracks nahi gine jaate. Artist ki **degree** = seed se sabse kam collaboration steps: seed ke collaborator ki degree 1, unke collaborator (jo pehle se kareeb nahi) ki degree 2, aur aage aise hi.\n\n**Task:** har woh artist do jiski degree 1 se `max_degree` ke beech hai, `artist_id`, `name`, `degree` aur `bridges` ke saath. `bridges` = degree `degree - 1` wale kitne **alag** artists is artist ke collaborators hain (degree 1 par yeh hamesha 1 hai: seed). Seed khud kabhi list nahi hota. Sort: `degree` badhte, phir `bridges` ghatte, phir `artist_id` badhte kram mein. `radio_seed` khali ho to koi row nahi.",
+      "hints": [
+        "Pehle likho ki kaun kiska collaborator hai. Kaunsa join ek track ke do artists ko jodta hai?",
+        "`credits` ko self-join karo, released tracks aur `DISTINCT` jodiyan rakho, phir `radio_seed` se `degree` column ke saath chalo jo `max_degree` par ruke.",
+        "Har artist ka `MIN(degree)` lo, degree 0 hatao, aur woh padosi gino jinki degree theek ek kam hai."
+      ],
+      "approaches": [
+        {
+          "name": "Degree-bounded walk",
+          "summary": "Saaf edge list par recursive CTE, UNION aur degree ki hadd, phir har artist ka MIN aur bridges ke liye dobara join."
+        },
+        {
+          "name": "Path-guarded walk",
+          "summary": "Dekhe hue ids saath rakho taaki raasta kisi artist ko dobara na le; sahi hai, par har raasta banata hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Har track ke credits hain. Ek artist se N collaboration steps ke andar kaun, sabse chhoti doori par?",
+        "back": "Credits self-join se DISTINCT jodiyan, seed se recursive walk degree < N ke saath, UNION, har artist ka MIN(degree), seed hatao."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

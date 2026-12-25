@@ -1,6 +1,7 @@
 import random
 import sys
 
+# Args: seed n m kind (kind: rand, split, chain, stars, oddlate, bigstar, ring)
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -33,6 +34,29 @@ if kind == "chain":
     print(n, n - 1)
     for i in range(n - 1, 0, -1):
         print(i, i + 1)
+elif kind in ("stars", "oddlate", "bigstar", "ring"):
+    es = []
+    if kind == "stars":
+        # small groups whose centre is sometimes the lowest and sometimes the highest number
+        s = 1
+        while s + 5 <= n:
+            k = rng.randint(3, 6)
+            c = rng.choice([s, s + k - 1])
+            es += [(c, v) for v in range(s, s + k) if v != c]
+            s += k
+    elif kind == "oddlate":
+        es = [(i, i + 1) for i in range(1, n - 101)]
+        es += [(i, i + 1) for i in range(n - 100, n)] + [(n, n - 100)]
+    elif kind == "bigstar":
+        es = [(1, i) for i in range(2, n + 1)]
+    else:
+        p = list(range(1, n + 1))
+        rng.shuffle(p)
+        es = [(p[i - 1], p[i]) for i in range(n)]
+    rng.shuffle(es)
+    print(n, len(es))
+    for u, v in es:
+        print(u, v)
 else:
     if kind == "rand":
         es = edges(n, m)

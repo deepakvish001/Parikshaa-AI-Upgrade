@@ -1,3 +1,9 @@
+# Args: seed n mode. Modes random, deep, complete, zig, left pick the tree shape; aimed modes:
+#   armend: two long arms, start at one end with u = 1000
+#   fromtop: start at the pump of a long chain, u = 1000 never counts
+#   balance: the slow climb is about as long as the way down
+#   middle: start half way, u = 2
+#   leaf: complete tree, start at a deepest joint
 import random
 import sys
 
@@ -11,6 +17,12 @@ def tree(n, kind):
         for i in range(n - 1):
             side = 0 if kind == "left" else 1 if kind == "right" else rng.randrange(2)
             kids[i][side] = i + 1
+    elif kind == "fork":
+        for i in range(1, n):
+            if i <= 2:
+                kids[0][i - 1] = i
+            else:
+                kids[i - 2][rng.randrange(2)] = i
     else:
         free = [(0, 0), (0, 1)]
         for i in range(1, n):
@@ -36,6 +48,19 @@ def tree(n, kind):
     return [vals[u] for u in order]
 
 
-names = tree(A[1], A[2])
-s = names[-1] if A[2] in ("zig", "left", "right") else rng.choice(names)
-print(s, rng.choice([1, 2, 3, 7, 1000]))
+SHAPES = {'armend': 'fork', 'fromtop': 'zig', 'balance': 'zig', 'middle': 'left', 'leaf': 'complete'}
+if A[2] in SHAPES:
+    names = tree(A[1], SHAPES[A[2]])
+    n = len(names)
+    s, u = {
+        "armend": (names[1::2][-1], 1000),
+        "fromtop": (names[0], 1000),
+        "balance": (names[n // 11], 10),
+        "middle": (names[n // 2], 2),
+        "leaf": (names[-1], 999),
+    }[A[2]]
+    print(s, u)
+else:
+    names = tree(A[1], A[2])
+    s = names[-1] if A[2] in ("zig", "left", "right") else rng.choice(names)
+    print(s, rng.choice([1, 2, 3, 7, 1000]))

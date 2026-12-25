@@ -1,0 +1,674 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "press-batches-first-and-last-job-rules",
+  "version": 1,
+  "title": "Cutting the print queue into batches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "delayed-activation",
+      "fenwick-range-sum",
+      "counting-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a print queue with a minimum size set by the first job and a maximum set by the last; partition counting with a range sum is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 408
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `a[1..n]`. The third line has `b[1..n]`.",
+  "output_format": "Print one integer: the number of valid ways modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ a[i], b[i] ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no way obeys all the rules, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minimum-from-the-last-job.py"
+      },
+      "expect": "WA",
+      "why": "Reads the minimum size from the last job of the batch, so both rules use the same job."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rack-window-one-short.py"
+      },
+      "expect": "WA",
+      "why": "Allows only b[i] - 1 jobs in a batch, because the lower end of the range is one too high."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-plate-rule.cpp"
+      },
+      "expect": "WA",
+      "why": "Opens every cut point at once and forgets the minimum size set by the first job."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-earlier-cut.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every earlier cut point for every job, which is about 1.8 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 2 1 1\n4 4 4 4\n",
+          "expected": "6\n",
+          "explanation": "A batch that starts at job 2 needs 2 jobs. The valid cuts are [1234], [1][234], [12][34], [123][4], [1][23][4] and [12][3][4]."
+        },
+        {
+          "input": "3\n2 1 1\n3 3 3\n",
+          "expected": "2\n",
+          "explanation": "Job 1 needs at least 2 jobs in its batch. So the choices are [123] and [12][3]."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one job, allowed"
+        },
+        {
+          "input": "2\n2 1\n1 2\n",
+          "note": "two jobs, must stay together"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 3 3\n1 1 1\n",
+          "note": "nothing is possible"
+        },
+        {
+          "input": "5\n1 1 1 1 1\n5 5 5 5 5\n",
+          "note": "every cut is allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1 1 1\n4 4 4 1\n",
+          "note": "the rack of the last job forbids a long batch"
+        },
+        {
+          "input": "5\n5 1 1 1 1\n5 5 5 5 5\n",
+          "note": "the first job needs the whole queue"
+        },
+        {
+          "input": "6\n2 2 2 2 2 2\n2 2 2 2 2 2\n",
+          "note": "batches of exactly two"
+        },
+        {
+          "input": "4\n1 4 4 4\n4 4 4 4\n",
+          "note": "a minimum that runs past the end"
+        },
+        {
+          "input": "5\n2 5 1 5 1\n1 2 1 2 3\n",
+          "note": "first and last rules on different jobs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16\n",
+          "note": "every cut is allowed, so the count is a power of two"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "free"
+        ],
+        [
+          2,
+          2,
+          "tight"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "random"
+        ],
+        [
+          5,
+          5,
+          "tight"
+        ],
+        [
+          6,
+          6,
+          "small"
+        ],
+        [
+          7,
+          7,
+          "exact"
+        ],
+        [
+          8,
+          8,
+          "loose"
+        ],
+        [
+          9,
+          9,
+          "tight"
+        ],
+        [
+          10,
+          10,
+          "small"
+        ],
+        [
+          11,
+          11,
+          "random"
+        ],
+        [
+          12,
+          12,
+          "long"
+        ],
+        [
+          13,
+          13,
+          "tight"
+        ],
+        [
+          14,
+          14,
+          "small"
+        ],
+        [
+          15,
+          9,
+          "exact"
+        ],
+        [
+          16,
+          12,
+          "loose"
+        ],
+        [
+          17,
+          13,
+          "free"
+        ],
+        [
+          18,
+          8,
+          "long"
+        ],
+        [
+          19,
+          11,
+          "tight"
+        ],
+        [
+          20,
+          14,
+          "loose"
+        ],
+        [
+          21,
+          10,
+          "random"
+        ],
+        [
+          22,
+          12,
+          "small"
+        ],
+        [
+          23,
+          13,
+          "long"
+        ],
+        [
+          24,
+          14,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "loose"
+        ],
+        [
+          32,
+          60000,
+          "small"
+        ],
+        [
+          33,
+          60000,
+          "long"
+        ],
+        [
+          34,
+          60000,
+          "tight"
+        ],
+        [
+          35,
+          60000,
+          "random"
+        ],
+        [
+          36,
+          50000,
+          "loose"
+        ],
+        [
+          37,
+          59999,
+          "small"
+        ],
+        [
+          38,
+          40000,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "free"
+        ],
+        [
+          42,
+          59999,
+          "free"
+        ],
+        [
+          43,
+          60000,
+          "free"
+        ],
+        [
+          44,
+          60000,
+          "loose"
+        ],
+        [
+          45,
+          60000,
+          "long"
+        ],
+        [
+          46,
+          60000,
+          "small"
+        ],
+        [
+          47,
+          55000,
+          "free"
+        ],
+        [
+          48,
+          60000,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `ways[i]` be the count for the first `i` jobs. A last batch starting after job `j` needs `j ≥ i − b[i]` and `j + a[j+1] ≤ i`.",
+    "The first condition is a range of `j`. The second one says from which `i` onwards a cut point `j` is allowed, and it stays allowed forever.",
+    "Keep a tree of sums over cut points. Put `ways[j]` into it only when `i` reaches `j + a[j+1]`, then ask for the sum of a range."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of cut places and check every batch against both rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "A cut point enters a Fenwick tree when the batch starting there becomes long enough. The drying rule is then a range sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "press-batches-first-and-last-j-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Cut points enter the tree one by one, and each job takes the sum of the allowed ones.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "ways",
+          "tree",
+          "total"
+        ],
+        "steps": {
+          "open": {
+            "caption": "Cut point {j} becomes allowed at job {i}: its {ways[j]} ways enter the tree.",
+            "focus": {
+              "layer": "ways",
+              "at": "j"
+            }
+          },
+          "ways": {
+            "caption": "The allowed cut points inside the rack limit give ways[{i}] = {ways[i]}.",
+            "focus": {
+              "layer": "ways",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The last value, printed as {join($out)}, counts the whole queue."
+        },
+        "view": [
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "ways[i] for the first i jobs",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A block's first item sets a minimum length, its last item a maximum. How do you count the splits fast?",
+    "back": "Cut point j becomes usable at i = j + a[j+1]: add ways[j] to a Fenwick tree then. ways[i] = sum over cut points from i - b[i] to i - 1. O(n log n)."
+  },
+  "related": [
+    "balanced-ink-bundles-of-posters",
+    "campsite-hops-within-a-gain-range",
+    "mela-stall-hops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Print queue ko batches me kaatna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `a[1..n]`. Teesri line me `b[1..n]`.",
+      "output_format": "Ek integer print karo: valid tarikon ki ginti, `1000000007` se modulo.",
+      "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ a[i], b[i] ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi tarika saare rules nahi maanta, to 0 print karo."
+      },
+      "hints": [
+        "`ways[i]` pehle `i` jobs ki ginti maano. Job `j` ke baad shuru hone wale aakhri batch ko `j ≥ i − b[i]` aur `j + a[j+1] ≤ i` chahiye.",
+        "Pehli shart `j` ki ek range hai. Doosri batati hai ki cut point `j` kis `i` se allowed hota hai, aur phir hamesha allowed rehta hai.",
+        "Cut points par sums ka tree rakho. `ways[j]` ko usme tabhi daalo jab `i`, `j + a[j+1]` par pahunche, phir range ka sum poochho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cut lagane ki har set try karo aur har batch ko dono rules se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cut point Fenwick tree me tab aata hai jab wahan se shuru batch kaafi lamba ho jaata hai. Drying rule phir ek range sum hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Job 2 se shuru hone wale batch me 2 jobs chahiye. Valid cuts hain [1234], [1][234], [12][34], [123][4], [1][23][4] aur [12][3][4]."
+            },
+            {
+              "explanation": "Job 1 ko apne batch me kam se kam 2 jobs chahiye. To sirf [123] aur [12][3] bachte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "press-batches-first-and-last-j-run",
+          "alt": "Pehla sample. Cut points ek ek karke tree me aate hain, aur har job allowed walon ka sum leta hai.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "Cut point {j} job {i} par allowed hota hai: uske {ways[j]} ways tree me jaate hain."
+              },
+              "ways": {
+                "caption": "Rack limit ke andar wale allowed cut points se ways[{i}] = {ways[i]}."
+              }
+            },
+            "end": {
+              "caption": "Aakhri value, jo {join($out)} print hui, poori queue ki ginti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Block ka pehla item minimum length deta hai, aakhri maximum. Splits jaldi kaise gino?",
+        "back": "Cut point j, i = j + a[j+1] par usable hota hai: tabhi ways[j] Fenwick tree me daalo. ways[i] = i - b[i] se i - 1 tak ke cut points ka sum. O(n log n)."
+      }
+    }
+  }
+}

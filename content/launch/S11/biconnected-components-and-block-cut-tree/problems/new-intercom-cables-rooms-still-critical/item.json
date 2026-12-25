@@ -1,0 +1,746 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "new-intercom-cables-rooms-still-critical",
+  "version": 1,
+  "title": "After every new intercom cable, how many rooms are still critical",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "graphs",
+      "trees",
+      "union-find"
+    ],
+    "patterns": [
+      "articulation-points",
+      "biconnected-components",
+      "disjoint-set-union",
+      "lowest-common-ancestor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a stage crew adding intercom cables, with our own numbers and tests; keeping cut vertices under edge insertions with a disjoint set of tree edges is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 408
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `n - 1` lines has two rooms joined by an old cable. Each of the next `q` lines has two rooms joined by a new cable, in the order they are laid.",
+  "output_format": "Print `q` lines: the number of critical rooms after the first, second, ..., last new cable.",
+  "constraints": "- `2 ≤ n ≤ 35000`\n- `1 ≤ q ≤ 35000`\n- Both ends of a cable are different rooms from `1` to `n`.\n- The `n - 1` old cables connect all rooms.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 35000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 35000
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 35000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one new cable, so there is at least one line. When no room is critical, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-meeting-room.py"
+      },
+      "expect": "WA",
+      "why": "Merges the groups up each side of the path but never joins the two sides at the room where they meet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-meeting-room-again.py"
+      },
+      "expect": "WA",
+      "why": "Lowers the count of groups at the meeting room even when both sides are already in one group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-safe-when-all-cables-looped.py"
+      },
+      "expect": "WA",
+      "why": "Calls a room safe once each of its old cables lies on some loop, but two separate loops meeting at a room still leave it critical."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recount-after-each-cable.py"
+      },
+      "expect": "TLE",
+      "why": "Switches off every room after every cable and searches the building each time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n1 2\n2 3\n3 4\n2 5\n1 3\n1 4\n1 5\n",
+          "expected": "2\n1\n0\n",
+          "explanation": "At first rooms 2 and 3 are critical. Cable 1-3 makes a loop through 2, but room 5 still hangs from 2, so both stay critical. Cable 1-4 frees room 3, and cable 1-5 frees room 2."
+        },
+        {
+          "input": "3 2\n1 2\n2 3\n1 2\n3 1\n",
+          "expected": "1\n0\n",
+          "explanation": "A second cable between 1 and 2 changes nothing, so room 2 stays critical. The cable 3-1 gives rooms 1 and 3 a way around room 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2\n2 1\n",
+          "note": "two rooms, nothing is ever critical"
+        },
+        {
+          "input": "3 1\n1 2\n1 3\n2 3\n",
+          "note": "one loop on three rooms"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2\n2 3\n3 4\n1 2\n2 3\n4 3\n",
+          "note": "every cable repeats an old one"
+        },
+        {
+          "input": "6 1\n1 2\n2 3\n3 4\n4 5\n5 6\n6 1\n",
+          "note": "one cable closes a whole line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 2\n2 3\n3 4\n4 5\n1 3\n5 3\n",
+          "note": "two loops sharing one room keep it critical"
+        },
+        {
+          "input": "5 2\n1 2\n2 4\n1 3\n3 5\n4 5\n4 3\n",
+          "note": "the meeting room of the two sides"
+        },
+        {
+          "input": "5 3\n1 2\n1 3\n1 4\n1 5\n2 3\n3 2\n2 3\n",
+          "note": "the same cable twice must not count twice"
+        },
+        {
+          "input": "6 4\n1 2\n1 3\n1 4\n1 5\n1 6\n2 3\n4 5\n3 4\n5 6\n",
+          "note": "a star joined leaf by leaf"
+        },
+        {
+          "input": "7 3\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n3 1\n5 7\n2 6\n",
+          "note": "two groups that merge later"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n2 7\n1 8\n",
+          "note": "the count starts large and ends at zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          "path",
+          "random"
+        ],
+        [
+          2,
+          7,
+          8,
+          "random",
+          "random"
+        ],
+        [
+          3,
+          6,
+          8,
+          "star",
+          "random"
+        ],
+        [
+          4,
+          8,
+          10,
+          "deep",
+          "near"
+        ],
+        [
+          5,
+          9,
+          10,
+          "path",
+          "near"
+        ],
+        [
+          6,
+          7,
+          9,
+          "path",
+          "beads"
+        ],
+        [
+          7,
+          9,
+          10,
+          "binary",
+          "random"
+        ],
+        [
+          8,
+          8,
+          10,
+          "broom",
+          "near"
+        ],
+        [
+          9,
+          10,
+          12,
+          "spider",
+          "random"
+        ],
+        [
+          10,
+          10,
+          12,
+          "spider",
+          "near"
+        ],
+        [
+          11,
+          9,
+          10,
+          "path",
+          "beads"
+        ],
+        [
+          12,
+          6,
+          8,
+          "star",
+          "near"
+        ],
+        [
+          13,
+          10,
+          12,
+          "random",
+          "near"
+        ],
+        [
+          14,
+          9,
+          8,
+          "deep",
+          "random"
+        ],
+        [
+          15,
+          9,
+          12,
+          "binary",
+          "near"
+        ],
+        [
+          16,
+          10,
+          12,
+          "broom",
+          "random"
+        ],
+        [
+          17,
+          10,
+          8,
+          "path",
+          "grow"
+        ],
+        [
+          18,
+          10,
+          12,
+          "path",
+          "ends"
+        ],
+        [
+          19,
+          7,
+          10,
+          "random",
+          "near"
+        ],
+        [
+          20,
+          10,
+          12,
+          "deep",
+          "near"
+        ],
+        [
+          21,
+          10,
+          10,
+          "binary",
+          "random"
+        ],
+        [
+          22,
+          10,
+          14,
+          "random",
+          "near"
+        ],
+        [
+          23,
+          10,
+          9,
+          "path",
+          "random"
+        ],
+        [
+          24,
+          10,
+          14,
+          "spider",
+          "near"
+        ],
+        [
+          25,
+          8,
+          12,
+          "deep",
+          "beads"
+        ],
+        [
+          26,
+          10,
+          14,
+          "random",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          35000,
+          35000,
+          "random",
+          "random"
+        ],
+        [
+          32,
+          35000,
+          35000,
+          "random",
+          "near"
+        ],
+        [
+          33,
+          35000,
+          35000,
+          "binary",
+          "near"
+        ],
+        [
+          34,
+          35000,
+          35000,
+          "deep",
+          "random"
+        ],
+        [
+          35,
+          35000,
+          35000,
+          "spider",
+          "near"
+        ],
+        [
+          36,
+          35000,
+          35000,
+          "broom",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          35000,
+          35000,
+          "path",
+          "ends"
+        ],
+        [
+          42,
+          35000,
+          35000,
+          "path",
+          "grow"
+        ],
+        [
+          43,
+          35000,
+          35000,
+          "path",
+          "beads"
+        ],
+        [
+          44,
+          35000,
+          35000,
+          "star",
+          "random"
+        ],
+        [
+          45,
+          35000,
+          35000,
+          "path",
+          "random"
+        ],
+        [
+          46,
+          34999,
+          35000,
+          "path",
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A new cable closes a loop with the old cables. Which rooms on that loop change, and can a room stay critical although it is on a loop?",
+    "Group the old cables: two cables are in one group when they lie in the same biconnected block. A room is critical exactly when its old cables belong to two or more groups.",
+    "A new cable merges all groups along the tree path between its ends. Keep the groups in a disjoint set, remember the highest room of each group, and jump from group to group upwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · (n + q))",
+      "space": "O(n + q)",
+      "summary": "After each new cable, switch off each room in turn and search whether all other rooms are still connected."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Root the old cables as a tree and keep their biconnected groups in a disjoint set. Each new cable merges the groups on its path, and every merge removes one group from exactly one room."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "new-intercom-cables-rooms-stil-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three new cables from room 1 merge the groups one by one until no room is critical.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "meet",
+          "room",
+          "critical",
+          "groups"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "The new cable {u} to {v} covers room {room} in the middle of its path, so two groups there become one.",
+            "focus": {
+              "layer": "groups",
+              "at": "room"
+            }
+          },
+          "tell": {
+            "caption": "After the cable from {u} to {v}, {critical} rooms still have two or more groups.",
+            "focus": {
+              "layer": "vars",
+              "at": "'critical'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The counts after the three cables are 2, 1 and 0."
+        },
+        "view": [
+          {
+            "id": "groups",
+            "layer": "array",
+            "label": "number of cable groups at each room (index 0 is not used)",
+            "value": "groups"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "meet",
+              "critical"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Edges are added to a tree one by one. How do you keep the number of articulation points?",
+    "back": "DSU on tree edges, one set per biconnected block, with the highest vertex of each set. Each vertex counts its sets. A new edge merges sets up both sides of the path and once at the LCA; a vertex is a cut vertex while its count is at least 2."
+  },
+  "related": [
+    "which-of-three-rooms-can-sit-between",
+    "smoke-room-traps-the-most-crew",
+    "two-backup-cables-risky-cables-left"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har nayi intercom cable ke baad kitne kamre critical bache",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli `n - 1` lines me har ek par purani cable ke do kamre hain. Uske baad `q` lines me har ek par nayi cable ke do kamre hain, usi order me jisme wo lagti hain.",
+      "output_format": "`q` lines print karo: pehli, doosri, ..., aakhri nayi cable ke baad critical kamron ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 35000`\n- `1 ≤ q ≤ 35000`\n- Cable ke dono ends `1` se `n` tak ke do alag kamre hain.\n- `n - 1` purani cables saare kamron ko jodti hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek nayi cable hoti hai, to kam se kam ek line hoti hai. Jab koi kamra critical na ho, to 0 print karo."
+      },
+      "hints": [
+        "Nayi cable purani cables ke saath ek loop banati hai. Us loop ke kaun se kamre badalte hain, aur kya loop par hote hue bhi koi kamra critical reh sakta hai?",
+        "Purani cables ke groups banao: do cables ek group me hain jab wo ek hi biconnected block me hain. Kamra tabhi critical hai jab uski purani cables do ya zyada groups me hon.",
+        "Nayi cable apne ends ke beech tree path ke saare groups ko jod deti hai. Groups ko disjoint set me rakho, har group ka sabse upar wala kamra yaad rakho, aur group se group upar jump karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nayi cable ke baad har kamre ko baari baari band karo aur search karke dekho ki baaki saare kamre jude hain ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purani cables ko rooted tree maano aur unke biconnected groups disjoint set me rakho. Har nayi cable apne path ke groups jodti hai, aur har merge theek ek kamre se ek group kam karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me kamre 2 aur 3 critical hain. Cable 1-3 se 2 wala loop banta hai, par kamra 5 abhi bhi 2 se latka hai, to dono critical rehte hain. Cable 1-4 kamra 3 ko aur cable 1-5 kamra 2 ko safe karti hai."
+            },
+            {
+              "explanation": "1 aur 2 ke beech doosri cable se kuch nahi badalta, to kamra 2 critical rehta hai. Cable 3-1 kamre 1 aur 3 ko kamra 2 ke bina raasta deti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "new-intercom-cables-rooms-stil-run",
+          "alt": "Pehla sample. Kamra 1 se teen nayi cables groups ko ek ek karke jodti hain, jab tak koi kamra critical nahi bachta.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Nayi cable {u} se {v} ke path ke beech kamra {room} aata hai, to wahan do groups ek ho jaate hain."
+              },
+              "tell": {
+                "caption": "{u} se {v} wali cable ke baad {critical} kamron me abhi bhi do ya zyada groups hain."
+              }
+            },
+            "end": {
+              "caption": "Teen cables ke baad gintiyan 2, 1 aur 0 hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me ek ek karke edges judte hain. Articulation points ki ginti kaise rakhoge?",
+        "back": "Tree edges par DSU, har biconnected block ka ek set, aur set ka sabse upar wala vertex. Har vertex apne sets ginta hai. Naya edge path ke dono taraf aur ek baar LCA par sets merge karta hai; count 2 ya zyada ho tab tak vertex cut vertex hai."
+      }
+    }
+  }
+}

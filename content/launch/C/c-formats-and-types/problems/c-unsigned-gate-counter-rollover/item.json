@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-unsigned-gate-counter-rollover",
+  "version": 1,
+  "title": "The station gate counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "types",
+      "unsigned-integers"
+    ],
+    "patterns": [
+      "unsigned-wraparound",
+      "long-long"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a fixed-width counter that starts again from zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Types, formats and operators",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `start`. The second line holds `n` numbers, the sizes of the groups in order.",
+  "output_format": "One line with three numbers: the number shown, the turns, and the people.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ start ≤ 4294967295`\n- `0 ≤ each group ≤ 4294967295`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "start",
+      "type": "int64",
+      "min": 0,
+      "max": 4294967295
+    },
+    {
+      "name": "g",
+      "type": "int64",
+      "min": 0,
+      "max": 4294967295
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one group; a group may hold 0 people."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.c"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of people in 32 bits, so it wraps too."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-zero-group-is-a-turn.c"
+      },
+      "expect": "WA",
+      "why": "Counts a turn also when the counter did not move."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-check-never-true.c"
+      },
+      "expect": "WA",
+      "why": "The sum is already wrapped in 32 bits, so comparing it with the largest value never finds a turn."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4294967290\n3 5\n",
+          "expected": "2 1 8\n",
+          "explanation": "After 3 people the counter shows 4294967293. The next 5 take it past the end to 2."
+        },
+        {
+          "input": "3 10\n4 0 6\n",
+          "expected": "20 0 10\n",
+          "explanation": "10 people pass and the counter never reaches its end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n0\n",
+          "note": "nobody walks, counter at zero"
+        },
+        {
+          "input": "1 0\n1\n",
+          "note": "one person from zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4294967290\n5\n",
+          "note": "exactly reaches the largest value, no turn"
+        },
+        {
+          "input": "1 4294967290\n6\n",
+          "note": "one past the largest value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4294967295\n0 0\n",
+          "note": "empty group at the largest value"
+        },
+        {
+          "input": "1 1\n4294967295\n",
+          "note": "one largest group from a non zero start"
+        },
+        {
+          "input": "2 5\n4294967295 4294967295\n",
+          "note": "a turn lands exactly on the old value region"
+        },
+        {
+          "input": "4 4294967295\n0 1 0 0\n",
+          "note": "zeros around a turn"
+        },
+        {
+          "input": "2 0\n2147483648 2147483648\n",
+          "note": "two halves make one turn"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\n4294967295 4294967295 4294967295\n",
+          "note": "people total above 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          3,
+          8,
+          "tiny"
+        ],
+        [
+          4,
+          1,
+          "edge"
+        ],
+        [
+          5,
+          3,
+          "edge"
+        ],
+        [
+          6,
+          6,
+          "edge"
+        ],
+        [
+          7,
+          9,
+          "edge"
+        ],
+        [
+          8,
+          4,
+          "zeros"
+        ],
+        [
+          9,
+          7,
+          "zeros"
+        ],
+        [
+          10,
+          3,
+          "any"
+        ],
+        [
+          11,
+          8,
+          "any"
+        ],
+        [
+          12,
+          12,
+          "any"
+        ],
+        [
+          13,
+          5,
+          "half"
+        ],
+        [
+          14,
+          4,
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          "any"
+        ],
+        [
+          22,
+          49999,
+          "zeros"
+        ],
+        [
+          23,
+          50000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "max"
+        ],
+        [
+          32,
+          50000,
+          "half"
+        ],
+        [
+          33,
+          50000,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens to a `uint32_t` when a sum is too big for it? The C standard says exactly.",
+    "After adding a group, the counter is smaller than before only if it went past the end.",
+    "Keep the true number of people in a 64-bit type, and compare the new counter value with the old one for the turns."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the exact total as one big number and divide it by 4294967296 at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Unsigned addition wraps around by rule, so a smaller result marks one turn; the true total goes in 64 bits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does C do when a `uint32_t` addition goes past 4294967295?",
+    "back": "It wraps around to 0 and goes on (modulo 2^32). This is defined; signed `int` overflow is not."
+  },
+  "related": [
+    "c-scorebook-marks-to-runs",
+    "c-smallest-type-for-each-column"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station gate ka counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `start` hain. Doosri line mein `n` numbers hain, groups ke size, order mein.",
+      "output_format": "Ek line mein teen numbers: dikhne wala number, turns, aur log.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ start ≤ 4294967295`\n- `0 ≤ each group ≤ 4294967295`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek group hamesha hota hai; group mein 0 log bhi ho sakte hain."
+      },
+      "hints": [
+        "Jab sum `uint32_t` mein na samaaye to kya hota hai? C standard yeh saaf batata hai.",
+        "Group jodne ke baad counter pehle se chhota tabhi hota hai jab wo ant paar kar gaya ho.",
+        "Logon ki asli ginti 64-bit type mein rakho, aur turns ke liye nayi value ko purani se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora exact total ek bade number mein rakho aur ant mein 4294967296 se divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Unsigned addition niyam se ghoom jaata hai, to chhota result ek turn batata hai; asli total 64 bits mein jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3 logon ke baad counter 4294967293 dikhata hai. Agle 5 use ant ke paar 2 par le jaate hain."
+            },
+            {
+              "explanation": "10 log nikalte hain aur counter kabhi ant tak nahi pahunchta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`uint32_t` ka addition 4294967295 paar kare to C kya karta hai?",
+        "back": "Wo 0 par ghoom kar aage chalta hai (modulo 2^32). Yeh defined hai; signed `int` overflow defined nahi hai."
+      }
+    }
+  }
+}

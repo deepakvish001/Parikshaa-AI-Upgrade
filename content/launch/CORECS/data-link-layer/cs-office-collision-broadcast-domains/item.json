@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-office-collision-broadcast-domains",
+  "version": 1,
+  "title": "Counting domains in a small office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "data-link-layer",
+  "tags": {
+    "topics": [
+      "data-link-layer"
+    ],
+    "patterns": [
+      "collision-domain",
+      "broadcast-domain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A router has two LAN interfaces. Interface 1 connects to switch S1, which has 4 PCs and one hub directly attached; the hub has 3 PCs. Interface 2 connects to switch S2, which has 5 PCs. All links run in half duplex and there are no VLANs. How many collision domains and broadcast domains are there?",
+  "options": [
+    "12 collision, 2 broadcast",
+    "14 collision, 2 broadcast",
+    "10 collision, 2 broadcast",
+    "12 collision, 3 broadcast"
+  ],
+  "correct": 0,
+  "explanation": "Each switch port and router interface starts a new collision domain; a hub only repeats, so everything on it shares one. Only a router (or a VLAN boundary) ends a broadcast domain.\n\n1. S1: 4 PC links, 1 for the whole hub segment, 1 to the router: 6.\n2. S2: 5 PC links and 1 to the router: 6.\n3. Collision domains: 12.\n4. Broadcast domains: one per router interface, so 2.\n\n`14 collision, 2 broadcast` splits the hub, `10 collision, 2 broadcast` forgets the uplinks, and `12 collision, 3 broadcast` wrongly lets a switch stop broadcasts.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "counted each PC on the hub as a separate collision domain"
+    },
+    {
+      "option": 2,
+      "mistake": "left out the two router-to-switch links"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a switch also separates broadcast domains"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nlinks=[(\"R1\",\"S1\"),(\"R2\",\"S2\"),(\"H\",\"S1\")]+[(f\"a{i}\",\"S1\") for i in range(4)]+[(f\"h{i}\",\"H\") for i in range(3)]+[(f\"b{i}\",\"S2\") for i in range(5)]\ndef count(split):\n    par=list(range(len(links)))\n    def f(x):\n        while par[x]!=x:x=par[x]\n        return x\n    for i,a in enumerate(links):\n        for j,b in enumerate(links):\n            if set(a)&set(b)-split: par[f(i)]=f(j)\n    return len({f(i) for i in range(len(links))})\nc=count({\"S1\",\"S2\",\"R1\",\"R2\"});br=count({\"R1\",\"R2\"})\nprint(json.dumps({\"answer\":f\"{c} collision, {br} broadcast\"}))\n",
+  "revision_card": {
+    "front": "Who splits which domain?",
+    "back": "Switch ports split collision domains; router interfaces split broadcast domains too."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote office ke domains gino",
+      "stem": "Ek router ke do LAN interfaces hain. Interface 1 switch S1 se juda hai, jis par 4 PCs aur ek hub seedhe lage hain; hub par 3 PCs hain. Interface 2 switch S2 se juda hai, jis par 5 PCs hain. Saare links half duplex me chalte hain aur koi VLAN nahi hai. Kitne collision domains aur broadcast domains hain?",
+      "options": [
+        "12 collision, 2 broadcast",
+        "14 collision, 2 broadcast",
+        "10 collision, 2 broadcast",
+        "12 collision, 3 broadcast"
+      ],
+      "explanation": "Har switch port aur router interface naya collision domain banata hai; hub sirf repeat karta hai, isliye uska sab kuch ek hi domain hai. Broadcast domain sirf router (ya VLAN boundary) par khatam hota hai.\n\n1. S1: 4 PC links, poore hub segment ka 1, router wala 1: 6.\n2. S2: 5 PC links aur router wala 1: 6.\n3. Collision domains: 12.\n4. Broadcast domains: har router interface ka ek, yaani 2.\n\n`14 collision, 2 broadcast` hub ko tod deta hai, `10 collision, 2 broadcast` uplinks bhool jata hai, aur `12 collision, 3 broadcast` galti se switch ko broadcast rokne wala maanta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "hub ke har PC ko alag collision domain gina"
+        },
+        {
+          "option": 2,
+          "mistake": "router se switch wale do links chhod diye"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki switch bhi broadcast domain alag karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kaun kaunsa domain todta hai?",
+        "back": "Switch port collision domain todta hai; router interface broadcast domain bhi."
+      }
+    }
+  }
+}

@@ -3,7 +3,8 @@
 #        doubles (numbers from {±1, ±2, ±4, ..., ±2^k} times a base: many pairs with a[i] = 2 * a[j] exactly,
 #                 which do not count),
 #        negneighbours (pairs like -3 followed by -2: smaller than a[j] but above 2 * a[j]),
-#        big (half of the numbers are above 1.1 * 10^9 in size, so 2 * a[j] needs 64 bits).
+#        big (half of the numbers are above 1.1 * 10^9 in size, so 2 * a[j] needs 64 bits),
+#        offbyone (pairs 2y + 1 or 2y - 1 followed by y: halving a[i] instead of doubling a[j] rounds wrong).
 import random
 import sys
 
@@ -38,6 +39,13 @@ elif mode == "negneighbours":
         # x followed by a number between x and x / 2: smaller in a merge, but still above 2 * a[j]
         y = rng.randint(x, x // 2) if x < -1 else x
         a += [clamp(x), clamp(y)]
+    a = a[:n]
+elif mode == "offbyone":
+    y0 = rng.randint(3, 50)
+    a = []
+    while len(a) < n:
+        y = rng.choice([-1, 1]) * rng.randint(y0, y0 + 3)
+        a += [clamp(2 * y + rng.choice([-1, 1])), clamp(y)]
     a = a[:n]
 elif mode == "big":
     a = []

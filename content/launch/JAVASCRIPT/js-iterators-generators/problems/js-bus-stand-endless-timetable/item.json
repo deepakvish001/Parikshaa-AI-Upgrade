@@ -1,0 +1,501 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-bus-stand-endless-timetable",
+  "version": 1,
+  "title": "The timetable that never ends",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generators",
+      "iterators"
+    ],
+    "patterns": [
+      "infinite-sequences",
+      "merging",
+      "lazy-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of merging endless sorted sequences on demand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines is one query: `s`, then `s` pairs `first gap`, then `k`, the number of minutes to show.",
+  "output_format": "For each query two lines: the first `k` minutes (or `none` if `k` is `0`), then the number of values read from each of the `s` sources.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ s ≤ 5`\n- `0 ≤ first ≤ 10^9`, `1 ≤ gap ≤ 10^9`\n- `0 ≤ k`, and the `k` of all queries add up to at most `2000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With `k = 0` the minutes line is `none` and every read count is `0`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-one-source-moves.js"
+      },
+      "expect": "WA",
+      "why": "When two services share a minute only one of them moves on, so the minute appears again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-reads-before-giving.js"
+      },
+      "expect": "WA",
+      "why": "The next values are fetched before the minute is handed out, which reads more than is needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-first-two-only.js"
+      },
+      "expect": "WA",
+      "why": "Only the first two services are merged."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 0 10 5 5 5\n",
+          "expected": "0 5 10 15 20\n3 4\n",
+          "explanation": "Minute 10 and minute 20 are shared and shown once. After the fifth minute nothing more is read."
+        },
+        {
+          "input": "2\n3 1 4 2 4 3 4 4\n1 7 2 0\n",
+          "expected": "1 2 3 5\n2 2 2\nnone\n0\n",
+          "explanation": "Three services give 1, 2, 3 and 5. The second query asks for nothing, so nothing is read."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1 0\n",
+          "note": "nothing asked"
+        },
+        {
+          "input": "1\n1 0 1 1\n",
+          "note": "one minute"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1000000000 1000000000 0 1000000000 4\n",
+          "note": "largest first and gap"
+        },
+        {
+          "input": "1\n5 0 1 0 2 0 3 0 4 0 5 2000\n",
+          "note": "one long query"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3 3 3 3 4\n",
+          "note": "two equal services"
+        },
+        {
+          "input": "1\n5 7 7 7 7 7 7 7 7 7 7 1\n",
+          "note": "five equal services, one minute"
+        },
+        {
+          "input": "1\n2 0 1 1000000 1 6\n",
+          "note": "one service far later than the other"
+        },
+        {
+          "input": "1\n3 30 1 20 1 10 1 3\n",
+          "note": "the smallest is in the last source"
+        },
+        {
+          "input": "3\n2 1 2 2 2 3\n2 1 2 2 2 0\n1 5 5 2\n",
+          "note": "zero queries between full ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1 1 2 2 0\n1 3 3 0\n",
+          "note": "only none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix",
+          5
+        ],
+        [
+          2,
+          3,
+          "mix",
+          9
+        ],
+        [
+          3,
+          2,
+          "same",
+          8
+        ],
+        [
+          4,
+          4,
+          "one",
+          12
+        ],
+        [
+          5,
+          3,
+          "five",
+          15
+        ],
+        [
+          6,
+          5,
+          "mix",
+          20
+        ],
+        [
+          7,
+          1,
+          "same",
+          6
+        ],
+        [
+          8,
+          2,
+          "five",
+          3
+        ],
+        [
+          9,
+          6,
+          "mix",
+          18
+        ],
+        [
+          10,
+          4,
+          "mix",
+          2
+        ],
+        [
+          11,
+          2,
+          "one",
+          4
+        ],
+        [
+          12,
+          3,
+          "same",
+          0
+        ],
+        [
+          13,
+          5,
+          "five",
+          25
+        ],
+        [
+          14,
+          1,
+          "five",
+          30
+        ],
+        [
+          15,
+          4,
+          "mix",
+          16
+        ],
+        [
+          16,
+          2,
+          "mix",
+          10
+        ],
+        [
+          17,
+          3,
+          "mix",
+          7
+        ],
+        [
+          18,
+          8,
+          "mix",
+          30
+        ],
+        [
+          19,
+          1,
+          "mix",
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          "mix",
+          2000
+        ],
+        [
+          22,
+          1,
+          "five",
+          2000
+        ],
+        [
+          23,
+          10,
+          "same",
+          2000
+        ],
+        [
+          24,
+          50,
+          "five",
+          2000
+        ],
+        [
+          25,
+          1,
+          "big",
+          2000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "same",
+          2000
+        ],
+        [
+          32,
+          50,
+          "big",
+          2000
+        ],
+        [
+          33,
+          1,
+          "mix",
+          2000
+        ],
+        [
+          34,
+          50,
+          "one",
+          2000
+        ],
+        [
+          35,
+          20,
+          "five",
+          2000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`for...of` over one endless source never ends, so ask each source by hand with `next()`.",
+    "Keep the next unused minute of every source in an array, and give out the smallest of them.",
+    "After the `yield`, call `next()` on every source whose kept minute equals the one just given."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "never ends",
+      "space": "unbounded",
+      "summary": "Collect all minutes of all services, then sort and remove repeats; the services are endless, so collecting never finishes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s) per minute",
+      "space": "O(s)",
+      "summary": "Hold one waiting minute per source, yield the smallest, and on resume advance exactly the sources that held it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you merge endless sequences?",
+    "back": "Keep one waiting value per source taken with `next()`, yield the smallest, then advance every source that held it; never collect a whole source."
+  },
+  "related": [
+    "js-mess-counter-lazy-line",
+    "js-hostel-wash-days-register",
+    "js-school-roll-call-by-hand"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kabhi khatam na hone wali timetable",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein har ek ek query hai: `s`, phir `s` jode `first gap`, phir `k`, kitne minutes dikhane hain.",
+      "output_format": "Har query ke liye do lines: pehle `k` minutes (`k` `0` ho to `none`), phir `s` sources mein se har ek se padhi gayi values ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ s ≤ 5`\n- `0 ≤ first ≤ 10^9`, `1 ≤ gap ≤ 10^9`\n- `0 ≤ k`, and the `k` of all queries add up to at most `2000`",
+      "statement_rules": {
+        "output_when_empty": "`k = 0` par minutes wali line `none` hai aur har read ginti `0` hai."
+      },
+      "hints": [
+        "Ek endless source par `for...of` kabhi khatam nahi hota, isliye har source se `next()` khud maango.",
+        "Har source ka agla unused minute ek array mein rakho aur sabse chhota do.",
+        "`yield` ke baad har us source par `next()` call karo jiska rakha minute abhi diye gaye ke barabar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari services ke saare minutes jama karke sort karo aur repeats hatao; services endless hain, to jama karna kabhi khatam nahi hota."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har source ka ek waiting minute rakho, sabse chhota yield karo, aur resume hone par sirf unhi sources ko aage badhao jinke paas wahi tha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 10 aur 20 dono mein hain aur ek baar dikhte hain. Paanchve minute ke baad kuch nahi padha jaata."
+            },
+            {
+              "explanation": "Teen services 1, 2, 3 aur 5 deti hain. Doosri query kuch nahi maangti, isliye kuch nahi padha jaata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Endless sequences ko merge kaise karte hain?",
+        "back": "Har source se `next()` se ek waiting value rakho, sabse chhoti yield karo, phir har us source ko aage badhao jiske paas wahi thi; poora source kabhi jama mat karo."
+      }
+    }
+  }
+}

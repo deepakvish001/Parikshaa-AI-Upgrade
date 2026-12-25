@@ -1,0 +1,853 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "test-signal-tuning-dial-route",
+  "version": 1,
+  "title": "The test signal and the tuning dial",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths"
+    ],
+    "patterns": [
+      "state-graph",
+      "dijkstra",
+      "ring-of-ports"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a field crew sending a test signal through radio links while turning a round channel dial; the classic idea is Dijkstra on a modelled state graph.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has six integers `n m D a b s`. Each of the next `m` lines has four integers `u v t c`: a link between towers `u` and `v` with travel time `t` and channel `c`.",
+  "output_format": "Print one integer: the smallest total time, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 30000`\n- `1 ≤ D ≤ 10^6`\n- `1 ≤ a, b ≤ 1000`\n- `1 ≤ s, c ≤ D`\n- `1 ≤ t ≤ 10^6`\n- `1 ≤ u, v ≤ n`, `u ≠ v`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If tower n cannot be reached, print -1. If n is 1, the signal is already there, so print 0.",
+    "ties": "Only the time is printed, so equal routes need no rule. Two towers may have several links between them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-time-per-tower.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the best time and channel of each tower, although a later arrival with another channel can be cheaper afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-wrap-on-the-dial.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins the channels of a tower only as a straight line, so it never turns from D to 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-up-and-down-swapped.cpp"
+      },
+      "expect": "WA",
+      "why": "Charges the down price for the edge that turns up, and the up price for the edge that turns down."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-integers.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in 32-bit integers, which overflows on a long route with expensive turns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-of-links.py"
+      },
+      "expect": "TLE",
+      "why": "From each state tries every link of the tower, which is hundreds of millions of steps at a tower with many links."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 10 2 3 1\n1 2 5 9\n2 3 4 1\n",
+          "expected": "19\n",
+          "explanation": "From `1` the dial turns down twice to `9` (6 seconds), then travel takes 5. At tower 2 it turns up twice to `1` (4 seconds), then travel takes 4. Total 19."
+        },
+        {
+          "input": "4 4 100 1 1 50\n1 2 1 10\n2 4 1 90\n1 3 10 50\n3 4 10 52\n",
+          "expected": "22\n",
+          "explanation": "The road through tower 3 takes 10 + 2 + 10 = 22. The road through tower 2 has short links but needs 40 steps and then 20 more, which is 62."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 5 1 1 3\n",
+          "note": "one tower, nothing to do"
+        },
+        {
+          "input": "2 0 5 1 1 3\n",
+          "note": "two towers without a link"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 1 1000 1000 1\n1 2 7 1\n2 3 8 1\n",
+          "note": "a dial with one channel"
+        },
+        {
+          "input": "2 1 1000000 1000 1 1\n1 2 1 1000000\n",
+          "note": "largest dial, one step across the wrap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 10 100 1 2\n1 2 1 3\n",
+          "note": "the direction matters: up is expensive"
+        },
+        {
+          "input": "3 3 1000 10 10 1\n1 2 1 500\n1 2 100 1\n2 3 1 1\n",
+          "note": "the early arrival has the wrong channel"
+        },
+        {
+          "input": "4 3 9 2 5 4\n1 2 3 4\n2 3 3 9\n2 4 3 4\n",
+          "note": "going on and coming back is never needed"
+        },
+        {
+          "input": "4 2 9 2 5 4\n1 2 3 4\n3 4 3 4\n",
+          "note": "the last tower is cut off"
+        },
+        {
+          "input": "3 4 100 1 1 1\n1 2 10 1\n1 2 1 60\n2 3 1 60\n2 3 100 1\n",
+          "note": "parallel links with different channels"
+        },
+        {
+          "input": "3 4 100 3 7 99\n1 2 1 99\n2 3 1 2\n2 3 500 98\n2 3 500 50\n",
+          "note": "many channels at tower 2, the wrap is the short way"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4 1000000 1000 1000 1\n1 2 1000000 500001\n2 3 1000000 1\n3 4 1000000 500001\n4 5 1000000 1\n",
+          "note": "the answer is larger than 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "small"
+        ],
+        [
+          2,
+          5,
+          7,
+          "small"
+        ],
+        [
+          3,
+          5,
+          8,
+          "tiny_dial"
+        ],
+        [
+          4,
+          6,
+          9,
+          "small"
+        ],
+        [
+          5,
+          6,
+          10,
+          "line_dial"
+        ],
+        [
+          6,
+          7,
+          12,
+          "oneway_cheap"
+        ],
+        [
+          7,
+          4,
+          8,
+          "line_dial"
+        ],
+        [
+          8,
+          8,
+          14,
+          "small"
+        ],
+        [
+          9,
+          5,
+          10,
+          "oneway_cheap"
+        ],
+        [
+          10,
+          7,
+          7,
+          "small"
+        ],
+        [
+          11,
+          6,
+          12,
+          "tiny_dial"
+        ],
+        [
+          12,
+          10,
+          20,
+          "small"
+        ],
+        [
+          13,
+          10,
+          18,
+          "oneway_cheap"
+        ],
+        [
+          14,
+          9,
+          16,
+          "line_dial"
+        ],
+        [
+          15,
+          3,
+          6,
+          "small"
+        ],
+        [
+          16,
+          3,
+          9,
+          "oneway_cheap"
+        ],
+        [
+          17,
+          12,
+          30,
+          "small"
+        ],
+        [
+          18,
+          12,
+          24,
+          "line_dial"
+        ],
+        [
+          19,
+          8,
+          16,
+          "oneway_cheap"
+        ],
+        [
+          20,
+          15,
+          40,
+          "small"
+        ],
+        [
+          21,
+          15,
+          30,
+          "oneway_cheap"
+        ],
+        [
+          22,
+          20,
+          45,
+          "line_dial"
+        ],
+        [
+          23,
+          20,
+          40,
+          "small"
+        ],
+        [
+          24,
+          6,
+          6,
+          "line_dial"
+        ],
+        [
+          25,
+          30,
+          60,
+          "small"
+        ],
+        [
+          26,
+          30,
+          70,
+          "oneway_cheap"
+        ],
+        [
+          60,
+          5,
+          9,
+          "small"
+        ],
+        [
+          61,
+          7,
+          14,
+          "tiny_dial"
+        ],
+        [
+          62,
+          9,
+          20,
+          "line_dial"
+        ],
+        [
+          63,
+          12,
+          26,
+          "oneway_cheap"
+        ],
+        [
+          64,
+          18,
+          36,
+          "tiny_dial"
+        ],
+        [
+          65,
+          25,
+          50,
+          "line_dial"
+        ],
+        [
+          66,
+          30,
+          70,
+          "oneway_cheap"
+        ],
+        [
+          67,
+          40,
+          90,
+          "small"
+        ],
+        [
+          68,
+          5,
+          9,
+          "line_dial"
+        ],
+        [
+          69,
+          7,
+          14,
+          "oneway_cheap"
+        ],
+        [
+          70,
+          9,
+          20,
+          "small"
+        ],
+        [
+          71,
+          12,
+          26,
+          "tiny_dial"
+        ],
+        [
+          72,
+          18,
+          36,
+          "oneway_cheap"
+        ],
+        [
+          73,
+          25,
+          50,
+          "small"
+        ],
+        [
+          74,
+          30,
+          70,
+          "tiny_dial"
+        ],
+        [
+          75,
+          40,
+          90,
+          "line_dial"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          42,
+          5000,
+          30000,
+          "random"
+        ],
+        [
+          43,
+          500,
+          30000,
+          "random"
+        ],
+        [
+          44,
+          20000,
+          30000,
+          "random"
+        ],
+        [
+          45,
+          100,
+          30000,
+          "random"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "cut"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          "star"
+        ],
+        [
+          52,
+          20000,
+          30000,
+          "star"
+        ],
+        [
+          53,
+          30000,
+          30000,
+          "hubs"
+        ],
+        [
+          54,
+          1000,
+          30000,
+          "hubs"
+        ],
+        [
+          55,
+          30000,
+          29999,
+          "longway"
+        ],
+        [
+          56,
+          29999,
+          29998,
+          "longway"
+        ],
+        [
+          57,
+          20000,
+          30000,
+          "detour"
+        ],
+        [
+          58,
+          19999,
+          30000,
+          "detour"
+        ],
+        [
+          59,
+          30000,
+          30000,
+          "oneway_cheap"
+        ],
+        [
+          60,
+          15000,
+          30000,
+          "line_dial"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The best way to reach a tower is not enough to remember: the channel on the dial changes what comes next.",
+    "Make one node for each pair (tower, channel of a link at that tower). Joining every two nodes of a tower is too slow for a tower with many links.",
+    "Sort the channels of one tower around the dial. Join only neighbours on this circle: up with cost `a` times the gap, down with cost `b` times the gap. Then run Dijkstra."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of degree² · log m)",
+      "space": "O(m)",
+      "summary": "Run Dijkstra on the states (tower, dial channel) and from every popped state try every link of its tower."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(m)",
+      "summary": "A node is a tower with one of its link channels. Neighbouring channels of one tower are joined both ways on a circle, so every turn is a walk on that circle. Dijkstra on this graph gives the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "test-signal-tuning-dial-route-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Dijkstra runs over pairs of tower and channel and turns the dial along a circle. It reaches the last tower after 13 seconds.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "x",
+          "d",
+          "y",
+          "w",
+          "best"
+        ],
+        "steps": {
+          "pop": {
+            "caption": "Node {x} is the closest one left, at time {d}. Is it at the last tower?",
+            "focus": {
+              "layer": "best",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the first node of the last tower that Dijkstra takes out."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best time of each node (tower, channel) found so far",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The cost of the next road depends on what you carry from the last one (a dial, a direction). How do you avoid joining every pair?",
+    "back": "Node = (place, setting). Sort the settings of one place and join only neighbours; on a round dial close the circle. O(m) edges, then Dijkstra."
+  },
+  "related": [
+    "roll-the-treasure-box-lid-up",
+    "ferry-companies-two-friends-meet",
+    "treasure-walk-far-from-the-guards",
+    "keep-shortest-roads-cheapest-upkeep"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Test signal aur ghoomne wala dial",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chhah integers `n m D a b s` hain. Agli `m` lines me har ek me chaar integers `u v t c` hain: towers `u` aur `v` ke beech ek link, travel time `t` aur channel `c`.",
+      "output_format": "Ek integer print karo: sabse kam total time, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 30000`\n- `1 ≤ D ≤ 10^6`\n- `1 ≤ a, b ≤ 1000`\n- `1 ≤ s, c ≤ D`\n- `1 ≤ t ≤ 10^6`\n- `1 ≤ u, v ≤ n`, `u ≠ v`",
+      "statement_rules": {
+        "output_when_empty": "Agar tower n tak pahunch hi nahi sakte, to -1 print karo. Agar n 1 hai, to signal wahin hai, isliye 0 print karo.",
+        "ties": "Sirf time print hota hai, to barabar routes ke liye koi niyam nahi chahiye. Do towers ke beech kai links ho sakte hain."
+      },
+      "hints": [
+        "Tower tak pahunchne ka sabse accha time yaad rakhna kaafi nahi: dial ka channel aage ka kharcha badal deta hai.",
+        "Har jode (tower, us tower ke kisi link ka channel) ke liye ek node banao. Tower ke har do nodes ko jodna bahut links wale tower par slow hai.",
+        "Ek tower ke channels ko dial par ghere me sort karo. Sirf padosiyon ko jodo: upar ka kharcha `a` guna gap, neeche ka `b` guna gap. Phir Dijkstra chalao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "States (tower, dial channel) par Dijkstra chalao aur har nikale state se us tower ka har link try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Node matlab tower aur uske kisi link ka channel. Ek tower ke padosi channels ghere me dono taraf jude hain, to har ghumana us ghere par chalna hai. Is graph par Dijkstra jawab deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`1` se dial do step neeche `9` par (6 second), phir 5 travel. Tower 2 par do step upar `1` par (4 second), phir 4 travel. Total 19."
+            },
+            {
+              "explanation": "Tower 3 wala raasta 10 + 2 + 10 = 22 leta hai. Tower 2 wale links chhote hain par pehle 40 step aur phir 20 step ghumana padta hai, yaani 62."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "test-signal-tuning-dial-route-run",
+          "alt": "Pehla sample. Dijkstra tower aur channel ke jodon par chalta hai aur dial ko ghere me ghumata hai. Aakhri tower tak 13 second me pahunchta hai.",
+          "data": {
+            "steps": {
+              "pop": {
+                "caption": "Node {x} bache nodes me sabse paas hai, time {d} par. Kya ye aakhri tower par hai?"
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aakhri tower ka pehla node jo Dijkstra ne nikala."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Agli road ka kharcha pichli road se saath laayi cheez (dial, direction) par depend karta hai. Har jodi ko jode bina kaise karoge?",
+        "back": "Node = (jagah, setting). Ek jagah ki settings sort karke sirf padosi jodo; gol dial par ghera band karo. O(m) edges, phir Dijkstra."
+      }
+    }
+  }
+}

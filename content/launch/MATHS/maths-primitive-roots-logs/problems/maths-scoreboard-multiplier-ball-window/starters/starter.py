@@ -1,0 +1,30 @@
+def first_exponent(a, b, m):
+    # smallest k >= 1 with a^k = b (mod m), or -1
+    n = math.isqrt(m) + 1
+    table = {}
+    x = b
+    for j in range(n):
+        table[x] = j
+        x = x * a % m
+    step = pow(a, n, m)
+    x = 1
+    for i in range(1, n + 1):
+        x = x * step % m
+        if x in table:
+            return i * n - table[x]
+    return -1
+
+
+def ball_window(a, b, m, low, high):
+    # Return [count of balls in low..high showing b, first such ball or -1].
+    # TODO: your code here
+    return [0, -1]
+
+
+def main():
+    # read the input, solve, print
+    pass
+
+
+import math
+main()

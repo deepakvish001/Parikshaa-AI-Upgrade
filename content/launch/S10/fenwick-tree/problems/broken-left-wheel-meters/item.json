@@ -1,0 +1,724 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "broken-left-wheel-meters",
+  "version": 1,
+  "title": "The meters lose their left wheel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "fenwick-tree",
+      "amortised-analysis"
+    ],
+    "patterns": [
+      "fenwick-tree",
+      "skip-finished-elements",
+      "amortised-updates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of faulty meter wheels, with our own numbers and tests; skipping elements that can no longer change is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has the `n` readings. Each of the next `q` lines is one message: `1 l r`, `2 i x` or `3 l r`.",
+  "output_format": "Print the answers of the messages of type 3 on one line, separated by spaces.",
+  "constraints": "- `1 ≤ n, q ≤ 5·10^4`\n- `0 ≤ r[i], x ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ i ≤ n`\n- There is at least one message of type 3.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "reading",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "type",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A part whose meters all show 0 has sum 0. Print it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-set-meter-stays-dead.py"
+      },
+      "expect": "WA",
+      "why": "Does not mark a meter as non-zero again when a lineman sets it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-set-to-zero-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Skips a set message when the new reading is 0, so the old reading stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the readings in 32-bit integers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-meter-one-by-one.py"
+      },
+      "expect": "TLE",
+      "why": "Visits every meter of the part for every signal and every question, about 2.5 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n5307 8 1002\n1 1 3\n3 1 3\n1 2 3\n2 2 40\n3 1 3\n",
+          "expected": "309 347\n",
+          "explanation": "After the first signal the meters show 307, 0 and 2, sum 309. The second signal leaves house 2 at 0 and turns house 3 to 0. Then house 2 is set to 40, so the sum is 307 + 40 + 0 = 347."
+        },
+        {
+          "input": "2 4\n100 25\n1 1 1\n3 1 2\n1 1 2\n3 1 2\n",
+          "expected": "25 5\n",
+          "explanation": "House 1 goes from 100 to 0, so the sum is 25. The next signal changes only house 2, from 25 to 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n0\n1 1 1\n3 1 1\n",
+          "note": "one meter at zero"
+        },
+        {
+          "input": "1 3\n7\n3 1 1\n2 1 0\n3 1 1\n",
+          "note": "one meter, set then asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 12\n999999999\n1 1 1\n3 1 1\n1 1 1\n1 1 1\n1 1 1\n1 1 1\n1 1 1\n1 1 1\n1 1 1\n3 1 1\n1 1 1\n3 1 1\n",
+          "note": "the largest reading loses all its wheels"
+        },
+        {
+          "input": "2 3\n1000000000 1000000000\n1 1 1\n3 1 2\n3 2 2\n",
+          "note": "ten to the ninth becomes zero at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\n1002 9050 70007\n1 1 3\n3 1 3\n1 1 3\n3 1 3\n3 2 2\n",
+          "note": "zeros inside a reading"
+        },
+        {
+          "input": "2 6\n5 5\n1 1 2\n2 1 321\n1 1 2\n3 1 2\n1 1 2\n3 1 2\n",
+          "note": "a meter at zero is set again and hit again"
+        },
+        {
+          "input": "4 4\n1 2 3 4\n3 1 4\n1 2 3\n3 1 4\n3 2 3\n",
+          "note": "single digit readings"
+        },
+        {
+          "input": "3 5\n11 22 33\n2 2 0\n3 1 3\n1 1 3\n3 1 3\n3 2 2\n",
+          "note": "set a meter from non-zero to zero"
+        },
+        {
+          "input": "4 3\n1 10 100 1000\n1 2 4\n3 1 4\n3 2 4\n",
+          "note": "powers of ten"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1000000000 1000000000 1000000000 1000000000\n3 1 4\n",
+          "note": "the sum passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          8,
+          "small"
+        ],
+        [
+          2,
+          5,
+          10,
+          "mixed"
+        ],
+        [
+          3,
+          6,
+          12,
+          "set"
+        ],
+        [
+          4,
+          1,
+          10,
+          "single"
+        ],
+        [
+          5,
+          8,
+          15,
+          "tens"
+        ],
+        [
+          6,
+          10,
+          20,
+          "small"
+        ],
+        [
+          7,
+          12,
+          25,
+          "mixed"
+        ],
+        [
+          8,
+          3,
+          12,
+          "big"
+        ],
+        [
+          9,
+          7,
+          14,
+          "full"
+        ],
+        [
+          10,
+          9,
+          18,
+          "set"
+        ],
+        [
+          11,
+          11,
+          20,
+          "single"
+        ],
+        [
+          12,
+          13,
+          26,
+          "small"
+        ],
+        [
+          13,
+          15,
+          30,
+          "mixed"
+        ],
+        [
+          14,
+          2,
+          8,
+          "set"
+        ],
+        [
+          15,
+          16,
+          30,
+          "tens"
+        ],
+        [
+          16,
+          18,
+          35,
+          "big"
+        ],
+        [
+          17,
+          20,
+          40,
+          "mixed"
+        ],
+        [
+          18,
+          5,
+          25,
+          "small"
+        ],
+        [
+          19,
+          25,
+          40,
+          "set"
+        ],
+        [
+          20,
+          6,
+          16,
+          "single"
+        ],
+        [
+          21,
+          30,
+          40,
+          "mixed"
+        ],
+        [
+          22,
+          4,
+          20,
+          "tens"
+        ],
+        [
+          23,
+          14,
+          28,
+          "small"
+        ],
+        [
+          24,
+          17,
+          34,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50000,
+          "mixed"
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "set"
+        ],
+        [
+          43,
+          50000,
+          50000,
+          "small"
+        ],
+        [
+          44,
+          40000,
+          50000,
+          "tens"
+        ],
+        [
+          45,
+          1000,
+          50000,
+          "mixed"
+        ],
+        [
+          46,
+          50000,
+          20000,
+          "big"
+        ],
+        [
+          47,
+          45000,
+          45000,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          50000,
+          "full"
+        ],
+        [
+          52,
+          49999,
+          50000,
+          "full"
+        ],
+        [
+          53,
+          50000,
+          49000,
+          "full"
+        ],
+        [
+          54,
+          50000,
+          30000,
+          "big"
+        ],
+        [
+          55,
+          50000,
+          50000,
+          "set"
+        ],
+        [
+          56,
+          50000,
+          40000,
+          "full"
+        ],
+        [
+          57,
+          100,
+          50000,
+          "set"
+        ],
+        [
+          58,
+          50000,
+          50000,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many times can one meter change before it shows 0, if nobody sets it again?",
+    "A reading has at most 10 wheels, so it changes at most 10 times. A meter at 0 should never be visited by a signal again.",
+    "Keep the positions of the non-zero meters in a structure that gives the next one from `l`. Change only those, and keep the sums in a Fenwick tree. A lineman can make a meter non-zero again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Apply each signal to every meter of the part one by one, and add up the part for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) · 10 · log n)",
+      "space": "O(n)",
+      "summary": "A meter can change at most 10 times before it is 0. Visit only the non-zero meters of a part and keep all sums in a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "broken-left-wheel-meters-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A signal removes one left wheel from each meter of the part, and meters at 0 are skipped.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "a",
+          "b",
+          "i",
+          "x",
+          "value",
+          "out"
+        ],
+        "steps": {
+          "drop": {
+            "caption": "The signal reaches house {i}: its leftmost non-zero wheel turns to zero.",
+            "focus": {
+              "layer": "value",
+              "at": "i"
+            }
+          },
+          "ask": {
+            "caption": "The sum of houses {a} to {b} is read from the Fenwick tree.",
+            "focus": {
+              "layer": "value",
+              "at": "b"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sums at the two questions."
+        },
+        "view": [
+          {
+            "id": "value",
+            "layer": "array",
+            "label": "readings of the meters (index 0 is not used)",
+            "value": "value"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range operation removes the leftmost non-zero digit. Range sums too. How?",
+    "back": "A value changes at most 10 times. Keep the non-zero positions, visit only them, keep sums in a Fenwick tree. A point set can revive a position."
+  },
+  "related": [
+    "range-and-of-days",
+    "stock-days-queries",
+    "set-bits-up-to-n"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter ka baayan wheel zero ho jata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` readings hain. Agli `q` lines me ek-ek message hai: `1 l r`, `2 i x` ya `3 l r`.",
+      "output_format": "Type 3 ke jawab ek line me, space se alag, print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 5·10^4`\n- `0 ≤ r[i], x ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ i ≤ n`\n- Type 3 ka kam se kam ek message hota hai.",
+      "statement_rules": {
+        "output_when_empty": "Jis hisse ke saare meter 0 dikhate hain uska sum 0 hai. Use print karo."
+      },
+      "hints": [
+        "Agar koi dobara set na kare, to ek meter 0 dikhane se pehle kitni baar badal sakta hai?",
+        "Reading me zyada se zyada 10 wheels hain, to wo 10 se zyada baar nahi badalti. 0 wale meter par signal ko dobara jana hi nahi chahiye.",
+        "Non-zero meters ki positions aise structure me rakho jo `l` se agli position de. Sirf unhe badlo, aur sums Fenwick tree me rakho. Lineman kisi meter ko phir non-zero bana sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har signal ko hisse ke har meter par ek-ek karke lagao, aur har sawaal par hisse ko jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek meter 0 hone se pehle zyada se zyada 10 baar badalta hai. Hisse ke sirf non-zero meters par jao aur sums Fenwick tree me rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle signal ke baad meter 307, 0 aur 2 dikhate hain, sum 309. Doosra signal ghar 2 ko 0 hi rakhta hai aur ghar 3 ko 0 karta hai. Phir ghar 2 ko 40 par set karte hain, to sum 307 + 40 + 0 = 347."
+            },
+            {
+              "explanation": "Ghar 1 100 se 0 ho jata hai, to sum 25. Agla signal sirf ghar 2 ko badalta hai, 25 se 5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "broken-left-wheel-meters-run",
+          "alt": "Pehla sample. Signal hisse ke har meter se ek baayan wheel hatata hai, aur 0 wale meter chhod diye jate hain.",
+          "data": {
+            "steps": {
+              "drop": {
+                "caption": "Signal ghar {i} tak pahuncha: uska sabse baayan non-zero wheel zero ho gaya."
+              },
+              "ask": {
+                "caption": "Ghar {a} se {b} ka sum Fenwick tree se padha jata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: dono sawaalon ke sum."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range operation sabse baayan non-zero digit hatata hai. Range sum bhi chahiye. Kaise?",
+        "back": "Ek value zyada se zyada 10 baar badalti hai. Non-zero positions rakho, sirf unpar jao, sums Fenwick tree me. Point set position ko phir zinda kar sakta hai."
+      }
+    }
+  }
+}

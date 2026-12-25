@@ -18,6 +18,8 @@
 #   klast  - random p, k = p1 + p2 + p3
 #   lone   - 2 of the 3 p are 0
 #   big    - every p at least half its heat, k in the upper half
+#   cut    - random p, k = p1, p1 + 1, p1 + p2 or p1 + p2 + 1 (kept in range): the place where the answer
+#            passes from one heat to the next when the heats do not overlap
 #   mid    - random p, k = (p1 + p2 + p3 + 1) / 2
 import random
 import sys
@@ -79,6 +81,8 @@ for _ in range(q):
         k = 1
     elif pmode == "klast":
         k = s
+    elif pmode == "cut":
+        k = max(1, min(s, rng.choice([p[0], p[0] + 1, p[0] + p[1], p[0] + p[1] + 1])))
     elif pmode == "mid":
         k = (s + 1) // 2
     elif pmode == "big":

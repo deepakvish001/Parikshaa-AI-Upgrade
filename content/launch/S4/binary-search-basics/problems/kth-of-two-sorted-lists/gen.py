@@ -20,6 +20,7 @@
 #   ends   - k = 1 or k = a + b
 #   zero   - a = 0 or b = 0 (one gate has sold nothing)
 #   part   - a and b well below n and m (the unsold tickets must be ignored)
+#   seam   - k is a, a + 1, b or b + 1 (the split falls where one sold part ends)
 import random
 import sys
 
@@ -82,6 +83,8 @@ def draw():
         a, b = rng.randint(0, n), rng.randint(0, m)
         if a + b == 0:
             a = 1
+    if qmode == "seam":
+        return a, b, max(1, min(a + b, rng.choice([a, a + 1, b, b + 1])))
     if qmode == "ends":
         a, b = rng.randint(0, n), rng.randint(0, m)
         if a + b == 0:

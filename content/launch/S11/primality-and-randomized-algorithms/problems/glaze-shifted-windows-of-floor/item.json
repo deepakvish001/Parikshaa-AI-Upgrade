@@ -1,0 +1,695 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "glaze-shifted-windows-of-floor",
+  "version": 1,
+  "title": "The pattern under a new glaze",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "hashing",
+      "sliding-window",
+      "math"
+    ],
+    "patterns": [
+      "multiset-hash",
+      "shift-invariant-hash",
+      "rolling-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a kiln that shifts every glaze number by one amount, with our own numbers and tests; random hashing of multisets with weights that respect a common shift.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 506
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `m` and `n`. The second line has the `m` glaze numbers of the pattern. The third line has the `n` glaze numbers of the row.",
+  "output_format": "Print one integer, the number of matching parts.",
+  "constraints": "- `1 ≤ m ≤ 40000`\n- `1 ≤ n ≤ 60000`\n- `1 ≤ glaze number ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "glaze",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the row is shorter than the pattern, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-moments-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the sum and the sum of squares after the shift, which different collections can share."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-base-two-weights.py"
+      },
+      "expect": "WA",
+      "why": "Uses the fixed base 2, for which there are small different collections with equal sums and equal weight sums."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-last-part.py"
+      },
+      "expect": "WA",
+      "why": "The loop stops one start too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sort-every-part.py"
+      },
+      "expect": "TLE",
+      "why": "Sorts every part of the row, which is far too slow when the pattern is long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 7\n3 5 3\n5 7 5 1 3 1 2\n",
+          "expected": "2\n",
+          "explanation": "The part 5 7 5 is the pattern with d = 2. The part 1 3 1 is the pattern with d = -2. No other part works."
+        },
+        {
+          "input": "2 4\n10 20\n1 11 5 5\n",
+          "expected": "1\n",
+          "explanation": "Only 1 11 matches, with d = -9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n1000000\n",
+          "note": "one tile each"
+        },
+        {
+          "input": "2 1\n1 2\n1\n",
+          "note": "row shorter than the pattern"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\n500\n1 2 3 500 999999 1000000\n",
+          "note": "one-tile pattern matches every tile"
+        },
+        {
+          "input": "2 4\n1 2\n999999 1000000 999999 3\n",
+          "note": "the largest shift in both directions"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 4 6 7\n2 3 5 8\n",
+          "note": "equal sum and squares, different glazes"
+        },
+        {
+          "input": "6 6\n13 11 11 11 11 11\n12 12 12 12 10 10\n",
+          "note": "equal sum and equal sum of powers of two"
+        },
+        {
+          "input": "3 5\n1 2 3\n1 2 4 3 2\n",
+          "note": "the sum differs by a non-multiple of m"
+        },
+        {
+          "input": "4 6\n1 1 2 2\n1 2 2 2 1 1\n",
+          "note": "same glazes, wrong counts"
+        },
+        {
+          "input": "3 6\n4 5 6\n9 9 9 10 12 11\n",
+          "note": "the only match is the last part"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8\n2 2 2\n9 9 9 9 9 9 9 9\n",
+          "note": "every part matches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          10,
+          "tiny"
+        ],
+        [
+          3,
+          2,
+          20,
+          "tiny"
+        ],
+        [
+          4,
+          3,
+          20,
+          "tiny"
+        ],
+        [
+          5,
+          3,
+          30,
+          "tiny"
+        ],
+        [
+          6,
+          4,
+          30,
+          "tiny"
+        ],
+        [
+          7,
+          5,
+          40,
+          "tiny"
+        ],
+        [
+          8,
+          3,
+          30,
+          "planted"
+        ],
+        [
+          9,
+          4,
+          40,
+          "planted"
+        ],
+        [
+          10,
+          5,
+          50,
+          "planted"
+        ],
+        [
+          11,
+          6,
+          60,
+          "planted"
+        ],
+        [
+          12,
+          8,
+          80,
+          "planted"
+        ],
+        [
+          13,
+          4,
+          30,
+          "periodic"
+        ],
+        [
+          14,
+          7,
+          50,
+          "periodic"
+        ],
+        [
+          15,
+          2,
+          12,
+          "equal"
+        ],
+        [
+          16,
+          5,
+          3,
+          "tiny"
+        ],
+        [
+          17,
+          4,
+          40,
+          "moments"
+        ],
+        [
+          18,
+          8,
+          64,
+          "moments"
+        ],
+        [
+          19,
+          6,
+          36,
+          "two"
+        ],
+        [
+          20,
+          12,
+          60,
+          "two"
+        ],
+        [
+          21,
+          10,
+          60,
+          "big"
+        ],
+        [
+          22,
+          7,
+          70,
+          "planted"
+        ],
+        [
+          23,
+          1,
+          20,
+          "tiny"
+        ],
+        [
+          24,
+          6,
+          20,
+          "periodic"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          1000,
+          "planted"
+        ],
+        [
+          32,
+          100,
+          2000,
+          "big"
+        ],
+        [
+          33,
+          30,
+          3000,
+          "tiny"
+        ],
+        [
+          34,
+          200,
+          2000,
+          "periodic"
+        ],
+        [
+          35,
+          400,
+          2400,
+          "moments"
+        ],
+        [
+          36,
+          600,
+          3000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          60000,
+          "periodic"
+        ],
+        [
+          42,
+          20000,
+          60000,
+          "planted"
+        ],
+        [
+          43,
+          20000,
+          60000,
+          "big"
+        ],
+        [
+          44,
+          40000,
+          60000,
+          "periodic"
+        ],
+        [
+          45,
+          600,
+          60000,
+          "moments"
+        ],
+        [
+          46,
+          600,
+          60000,
+          "two"
+        ],
+        [
+          47,
+          30000,
+          60000,
+          "equal"
+        ],
+        [
+          48,
+          5,
+          60000,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The sum of a part tells you the only `d` that could work.",
+    "You need a fingerprint of a collection that changes in a predictable way when every number grows by `d`.",
+    "Give glaze `c` the weight `B^c` for a random `B` modulo a prime: adding `d` to every glaze multiplies the sum of weights by `B^d`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m log m)",
+      "space": "O(m)",
+      "summary": "Sort every part of the row, and check that it differs from the sorted pattern by one constant everywhere."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m + C), C is the largest glaze number",
+      "space": "O(C)",
+      "summary": "Slide the sum and the sum of B^glaze over the row. The sums give d; compare the hash with B^d times the pattern's hash."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "glaze-shifted-windows-of-floor-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A window of three tiles slides along the row, and each part is checked with its own shift.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "start",
+          "d",
+          "rest",
+          "same",
+          "total",
+          "row"
+        ],
+        "steps": {
+          "part": {
+            "caption": "Part from index {start}: the sums give shift {d} with remainder {rest}. Match: {same}. Total {total}.",
+            "focus": {
+              "layer": "row",
+              "at": "start"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of matching parts."
+        },
+        "view": [
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "glaze numbers of the row |",
+            "value": "row"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "d",
+              "rest",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you test whether two multisets are equal up to adding one constant d to all values?",
+    "back": "Hash = sum of B^c with random B. Adding d multiplies it by B^d, and d is forced by the sums: d = (S1 - S2) / m."
+  },
+  "related": [
+    "window-distinct-anti-hash",
+    "duplicate-segments-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye glaze me wahi pattern",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `m` aur `n` hain. Doosri line me pattern ke `m` glaze numbers hain. Teesri line me row ke `n` glaze numbers hain.",
+      "output_format": "Ek integer print karo, matching hisson ki ginti.",
+      "constraints": "- `1 ≤ m ≤ 40000`\n- `1 ≤ n ≤ 60000`\n- `1 ≤ glaze number ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar row pattern se chhoti hai to 0 print karo."
+      },
+      "hints": [
+        "Ek hisse ke sum se wo akela `d` pata chalta hai jo kaam kar sakta hai.",
+        "Tumhe collection ka aisa fingerprint chahiye jo har number me `d` judne par ek predictable tareeke se badle.",
+        "Glaze `c` ko random `B` ke liye weight `B^c` do (prime modulo): har glaze me `d` jodne se weights ka sum `B^d` se multiply hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row ke har hisse ko sort karo aur dekho ki sorted pattern se har jagah ek hi constant ka farak hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row par sum aur B^glaze ka sum slide karo. Sums se d milta hai; hash ko pattern hash ke B^d guna se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hissa 5 7 5, d = 2 wala pattern hai. Hissa 1 3 1, d = -2 wala pattern hai. Koi aur hissa nahi chalta."
+            },
+            {
+              "explanation": "Sirf 1 11 match karta hai, d = -9 ke saath."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "glaze-shifted-windows-of-floor-run",
+          "alt": "Pehla sample. Teen tiles ki window row par slide hoti hai, aur har hisse ko apne shift se jaancha jaata hai.",
+          "data": {
+            "steps": {
+              "part": {
+                "caption": "Index {start} se hissa: sums se shift {d} aur remainder {rest} milta hai. Match: {same}. Total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: matching hisson ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise check karoge ki do multisets sab values me ek constant d jodne par barabar hain?",
+        "back": "Hash = random B ke saath B^c ka sum. d jodne par wo B^d se multiply hota hai, aur d sums se tay hai: d = (S1 - S2) / m."
+      }
+    }
+  }
+}

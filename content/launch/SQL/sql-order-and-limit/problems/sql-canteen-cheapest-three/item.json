@@ -1,0 +1,171 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-cheapest-three",
+  "version": 1,
+  "title": "The three cheapest things in the canteen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "top-n"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A student has little money. She wants to see the cheapest things in the college canteen.\n\n**Table** `items`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | Item name |\n| `price` | INTEGER, not null | Price in rupees |\n\n**Task:** return `name` and `price` of the **3** cheapest items, cheapest first. If two items have the same price, the name that comes first from A to Z goes first. If there are fewer than 3 items, return all of them.",
+  "schema_sql": "CREATE TABLE items (\n  item_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE,\n  price INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Chai', 10), (2, 'Bun', 8), (3, 'Paratha', 30), (4, 'Idli', 20), (5, 'Rice', 45);",
+      "explanation": "The three lowest prices are 8, 10 and 20. Paratha and Rice cost more, so they are not shown."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "tie-at-cut",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Vada', 15), (2, 'Tea', 10), (3, 'Samosa', 15), (4, 'Kachori', 15), (5, 'Banana', 15), (6, 'Juice', 25);"
+    },
+    {
+      "id": "all-same",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Puri', 20), (2, 'Lassi', 20), (3, 'Dosa', 20), (4, 'Coffee', 20), (5, 'Upma', 20);"
+    },
+    {
+      "id": "two-items",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Water', 20), (2, 'Toffee', 2);"
+    },
+    {
+      "id": "free-and-digits",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Thali', 100), (2, 'Water', 0), (3, 'Sweet', 9), (4, 'Maggi', 35), (5, 'Curd', 12);"
+    },
+    {
+      "id": "names-against-price",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Apple', 50), (2, 'Bread', 40), (3, 'Cake', 30), (4, 'Dhokla', 20), (5, 'Egg', 7);"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 200"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-positions.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-tie-break.sql"
+      },
+      "why": "With equal prices the database picks in its own order, so the wrong item can be shown."
+    },
+    {
+      "src": {
+        "$file": "wrong-id-tie-break.sql"
+      },
+      "why": "Ties are broken by the order items were added, not by name."
+    },
+    {
+      "src": {
+        "$file": "wrong-name-first.sql"
+      },
+      "why": "This takes the first three names from A to Z, not the three cheapest items."
+    }
+  ],
+  "starter": "-- The 3 cheapest items: name and price.\nSELECT name, price\nFROM items;",
+  "hints": [
+    "First put the items in order of `price`. `ORDER BY` does that.",
+    "`LIMIT` after `ORDER BY` keeps only the first few rows.",
+    "Sort by `price`, then `name`, and end with `LIMIT` 3."
+  ],
+  "approaches": [
+    {
+      "name": "Sort, then limit",
+      "summary": "Sort by price with the name as a tie-break, then keep the first three rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ki teen sabse sasti cheezein",
+      "stem": "Ek student ke paas kam paise hain. Woh college canteen ki sabse sasti cheezein dekhna chahti hai.\n\n**Table** `items`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | Item ka naam |\n| `price` | INTEGER, not null | Rupees mein daam |\n\n**Kaam:** **3** sabse saste items ke `name` aur `price` return karo, sabse sasta pehle. Do items ka daam same ho to jo naam A se Z mein pehle aata hai woh pehle. 3 se kam items hon to sab return karo.",
+      "hints": [
+        "Pehle items ko `price` ke order mein lagao. Yeh kaam `ORDER BY` karta hai.",
+        "`ORDER BY` ke baad `LIMIT` sirf shuru ki kuch rows rakhta hai.",
+        "`price` se sort karo, phir `name` se, aur aakhir mein `LIMIT` 3 lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Sort, then limit",
+          "summary": "Price se sort karo, barabari par naam se, phir pehli teen rows rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

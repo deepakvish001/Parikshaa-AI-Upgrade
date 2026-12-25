@@ -1,0 +1,781 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "out-of-stock-substitute-chain-end",
+  "version": 1,
+  "title": "Where the substitute chain ends",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "graphs",
+      "simulation"
+    ],
+    "patterns": [
+      "functional-graph",
+      "cycle-length",
+      "path-memoisation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of substitutes in a grocery app, with our own tests; walking a graph with one edge per node is a classic idea, here with stopping products and the loop length asked.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `s_1, ..., s_n`. The third line has a string of `n` characters: the `i`-th is `1` if product `i` is in stock and `0` if it is not.",
+  "output_format": "Print `n` integers on one line: the answers for products `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ s_i ≤ n`\n- the string has `n` characters, each `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "stock",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing is in stock, every answer is negative."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-tail-counted-in-the-loop.cpp"
+      },
+      "expect": "WA",
+      "why": "Reports the length of the whole walk as the loop, including the products that only lead into it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-never-checked.py"
+      },
+      "expect": "WA",
+      "why": "Moves to the substitute first and checks stock only after that, so a stocked product can be answered with another one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fresh-walk-from-every-product.py"
+      },
+      "expect": "TLE",
+      "why": "Walks from every product again with no memory of earlier answers, which is about 10^10 steps on one long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n2 3 4 1 6 7 5 5\n00010000\n",
+          "expected": "4 4 4 4 -3 -3 -3 -3\n",
+          "explanation": "Products 1, 2 and 3 lead to product 4, which is in stock. Products 5, 6, 7 form a loop of 3 with nothing in stock, and product 8 leads into it, so its answer is -3 too."
+        },
+        {
+          "input": "4\n1 1 4 3\n0000\n",
+          "expected": "-1 -1 -2 -2\n",
+          "explanation": "Product 1 is its own substitute, a loop of one. Products 3 and 4 point to each other, a loop of two."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one product in stock"
+        },
+        {
+          "input": "1\n1\n0\n",
+          "note": "one product out of stock, its own substitute"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1\n00\n",
+          "note": "two products that point to each other"
+        },
+        {
+          "input": "2\n2 1\n01\n",
+          "note": "only the second of two is in stock"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 3 4 5 1\n00100\n",
+          "note": "a stocked product stops the walk even inside a loop"
+        },
+        {
+          "input": "5\n2 3 4 5 5\n00000\n",
+          "note": "a long tail before a loop of one"
+        },
+        {
+          "input": "4\n2 3 4 1\n1111\n",
+          "note": "every product is in stock"
+        },
+        {
+          "input": "9\n2 3 1 1 6 5 5 9 8\n000000000\n",
+          "note": "two loops of different lengths with tails"
+        },
+        {
+          "input": "6\n2 3 4 5 6 4\n010000\n",
+          "note": "a stocked product in the middle of a tail"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n2 3 4 5 6 7 8 9 10 1\n0000000000\n",
+          "note": "the whole list is one loop"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "ringone",
+          5,
+          3
+        ],
+        [
+          101,
+          "random",
+          8,
+          0
+        ],
+        [
+          102,
+          "ring",
+          12,
+          3
+        ],
+        [
+          103,
+          "chain",
+          9,
+          3
+        ],
+        [
+          104,
+          "chainstock",
+          7,
+          3
+        ],
+        [
+          105,
+          "rho",
+          5,
+          2
+        ],
+        [
+          106,
+          "small",
+          8,
+          2
+        ],
+        [
+          107,
+          "star",
+          12,
+          1
+        ],
+        [
+          108,
+          "perm",
+          9,
+          0
+        ],
+        [
+          109,
+          "midstock",
+          7,
+          2
+        ],
+        [
+          110,
+          "ringone",
+          8,
+          3
+        ],
+        [
+          111,
+          "random",
+          12,
+          20
+        ],
+        [
+          112,
+          "ring",
+          9,
+          3
+        ],
+        [
+          113,
+          "chain",
+          7,
+          3
+        ],
+        [
+          114,
+          "chainstock",
+          5,
+          3
+        ],
+        [
+          115,
+          "rho",
+          8,
+          4
+        ],
+        [
+          116,
+          "small",
+          12,
+          3
+        ],
+        [
+          117,
+          "star",
+          9,
+          2
+        ],
+        [
+          118,
+          "perm",
+          7,
+          30
+        ],
+        [
+          119,
+          "midstock",
+          5,
+          3
+        ],
+        [
+          120,
+          "ringone",
+          12,
+          3
+        ],
+        [
+          121,
+          "random",
+          9,
+          50
+        ],
+        [
+          122,
+          "ring",
+          7,
+          3
+        ],
+        [
+          123,
+          "chain",
+          5,
+          3
+        ],
+        [
+          124,
+          "chainstock",
+          8,
+          3
+        ],
+        [
+          125,
+          "rho",
+          12,
+          6
+        ],
+        [
+          126,
+          "small",
+          9,
+          4
+        ],
+        [
+          127,
+          "star",
+          7,
+          3
+        ],
+        [
+          128,
+          "perm",
+          5,
+          60
+        ],
+        [
+          129,
+          "midstock",
+          8,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          "random",
+          100000,
+          0
+        ],
+        [
+          201,
+          "random",
+          100000,
+          1
+        ],
+        [
+          202,
+          "random",
+          100000,
+          30
+        ],
+        [
+          203,
+          "perm",
+          100000,
+          0
+        ],
+        [
+          204,
+          "perm",
+          100000,
+          1
+        ],
+        [
+          205,
+          "rho",
+          100000,
+          50000
+        ],
+        [
+          206,
+          "small",
+          100000,
+          317
+        ],
+        [
+          207,
+          "star",
+          100000,
+          1000
+        ],
+        [
+          208,
+          "midstock",
+          100000,
+          1000
+        ],
+        [
+          209,
+          "longloop",
+          100000,
+          33333
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "ring",
+          100000,
+          0
+        ],
+        [
+          301,
+          "ringone",
+          100000,
+          0
+        ],
+        [
+          302,
+          "chain",
+          100000,
+          0
+        ],
+        [
+          303,
+          "chainstock",
+          100000,
+          0
+        ],
+        [
+          304,
+          "rho",
+          100000,
+          2
+        ],
+        [
+          305,
+          "rho",
+          100000,
+          99999
+        ],
+        [
+          306,
+          "back",
+          100000,
+          0
+        ],
+        [
+          307,
+          "longloop",
+          100000,
+          2
+        ],
+        [
+          308,
+          "small",
+          100000,
+          1
+        ],
+        [
+          309,
+          "small",
+          100000,
+          2
+        ],
+        [
+          310,
+          "star",
+          100000,
+          1
+        ],
+        [
+          311,
+          "all",
+          100000,
+          0
+        ],
+        [
+          312,
+          "ring",
+          99999,
+          0
+        ],
+        [
+          313,
+          "midstock",
+          100000,
+          50000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every product has exactly one next product, so a walk must end at a stocked product or start repeating.",
+    "Do not walk the same road twice: once a product's answer is known, every product that led to it has the same answer.",
+    "While walking, remember at which step you saw each product of the current walk. If you meet one again, the loop is what came after that step, not the whole walk."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For each product walk forward with a fresh record of the steps until a stocked product or a repeat appears."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk from each unsolved product until a stocked, solved or repeated product, then give the whole path that one answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "out-of-stock-substitute-chain-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A walk from 1 stops at product 4, which is in stock. A walk from 5 returns to 5 after three products.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "start",
+          "x",
+          "s",
+          "path",
+          "answer"
+        ],
+        "steps": {
+          "walk": {
+            "caption": "Product {path[len(path)-1]} is not in stock and not seen; go on to its substitute {s[path[len(path)-1]]}.",
+            "focus": {
+              "layer": "path",
+              "at": "len(path)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the first four reach product 4, the rest circle in a loop of 3."
+        },
+        "view": [
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answers found so far (index 0 is not used)",
+            "value": "answer"
+          },
+          {
+            "id": "path",
+            "layer": "stack",
+            "label": "products on the current walk",
+            "value": "path"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node has one next node, some nodes stop the walk. Answer for all starts in O(n)?",
+    "back": "Walk until a stop, a solved node or a node of this walk. A repeat means a loop of length = path length - first place of the node. Give the whole path that answer."
+  },
+  "related": [
+    "two-corridor-runs-before-the-bell",
+    "shutters-that-leave-one-way-out",
+    "rooms-busier-than-their-neighbours",
+    "trolley-visits-listed-stations-any-end"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Substitute ki chain kahan rukti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `s_1, ..., s_n` hain. Teesri line me `n` characters ki ek string hai: `i`-wa character `1` hai agar product `i` stock me hai, warna `0`.",
+      "output_format": "Ek line me `n` integers print karo: products `1, 2, ..., n` ke jawab.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ s_i ≤ n`\n- the string has `n` characters, each `0` or `1`",
+      "statement_rules": {
+        "output_when_empty": "Agar stock me kuch nahi hai to har jawab negative hota hai."
+      },
+      "hints": [
+        "Har product ka theek ek agla product hai, to walk ya to stock wale product par rukti hai ya repeat hone lagti hai.",
+        "Ek hi raasta do baar mat chalo: kisi product ka jawab pata chal jaye to us tak pahunchne wale har product ka wahi jawab hai.",
+        "Chalte hue yaad rakho ki current walk ka har product kis step par dikha. Koi dobara mile to loop us step ke baad wala hissa hai, poori walk nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har product se naye record ke saath aage chalo jab tak stock wala product ya repeat na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har unsolved product se chalo jab tak stock wala, solved ya repeat product na mile, phir poore path ko wahi ek jawab do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Products 1, 2 aur 3 product 4 tak le jaate hain, jo stock me hai. Products 5, 6, 7 bina stock ke 3 ka loop hain, aur product 8 usi me jaata hai, to uska jawab bhi -3 hai."
+            },
+            {
+              "explanation": "Product 1 khud apna substitute hai, ek ka loop. Products 3 aur 4 ek doosre par point karte hain, do ka loop."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "out-of-stock-substitute-chain-run",
+          "alt": "Pehla sample. 1 se walk product 4 par rukti hai jo stock me hai. 5 se walk teen products ke baad wapas 5 par aati hai.",
+          "data": {
+            "steps": {
+              "walk": {
+                "caption": "Product {path[len(path)-1]} stock me nahi aur naya hai; uske substitute {s[path[len(path)-1]]} par jao."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pehle chaar product 4 tak pahunchte hain, baaki 3 ke loop me ghoomte hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node ka ek agla node, kuch nodes walk rokte hain. Sab starts ke jawab O(n) me?",
+        "back": "Tab tak chalo jab tak stop, solved node ya isi walk ka node na mile. Repeat matlab loop = path length - node ki pehli jagah. Poore path ko wahi jawab do."
+      }
+    }
+  }
+}

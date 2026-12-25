@@ -1,0 +1,777 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "post-office-shelf-parcels-returned",
+  "version": 1,
+  "title": "The small shelf at the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "data-structures"
+    ],
+    "patterns": [
+      "segment-tree",
+      "function-composition",
+      "clamped-addition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a post office shelf with our own tests; composing clamped additions is a classic idea, and here the number of returned parcels must be carried through the composition too.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `c` and `q`. The second line has `n` integers `a[1], ..., a[n]`. Each of the next `q` lines is a request: `1 i v` or `2 l r x`. There is at least one request of type `2`.",
+  "output_format": "For every request of type `2`, print one line with two integers: the parcels on the shelf at the end, and the parcels returned.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ q ≤ 25000`\n- `1 ≤ c ≤ 10^5`\n- `-10^5 ≤ a[i], v ≤ 10^5`\n- `1 ≤ i ≤ n`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ c`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one request of type 2, so the output is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-run-every-hour.py"
+      },
+      "expect": "TLE",
+      "why": "Runs the hours one by one for every request, which is about a billion steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-net-balance.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the returns as start plus sum of the hours minus the end, forgetting that a postman at an empty shelf takes nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-empty-start-returns.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps returns as max(0, x minus a turning point) and drops the returns that happen even from an empty shelf."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-right-blocks-backwards.cpp"
+      },
+      "expect": "WA",
+      "why": "Applies the blocks of the right end of the range in the order it finds them, which is from right to left."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-returns.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of returned parcels in a 32-bit integer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 10 4\n6 7 -4 3\n2 1 4 0\n2 3 4 1\n1 2 -4\n2 1 4 0\n",
+          "expected": "9 3\n3 0\n3 0\n",
+          "explanation": "In the first request the shelf goes 6, 10 (3 returned), 6, 9. In the second it goes 0, 3. After hour 2 becomes -4, it goes 6, 2, 0, 3."
+        },
+        {
+          "input": "3 5 3\n0 8 -2\n2 1 3 5\n2 2 2 0\n2 1 1 2\n",
+          "expected": "3 8\n5 3\n2 0\n",
+          "explanation": "Starting with 5, the shelf stays 5, then all 8 parcels are returned, then 2 are taken. From an empty shelf, hour 2 keeps 5 and returns 3. Hour 1 changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0\n2 1 1 0\n",
+          "note": "one hour, one question"
+        },
+        {
+          "input": "1 1 1\n1\n2 1 1 1\n",
+          "note": "one parcel too many"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 100000 1\n100000 100000\n2 1 2 100000\n",
+          "note": "largest values from a full shelf"
+        },
+        {
+          "input": "2 100000 1\n-100000 -100000\n2 1 2 100000\n",
+          "note": "smallest values from a full shelf"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5 1\n-100000 7 -3 6\n2 1 4 3\n",
+          "note": "the shelf empties and then overflows"
+        },
+        {
+          "input": "3 4 4\n3 3 3\n2 1 3 0\n1 2 -5\n2 1 3 0\n2 2 3 4\n",
+          "note": "a change and then the same question"
+        },
+        {
+          "input": "5 3 4\n2 -1 3 -4 2\n2 1 5 0\n2 1 5 1\n2 1 5 2\n2 1 5 3\n",
+          "note": "every start from one fixed block"
+        },
+        {
+          "input": "3 2 2\n100 -1 100\n2 1 3 0\n2 2 3 2\n",
+          "note": "a value larger than the shelf"
+        },
+        {
+          "input": "7 6 3\n4 -2 5 -7 3 6 -1\n2 2 6 6\n2 1 7 0\n2 3 5 2\n",
+          "note": "odd length and a range that needs many blocks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 10 1\n-1 -2 -3\n2 1 3 10\n",
+          "note": "nothing is ever returned"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          4,
+          5,
+          5,
+          4
+        ],
+        [
+          2,
+          "mix",
+          6,
+          8,
+          3,
+          6
+        ],
+        [
+          3,
+          "swing",
+          7,
+          8,
+          5,
+          5
+        ],
+        [
+          4,
+          "up",
+          5,
+          6,
+          8,
+          4
+        ],
+        [
+          5,
+          "down",
+          6,
+          6,
+          5,
+          5
+        ],
+        [
+          6,
+          "mix",
+          9,
+          10,
+          10,
+          7
+        ],
+        [
+          7,
+          "mostly_up",
+          10,
+          12,
+          6,
+          4
+        ],
+        [
+          8,
+          "swing",
+          11,
+          12,
+          4,
+          9
+        ],
+        [
+          9,
+          "mix",
+          13,
+          15,
+          7,
+          5
+        ],
+        [
+          10,
+          "mix",
+          16,
+          20,
+          1,
+          2
+        ],
+        [
+          11,
+          "swing",
+          8,
+          15,
+          9,
+          3
+        ],
+        [
+          12,
+          "mostly_up",
+          17,
+          20,
+          12,
+          5
+        ],
+        [
+          13,
+          "mix",
+          20,
+          25,
+          15,
+          10
+        ],
+        [
+          14,
+          "mix",
+          25,
+          30,
+          8,
+          8
+        ],
+        [
+          15,
+          "swing",
+          30,
+          30,
+          10,
+          10
+        ],
+        [
+          16,
+          "mix",
+          3,
+          12,
+          2,
+          5
+        ],
+        [
+          17,
+          "mix",
+          12,
+          20,
+          100,
+          40
+        ],
+        [
+          18,
+          "up",
+          14,
+          15,
+          3,
+          9
+        ],
+        [
+          19,
+          "down",
+          14,
+          15,
+          3,
+          9
+        ],
+        [
+          20,
+          "mix",
+          31,
+          30,
+          20,
+          15
+        ],
+        [
+          21,
+          "mostly_up",
+          33,
+          40,
+          30,
+          12
+        ],
+        [
+          22,
+          "mix",
+          40,
+          40,
+          5,
+          3
+        ],
+        [
+          23,
+          "swing",
+          2,
+          10,
+          5,
+          7
+        ],
+        [
+          24,
+          "mix",
+          1,
+          8,
+          4,
+          6
+        ],
+        [
+          25,
+          "mix",
+          18,
+          25,
+          6,
+          4
+        ],
+        [
+          26,
+          "swing",
+          25,
+          25,
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "mix",
+          50000,
+          25000,
+          100000,
+          100000
+        ],
+        [
+          42,
+          "mix",
+          50000,
+          25000,
+          100,
+          100
+        ],
+        [
+          43,
+          "swing",
+          50000,
+          25000,
+          100000,
+          70000
+        ],
+        [
+          44,
+          "mostly_up",
+          50000,
+          25000,
+          100000,
+          100000
+        ],
+        [
+          45,
+          "mix",
+          32769,
+          25000,
+          1000,
+          5000
+        ],
+        [
+          46,
+          "down",
+          50000,
+          25000,
+          100000,
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "max",
+          50000,
+          25000,
+          1,
+          100000
+        ],
+        [
+          52,
+          "max",
+          50000,
+          25000,
+          100000,
+          100000
+        ],
+        [
+          53,
+          "wide",
+          50000,
+          25000,
+          100000,
+          100000
+        ],
+        [
+          54,
+          "wide",
+          50000,
+          25000,
+          5,
+          3
+        ],
+        [
+          55,
+          "max",
+          49999,
+          25000,
+          2,
+          100000
+        ],
+        [
+          56,
+          "wide",
+          50000,
+          25000,
+          100000,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a block of hours, the parcels at the end depend on `x` in a very simple way: it is `x` plus a constant, cut to a range.",
+    "Now look at the returned parcels for starts `x` and `x + 1`. The difference is 0 or 1, and it is 1 exactly for the larger values of `x`.",
+    "So a block is five numbers: the shift, the low and high ends, the returns from an empty shelf and the point after which returns grow. Two blocks join into one, which fits a segment tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) a request",
+      "space": "O(n)",
+      "summary": "For every request of type 2, run the hours one by one and count what does not fit."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "Store for every block the map from the start to the end as a clamped shift, and the returns as a constant plus max(0, x − t); joining two blocks needs only their values at 0 and c."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "post-office-shelf-parcels-retu-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each of the four hours becomes a block. Blocks are joined, so a request reads only a few of them. The answers are 9 3, then 3 0, then 3 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "a",
+          "i",
+          "size"
+        ],
+        "steps": {
+          "leaf": {
+            "caption": "Hour {i+1} has value {a[i]} on a shelf of {c}; it becomes a small block that knows its end and its returns for any start.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The blocks are then joined in pairs, and the requests give the printed lines."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "hours",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A counter is pushed up and down but stays between 0 and c. How do you join two blocks of such steps, and the amount lost at the top?",
+    "back": "End = clamp(x + shift, low, high). Lost = base + max(0, x - t), because starts x and x+1 differ by at most one lost unit. Join by evaluating at 0 and c. Segment tree."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "forest-guard-stretches-pieces-and-share",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office ka chhota shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `c` aur `q` hain. Doosri line me `n` integers `a[1], ..., a[n]` hain. Agli `q` lines me ek-ek request hai: `1 i v` ya `2 l r x`. Kam se kam ek request type `2` ki hai.",
+      "output_format": "Har type `2` request ke liye ek line me do integers print karo: aakhir me shelf par parcels, aur lautaye gaye parcels.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ q ≤ 25000`\n- `1 ≤ c ≤ 10^5`\n- `-10^5 ≤ a[i], v ≤ 10^5`\n- `1 ≤ i ≤ n`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ x ≤ c`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek type 2 request hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Ghanton ke ek block ke liye aakhri parcels `x` par bahut simple tareeke se depend karte hain: `x` plus ek constant, ek range me kata hua.",
+        "Ab `x` aur `x + 1` se shuru karke lautaye parcels dekho. Farak 0 ya 1 hota hai, aur 1 theek bade `x` ke liye hota hai.",
+        "To ek block sirf paanch numbers hai: shift, neeche aur upar ki seema, khaali shelf se returns, aur wo point jiske baad returns badhte hain. Do blocks judkar ek bante hain, jo segment tree me fit hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har type 2 request ke liye ghante ek-ek karke chalao aur jo fit nahi hota use gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har block ke liye start se end ka map ek clamped shift ki tarah rakho, aur returns ko constant plus max(0, x − t); do blocks jodne ke liye bas 0 aur c par unki value chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli request me shelf 6, 10 (3 wapas), 6, 9 hota hai. Doosri me 0, 3. Ghanta 2 ke -4 hone ke baad 6, 2, 0, 3."
+            },
+            {
+              "explanation": "5 se shuru karke shelf 5 hi rehta hai, phir saare 8 parcels wapas jaate hain, phir 2 nikalte hain. Khaali shelf se ghanta 2 me 5 rehte hain aur 3 wapas. Ghanta 1 kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "post-office-shelf-parcels-retu-run",
+          "alt": "Pehla sample. Chaaron ghante ek-ek block bante hain. Blocks judte hain, isliye request sirf kuch blocks padhti hai. Jawab 9 3, phir 3 0, phir 3 0 hain.",
+          "data": {
+            "steps": {
+              "leaf": {
+                "caption": "Ghante {i+1} ki value {a[i]} hai, shelf {c} ka; ye ek chhota block ban jaata hai jo har start ke liye end aur returns jaanta hai."
+              }
+            },
+            "end": {
+              "caption": "Phir blocks jodon me judte hain, aur requests se print hui lines aati hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek counter upar neeche hota hai par 0 aur c ke beech rehta hai. Aise steps ke do blocks, aur upar se khoya hua amount, kaise jodoge?",
+        "back": "End = clamp(x + shift, low, high). Lost = base + max(0, x - t), kyunki start x aur x+1 me zyada se zyada ek unit ka farak hota hai. 0 aur c par value nikaal kar jodo. Segment tree."
+      }
+    }
+  }
+}

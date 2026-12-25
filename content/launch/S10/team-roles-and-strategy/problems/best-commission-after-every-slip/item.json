@@ -1,0 +1,655 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "best-commission-after-every-slip",
+  "version": 1,
+  "title": "The best list after every new slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "greedy",
+      "segment-tree",
+      "sorting"
+    ],
+    "patterns": [
+      "exchange-argument",
+      "first-tight-prefix",
+      "incremental-selection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of slips reaching a mandi weighing desk one at a time, with our own numbers and tests; unit jobs with deadlines and profits are a classic idea, here kept up to date after every arrival.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Starting an ICPC team: format and roles",
+      "position": 115
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`, the number of slips. Each of the next `n` lines has two integers `d` and `p`, in the order the slips arrive.",
+  "output_format": "Print `n` integers, one on each line: the best total after the 1st, 2nd, ..., `n`-th slip.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ d ≤ 10^9`\n- `1 ≤ p ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one slip and every slot count d is at least 1, so n totals are printed.",
+    "ties": "When two lots pay the same, it does not matter which one is picked; only the total is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-the-cheapest-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "When the set does not fit it drops the cheapest picked lot of all, even one whose removal does not free an early slot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-look-only-up-to-new-due.py"
+      },
+      "expect": "WA",
+      "why": "Searches for the lot to drop only among lots due by the new lot's slot, not up to the first overfull point."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-change-the-old-plan.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the earlier picks fixed and takes a new lot only if it still fits beside them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plan-again-every-slip.py"
+      },
+      "expect": "TLE",
+      "why": "Tries the whole choice again from nothing after each slip, far too slow for 50000 slips."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n2 30\n1 50\n2 70\n1 20\n3 10\n",
+          "expected": "30\n80\n120\n120\n130\n",
+          "explanation": "After the 3rd slip only two of the first three lots fit into slots 1 and 2, so the 30 goes. The 4th slip pays too little. The 5th uses slot 3."
+        },
+        {
+          "input": "4\n1 5\n3 4\n3 6\n3 9\n",
+          "expected": "5\n9\n15\n20\n",
+          "explanation": "There are three slots and the 4th slip makes four lots. The cheapest, which pays 4, is dropped, so the total is 5 + 6 + 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 7\n",
+          "note": "one slip"
+        },
+        {
+          "input": "2\n1 7\n1 9\n",
+          "note": "two slips for one slot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 1000000\n1000000000 1000000\n1000000000 1000000\n",
+          "note": "very late slots"
+        },
+        {
+          "input": "3\n2 9\n2 8\n2 1\n",
+          "note": "the new lot is the cheapest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 1\n1 50\n1 60\n",
+          "note": "the cheapest lot is outside the overfull part"
+        },
+        {
+          "input": "5\n3 2\n3 8\n3 9\n1 7\n2 6\n",
+          "note": "the overfull point is after the new lot's slot"
+        },
+        {
+          "input": "5\n2 4\n2 4\n2 4\n1 4\n3 4\n",
+          "note": "equal pay everywhere"
+        },
+        {
+          "input": "4\n2 10\n2 20\n1 30\n2 40\n",
+          "note": "an early lot pushed out by two later ones"
+        },
+        {
+          "input": "4\n1 3\n1 1\n1 5\n1 4\n",
+          "note": "only one slot ever"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n9 1000000\n9 1000000\n9 1000000\n9 1000000\n9 1000000\n9 1000000\n",
+          "note": "the largest totals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          3,
+          "small"
+        ],
+        [
+          3,
+          5,
+          "small"
+        ],
+        [
+          4,
+          7,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "small"
+        ],
+        [
+          6,
+          9,
+          "small"
+        ],
+        [
+          7,
+          10,
+          "small"
+        ],
+        [
+          8,
+          10,
+          "small"
+        ],
+        [
+          9,
+          8,
+          "equal"
+        ],
+        [
+          10,
+          10,
+          "equal"
+        ],
+        [
+          11,
+          6,
+          "one"
+        ],
+        [
+          12,
+          9,
+          "one"
+        ],
+        [
+          13,
+          8,
+          "falling"
+        ],
+        [
+          14,
+          10,
+          "falling"
+        ],
+        [
+          15,
+          8,
+          "nested"
+        ],
+        [
+          16,
+          10,
+          "nested"
+        ],
+        [
+          17,
+          10,
+          "nested"
+        ],
+        [
+          18,
+          9,
+          "rising"
+        ],
+        [
+          19,
+          10,
+          "rising"
+        ],
+        [
+          20,
+          10,
+          "other"
+        ],
+        [
+          21,
+          9,
+          "small"
+        ],
+        [
+          22,
+          10,
+          "small"
+        ],
+        [
+          51,
+          9,
+          "small"
+        ],
+        [
+          52,
+          10,
+          "small"
+        ],
+        [
+          53,
+          10,
+          "nested"
+        ],
+        [
+          54,
+          8,
+          "other"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          50000,
+          "big"
+        ],
+        [
+          24,
+          50000,
+          "big"
+        ],
+        [
+          25,
+          50000,
+          "squeeze"
+        ],
+        [
+          26,
+          50000,
+          "squeeze"
+        ],
+        [
+          27,
+          40000,
+          "big"
+        ],
+        [
+          28,
+          50000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "full"
+        ],
+        [
+          32,
+          50000,
+          "one"
+        ],
+        [
+          33,
+          50000,
+          "falling"
+        ],
+        [
+          34,
+          50000,
+          "rising"
+        ],
+        [
+          35,
+          50000,
+          "nested"
+        ],
+        [
+          36,
+          50000,
+          "other"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the set of picked lots from last time. When one more slip arrives, how much of that set can change?",
+    "Add the new lot. If the set no longer fits, some first `T` slots hold `T + 1` lots. Which lot has to go then?",
+    "Drop the cheapest picked lot among those with `d ≤ T`, where `T` is the first overfull point. A segment tree on `T - count(d ≤ T)` finds `T`; a second tree finds the cheapest lot."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n) for each slip",
+      "space": "O(n)",
+      "summary": "After every slip try every subset of the lots seen, keep those where the k-th smallest d is at least k, and take the best total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep the best set. Add the new lot, and if some prefix of slots is overfull, drop the cheapest lot inside the first such prefix."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "best-commission-after-every-sl-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The totals are 30, 80, 120, 120 and 130.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "total"
+        ],
+        "steps": {
+          "slip": {
+            "caption": "Slip {i + 1} (last slot {d[i]}, pays {p[i]}) is handled: the best total is now {total}.",
+            "focus": {
+              "layer": "p",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed one total after every slip."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "commission of each slip",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Unit jobs with a last slot and a profit arrive one by one. How do you keep the best total after each?",
+    "back": "Add the new job. If slack T - (picked with d ≤ T) turns negative, take the first such T and drop the cheapest picked job with d ≤ T. Two segment trees, O(n log n)."
+  },
+  "related": [
+    "regular-farmers-lots-come-first",
+    "split-the-sacks-as-they-arrive",
+    "promise-minute-for-walk-in-lot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har nayi parchi ke baad best list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai, parchiyon ki ginti. Agli `n` lines me se har ek me do integers `d` aur `p` hain, parchiyon ke aane ke kram me.",
+      "output_format": "`n` integers print karo, har line me ek: 1st, 2nd, ..., `n`-th parchi ke baad ka best total.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ d ≤ 10^9`\n- `1 ≤ p ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek parchi hoti hai aur har d kam se kam 1 hai, to n totals print hote hain.",
+        "ties": "Do lots ka commission barabar ho to kaunsa chuna, isse farak nahi padta; sirf total print hota hai."
+      },
+      "hints": [
+        "Pichhli baar ka chuna hua set rakho. Ek nayi parchi aane par us set me kitna badlaav ho sakta hai?",
+        "Naya lot jodo. Agar set ab fit nahi hota, to kisi pehle `T` slots me `T + 1` lots hain. Tab kaunsa lot hatana padega?",
+        "`d ≤ T` wale chune lots me sabse sasta hatao, jahan `T` pehla overfull point hai. `T - count(d ≤ T)` par segment tree `T` dhoondhta hai; doosra tree sabse sasta lot."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har parchi ke baad ab tak ke lots ka har subset try karo, wahi rakho jisme k-th sabse chhota d kam se kam k ho, aur best total lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Best set rakho. Naya lot jodo, aur koi shuruaati slots overfull ho jayen to pehle aise hisse ka sabse sasta lot hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3rd parchi ke baad pehle teen lots me se sirf do slots 1 aur 2 me aate hain, to 30 wala jaata hai. 4th parchi kam deti hai. 5th slot 3 leti hai."
+            },
+            {
+              "explanation": "Teen slots hain aur 4th parchi se chaar lots ho jaate hain. Sabse sasta, 4 wala, hatta hai, to total 5 + 6 + 9 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "best-commission-after-every-sl-run",
+          "alt": "Pehla sample. Totals 30, 80, 120, 120 aur 130 hain.",
+          "data": {
+            "steps": {
+              "slip": {
+                "caption": "Parchi {i + 1} (aakhri slot {d[i]}, commission {p[i]}) ho gayi: ab best total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Har parchi ke baad ek total print hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek slot wale jobs, aakhri slot aur profit ke saath, ek ek karke aate hain. Har ek ke baad best total kaise rakhoge?",
+        "back": "Naya job jodo. Agar slack T - (d ≤ T wale chune) negative ho, to pehla aisa T lo aur d ≤ T wala sabse sasta chuna job hatao. Do segment trees, O(n log n)."
+      }
+    }
+  }
+}

@@ -7,6 +7,8 @@
 #   blocks - blocks of random length, all B or all G
 #   walk   - a balance pulled back towards 0, so the same balance comes back very often
 #   plant  - a long even group in the middle, with only B before it and after it
+#   wave   - runs of B and of G in turn, lengths 1..3000: the balance goes far above and below 0
+#            (catches a key of |balance| and a too small array offset)
 #   tie    - 2 equally long even groups separated by B's, plus noise: tests the earliest start
 import random
 import sys
@@ -47,6 +49,13 @@ elif mode == "walk":
         else:
             s.append("G")
             b -= 1
+elif mode == "wave":
+    s = []
+    c = "G"
+    while len(s) < n:
+        s += [c] * rng.randint(1, 3000)
+        c = "B" if c == "G" else "G"
+    s = s[:n]
 elif mode == "plant":
     m = (n * 2 // 3) // 2 * 2
     left = (n - m) // 2

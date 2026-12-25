@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-league-debut-ages",
+  "version": 1,
+  "title": "How old was each player at debut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dates",
+      "joins"
+    ],
+    "patterns": [
+      "age-in-years"
+    ],
+    "extra": [
+      "strftime",
+      "leap-year",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A town cricket league is printing a yearbook. It wants to show how old every player was on the day of their first league match.\n\n**Tables**\n\n`players`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `player_id` | INTEGER, primary key | |\n| `player_name` | TEXT, not null | Two players may share a name |\n| `born_on` | TEXT | ISO date of birth; **NULL if the form was left blank** |\n\n`appearances` (primary key `(match_id, player_id)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `match_id` | INTEGER, not null | |\n| `player_id` | INTEGER, not null | Who played |\n| `match_date` | TEXT, not null | ISO date of the match |\n\nA player's **debut** is the earliest `match_date` they played on. **Age** is the number of completed years on that day: it goes up on the birthday itself. Someone born on 29 February completes a year on 1 March in a year with no 29 February.\n\n**Task:** for every player with at least one appearance return `player_name`, `debut_on` and `debut_age`. If `born_on` is NULL, `debut_age` is NULL. Sort by `debut_age` from youngest to oldest with NULL ages last, then by `debut_on` ascending, then by `player_id` ascending.",
+  "schema_sql": "CREATE TABLE players (\n  player_id INTEGER PRIMARY KEY,\n  player_name TEXT NOT NULL,\n  born_on TEXT\n);\nCREATE TABLE appearances (\n  match_id INTEGER NOT NULL,\n  player_id INTEGER NOT NULL REFERENCES players(player_id),\n  match_date TEXT NOT NULL,\n  PRIMARY KEY (match_id, player_id)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Aarav Kale', '2008-03-14'), (2, 'Sana Mirza', '2001-01-20'), (3, 'Dev Pillai', '1990-06-02'), (4, 'Neel Bose', '2005-05-05');\nINSERT INTO appearances VALUES (11, 1, '2026-09-06'), (11, 2, '2026-09-06'), (12, 1, '2026-09-13'), (12, 3, '2026-09-13');",
+      "explanation": "Aarav debuted on 6 September 2026, after his March birthday, aged 18. Sana was 25 on the same day. Dev debuted a week later aged 36. Neel has not played, so he is not listed."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Ira Shah', '2010-02-11'), (2, 'Kabir Das', NULL);\nINSERT INTO appearances VALUES (5, 2, '2026-04-04'), (5, 1, '2026-04-04'), (3, 1, '2026-03-21');",
+      "explanation": "Ira's debut is her earlier match, on 21 March 2026, aged 16. Kabir's birth date is blank, so his age is NULL and he comes last."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "blank-forms",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO players VALUES (1, 'A Rao', NULL), (2, 'B Sen', NULL), (3, 'C Jain', '2000-01-01'), (4, 'D Roy', NULL);\nINSERT INTO appearances VALUES (1, 2, '2026-05-02'), (2, 1, '2026-05-09'), (3, 3, '2026-05-16');"
+    },
+    {
+      "id": "same-age-same-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO players VALUES (9, 'Zoya Ali', '2006-01-15'), (2, 'Yash Puri', '2006-03-01'), (5, 'Om Nair', '2006-02-10'), (7, 'Ria Sethi', '2006-04-02'), (8, 'Tej Gill', '2005-12-30');\nINSERT INTO appearances VALUES (1, 9, '2026-05-02'), (1, 2, '2026-05-02'), (1, 5, '2026-05-02'), (2, 7, '2026-04-25'), (2, 8, '2026-05-09');"
+    },
+    {
+      "id": "namesakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Rahul Jadhav', '1995-04-04'), (2, 'Rahul Jadhav', '2009-01-09'), (3, 'Meera Iyer', '2000-08-08');\nINSERT INTO appearances VALUES (1, 1, '2025-02-02'), (2, 2, '2026-02-07'), (3, 3, '2026-02-07'), (4, 3, '2026-02-07'), (5, 1, '2026-03-03'), (6, 2, '2026-03-03');"
+    },
+    {
+      "id": "nobody-played",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Lone Bench', '2007-07-07'), (2, 'Only Debut', '2007-07-07');\nINSERT INTO appearances VALUES (1, 2, '2026-01-03');"
+    },
+    {
+      "id": "around-the-birthday",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Day Before', '2008-03-10'), (2, 'On The Day', '2008-03-10'), (3, 'Day After', '2008-03-10'), (4, 'December Born', '2008-12-31'), (5, 'January Born', '2008-01-01');\nINSERT INTO appearances VALUES (1, 1, '2027-03-09'), (2, 2, '2027-03-10'), (3, 3, '2027-03-11'), (4, 4, '2027-01-01'), (5, 5, '2026-12-31');"
+    },
+    {
+      "id": "leap-day-births",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Leap Early', '2008-02-29'), (2, 'Leap Late', '2008-02-29'), (3, 'Leap Again', '2008-02-29'), (4, 'March First', '2008-03-01'), (5, 'Feb End', '2009-02-28');\nINSERT INTO appearances VALUES (1, 1, '2026-02-28'), (2, 2, '2026-03-01'), (3, 3, '2028-02-29'), (4, 4, '2028-02-29'), (5, 5, '2028-02-28');"
+    },
+    {
+      "id": "league-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 200 60"
+      }
+    },
+    {
+      "id": "big-league",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 900 250"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-eight-digit-dates.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-year-numbers.sql"
+      },
+      "why": "Subtracts only the years, so a player whose birthday has not come yet is one year too old."
+    },
+    {
+      "src": {
+        "$file": "wrong-days-by-365.sql"
+      },
+      "why": "Divides days by 365.25, which can miss by one on or near a birthday."
+    },
+    {
+      "src": {
+        "$file": "wrong-grouped-by-name.sql"
+      },
+      "why": "Groups by name, so two players with the same name become one."
+    }
+  ],
+  "starter": "-- player_name, debut_on, debut_age. Youngest first, unknown ages last.\nSELECT player_name, NULL AS debut_on, NULL AS debut_age\nFROM players;",
+  "hints": [
+    "Find each player's first match date before you think about age.",
+    "The difference of the two years is right only if the birthday has already arrived in the debut year.",
+    "Compare `strftime('%m-%d', ...)` of both dates and subtract 1 when the debut day is earlier in the year than the birthday."
+  ],
+  "approaches": [
+    {
+      "name": "Year difference with a birthday check",
+      "summary": "Find the debut with MIN, subtract the birth year, and take away 1 if the month and day have not been reached."
+    },
+    {
+      "name": "Dates as eight-digit numbers",
+      "summary": "Write both dates as YYYYMMDD integers, subtract, and divide by 10000 to keep only completed years."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you compute age in completed years in SQL?",
+    "back": "Year(on) - year(born), minus 1 if month-day(on) < month-day(born). Do not divide days by 365 or 365.25. Equivalent: (YYYYMMDD(on) - YYYYMMDD(born)) / 10000."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Debut par har player kitne saal ka tha",
+      "stem": "Ek town cricket league yearbook chhaap rahi hai. Use dikhana hai ki har player apne pehle league match ke din kitne saal ka tha.\n\n**Tables**\n\n`players`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `player_id` | INTEGER, primary key | |\n| `player_name` | TEXT, not null | Do players ka naam ek ho sakta hai |\n| `born_on` | TEXT | Janm ki ISO date; **NULL agar form khaali chhoda** |\n\n`appearances` (primary key `(match_id, player_id)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `match_id` | INTEGER, not null | |\n| `player_id` | INTEGER, not null | Kaun khela |\n| `match_date` | TEXT, not null | Match ki ISO date |\n\nPlayer ka **debut** wo sabse pehli `match_date` hai jis din wo khela. **Age** us din tak poore hue saal hain: ye birthday wale din hi badhti hai. 29 February ko paida hua insaan, bina 29 February wale saal me, 1 March ko saal poora karta hai.\n\n**Kaam:** kam se kam ek appearance wale har player ke liye `player_name`, `debut_on` aur `debut_age` return karo. `born_on` NULL ho to `debut_age` NULL hai. `debut_age` chhote se bade sort karo, NULL age sabse aakhir me, phir `debut_on` ascending, phir `player_id` ascending.",
+      "hints": [
+        "Age ke baare me sochne se pehle har player ki pehli match date nikalo.",
+        "Do saalon ka antar tabhi sahi hai jab debut wale saal me birthday aa chuka ho.",
+        "Dono dates ka `strftime('%m-%d', ...)` compare karo aur 1 ghatao jab debut ka din saal me birthday se pehle ho."
+      ],
+      "approaches": [
+        {
+          "name": "Year difference with a birthday check",
+          "summary": "MIN se debut nikalo, janm ka saal ghatao, aur month-day abhi na aaya ho to 1 kam karo."
+        },
+        {
+          "name": "Dates as eight-digit numbers",
+          "summary": "Dono dates ko YYYYMMDD integers banao, ghatao, aur 10000 se divide karke sirf poore saal rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "SQL me poore hue saalon wali age kaise nikaloge?",
+        "back": "Year(on) - year(born), aur month-day(on) < month-day(born) ho to 1 kam. Dinon ko 365 ya 365.25 se divide mat karo. Barabar tareeka: (YYYYMMDD(on) - YYYYMMDD(born)) / 10000."
+      }
+    }
+  }
+}

@@ -1,0 +1,767 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "day-night-firing-shared-walls",
+  "version": 1,
+  "title": "Day shift, night shift",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "graphs",
+      "network-flow",
+      "grid"
+    ],
+    "patterns": [
+      "min-cut",
+      "checkerboard-flip",
+      "two-label-energy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of firing shifts in a kiln with our own numbers and tests; it uses a minimum cut for two-way choices after flipping every second cell.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `R C`. Then come five tables: `day` (`R` lines of `C` numbers), `night` (`R` lines of `C`), `right` (`R` lines of `C - 1`), `down` (`R - 1` lines of `C`) and `corner` (`R - 1` lines of `C - 1`).",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `2 ≤ R, C ≤ 30`\n- `0 ≤ day[i][j], night[i][j] ≤ 10^7`\n- `0 ≤ right[i][j], down[i][j], corner[i][j] ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "R",
+      "type": "int",
+      "min": 2,
+      "max": 30
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 2,
+      "max": 30
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "name": "night",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "name": "right",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "name": "down",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "name": "corner",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a plan, so there is always a cost. It can be 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flip-one-chamber.py"
+      },
+      "expect": "WA",
+      "why": "Starts from the cheaper shift everywhere and switches one chamber at a time while the total drops, which stops at a local best."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-way-walls.py"
+      },
+      "expect": "WA",
+      "why": "Gives each pair of chambers capacity in one direction only, so a pair that differs the other way costs nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-flow-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running total in a 32-bit int, which overflows on large costs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-shift-plan.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all 2 to the power R times C plans."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\n1 1\n1 1\n4 4\n4 4\n3\n3\n3 3\n1\n",
+          "expected": "10\n",
+          "explanation": "Day at top left and bottom right, night elsewhere: no wall has equal shifts and both diagonals match. The firing costs are 1 + 1 + 4 + 4 = 10."
+        },
+        {
+          "input": "2 2\n1 1\n9 9\n9 9\n1 1\n0\n0\n0 0\n3\n",
+          "expected": "10\n",
+          "explanation": "The walls are free. Each diagonal pair either splits its shifts (1 + 1 + 3 = 5) or takes one shift together (1 + 9 = 10), so each pays 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n0 0\n0 0\n0 0\n0 0\n0\n0\n0 0\n0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "2 2\n3 8\n8 3\n5 2\n2 5\n0\n0\n0 0\n0\n",
+          "note": "only the firing costs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n2 9 4\n7 1 6\n5 3 8\n2 8 2\n4 1\n2 6\n3 5 2\n2 1\n",
+          "note": "the thinnest grid, two rows and three columns"
+        },
+        {
+          "input": "2 2\n10000000 10000000\n10000000 10000000\n10000000 10000000\n10000000 10000000\n10000000\n10000000\n10000000 10000000\n10000000\n",
+          "note": "largest numbers on a small grid"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 1 1\n1 1 1\n1 1 1\n9 9 9\n9 9 9\n9 9 9\n20 20\n20 20\n20 20\n20 20 20\n20 20 20\n0 0\n0 0\n",
+          "note": "only strong walls: the chess board pattern"
+        },
+        {
+          "input": "3 3\n0 9 0\n9 0 9\n0 9 0\n9 0 9\n0 9 0\n9 0 9\n0 0\n0 0\n0 0\n0 0 0\n0 0 0\n50 50\n50 50\n",
+          "note": "only strong corners: everything on a diagonal agrees"
+        },
+        {
+          "input": "3 2\n1 2\n3 4\n5 6\n6 5\n4 3\n2 1\n7\n7\n7\n7 7\n7 7\n7\n7\n",
+          "note": "walls and corners fight"
+        },
+        {
+          "input": "2 3\n0 50 50\n50 50 50\n100 50 50\n50 50 50\n9 9\n9 9\n9 9 9\n1 1\n",
+          "note": "one chamber forces its neighbours"
+        },
+        {
+          "input": "2 4\n0 0 0 0\n0 0 0 0\n5 5 5 5\n5 5 5 5\n6 6 6\n6 6 6\n6 6 6 6\n2 2 2\n",
+          "note": "day is free but walls push half to night"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n10000000 10000000 10000000\n10000000 10000000 10000000\n10000000 10000000 10000000\n10000000 10000000 10000000\n10000000 10000000 10000000\n10000000 10000000 10000000\n10000000 10000000\n10000000 10000000\n10000000 10000000\n10000000 10000000 10000000\n10000000 10000000 10000000\n10000000 10000000\n10000000 10000000\n",
+          "note": "a total past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "random",
+          5
+        ],
+        [
+          2,
+          2,
+          3,
+          "random",
+          9
+        ],
+        [
+          3,
+          3,
+          2,
+          "walls",
+          20
+        ],
+        [
+          4,
+          3,
+          3,
+          "random",
+          10
+        ],
+        [
+          5,
+          3,
+          3,
+          "walls",
+          30
+        ],
+        [
+          6,
+          3,
+          3,
+          "corners",
+          30
+        ],
+        [
+          7,
+          3,
+          4,
+          "random",
+          8
+        ],
+        [
+          8,
+          4,
+          3,
+          "corners",
+          20
+        ],
+        [
+          9,
+          2,
+          5,
+          "walls",
+          40
+        ],
+        [
+          10,
+          2,
+          6,
+          "random",
+          3
+        ],
+        [
+          11,
+          6,
+          2,
+          "corners",
+          15
+        ],
+        [
+          12,
+          3,
+          4,
+          "pins",
+          100
+        ],
+        [
+          13,
+          4,
+          3,
+          "pins",
+          200
+        ],
+        [
+          14,
+          3,
+          3,
+          "cheapday",
+          40
+        ],
+        [
+          15,
+          3,
+          4,
+          "full",
+          7
+        ],
+        [
+          16,
+          4,
+          3,
+          "random",
+          10000000
+        ],
+        [
+          17,
+          3,
+          3,
+          "pins",
+          100
+        ],
+        [
+          18,
+          2,
+          4,
+          "ends",
+          30
+        ],
+        [
+          19,
+          3,
+          4,
+          "walls",
+          10000000
+        ],
+        [
+          20,
+          4,
+          3,
+          "random",
+          2
+        ],
+        [
+          21,
+          2,
+          2,
+          "corners",
+          50
+        ],
+        [
+          22,
+          3,
+          3,
+          "random",
+          1
+        ],
+        [
+          23,
+          4,
+          3,
+          "walls",
+          12
+        ],
+        [
+          24,
+          3,
+          4,
+          "corners",
+          12
+        ],
+        [
+          25,
+          2,
+          5,
+          "pins",
+          60
+        ],
+        [
+          26,
+          5,
+          2,
+          "random",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          30,
+          "random",
+          10000000
+        ],
+        [
+          32,
+          30,
+          30,
+          "walls",
+          10000000
+        ],
+        [
+          33,
+          30,
+          30,
+          "corners",
+          10000000
+        ],
+        [
+          34,
+          30,
+          30,
+          "random",
+          100
+        ],
+        [
+          35,
+          30,
+          29,
+          "pins",
+          10000000
+        ],
+        [
+          36,
+          20,
+          30,
+          "random",
+          10
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30,
+          30,
+          "full",
+          10000000
+        ],
+        [
+          42,
+          30,
+          30,
+          "pins",
+          1000000
+        ],
+        [
+          43,
+          30,
+          30,
+          "cheapday",
+          10000000
+        ],
+        [
+          44,
+          30,
+          30,
+          "ends",
+          10000000
+        ],
+        [
+          45,
+          2,
+          30,
+          "walls",
+          10000000
+        ],
+        [
+          46,
+          30,
+          2,
+          "random",
+          10000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every chamber has two choices and costs come from pairs. Which kind of pair cost can a cut between two sides charge?",
+    "A cut charges a pair when its two chambers land on different sides. Walls charge for being the same. Colour the grid like a chess board: which pairs join two colours?",
+    "Swap the meaning of day and night on the black cells. Wall pairs now pay when different, and diagonal pairs, which share a colour, stay as they were. Find a minimum cut."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^(R·C) · R·C)",
+      "space": "O(R·C)",
+      "summary": "Try every way of giving shifts to the chambers and add up all the costs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(V^2 · E) at most with Dinic, V = R·C",
+      "space": "O(R·C)",
+      "summary": "Flip the meaning of the shifts on every second cell, so every pair pays only when it differs, then take a minimum cut."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "day-night-firing-shared-walls-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every chamber first pays its cheaper price, then flow along paths adds the cost that cannot be avoided.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "push",
+          "total",
+          "cap",
+          "path",
+          "level",
+          "sink"
+        ],
+        "steps": {
+          "round": {
+            "caption": "A new round of search: the sink is at distance {level[sink]}, where -1 means no path is left.",
+            "focus": {
+              "layer": "level",
+              "at": "sink"
+            }
+          },
+          "push": {
+            "caption": "A path from source to sink carries {push} more; the cost so far is {total}.",
+            "focus": {
+              "layer": "cap",
+              "at": "path[0]"
+            }
+          }
+        },
+        "end": {
+          "caption": "No path is left, so the answer is {join($out)}."
+        },
+        "view": [
+          {
+            "id": "cap",
+            "layer": "array",
+            "label": "room left on each arc, two arcs per link",
+            "value": "cap"
+          },
+          {
+            "id": "level",
+            "layer": "array",
+            "label": "steps from the source in this round, -1 if unreachable",
+            "value": "level"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two choices per grid cell; side neighbours pay when the same, diagonal neighbours pay when different. How is it solved exactly?",
+    "back": "Flip the choice on black cells of a chess board. Side pairs now pay when different, diagonals are unchanged. Then it is a minimum cut: unary costs to source and sink, pair costs as two-way edges."
+  },
+  "related": [
+    "all-ferries-run-except-cancelled",
+    "one-way-boat-lines-fewest-boardings",
+    "cheapest-pass-within-ride-limit",
+    "two-corridor-runs-before-the-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Din ki shift, raat ki shift",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `R C` hain. Phir paanch tables aati hain: `day` (`C` numbers ki `R` lines), `night` (`C` ki `R` lines), `right` (`C - 1` ki `R` lines), `down` (`C` ki `R - 1` lines) aur `corner` (`C - 1` ki `R - 1` lines).",
+      "output_format": "Ek integer print karo: sabse kam total kharch.",
+      "constraints": "- `2 ≤ R, C ≤ 30`\n- `0 ≤ day[i][j], night[i][j] ≤ 10^7`\n- `0 ≤ right[i][j], down[i][j], corner[i][j] ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Koi na koi plan hamesha hota hai, to kharch hamesha hota hai. Wo 0 bhi ho sakta hai."
+      },
+      "hints": [
+        "Har chamber ke do vikalp hain aur kharch jodon se aata hai. Do hisson ke beech ka cut kis tarah ka joda-kharch le sakta hai?",
+        "Cut tab charge karta hai jab joda alag hisson me ho. Deewar same hone par charge karti hai. Grid ko chess board jaisa rango: kaun se jode do alag rang jodte hain?",
+        "Kaale khaano par din aur raat ka matlab ulta kar do. Ab deewar wale jode alag hone par dete hain, aur tirchhe jode, jinka rang same hai, waise hi rehte hain. Minimum cut nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chambers ko shift dene ka har tareeka aazmao aur saare kharch jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har doosre khaane par shift ka matlab ulta karo, taaki har joda sirf alag hone par de, phir minimum cut lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Upar-baayein aur neeche-daayein din, baaki raat: kisi deewar ke dono taraf same shift nahi, aur dono tirchhe jode mil rahe hain. Pakane ka kharch 1 + 1 + 4 + 4 = 10."
+            },
+            {
+              "explanation": "Deewarein muft hain. Har tirchha joda ya to alag shifts leta hai (1 + 1 + 3 = 5) ya ek hi shift (1 + 9 = 10), to har ek 5 deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "day-night-firing-shared-walls-run",
+          "alt": "Pehla sample. Har chamber pehle apna sasta daam deta hai, phir raaston ka flow wo kharch jodta hai jo tal nahi sakta.",
+          "data": {
+            "steps": {
+              "round": {
+                "caption": "Search ka naya round: sink {level[sink]} doori par hai, -1 matlab koi raasta nahi."
+              },
+              "push": {
+                "caption": "Source se sink tak ek raaste se {push} aur gaya; ab tak kharch {total}."
+              }
+            },
+            "end": {
+              "caption": "Koi raasta nahi bacha, to jawab {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Grid ke har khaane ke do vikalp; bagal wale same hone par dete hain, tirchhe alag hone par. Exact hal kaise?",
+        "back": "Chess board ke kaale khaanon par vikalp ulta karo. Bagal wale ab alag hone par dete hain, tirchhe waise hi. Phir minimum cut: akele kharch source-sink par, jode ke kharch do-tarfa edges."
+      }
+    }
+  }
+}

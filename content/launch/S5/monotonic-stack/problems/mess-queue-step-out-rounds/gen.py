@@ -1,7 +1,8 @@
 # Args: seed t n maxh [mode]. Prints one test: t lines of students, each line of length n (1 <= h <= maxh).
 # mode: random (default), inc (never anyone out), dec (one round), ramp (one tall student, then a rising run:
 #       one student out per round, about n rounds), ties (heights from 1..3, many equal neighbours),
-#       saw (falling teeth), plateau (tall, then long runs of equal heights), mixed (random lengths 1..n per line).
+#       saw (falling teeth), teeth (tall, then many rising runs of different lengths: the
+#       answer is the longest wait, not the number or sum of those who leave), plateau (tall, then long runs of equal heights), mixed (random lengths 1..n per line).
 import random
 import sys
 
@@ -27,6 +28,12 @@ def one(m):
             top = rng.randint(1, maxh)
             k = rng.randint(1, 6)
             h += [max(1, top - j * rng.randint(0, 3)) for j in range(k)]
+        h = h[:m]
+    elif mode == "teeth":
+        h = [maxh]
+        while len(h) < m:
+            k = rng.randint(2, 2000)
+            h += list(range(1, min(k, maxh - 1) + 1))
         h = h[:m]
     elif mode == "plateau":
         h = [maxh]

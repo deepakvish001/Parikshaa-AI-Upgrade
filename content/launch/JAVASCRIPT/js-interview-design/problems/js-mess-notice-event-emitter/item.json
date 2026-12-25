@@ -1,0 +1,517 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-mess-notice-event-emitter",
+  "version": 1,
+  "title": "The mess notice board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "classes",
+      "functions",
+      "maps"
+    ],
+    "patterns": [
+      "event-emitter",
+      "publish-subscribe"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic event emitter idea, with our own rule that a listener removed during an emit is not called.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` (students) and `q`. Then `s` lines, one per student: a number `a` and `a` actions, each three words `op e x`. `op` is `on`, `once`, `off` (then `x` is a student) or `emit` (then `x` is a word). Then `q` lines: `on b e x`, `once b e x`, `off b e x` or `emit b e word`, where `b` is the board and `x` a student.",
+  "output_format": "For a top `on`, `once` or `off`: `yes` or `no`. Every listener call prints `b x word`. After a top `emit` print `done c`, where `c` is what that `emit` returned. Actions print nothing of their own.",
+  "constraints": "- `1 ≤ s ≤ 8`, `1 ≤ q ≤ 500`\n- `0 ≤ a ≤ 3`\n- `1 ≤ b ≤ 2`, `1 ≤ e ≤ 3`\n- a word has `1` to `6` small letters",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An `emit` with no listener prints only `done 0`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-walks-the-live-list.js"
+      },
+      "expect": "WA",
+      "why": "emit walks the list itself, so a listener added during the emit is called too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-calls-removed-ones.js"
+      },
+      "expect": "WA",
+      "why": "Calls everything in the copy, also a listener removed before its turn."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-same-function-is-enough.js"
+      },
+      "expect": "WA",
+      "why": "Checks only that the function is in the list, so one removed and added again runs at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-removes-once-afterwards.js"
+      },
+      "expect": "WA",
+      "why": "A once listener is removed after its call, so a nested emit calls it again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\n0\n0\non 1 1 1\nonce 1 1 2\nemit 1 1 poha\nemit 1 1 dal\noff 1 1 2\noff 2 1 1\n",
+          "expected": "yes\nyes\n1 1 poha\n1 2 poha\ndone 2\n1 1 dal\ndone 1\nno\nno\n",
+          "explanation": "Student 2 used `once`, so only student 1 hears `dal`. The two `off` lines find nothing to remove."
+        },
+        {
+          "input": "3 5\n1 off 1 2\n0\n0\non 1 1 1\non 1 1 2\non 1 1 3\nemit 1 1 tea\non 1 1 2\n",
+          "expected": "yes\nyes\nyes\n1 1 tea\n1 3 tea\ndone 2\nyes\n",
+          "explanation": "Student 1 removes student 2 before its turn, so 2 is not called. Adding 2 again then works."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\nemit 1 1 a\n",
+          "note": "emit with nobody"
+        },
+        {
+          "input": "1 2\n0\non 1 1 1\nemit 1 1 a\n",
+          "note": "one listener"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 9\n0\non 1 1 1\non 1 2 1\non 1 3 1\non 2 1 1\non 2 2 1\non 2 3 1\nemit 1 3 abcdef\nemit 2 2 b\non 2 2 1\n",
+          "note": "the same function on all events of both boards"
+        },
+        {
+          "input": "8 10\n0\n0\n0\n0\n0\n0\n0\n0\non 1 1 8\non 1 1 7\non 1 1 6\non 1 1 5\non 1 1 4\non 1 1 3\non 1 1 2\non 1 1 1\nemit 1 1 full\nemit 2 1 none\n",
+          "note": "a full list of eight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n1 off 1 1\n0\non 1 1 1\non 1 1 2\nemit 1 1 a\nemit 1 1 b\n",
+          "note": "a listener leaves by itself"
+        },
+        {
+          "input": "2 3\n1 emit 1 again\n0\nonce 1 1 1\non 1 1 2\nemit 1 1 go\n",
+          "note": "a once listener that emits the same event"
+        },
+        {
+          "input": "1 3\n1 once 1 1\nonce 1 1 1\nemit 1 1 a\nemit 1 1 b\n",
+          "note": "a once listener joins again from inside"
+        },
+        {
+          "input": "2 4\n2 off 1 2 on 1 2\n0\non 1 1 1\non 1 1 2\nemit 1 1 a\nemit 1 1 b\n",
+          "note": "removed and added again during the emit"
+        },
+        {
+          "input": "2 3\n1 on 1 2\n0\non 1 1 1\nemit 1 1 a\nemit 1 1 b\n",
+          "note": "a new listener waits for the next emit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n0\n0\noff 1 1 1\noff 1 2 2\noff 2 3 1\noff 2 1 2\n",
+          "note": "every answer is no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          14,
+          "leave"
+        ],
+        [
+          4,
+          3,
+          14,
+          "join"
+        ],
+        [
+          5,
+          4,
+          15,
+          "back"
+        ],
+        [
+          6,
+          3,
+          12,
+          "nest"
+        ],
+        [
+          7,
+          2,
+          16,
+          "one"
+        ],
+        [
+          8,
+          4,
+          16,
+          "one"
+        ],
+        [
+          9,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          15,
+          "back"
+        ],
+        [
+          11,
+          4,
+          18,
+          "nest"
+        ],
+        [
+          12,
+          2,
+          10,
+          "quiet"
+        ],
+        [
+          13,
+          5,
+          25,
+          "full"
+        ],
+        [
+          14,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          4,
+          20,
+          "back"
+        ],
+        [
+          16,
+          3,
+          20,
+          "one"
+        ],
+        [
+          17,
+          6,
+          25,
+          "leave"
+        ],
+        [
+          18,
+          6,
+          25,
+          "join"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          500,
+          "back"
+        ],
+        [
+          23,
+          8,
+          500,
+          "leave"
+        ],
+        [
+          24,
+          8,
+          500,
+          "join"
+        ],
+        [
+          25,
+          8,
+          500,
+          "nest"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          500,
+          "full"
+        ],
+        [
+          32,
+          8,
+          500,
+          "one"
+        ],
+        [
+          33,
+          8,
+          500,
+          "quiet"
+        ],
+        [
+          34,
+          8,
+          400,
+          "mix"
+        ],
+        [
+          35,
+          8,
+          500,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What goes wrong if you walk a list while a listener is changing it?",
+    "Copy the list when `emit` starts, then check for each entry that it is still subscribed.",
+    "Store a new small record for every subscription and compare the record, not only the function."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s^2)",
+      "space": "O(s)",
+      "summary": "Keep a plain array per event, copy it on every emit and search it again before each call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "A Map from function to a subscription record keeps the order; emit walks a copy and calls an entry only if its record is still the current one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does `emit` walk a copy of the listener list, and what else must it check?",
+    "back": "Listeners may change the list while it is walked. The copy fixes who may run; a check on the live list skips the ones removed meanwhile."
+  },
+  "related": [
+    "js-hostel-bell-debounce",
+    "js-match-score-observable",
+    "js-post-office-middleware-pipeline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka notice board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` (students) aur `q` hain. Phir `s` lines, har student ki ek: ek number `a` aur `a` actions, har ek teen shabd `op e x`. `op` `on`, `once`, `off` (tab `x` student hai) ya `emit` (tab `x` ek word hai). Phir `q` lines: `on b e x`, `once b e x`, `off b e x` ya `emit b e word`, jahan `b` board aur `x` student hai.",
+      "output_format": "Upar wale `on`, `once` ya `off` ke liye: `yes` ya `no`. Har listener call `b x word` print karti hai. Upar wale `emit` ke baad `done c` print hota hai, jahan `c` us `emit` ka return hai. Actions apna kuch print nahi karte.",
+      "constraints": "- `1 ≤ s ≤ 8`, `1 ≤ q ≤ 500`\n- `0 ≤ a ≤ 3`\n- `1 ≤ b ≤ 2`, `1 ≤ e ≤ 3`\n- a word has `1` to `6` small letters",
+      "statement_rules": {
+        "output_when_empty": "Bina listener wala `emit` sirf `done 0` print karta hai."
+      },
+      "hints": [
+        "Agar aap list par chal rahe ho aur listener usi ko badal de, to kya bigadta hai?",
+        "`emit` shuru hote hi list ki copy lo, phir har entry ke liye dekho ki wo abhi bhi subscribed hai.",
+        "Har subscription ke liye ek naya chhota record rakho aur sirf function nahi, record compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event ka ek simple array rakho, har emit par copy karo aur har call se pehle usme dobara dhundo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Function se subscription record tak ka Map order sambhalta hai; emit copy par chalta hai aur entry tabhi call karta hai jab uska record abhi wahi ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Student 2 ne `once` kiya tha, isliye `dal` sirf student 1 sunta hai. Dono `off` lines ko hatane ke liye kuch nahi milta."
+            },
+            {
+              "explanation": "Student 1, student 2 ko uski baari se pehle hata deta hai, isliye 2 call nahi hota. Phir 2 ko dobara jodna chal jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`emit` listener list ki copy par kyun chalta hai, aur aur kya check karna padta hai?",
+        "back": "Listeners chalte waqt list badal sakte hain. Copy tay karti hai ki kaun chal sakta hai; asli list par check beech mein hate hue ko chhod deta hai."
+      }
+    }
+  }
+}

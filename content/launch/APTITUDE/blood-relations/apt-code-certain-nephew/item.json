@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-code-certain-nephew",
+  "version": 1,
+  "title": "The code that proves a nephew",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "coded-relations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In a code:\n\n- `P + Q` means P is the brother of Q\n- `P - Q` means P is the sister of Q\n- `P * Q` means P is the father of Q\n- `P / Q` means P is the mother of Q\n\nThere are no half-siblings. Which expression shows that T is certainly the nephew of W?",
+  "options": [
+    "`W + M * K + T`",
+    "`W - M * T - K`",
+    "`W - M / T + K`",
+    "`T + M * K - W`"
+  ],
+  "correct": 2,
+  "explanation": "### Understand\nA nephew is a male child of one's brother or sister. So two things must be certain: T's place and T's gender.\n\n### Plan\nT's gender is fixed only if T is on the left of a sign. Then check that T is the child of W's sibling.\n\n### Solve\n1. `W - M / T + K`: W is M's sister, M is T's mother, and T is K's brother.\n2. So T is male and is the son of W's sibling M.\n3. That makes T **certainly W's nephew**: the answer is **`W - M / T + K`**.\n\n### Check\nIn `W + M * K + T` the child T may be a girl. In `W - M * T - K`, T is a sister, so a niece. In `T + M * K - W`, T is the brother of M and M is W's father, so T is W's uncle.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "did not see that nothing fixes the gender of the last letter T"
+    },
+    {
+      "option": 1,
+      "mistake": "missed that T is a sister here, so T is a niece"
+    },
+    {
+      "option": 3,
+      "mistake": "reversed the direction, since here T is the uncle of W"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\ndef chain(expr, ops):\n    t = expr.split()\n    names, signs = t[0::2], t[1::2]\n    step = {\"father\": 1, \"mother\": 1, \"brother\": 0, \"sister\": 0, \"wife\": 0, \"daughter\": -1}\n    gen, known, couples, links = {names[0]: 0}, {}, [], []\n    for a, o, b in zip(names, signs, names[1:]):\n        r = ops[o]\n        gen[b] = gen[a] + step[r]\n        known[a] = \"M\" if r in (\"father\", \"brother\") else \"F\"\n        if r == \"wife\": couples.append((a, b))\n        links.append((a, r, b))\n    for a, r, b in links:\n        if r in (\"brother\", \"sister\"): gen[\"parent%d\" % gen[a]] = gen[a] - 1\n    for s, p in worlds(gen, known, couples):\n        ok = True\n        for a, r, b in links:\n            if r in (\"father\", \"mother\"): ok = ok and a in parents(p, b)\n            elif r in (\"brother\", \"sister\"): ok = ok and sib(p, a, b)\n            elif r == \"daughter\": ok = ok and b in parents(p, a)\n        if ok: yield s, p, couples\nops = {\"+\": \"brother\", \"-\": \"sister\", \"*\": \"father\", \"/\": \"mother\"}\ngood = []\nfor e in [\"W - M / T + K\", \"W + M * K + T\", \"W - M * T - K\", \"T + M * K - W\"]:\n    got = {rel(s, p, c, \"T\", \"W\") for s, p, c in chain(e, ops)}\n    assert got\n    if got == {\"nephew\"}: good.append(e)\nassert len(good) == 1, good\nprint(json.dumps({\"answer\": \"`\" + good[0] + \"`\"}))\n",
+  "revision_card": {
+    "front": "In a coded chain, whose gender is often unknown?",
+    "back": "The last letter, because no sign has it on the left."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Nephew sabit karne wala code",
+      "stem": "Ek code me:\n\n- `P + Q` matlab P, Q ka bhai hai\n- `P - Q` matlab P, Q ki behen hai\n- `P * Q` matlab P, Q ka pita hai\n- `P / Q` matlab P, Q ki maa hai\n\nKoi half-sibling nahi hai. Kis expression se pakka hota hai ki T, W ka nephew (bhatija ya bhanja) hai?",
+      "options": [
+        "`W + M * K + T`",
+        "`W - M * T - K`",
+        "`W - M / T + K`",
+        "`T + M * K - W`"
+      ],
+      "explanation": "### Samjho\nNephew matlab bhai ya behen ka beta. Yaani do cheezein pakki honi chahiye: T ki jagah aur T ka gender.\n\n### Plan\nT ka gender tabhi pakka hai jab T kisi sign ke left me ho. Phir dekho ki T, W ke sibling ka bachcha hai ya nahi.\n\n### Hal\n1. `W - M / T + K`: W, M ki behen hai, M, T ki maa hai, aur T, K ka bhai hai.\n2. Isliye T male hai aur W ke sibling M ka beta hai.\n3. Yaani T **pakka W ka nephew** hai: jawab **`W - M / T + K`**.\n\n### Jaancho\n`W + M * K + T` me T ladki bhi ho sakti hai. `W - M * T - K` me T behen hai, to niece. `T + M * K - W` me T, M ka bhai hai aur M, W ka pita, to T W ka uncle hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dhyan nahi diya ki aakhri letter T ka gender kahin se pakka nahi hota"
+        },
+        {
+          "option": 1,
+          "mistake": "dhyan nahi diya ki yahan T behen hai, isliye niece hai"
+        },
+        {
+          "option": 3,
+          "mistake": "rishta ulta padh liya, yahan T khud W ka uncle hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Coded chain me aksar kiska gender pata nahi hota?",
+        "back": "Aakhri letter ka, kyunki woh kisi sign ke left me nahi hota."
+      }
+    }
+  }
+}

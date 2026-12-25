@@ -1,0 +1,743 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "clean-average-of-noisy-exposures",
+  "version": 1,
+  "title": "Throwing out the bad exposures",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "binary-search"
+    ],
+    "patterns": [
+      "persistent-segment-tree",
+      "range-kth",
+      "median-absolute-deviation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a space telescope team cleaning star exposures, with our own numbers and tests; median based outlier rejection is a classic idea in statistics.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `a[1], ..., a[n]`. Each of the next `q` lines has three integers `l r k`.",
+  "output_format": "Print `q` lines. Each line has the number of kept exposures and the sum of their brightnesses.",
+  "constraints": "- `1 ≤ n ≤ 7·10^4`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ k ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every request keeps at least the exposure equal to M, so the count is never 0.",
+    "ties": "Equal brightnesses are separate exposures and each one is counted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reach-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Computes k times D in a 32-bit integer, which overflows when the distances are near a billion."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-block-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes D from the first balanced block and forgets the block just before it, which can be closer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-borders-left-out.cpp"
+      },
+      "expect": "WA",
+      "why": "Drops the exposures whose distance is exactly k times D."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-upper-middle.py"
+      },
+      "expect": "WA",
+      "why": "Takes the upper of the two middle values when the stretch has an even length."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sort-every-request.py"
+      },
+      "expect": "TLE",
+      "why": "Sorts the stretch and its distances for every request, about a billion steps with long stretches."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n10 12 11 50 13 49\n1 5 3\n4 6 2\n",
+          "expected": "4 46\n2 99\n",
+          "explanation": "Request 1: the values sorted are 10 11 12 13 50, so `M = 12`. The distances sorted are 0 1 1 2 38, so `D = 1`, and everything within 3 of 12 stays. Request 2: 13 49 50 gives `M = 49` and `D = 1`, so 49 and 50 stay."
+        },
+        {
+          "input": "5 2\n4 8 6 100 6\n1 5 4\n2 2 7\n",
+          "expected": "4 24\n1 8\n",
+          "explanation": "Request 1 has `M = 6` and distances 0 0 2 2 94, so `D = 2` and only 100 is more than 8 away. Request 2 has one exposure, which is always kept."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n1 1 0\n",
+          "note": "one exposure"
+        },
+        {
+          "input": "2 1\n9 3\n1 2 1\n",
+          "note": "two exposures"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n7 7 7 2 9\n1 5 0\n",
+          "note": "k is zero, many equal to M"
+        },
+        {
+          "input": "4 1\n1000000000 1 1000000000 1\n1 4 10\n",
+          "note": "largest values, largest k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n3 3 3 4 100\n1 5 10\n3 5 1\n",
+          "note": "D is zero but not all equal"
+        },
+        {
+          "input": "4 2\n1 2 100 101\n1 4 1\n1 4 0\n",
+          "note": "even length, the lower middle matters"
+        },
+        {
+          "input": "5 1\n10 8 12 6 14\n1 5 2\n",
+          "note": "distance exactly k times D"
+        },
+        {
+          "input": "3 1\n2 10 11\n1 3 2\n",
+          "note": "the closer block is the earlier one"
+        },
+        {
+          "input": "5 1\n1 2 500000000 999999999 1000000000\n1 5 9\n",
+          "note": "k times D is far beyond 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n1000000000 999999999 1000000000 999999998 1000000000 999999999\n1 6 10\n",
+          "note": "the sum passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          4,
+          6,
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          8,
+          "tiny"
+        ],
+        [
+          4,
+          7,
+          10,
+          "tiny"
+        ],
+        [
+          5,
+          8,
+          10,
+          "two"
+        ],
+        [
+          6,
+          9,
+          10,
+          "wide"
+        ],
+        [
+          7,
+          10,
+          10,
+          "wide"
+        ],
+        [
+          8,
+          12,
+          12,
+          "spikes"
+        ],
+        [
+          9,
+          12,
+          12,
+          "sorted"
+        ],
+        [
+          10,
+          14,
+          12,
+          "reversed"
+        ],
+        [
+          11,
+          9,
+          10,
+          "equal"
+        ],
+        [
+          12,
+          15,
+          15,
+          "distinct"
+        ],
+        [
+          13,
+          16,
+          15,
+          "short"
+        ],
+        [
+          14,
+          20,
+          15,
+          "tiny"
+        ],
+        [
+          15,
+          22,
+          15,
+          "wide"
+        ],
+        [
+          16,
+          25,
+          20,
+          "spikes"
+        ],
+        [
+          17,
+          30,
+          20,
+          "two"
+        ],
+        [
+          18,
+          30,
+          20,
+          "tiny"
+        ],
+        [
+          19,
+          40,
+          20,
+          "sorted"
+        ],
+        [
+          20,
+          40,
+          25,
+          "wide"
+        ],
+        [
+          21,
+          50,
+          25,
+          "short"
+        ],
+        [
+          22,
+          60,
+          30,
+          "spikes"
+        ],
+        [
+          23,
+          8,
+          20,
+          "wide"
+        ],
+        [
+          24,
+          11,
+          20,
+          "two"
+        ],
+        [
+          25,
+          13,
+          20,
+          "distinct"
+        ],
+        [
+          26,
+          35,
+          30,
+          "reversed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          70000,
+          10000,
+          "spikes"
+        ],
+        [
+          32,
+          70000,
+          10000,
+          "wide"
+        ],
+        [
+          33,
+          70000,
+          10000,
+          "short"
+        ],
+        [
+          34,
+          70000,
+          10000,
+          "distinct"
+        ],
+        [
+          35,
+          70000,
+          10000,
+          "two"
+        ],
+        [
+          36,
+          70000,
+          10000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          10000,
+          "distinct"
+        ],
+        [
+          42,
+          70000,
+          10000,
+          "sorted"
+        ],
+        [
+          43,
+          70000,
+          10000,
+          "reversed"
+        ],
+        [
+          44,
+          70000,
+          10000,
+          "wide"
+        ],
+        [
+          45,
+          70000,
+          10000,
+          "spikes"
+        ],
+        [
+          46,
+          69999,
+          10000,
+          "equal"
+        ],
+        [
+          47,
+          70000,
+          10000,
+          "two"
+        ],
+        [
+          48,
+          70000,
+          9999,
+          "distinct"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After sorting a stretch, `M` is its h-th smallest value with `h = ⌈c / 2⌉`. What do the kept exposures look like in sorted order?",
+    "The `h` values closest to `M` are neighbours in the sorted stretch, so `D` is found by searching for where that block of `h` starts.",
+    "Keep a count and sum tree for every prefix. It gives the t-th smallest value of any stretch; binary search the block start with it, then take count and sum of the values in `[M - kD, M + kD]`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n log n)",
+      "space": "O(n)",
+      "summary": "For every request sort the stretch, take the middle value, sort the distances, and add up what is kept."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q log n) log n)",
+      "space": "O(n log n)",
+      "summary": "A persistent segment tree over the values gives the t-th smallest of a stretch and the count and sum of a value range. D comes from a binary search for the block of the h closest values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "clean-average-of-noisy-exposur-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each request the block of closest values is found by binary search, giving D, and then the kept count and sum.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "m",
+          "h",
+          "low",
+          "high",
+          "mid",
+          "d",
+          "answers"
+        ],
+        "steps": {
+          "find": {
+            "caption": "M is {m} and the block of {h} closest values starts between {low} and {high} in sorted order. Try {mid}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'mid'"
+            }
+          },
+          "done": {
+            "caption": "D is {d}. This request keeps {answers[-1][0]} exposures with sum {answers[-1][1]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'d'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "brightness of each exposure",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "m",
+              "h",
+              "low",
+              "high"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the median and the median of distances from it for any stretch?",
+    "back": "A persistent segment tree gives the t-th smallest. The h closest values to M are a block in sorted order; binary search its start to get D. Then count and sum of a value range. O(log² n) a request."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "boss-chain-depths",
+    "bead-necklace-count",
+    "stock-days-queries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharab exposures hatao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `a[1], ..., a[n]` hain. Agli `q` lines me se har ek me teen integers `l r k` hain.",
+      "output_format": "`q` lines print karo. Har line me rakhe gaye exposures ki ginti aur unki brightness ka sum.",
+      "constraints": "- `1 ≤ n ≤ 7·10^4`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ k ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Har request me kam se kam M wala exposure rehta hai, to ginti kabhi 0 nahi hoti.",
+        "ties": "Barabar brightness wale alag exposures hain aur har ek gina jaata hai."
+      },
+      "hints": [
+        "Stretch sort karne par `M` uski h-th smallest value hai, `h = ⌈c / 2⌉`. Rakhe jaane wale exposures sorted order me kaise dikhte hain?",
+        "`M` ke sabse paas wali `h` values sorted stretch me lagataar padosi hain, to `D` ke liye bas ye dhundho ki `h` ka wo block kahan se shuru hota hai.",
+        "Har prefix ke liye count aur sum wala tree rakho. Usse kisi bhi stretch ki t-th smallest value milti hai; usse block ka start binary search karo, phir `[M - kD, M + kD]` ki values ka count aur sum lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request me stretch sort karo, middle value lo, dooriyan sort karo, aur bache hue jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Values par persistent segment tree stretch ki t-th smallest aur kisi value range ka count aur sum deta hai. D, h sabse paas wali values ke block ke binary search se aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Request 1: sorted values 10 11 12 13 50 hain, to `M = 12`. Sorted dooriyan 0 1 1 2 38, to `D = 1`, aur 12 se 3 ke andar wale rehte hain. Request 2: 13 49 50 se `M = 49` aur `D = 1`, to 49 aur 50 rehte hain."
+            },
+            {
+              "explanation": "Request 1 me `M = 6` aur dooriyan 0 0 2 2 94 hain, to `D = 2` aur sirf 100 8 se door hai. Request 2 me ek hi exposure hai, jo hamesha rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "clean-average-of-noisy-exposur-run",
+          "alt": "Pehla sample. Har request me sabse paas wali values ka block binary search se milta hai, usse D, aur phir bache hue ka count aur sum.",
+          "data": {
+            "steps": {
+              "find": {
+                "caption": "M {m} hai aur {h} sabse paas wali values ka block sorted order me {low} aur {high} ke beech se shuru hota hai. {mid} try karo."
+              },
+              "done": {
+                "caption": "D {d} hai. Is request me {answers[-1][0]} exposures bachte hain, sum {answers[-1][1]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi bhi stretch ka median aur usse dooriyon ka median kaise nikaaloge?",
+        "back": "Persistent segment tree t-th smallest deta hai. M ki h sabse paas values sorted order me ek block hain; uska start binary search karke D lo. Phir value range ka count aur sum. O(log² n) per request."
+      }
+    }
+  }
+}

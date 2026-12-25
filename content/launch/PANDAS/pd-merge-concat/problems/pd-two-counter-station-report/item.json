@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-two-counter-station-report",
+  "version": 1,
+  "title": "Two counters, one parcel report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "pandas",
+      "pandas-merge",
+      "concat"
+    ],
+    "patterns": [
+      "concat",
+      "lookup-join",
+      "merge-suffixes",
+      "anti-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway booking story and tests; the classic idea of combining tables and looking up a reference table twice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `s a b`. Then come `s` lines `code zone` (the register, oldest first), `a` lines `id src dst weight` of North and `b` lines of South in the same form.",
+  "output_format": "For every case print the number of rejected bookings and then those lines `counter id`, then the number of report rows and then those lines `zone_src zone_dst bookings weight`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ s ≤ 1000`, `1 ≤ a, b ≤ 2000`\n- The sum of `s`, of `a` and of `b` over all cases is each at most `8000`\n- `1 ≤ weight ≤ 1000`, `1 ≤ id ≤ 1000000`; an `id` does not repeat within one counter\n- `code`, `src`, `dst`, `zone` are words of small letters, at most `10` long",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "code",
+      "type": "string"
+    },
+    {
+      "name": "zone",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When a list is empty, print `0` for it and no lines."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-register-not-cleaned.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the old register rows, so a booking of a moved station is counted in both zones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-first-row.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the oldest register row of a code instead of the newest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-ids-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Treats equal booking numbers of the two counters as one booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-source-checked.py"
+      },
+      "expect": "WA",
+      "why": "Rejects only unknown sources; a booking with an unknown destination silently vanishes from the grouping."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 2\npnbe east\njp west\npnbe north\n1 pnbe jp 10\n2 jp xyz 5\n1 pnbe jp 7\n2 jp jp 3\n",
+          "expected": "1\nN 2\n2\nnorth west 2 17\nwest west 1 3\n",
+          "explanation": "The last row puts pnbe in the north zone. Booking 2 of North goes to the unknown code xyz. Booking 1 of North and booking 1 of South are two bookings, together 17."
+        },
+        {
+          "input": "1\n2 1 1\nagc north\nmas south\n5 agc mas 40\n9 mas agc 60\n",
+          "expected": "0\n2\nnorth south 1 40\nsouth north 1 60\n",
+          "explanation": "Nothing is rejected, and the two directions are different pairs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\nab east\n1 cd ef 1\n1 cd ef 1\n",
+          "note": "everything unknown"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\nab east\n1000000 ab ab 1000\n1000000 ab ab 1000\n",
+          "note": "largest weight and ids, same station both ends"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 1\nab east\nab west\ncd east\nab east\n1 ab cd 4\n2 cd ab 6\n1 ab ab 8\n",
+          "note": "a station moved twice and back"
+        },
+        {
+          "input": "1\n1 3 2\nab east\n1 ab zz 4\n2 zz ab 5\n3 ab ab 6\n1 zz zz 7\n4 ab zz 8\n",
+          "note": "only the destination is unknown"
+        },
+        {
+          "input": "1\n3 2 1\nab east\nab east\nab east\n3 ab ab 9\n1 ab ab 9\n2 ab ab 9\n",
+          "note": "the same register row repeated"
+        },
+        {
+          "input": "1\n1 3 3\nab west\n9 q ab 1\n2 ab q 1\n5 q q 1\n8 q ab 1\n1 ab q 1\n3 ab ab 2\n",
+          "note": "rejected order follows the tables, not the ids"
+        },
+        {
+          "input": "2\n2 1 1\nab east\nab west\n1 ab ab 3\n2 ab ab 3\n1 1 1\ncd south\n1 ab cd 3\n1 cd cd 3\n",
+          "note": "a zone that only had a station before it moved"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          8,
+          8,
+          "two"
+        ],
+        [
+          3,
+          5,
+          9,
+          5,
+          "moved"
+        ],
+        [
+          4,
+          5,
+          4,
+          6,
+          "clean"
+        ],
+        [
+          5,
+          5,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          1000,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          30,
+          250,
+          250,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          1000,
+          1000,
+          "moved"
+        ],
+        [
+          22,
+          25,
+          200,
+          300,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Put the two counters into one table first, and remember which counter each row came from.",
+    "Clean the register to one row per code, or a booking will turn into two. Then you look it up twice: once for `src`, once for `dst`.",
+    "`drop_duplicates(keep=\"last\")`, `concat`, two left merges with the zone column renamed; rows with a missing zone are rejected, the rest are grouped."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((a + b) * s)",
+      "space": "O(s + a + b)",
+      "summary": "For every booking search the register from the end for both codes and add to the totals in a dictionary."
+    },
+    {
+      "name": "optimal",
+      "time": "O((s + a + b) log(s + a + b))",
+      "space": "O(s + a + b)",
+      "summary": "Keep the last register row per code, stack the counters, look up both ends with left merges, split on missing zones and group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must you check before looking up values in a reference table with `merge`?",
+    "back": "That each key appears once in it, otherwise rows multiply. Use `drop_duplicates` with the right `keep`, and a left merge so that unknown keys stay visible."
+  },
+  "related": [
+    "pd-parcel-train-loading-sheet",
+    "pd-undelivered-registered-letters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do counters, ek parcel report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `s a b` se shuru hota hai. Phir `s` lines `code zone` (register, purani pehle), North ki `a` lines `id src dst weight` aur South ki `b` lines isi form mein.",
+      "output_format": "Har case ke liye pehle rejected bookings ki ginti aur wo lines `counter id`, phir report rows ki ginti aur wo lines `zone_src zone_dst bookings weight`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ s ≤ 1000`, `1 ≤ a, b ≤ 2000`\n- Saare cases mein `s`, `a` aur `b` mein se har ek ka total zyada se zyada `8000`\n- `1 ≤ weight ≤ 1000`, `1 ≤ id ≤ 1000000`; ek counter ke andar `id` repeat nahi hoti\n- `code`, `src`, `dst`, `zone` small letters ke words hain, zyada se zyada `10` letters ke",
+      "statement_rules": {
+        "output_when_empty": "Koi list khali ho to uske liye `0` print hota hai aur koi line nahi."
+      },
+      "hints": [
+        "Pehle dono counters ko ek table banao aur yaad rakho ki har row kis counter se aayi.",
+        "Register ko har code ki ek row banao, nahi to ek booking do ban jayegi. Phir use do baar look up karo: ek baar `src` ke liye, ek baar `dst` ke liye.",
+        "`drop_duplicates(keep=\"last\")`, `concat`, zone column rename karke do left merge; jinka zone khali hai wo reject, baaki group karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har booking ke liye register ko ant se dono codes ke liye dhoondo aur totals dictionary mein jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har code ki aakhri register row rakho, counters ko upar neeche jodo, dono sire left merge se nikaalo, khali zone wali rows alag karo aur group karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aakhri row pnbe ko north zone mein rakhti hai. North ki booking 2 anjaan code xyz par jaati hai. North ki booking 1 aur South ki booking 1 do alag bookings hain, total 17."
+            },
+            {
+              "explanation": "Kuch reject nahi hua, aur dono directions alag pairs hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`merge` se reference table mein value dhoondne se pehle kya check karna chahiye?",
+        "back": "Ki har key usme ek hi baar ho, nahi to rows multiply hongi. Sahi `keep` ke saath `drop_duplicates` karo, aur left merge lo taaki anjaan keys dikhti rahein."
+      }
+    }
+  }
+}

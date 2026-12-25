@@ -1,0 +1,523 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-ward-chart-writers-first",
+  "version": 1,
+  "title": "The ward chart lock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "locks-and-conditions"
+    ],
+    "patterns": [
+      "readers-writers",
+      "writer-preference",
+      "interruption"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; readers and writers with waiting writers first, in arrival order, and writers who may give up.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is an event: `R` (a new reader arrives), `W` (a new writer arrives), `L p` (person `p`, who is inside, leaves) or `X p` (writer `p`, who is waiting, is called away). Persons are numbered 1, 2, … in order of arrival, readers and writers together.",
+  "output_format": "After every event one line: the persons inside as `R` or `W` followed by the number, in increasing number, or `-` if nobody is inside; then `waiting` and the number of persons still waiting.",
+  "constraints": "- `1 ≤ q ≤ 16`\n- `L p` names a person who is inside, `X p` a writer who is waiting",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event; an empty chart is shown as `-`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-readers-slip-in.java"
+      },
+      "expect": "WA",
+      "why": "A reader only checks that nobody is writing, so new readers keep passing a waiting writer."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-silent-giving-up.java"
+      },
+      "expect": "WA",
+      "why": "A writer who gives up leaves the queue but wakes nobody, so the readers it held back sleep on."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ticket-left-behind.java"
+      },
+      "expect": "WA",
+      "why": "The ticket is removed only after success, so a writer who was called away blocks everyone for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-fair-library-lock.java"
+      },
+      "expect": "WA",
+      "why": "A fair ReentrantReadWriteLock serves in arrival order, so an earlier reader goes before a later writer."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-newest-writer-first.java"
+      },
+      "expect": "WA",
+      "why": "Waiting writers are kept like a stack, so the latest one jumps the queue."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nR\nR\nW\nL 1\nL 2\n",
+          "expected": "R1 waiting 0\nR1 R2 waiting 0\nR1 R2 waiting 1\nR2 waiting 1\nW3 waiting 0\n",
+          "explanation": "Two readers share the chart. The writer waits until both have left, then gets it alone."
+        },
+        {
+          "input": "5\nW\nR\nW\nL 1\nL 3\n",
+          "expected": "W1 waiting 0\nW1 waiting 1\nW1 waiting 2\nW3 waiting 1\nR2 waiting 0\n",
+          "explanation": "Writer 3 called after reader 2, but a waiting writer goes first. The reader gets in only when no writer is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nR\n",
+          "note": "one reader"
+        },
+        {
+          "input": "2\nW\nL 1\n",
+          "note": "one writer comes and leaves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16\nR\nR\nR\nR\nR\nR\nR\nR\nR\nR\nR\nR\nR\nR\nR\nR\n",
+          "note": "sixteen arrivals, all readers"
+        },
+        {
+          "input": "16\nW\nW\nR\nW\nR\nW\nL 1\nR\nL 2\nX 6\nL 4\nW\nL 3\nL 5\nL 7\nL 8\n",
+          "note": "one writer inside, many writers and readers behind, called in order"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nR\nW\nR\nL 1\nL 2\nL 3\n",
+          "note": "a reader arrives while a writer waits"
+        },
+        {
+          "input": "5\nR\nW\nR\nR\nX 2\n",
+          "note": "the only waiting writer gives up while a reader reads"
+        },
+        {
+          "input": "7\nR\nW\nW\nR\nX 2\nL 1\nL 3\n",
+          "note": "the first of two waiting writers gives up, then readers still wait"
+        },
+        {
+          "input": "8\nW\nW\nW\nW\nL 1\nL 2\nL 3\nL 4\n",
+          "note": "three writers go in the order they called"
+        },
+        {
+          "input": "7\nW\nR\nW\nW\nX 3\nL 1\nL 4\n",
+          "note": "a writer gives up behind another writer, the next writer still goes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nR\nL 1\nW\nL 2\nR\nL 3\n",
+          "note": "empty chart again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          9,
+          "reads"
+        ],
+        [
+          4,
+          9,
+          "writes"
+        ],
+        [
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          "drain"
+        ],
+        [
+          7,
+          10,
+          "giveup"
+        ],
+        [
+          8,
+          10,
+          "queue"
+        ],
+        [
+          9,
+          11,
+          "cancel"
+        ],
+        [
+          10,
+          11,
+          "mix"
+        ],
+        [
+          11,
+          12,
+          "reads"
+        ],
+        [
+          12,
+          12,
+          "writes"
+        ],
+        [
+          13,
+          12,
+          "drain"
+        ],
+        [
+          14,
+          9,
+          "giveup"
+        ],
+        [
+          15,
+          9,
+          "queue"
+        ],
+        [
+          16,
+          10,
+          "cancel"
+        ],
+        [
+          17,
+          7,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          "writes"
+        ],
+        [
+          19,
+          11,
+          "drain"
+        ],
+        [
+          20,
+          12,
+          "queue"
+        ],
+        [
+          21,
+          12,
+          "giveup"
+        ],
+        [
+          22,
+          12,
+          "cancel"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          16,
+          "mix"
+        ],
+        [
+          32,
+          16,
+          "writes"
+        ],
+        [
+          33,
+          16,
+          "drain"
+        ],
+        [
+          34,
+          16,
+          "queue"
+        ],
+        [
+          35,
+          16,
+          "giveup"
+        ],
+        [
+          36,
+          16,
+          "cancel"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          12,
+          "giveup"
+        ],
+        [
+          42,
+          14,
+          "giveup"
+        ],
+        [
+          43,
+          16,
+          "giveup"
+        ],
+        [
+          44,
+          14,
+          "queue"
+        ],
+        [
+          45,
+          16,
+          "queue"
+        ],
+        [
+          46,
+          14,
+          "cancel"
+        ],
+        [
+          47,
+          16,
+          "cancel"
+        ],
+        [
+          48,
+          14,
+          "mix"
+        ],
+        [
+          49,
+          16,
+          "drain"
+        ],
+        [
+          50,
+          13,
+          "queue"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A count of readers and one flag for writing are not enough: you must also know who is waiting to write.",
+    "Keep the waiting writers in a queue; a reader may enter only when the queue is empty and nobody writes.",
+    "A writer leaves the queue in a `finally`, on success and on interrupt, and then wakes everyone to look again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * p)",
+      "space": "O(p)",
+      "summary": "A plain lock for readers and writers alike is safe, but readers can then never be inside together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * p)",
+      "space": "O(p)",
+      "summary": "Readers wait while someone writes or the writer queue is not empty; a writer waits until it is at the head of the queue and nobody is inside; every change wakes all, so each rechecks its own condition."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a readers-writers lock with writers first, what must happen when a waiting writer is interrupted?",
+    "back": "Remove it from the waiting writers in a `finally` and wake all, or readers held back only by it sleep for ever."
+  },
+  "related": [
+    "cc-sweet-vessels-no-circle-wait",
+    "cc-edit-room-crew-closing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward chart ka lock",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek event: `R` (naya reader aata hai), `W` (naya writer aata hai), `L p` (person `p`, jo andar hai, jaata hai) ya `X p` (writer `p`, jo wait kar raha hai, bula liya jaata hai). Persons ko aane ke order mein 1, 2, … number milta hai, readers aur writers milakar.",
+      "output_format": "Har event ke baad ek line: andar wale persons `R` ya `W` aur number ke saath, badhte number mein, ya `-` agar koi nahi; phir `waiting` aur abhi wait kar rahe persons ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 16`\n- `L p` names a person who is inside, `X p` a writer who is waiting",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hota hai; khaali chart `-` se dikhta hai."
+      },
+      "hints": [
+        "Readers ki ginti aur writing ka ek flag kaafi nahi: ye bhi pata hona chahiye ki likhne ke liye kaun wait kar raha hai.",
+        "Wait karte writers ko queue mein rakho; reader tabhi aaye jab queue khaali ho aur koi likh na raha ho.",
+        "Writer `finally` mein queue se nikle, success par bhi aur interrupt par bhi, aur phir sabko jagaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Readers aur writers ke liye ek hi saada lock safe hai, par tab do readers kabhi saath andar nahi ho sakte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Reader tab tak wait karta hai jab tak koi likh raha ho ya writer queue khaali na ho; writer tab tak jab tak wo queue ke aage na ho aur andar koi na ho; har badlaav sabko jagata hai aur har ek apni condition dobara dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do readers chart saath padhte hain. Writer dono ke jaane ka wait karta hai, phir akela andar aata hai."
+            },
+            {
+              "explanation": "Writer 3 ne reader 2 ke baad call kiya, phir bhi wait karta writer pehle jaata hai. Reader tab aata hai jab koi writer na bache."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Writer-first readers-writers lock mein wait karta writer interrupt ho to kya zaroori hai?",
+        "back": "`finally` mein use waiting writers se hatao aur sabko jagao, warna sirf uski wajah se ruke readers hamesha sote rahenge."
+      }
+    }
+  }
+}

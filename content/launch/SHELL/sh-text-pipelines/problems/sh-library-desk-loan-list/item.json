@@ -1,0 +1,509 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-library-desk-loan-list",
+  "version": 1,
+  "title": "The loan list at the library desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "shell",
+      "pipes",
+      "join",
+      "paste"
+    ],
+    "patterns": [
+      "join",
+      "outer-join",
+      "paste-serial"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of joining two tables on a key and keeping the unmatched rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `k`. Then `m` member lines `id name` follow, and then `k` loan lines `id book`. Names and books are words of small letters.",
+  "output_format": "The loan lines in the order above, then the `free:` line.",
+  "constraints": "- `1 ≤ m ≤ 3000`\n- `0 ≤ k ≤ 3000`\n- `1 ≤ id ≤ 100000`, without leading zeros\n- Names and books have 1 to 10 letters.",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one member; `k` can be 0.",
+    "ties": "Two copies of one book with the same member give two equal lines."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-lone-members-lost.sh"
+      },
+      "expect": "WA",
+      "why": "A plain join drops every member who has no loan."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-number-sorted-input.sh"
+      },
+      "expect": "WA",
+      "why": "join compares ids as text, so files sorted as numbers are out of order for it and partners are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-text-order-output.sh"
+      },
+      "expect": "WA",
+      "why": "The rows stay in the text order of the ids, where 10 comes before 9."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-books-unordered.sh"
+      },
+      "expect": "WA",
+      "why": "A stable sort on the id alone keeps the books of one member in the order of the loans file."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n12 meena\n7 arjun\n12 poems\n99 maps\n12 atlas\n",
+          "expected": "7 arjun -\n12 meena atlas\n12 meena poems\nfree: arjun\n",
+          "explanation": "Member 7 holds nothing, member 12 holds two books, and the loan of unknown id 99 is left out."
+        },
+        {
+          "input": "3 3\n100 ravi\n9 sana\n20 tara\n9 gita\n20 birds\n100 cricket\n",
+          "expected": "9 sana gita\n20 tara birds\n100 ravi cricket\nfree: none\n",
+          "explanation": "The ids are ordered as numbers, 9 then 20 then 100, and nobody is free."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n1 a\n",
+          "note": "one member, no loans"
+        },
+        {
+          "input": "1 1\n5 om\n5 map\n",
+          "note": "one member, one loan"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n100000 zoya\n1 adi\n100000 sky\n",
+          "note": "largest and smallest ids"
+        },
+        {
+          "input": "2 2\n3 uma\n4 raj\n5 map\n30 map\n",
+          "note": "only unknown loans"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n8 isha\n8 math\n8 math\n",
+          "note": "two copies of one book"
+        },
+        {
+          "input": "1 4\n2 dev\n2 zoo\n2 art\n2 map\n2 bee\n",
+          "note": "books out of order"
+        },
+        {
+          "input": "4 3\n1 a\n10 b\n100 c\n2 d\n10 x\n1 y\n100 z\n",
+          "note": "ids that share digits"
+        },
+        {
+          "input": "3 0\n30 anu\n4 anu\n100 bala\n",
+          "note": "the same name twice, all free"
+        },
+        {
+          "input": "3 4\n10 p\n20 q\n30 r\n15 a\n20 b\n25 c\n5 d\n",
+          "note": "unknown ids between known ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 0\n6 f\n5 e\n4 d\n3 c\n2 b\n1 a\n",
+          "note": "every member free with many names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          2,
+          "wide"
+        ],
+        [
+          3,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          6,
+          "one"
+        ],
+        [
+          5,
+          6,
+          0,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          8,
+          "full"
+        ],
+        [
+          7,
+          3,
+          4,
+          "unknown"
+        ],
+        [
+          8,
+          8,
+          5,
+          "wide"
+        ],
+        [
+          9,
+          7,
+          12,
+          "wide"
+        ],
+        [
+          10,
+          1,
+          5,
+          "one"
+        ],
+        [
+          11,
+          9,
+          9,
+          "full"
+        ],
+        [
+          12,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          4,
+          "wide"
+        ],
+        [
+          14,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          12,
+          12,
+          "wide"
+        ],
+        [
+          16,
+          8,
+          16,
+          "full"
+        ],
+        [
+          17,
+          2,
+          0,
+          "wide"
+        ],
+        [
+          18,
+          6,
+          6,
+          "unknown"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          3000,
+          "wide"
+        ],
+        [
+          23,
+          3000,
+          3000,
+          "full"
+        ],
+        [
+          24,
+          100,
+          3000,
+          "mix"
+        ],
+        [
+          25,
+          3000,
+          100,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          0,
+          "wide"
+        ],
+        [
+          32,
+          1,
+          3000,
+          "one"
+        ],
+        [
+          33,
+          3000,
+          3000,
+          "unknown"
+        ],
+        [
+          34,
+          3000,
+          3000,
+          "wide"
+        ],
+        [
+          35,
+          2000,
+          3000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One command puts the lines of two files side by side when their first fields are equal.",
+    "It needs both files sorted on that field as text, and it can also keep the lines of the first file that found no partner.",
+    "Give it a filler for the missing book, sort the result by number, and glue the free names into one line with `paste`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * k)",
+      "space": "O(m + k)",
+      "summary": "For every member, scan the whole loans file for the same id and print each book found."
+    },
+    {
+      "name": "optimal",
+      "time": "O((m + k) log(m + k))",
+      "space": "O(m + k)",
+      "summary": "Sort both files on the id as text, join them keeping lone members, sort the rows by number and book, and paste the free names."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you join two files on a field and keep lines of the first that have no partner?",
+    "back": "Sort both on the field as text, then `join -a 1`; use `-o` with `-e` to fill the empty columns."
+  },
+  "related": [
+    "sh-post-bag-pin-code-tally",
+    "sh-telegrams-on-narrow-tape",
+    "sh-parcels-missing-and-extra"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library desk ki loan list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `k` hain. Phir `m` member lines `id name` hain, aur uske baad `k` loan lines `id book`. Names aur books chhote letters ke words hain.",
+      "output_format": "Upar wale order mein loan lines, phir `free:` wali line.",
+      "constraints": "- `1 ≤ m ≤ 3000`\n- `0 ≤ k ≤ 3000`\n- `1 ≤ id ≤ 100000`, without leading zeros\n- Names and books have 1 to 10 letters.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek member hota hai; `k` 0 ho sakta hai.",
+        "ties": "Ek member ke paas ek hi kitaab ki do copies hon to do barabar lines aati hain."
+      },
+      "hints": [
+        "Ek command do files ki lines ko jodti hai jab unke pehle fields barabar hon.",
+        "Use dono files us field par text order mein sorted chahiye, aur wo pehli file ki bina jodi wali lines bhi rakh sakti hai.",
+        "Missing book ke liye ek filler do, result ko number se sort karo, aur free names ko `paste` se ek line mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har member ke liye poori loans file mein wahi id dhoondo aur har mili kitaab print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono files ko id par text order mein sort karo, akele members rakhte hue join karo, rows ko number aur book se sort karo, aur free names paste karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Member 7 ke paas kuch nahi, member 12 ke paas do kitaabein hain, aur unknown id 99 ka loan chhod diya."
+            },
+            {
+              "explanation": "Ids number order mein hain, 9 phir 20 phir 100, aur koi free nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do files ko ek field par kaise jodte ho aur pehli file ki bina jodi wali lines bhi rakhte ho?",
+        "back": "Dono ko us field par text order mein sort karo, phir `join -a 1`; khaali columns bharne ke liye `-o` ke saath `-e`."
+      }
+    }
+  }
+}

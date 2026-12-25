@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-bank-passbook-month-opening-closing",
+  "version": 1,
+  "title": "Opening and closing balance of every month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "first-and-last-per-group"
+    ],
+    "extra": [
+      "window-frame",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bank passbook story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A village bank prints a yearly summary under each passbook. Its ATMs sometimes upload old transactions late, so a bigger `txn_id` does **not** mean a later transaction.\n\n**Table** `passbook`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | Upload number, in no useful order |\n| `account` | TEXT, not null | Account number |\n| `made_on` | TEXT, not null | ISO date of the transaction |\n| `made_at` | TEXT, not null | Time `'HH:MM'`; no account has two at the same date and time |\n| `amount` | INTEGER, not null | Rupees; positive is a deposit, negative a withdrawal |\n| `balance` | INTEGER, not null | Balance **after** this transaction |\n| `memo` | TEXT | Optional note |\n\n**Task:** for every account and every month in which it has a transaction, return `account`, `month` (like `'2026-03'`), `opening_balance` (the balance just **before** the month's first transaction) and `closing_balance` (the balance after its last one). First and last are by `made_on`, then `made_at`. Months without transactions are not listed. Sort by `account`, then `month`.",
+  "schema_sql": "CREATE TABLE passbook (\n  txn_id INTEGER PRIMARY KEY,\n  account TEXT NOT NULL,\n  made_on TEXT NOT NULL,\n  made_at TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  balance INTEGER NOT NULL,\n  memo TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO passbook VALUES (1, 'AC1', '2026-03-02', '10:00', 500, 1500, NULL), (2, 'AC1', '2026-03-15', '09:00', -800, 700, NULL), (3, 'AC1', '2026-03-15', '17:30', 1300, 2000, NULL), (4, 'AC1', '2026-04-05', '11:00', -200, 1800, NULL), (5, 'AC1', '2026-04-20', '12:00', 600, 2400, NULL);",
+      "explanation": "March: the first entry left 1500 after adding 500, so it opened at 1000; the last on 15 March is the 17:30 one, leaving 2000. April opened at 2000 and closed at 2400."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO passbook VALUES (1, 'AC7', '2026-05-31', '23:59', 250, 250, NULL), (2, 'AC9', '2026-06-01', '00:00', 100, 1000, NULL), (3, 'AC9', '2026-06-01', '08:00', 50, 1050, NULL);",
+      "explanation": "AC7 opened May at 0 and closed at 250. AC9's two entries on 1 June give an opening of 900 and a closing of 1050."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "memos",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO passbook VALUES (1, 'M1', '2026-02-01', '09:00', 100, 600, NULL), (2, 'M1', '2026-02-02', '09:00', -50, 550, 'fee'), (3, 'M1', '2026-02-03', '09:00', -300, 250, NULL), (4, 'M2', '2026-02-01', '09:00', -100, -100, NULL);"
+    },
+    {
+      "id": "same-day-late-upload",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO passbook VALUES (1, 'T1', '2026-07-10', '18:00', -400, 700, NULL), (2, 'T1', '2026-07-10', '08:00', 600, 1100, NULL), (3, 'T2', '2026-07-01', '12:00', 100, 400, NULL), (4, 'T2', '2026-07-01', '09:00', 200, 300, NULL), (5, 'T2', '2026-07-01', '15:00', -350, 50, NULL);"
+    },
+    {
+      "id": "identical-amounts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO passbook VALUES (1, 'D1', '2026-08-01', '09:00', 100, 600, NULL), (2, 'D1', '2026-08-01', '09:05', 100, 700, NULL), (3, 'D1', '2026-08-01', '09:10', -100, 600, NULL), (4, 'D1', '2026-08-01', '09:15', -100, 500, NULL), (5, 'D2', '2026-08-01', '09:00', 100, 600, NULL), (6, 'D2', '2026-08-01', '09:05', 100, 700, NULL);"
+    },
+    {
+      "id": "one-transaction",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO passbook VALUES (10, 'ONLY', '2026-01-15', '13:00', -75, 0, NULL);"
+    },
+    {
+      "id": "same-month-two-years",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO passbook VALUES (1, 'Y1', '2025-03-10', '10:00', -4000, 1000, NULL), (2, 'Y1', '2026-03-10', '10:00', 2500, 3500, NULL), (3, 'Y1', '2026-12-31', '23:59', -100, 3400, NULL), (4, 'Y1', '2027-01-01', '00:00', 900, 4300, NULL);"
+    },
+    {
+      "id": "shared-months",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO passbook VALUES (3, 'A2', '2026-09-05', '10:00', 900, 1000, NULL), (4, 'A2', '2026-09-25', '10:00', -950, 50, NULL), (5, 'A1', '2026-09-01', '10:00', -10, 7990, NULL), (6, 'A1', '2026-09-30', '10:00', -10, 7980, NULL);"
+    },
+    {
+      "id": "falling-and-overdrawn",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO passbook VALUES (1, 'F1', '2028-02-28', '10:00', 800, 1000, NULL), (2, 'F1', '2028-02-29', '10:00', -1500, -500, NULL), (3, 'F1', '2028-02-29', '11:00', 0, -500, NULL), (4, 'F1', '2028-03-01', '10:00', -200, -700, NULL);"
+    },
+    {
+      "id": "long-histories",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 25 160"
+      }
+    },
+    {
+      "id": "many-accounts",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 400 12"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-two-row-numbers.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-default-frame.sql"
+      },
+      "why": "Keeps the default frame and squeezes the running values with MAX, so the closing is the highest balance of the month."
+    },
+    {
+      "src": {
+        "$file": "wrong-date-only.sql"
+      },
+      "why": "Orders by the date alone, so transactions of one day come in upload order."
+    },
+    {
+      "src": {
+        "$file": "wrong-upload-order.sql"
+      },
+      "why": "Trusts txn_id as time order, but late uploads get bigger numbers."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-without-year.sql"
+      },
+      "why": "Partitions by month number only, mixing the same month of 2 different years."
+    }
+  ],
+  "starter": "-- account, month, opening_balance, closing_balance.\n-- Sort by account, then month.\nSELECT account, made_on AS month, 0 AS opening_balance, 0 AS closing_balance\nFROM passbook;",
+  "hints": [
+    "Each month needs one row from its start and one from its end. The stored balance is the one after a transaction, so what was it before the first?",
+    "Order each account-month by date and time. `FIRST_VALUE` of `balance - amount` is the opening; for the closing, mind the window frame.",
+    "Partition by `account, substr(made_on, 1, 7)`, order by `made_on, made_at`, take a full `ROWS` frame and `SELECT DISTINCT`."
+  ],
+  "approaches": [
+    {
+      "name": "First and last value",
+      "summary": "Per account and month, read the first row's balance minus amount and the last row's balance over a full frame."
+    },
+    {
+      "name": "Row numbers from both ends",
+      "summary": "Number each month forwards and backwards, then pick the rows numbered 1 with conditional aggregation."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Opening and closing value per period when several events share a day: what must the window have?",
+    "back": "A period key in PARTITION BY (with the year), a total order in ORDER BY (date, then time), and a full frame for LAST_VALUE. Opening before the first event = balance - amount."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har mahine ka opening aur closing balance",
+      "stem": "Ek village bank har passbook ke neeche saal ka summary chhapta hai. Uske ATMs kabhi-kabhi purane transactions der se upload karte hain, isliye bada `txn_id` hone ka matlab baad ka transaction **nahi** hai.\n\n**Table** `passbook`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | Upload number, kisi kaam ke order mein nahi |\n| `account` | TEXT, not null | Account number |\n| `made_on` | TEXT, not null | Transaction ki ISO date |\n| `made_at` | TEXT, not null | Time `'HH:MM'`; kisi account ke do transactions same date aur time par nahi |\n| `amount` | INTEGER, not null | Rupees; positive deposit, negative withdrawal |\n| `balance` | INTEGER, not null | Is transaction ke **baad** ka balance |\n| `memo` | TEXT | Optional note |\n\n**Task:** har account aur har us mahine ke liye jisme uska transaction hai, `account`, `month` (jaise `'2026-03'`), `opening_balance` (mahine ke pehle transaction se theek **pehle** ka balance) aur `closing_balance` (aakhri transaction ke baad ka balance) lautao. Pehla aur aakhri `made_on`, phir `made_at` se tay hota hai. Bina transaction wale mahine list mein nahi aate. `account`, phir `month` se sort karo.",
+      "hints": [
+        "Har mahine ko shuru se ek row aur aakhir se ek row chahiye. Stored balance transaction ke baad ka hai, to pehle wale se pehle kya tha?",
+        "Har account-month ko date aur time se order karo. `balance - amount` ka `FIRST_VALUE` opening hai; closing ke liye window frame ka dhyan rakho.",
+        "`account, substr(made_on, 1, 7)` par partition, `made_on, made_at` par order, poora `ROWS` frame aur `SELECT DISTINCT`."
+      ],
+      "approaches": [
+        {
+          "name": "First and last value",
+          "summary": "Har account aur month mein poore frame par pehli row ka balance minus amount aur aakhri row ka balance padho."
+        },
+        {
+          "name": "Row numbers from both ends",
+          "summary": "Har mahine ko aage aur peeche se number do, phir conditional aggregation se number 1 wali rows uthao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek din mein kai events hon to har period ka opening aur closing: window mein kya zaroori hai?",
+        "back": "PARTITION BY mein period key (saal ke saath), ORDER BY mein poora order (date, phir time), aur LAST_VALUE ke liye poora frame. Pehle event se pehle ka opening = balance - amount."
+      }
+    }
+  }
+}

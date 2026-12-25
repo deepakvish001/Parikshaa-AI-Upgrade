@@ -1,0 +1,475 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-cricket-runs-pack",
+  "version": 1,
+  "title": "Adding up any number of scores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "templates",
+      "variadic-templates"
+    ],
+    "patterns": [
+      "parameter-pack",
+      "fold-expression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a variadic sum with a parameter pack.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Templates",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds `k` and then `k` scores. The program passes the 1st, 3rd and 5th as `int` and the others as `long long`.",
+  "output_format": "For each row one line: the total and the number of big scores. At the end one line `SEASON x`, where `x` is the sum of all the row totals.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ k ≤ 6`\n- `-2000000000 ≤ score ≤ 2000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": -2000000000,
+      "max": 2000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A row with `k = 0` gives the line `0 0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the pack into an int, so large partnerships are cut to 32 bits."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-any-big-score.cpp"
+      },
+      "expect": "WA",
+      "why": "Folds with logical or, which only says whether at least one score is big."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fifty-is-not-big.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses a strict comparison, so a score of exactly 50 is not counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 20 55 4\n0\n2 50 -10\n",
+          "expected": "79 1\n0 0\n40 1\nSEASON 119\n",
+          "explanation": "The first row adds to 79 and only 55 is big. The empty row gives 0 0. In the last row 50 counts as big."
+        },
+        {
+          "input": "1\n4 2000000000 2000000000 2000000000 1\n",
+          "expected": "6000000001 3\nSEASON 6000000001\n",
+          "explanation": "The total is far past the int range, so it must be added as long long."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "only an empty row"
+        },
+        {
+          "input": "1\n1 0\n",
+          "note": "one score"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n6 2000000000 2000000000 2000000000 2000000000 2000000000 2000000000\n1 2000000000\n",
+          "note": "six largest scores"
+        },
+        {
+          "input": "1\n6 -2000000000 -2000000000 -2000000000 -2000000000 -2000000000 -2000000000\n",
+          "note": "six smallest scores"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 49\n1 50\n1 51\n",
+          "note": "exactly fifty and around it"
+        },
+        {
+          "input": "7\n0\n1 1\n2 1 2\n3 1 2 3\n4 1 2 3 4\n5 1 2 3 4 5\n6 1 2 3 4 5 6\n",
+          "note": "every row length"
+        },
+        {
+          "input": "2\n6 50 60 70 80 90 100\n3 100 100 100\n",
+          "note": "all big"
+        },
+        {
+          "input": "2\n2 2000000000 -2000000000\n4 70 -70 70 -70\n",
+          "note": "cancel to zero"
+        },
+        {
+          "input": "4\n0\n0\n1 75\n0\n",
+          "note": "many empty rows"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 -5 -5\n1 -1\n",
+          "note": "season total negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "fifty"
+        ],
+        [
+          3,
+          4,
+          "none"
+        ],
+        [
+          4,
+          4,
+          "neg"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          5,
+          "big"
+        ],
+        [
+          7,
+          6,
+          "fifty"
+        ],
+        [
+          8,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          7,
+          "neg"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          "none"
+        ],
+        [
+          12,
+          9,
+          "big"
+        ],
+        [
+          13,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          "fifty"
+        ],
+        [
+          15,
+          11,
+          "mix"
+        ],
+        [
+          16,
+          12,
+          "neg"
+        ],
+        [
+          17,
+          12,
+          "mix"
+        ],
+        [
+          18,
+          14,
+          "fifty"
+        ],
+        [
+          19,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "big"
+        ],
+        [
+          23,
+          3000,
+          "neg"
+        ],
+        [
+          24,
+          3000,
+          "fifty"
+        ],
+        [
+          25,
+          3000,
+          "none"
+        ],
+        [
+          26,
+          2999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "big"
+        ],
+        [
+          32,
+          100,
+          "big"
+        ],
+        [
+          33,
+          1000,
+          "fifty"
+        ],
+        [
+          34,
+          1000,
+          "none"
+        ],
+        [
+          35,
+          2000,
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`template <class... Ts>` lets one function accept any number of arguments of any types.",
+    "A fold such as `(0LL + ... + scores)` adds a whole pack, and works with no arguments too.",
+    "For the count, fold over `(scores >= 50 ? 1 : 0)` with a start value of `0`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(1)",
+      "summary": "Write seven overloads, for zero to six scores, each adding its own arguments by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(1)",
+      "summary": "One variadic template each, with a fold that starts from 0LL for the sum and 0 for the count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does one function template add any number of arguments, also none?",
+    "back": "Take a pack `Ts... xs` and fold with a start value: `(0LL + ... + xs)`."
+  },
+  "related": [
+    "cpp-bus-board-row-printer",
+    "cpp-post-office-parcel-labels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitne bhi scores jodna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek mein `k` aur phir `k` scores hain. Program 1st, 3rd aur 5th score ko `int` mein aur baaki ko `long long` mein bhejta hai.",
+      "output_format": "Har row ke liye ek line: total aur bade scores ki ginti. Ant mein ek line `SEASON x`, jahan `x` saari rows ke totals ka sum hai.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ k ≤ 6`\n- `-2000000000 ≤ score ≤ 2000000000`",
+      "statement_rules": {
+        "output_when_empty": "`k = 0` wali row `0 0` deti hai."
+      },
+      "hints": [
+        "`template <class... Ts>` se ek function kisi bhi types ke kitne bhi arguments le sakta hai.",
+        "`(0LL + ... + scores)` jaisa fold poora pack jod deta hai, aur bina argument ke bhi chalta hai.",
+        "Ginti ke liye `(scores >= 50 ? 1 : 0)` par fold karo, start value `0` ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zero se chhe scores ke liye saat overloads likho, har ek apne arguments haath se jode."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har kaam ke liye ek variadic template, jisme fold sum ke liye 0LL se aur ginti ke liye 0 se shuru hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli row ka sum 79 hai aur sirf 55 bada hai. Khaali row 0 0 deti hai. Aakhri row mein 50 bada gina jaata hai."
+            },
+            {
+              "explanation": "Total int ki range se bahut aage hai, isliye long long mein jodna padega."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek function template kitne bhi arguments, zero bhi, kaise jodta hai?",
+        "back": "Pack `Ts... xs` lo aur start value ke saath fold karo: `(0LL + ... + xs)`."
+      }
+    }
+  }
+}

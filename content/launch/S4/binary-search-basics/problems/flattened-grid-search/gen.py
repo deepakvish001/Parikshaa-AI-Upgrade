@@ -16,6 +16,8 @@
 #   hit    - only codes on the rack
 #   miss   - only missing codes (between, below and above)
 #   edge   - first and last codes of shelves, and their neighbours
+#   ends   - only the first and last codes of the whole rack, their neighbours, and codes below and above all
+#   gap    - codes on each side of the jump between 2 shelves, and codes inside the jump
 #   tiny   - missing codes of 1 digit, and about 1 in 33 on the rack
 import random
 import sys
@@ -75,6 +77,14 @@ def ask():
         base = rng.choice(firsts + lasts)
         c = base + rng.choice([-1, 0, 0, 1])
         return c if 1 <= c <= V else base
+    if qmode == "ends":
+        c = rng.choice([lo, hi, lo - 1, lo + 1, hi - 1, hi + 1, rng.randint(1, lo), rng.randint(hi, V)])
+        return c if 1 <= c <= V else lo
+    if qmode == "gap":
+        r = rng.randrange(n)
+        nxt = firsts[r + 1] if r + 1 < n else min(V, lasts[r] + 1000)
+        c = rng.choice([lasts[r], nxt, lasts[r] + 1, max(1, nxt - 1), rng.randint(lasts[r], nxt)])
+        return c
     if qmode == "tiny":
         if rng.random() < 0.03:
             return rng.choice(s)

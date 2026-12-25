@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-parking-peak",
+  "version": 1,
+  "title": "The busiest moment in the cinema parking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "sweep-line",
+      "running-total",
+      "top-n-per-group"
+    ],
+    "extra": [
+      "union-all",
+      "ties",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 208
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cinema chain wants to know how large each cinema's car park really needs to be.\n\n**Table** `parking_slips`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `slip_id` | INTEGER, primary key | |\n| `cinema` | TEXT, not null | Cinema name |\n| `in_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`, when the car came in |\n| `out_at` | TEXT | When it left, always later than `in_at`; **NULL if the car is still inside** |\n\nA car is inside from `in_at` up to, but not including, `out_at`. So if one car leaves at 18:00 and another comes in at 18:00, they are never inside together. A car with a NULL `out_at` stays inside for ever.\n\n**Task:** for every cinema that has a slip, return `cinema`, `peak_cars` (the largest number of cars inside at the same moment) and `first_peak_at` (the earliest moment at which that many cars were inside). Sort by `peak_cars` from highest to lowest, then `cinema` ascending.",
+  "schema_sql": "CREATE TABLE parking_slips (\n  slip_id INTEGER PRIMARY KEY,\n  cinema TEXT NOT NULL,\n  in_at TEXT NOT NULL,\n  out_at TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'Regal', '2027-03-05 17:00', '2027-03-05 18:00'), (2, 'Regal', '2027-03-05 18:00', '2027-03-05 18:30'), (3, 'Regal', '2027-03-05 19:00', '2027-03-05 20:00'), (4, 'Regal', '2027-03-05 19:00', '2027-03-05 20:30'), (5, 'Regal', '2027-03-05 19:00', '2027-03-05 21:00');",
+      "explanation": "At 18:00 one car leaves as another comes in, so only 1 is inside. At 19:00 3 cars come in together: the peak is 3, first at 19:00."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'Apsara', '2027-03-05 10:00', '2027-03-05 11:00'), (2, 'Apsara', '2027-03-05 10:00', '2027-03-05 12:00'), (3, 'Apsara', '2027-03-05 13:00', NULL), (4, 'Metro', '2027-03-05 09:00', '2027-03-05 09:30');",
+      "explanation": "Apsara has 2 cars from 10:00. Its last car is still inside, but it is alone then. Metro's peak is 1, at 09:00."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "never-left",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'A', '2027-03-05 10:00', NULL), (2, 'A', '2027-03-05 11:00', NULL), (3, 'A', '2027-03-05 12:00', NULL), (4, 'B', '2027-03-05 10:00', '2027-03-05 10:15'), (5, 'B', '2027-03-05 10:05', NULL);"
+    },
+    {
+      "id": "swap-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'A', '2027-03-05 18:00', '2027-03-05 19:00'), (2, 'A', '2027-03-05 18:00', '2027-03-05 19:00'), (3, 'A', '2027-03-05 19:00', '2027-03-05 20:00'), (4, 'A', '2027-03-05 19:00', '2027-03-05 20:00'), (5, 'B', '2027-03-05 18:00', '2027-03-05 18:30'), (6, 'B', '2027-03-05 18:00', '2027-03-05 19:00'), (7, 'B', '2027-03-05 18:30', '2027-03-05 19:00'), (8, 'B', '2027-03-05 08:00', '2027-03-05 08:10');"
+    },
+    {
+      "id": "identical-stays",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'A', '2027-03-05 18:00', '2027-03-05 21:00'), (2, 'A', '2027-03-05 18:00', '2027-03-05 21:00'), (3, 'A', '2027-03-05 18:00', '2027-03-05 21:00'), (4, 'A', '2027-03-05 22:00', '2027-03-05 23:00'), (5, 'A', '2027-03-05 22:00', '2027-03-05 23:00'), (6, 'A', '2027-03-05 22:00', '2027-03-05 23:00');"
+    },
+    {
+      "id": "one-car",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'Solo', '2027-03-05 10:00', NULL);"
+    },
+    {
+      "id": "past-midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'A', '2027-12-31 23:00', '2028-01-01 01:30'), (2, 'A', '2027-12-31 23:30', '2028-01-01 00:00'), (3, 'A', '2028-01-01 00:00', '2028-01-01 02:00'), (4, 'A', '2028-01-01 01:00', '2028-01-01 03:00'), (5, 'A', '2027-12-30 22:00', '2027-12-31 23:00');"
+    },
+    {
+      "id": "long-stay",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'A', '2027-03-05 09:00', '2027-03-05 23:00'), (2, 'A', '2027-03-05 10:00', '2027-03-05 11:00'), (3, 'A', '2027-03-05 12:00', '2027-03-05 13:00'), (4, 'A', '2027-03-05 14:00', '2027-03-05 15:00'), (5, 'A', '2027-03-05 16:00', '2027-03-05 17:00'), (6, 'B', '2027-03-05 09:00', '2027-03-05 10:00'), (7, 'B', '2027-03-05 09:30', '2027-03-05 10:30');"
+    },
+    {
+      "id": "same-peaks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parking_slips VALUES (1, 'Zenith', '2027-03-05 10:00', '2027-03-05 11:00'), (2, 'Zenith', '2027-03-05 10:30', '2027-03-05 11:30'), (3, 'Zenith', '2027-03-05 15:00', '2027-03-05 16:00'), (4, 'Zenith', '2027-03-05 15:30', '2027-03-05 16:30'), (5, 'Ajanta', '2027-03-05 12:00', '2027-03-05 13:00'), (6, 'Ajanta', '2027-03-05 12:30', '2027-03-05 14:00');"
+    },
+    {
+      "id": "holiday-rush",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 10 150"
+      }
+    },
+    {
+      "id": "one-big-park",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 2 700"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-at-each-entry.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-entry-before-exit.sql"
+      },
+      "why": "At the same minute it lets the new car in before the old one leaves."
+    },
+    {
+      "src": {
+        "$file": "wrong-drops-inside-cars.sql"
+      },
+      "why": "Ignores cars that have not left yet."
+    },
+    {
+      "src": {
+        "$file": "wrong-overlap-count.sql"
+      },
+      "why": "Counts every car that overlaps one stay; those cars need not be inside at the same moment."
+    },
+    {
+      "src": {
+        "$file": "wrong-latest-peak.sql"
+      },
+      "why": "Reports the last time the peak was reached, not the first."
+    }
+  ],
+  "starter": "-- cinema, peak_cars, first_peak_at.\nSELECT cinema, 0 AS peak_cars, NULL AS first_peak_at\nFROM parking_slips\nGROUP BY cinema\nORDER BY cinema;",
+  "hints": [
+    "The number of cars inside changes only when a car comes in or goes out.",
+    "Turn every slip into 2 events, +1 at `in_at` and -1 at `out_at`, and add them up in time order for each cinema. Decide which goes first at the same minute.",
+    "`UNION ALL` the events (no leaving event for a NULL `out_at`), use `SUM(step)` ordered by `at, step`, then keep each cinema's row with the most cars and the earliest time."
+  ],
+  "approaches": [
+    {
+      "name": "Events and a running sum",
+      "summary": "Each arrival is +1 and each exit -1; the running sum is the number inside. O(N log N)."
+    },
+    {
+      "name": "Count at each arrival",
+      "summary": "The count can only rise when a car arrives, so count the cars inside at each in_at and take the largest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Largest number of stays open at the same moment?",
+    "back": "UNION ALL (start, +1) and (end, -1); running SUM ordered by time, then step (-1 first when an end is exclusive); take the maximum per group."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cinema parking ka sabse bheed wala pal",
+      "stem": "Ek cinema chain jaanna chahti hai ki har cinema ki car parking asal me kitni badi honi chahiye.\n\n**Table** `parking_slips`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `slip_id` | INTEGER, primary key | |\n| `cinema` | TEXT, not null | Cinema ka naam |\n| `in_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'`, jab car andar aayi |\n| `out_at` | TEXT | Jab nikli, hamesha `in_at` ke baad; **car abhi andar hai to NULL** |\n\nCar `in_at` se `out_at` tak andar hoti hai, aakhri pal shamil nahi. Yaani agar ek car 18:00 par nikle aur doosri 18:00 par aaye, to wo kabhi saath andar nahi hoti. NULL `out_at` wali car hamesha andar rehti hai.\n\n**Task:** har us cinema ke liye jiski koi slip hai, `cinema`, `peak_cars` (ek hi pal me andar cars ki sabse badi ginti) aur `first_peak_at` (sabse pehla pal jab itni cars andar thi) do. `peak_cars` zyada se kam, phir `cinema` ascending sort karo.",
+      "hints": [
+        "Andar ki cars ki ginti sirf tab badalti hai jab koi car aati ya jati hai.",
+        "Har slip ke 2 events banao, `in_at` par +1 aur `out_at` par -1, aur har cinema ke liye time order me jodo. Tay karo ki ek hi minute par pehle kaun.",
+        "Events ko `UNION ALL` karo (NULL `out_at` ka nikalne wala event nahi), `at, step` se ordered `SUM(step)` lo, phir har cinema ki sabse zyada cars aur sabse jaldi time wali row rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Events and a running sum",
+          "summary": "Har aana +1 aur har jana -1; running sum andar ki ginti hai. O(N log N)."
+        },
+        {
+          "name": "Count at each arrival",
+          "summary": "Ginti sirf car aane par badh sakti hai, to har in_at par andar wali cars gino aur sabse badi lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek hi pal me sabse zyada kitne stays khule the?",
+        "back": "UNION ALL (start, +1) aur (end, -1); time, phir step se ordered running SUM (end exclusive ho to -1 pehle); har group ka maximum lo."
+      }
+    }
+  }
+}

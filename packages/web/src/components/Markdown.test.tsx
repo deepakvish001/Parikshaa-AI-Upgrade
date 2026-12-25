@@ -981,10 +981,14 @@ describe("the highlighter", () => {
     expect(tones("sql", "select 'it''s'")).toEqual(["md-kw:select", "md-str:'it'", "md-str:'s'"]);
   });
 
+  it("reads Bash: a comment only where a word starts, quotes over lines, no escape inside single quotes", () => {
+    expect(tones("bash", "n=$# # how many\nif [ $n -gt 2 ]; then echo '\\' \"a\nb\"; fi")).toEqual(["md-com:# how many", "md-kw:if", "md-num:2", "md-kw:then", "md-kw:echo", "md-str:'\\'", 'md-str:"a', 'md-str:b"', "md-kw:fi"]);
+  });
+
   it("takes time linear in the code, however it is broken", () => {
     // The highlighter alone: drawing 50,000 spans is jsdom's time, not the reading's.
     for (const code of ['"'.repeat(200_000), "/*".repeat(100_000), "'\\".repeat(100_000), `${"a".repeat(200_000)} 1${".1".repeat(100_000)}`, '"""'.repeat(60_000), "#".repeat(200_000), "-".repeat(200_000)]) {
-      for (const language of ["cpp", "python", "sql", "js"]) {
+      for (const language of ["cpp", "python", "sql", "js", "bash"]) {
         const started = performance.now();
         const lines = highlight(code, family(language));
         expect(performance.now() - started, `${language} ${code.slice(0, 6)}`).toBeLessThan(1000);

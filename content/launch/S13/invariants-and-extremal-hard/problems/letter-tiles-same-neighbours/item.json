@@ -1,0 +1,807 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "letter-tiles-same-neighbours",
+  "version": 1,
+  "title": "How many rows can the tiles show",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2290,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "strings",
+      "stack",
+      "multiple-test-cases"
+    ],
+    "patterns": [
+      "normal-form",
+      "reduced-walk",
+      "ballot-numbers",
+      "invariant-then-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a toy maker's letter tiles that change between two equal neighbours, with our own tests; that walks with the same reduced form can be counted on a regular tree is a classic fact.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard ad hoc, constructive and games",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`, the number of rows. Each of the next `t` lines has an integer `k` and a string `s`. Every letter of `s` is one of the first `k` small letters.",
+  "output_format": "For each row print one line: the number of different strings, modulo `998244353`.",
+  "constraints": "- `1 ≤ t ≤ 2 · 10^4`\n- `1 ≤ k ≤ 26`\n- `1 ≤ |s| ≤ 2 · 10^5`, and the sum of `|s|` over all rows is at most `2 · 10^5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 26
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 200000,
+      "note": "the first k small letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no tile can be changed, print 1, because the row still shows s.",
+    "ties": "Two rows are the same if every tile shows the same letter, however they were reached."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compares-old-neighbours.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks for side trips in the given string only, and misses the ones that appear when an inner side trip is removed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stay-is-no-step.py"
+      },
+      "expect": "WA",
+      "why": "Drops one of two equal letters that stand side by side, but such a stay is a step that must keep its parity."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder.java"
+      },
+      "expect": "WA",
+      "why": "Subtracts reduced binomials and returns the remainder as it is, which is negative in Java for many long rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walk-by-walk-table.cpp"
+      },
+      "expect": "TLE",
+      "why": "Finds the number of walks with a table over steps and distance, which is quadratic in the length of the row."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 abac\n2 aaa\n",
+          "expected": "5\n2\n",
+          "explanation": "From abac the second tile can change: aaac and acac. In acac the third tile can change too: acbc and accc. That is 5 rows. From aaa only the middle tile changes: aaa and aba."
+        },
+        {
+          "input": "3\n3 abcab\n2 abab\n26 z\n",
+          "expected": "1\n3\n1\n",
+          "explanation": "In abcab no tile has two equal neighbours. From abab the rows aaab and abbb can be reached. A row with one tile never changes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 a\n26 zz\n",
+          "note": "one tile and two tiles"
+        },
+        {
+          "input": "1\n1 aaaaa\n",
+          "note": "only one letter exists"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n26 zaz\n",
+          "note": "three tiles with all 26 letters"
+        },
+        {
+          "input": "1\n2 abababab\n",
+          "note": "two letters and one long way back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 abcba\n3 abcbac\n",
+          "note": "a side trip inside a side trip"
+        },
+        {
+          "input": "4\n3 aabb\n2 aab\n3 abbc\n3 abba\n",
+          "note": "equal letters side by side"
+        },
+        {
+          "input": "6\n1 a\n2 ab\n2 ba\n2 bb\n3 cbc\n3 ccc\n",
+          "note": "many short rows"
+        },
+        {
+          "input": "2\n4 abcdabcd\n3 aabbccaa\n",
+          "note": "the short form is the whole row"
+        },
+        {
+          "input": "2\n4 abacdcdd\n4 dcdabbad\n",
+          "note": "side trips at both ends"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 abc\n3 aabbcc\n5 edcba\n",
+          "note": "no tile can ever change"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          15,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          7,
+          4,
+          "nest"
+        ],
+        [
+          4,
+          10,
+          7,
+          3,
+          "stay"
+        ],
+        [
+          5,
+          6,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          9,
+          2,
+          "stay"
+        ],
+        [
+          7,
+          6,
+          8,
+          3,
+          "nest"
+        ],
+        [
+          8,
+          8,
+          7,
+          3,
+          "deep"
+        ],
+        [
+          9,
+          5,
+          7,
+          3,
+          "same"
+        ],
+        [
+          10,
+          10,
+          8,
+          3,
+          "two"
+        ],
+        [
+          11,
+          8,
+          9,
+          4,
+          "cycle"
+        ],
+        [
+          12,
+          15,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          7,
+          4,
+          "nest"
+        ],
+        [
+          15,
+          10,
+          7,
+          3,
+          "stay"
+        ],
+        [
+          16,
+          6,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          9,
+          2,
+          "stay"
+        ],
+        [
+          18,
+          6,
+          8,
+          3,
+          "nest"
+        ],
+        [
+          19,
+          8,
+          7,
+          3,
+          "deep"
+        ],
+        [
+          20,
+          5,
+          7,
+          3,
+          "same"
+        ],
+        [
+          21,
+          10,
+          8,
+          3,
+          "two"
+        ],
+        [
+          22,
+          8,
+          9,
+          4,
+          "cycle"
+        ],
+        [
+          23,
+          15,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          24,
+          12,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          25,
+          8,
+          7,
+          4,
+          "nest"
+        ],
+        [
+          26,
+          10,
+          7,
+          3,
+          "stay"
+        ],
+        [
+          27,
+          6,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          28,
+          10,
+          9,
+          2,
+          "stay"
+        ],
+        [
+          29,
+          6,
+          8,
+          3,
+          "nest"
+        ],
+        [
+          30,
+          8,
+          7,
+          3,
+          "deep"
+        ],
+        [
+          31,
+          5,
+          7,
+          3,
+          "same"
+        ],
+        [
+          32,
+          10,
+          8,
+          3,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          200000,
+          26,
+          "mix"
+        ],
+        [
+          42,
+          1,
+          200000,
+          3,
+          "mix"
+        ],
+        [
+          43,
+          2000,
+          100,
+          5,
+          "stay"
+        ],
+        [
+          44,
+          1,
+          200000,
+          7,
+          "nest"
+        ],
+        [
+          45,
+          20000,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          46,
+          1,
+          199999,
+          2,
+          "mix"
+        ],
+        [
+          47,
+          20,
+          10000,
+          26,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          1,
+          200000,
+          2,
+          "two"
+        ],
+        [
+          62,
+          1,
+          200000,
+          26,
+          "nest"
+        ],
+        [
+          63,
+          1,
+          200000,
+          3,
+          "same"
+        ],
+        [
+          64,
+          1,
+          199999,
+          26,
+          "same"
+        ],
+        [
+          65,
+          1,
+          200000,
+          3,
+          "cycle"
+        ],
+        [
+          66,
+          40,
+          5000,
+          25,
+          "nest"
+        ],
+        [
+          67,
+          1,
+          200000,
+          2,
+          "stay"
+        ],
+        [
+          68,
+          1,
+          200000,
+          4,
+          "deep"
+        ],
+        [
+          69,
+          500,
+          400,
+          6,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the row as a walk from letter to letter. A tile between two equal neighbours is a step out and straight back. What stays the same when only such side trips change?",
+    "Remove a piece \"x y x\" down to \"x\" again and again. The short string that is left never changes, and any row of the same length with the same short string can be reached.",
+    "Now count the walks of L = |s| - 1 steps with a given short form. With b side trips the count is the sum over i = 0..b of (C(L, i) - C(L, i - 1)) · (k - 1)^i. It does not depend on the letters at all."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(answer · |s| · k)",
+      "space": "O(answer · |s|)",
+      "summary": "Start with the given row, make every allowed change of every reached row, and count the different strings in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(|s|)",
+      "space": "O(|s|)",
+      "summary": "Reduce the row with a stack: a letter equal to the one below the top removes the top. This gives b, the number of side trips. Then add the b + 1 terms with factorials."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "letter-tiles-same-neighbours-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The row abac is reduced to ac with 1 side trip, which gives 1 + (3 - 1) * 2 = 5. The row aaa is reduced to a with 1 side trip, which gives 1 + (2 - 1) * 1 = 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "k",
+          "c",
+          "stack"
+        ],
+        "steps": {
+          "push": {
+            "caption": "The letter {c} is not equal to the letter below the top, so it goes on the stack. The stack has {len(stack)} letters now.",
+            "focus": {
+              "layer": "stack",
+              "at": "len(stack) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 5 different rows for abac with 3 letters, and 2 for aaa with 2 letters."
+        },
+        "view": [
+          {
+            "id": "stack",
+            "layer": "stack",
+            "label": "short form of the row so far",
+            "value": "stack"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "k",
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A letter between two equal neighbours may change to any of k letters. How many rows can be reached?",
+    "back": "The row is a walk; \"x y x\" is a side trip. Removing all side trips with a stack gives a short form that never changes. With L steps and b side trips the count is the sum over i = 0..b of (C(L, i) - C(L, i - 1)) (k - 1)^i."
+  },
+  "related": [
+    "square-product-pairs",
+    "bangle-bead-bunch-classes",
+    "ring-puzzle-wiped-note"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiles kitni alag rows dikha sakti hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t` hai, rows ki ginti. Agli `t` lines me se har ek me integer `k` aur string `s` hai. `s` ka har letter pehle `k` chhote letters me se hai.",
+      "output_format": "Har row ke liye ek line print karo: alag strings ki ginti, modulo `998244353`.",
+      "constraints": "- `1 ≤ t ≤ 2 · 10^4`\n- `1 ≤ k ≤ 26`\n- `1 ≤ |s| ≤ 2 · 10^5`, aur saari rows ke `|s|` ka jod zyada se zyada `2 · 10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Agar koi tile badli nahi ja sakti, to 1 print karo, kyunki row me s to dikhta hi hai.",
+        "ties": "Do rows ek hi hain agar har tile par wahi letter hai, chahe wo kisi bhi raaste se bani hon."
+      },
+      "hints": [
+        "Row ko letter se letter tak ki walk ki tarah padho. Do barabar padosiyon ke beech ki tile matlab ek kadam bahar aur turant wapas. Jab sirf aise side trips badalte hain, to kya nahi badalta?",
+        "\"x y x\" wale tukde ko baar baar \"x\" kar do. Jo chhoti string bachti hai wo kabhi nahi badalti, aur utni hi length ki, usi chhoti string wali har row tak pahuncha ja sakta hai.",
+        "Ab L = |s| - 1 kadam wali walks gino jinka chhota roop diya hua hai. b side trips ho to ginti i = 0..b par (C(L, i) - C(L, i - 1)) · (k - 1)^i ka jod hai. Ye letters par nirbhar hi nahi karti."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Di hui row se shuru karo, har mili hui row me har allowed badlaav karo, aur ek set me alag strings gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row ko stack se chhota karo: jo letter top ke neeche wale ke barabar hai wo top hata deta hai. Isse b milta hai, side trips ki ginti. Phir factorials se b + 1 terms jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "abac me doosri tile badal sakti hai: aaac aur acac. acac me teesri tile bhi badal sakti hai: acbc aur accc. Ye 5 rows hain. aaa me sirf beech ki tile badalti hai: aaa aur aba."
+            },
+            {
+              "explanation": "abcab me kisi tile ke dono padosi barabar nahi hain. abab se aaab aur abbb tak pahuncha ja sakta hai. Ek tile wali row kabhi nahi badalti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "letter-tiles-same-neighbours-run",
+          "alt": "Pehla sample. Row abac, 1 side trip ke saath ac ban jaati hai, jisse 1 + (3 - 1) * 2 = 5 milta hai. Row aaa, 1 side trip ke saath a ban jaati hai, jisse 1 + (2 - 1) * 1 = 2 milta hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Letter {c}, top ke neeche wale letter ke barabar nahi hai, to wo stack par jaata hai. Stack me ab {len(stack)} letters hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: abac ke liye 3 letters me 5 alag rows, aur aaa ke liye 2 letters me 2."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do barabar padosiyon ke beech ka letter k letters me se kisi me badal sakta hai. Kitni rows mil sakti hain?",
+        "back": "Row ek walk hai; \"x y x\" ek side trip hai. Stack se saare side trips hatane par ek chhota roop bachta hai jo kabhi nahi badalta. L kadam aur b side trips ho to ginti i = 0..b par (C(L, i) - C(L, i - 1)) (k - 1)^i ka jod hai."
+      }
+    }
+  }
+}

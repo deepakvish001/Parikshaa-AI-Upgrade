@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-library-slips-with-book-titles",
+  "version": 1,
+  "title": "Titles for the issue slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "pandas",
+      "merge",
+      "dataframe"
+    ],
+    "patterns": [
+      "inner-join",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of looking up a second table with inner and left merge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `m` and `b`. Then `m` lines hold `slip book_id`, and `b` lines hold `book_id title shelf`. A title is one word.",
+  "output_format": "For every case, `found` on one line, then `m` lines `slip title shelf`.",
+  "constraints": "- `1 ≤ t ≤ 150`\n- `1 ≤ m ≤ 1000`, and the sum of `m` is at most `6000`\n- `0 ≤ b ≤ 1000`, and the sum of `b` is at most `6000`\n- `1 ≤ slip, book_id ≤ 1000000`, slip numbers differ inside a case\n- `1 ≤ shelf ≤ 500`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "book_id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "shelf",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case prints at least two lines, since there is at least one slip."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inner-for-report.py"
+      },
+      "expect": "WA",
+      "why": "Builds the report with an inner merge, so slips of unknown books disappear."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shelf-stays-float.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that missing values turned the shelf column into floats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorted-by-book.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the report by book id and loses the order of the slips."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n11 205\n12 999\n13 101\n101 Comets 4\n205 Fables 12\n",
+          "expected": "2\n11 Fables 12\n12 UNKNOWN -1\n13 Comets 4\n",
+          "explanation": "Books 205 and 101 are in the catalogue, so `found` is 2. Book 999 is not, so slip 12 gets `UNKNOWN -1`."
+        },
+        {
+          "input": "2\n2 1\n7 50\n3 50\n50 Botany 9\n1 0\n4 8\n",
+          "expected": "2\n7 Botany 9\n3 Botany 9\n0\n4 UNKNOWN -1\n",
+          "explanation": "Two slips may name the same book. In the second case the catalogue is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 1\n1 Comets 1\n",
+          "note": "one slip, one matching book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000000 1000000\n999999 1\n1000000 Glaciers 500\n1 Algebra 1\n",
+          "note": "largest ids and shelf"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 0\n1 5\n2 5\n3 6\n1 0\n9 9\n",
+          "note": "empty catalogue"
+        },
+        {
+          "input": "1\n2 2\n1 10\n2 20\n30 Fables 3\n40 Engines 4\n",
+          "note": "catalogue matches nothing"
+        },
+        {
+          "input": "1\n4 1\n4 8\n3 8\n2 8\n1 8\n8 History 2\n",
+          "note": "every slip the same book"
+        },
+        {
+          "input": "1\n4 4\n9 40\n8 10\n7 30\n6 20\n10 Algebra 1\n20 Botany 2\n30 Comets 3\n40 Deserts 4\n",
+          "note": "slips out of book order"
+        },
+        {
+          "input": "1\n2 3\n5 2\n6 7\n1 Algebra 1\n2 Botany 2\n3 Comets 3\n",
+          "note": "unused books, one unknown"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          3,
+          "repeat"
+        ],
+        [
+          4,
+          4,
+          5,
+          "none"
+        ],
+        [
+          5,
+          5,
+          6,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          80,
+          "mix"
+        ],
+        [
+          22,
+          6,
+          1000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          50,
+          "all"
+        ],
+        [
+          32,
+          50,
+          50,
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "One table has the slips, the other has the facts about books. Join them on the column they share.",
+    "`how=\"inner\"` keeps only matched slips; `how=\"left\"` keeps every slip in its order.",
+    "After the left merge, `shelf` has missing values and became a float column: fill them, then use `astype`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * b)",
+      "space": "O(1)",
+      "summary": "For every slip, walk the whole catalogue to find its book."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + b)",
+      "space": "O(m + b)",
+      "summary": "An inner merge counts the matched slips; a left merge keeps every slip and leaves gaps to fill."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you use a left merge and when an inner merge?",
+    "back": "Left keeps every row of the left table, in order, with gaps for no match. Inner keeps only matched rows."
+  },
+  "related": [
+    "pd-library-stock-check-two-lists",
+    "pd-library-overdue-fines-two-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Issue slips par kitaab ke naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `m` aur `b` se shuru hota hai. Phir `m` lines mein `slip book_id` hai, aur `b` lines mein `book_id title shelf`. Title ek hi word hota hai.",
+      "output_format": "Har case ke liye ek line mein `found`, phir `m` lines `slip title shelf`.",
+      "constraints": "- `1 ≤ t ≤ 150`\n- `1 ≤ m ≤ 1000`, aur `m` ka total zyaada se zyaada `6000` hai\n- `0 ≤ b ≤ 1000`, aur `b` ka total zyaada se zyaada `6000` hai\n- `1 ≤ slip, book_id ≤ 1000000`, ek case ke andar slip numbers alag hain\n- `1 ≤ shelf ≤ 500`",
+      "statement_rules": {
+        "output_when_empty": "Har case kam se kam do lines print karta hai, kyunki ek slip to hoti hi hai."
+      },
+      "hints": [
+        "Ek table mein slips hain, doosri mein kitaabon ki jaankari. Common column par jodo.",
+        "`how=\"inner\"` sirf match hui slips rakhta hai; `how=\"left\"` har slip ko usi order mein rakhta hai.",
+        "Left merge ke baad `shelf` mein missing values hain aur column float ban gaya: unhe fill karo, phir `astype` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har slip ke liye poora catalogue dekh kar uski kitaab dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Inner merge match hui slips ginta hai; left merge har slip rakhta hai aur khaali jagah bharni padti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kitaab 205 aur 101 catalogue mein hain, to `found` 2 hai. Kitaab 999 nahi hai, to slip 12 ko `UNKNOWN -1` milta hai."
+            },
+            {
+              "explanation": "Do slips ek hi kitaab ki ho sakti hain. Doosre case mein catalogue khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Left merge kab aur inner merge kab?",
+        "back": "Left, left table ki har row ko order mein rakhta hai, match na ho to khaali jagah. Inner sirf match hui rows rakhta hai."
+      }
+    }
+  }
+}

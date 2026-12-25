@@ -3,6 +3,8 @@
 # significant digit, which is not 0 unless the number is just 0.
 # Modes: random (default: both lengths in lmin..lmax), equal (same length), nines (one number is all 9s and
 #        the other is short, so the carry runs to the very front), short (the second number has 1..3 digits),
+#        carry (the sum is 1 followed by zeros, a carry at every place), gap (a long run of 9s and a short
+#        number, so the carry goes on long after the short one ends),
 #        zero (one number is 0), straight (slips 1, 2, ..., len in order), mix (each pair picks one mode).
 import random
 import sys
@@ -49,6 +51,17 @@ for _ in range(t):
         a = number(la, True)
         b = number(rng.randint(1, min(3, la)))
         b[-1] = max(b[-1], 1)
+    elif m == "carry":
+        b = [9 - x for x in a]
+        b[-1] += 1
+        if b[-1] == 10:
+            a[-1], b[-1] = 1, 9
+        while len(b) > 1 and b[0] == 0:
+            b.pop(0)
+    elif m == "gap":
+        a = number(la, True)
+        a[0] = rng.randint(1, 8)
+        b = [rng.randint(1, 9), rng.randint(0, 9), rng.randint(1, 9)]
     elif m == "short":
         b = number(rng.randint(1, 3))
     elif m == "zero":

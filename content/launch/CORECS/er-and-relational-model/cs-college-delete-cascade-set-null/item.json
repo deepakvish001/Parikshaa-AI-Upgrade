@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-college-delete-cascade-set-null",
+  "version": 1,
+  "title": "Delete a department: cascade and set null",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "er-and-relational-model",
+  "tags": {
+    "topics": [
+      "er-and-relational-model"
+    ],
+    "patterns": [
+      "referential-integrity",
+      "on-delete"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "```sql\nCREATE TABLE dept (d INT PRIMARY KEY);\nCREATE TABLE course (c INT PRIMARY KEY,\n  d INT REFERENCES dept ON DELETE CASCADE);\nCREATE TABLE enrol (roll INT, c INT REFERENCES course\n  ON DELETE CASCADE, PRIMARY KEY (roll, c));\nCREATE TABLE teacher (t INT PRIMARY KEY,\n  d INT REFERENCES dept ON DELETE SET NULL);\n```\n\nRows: `dept` 1, 2. `course` (c, d): (10,1), (11,1), (12,2). `enrol` (roll, c): (5,10), (6,10), (5,11), (7,12), (6,12). `teacher` (t, d): (100,1), (101,2), (102,1).\n\nAfter `DELETE FROM dept WHERE d = 1;`, how many rows are left in `course`, `enrol` and `teacher`, in that order?",
+  "options": [
+    "1, 2, 3",
+    "1, 5, 3",
+    "1, 2, 1",
+    "3, 5, 3"
+  ],
+  "correct": 0,
+  "explanation": "1. Department 1 is deleted.\n2. `course` cascades: courses 10 and 11 go. Only (12,2) stays: **1** row.\n3. The cascade continues to `enrol`: rows for courses 10 and 11 go, that is three rows. (7,12) and (6,12) stay: **2** rows.\n4. `teacher` uses SET NULL: teachers 100 and 102 stay with `d` = NULL: **3** rows.\n\n\"1, 5, 3\" would leave enrolments pointing at missing courses, which breaks referential integrity. \"1, 2, 1\" deletes where only the value should become NULL. \"3, 5, 3\" describes RESTRICT or NO ACTION, not these actions.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "stopped the cascade after course and left enrol untouched"
+    },
+    {
+      "option": 2,
+      "mistake": "treated SET NULL like CASCADE and removed the teachers"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the delete is refused because other rows refer to the department"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ndept = {1, 2}\ncourse = {10: 1, 11: 1, 12: 2}\nenrol = [(5,10),(6,10),(5,11),(7,12),(6,12)]\nteacher = {100: 1, 101: 2, 102: 1}\ndept.discard(1)\ncourse = {c: d for c, d in course.items() if d in dept}\nenrol = [(r, c) for r, c in enrol if c in course]\nteacher = {t: (d if d in dept else None) for t, d in teacher.items()}\nprint(json.dumps({\"answer\": f\"{len(course)}, {len(enrol)}, {len(teacher)}\"}))\n",
+  "revision_card": {
+    "front": "ON DELETE CASCADE vs SET NULL?",
+    "back": "CASCADE deletes the referring rows, level after level; SET NULL keeps them and empties the column."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Department delete: cascade aur set null",
+      "stem": "```sql\nCREATE TABLE dept (d INT PRIMARY KEY);\nCREATE TABLE course (c INT PRIMARY KEY,\n  d INT REFERENCES dept ON DELETE CASCADE);\nCREATE TABLE enrol (roll INT, c INT REFERENCES course\n  ON DELETE CASCADE, PRIMARY KEY (roll, c));\nCREATE TABLE teacher (t INT PRIMARY KEY,\n  d INT REFERENCES dept ON DELETE SET NULL);\n```\n\nRows: `dept` 1, 2. `course` (c, d): (10,1), (11,1), (12,2). `enrol` (roll, c): (5,10), (6,10), (5,11), (7,12), (6,12). `teacher` (t, d): (100,1), (101,2), (102,1).\n\n`DELETE FROM dept WHERE d = 1;` ke baad `course`, `enrol` aur `teacher` me, isi kram me, kitni rows bachti hain?",
+      "options": [
+        "1, 2, 3",
+        "1, 5, 3",
+        "1, 2, 1",
+        "3, 5, 3"
+      ],
+      "explanation": "1. Department 1 delete hota hai.\n2. `course` cascade hota hai: course 10 aur 11 hat jaate hain. Sirf (12,2) bachta hai: **1** row.\n3. Cascade aage `enrol` tak jaata hai: course 10 aur 11 ki teen rows hat jaati hain. (7,12) aur (6,12) bachti hain: **2** rows.\n4. `teacher` par SET NULL hai: teacher 100 aur 102 `d` = NULL ke saath bache rehte hain: **3** rows.\n\n\"1, 5, 3\" me enrolments gayab courses ko point karti, jo referential integrity todta hai. \"1, 2, 1\" wahan delete karta hai jahan sirf value NULL honi thi. \"3, 5, 3\" RESTRICT ya NO ACTION ka haal hai, in actions ka nahi.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "cascade course par rok diya aur enrol ko chheda nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "SET NULL ko CASCADE maana aur teachers hata diye"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki delete mana ho jaayega kyunki doosri rows department ko refer karti hain"
+        }
+      ],
+      "revision_card": {
+        "front": "ON DELETE CASCADE aur SET NULL?",
+        "back": "CASCADE refer karne wali rows ko level dar level delete karta hai; SET NULL unhe rakhkar column khali karta hai."
+      }
+    }
+  }
+}

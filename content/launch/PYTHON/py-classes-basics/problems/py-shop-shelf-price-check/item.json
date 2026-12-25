@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-shop-shelf-price-check",
+  "version": 1,
+  "title": "The shelf that refuses bad prices",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "classes"
+    ],
+    "patterns": [
+      "property",
+      "validation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of attributes guarded by a property.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Then `q` command lines follow, as described above. All numbers are whole numbers.",
+  "output_format": "One line for every command.",
+  "constraints": "- `1 ≤ k ≤ 100`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ i ≤ k`\n- `-100000 ≤ p, s, x ≤ 100000`, and `0 ≤ x` for `sell`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-stored-once.py"
+      },
+      "expect": "WA",
+      "why": "The value is worked out once in the constructor, so later writes of price or stock leave it stale."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-value-plain-attribute.py"
+      },
+      "expect": "WA",
+      "why": "A setter for value lets anyone write it, although it must be read only."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-constructor-unchecked.py"
+      },
+      "expect": "WA",
+      "why": "The constructor writes the private names directly, so bad numbers are accepted when the shelf is built."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nnew 1 20 10\nprice 1 0\nshow 1\nsell 1 4\nshow 1\nshow 2\n",
+          "expected": "ok\nbad\n20 10 200\nok\n20 6 120\nnone\n",
+          "explanation": "Price 0 is refused, so the price stays 20. After selling 4 the value follows the new stock. Place 2 has no shelf."
+        },
+        {
+          "input": "1 5\nnew 1 5 600\nnew 1 5 3\nvalue 1 99\nsell 1 4\nshow 1\n",
+          "expected": "bad\nok\nread only\nbad\n5 3 15\n",
+          "explanation": "Stock 600 is too much. The value cannot be written, and selling 4 out of 3 is refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nshow 1\n",
+          "note": "one command, no shelf"
+        },
+        {
+          "input": "1 2\nnew 1 1 0\nshow 1\n",
+          "note": "build the smallest shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\nnew 1 10000 500\nshow 1\nprice 1 1\nstock 1 0\nshow 1\n",
+          "note": "exactly the limits are allowed"
+        },
+        {
+          "input": "1 7\nnew 1 10001 5\nnew 1 5 -1\nnew 1 5 5\nprice 1 10001\nstock 1 501\nprice 1 0\nshow 1\n",
+          "note": "one past each limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nnew 1 7 7\nnew 1 0 7\nshow 1\n",
+          "note": "a refused new keeps the old shelf"
+        },
+        {
+          "input": "1 4\nnew 1 3 2\nsell 1 2\nsell 1 1\nshow 1\n",
+          "note": "sell everything, then one more"
+        },
+        {
+          "input": "2 6\nnew 1 2 2\nnew 2 3 3\nvalue 1 0\nvalue 2 5\nshow 1\nshow 2\n",
+          "note": "writing value on several shelves"
+        },
+        {
+          "input": "2 5\nnew 1 10 1\nnew 2 20 2\nprice 1 30\nshow 2\nshow 1\n",
+          "note": "two shelves do not share numbers"
+        },
+        {
+          "input": "1 5\nnew 1 4 4\nprice 1 9\nshow 1\nstock 1 11\nshow 1\n",
+          "note": "value follows both numbers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nnew 1 0 0\nprice 2 5\nvalue 3 1\n",
+          "note": "nothing is ever built"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          12,
+          "mixed"
+        ],
+        [
+          2,
+          3,
+          15,
+          "edges"
+        ],
+        [
+          3,
+          1,
+          10,
+          "bad"
+        ],
+        [
+          4,
+          4,
+          20,
+          "good"
+        ],
+        [
+          5,
+          2,
+          14,
+          "edges"
+        ],
+        [
+          6,
+          3,
+          18,
+          "mixed"
+        ],
+        [
+          7,
+          1,
+          12,
+          "edges"
+        ],
+        [
+          8,
+          5,
+          25,
+          "mixed"
+        ],
+        [
+          9,
+          2,
+          16,
+          "bad"
+        ],
+        [
+          10,
+          3,
+          20,
+          "good"
+        ],
+        [
+          11,
+          2,
+          15,
+          "mixed"
+        ],
+        [
+          12,
+          4,
+          24,
+          "edges"
+        ],
+        [
+          13,
+          1,
+          20,
+          "mixed"
+        ],
+        [
+          14,
+          3,
+          30,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          5000,
+          "mixed"
+        ],
+        [
+          22,
+          100,
+          5000,
+          "good"
+        ],
+        [
+          23,
+          50,
+          5000,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          5000,
+          "edges"
+        ],
+        [
+          32,
+          100,
+          5000,
+          "bad"
+        ],
+        [
+          33,
+          2,
+          5000,
+          "good"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A plain attribute accepts any number. You need something that runs your code on every write.",
+    "Use `@property` for reading and `@price.setter` for checking, with the number kept under another name such as `_price`.",
+    "In `__init__` assign to `self.price`, so the same check runs there; give `value` a getter only."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(k)",
+      "summary": "Keep two plain numbers per place and repeat the range check inside every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(k)",
+      "summary": "A property setter checks each write in one place, and a getter-only property computes the value from the current numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you check every write to an attribute in Python?",
+    "back": "Make it a property with a setter that raises on a bad value; assign through it in `__init__` too."
+  },
+  "related": [
+    "py-coach-berth-chart",
+    "py-shop-two-bills-into-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat price mana karne wali shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q`. Phir `q` command lines, upar bataye roop mein. Saare numbers whole numbers hain.",
+      "output_format": "Har command ke liye ek line.",
+      "constraints": "- `1 ≤ k ≤ 100`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ i ≤ k`\n- `-100000 ≤ p, s, x ≤ 100000`, and `0 ≤ x` for `sell`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Saada attribute koi bhi number le leta hai. Tumhe aisi cheez chahiye jo har write par tumhara code chalaye.",
+        "Padhne ke liye `@property` aur check ke liye `@price.setter` use karo, number ko doosre naam jaise `_price` mein rakho.",
+        "`__init__` mein `self.price` ko assign karo, taaki wahi check wahan bhi chale; `value` ka sirf getter banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har place ke do saade numbers rakho aur har command mein range check dobara likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Property setter har write ko ek hi jagah check karta hai, aur getter wali property value ko abhi ke numbers se nikalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Price 0 mana ho gaya, to price 20 hi rehta hai. 4 bechne ke baad value naye stock ke hisaab se hai. Place 2 par shelf nahi hai."
+            },
+            {
+              "explanation": "Stock 600 zyada hai. Value likhi nahi ja sakti, aur 3 mein se 4 bechna mana hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Python mein attribute ki har write kaise check karte hain?",
+        "back": "Use property banao jiska setter galat value par raise kare; `__init__` mein bhi usi se assign karo."
+      }
+    }
+  }
+}

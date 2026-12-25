@@ -8,6 +8,8 @@
 #   trunc: like plant, but the result loses its first digit, so the sum overflows the result
 #          (catches a search that forgets the final carry).
 #   rand:  random words over a few letters (often 0 solutions, sometimes many).
+#   longres: like plant, but the result is longer than every addend, so its first letter comes
+#          from the last carry.
 import random
 import sys
 
@@ -33,6 +35,8 @@ def planted(need_all):
             if len(total) <= max(len(x) for x in nums) or len(total) < 3 or total[1] == "0":
                 continue
             total = total[1:]
+        if mode == "longres" and len(total) <= max(len(x) for x in nums):
+            continue
         if len(total) > 8:
             continue
         digits = set("".join(nums) + total)

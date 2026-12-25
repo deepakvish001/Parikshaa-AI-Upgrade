@@ -8,6 +8,8 @@
 #   dup     - lengths from a small set, so equal lengths decide the answer
 #   ties    - random small lengths, plus 4 multiples of 1 large g at random places
 #   maxdup  - random lengths below maxv, and maxv itself at 2 random places
+#   apart   - distinct primes above 10^4 and 1s, plus g and k * g (g < 1000, k >= 3): the best pair
+#             is neither among the longest ribbons nor adjacent after sorting
 import random
 import sys
 
@@ -34,6 +36,13 @@ if mode == "coprime":
     pr = primes_upto(maxv)
     rng.shuffle(pr)
     a = pr[:n] + [1] * max(0, n - len(pr))
+    rng.shuffle(a)
+elif mode == "apart":
+    pr = [x for x in primes_upto(maxv) if x > 10000]
+    rng.shuffle(pr)
+    a = pr[:n - 2] + [1] * max(0, n - 2 - len(pr))
+    g = rng.randint(300, 900)
+    a += [g, g * rng.choice([7, 11, 13])]
     rng.shuffle(a)
 elif mode == "planted":
     low = max(1, maxv // 50)

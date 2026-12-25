@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-shop-front-shelf-shrinks",
+  "version": 1,
+  "title": "The front shelf that can shrink",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "linked-hash-map"
+    ],
+    "patterns": [
+      "lru-cache",
+      "remove-eldest-entry"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the least-recently-used idea, changed so that the room can shrink or grow and the leaving names are reported.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the room of shelf 1 and the room of shelf 2. Each of the next `q` lines is one of `place s item price`, `use s item`, `resize s room` or `count s`, where `s` is `1` or `2`.",
+  "output_format": "For `place`, the name that left, or `-`. For `use` and `count`, the number. For `resize`, the leaving names with single spaces, or `-`.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ room ≤ 100000`\n- `item` is 1 to 8 small letters or digits\n- `1 ≤ price ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "item",
+      "type": "string"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `-` when no item leaves. There is always at least one command."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-resize-only-sets-room.java"
+      },
+      "expect": "WA",
+      "why": "`resize` only stores the new room and hopes the hook will clean up, but the hook drops one entry per new key."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-insertion-order.java"
+      },
+      "expect": "WA",
+      "why": "The map is made without access order, so using an item does not save it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-search-a-list.java"
+      },
+      "expect": "TLE",
+      "why": "The use order is kept in an ArrayList and each use searches it from the front."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2 2\nplace 1 soap 30\nplace 1 tea 10\nuse 1 soap\nplace 1 gur 40\ncount 1\n",
+          "expected": "-\n-\n30\ntea\n2\n",
+          "explanation": "Soap was looked at after tea arrived, so tea was used longest ago and leaves when gur comes."
+        },
+        {
+          "input": "5 3 1\nplace 1 soap 30\nplace 1 tea 10\nplace 1 gur 40\nresize 1 1\nuse 1 gur\n",
+          "expected": "-\n-\n-\nsoap tea\n40\n",
+          "explanation": "The room drops to 1, so soap and then tea leave; gur stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\ncount 1\n",
+          "note": "count of an empty shelf"
+        },
+        {
+          "input": "1 1 1\nuse 2 tea\n",
+          "note": "use of an unknown item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 1\nplace 1 a 100000\nplace 1 b 1\nuse 1 a\nuse 1 b\n",
+          "note": "room of one"
+        },
+        {
+          "input": "3 100000 100000\nplace 2 abcd1234 100000\nresize 2 100000\ncount 2\n",
+          "note": "largest room"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2 2\nplace 1 a 1\nplace 1 b 2\nplace 1 a 3\nplace 1 c 4\nuse 1 a\n",
+          "note": "placing an item again evicts nothing and counts as use"
+        },
+        {
+          "input": "7 4 1\nplace 1 a 1\nplace 1 b 2\nplace 1 c 3\nplace 1 d 4\nuse 1 a\nresize 1 1\ncount 1\n",
+          "note": "shrink drops several, oldest first"
+        },
+        {
+          "input": "6 1 1\nplace 1 a 1\nresize 1 3\nplace 1 b 2\nplace 1 c 3\nplace 1 d 4\ncount 1\n",
+          "note": "grow keeps everything"
+        },
+        {
+          "input": "6 1 2\nplace 1 a 1\nplace 2 b 2\nplace 2 c 3\nuse 1 b\ncount 1\ncount 2\n",
+          "note": "the two shelves are separate"
+        },
+        {
+          "input": "6 2 1\nplace 1 a 1\nplace 1 b 2\nplace 1 c 3\nuse 1 a\nplace 1 a 9\nuse 1 a\n",
+          "note": "a removed item comes back"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5 5\nresize 1 1\nresize 2 9\nplace 1 a 1\n",
+          "note": "no item ever leaves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "few"
+        ],
+        [
+          3,
+          12,
+          "resize"
+        ],
+        [
+          4,
+          15,
+          "mix"
+        ],
+        [
+          5,
+          18,
+          "one"
+        ],
+        [
+          6,
+          20,
+          "resize"
+        ],
+        [
+          7,
+          25,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "few"
+        ],
+        [
+          9,
+          30,
+          "resize"
+        ],
+        [
+          10,
+          35,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "one"
+        ],
+        [
+          12,
+          40,
+          "few"
+        ],
+        [
+          13,
+          45,
+          "resize"
+        ],
+        [
+          14,
+          50,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          14,
+          "few"
+        ],
+        [
+          17,
+          22,
+          "resize"
+        ],
+        [
+          18,
+          28,
+          "mix"
+        ],
+        [
+          19,
+          55,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          "large"
+        ],
+        [
+          22,
+          40000,
+          "resize"
+        ],
+        [
+          23,
+          40000,
+          "mix"
+        ],
+        [
+          24,
+          40000,
+          "few"
+        ],
+        [
+          25,
+          40000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "lastuse",
+          "nobrute"
+        ],
+        [
+          32,
+          50000,
+          "lastplace",
+          "nobrute"
+        ],
+        [
+          33,
+          59999,
+          "lastuse",
+          "nobrute"
+        ],
+        [
+          34,
+          49999,
+          "lastplace",
+          "nobrute"
+        ],
+        [
+          35,
+          58000,
+          "lastuse",
+          "nobrute"
+        ],
+        [
+          36,
+          48000,
+          "lastplace",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which map keeps its keys in the order of last use?",
+    "A `LinkedHashMap` in access order calls `removeEldestEntry` after a new key is put; override it to say when to drop.",
+    "That hook drops only one entry for each new key. When the room shrinks, remove the first keys in a loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep each shelf as a list in use order and search it for every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A `LinkedHashMap` in access order with `removeEldestEntry`; shrinking removes first keys in a loop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make a small least-recently-used store with `LinkedHashMap`?",
+    "back": "Use access order and override `removeEldestEntry` to return `size() > room`. It drops at most one entry per new key, so shrinking needs a loop."
+  },
+  "related": [
+    "java-shop-khata-quietest-customer",
+    "java-fair-stall-nearest-finder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhota hota front shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`, shelf 1 ki jagah aur shelf 2 ki jagah hai. Agli `q` lines mein se har ek `place s item price`, `use s item`, `resize s room` ya `count s` hai, jahan `s` `1` ya `2` hai.",
+      "output_format": "`place` ke liye jaane wala naam, ya `-`. `use` aur `count` ke liye number. `resize` ke liye jaane wale naam single space ke saath, ya `-`.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ room ≤ 100000`\n- `item` is 1 to 8 small letters or digits\n- `1 ≤ price ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi item na jaaye to `-` print karo. Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Kaunsa map keys ko aakhri use ke order mein rakhta hai?",
+        "Access order wala `LinkedHashMap` nayi key put hone ke baad `removeEldestEntry` bulata hai; kab hatana hai ye override karke batao.",
+        "Ye hook har nayi key par sirf ek entry hatata hai. Jagah ghatne par pehli keys loop mein hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shelf ko use order wali list rakho aur har command par usmein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Access order wala `LinkedHashMap` aur `removeEldestEntry`; jagah ghatne par loop mein pehli keys hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tea aane ke baad soap dekha gaya, isliye tea sabse purana tha aur gur aane par gaya."
+            },
+            {
+              "explanation": "Jagah 1 reh gayi, isliye pehle soap aur phir tea gaye; gur raha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`LinkedHashMap` se chhota least-recently-used store kaise banate hain?",
+        "back": "Access order lo aur `removeEldestEntry` se `size() > room` lautao. Har nayi key par ye ek hi entry hatata hai, isliye jagah ghatne par loop chahiye."
+      }
+    }
+  }
+}

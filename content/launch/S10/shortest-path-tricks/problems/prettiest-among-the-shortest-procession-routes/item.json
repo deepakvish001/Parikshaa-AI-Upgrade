@@ -1,0 +1,753 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "prettiest-among-the-shortest-procession-routes",
+  "version": 1,
+  "title": "A short route with a good view",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path",
+      "binary-search",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "shortest-path-dag",
+      "binary-search-on-answer",
+      "median"
+    ],
+    "extra": [
+      "interview"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a wedding procession choosing a scenic hill road, with our own numbers and tests; binary search on a median over a shortest path DAG combines classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 610
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has four integers `u`, `v`, `len` and `view`: a road between villages `u` and `v`.",
+  "output_format": "Print one integer: the largest score, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 20000`, `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ len ≤ 10^9`, `1 ≤ view ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "view",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If village n cannot be reached, print -1.",
+    "ties": "Only routes of the smallest total length count; all of them may be chosen."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-more-than-half.py"
+      },
+      "expect": "WA",
+      "why": "Asks for strictly more than half of the roads to reach the score, so a route with exactly half fails."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-pretty-roads.py"
+      },
+      "expect": "WA",
+      "why": "Keeps for each village only the route with the most good roads, even when another route has fewer good but far fewer bad roads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shortest-route-only.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only one previous road for every village, so other shortest routes are never looked at."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-list-every-route.py"
+      },
+      "expect": "TLE",
+      "why": "Walks all routes one by one, and a chain of small diamonds has more routes than can ever be walked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 1 9\n2 4 1 2\n1 3 1 5\n3 4 1 6\n1 4 3 100\n",
+          "expected": "9\n",
+          "explanation": "The shortest length is 2. The route over village 2 has scores 9 and 2, so it is good for 9. The route over village 3 has 5 and 6, so it is good for 6. The answer is 9. The direct road is too long."
+        },
+        {
+          "input": "3 1\n1 2 4 7\n",
+          "expected": "-1\n",
+          "explanation": "No road leads to village 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n",
+          "note": "two villages, no road"
+        },
+        {
+          "input": "2 1\n1 2 5 1000000000\n",
+          "note": "one road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 1 1\n2 3 1 1000000000\n",
+          "note": "two roads, half means one"
+        },
+        {
+          "input": "4 3\n1 2 1 1\n2 3 1 1\n3 4 1 50\n",
+          "note": "three roads, half means two"
+        },
+        {
+          "input": "2 3\n1 2 4 3\n1 2 4 8\n1 2 5 99\n",
+          "note": "parallel roads of equal length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 1 2\n2 3 1 2\n1 3 3 500\n",
+          "note": "a long pretty road that is not on a shortest route"
+        },
+        {
+          "input": "7 7\n1 2 3 9\n2 7 3 1\n1 3 1 9\n3 4 1 9\n4 5 1 1\n5 6 1 1\n6 7 2 1\n",
+          "note": "more good roads is not the same as a larger share"
+        },
+        {
+          "input": "4 3\n1 2 1 90\n2 3 5 90\n1 4 2 7\n",
+          "note": "the pretty road leads away from the goal"
+        },
+        {
+          "input": "4 3\n4 3 2 8\n3 2 2 8\n2 1 2 3\n",
+          "note": "village one is reached by roads listed backwards"
+        },
+        {
+          "input": "4 4\n1 2 1000000000 4\n2 4 1000000000 4\n1 3 1000000000 6\n3 4 1000000000 6\n",
+          "note": "equal lengths of very large size"
+        },
+        {
+          "input": "4 2\n1 2 1 5\n3 4 1 5\n",
+          "note": "only the far half is in another part"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 1 1000000000\n2 3 1 1000000000\n",
+          "note": "the largest score"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          4,
+          5,
+          9
+        ],
+        [
+          2,
+          "random",
+          5,
+          7,
+          9
+        ],
+        [
+          3,
+          "random",
+          6,
+          9,
+          9
+        ],
+        [
+          4,
+          "random",
+          7,
+          11,
+          20
+        ],
+        [
+          5,
+          "unit",
+          5,
+          7,
+          9
+        ],
+        [
+          6,
+          "unit",
+          6,
+          9,
+          9
+        ],
+        [
+          7,
+          "unit",
+          7,
+          12,
+          9
+        ],
+        [
+          8,
+          "unit",
+          8,
+          14,
+          30
+        ],
+        [
+          9,
+          "two",
+          6,
+          9,
+          100
+        ],
+        [
+          10,
+          "two",
+          7,
+          12,
+          100
+        ],
+        [
+          11,
+          "cut",
+          6,
+          4,
+          9
+        ],
+        [
+          12,
+          "cut",
+          7,
+          5,
+          9
+        ],
+        [
+          13,
+          "diamonds",
+          7,
+          0,
+          9
+        ],
+        [
+          14,
+          "diamonds",
+          10,
+          0,
+          20
+        ],
+        [
+          15,
+          "ladders",
+          8,
+          0,
+          40
+        ],
+        [
+          16,
+          "ladders",
+          9,
+          0,
+          40
+        ],
+        [
+          17,
+          "ladders",
+          12,
+          0,
+          40
+        ],
+        [
+          18,
+          "exact",
+          8,
+          0,
+          40
+        ],
+        [
+          19,
+          "exact",
+          10,
+          0,
+          40
+        ],
+        [
+          20,
+          "long",
+          7,
+          0,
+          9
+        ],
+        [
+          21,
+          "big",
+          6,
+          9,
+          9
+        ],
+        [
+          22,
+          "shortcut",
+          7,
+          0,
+          40
+        ],
+        [
+          23,
+          "shortcut",
+          8,
+          0,
+          40
+        ],
+        [
+          24,
+          "random",
+          8,
+          16,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          20000,
+          30000,
+          1000000000
+        ],
+        [
+          32,
+          "unit",
+          20000,
+          30000,
+          1000000000
+        ],
+        [
+          33,
+          "two",
+          20000,
+          30000,
+          1000000000
+        ],
+        [
+          34,
+          "big",
+          20000,
+          30000,
+          1000000000
+        ],
+        [
+          35,
+          "cut",
+          20000,
+          16000,
+          1000000000
+        ],
+        [
+          36,
+          "unit",
+          3000,
+          30000,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "diamonds",
+          19999,
+          0,
+          1000000000
+        ],
+        [
+          42,
+          "long",
+          19999,
+          0,
+          1000000000
+        ],
+        [
+          43,
+          "ladders",
+          20000,
+          0,
+          1000000000
+        ],
+        [
+          44,
+          "ladders",
+          19998,
+          0,
+          1000
+        ],
+        [
+          45,
+          "exact",
+          20000,
+          0,
+          1000000000
+        ],
+        [
+          46,
+          "shortcut",
+          19000,
+          0,
+          1000000000
+        ],
+        [
+          47,
+          "diamonds",
+          301,
+          0,
+          1000
+        ],
+        [
+          48,
+          "exact",
+          1000,
+          0,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which roads can lie on a shortest route, and in which direction are they walked?",
+    "Those roads form a graph with no cycle. Now guess X: give a road +1 if its view is at least X, else −1.",
+    "A route is good when its total is 0 or more. Find the largest total with one pass over the villages in order of distance, and binary search X over the view scores."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(routes · n)",
+      "space": "O(n)",
+      "summary": "Walk every route that repeats no village, keep those of the smallest length, and take the middle score of each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · log m)",
+      "space": "O(n + m)",
+      "summary": "Keep only the roads that lie on shortest routes from village 1. Binary search the score; for each guess, roads count +1 or −1 and one pass finds the largest total at village n."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "prettiest-among-the-shortest-p-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Guesses of the score are tried until the largest one with a total of 0 or more is left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "scores",
+          "low",
+          "high",
+          "mid",
+          "total",
+          "n"
+        ],
+        "steps": {
+          "guess": {
+            "caption": "Score {scores[mid]} as the guess: the best total at village {n} is {total[n]}.",
+            "focus": {
+              "layer": "total",
+              "at": "n"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest score whose total stays 0 or more."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "best total of +1 and -1 at each village (index 0 is not used)",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Among all shortest routes, how do you maximise the middle (median) score of the roads on the route?",
+    "back": "Keep the roads with d[u] + len = d[v] (no cycles). Binary search X, give +1 or −1, take the longest total to n, check it is ≥ 0. O(m log m)."
+  },
+  "related": [
+    "keep-shortest-roads-cheapest-upkeep",
+    "smallest-toll-cap-within-deadline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse chhota aur sundar raasta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me chaar integers `u`, `v`, `len` aur `view` hain: gaon `u` aur `v` ke beech ek sadak.",
+      "output_format": "Ek integer print karo: sabse bada score, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 20000`, `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ len ≤ 10^9`, `1 ≤ view ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar gaon n tak pahunch nahi sakte, to -1 print karo.",
+        "ties": "Sirf sabse kam kul lambai wale routes ginte hain; unme se koi bhi chun sakte hain."
+      },
+      "hints": [
+        "Kaunsi sadkein kisi sabse chhote route par ho sakti hain, aur kis disha me chali jaati hain?",
+        "Un sadkon ka graph bina cycle ka hota hai. Ab X guess karo: view kam se kam X ho to sadak ko +1, warna −1.",
+        "Route accha hai jab uska total 0 ya zyada ho. Gaon ko distance ke order me ek pass me sabse bada total nikalo, aur view scores par X binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo route chalo jo koi gaon dobara nahi leta, sabse kam lambai wale rakho, aur har ek ka beech wala score lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf wo sadkein rakho jo gaon 1 se shortest routes par hain. Score par binary search; har guess me sadkein +1 ya −1 ginti hain aur ek pass gaon n par sabse bada total nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse chhoti lambai 2 hai. Gaon 2 wale route ke scores 9 aur 2 hain, to wo 9 ke liye accha hai. Gaon 3 wale ke 5 aur 6 hain, to wo 6 ke liye accha hai. Jawab 9 hai. Seedhi sadak lambi hai."
+            },
+            {
+              "explanation": "Gaon 3 tak koi sadak nahi jaati."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "prettiest-among-the-shortest-p-run",
+          "alt": "Pehla sample. Score ke guess try hote hain jab tak 0 ya zyada total wala sabse bada bacha na rahe.",
+          "data": {
+            "steps": {
+              "guess": {
+                "caption": "Score {scores[mid]} guess karke: gaon {n} par sabse bada total {total[n]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse bada score jiska total 0 ya zyada rehta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare shortest routes me se route ki sadkon ka beech wala (median) score sabse bada kaise karoge?",
+        "back": "d[u] + len = d[v] wali sadkein rakho (cycle nahi). X binary search, +1 ya −1 do, n tak sabse bada total, check ≥ 0. O(m log m)."
+      }
+    }
+  }
+}

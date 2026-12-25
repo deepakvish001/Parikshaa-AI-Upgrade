@@ -1,0 +1,569 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-coaches-design-moves",
+  "version": 1,
+  "title": "The railway yard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "sequence-containers"
+    ],
+    "patterns": [
+      "list-splice",
+      "saved-iterators"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic design of a linked list with saved iterators and splice.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Each of the next `q` lines is one of `1 t` (the next new coach, numbered 1, 2, 3, ..., arrives on track `t`), `2 c d` (moveBehind), `3 a b t` (moveBlock), `4 c` (scrap), `5 c` (behind), `6 t` (toShed), `7 t` (fromShed), `8 t` (ends of track `t`).",
+  "output_format": "Type 5 prints one number. Type 8 prints the front and the back coach. At the end print every track from 1 to `k` on its own line: its coaches from front to back, or `-` if it is empty. The program around the class does all the printing.",
+  "constraints": "- `1 ≤ k ≤ 100`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ t ≤ k`\n- Coach numbers are at most `q`.",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every track gets a line at the end; an empty one is `-`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-block-loses-last.cpp"
+      },
+      "expect": "WA",
+      "why": "The splice range stops before b, so the last coach of the block stays behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lands-in-front.cpp"
+      },
+      "expect": "WA",
+      "why": "splice inserts before the position given, so the coach lands in front of d, not behind it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shed-is-a-stack.cpp"
+      },
+      "expect": "WA",
+      "why": "The coach that entered the shed last comes out first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-searches-for-coach.cpp"
+      },
+      "expect": "TLE",
+      "why": "No iterator is saved for behind, so the whole list is searched every time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 7\n1 1\n1 1\n1 1\n3 2 3 2\n2 1 2\n5 2\n8 1\n",
+          "expected": "1\n0 0\n-\n2 1 3\n",
+          "explanation": "Coaches 1, 2, 3 stand on track 1. The block 2..3 goes to track 2, then coach 1 moves right behind coach 2, giving 2 1 3. Track 1 is left empty."
+        },
+        {
+          "input": "1 7\n1 1\n1 1\n6 1\n6 1\n7 1\n8 1\n4 1\n",
+          "expected": "1 1\n-\n",
+          "explanation": "Both coaches go to the shed. Coach 1 waited longer, so it comes back and is both front and back. Then it is scrapped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n8 1\n",
+          "note": "look at an empty track"
+        },
+        {
+          "input": "2 2\n6 1\n7 2\n",
+          "note": "nothing to send or bring"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100 3\n1 100\n1 100\n8 100\n",
+          "note": "the largest track number"
+        },
+        {
+          "input": "2 4\n1 1\n1 1\n3 1 1 2\n8 2\n",
+          "note": "a block of one coach"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n1 1\n1 1\n2 2 1\n5 1\n",
+          "note": "moving the coach that is already right behind"
+        },
+        {
+          "input": "1 6\n1 1\n1 1\n1 1\n3 1 2 1\n8 1\n5 3\n",
+          "note": "a block moved to the back of its own track"
+        },
+        {
+          "input": "1 4\n1 1\n1 1\n3 1 2 1\n8 1\n",
+          "note": "a block that already ends its track, sent to the same track"
+        },
+        {
+          "input": "3 9\n1 1\n1 1\n1 1\n6 1\n6 1\n6 1\n7 2\n7 2\n7 3\n",
+          "note": "three in the shed come back in the order they left"
+        },
+        {
+          "input": "2 6\n1 1\n1 2\n1 1\n2 1 2\n5 2\n8 1\n",
+          "note": "a coach moves to another track behind a named coach"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6\n1 2\n1 3\n4 1\n4 2\n8 2\n8 3\n",
+          "note": "every track ends empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          10,
+          "blocks"
+        ],
+        [
+          4,
+          3,
+          12,
+          "shed"
+        ],
+        [
+          5,
+          1,
+          14,
+          "moves"
+        ],
+        [
+          6,
+          4,
+          16,
+          "bare"
+        ],
+        [
+          7,
+          2,
+          18,
+          "blocks"
+        ],
+        [
+          8,
+          3,
+          20,
+          "shed"
+        ],
+        [
+          9,
+          2,
+          24,
+          "moves"
+        ],
+        [
+          10,
+          5,
+          28,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          30,
+          "blocks"
+        ],
+        [
+          12,
+          3,
+          32,
+          "bare"
+        ],
+        [
+          13,
+          4,
+          36,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          40,
+          "shed"
+        ],
+        [
+          15,
+          1,
+          25,
+          "shed"
+        ],
+        [
+          16,
+          6,
+          45,
+          "moves"
+        ],
+        [
+          17,
+          3,
+          50,
+          "blocks"
+        ],
+        [
+          18,
+          2,
+          60,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          35,
+          "bare"
+        ],
+        [
+          20,
+          5,
+          70,
+          "blocks"
+        ],
+        [
+          21,
+          1,
+          80,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          90,
+          "shed"
+        ],
+        [
+          23,
+          3,
+          40,
+          "moves"
+        ],
+        [
+          24,
+          2,
+          48,
+          "blocks"
+        ],
+        [
+          25,
+          4,
+          65,
+          "shed"
+        ],
+        [
+          26,
+          1,
+          55,
+          "bare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          60000,
+          "mix"
+        ],
+        [
+          32,
+          3,
+          60000,
+          "blocks"
+        ],
+        [
+          33,
+          1,
+          60000,
+          "moves"
+        ],
+        [
+          34,
+          5,
+          60000,
+          "shed"
+        ],
+        [
+          35,
+          2,
+          60000,
+          "bare"
+        ],
+        [
+          36,
+          100,
+          59999,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          80000,
+          "deep"
+        ],
+        [
+          42,
+          2,
+          80000,
+          "deep"
+        ],
+        [
+          43,
+          100,
+          80000,
+          "deep"
+        ],
+        [
+          44,
+          1,
+          79000,
+          "deep"
+        ],
+        [
+          45,
+          1,
+          78000,
+          "deep"
+        ],
+        [
+          46,
+          5,
+          76000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To move a coach without searching for it, save where it is. Which container's iterators stay valid when others move?",
+    "`std::list` has `splice`, which relinks nodes without copying. Save `where[c]`, an iterator, in a `vector`.",
+    "Keep **one** list for the whole yard, with a marker node at the start and end of every track. Then `splice` never needs to know the track, and inside one list it is constant time even for a block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a plain list for every track and search all of them for each coach that is named."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n + k)",
+      "summary": "One list with two markers per track, a saved iterator per coach and a deque for the shed; every command is one splice, insert or erase."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you move elements of a `list` without searching and without copying?",
+    "back": "Save an iterator for each element (list iterators survive insert, splice and erasing of others) and call `splice`. Within one list even a range splice is O(1)."
+  },
+  "related": [
+    "cpp-farm-herd-list-remove-if",
+    "cpp-school-desks-safe-handles",
+    "cpp-school-house-map-of-lists"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Railway yard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Agli `q` lines mein se har ek `1 t` (agla naya coach, number 1, 2, 3, ..., track `t` par aata hai), `2 c d` (moveBehind), `3 a b t` (moveBlock), `4 c` (scrap), `5 c` (behind), `6 t` (toShed), `7 t` (fromShed) ya `8 t` (track `t` ke sire) hai.",
+      "output_format": "Type 5 ek number print karta hai. Type 8 aage aur peeche wala coach print karta hai. Ant mein track 1 se `k` tak har track apni line mein: aage se peeche uske coaches, ya khaali ho to `-`. Saara print class ke aas paas ka program karta hai.",
+      "constraints": "- `1 ≤ k ≤ 100`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ t ≤ k`\n- Coach numbers `q` se bade nahi hote.",
+      "statement_rules": {
+        "output_when_empty": "Ant mein har track ki ek line hoti hai; khaali track ki line `-` hai."
+      },
+      "hints": [
+        "Coach ko bina dhoondhe hilane ke liye uski jagah yaad rakho. Kis container ke iterators doosron ke hilne par bhi sahi rehte hain?",
+        "`std::list` mein `splice` hai, jo nodes ko bina copy kiye jodta hai. Iterator `where[c]` ko `vector` mein rakho.",
+        "Poore yard ke liye **ek** hi list rakho, har track ke shuru aur ant par ek marker node ke saath. Phir `splice` ko track jaanne ki zaroorat nahi, aur ek hi list ke andar block ke liye bhi constant time hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har track ke liye seedhi list rakho aur har naam liye coach ko sab mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har track ke do markers wali ek list, har coach ka saved iterator aur shed ke liye deque; har command ek splice, insert ya erase hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Coaches 1, 2, 3 track 1 par hain. Block 2..3 track 2 par jaata hai, phir coach 1 coach 2 ke theek peeche aata hai: 2 1 3. Track 1 khaali reh jaata hai."
+            },
+            {
+              "explanation": "Dono coaches shed mein jaate hain. Coach 1 zyada der se wait kar raha tha, to wahi lautta hai aur aage aur peeche wahi hai. Phir wo scrap ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`list` ke elements ko bina dhoondhe aur bina copy kiye kaise hilate hain?",
+        "back": "Har element ka iterator rakho (insert, splice aur doosron ke erase se list iterators nahi tootte) aur `splice` chalao. Ek hi list ke andar range splice bhi O(1) hai."
+      }
+    }
+  }
+}

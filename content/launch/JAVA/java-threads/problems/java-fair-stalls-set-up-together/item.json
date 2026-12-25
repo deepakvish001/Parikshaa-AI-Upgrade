@@ -1,0 +1,578 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-fair-stalls-set-up-together",
+  "version": 1,
+  "title": "Setting up the fair",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1720,
+  "tags": {
+    "topics": [
+      "threads",
+      "concurrency"
+    ],
+    "patterns": [
+      "executor-service",
+      "countdown-latch"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of running dependent tasks on a fixed thread pool without blocking pool threads.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `p`. The second line holds `n` numbers, the parent of each stall. The third line holds `n` numbers, the cost of each stall.",
+  "output_format": "One line with the `n` values in stall order. The value of a stall is `(3 * before + cost) % 1000000007`, computed by `stall.set`.",
+  "constraints": "- `1 ≤ n ≤ 5000`\n- `2 ≤ p ≤ 8`\n- `-1 ≤ parent[i] < n`, and the parents form no cycle\n- `0 ≤ cost[i] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": -1,
+      "max": 4999
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stall."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-waits-inside-the-pool.java"
+      },
+      "expect": "WA",
+      "why": "Submits every stall at once and lets each task wait for its parent, so the pool can fill up with waiting tasks."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-stall-at-a-time.java"
+      },
+      "expect": "WA",
+      "why": "Waits for each stall's Future before submitting the next, so nothing runs side by side."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-first-child-only.java"
+      },
+      "expect": "WA",
+      "why": "A finished stall submits only one of its children, so the others are never set up."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-does-not-wait.java"
+      },
+      "expect": "WA",
+      "why": "Returns right after submitting the roots, without waiting for the work to finish."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-checks-every-millisecond.java"
+      },
+      "expect": "TLE",
+      "why": "The caller looks for newly ready stalls only once a millisecond, so a long chain costs a millisecond a stall."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n-1 0 0 2\n5 1 2 4\n",
+          "expected": "5 16 17 55\n",
+          "explanation": "Stall 0 is worth 5. Stalls 1 and 2 need it: 3*5+1 = 16 and 3*5+2 = 17. Stall 3 needs stall 2: 3*17+4 = 55."
+        },
+        {
+          "input": "5 2\n1 2 -1 -1 3\n1 1 1 2 3\n",
+          "expected": "13 4 1 2 9\n",
+          "explanation": "Stalls 2 and 3 need nothing. Stall 1 follows 2 (3*1+1 = 4), stall 0 follows 1 (3*4+1 = 13) and stall 4 follows 3 (3*2+3 = 9)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n-1\n7\n",
+          "note": "one stall"
+        },
+        {
+          "input": "2 2\n1 -1\n1 2\n",
+          "note": "two stalls, the child listed first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8\n-1 -1 -1\n0 1000000 1000000\n",
+          "note": "eight workers, three stalls"
+        },
+        {
+          "input": "8 2\n1 2 3 4 5 6 7 -1\n1 1 1 1 1 1 1 1\n",
+          "note": "a long chain written backwards, two workers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n4 4 4 4 -1\n1 2 3 4 5\n",
+          "note": "every child before its parent"
+        },
+        {
+          "input": "6 3\n-1 0 0 0 0 0\n9 1 2 3 4 5\n",
+          "note": "a parent with many children"
+        },
+        {
+          "input": "6 2\n2 3 4 5 -1 -1\n1 2 3 4 5 6\n",
+          "note": "two separate chains written backwards"
+        },
+        {
+          "input": "7 2\n-1 -1 -1 -1 -1 -1 -1\n7 6 5 4 3 2 1\n",
+          "note": "no stall needs any other"
+        },
+        {
+          "input": "25 4\n-1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "values pass the modulus"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n-1 0 1 2\n0 0 0 0\n",
+          "note": "every value is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          2,
+          "back"
+        ],
+        [
+          3,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          2,
+          "two"
+        ],
+        [
+          5,
+          7,
+          4,
+          "star"
+        ],
+        [
+          6,
+          8,
+          2,
+          "binary"
+        ],
+        [
+          7,
+          9,
+          3,
+          "flat"
+        ],
+        [
+          8,
+          10,
+          2,
+          "chain"
+        ],
+        [
+          9,
+          8,
+          2,
+          "back"
+        ],
+        [
+          10,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          2,
+          "zero"
+        ],
+        [
+          12,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          4,
+          "two"
+        ],
+        [
+          14,
+          11,
+          2,
+          "star"
+        ],
+        [
+          15,
+          13,
+          3,
+          "binary"
+        ],
+        [
+          16,
+          14,
+          2,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          2,
+          "chain"
+        ],
+        [
+          18,
+          16,
+          8,
+          "mix"
+        ],
+        [
+          19,
+          10,
+          2,
+          "two"
+        ],
+        [
+          20,
+          12,
+          2,
+          "back"
+        ],
+        [
+          21,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          22,
+          2,
+          2,
+          "flat"
+        ],
+        [
+          23,
+          18,
+          4,
+          "mix"
+        ],
+        [
+          24,
+          7,
+          2,
+          "binary"
+        ],
+        [
+          25,
+          17,
+          5,
+          "two"
+        ],
+        [
+          26,
+          19,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          8,
+          "mix"
+        ],
+        [
+          32,
+          5000,
+          2,
+          "flat"
+        ],
+        [
+          33,
+          4999,
+          4,
+          "binary"
+        ],
+        [
+          34,
+          5000,
+          3,
+          "star"
+        ],
+        [
+          35,
+          3000,
+          2,
+          "mix"
+        ],
+        [
+          36,
+          5000,
+          8,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          5000,
+          2,
+          "chain"
+        ],
+        [
+          42,
+          5000,
+          4,
+          "back"
+        ],
+        [
+          43,
+          5000,
+          8,
+          "chain"
+        ],
+        [
+          44,
+          5000,
+          2,
+          "back"
+        ],
+        [
+          45,
+          4999,
+          3,
+          "chain"
+        ],
+        [
+          46,
+          5000,
+          2,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A task that waits inside the pool keeps a worker busy doing nothing. When can a task be handed over instead?",
+    "Submit only the stalls with no parent; let each finished task submit its children.",
+    "Let the calling thread wait on a `CountDownLatch` of `n`, counted down once by every task."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Without threads, set up the roots first and then walk down to the children, level by level."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Submit the roots; each task sets its stall, submits its children and counts down a latch the caller waits on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you run dependent tasks on a small fixed pool without deadlock?",
+    "back": "Never block a pool thread waiting for another task. Submit a task only when it is ready (a finished task submits its followers); only the caller waits."
+  },
+  "related": [
+    "java-farm-sheds-gather-sacks",
+    "java-library-stamp-ring-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ke stall lagana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `p` hain. Doosri line mein `n` numbers hain, har stall ka parent. Teesri line mein `n` numbers hain, har stall ka cost.",
+      "output_format": "Ek line mein stall order mein `n` values. Stall ki value `(3 * before + cost) % 1000000007` hai, jo `stall.set` nikalta hai.",
+      "constraints": "- `1 ≤ n ≤ 5000`\n- `2 ≤ p ≤ 8`\n- `-1 ≤ parent[i] < n`, and the parents form no cycle\n- `0 ≤ cost[i] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stall hamesha hota hai."
+      },
+      "hints": [
+        "Pool ke andar wait karta task ek worker ko bekaar rokta hai. Task kab diya jaaye ki wait karna hi na pade?",
+        "Sirf bina parent wale stalls submit karo; har khatam hua task apne children submit kare.",
+        "Calling thread `n` ke `CountDownLatch` par wait kare, jise har task ek baar count down kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina thread ke pehle roots lagao aur phir level by level children tak jaao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Roots submit karo; har task apna stall lagata hai, children submit karta hai aur latch count down karta hai jis par caller wait karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stall 0 ki value 5. Stall 1 aur 2 ko wo chahiye: 3*5+1 = 16 aur 3*5+2 = 17. Stall 3 ko stall 2 chahiye: 3*17+4 = 55."
+            },
+            {
+              "explanation": "Stall 2 aur 3 ko kuch nahi chahiye. Stall 1, 2 ke baad (3*1+1 = 4), stall 0, 1 ke baad (3*4+1 = 13) aur stall 4, 3 ke baad (3*2+3 = 9)."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chhote fixed pool par dependent tasks bina deadlock ke kaise chalayein?",
+        "back": "Pool thread ko doosre task ke wait mein mat rokko. Task tabhi submit karo jab wo ready ho (khatam task apne agle submit kare); wait sirf caller kare."
+      }
+    }
+  }
+}

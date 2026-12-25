@@ -1,0 +1,743 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-post-office-wall-square-posters",
+  "version": 1,
+  "title": "Fewest square posters for the wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "backtracking",
+      "pruning"
+    ],
+    "patterns": [
+      "square-tiling",
+      "lowest-gap-first",
+      "branch-and-bound"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of covering a post office wall with square posters, with our own limits and tests; covering a rectangle with the fewest squares is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Listing and boards",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`, the number of walls. Each of the next `t` lines has two integers `n` and `m`, the rows and columns of one wall.",
+  "output_format": "For each wall, print the fewest number of posters on its own line.",
+  "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤ n, m ≤ 14`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 14
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 14
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every wall has at least one cell, so every answer is at least 1.",
+    "ties": "Only the number of posters is printed, so different layouts with the same number do not matter."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-square-first.py"
+      },
+      "expect": "WA",
+      "why": "Always sticks the biggest square that fits and cuts the rest the same way, which on a 5 by 6 wall gives 6 posters instead of 5."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-straight-cuts-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Assumes some straight cut always splits the best layout into two smaller walls, which fails on the 11 by 13 wall."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-two-largest-sides.py"
+      },
+      "expect": "WA",
+      "why": "Tries only the two largest sides at each gap to save time, and loses layouts that need a smaller poster there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-pruning-at-all.py"
+      },
+      "expect": "TLE",
+      "why": "Lists every possible layout without stopping a branch that already uses as many posters as the best, which never ends on large walls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n",
+          "expected": "3\n",
+          "explanation": "One poster of side 2 and two posters of side 1 cover the wall. Two posters are not enough."
+        },
+        {
+          "input": "2\n4 4\n5 6\n",
+          "expected": "1\n5\n",
+          "explanation": "A 4 by 4 wall takes one poster. A 5 by 6 wall takes two posters of side 3 and three of side 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one cell"
+        },
+        {
+          "input": "1\n1 2\n",
+          "note": "two cells"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n",
+          "note": "eight walls of one cell"
+        },
+        {
+          "input": "2\n1 6\n6 1\n",
+          "note": "one row and one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 5\n",
+          "note": "greedy takes one square too many"
+        },
+        {
+          "input": "3\n2 2\n3 3\n6 6\n",
+          "note": "squares need no splitting"
+        },
+        {
+          "input": "2\n4 6\n6 4\n",
+          "note": "sides with a common factor"
+        },
+        {
+          "input": "3\n3 4\n4 5\n5 6\n",
+          "note": "consecutive sides"
+        },
+        {
+          "input": "4\n2 6\n3 6\n1 5\n5 5\n",
+          "note": "one side divides the other"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 6\n5 6\n4 5\n",
+          "note": "the largest answers on small walls"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny",
+          4
+        ],
+        [
+          2,
+          "tiny",
+          4
+        ],
+        [
+          3,
+          "tiny",
+          4
+        ],
+        [
+          4,
+          "tiny",
+          4
+        ],
+        [
+          5,
+          "tiny",
+          4
+        ],
+        [
+          6,
+          "tiny",
+          4
+        ],
+        [
+          7,
+          "tiny",
+          4
+        ],
+        [
+          8,
+          "tiny",
+          4
+        ],
+        [
+          9,
+          "tiny",
+          8
+        ],
+        [
+          10,
+          "tiny",
+          8
+        ],
+        [
+          11,
+          "tiny",
+          8
+        ],
+        [
+          12,
+          "tiny",
+          8
+        ],
+        [
+          13,
+          "tiny",
+          2
+        ],
+        [
+          14,
+          "tiny",
+          2
+        ],
+        [
+          15,
+          "tiny",
+          2
+        ],
+        [
+          16,
+          "tiny",
+          6
+        ],
+        [
+          17,
+          "tiny",
+          6
+        ],
+        [
+          18,
+          "tiny",
+          6
+        ],
+        [
+          19,
+          "tiny",
+          8
+        ],
+        [
+          20,
+          "tiny",
+          3
+        ],
+        [
+          21,
+          "tiny",
+          1
+        ],
+        [
+          22,
+          "tiny",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "large",
+          8
+        ],
+        [
+          42,
+          "large",
+          8
+        ],
+        [
+          43,
+          "large",
+          8
+        ],
+        [
+          44,
+          "large",
+          8
+        ],
+        [
+          45,
+          "large",
+          8
+        ],
+        [
+          46,
+          "large",
+          8
+        ],
+        [
+          47,
+          "thin",
+          8
+        ],
+        [
+          48,
+          "thin",
+          8
+        ],
+        [
+          49,
+          "fixed",
+          11,
+          13,
+          13,
+          11,
+          7,
+          6,
+          14,
+          13
+        ],
+        [
+          50,
+          "fixed",
+          14,
+          14,
+          14,
+          1,
+          1,
+          14,
+          9,
+          8,
+          8,
+          9,
+          13,
+          12
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          "fixed",
+          11,
+          13
+        ],
+        [
+          62,
+          "fixed",
+          13,
+          11,
+          7,
+          8,
+          8,
+          9,
+          6,
+          13
+        ],
+        [
+          63,
+          "fixed",
+          14,
+          13,
+          13,
+          12,
+          14,
+          11,
+          13,
+          10,
+          12,
+          11,
+          11,
+          10,
+          14,
+          9,
+          13,
+          6
+        ],
+        [
+          64,
+          "fixed",
+          5,
+          11,
+          11,
+          6,
+          7,
+          13,
+          9,
+          7,
+          10,
+          9,
+          13,
+          14,
+          12,
+          13,
+          11,
+          13
+        ],
+        [
+          65,
+          "fixed",
+          11,
+          13,
+          13,
+          11,
+          14,
+          13,
+          13,
+          14,
+          6,
+          7,
+          7,
+          6,
+          8,
+          7,
+          9,
+          8
+        ],
+        [
+          66,
+          "fixed",
+          14,
+          13,
+          14,
+          13,
+          14,
+          13,
+          14,
+          13,
+          14,
+          13,
+          14,
+          13,
+          14,
+          13,
+          14,
+          13
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Some cell must be covered next. Choose a fixed one, say the lowest empty cell, the leftmost if several.",
+    "That cell must be the lower left corner of a poster. Try each side that fits and go on.",
+    "Keep the best number found. Stop a branch as soon as one more poster cannot beat it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the number of cells",
+      "space": "O(2^(n·m))",
+      "summary": "On a tiny wall, remember for every set of filled cells the fewest posters needed to fill the rest, trying every square at the first empty cell."
+    },
+    {
+      "name": "optimal",
+      "time": "exponential in the worst case, tiny for sides up to 14",
+      "space": "O(m)",
+      "summary": "Keep only the filled height of each column, fill the lowest gap with each square that fits, and cut branches that cannot beat the best. An interviewer may next ask why cutting along straight lines is not enough."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-post-office-wall-squar-run",
+      "kind": "dry-run",
+      "alt": "The first sample, a 3 by 2 wall. A poster of side 2 and then two of side 1 give 3. Other branches cannot beat 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "height",
+          "used",
+          "side",
+          "left",
+          "low",
+          "best"
+        ],
+        "steps": {
+          "put": {
+            "caption": "A poster of side {side} was stuck at column {left} from height {low}; that branch is now fully tried, with best {best}.",
+            "focus": {
+              "layer": "height",
+              "at": "left"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: three posters are enough."
+        },
+        "view": [
+          {
+            "id": "height",
+            "layer": "array",
+            "label": "filled height of each column",
+            "value": "height"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "used",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest squares to cover an n by m rectangle: how do you search?",
+    "back": "Track column heights, fill the lowest leftmost gap with each square that fits, and cut a branch once one more square cannot beat the best."
+  },
+  "related": [
+    "classic-backtracking",
+    "classic-mela-clay-block-pyramid-top"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Deewar ke liye sabse kam square posters",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t` hai, deewaron ki ginti. Agli har `t` line me do integers `n` aur `m` hain, ek deewar ki rows aur columns.",
+      "output_format": "Har deewar ke liye sabse kam posters ki ginti apni line par print karo.",
+      "constraints": "- `1 ≤ t ≤ 8`\n- `1 ≤ n, m ≤ 14`",
+      "statement_rules": {
+        "output_when_empty": "Har deewar me kam se kam ek cell hai, isliye har jawab kam se kam 1 hai.",
+        "ties": "Sirf posters ki ginti print hoti hai, to same ginti wale alag layouts se fark nahi padta."
+      },
+      "hints": [
+        "Agla koi ek cell dhakna hi hai. Ek tay cell chuno, jaise sabse neeche wala khaali cell, kai hon to sabse left wala.",
+        "Wo cell kisi poster ka neeche-left kona hi hoga. Jitni sides fit hoti hain sab try karo aur aage badho.",
+        "Ab tak ka best number rakho. Jaise hi ek aur poster use haraa nahi sakta, wo branch rok do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chhoti deewar par bhare hue cells ke har set ke liye baaki bharne ke sabse kam posters yaad rakho, pehle khaali cell par har square try karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har column ki sirf bhari hui height rakho, sabse neeche wale gap me har fit hone wala square rakho, aur jo branch best ko nahi haraa sakti use kaato. Interviewer aage pooch sakta hai ki seedhi lines se kaatna kaafi kyun nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Side 2 ka ek poster aur side 1 ke do poster deewar dhak dete hain. Do poster kaafi nahi."
+            },
+            {
+              "explanation": "4 by 4 deewar ko ek poster kaafi hai. 5 by 6 deewar ko side 3 ke do aur side 2 ke teen poster lagte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-post-office-wall-squar-run",
+          "alt": "Pehla sample, 3 by 2 deewar. Side 2 ka ek poster aur phir side 1 ke do milkar 3 dete hain. Baaki branches 3 ko nahi haraatin.",
+          "data": {
+            "steps": {
+              "put": {
+                "caption": "Column {left} par height {low} se side {side} ka poster laga tha; wo branch poori try ho gayi, best {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teen posters kaafi hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n by m rectangle ko sabse kam squares se kaise dhakoge?",
+        "back": "Column heights rakho, sabse neeche-left gap me har fit hone wala square rakho, aur jab ek aur square best ko na haraa sake to branch kaato."
+      }
+    }
+  }
+}

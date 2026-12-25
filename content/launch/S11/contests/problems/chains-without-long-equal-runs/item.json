@@ -1,0 +1,833 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "chains-without-long-equal-runs",
+  "version": 1,
+  "title": "Chains without a long run of one link",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2450,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "polynomials"
+    ],
+    "patterns": [
+      "ntt",
+      "power-series-inverse",
+      "run-decomposition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a blacksmith joining links into a chain, with our own tests; counting words with limited runs by a substitution and inverting a power series are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `L`, `c` and `d`. The second line has `d` different integers `a[1], ..., a[d]`.",
+  "output_format": "Print one integer: the number of chains modulo `998244353`.",
+  "constraints": "- `1 ≤ L ≤ 100000`\n- `1 ≤ c ≤ L`\n- `1 ≤ d ≤ L`\n- `1 ≤ a[i] ≤ L`, all `a[i]` different",
+  "constraints_structured": [
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most L"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most L"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most L, all different"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no chain of length L can be made without being weak, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-correction-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes away each run of c+1 equal links once, but does not add back what was taken away twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rule-only-for-smallest.py"
+      },
+      "expect": "WA",
+      "why": "Believes only the shortest link can repeat too often and leaves the other kinds free."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-term-by-term.cpp"
+      },
+      "expect": "TLE",
+      "why": "Fills the series one length at a time against every earlier length, which is about 5 billion steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-state-by-last-link.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps a count for every length, last link and run, far too many states at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 2\n1 2\n",
+          "expected": "2\n",
+          "explanation": "The chains of length 3 are 1+1+1, 1+2 and 2+1. The first has three equal links in a row, more than 2, so 2 remain."
+        },
+        {
+          "input": "5 1 2\n2 3\n",
+          "expected": "2\n",
+          "explanation": "The chains of length 5 are 2+3 and 3+2. Neither has two equal neighbours."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n",
+          "note": "the smallest case"
+        },
+        {
+          "input": "3 1 1\n2\n",
+          "note": "no chain: the only link is too long to fit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n1\n",
+          "note": "two links in a row are already too many"
+        },
+        {
+          "input": "10 10 1\n1\n",
+          "note": "the run limit equals the length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 1\n1\n",
+          "note": "the term added back matters"
+        },
+        {
+          "input": "9 2 2\n1 3\n",
+          "note": "equal neighbours allowed twice but not three times"
+        },
+        {
+          "input": "12 1 2\n4 2\n",
+          "note": "a run of a larger link"
+        },
+        {
+          "input": "10 1 4\n1 2 3 4\n",
+          "note": "compositions with no two equal neighbours"
+        },
+        {
+          "input": "20 20 2\n1 2\n",
+          "note": "no restriction in practice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100 100 1\n3\n",
+          "note": "the only link cannot reach the length"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          3,
+          "random"
+        ],
+        [
+          3,
+          8,
+          1,
+          3,
+          "first"
+        ],
+        [
+          4,
+          9,
+          2,
+          3,
+          "first"
+        ],
+        [
+          5,
+          10,
+          1,
+          5,
+          "first"
+        ],
+        [
+          6,
+          10,
+          3,
+          4,
+          "random"
+        ],
+        [
+          7,
+          12,
+          1,
+          2,
+          "random"
+        ],
+        [
+          8,
+          12,
+          2,
+          2,
+          "first"
+        ],
+        [
+          9,
+          14,
+          1,
+          6,
+          "random"
+        ],
+        [
+          10,
+          15,
+          2,
+          4,
+          "odd"
+        ],
+        [
+          11,
+          15,
+          1,
+          4,
+          "odd"
+        ],
+        [
+          12,
+          16,
+          3,
+          3,
+          "multiples"
+        ],
+        [
+          13,
+          16,
+          1,
+          3,
+          "multiples"
+        ],
+        [
+          14,
+          18,
+          4,
+          5,
+          "random"
+        ],
+        [
+          15,
+          20,
+          1,
+          8,
+          "first"
+        ],
+        [
+          16,
+          20,
+          2,
+          6,
+          "random"
+        ],
+        [
+          17,
+          12,
+          1,
+          3,
+          "exact"
+        ],
+        [
+          18,
+          12,
+          2,
+          4,
+          "exact"
+        ],
+        [
+          19,
+          10,
+          1,
+          1,
+          "first"
+        ],
+        [
+          20,
+          10,
+          2,
+          1,
+          "first"
+        ],
+        [
+          21,
+          8,
+          1,
+          4,
+          "big"
+        ],
+        [
+          22,
+          14,
+          2,
+          7,
+          "big"
+        ],
+        [
+          23,
+          20,
+          5,
+          3,
+          "random"
+        ],
+        [
+          24,
+          18,
+          1,
+          18,
+          "first"
+        ],
+        [
+          25,
+          17,
+          2,
+          17,
+          "first"
+        ],
+        [
+          26,
+          13,
+          13,
+          5,
+          "random"
+        ],
+        [
+          27,
+          22,
+          3,
+          6,
+          "random"
+        ],
+        [
+          28,
+          7,
+          1,
+          7,
+          "first"
+        ],
+        [
+          29,
+          16,
+          7,
+          2,
+          "first"
+        ],
+        [
+          30,
+          24,
+          1,
+          5,
+          "random"
+        ],
+        [
+          31,
+          24,
+          2,
+          3,
+          "random"
+        ],
+        [
+          32,
+          11,
+          1,
+          2,
+          "first"
+        ],
+        [
+          33,
+          6,
+          6,
+          6,
+          "first"
+        ],
+        [
+          34,
+          30,
+          2,
+          10,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          1,
+          100,
+          "random"
+        ],
+        [
+          42,
+          100000,
+          2,
+          1000,
+          "random"
+        ],
+        [
+          43,
+          100000,
+          5,
+          50,
+          "multiples"
+        ],
+        [
+          44,
+          99999,
+          3,
+          30000,
+          "odd"
+        ],
+        [
+          45,
+          65536,
+          1,
+          40000,
+          "random"
+        ],
+        [
+          46,
+          65535,
+          7,
+          200,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          1,
+          100000,
+          "first"
+        ],
+        [
+          52,
+          100000,
+          100000,
+          100000,
+          "first"
+        ],
+        [
+          53,
+          100000,
+          2,
+          100000,
+          "first"
+        ],
+        [
+          54,
+          100000,
+          1,
+          1,
+          "first"
+        ],
+        [
+          55,
+          100000,
+          1,
+          2,
+          "first"
+        ],
+        [
+          56,
+          100000,
+          1,
+          50000,
+          "big"
+        ],
+        [
+          57,
+          100000,
+          3,
+          50000,
+          "odd"
+        ],
+        [
+          58,
+          100000,
+          10,
+          100000,
+          "first"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A plain count over lengths is easy without the rule. The rule speaks about runs, so cut a chain into its longest blocks of equal links.",
+    "Blocks of one kind hold 1 to `c` links, but two neighbouring blocks must differ. Find a weight for each kind so that neighbours no longer need checking.",
+    "With `y = x^a`, each kind gets the term `(y − y^(c+1)) / (1 − y^(c+1))`. Add these terms into `g` and the answer is the coefficient of `x^L` in `1 / (1 − g)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L · d · c)",
+      "space": "O(L · d · c)",
+      "summary": "Count chains by their length, their last link and the length of the last run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L log L)",
+      "space": "O(L)",
+      "summary": "Turn runs into independent terms, one per link length; all their powers add up to L log L work. Then the answer is one coefficient of an inverse power series, found by Newton steps with NTT."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "chains-without-long-equal-runs-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The terms of the two link kinds are filled in, then the inverse series doubles its length until it reaches L.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "size",
+          "f",
+          "x",
+          "step",
+          "have",
+          "inverse"
+        ],
+        "steps": {
+          "plus": {
+            "caption": "A run of link {x} that is allowed to start the term at length {j}.",
+            "focus": {
+              "layer": "f",
+              "at": "j"
+            }
+          },
+          "minus": {
+            "caption": "Length {j} is a multiple of {step}: here the term of link {x} is taken back.",
+            "focus": {
+              "layer": "f",
+              "at": "j"
+            }
+          },
+          "double": {
+            "caption": "Double the number of correct coefficients to {have}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'have'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of chains that are not weak."
+        },
+        "view": [
+          {
+            "id": "f",
+            "layer": "array",
+            "label": "terms of 1 minus g",
+            "value": "f"
+          },
+          {
+            "id": "inverse",
+            "layer": "array",
+            "label": "coefficients of the inverse series",
+            "value": "inverse"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "step",
+              "have"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count sequences where one symbol appears at most c times in a row, with weights. How do you avoid checking neighbours?",
+    "back": "Split into maximal runs. Each symbol of weight y becomes a free term (y − y^(c+1))/(1 − y^(c+1)); the answer is 1/(1 − sum of terms), found with Newton inversion and NTT."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "theatre-show-jobs-no-chain-skips",
+    "boss-chain-depths",
+    "binding-volumes-never-thinner"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek jaisi links ki lambi kataar ke bina chain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `L`, `c` aur `d` hain. Doosri line me `d` alag integers `a[1], ..., a[d]` hain.",
+      "output_format": "Ek integer print karo: chains ki ginti `998244353` se modulo.",
+      "constraints": "- `1 ≤ L ≤ 100000`\n- `1 ≤ c ≤ L`\n- `1 ≤ d ≤ L`\n- `1 ≤ a[i] ≤ L`, saare `a[i]` alag",
+      "statement_rules": {
+        "output_when_empty": "Agar L lambai ki koi chain kamzor hue bina na ban sake to 0 print karo."
+      },
+      "hints": [
+        "Rule ke bina lambaiyon par ginti aasaan hai. Rule runs ki baat karta hai, to chain ko ek jaisi links ke sabse lambe blocks me kaato.",
+        "Ek tarah ke block me 1 se `c` links hoti hain, par padosi blocks alag hone chahiye. Har tarah ko aisa weight do ki padosiyon ko dekhna hi na pade.",
+        "`y = x^a` ke saath har tarah ko term `(y − y^(c+1)) / (1 − y^(c+1))` milta hai. Inhe `g` me jodo; jawab `1 / (1 − g)` me `x^L` ka coefficient hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chains ko lambai, aakhri link aur aakhri run ki lambai se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Runs ko har link lambai ke independent terms me badlo; unki saari powers milakar L log L ka kaam hai. Phir jawab inverse power series ka ek coefficient hai, jo NTT ke saath Newton steps se nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lambai 3 ki chains 1+1+1, 1+2 aur 2+1 hain. Pehli me teen ek jaisi links lagataar hain, 2 se zyada, to 2 bachti hain."
+            },
+            {
+              "explanation": "Lambai 5 ki chains 2+3 aur 3+2 hain. Kisi me do padosi links barabar nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "chains-without-long-equal-runs-run",
+          "alt": "Pehla sample. Do link types ke terms bharte hain, phir inverse series L tak pahunchne tak dugni hoti hai.",
+          "data": {
+            "steps": {
+              "plus": {
+                "caption": "Link {x} ka term lambai {j} par ginti me aaya."
+              },
+              "minus": {
+                "caption": "Lambai {j}, {step} ka multiple hai: yahan link {x} ka term wapas liya gaya."
+              },
+              "double": {
+                "caption": "Sahi coefficients ki ginti badhakar {have} karo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: un chains ki ginti jo kamzor nahi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aisi sequences gino jisme ek symbol lagataar zyada se zyada c baar aaye. Padosiyon ko check karne se kaise bachein?",
+        "back": "Maximal runs me todo. Weight y wala har symbol free term (y − y^(c+1))/(1 − y^(c+1)) ban jaata hai; jawab 1/(1 − terms ka jod) hai, Newton inversion aur NTT se."
+      }
+    }
+  }
+}

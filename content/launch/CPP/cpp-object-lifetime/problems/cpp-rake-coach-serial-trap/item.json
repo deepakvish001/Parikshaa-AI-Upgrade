@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-rake-coach-serial-trap",
+  "version": 1,
+  "title": "Which coach got the number?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "static-members",
+      "copy-constructor",
+      "object-lifetime"
+    ],
+    "patterns": [
+      "method-chaining",
+      "this-pointer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic interview idea of counting objects while temporaries and copies appear.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Classes and objects",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command. \"Last\" is the coach put in the yard most recently and still there.\n\n- `1 s`: put a new coach with `s` seats in the yard.\n- `2 s a b`: run `Coach(s).add(a).add(b).show();` then print `gone`.\n- `3 a`: in a block, copy the last coach to a local, run `local.add(a).show();`, then show the last coach.\n- `4`: remove the last coach from the yard.\n- `5 a`: pass the last coach by value to a function that runs `add(a).show()`; then show the last coach.\n- `6`: print `made` and `alive` as two numbers on one line.\n- `7 i`: put a copy of the i-th yard coach (from 1) in the yard.\n\nFor `3`, `4`, `5` with an empty yard, and for `7` with no i-th coach, print `none`. At the end the yard is emptied, last coach first, and `made alive` is printed.",
+  "output_format": "The log of all lines, in order.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- `1 ≤ s ≤ 1000`\n- `0 ≤ a, b ≤ 1000`\n- `1 ≤ i ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line with `made` and `alive` is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-add-returns-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "add returns a new coach by value, so chaining makes extra copies and changes them instead."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-keeps-serial.cpp"
+      },
+      "expect": "WA",
+      "why": "The copy takes over the serial of its source."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-serial-is-alive.cpp"
+      },
+      "expect": "WA",
+      "why": "The next serial is taken from the number of living coaches, so numbers are used again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walks-the-set.cpp"
+      },
+      "expect": "TLE",
+      "why": "Stores live serials in a set and counts them one by one for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 72 3 5\n6\n",
+          "expected": "+#1 72\n#1=80\n-#1\ngone\n1 0\n1 0\n",
+          "explanation": "One temporary is made; both `add` calls change it, it is shown, and it dies at the end of that statement."
+        },
+        {
+          "input": "3\n1 10\n5 4\n6\n",
+          "expected": "+#1 10\n*#2<#1\n#2=14\n-#2\n#1=10\n2 1\n-#1\n2 0\n",
+          "explanation": "By value means a copy with serial 2; the yard coach keeps its 10 seats, and serial 2 is used up."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n",
+          "note": "only a count"
+        },
+        {
+          "input": "1\n4\n",
+          "note": "remove from an empty yard"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1000 1000 1000\n",
+          "note": "largest seats on a temporary"
+        },
+        {
+          "input": "3\n1 1\n3 0\n5 0\n",
+          "note": "zero added everywhere"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 1\n4\n5 1\n7 1\n",
+          "note": "every command on an empty yard"
+        },
+        {
+          "input": "5\n1 5\n4\n1 5\n4\n6\n",
+          "note": "serials are not used again"
+        },
+        {
+          "input": "4\n1 3\n7 1\n7 2\n6\n",
+          "note": "copy of a copy"
+        },
+        {
+          "input": "3\n1 3\n7 2\n6\n",
+          "note": "i too large"
+        },
+        {
+          "input": "4\n1 9\n3 4\n3 4\n6\n",
+          "note": "change on a local leaves the yard alone"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 2\n6\n6\n6\n",
+          "note": "the same count again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          "temp"
+        ],
+        [
+          10,
+          9,
+          "temp"
+        ],
+        [
+          11,
+          14,
+          "temp"
+        ],
+        [
+          12,
+          6,
+          "value"
+        ],
+        [
+          13,
+          10,
+          "value"
+        ],
+        [
+          14,
+          18,
+          "value"
+        ],
+        [
+          15,
+          7,
+          "clone"
+        ],
+        [
+          16,
+          11,
+          "clone"
+        ],
+        [
+          17,
+          20,
+          "clone"
+        ],
+        [
+          18,
+          8,
+          "pop"
+        ],
+        [
+          19,
+          15,
+          "pop"
+        ],
+        [
+          20,
+          25,
+          "mix"
+        ],
+        [
+          21,
+          25,
+          "value"
+        ],
+        [
+          22,
+          25,
+          "clone"
+        ],
+        [
+          23,
+          29,
+          "mix"
+        ],
+        [
+          24,
+          29,
+          "pop"
+        ],
+        [
+          25,
+          7,
+          "ask"
+        ],
+        [
+          26,
+          16,
+          "ask"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4000,
+          "mix"
+        ],
+        [
+          32,
+          5000,
+          "temp"
+        ],
+        [
+          33,
+          5000,
+          "value"
+        ],
+        [
+          34,
+          8000,
+          "clone"
+        ],
+        [
+          35,
+          8000,
+          "pop"
+        ],
+        [
+          36,
+          10000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "ask"
+        ],
+        [
+          42,
+          50000,
+          "ask"
+        ],
+        [
+          43,
+          50000,
+          "ask"
+        ],
+        [
+          44,
+          48000,
+          "ask"
+        ],
+        [
+          45,
+          46000,
+          "ask"
+        ],
+        [
+          46,
+          20000,
+          "clone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must `add` return so that the second call works on the same coach?",
+    "Return `*this` by reference. Give the copy constructor its own serial.",
+    "Two static integers are enough: one only grows, the other goes up at every birth and down at every death."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the set of live serials and count it one by one for every question; a large yard makes that slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "Two static counters, a copy constructor that takes its own serial, and add returning a reference."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a chain `a.add(1).add(2)` need, and what does a by-value parameter cost?",
+    "back": "add must return `*this` by reference. A by-value parameter runs the copy constructor and dies after the call."
+  },
+  "related": [
+    "cpp-shot-gear-setup-log",
+    "cpp-bank-account-chain-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis coach ko number mila?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai. \"Last\" matlab wo coach jo yard mein sabse haal mein rakha gaya aur abhi wahin hai.\n\n- `1 s`: `s` seats wala naya coach yard mein rakho.\n- `2 s a b`: `Coach(s).add(a).add(b).show();` chalao, phir `gone` print karo.\n- `3 a`: ek block mein last coach ko local mein copy karo, `local.add(a).show();` chalao, phir last coach dikhao.\n- `4`: last coach ko yard se hatao.\n- `5 a`: last coach ko by value ek function ko do jo `add(a).show()` chalata hai; phir last coach dikhao.\n- `6`: ek line mein `made` aur `alive`, do numbers.\n- `7 i`: yard ke i-ve coach (1 se gino) ki copy yard mein rakho.\n\n`3`, `4`, `5` mein yard khali ho, ya `7` mein i-va coach na ho, to `none` print karo. Ant mein yard khali hota hai, last coach pehle, aur `made alive` print hota hai.",
+      "output_format": "Saari lines ka log, order mein.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- `1 ≤ s ≤ 1000`\n- `0 ≤ a, b ≤ 1000`\n- `1 ≤ i ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "`made` aur `alive` wali aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "`add` kya return kare ki doosri call usi coach par chale?",
+        "`*this` ko reference se return karo. Copy constructor ko apna serial do.",
+        "Do static integers kaafi hain: ek sirf badhta hai, doosra har janam par upar aur har maut par neeche."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zinda serials ka set rakho aur har sawaal par ek ek karke gino; bada yard ise dheema kar deta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do static counters, apna serial lene wala copy constructor, aur reference return karne wala add."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek temporary banta hai; dono `add` usi ko badalte hain, wo dikhaya jaata hai aur statement ke ant mein mar jaata hai."
+            },
+            {
+              "explanation": "By value matlab serial 2 wali copy; yard wala coach 10 seats hi rakhta hai, aur serial 2 kharch ho gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`a.add(1).add(2)` chain ko kya chahiye, aur by value parameter ka kharcha kya hai?",
+        "back": "add ko `*this` reference se return karna hai. By value parameter copy constructor chalata hai aur call ke baad marta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-checked-or-unchecked-counter",
+  "version": 1,
+  "title": "The parcel counter's two errors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "checked-exceptions",
+      "unchecked-exceptions",
+      "throws-clause"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic split between checked and unchecked exceptions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and `limit`. Then `q` lines follow, one bag each: the number `k` of parcels and then `k` weights in grams.",
+  "output_format": "One line for each bag: `total T`, or `checked HeavyParcelException: over by D`, or `unchecked BadWeightException: bad weight W`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100000`\n- `1 ≤ k ≤ 10`\n- `-200000 ≤ weight ≤ 200000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": -200000,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bag with at least one parcel.",
+    "ties": "A parcel of exactly `limit` grams is accepted."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-heavy-is-runtime.java"
+      },
+      "expect": "WA",
+      "why": "HeavyParcelException extends RuntimeException, so it is not checked at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-skips-heavy.java"
+      },
+      "expect": "WA",
+      "why": "A heavy parcel is skipped and the bag is priced without it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-extra-slab.java"
+      },
+      "expect": "WA",
+      "why": "An exact multiple of 100 grams is charged one slab too many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 500\n2 100 250\n2 300 620\n3 50 0 900\n",
+          "expected": "total 40\nchecked HeavyParcelException: over by 120\nunchecked BadWeightException: bad weight 0\n",
+          "explanation": "100 g costs 10 and 250 g costs 30. In bag 2 the parcel of 620 g is 120 g too heavy. In bag 3 the weight 0 comes before the heavy one."
+        },
+        {
+          "input": "1 100\n2 100 101\n",
+          "expected": "checked HeavyParcelException: over by 1\n",
+          "explanation": "100 g is allowed, 101 g is over by 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one gram"
+        },
+        {
+          "input": "1 1\n1 0\n",
+          "note": "one zero parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 100000\n1 100000\n1 100001\n",
+          "note": "largest limit and weights"
+        },
+        {
+          "input": "2 100000\n1 200000\n1 -200000\n",
+          "note": "extreme weights"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1000\n1 100\n1 200\n3 101 99 1000\n",
+          "note": "exact multiples of 100"
+        },
+        {
+          "input": "1 10\n3 5 11 -1\n",
+          "note": "heavy before bad"
+        },
+        {
+          "input": "1 10\n3 5 -1 11\n",
+          "note": "bad before heavy"
+        },
+        {
+          "input": "3 50\n1 -3\n1 51\n1 50\n",
+          "note": "a bad bag does not spoil the next"
+        },
+        {
+          "input": "1 300\n4 100 100 100 301\n",
+          "note": "error in the last parcel"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\n1 6\n1 0\n1 7\n1 -7\n",
+          "note": "every bag fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          300,
+          "edge"
+        ],
+        [
+          2,
+          3,
+          100,
+          "edge"
+        ],
+        [
+          3,
+          5,
+          200,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          100,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          1,
+          "edge"
+        ],
+        [
+          6,
+          10,
+          250,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          1000,
+          "edge"
+        ],
+        [
+          8,
+          12,
+          99,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          300,
+          "good"
+        ],
+        [
+          10,
+          9,
+          500,
+          "late"
+        ],
+        [
+          11,
+          15,
+          100,
+          "edge"
+        ],
+        [
+          12,
+          15,
+          700,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          200,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          100000,
+          "good"
+        ],
+        [
+          23,
+          2000,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          100000,
+          "late"
+        ],
+        [
+          32,
+          2000,
+          200,
+          "edge"
+        ],
+        [
+          33,
+          2000,
+          100000,
+          "good"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which kind of exception must a method announce in its header?",
+    "A class that extends `Exception` is checked; one that extends `RuntimeException`, directly or not, is unchecked.",
+    "Add `throws HeavyParcelException` to `bagTotal`, and do not catch anything inside it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total parcels)",
+      "space": "O(1)",
+      "summary": "Check every parcel of the bag in order and stop at the first wrong one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total parcels)",
+      "space": "O(1)",
+      "summary": "Throw from the loop and let the exception travel to the caller, declaring the checked one with throws."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What makes an exception checked, and what must a method do with it?",
+    "back": "It extends Exception but not RuntimeException; a method that lets it out must declare it with throws."
+  },
+  "related": [
+    "java-own-exception-short-balance",
+    "java-catch-blocks-narrow-to-wide"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel counter ke do errors",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur `limit` hain. Phir `q` lines, har ek ek bag: parcels ki ginti `k` aur phir grams mein `k` weights.",
+      "output_format": "Har bag ke liye ek line: `total T`, ya `checked HeavyParcelException: over by D`, ya `unchecked BadWeightException: bad weight W`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100000`\n- `1 ≤ k ≤ 10`\n- `-200000 ≤ weight ≤ 200000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bag hota hai aur usme kam se kam ek parcel.",
+        "ties": "Theek `limit` gram ka parcel accept hota hai."
+      },
+      "hints": [
+        "Kis tarah ki exception ko method ke header mein batana padta hai?",
+        "`Exception` ko extend karne wali class checked hoti hai; `RuntimeException` ko, seedhe ya ghoom kar, extend karne wali unchecked.",
+        "`bagTotal` mein `throws HeavyParcelException` likho, aur uske andar kuch bhi catch mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bag ke har parcel ko order mein check karo aur pehle galat par ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loop se throw karo aur exception ko caller tak jaane do, checked wali ko throws se declare karke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "100 g ke 10 aur 250 g ke 30. Bag 2 mein 620 g ka parcel 120 g zyada hai. Bag 3 mein weight 0 bhaari wale se pehle aata hai."
+            },
+            {
+              "explanation": "100 g chalta hai, 101 g 1 gram zyada hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exception checked kab hoti hai, aur method ko uske saath kya karna padta hai?",
+        "back": "Jab wo Exception ko extend kare par RuntimeException ko nahi; use bahar jaane dene wale method ko throws likhna padta hai."
+      }
+    }
+  }
+}

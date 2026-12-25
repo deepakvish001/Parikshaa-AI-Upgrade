@@ -1,0 +1,193 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-opd-day-sheet",
+  "version": 1,
+  "title": "OPD day sheet: every doctor, even the free ones",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "grouping"
+    ],
+    "patterns": [
+      "left-join-count",
+      "conditional-aggregation"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A hospital closes its books for 31 March 2026. The accounts desk wants one line for **every doctor**, including doctors with no work that day.\n\n**Tables**\n\n`doctors`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `doctor_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n| `department` | TEXT, not null | |\n\n`appointments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `appt_id` | INTEGER, primary key | |\n| `doctor_id` | INTEGER, not null | The doctor |\n| `appt_date` | TEXT, not null | ISO date |\n| `status` | TEXT, not null | `'seen'`, `'missed'` or `'cancelled'` |\n| `fee` | INTEGER | Rupees; NULL means no fee was entered (a free visit) |\n\n**Task:** for appointments dated `'2026-03-31'` only, return `doctor_id`, `name`, `booked` (appointments that are not cancelled), `seen` (appointments with status `'seen'`, with or without a fee) and `collected` (total `fee` of the seen appointments; a NULL fee adds nothing). A `fee` on a missed or cancelled appointment is not counted. A doctor with nothing to count has 0 in all three number columns. Sort by `collected` descending, then `doctor_id` ascending. With no doctors, return no rows.",
+  "schema_sql": "CREATE TABLE doctors (\n  doctor_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  department TEXT NOT NULL\n);\nCREATE TABLE appointments (\n  appt_id INTEGER PRIMARY KEY,\n  doctor_id INTEGER NOT NULL REFERENCES doctors(doctor_id),\n  appt_date TEXT NOT NULL,\n  status TEXT NOT NULL,\n  fee INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Asha', 'ENT'), (2, 'Dr. Bimal', 'Skin'), (3, 'Dr. Chitra', 'Eye');\nINSERT INTO appointments VALUES (1, 1, '2026-03-31', 'seen', 300), (2, 1, '2026-03-31', 'missed', NULL), (3, 1, '2026-03-31', 'seen', 500), (4, 2, '2026-03-31', 'seen', 200), (5, 2, '2026-03-31', 'cancelled', 200), (6, 1, '2026-03-30', 'seen', 300);",
+      "expected": "1\tDr. Asha\t3\t2\t800\n2\tDr. Bimal\t1\t1\t200\n3\tDr. Chitra\t0\t0\t0\n",
+      "explanation": "Dr. Asha has 3 bookings on 31 March, 2 of them seen, for 800 rupees. Dr. Bimal's cancelled visit is not booked and its fee is not counted. Dr. Chitra has no appointment at all, so she shows 0, 0, 0."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO doctors VALUES (11, 'Dr. Esha', 'Bones'), (12, 'Dr. Firoz', 'ENT');\nINSERT INTO appointments VALUES (1, 12, '2026-03-31', 'seen', 500), (2, 12, '2026-03-31', 'seen', 200), (3, 11, '2026-03-31', 'seen', 300);",
+      "expected": "12\tDr. Firoz\t2\t2\t700\n11\tDr. Esha\t1\t1\t300\n",
+      "explanation": "Every doctor here saw patients. Dr. Firoz collected 700 rupees, so he comes before Dr. Esha with 300, although her id is smaller."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "free-visits",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Dev', 'ENT'), (2, 'Dr. Ekta', 'Eye');\nINSERT INTO appointments VALUES (1, 1, '2026-03-31', 'seen', NULL), (2, 1, '2026-03-31', 'seen', NULL), (3, 2, '2026-03-31', 'seen', 0), (4, 2, '2026-03-31', 'missed', 400), (5, 2, '2026-03-31', 'seen', NULL);"
+    },
+    {
+      "id": "equal-collection",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO doctors VALUES (9, 'Dr. Farid', 'ENT'), (4, 'Dr. Geeta', 'Eye'), (6, 'Dr. Harsh', 'Skin'), (2, 'Dr. Indu', 'Skin');\nINSERT INTO appointments VALUES (1, 9, '2026-03-31', 'seen', 300), (2, 4, '2026-03-31', 'seen', 300), (3, 6, '2026-03-31', 'missed', 300);"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Jain', 'ENT'), (2, 'Dr. Jain', 'ENT');\nINSERT INTO appointments VALUES (1, 1, '2026-03-31', 'seen', 200), (2, 1, '2026-03-31', 'seen', 200), (3, 2, '2026-03-31', 'seen', 200), (4, 2, '2026-03-31', 'seen', 200), (5, 2, '2026-03-31', 'missed', NULL);"
+    },
+    {
+      "id": "one-doctor-other-days",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO doctors VALUES (5, 'Dr. Kiran', 'Bones');\nINSERT INTO appointments VALUES (1, 5, '2026-03-30', 'seen', 500), (2, 5, '2026-04-01', 'seen', 500);"
+    },
+    {
+      "id": "month-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Latha', 'ENT'), (2, 'Dr. Mohan', 'Eye'), (3, 'Dr. Nitin', 'Skin'), (4, 'Dr. Om', 'Bones');\nINSERT INTO appointments VALUES (1, 1, '2025-03-31', 'seen', 900), (2, 1, '2026-04-01', 'seen', 900), (3, 2, '2026-03-31', 'cancelled', 300), (4, 2, '2026-03-31', 'cancelled', NULL), (5, 3, '2026-03-31', 'missed', 250), (6, 4, '2026-03-31', 'seen', 150);"
+    },
+    {
+      "id": "big-opd",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 120 900"
+      }
+    },
+    {
+      "id": "bigger-opd",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 300 2000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-prefilter.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-where-or-null.sql"
+      },
+      "why": "The date test is in WHERE, with an IS NULL patch. A doctor whose appointments are all on other days matches rows, none pass, and the doctor disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-cancelled-in-where.sql"
+      },
+      "why": "Removing cancelled rows in WHERE also removes a doctor whose every visit that day was cancelled."
+    },
+    {
+      "src": {
+        "$file": "wrong-seen-counts-fee.sql"
+      },
+      "why": "Counting the fee column skips free visits, whose fee is NULL."
+    }
+  ],
+  "starter": "-- doctor_id, name, booked, seen, collected for every doctor.\n-- Sorted by collected (high first), then doctor_id.\nSELECT doctor_id, name, 0 AS booked, 0 AS seen, 0 AS collected\nFROM doctors\nORDER BY doctor_id;",
+  "hints": [
+    "Every doctor must appear. Which table starts the query, and where should the date test go so that a doctor without a visit that day is not lost?",
+    "Keep the date in `ON`. The status rules differ for each column, so put them inside the aggregates with `CASE`.",
+    "LEFT JOIN on `doctor_id` and `appt_date`, group by doctor, `COUNT(CASE ...)` for the two counts and `COALESCE(SUM(CASE ...), 0)` for the money."
+  ],
+  "approaches": [
+    {
+      "name": "Date in ON, CASE in aggregates",
+      "summary": "Keep every doctor with a LEFT JOIN on doctor and date, then let each aggregate pick its own statuses."
+    },
+    {
+      "name": "Total first, then join",
+      "summary": "Aggregate that day's appointments per doctor in a CTE, LEFT JOIN doctors to it and COALESCE the missing totals to 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "OPD day sheet: har doctor, khaali waale bhi",
+      "stem": "Ek hospital 31 March 2026 ka hisaab band kar raha hai. Accounts desk ko **har doctor** ki ek line chahiye, un doctors ki bhi jinke paas us din koi kaam nahi tha.\n\n**Tables**\n\n`doctors`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `doctor_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `department` | TEXT, not null | |\n\n`appointments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `appt_id` | INTEGER, primary key | |\n| `doctor_id` | INTEGER, not null | Doctor |\n| `appt_date` | TEXT, not null | ISO date |\n| `status` | TEXT, not null | `'seen'`, `'missed'` ya `'cancelled'` |\n| `fee` | INTEGER | Rupaye; NULL matlab koi fee entry nahi hui (free visit) |\n\n**Kaam:** sirf `'2026-03-31'` ki appointments ke liye `doctor_id`, `name`, `booked` (jo appointments cancel nahi hui), `seen` (status `'seen'` wali appointments, fee ho ya na ho) aur `collected` (seen appointments ki total `fee`; NULL fee kuch nahi jodti) return karo. Missed ya cancelled appointment ki `fee` nahi ginte. Jis doctor ke paas ginne ko kuch nahi, uske teeno number columns mein 0 aaye. Pehle `collected` descending, phir `doctor_id` ascending sort karo. Agar koi doctor nahi hai to koi row mat do.",
+      "hints": [
+        "Har doctor aana chahiye. Query kis table se shuru hogi, aur date ka test kahan rakhein ki us din bina visit wala doctor kho na jaaye?",
+        "Date ko `ON` mein rakho. Har column ka status rule alag hai, isliye use aggregates ke andar `CASE` se lagao.",
+        "`doctor_id` aur `appt_date` par LEFT JOIN, doctor se group, dono counts ke liye `COUNT(CASE ...)` aur paise ke liye `COALESCE(SUM(CASE ...), 0)`."
+      ],
+      "approaches": [
+        {
+          "name": "Date in ON, CASE in aggregates",
+          "summary": "LEFT JOIN mein doctor aur date dono ON mein, phir har aggregate apne statuses khud chunta hai."
+        },
+        {
+          "name": "Total first, then join",
+          "summary": "Pehle CTE mein us din ke totals banao, phir doctors se LEFT JOIN karke COALESCE se 0 bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

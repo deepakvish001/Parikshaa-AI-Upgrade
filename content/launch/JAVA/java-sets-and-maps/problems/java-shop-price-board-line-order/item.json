@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-shop-price-board-line-order",
+  "version": 1,
+  "title": "The price board keeps its lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "linked-hash-map",
+      "linked-hash-set"
+    ],
+    "patterns": [
+      "insertion-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a map that remembers insertion order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `post item price`, `drop item`, `renew item`, `price item`, `top k` or `record k`.",
+  "output_format": "For `price`, the number. For `top` and `record`, the entries on one line with single spaces, or `empty`. The other commands print nothing.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `item` is 1 to 8 small letters or digits\n- `1 ≤ price ≤ 100000`\n- `1 ≤ k ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "item",
+      "type": "string"
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `empty` when `top` or `record` has nothing to show."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-repost-moves-down.java"
+      },
+      "expect": "WA",
+      "why": "`post` removes the key before putting it, so a price change sends the line to the bottom."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-renew-puts-again.java"
+      },
+      "expect": "WA",
+      "why": "Putting the same key again keeps its old place, so `renew` moves nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-search-a-list.java"
+      },
+      "expect": "TLE",
+      "why": "The lines are kept in an ArrayList and every command searches it from the top."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\npost tea 10\npost gur 40\npost soap 25\ntop 3\nprice gur\n",
+          "expected": "tea=10 gur=40 soap=25\n40\n",
+          "explanation": "The lines are in the order of posting, and gur costs 40."
+        },
+        {
+          "input": "6\npost tea 10\npost gur 40\npost tea 12\ntop 2\ndrop tea\nrecord 2\n",
+          "expected": "tea=12 gur=40\ntea gur\n",
+          "explanation": "Posting tea again changes its price but not its line. After the drop, tea is still first in the record."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntop 1\n",
+          "note": "nothing posted"
+        },
+        {
+          "input": "1\nprice tea\n",
+          "note": "unknown item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npost abcd1234 100000\ntop 5\nrecord 5\n",
+          "note": "largest price, longest name, k of 5 on a short board"
+        },
+        {
+          "input": "9\npost a 1\npost b 1\npost c 1\npost d 1\npost e 1\npost f 1\npost g 1\ntop 5\nrecord 5\n",
+          "note": "seven lines, k of 5"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\npost a 1\npost b 2\npost c 3\npost a 9\ntop 3\n",
+          "note": "repost keeps the line"
+        },
+        {
+          "input": "5\npost a 1\npost b 2\npost c 3\nrenew a\ntop 3\n",
+          "note": "renew moves the first line down"
+        },
+        {
+          "input": "7\npost a 1\npost b 2\ndrop a\npost a 3\ntop 2\nrecord 2\nprice a\n",
+          "note": "drop then post again goes to the bottom, record unchanged"
+        },
+        {
+          "input": "6\ndrop a\nrenew a\ntop 5\nrecord 5\nprice a\npost a 1\n",
+          "note": "drop and renew of unknown items"
+        },
+        {
+          "input": "6\npost a 1\npost b 2\ndrop a\ndrop b\ntop 2\nrecord 2\n",
+          "note": "board emptied, record still full"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npost a 1\nrenew a\ndrop a\n",
+          "note": "nothing is printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "few"
+        ],
+        [
+          3,
+          12,
+          "renew"
+        ],
+        [
+          4,
+          15,
+          "mix"
+        ],
+        [
+          5,
+          18,
+          "few"
+        ],
+        [
+          6,
+          20,
+          "renew"
+        ],
+        [
+          7,
+          25,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "few"
+        ],
+        [
+          9,
+          30,
+          "renew"
+        ],
+        [
+          10,
+          35,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          "few"
+        ],
+        [
+          13,
+          45,
+          "renew"
+        ],
+        [
+          14,
+          50,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          14,
+          "few"
+        ],
+        [
+          17,
+          22,
+          "renew"
+        ],
+        [
+          18,
+          28,
+          "mix"
+        ],
+        [
+          19,
+          55,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          "large"
+        ],
+        [
+          22,
+          40000,
+          "renew"
+        ],
+        [
+          23,
+          40000,
+          "mix"
+        ],
+        [
+          24,
+          40000,
+          "few"
+        ],
+        [
+          25,
+          40000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "lastrenew",
+          "nobrute"
+        ],
+        [
+          32,
+          60000,
+          "lastprice",
+          "nobrute"
+        ],
+        [
+          33,
+          60000,
+          "lastdrop",
+          "nobrute"
+        ],
+        [
+          34,
+          59999,
+          "lastrenew",
+          "nobrute"
+        ],
+        [
+          35,
+          59999,
+          "lastprice",
+          "nobrute"
+        ],
+        [
+          36,
+          58000,
+          "lastdrop",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need both things at once: find an item by name, and walk the lines from the top.",
+    "`LinkedHashMap` keeps keys in the order they were first put; `LinkedHashSet` does the same for a set.",
+    "Putting an existing key again does not move it. To move it, `remove` it and `put` it back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the lines in a plain list and search it for every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A `LinkedHashMap` for the board and a `LinkedHashSet` for the record; renewing is remove then put."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to the order of a `LinkedHashMap` when you `put` a key that is already there?",
+    "back": "Nothing: the key keeps its place and only the value changes. To move it to the end, `remove` it and `put` it again."
+  },
+  "related": [
+    "java-fair-stall-nearest-finder",
+    "java-hospital-medicine-expiry-watch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Price board ki lines",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `post item price`, `drop item`, `renew item`, `price item`, `top k` ya `record k` hai.",
+      "output_format": "`price` ke liye number. `top` aur `record` ke liye entries ek line mein single space ke saath, ya `empty`. Baaki commands kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `item` is 1 to 8 small letters or digits\n- `1 ≤ price ≤ 100000`\n- `1 ≤ k ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "`top` ya `record` mein dikhane ko kuch na ho to `empty` print karo."
+      },
+      "hints": [
+        "Dono cheezein chahiye: naam se item dhoondhna, aur lines upar se padhna.",
+        "`LinkedHashMap` keys ko pehli baar daalne ke order mein rakhta hai; `LinkedHashSet` set ke liye yahi karta hai.",
+        "Maujood key dobara daalne se wo nahi khisakti. Khiskane ke liye use `remove` karke `put` karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines ko saadi list mein rakho aur har command par usmein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Board ke liye `LinkedHashMap`, record ke liye `LinkedHashSet`; renew matlab remove phir put."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lines posting ke order mein hain, aur gur ka price 40 hai."
+            },
+            {
+              "explanation": "Tea dobara post karne se price badalta hai, line nahi. Drop ke baad bhi record mein tea pehla hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`LinkedHashMap` mein pehle se maujood key ko `put` karne par order ka kya hota hai?",
+        "back": "Kuch nahi: key apni jagah rehti hai, sirf value badalti hai. Ant mein le jaane ke liye `remove` karke phir `put` karo."
+      }
+    }
+  }
+}

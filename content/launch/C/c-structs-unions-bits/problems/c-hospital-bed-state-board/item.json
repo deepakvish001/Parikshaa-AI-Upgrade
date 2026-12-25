@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-hospital-bed-state-board",
+  "version": 1,
+  "title": "The bed status board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "enum",
+      "typedef"
+    ],
+    "patterns": [
+      "enum",
+      "switch-case",
+      "state-machine"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a small state machine written with an enum.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` lines follow, each with an event letter and a bed number.",
+  "output_format": "For every event one line: the new state of that bed, followed by ` refused` if the event was refused. Then `STATE_COUNT` lines in the order of the enum, each with a state name and the number of beds in it.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ bed ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "bed",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event, and all four count lines are printed, also for a count of zero."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-repair-only-free.c"
+      },
+      "expect": "WA",
+      "why": "A bed that is being cleaned cannot be sent for repair."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-open-goes-free.c"
+      },
+      "expect": "WA",
+      "why": "An opened bed becomes free without being cleaned first."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-admit-any-not-taken.c"
+      },
+      "expect": "WA",
+      "why": "Admits a patient to any bed that is not taken, also a dirty or closed one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\na 1\na 1\nd 1\nr 2\n",
+          "expected": "TAKEN\nTAKEN refused\nCLEANING\nCLOSED\nFREE 0\nTAKEN 0\nCLEANING 1\nCLOSED 1\n",
+          "explanation": "Bed 1 is admitted once; the second admit is refused. It is discharged and now waits for cleaning. Bed 2 goes for repair."
+        },
+        {
+          "input": "1 3\nr 1\na 1\no 1\n",
+          "expected": "CLOSED\nCLOSED refused\nCLEANING\nFREE 0\nTAKEN 0\nCLEANING 1\nCLOSED 0\n",
+          "explanation": "The closed bed cannot take a patient. Opening it sends it to cleaning first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 1\n",
+          "note": "one bed, one admit"
+        },
+        {
+          "input": "1 1\nd 1\n",
+          "note": "one refused event"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100 1\na 100\n",
+          "note": "the last bed"
+        },
+        {
+          "input": "1 4\na 1\nd 1\nr 1\no 1\n",
+          "note": "repair from cleaning"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\na 1\nd 1\nc 1\na 1\nd 1\nc 1\n",
+          "note": "the whole cycle twice"
+        },
+        {
+          "input": "5 5\na 1\nd 2\nc 3\nr 4\no 5\n",
+          "note": "every event on a free bed"
+        },
+        {
+          "input": "1 6\na 1\na 1\nc 1\nr 1\no 1\nd 1\n",
+          "note": "every event on a taken bed"
+        },
+        {
+          "input": "1 6\nr 1\na 1\nd 1\nc 1\nr 1\no 1\n",
+          "note": "every event on a closed bed"
+        },
+        {
+          "input": "1 4\nr 1\no 1\na 1\nc 1\n",
+          "note": "open then admit without cleaning"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nd 1\nc 2\no 3\nd 3\n",
+          "note": "all refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "good"
+        ],
+        [
+          2,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          10,
+          "bad"
+        ],
+        [
+          4,
+          2,
+          12,
+          "good"
+        ],
+        [
+          5,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          15,
+          "bad"
+        ],
+        [
+          7,
+          1,
+          15,
+          "one"
+        ],
+        [
+          8,
+          4,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          20,
+          "good"
+        ],
+        [
+          10,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          20,
+          "bad"
+        ],
+        [
+          12,
+          5,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          30,
+          "good"
+        ],
+        [
+          14,
+          3,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          2000,
+          "good"
+        ],
+        [
+          23,
+          99,
+          2000,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          100,
+          2000,
+          "one"
+        ],
+        [
+          33,
+          3,
+          2000,
+          "good"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An enum gives numbers 0, 1, 2, ... to the names in the order you write them.",
+    "In `applyEvent`, look at the event letter and then check the present state of the bed.",
+    "A `switch` on the event, with an `if` inside each case, is enough; write through the pointer with `*bed`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q + n)",
+      "space": "O(n)",
+      "summary": "Keep each bed as a text and compare strings for every rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + n)",
+      "space": "O(n)",
+      "summary": "An enum gives every state a name; a switch on the event changes the state only from the allowed ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What numbers do the names of a C enum get, and what is a last name like STATE_COUNT for?",
+    "back": "They count 0, 1, 2, ... in the order written, so a last extra name equals the number of names and can bound a loop or an array."
+  },
+  "related": [
+    "c-lost-and-found-claim-slips",
+    "c-patient-card-in-bits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bed status board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `q` lines hain, har ek mein event ka letter aur bed number.",
+      "output_format": "Har event ke liye ek line: us bed ki nayi state, aur event refuse hua ho to uske baad ` refused`. Phir enum ke order mein `STATE_COUNT` lines, har ek mein state ka naam aur us state ke beds ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ bed ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hamesha hota hai, aur chaaron ginti wali lines print hoti hain, zero ho tab bhi."
+      },
+      "hints": [
+        "Enum naamon ko usi order mein 0, 1, 2, ... numbers deta hai jis order mein tum likhte ho.",
+        "`applyEvent` mein pehle event ka letter dekho, phir bed ki abhi ki state check karo.",
+        "Event par ek `switch`, har case mein ek `if`, kaafi hai; pointer se `*bed` mein likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bed ko text ki tarah rakho aur har rule ke liye strings compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Enum har state ko ek naam deta hai; event par switch sirf allowed state se hi state badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bed 1 par ek baar admit hota hai; doosra admit refuse hota hai. Phir discharge hota hai aur cleaning ka wait karta hai. Bed 2 repair mein jaata hai."
+            },
+            {
+              "explanation": "Closed bed par patient nahi aa sakta. Open karne par wo pehle cleaning mein jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C enum ke naamon ko kaunse numbers milte hain, aur ant mein STATE_COUNT jaisa naam kis kaam ka hai?",
+        "back": "Likhne ke order mein 0, 1, 2, ..., isliye aakhri extra naam naamon ki ginti ke barabar hota hai aur loop ya array ki limit ban sakta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,707 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dividing-the-panchayat-field",
+  "version": 1,
+  "title": "Dividing the panchayat field",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "geometry",
+      "two-pointers"
+    ],
+    "patterns": [
+      "two-pointers-on-convex-polygon",
+      "shoelace-prefix",
+      "exact-integer-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a panchayat splitting a field between two families, with our own numbers and tests; shoelace prefix sums with two pointers is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `D`. Each of the next `n` lines has two integers `x[i]` and `y[i]`.",
+  "output_format": "Print one integer: the number of accepted walls.",
+  "constraints": "- `4 ≤ n ≤ 4·10^4`\n- `0 ≤ D ≤ 10^15`\n- `-10^7 ≤ x[i], y[i] ≤ 10^7`\n- The points are the corners of a strictly convex polygon in anticlockwise order.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 4,
+      "max": 40000
+    },
+    {
+      "name": "D",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -10000000,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no wall is accepted, print 0.",
+    "ties": "A difference of exactly D is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-limit.cpp"
+      },
+      "expect": "WA",
+      "why": "Rejects a wall whose two areas differ by exactly D."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-doubling.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares the difference of doubled areas with D instead of 2D."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sides-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets the second stone be a neighbour of the first, so sides of the field are counted as walls."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-integers.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies coordinates in 32-bit integers, which overflows on large fields."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair of stones, about 800 million walls at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1\n0 0\n4 0\n4 4\n0 4\n",
+          "expected": "2\n",
+          "explanation": "The field is a square. Both diagonals cut it into two equal halves of area 8, so the difference is 0 and both walls are accepted."
+        },
+        {
+          "input": "5 6\n0 0\n4 0\n5 3\n2 5\n0 2\n",
+          "expected": "2\n",
+          "explanation": "The field has area 17.5. Only two walls give a difference of at most 6: from stone 1 to stone 3 (pieces 6 and 11.5, difference 5.5) and from stone 3 to stone 5 (pieces 6.5 and 11, difference 4.5)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0\n0 0\n1 0\n1 1\n0 1\n",
+          "note": "a tiny square"
+        },
+        {
+          "input": "4 0\n0 0\n5 0\n1 1\n0 1\n",
+          "note": "four corners, no wall fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0\n-10000000 -10000000\n10000000 -10000000\n10000000 10000000\n-10000000 10000000\n",
+          "note": "the largest square"
+        },
+        {
+          "input": "5 1000000000000000\n-10000000 -10000000\n10000000 -10000000\n10000000 0\n0 10000000\n-10000000 10000000\n",
+          "note": "huge D accepts every wall"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 0\n1 0\n3 0\n4 2\n3 4\n1 4\n0 2\n",
+          "note": "a regular looking hexagon"
+        },
+        {
+          "input": "4 1\n0 0\n3 0\n2 1\n0 1\n",
+          "note": "pieces of 1.5 and 1, both walls fit"
+        },
+        {
+          "input": "4 0\n0 0\n3 0\n2 1\n0 1\n",
+          "note": "the same field with no difference allowed"
+        },
+        {
+          "input": "4 3\n0 0\n100 0\n101 1\n1 1\n",
+          "note": "a needle shaped field"
+        },
+        {
+          "input": "5 10\n0 0\n2 0\n10000000 9999999\n1 3\n0 2\n",
+          "note": "one very far corner"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n0 0\n4 0\n5 3\n2 5\n0 2\n",
+          "note": "nothing accepted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "symmetric",
+          "exact"
+        ],
+        [
+          2,
+          4,
+          "symmetric",
+          "zero"
+        ],
+        [
+          3,
+          5,
+          "symmetric",
+          "exact"
+        ],
+        [
+          4,
+          5,
+          "symmetric",
+          "below"
+        ],
+        [
+          5,
+          6,
+          "symmetric",
+          "zero"
+        ],
+        [
+          6,
+          6,
+          "symmetric",
+          "exact"
+        ],
+        [
+          7,
+          7,
+          "symmetric",
+          "exact"
+        ],
+        [
+          8,
+          7,
+          "symmetric",
+          "half"
+        ],
+        [
+          9,
+          8,
+          "symmetric",
+          "zero"
+        ],
+        [
+          10,
+          8,
+          "symmetric",
+          "below"
+        ],
+        [
+          11,
+          8,
+          "flat",
+          "exact"
+        ],
+        [
+          12,
+          9,
+          "symmetric",
+          "exact"
+        ],
+        [
+          13,
+          9,
+          "flat",
+          "below"
+        ],
+        [
+          14,
+          10,
+          "symmetric",
+          "zero"
+        ],
+        [
+          15,
+          10,
+          "symmetric",
+          "exact"
+        ],
+        [
+          16,
+          11,
+          "symmetric",
+          "half"
+        ],
+        [
+          17,
+          12,
+          "symmetric",
+          "zero"
+        ],
+        [
+          18,
+          12,
+          "flat",
+          "exact"
+        ],
+        [
+          19,
+          14,
+          "symmetric",
+          "below"
+        ],
+        [
+          20,
+          16,
+          "symmetric",
+          "exact"
+        ],
+        [
+          21,
+          21,
+          "symmetric",
+          "exact"
+        ],
+        [
+          22,
+          24,
+          "symmetric",
+          "zero"
+        ],
+        [
+          23,
+          31,
+          "flat",
+          "half"
+        ],
+        [
+          24,
+          40,
+          "symmetric",
+          "exact"
+        ],
+        [
+          25,
+          9,
+          "huge",
+          "exact"
+        ],
+        [
+          26,
+          12,
+          "huge",
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "symmetric",
+          "exact"
+        ],
+        [
+          42,
+          40000,
+          "symmetric",
+          "half"
+        ],
+        [
+          43,
+          40000,
+          "flat",
+          "exact"
+        ],
+        [
+          44,
+          39999,
+          "symmetric",
+          "exact"
+        ],
+        [
+          45,
+          40000,
+          "symmetric",
+          "below"
+        ],
+        [
+          46,
+          39999,
+          "flat",
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          "huge",
+          "zero"
+        ],
+        [
+          52,
+          40000,
+          "huge",
+          "exact"
+        ],
+        [
+          53,
+          40000,
+          "huge",
+          "all"
+        ],
+        [
+          54,
+          39999,
+          "huge",
+          "half"
+        ],
+        [
+          55,
+          40000,
+          "symmetric",
+          "all"
+        ],
+        [
+          56,
+          40000,
+          "symmetric",
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Twice the area of a polygon with integer corners is an integer. Work with doubled areas and never divide.",
+    "Fix one end of the wall. As the other end moves anticlockwise, the piece on one side only grows.",
+    "So the accepted other ends form one block. Move two pointers for its start and end; they only move forward when the first end moves forward."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Fix the first stone, walk the second one around and keep the doubled area of the piece as you go."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Prefix shoelace sums give the doubled area between two stones at once; two pointers keep the first and the past-the-last accepted second stone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "dividing-the-panchayat-field-run",
+      "kind": "dry-run",
+      "alt": "The first sample, a square. Each stone sees one accepted wall, so the total of 4 is halved to 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "start",
+          "end",
+          "count",
+          "total"
+        ],
+        "steps": {
+          "block": {
+            "caption": "From stone {i} the accepted other ends are positions {start} to {end} minus one: {end - start} walls. Running count {count} (each wall is seen twice).",
+            "focus": {
+              "layer": "vars",
+              "at": "'i'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Half of the count is printed: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "x",
+            "layer": "array",
+            "label": "x of each stone",
+            "value": "x"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "start",
+              "end",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count diagonals of a convex polygon whose two pieces differ in area by at most D.",
+    "back": "Use doubled areas and shoelace prefix sums. For a fixed first vertex the area grows with the second, so two pointers move forward only. Count each diagonal twice, then halve. O(n)."
+  },
+  "related": [
+    "handshakes-big",
+    "retiring-room-nearest-wanted-number-queue",
+    "chessboard-squares-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Panchayat ke khet ka bantwara",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `D` hain. Agli `n` lines me har ek me do integers `x[i]` aur `y[i]` hain.",
+      "output_format": "Ek integer print karo: maani jaane wali deewaron ki ginti.",
+      "constraints": "- `4 ≤ n ≤ 4·10^4`\n- `0 ≤ D ≤ 10^15`\n- `-10^7 ≤ x[i], y[i] ≤ 10^7`\n- Points ek strictly convex polygon ke kone hain, anticlockwise kram me.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi deewar nahi maani jaati, to 0 print karo.",
+        "ties": "Theek D ka fark maana jata hai."
+      },
+      "hints": [
+        "Integer konon wale polygon ka do guna area integer hota hai. Doubled area se kaam karo aur kabhi divide mat karo.",
+        "Deewar ka ek sira fix karo. Doosra sira anticlockwise aage badhta hai to ek taraf ka tukda sirf badhta hai.",
+        "Isliye maane jaane wale doosre sire ek lagataar block banate hain. Uske shuru aur ant ke liye do pointers chalao; pehla sira aage badhne par wo sirf aage badhte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehla patthar fix karo, doosre ko ghumao aur saath saath tukde ka doubled area jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shoelace ke prefix sums se do pattharon ke beech ka doubled area turant milta hai; do pointers pehle aur aakhri ke baad wale maane gaye doosre patthar ko rakhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khet ek square hai. Dono diagonals use area 8 ke do barabar hisson me kaatte hain, to fark 0 hai aur dono deewarein maani jaati hain."
+            },
+            {
+              "explanation": "Khet ka area 17.5 hai. Sirf do deewaron ka fark 6 tak hai: patthar 1 se 3 (tukde 6 aur 11.5, fark 5.5) aur patthar 3 se 5 (tukde 6.5 aur 11, fark 4.5)."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dividing-the-panchayat-field-run",
+          "alt": "Pehla sample, ek square. Har patthar se ek deewar maani jaati hai, to total 4 ka aadha 2 hota hai.",
+          "data": {
+            "steps": {
+              "block": {
+                "caption": "Patthar {i} se maane gaye doosre sire positions {start} se {end} se pehle tak hain: {end - start} deewarein. Ab tak count {count} (har deewar do baar dikhti hai)."
+              }
+            },
+            "end": {
+              "caption": "Count ka aadha print hota hai: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Convex polygon ke wo diagonals gino jinke do tukdon ke area ka fark D se zyada nahi.",
+        "back": "Doubled area aur shoelace prefix sums lo. Pehla vertex fix ho to area doosre ke saath badhta hai, isliye do pointers sirf aage chalte hain. Har diagonal do baar ginta hai, ant me aadha karo. O(n)."
+      }
+    }
+  }
+}

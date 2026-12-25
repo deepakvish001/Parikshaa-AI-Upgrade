@@ -1,0 +1,513 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-library-printer-pages-in-window",
+  "version": 1,
+  "title": "The library printer's page limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "rate-limiting"
+    ],
+    "patterns": [
+      "sliding-window",
+      "check-then-act",
+      "monitor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic sliding window rate limiter, weighted by pages and called from many threads.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `limit`, `window` and `q`. Each of the next `q` lines holds `t p k`: at time `t`, `k` threads call `allow(p)` together. The times never decrease.",
+  "output_format": "For every line of input two numbers: how many of the `k` calls returned `true`, and `book.pages()` after all of them.",
+  "constraints": "- `1 ≤ limit ≤ 10^6`\n- `1 ≤ window ≤ 10^9`\n- `1 ≤ q ≤ 60`\n- `0 ≤ t ≤ 10^12`\n- `1 ≤ p ≤ 10^6`\n- `1 ≤ k ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "t",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line.",
+    "ties": "A request written exactly window milliseconds ago no longer counts."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-nothing-is-locked.java"
+      },
+      "expect": "WA",
+      "why": "Checks and writes without a lock, so threads that arrive together all see the same room."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-locks-only-the-write.java"
+      },
+      "expect": "WA",
+      "why": "Only the write is inside the lock; the check before it can be passed by several threads."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-ms-too-long.java"
+      },
+      "expect": "WA",
+      "why": "A request exactly window milliseconds old is still counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-removes-one-only.java"
+      },
+      "expect": "WA",
+      "why": "Removes at most one expired request per call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 10 4\n0 2 4\n5 1 3\n10 3 1\n11 3 1\n",
+          "expected": "2 4\n1 5\n1 4\n0 4\n",
+          "explanation": "Four ask for 2 pages: two fit. At 5 one page is left. At 10 the requests of time 0 are gone, so 1 page stays and 3 fit. At 11 nothing fits."
+        },
+        {
+          "input": "3 5 3\n2 4 2\n2 3 1\n7 1 8\n",
+          "expected": "0 0\n1 3\n3 3\n",
+          "explanation": "4 pages are more than the limit. 3 pages fit, and 5 ms later they no longer count, so three single pages fit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0 1 1\n",
+          "note": "one page allowed"
+        },
+        {
+          "input": "1 1 1\n0 2 1\n",
+          "note": "too big for the printer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 1000000000 2\n999999000000 1000000 1\n1000000000000 1000000 1\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1 1000000000 3\n0 1 8\n0 1 8\n1000000000 1 8\n",
+          "note": "crowd at a limit of one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 10 3\n0 4 2\n9 1 1\n10 4 2\n",
+          "note": "one ms before the window ends"
+        },
+        {
+          "input": "6 3 6\n0 1 1\n0 1 1\n0 1 1\n1 1 3\n3 6 1\n4 6 2\n",
+          "note": "several old entries leave together"
+        },
+        {
+          "input": "5 4 5\n0 3 1\n1 3 4\n2 2 1\n4 3 1\n4 1 1\n",
+          "note": "refused requests cost nothing"
+        },
+        {
+          "input": "10 2 4\n0 3 8\n0 3 8\n0 1 8\n2 3 8\n",
+          "note": "same time again and again"
+        },
+        {
+          "input": "2 1 4\n0 1 5\n1 1 5\n2 2 3\n3 1 1\n",
+          "note": "window of one ms"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 3\n0 2 8\n1 3 1\n9 5 4\n",
+          "note": "nothing ever fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "unit"
+        ],
+        [
+          3,
+          6,
+          "edge"
+        ],
+        [
+          4,
+          6,
+          "gap"
+        ],
+        [
+          5,
+          8,
+          "single"
+        ],
+        [
+          6,
+          8,
+          "crowd"
+        ],
+        [
+          7,
+          8,
+          "frozen"
+        ],
+        [
+          8,
+          9,
+          "edge"
+        ],
+        [
+          9,
+          9,
+          "gap"
+        ],
+        [
+          10,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          "unit"
+        ],
+        [
+          12,
+          12,
+          "edge"
+        ],
+        [
+          13,
+          12,
+          "gap"
+        ],
+        [
+          14,
+          12,
+          "single"
+        ],
+        [
+          15,
+          10,
+          "crowd"
+        ],
+        [
+          16,
+          8,
+          "mix"
+        ],
+        [
+          17,
+          7,
+          "edge"
+        ],
+        [
+          18,
+          7,
+          "gap"
+        ],
+        [
+          19,
+          6,
+          "frozen"
+        ],
+        [
+          20,
+          5,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "mix"
+        ],
+        [
+          22,
+          60,
+          "big"
+        ],
+        [
+          23,
+          60,
+          "edge"
+        ],
+        [
+          24,
+          60,
+          "gap"
+        ],
+        [
+          25,
+          60,
+          "unit"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "crowd"
+        ],
+        [
+          32,
+          60,
+          "edge"
+        ],
+        [
+          33,
+          60,
+          "gap"
+        ],
+        [
+          34,
+          60,
+          "single"
+        ],
+        [
+          35,
+          60,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What goes wrong if two threads both see room before either of them writes?",
+    "Removing old entries, checking the sum and writing must be one indivisible step.",
+    "Make `allow` synchronized; drop with a `while` loop as long as `now - oldestTime() >= window`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k * n)",
+      "space": "O(n)",
+      "summary": "Keep every granted request for ever and add up those inside the window at each call; right, but the list only grows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) amortized per call",
+      "space": "O(limit)",
+      "summary": "Under one lock drop the expired entries from the front, compare the sum with the limit and write."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is a rate limiter not safe just because its list is thread safe?",
+    "back": "Removing old entries, checking the total and writing are three steps; one lock must cover all of them."
+  },
+  "related": [
+    "java-speed-guns-one-board",
+    "java-tatkal-seats-two-windows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library printer ki page limit",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `limit`, `window` aur `q` hain. Agli `q` lines mein `t p k` hai: time `t` par `k` threads ek saath `allow(p)` call karte hain. Time kabhi ghatta nahi.",
+      "output_format": "Input ki har line ke liye do numbers: `k` calls mein se kitni ne `true` diya, aur sab ke baad `book.pages()`.",
+      "constraints": "- `1 ≤ limit ≤ 10^6`\n- `1 ≤ window ≤ 10^9`\n- `1 ≤ q ≤ 60`\n- `0 ≤ t ≤ 10^12`\n- `1 ≤ p ≤ 10^6`\n- `1 ≤ k ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai.",
+        "ties": "Theek window milliseconds pehle likhi request ab ginti mein nahi."
+      },
+      "hints": [
+        "Agar do threads dono jagah dekh len jab tak kisi ne likha na ho, to kya galat hoga?",
+        "Purani entries hatana, jod check karna aur likhna ek na tootne wala step hona chahiye.",
+        "`allow` ko synchronized banao; jab tak `now - oldestTime() >= window` ho `while` loop se hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har manzoor request hamesha rakho aur har call par window wali jodo; sahi hai, par list badhti hi jaati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek lock ke andar aage se purani entries hatao, jod ko limit se milao aur likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar log 2 pages maangte hain: do fit hote hain. 5 par ek page bacha. 10 par time 0 wali requests gayi, 1 page bacha aur 3 fit. 11 par kuch fit nahi."
+            },
+            {
+              "explanation": "4 pages limit se zyada hain. 3 pages fit, aur 5 ms baad ginti mein nahi, to teen single pages fit."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "List thread safe ho to bhi rate limiter safe kyun nahi?",
+        "back": "Purani entry hatana, total check karna aur likhna teen step hain; ek lock ko teeno ko dhakna hai."
+      }
+    }
+  }
+}

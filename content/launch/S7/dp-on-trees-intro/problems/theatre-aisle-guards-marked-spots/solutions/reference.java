@@ -17,7 +17,7 @@ public class Main {
             long relies = need[v] == 1 ? far : none[v];
             here[p] += Math.min(here[v], Math.min(below[v], none[v]));
             below[p] = Math.min(below[p] + Math.min(here[v], Math.min(below[v], relies)), none[p] + here[v]);  // viz: merge
-            none[p] += Math.min(below[v], relies);
+            none[p] = Math.min(far, none[p] + Math.min(below[v], relies));  // stays at far: many children would overflow
         }
         long best = Math.min(here[1], below[1]);
         return need[1] == 1 ? best : Math.min(best, none[1]);

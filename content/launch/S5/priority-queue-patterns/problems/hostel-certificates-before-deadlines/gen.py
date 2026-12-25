@@ -4,7 +4,10 @@
 #        tight (deadlines close to the running total of a random order: many swaps happen),
 #        early (long courses with early deadlines, then many short ones: the long ones must go),
 #        exact (deadlines equal to the running totals of a shuffled plan: finishing ON the day counts),
-#        late (only a few courses can ever fit: most have d > e or very early deadlines).
+#        late (only a few courses can ever fit: most have d > e or very early deadlines),
+#        shared (only a handful of different deadlines, so very many ties on e),
+#        bait (blocks of one long course that just fits, then short ones with slightly later deadlines:
+#              keeping the long one, or dropping the newest course, loses certificates).
 import random
 import sys
 
@@ -36,6 +39,21 @@ for _ in range(t):
             d = rng.randint(1, maxd)
             run += d
             cs.append((d, min(maxe, run)))
+    elif mode == "shared":
+        days = sorted(rng.randint(1, maxe) for _ in range(5))
+        cs = [(rng.randint(1, maxd), rng.choice(days)) for _ in range(n)]
+    elif mode == "bait":
+        run = 0
+        while len(cs) < n:
+            long = rng.randint(maxd // 2 + 1, maxd)
+            cs.append((long, min(maxe, run + long)))
+            added = 0
+            for k in range(1, 5):
+                d = rng.randint(1, max(1, maxd // 8))
+                added += d
+                cs.append((d, min(maxe, run + long + k)))
+            run += added
+        del cs[n:]
     elif mode == "late":
         for _ in range(n):
             e = rng.randint(1, maxe)

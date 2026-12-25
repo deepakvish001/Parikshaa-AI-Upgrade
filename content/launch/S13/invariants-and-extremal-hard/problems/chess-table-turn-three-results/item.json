@@ -1,0 +1,716 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "chess-table-turn-three-results",
+  "version": 1,
+  "title": "Turning three chess results",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "greedy",
+      "matrix"
+    ],
+    "patterns": [
+      "score-invariant",
+      "cycle-reversal",
+      "lexicographic-greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a chess club's result table, with our own numbers and tests; the classic idea used is that turning triangles connects all tournaments with the same win counts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard ad hoc, constructive and games",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has a string of `n` characters `0` and `1`: one row of the table.",
+  "output_format": "Print `n` lines: the rows of the smallest table.",
+  "constraints": "- `1 ≤ n ≤ 150`\n- For `i ≠ j` exactly one of the characters at `(i, j)` and `(j, i)` is `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "table",
+      "type": "string",
+      "min": 1,
+      "max": 150,
+      "note": "one row, n characters 0 and 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one player the table is the single character 0, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-single-triangles.py"
+      },
+      "expect": "WA",
+      "why": "Looks for a single triangle through the game and gives up when there is none, though a longer round could still turn it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-triangle-while-it-shrinks.py"
+      },
+      "expect": "WA",
+      "why": "Turns a triangle only when the string gets smaller at once, and stops when no single trick helps."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-breaks-decided-games.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets the chain of wins pass through earlier players, whose games are already decided, so an earlier 0 becomes 1 again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-wins-to-the-right.cpp"
+      },
+      "expect": "WA",
+      "why": "Only counts the wins of each row and writes them at the right end, without checking that the other players can still get their counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-visits-every-table.py"
+      },
+      "expect": "TLE",
+      "why": "Visits every table with the same win counts, and their number grows faster than any power of n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n0110\n0011\n0001\n1000\n",
+          "expected": "0011\n1001\n0100\n0010\n",
+          "explanation": "Players 1, 2, 4 form a round: 1 beat 2, 2 beat 4, 4 beat 1. Turn it, and the rows become `0011`, `1010`, `0001`, `0100`. Then turn the round 2, 3, 4. Player 1 must keep 2 wins, so its row can not be smaller than `0011`."
+        },
+        {
+          "input": "4\n0111\n0010\n0001\n0100\n",
+          "expected": "0111\n0001\n0100\n0010\n",
+          "explanation": "Player 1 beat everybody, so no trick touches row 1. The only round is 2, 3, 4, and turning it makes row 2 smaller."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one player"
+        },
+        {
+          "input": "2\n01\n00\n",
+          "note": "two players"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n010\n001\n100\n",
+          "note": "three players in a round that gets smaller"
+        },
+        {
+          "input": "3\n001\n100\n010\n",
+          "note": "three players in a round that is already smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n01111\n00111\n00011\n00001\n00000\n",
+          "note": "no round at all"
+        },
+        {
+          "input": "5\n00110\n10010\n01001\n00101\n11000\n",
+          "note": "a longer round is needed"
+        },
+        {
+          "input": "5\n01100\n00110\n00011\n10001\n11000\n",
+          "note": "everyone has two wins"
+        },
+        {
+          "input": "4\n0100\n0010\n1000\n1110\n",
+          "note": "the last player beat everybody"
+        },
+        {
+          "input": "5\n01110\n00111\n00011\n00001\n10000\n",
+          "note": "only the first and the last game break the order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n00000\n10000\n11000\n11100\n11110\n",
+          "note": "the smallest table is the given one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          5,
+          "random"
+        ],
+        [
+          3,
+          5,
+          "random"
+        ],
+        [
+          4,
+          5,
+          "random"
+        ],
+        [
+          5,
+          5,
+          "random"
+        ],
+        [
+          6,
+          5,
+          "random"
+        ],
+        [
+          7,
+          6,
+          "random"
+        ],
+        [
+          8,
+          6,
+          "random"
+        ],
+        [
+          9,
+          6,
+          "random"
+        ],
+        [
+          10,
+          6,
+          "random"
+        ],
+        [
+          11,
+          6,
+          "random"
+        ],
+        [
+          12,
+          6,
+          "random"
+        ],
+        [
+          13,
+          6,
+          "random"
+        ],
+        [
+          14,
+          6,
+          "random"
+        ],
+        [
+          15,
+          5,
+          "even"
+        ],
+        [
+          16,
+          5,
+          "even"
+        ],
+        [
+          17,
+          6,
+          "even"
+        ],
+        [
+          18,
+          6,
+          "strong"
+        ],
+        [
+          19,
+          6,
+          "strong"
+        ],
+        [
+          20,
+          6,
+          "strong"
+        ],
+        [
+          21,
+          6,
+          "weak"
+        ],
+        [
+          22,
+          6,
+          "weak"
+        ],
+        [
+          23,
+          6,
+          "nearly"
+        ],
+        [
+          24,
+          6,
+          "nearly"
+        ],
+        [
+          25,
+          6,
+          "blocks"
+        ],
+        [
+          26,
+          5,
+          "chain"
+        ],
+        [
+          27,
+          6,
+          "chain"
+        ],
+        [
+          28,
+          6,
+          "chain"
+        ],
+        [
+          29,
+          6,
+          "up"
+        ],
+        [
+          30,
+          6,
+          "random"
+        ],
+        [
+          31,
+          5,
+          "strong"
+        ],
+        [
+          32,
+          5,
+          "nearly"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          150,
+          "random"
+        ],
+        [
+          42,
+          150,
+          "random"
+        ],
+        [
+          43,
+          149,
+          "strong"
+        ],
+        [
+          44,
+          150,
+          "weak"
+        ],
+        [
+          45,
+          150,
+          "blocks"
+        ],
+        [
+          46,
+          150,
+          "nearly"
+        ],
+        [
+          47,
+          100,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          149,
+          "even"
+        ],
+        [
+          52,
+          149,
+          "even"
+        ],
+        [
+          53,
+          150,
+          "chain"
+        ],
+        [
+          54,
+          150,
+          "chain"
+        ],
+        [
+          55,
+          150,
+          "down"
+        ],
+        [
+          56,
+          150,
+          "strong"
+        ],
+        [
+          57,
+          150,
+          "nearly"
+        ],
+        [
+          58,
+          60,
+          "random"
+        ],
+        [
+          59,
+          20,
+          "random"
+        ],
+        [
+          60,
+          12,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which number of each player does a trick never change?",
+    "A longer round, where each player beat the next one and the last beat the first, can also be turned around: split it into triangles. So can Bittu reach every table with the same win counts?",
+    "Go through the characters in reading order. To make a `1` at `(i, j)` into `0`, look for a chain of wins from `j` back to `i` that uses no game whose result is already decided, and turn the whole round."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · n³), T is the number of tables that can be reached",
+      "space": "O(T · n²)",
+      "summary": "Visit every table that tricks can reach, turn every triangle in each of them, and keep the smallest string."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n⁴) in the worst case, with a very small constant",
+      "space": "O(n²)",
+      "summary": "All tables with the same win counts are reachable. Fix characters in reading order, and turn a 1 into 0 by reversing a round through that game that avoids every fixed game."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "chess-table-turn-three-results-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search from player 2 reaches player 4, who beat player 1, so that round is turned and row 1 becomes smaller. The other rows follow in the same way.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "v",
+          "queue",
+          "came",
+          "last"
+        ],
+        "steps": {
+          "search": {
+            "caption": "Player {i + 1} beat player {j + 1}, and we want to turn it. The chain of wins from {j + 1} has reached player {v + 1}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: no undecided 1 can become 0 any more."
+        },
+        "view": [
+          {
+            "id": "queue",
+            "layer": "queue",
+            "label": "players reached from j by a chain of wins (0 is player 1)",
+            "value": "queue"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Reverse directed triangles in a tournament. Which tournaments can you reach?",
+    "back": "Exactly those with the same win counts. Any directed round can be reversed triangle by triangle. For the smallest table: fix games in order, and flip i → j by reversing a round through it that avoids fixed games."
+  },
+  "related": [
+    "odd-sum-blocks-split",
+    "magic-show-friends-and-strangers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chess ke teen results palatna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me `n` characters `0` aur `1` ki string hai: table ki ek row.",
+      "output_format": "`n` lines print karo: sabse chhoti table ki rows.",
+      "constraints": "- `1 ≤ n ≤ 150`\n- `i ≠ j` ke liye `(i, j)` aur `(j, i)` me se theek ek character `1` hai",
+      "statement_rules": {
+        "output_when_empty": "Ek hi player ho to table ek akela character 0 hai, to 0 print karo."
+      },
+      "hints": [
+        "Trick har player ka kaun sa number kabhi nahi badalti?",
+        "Lamba chakkar, jisme har player ne agle ko aur aakhri ne pehle ko haraya, wo bhi palta ja sakta hai: use triangles me todo. To kya Bittu same win counts wali har table tak pahunch sakta hai?",
+        "Characters ko padhne ke kram me dekho. `(i, j)` ke `1` ko `0` banane ke liye `j` se `i` tak jeeton ki ek chain dhoondho jo kisi tay ho chuke game ko na chhue, aur poora chakkar palat do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tricks se milne wali har table dekho, har ek me har triangle palto, aur sabse chhoti string rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Same win counts wali har table tak pahunch sakte hain. Characters ko kram se tay karo, aur 1 ko 0 banane ke liye us game se guzarta aisa chakkar palto jo tay ho chuke games ko na chhue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Players 1, 2, 4 ek chakkar banate hain: 1 ne 2 ko, 2 ne 4 ko, 4 ne 1 ko haraya. Use palto, to rows `0011`, `1010`, `0001`, `0100` banti hain. Phir chakkar 2, 3, 4 palto. Player 1 ki 2 jeet rehni hi hain, to uski row `0011` se chhoti nahi ho sakti."
+            },
+            {
+              "explanation": "Player 1 ne sabko haraya, to koi trick row 1 ko nahi chhuti. Ek hi chakkar hai, 2, 3, 4, aur use palatne se row 2 chhoti hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "chess-table-turn-three-results-run",
+          "alt": "Pehla sample. Player 2 se search player 4 tak pahunchti hai, jisne player 1 ko haraya tha, to wo chakkar palta jaata hai aur row 1 chhoti ho jaati hai. Baaki rows bhi aise hi hoti hain.",
+          "data": {
+            "steps": {
+              "search": {
+                "caption": "Player {i + 1} ne player {j + 1} ko haraya, aur hum ise palatna chahte hain. {j + 1} se jeeton ki chain player {v + 1} tak pahunchi hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ab koi bacha hua 1, 0 nahi ban sakta."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tournament me directed triangles palto. Kaun se tournaments tak pahunch sakte ho?",
+        "back": "Theek wahi jinke win counts same hain. Koi bhi directed chakkar triangle by triangle palta ja sakta hai. Sabse chhoti table ke liye: games ko kram se tay karo, aur i → j ko aise chakkar se palto jo tay games ko na chhue."
+      }
+    }
+  }
+}

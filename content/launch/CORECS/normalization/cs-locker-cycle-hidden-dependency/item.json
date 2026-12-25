@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-locker-cycle-hidden-dependency",
+  "version": 1,
+  "title": "The locker rule that seems lost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "dependency-preservation",
+      "lossless-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In `Access(badge, locker, tag, pin)` the dependencies are `badge → locker`, `locker → tag`, `tag → pin` and `pin → badge`. It is split into `(badge, locker)`, `(locker, tag)` and `(tag, pin)`. What is true of this split?",
+  "options": [
+    "Lossless, but pin → badge is lost",
+    "Lossy, but all four are preserved",
+    "Lossy, and pin → badge is lost",
+    "Lossless, and all four are preserved"
+  ],
+  "correct": 3,
+  "explanation": "Each dependency implies others, because the four form a cycle: every attribute determines all the rest.\n\n**Preservation:** a part keeps every dependency of `F⁺` on its own columns, not only the listed ones.\n\n- `(badge, locker)` also has `locker → badge`.\n- `(locker, tag)` also has `tag → locker`.\n- `(tag, pin)` also has `pin → tag`.\n\nSo `pin → tag → locker → badge` can be checked table by table: `pin → badge` is **preserved**, although no table has both columns. The other three lie directly in a table.\n\n**Lossless:** `locker` is a key of `(badge, locker)`, and `tag` is a key when adding `(tag, pin)`. So both joins are safe.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "looked for pin and badge in one table and stopped there"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the two end tables must share a column"
+    },
+    {
+      "option": 2,
+      "mistake": "judged both properties only by shared and listed columns"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\ndef lossless(R, F, D):\n    t = [{a: (a if a in d else a + str(i)) for a in R} for i, d in enumerate(D)]\n    again = True\n    while again:\n        again = False\n        for l, r in F:\n            for x in t:\n                for y in t:\n                    if all(x[a] == y[a] for a in l):\n                        for a in r:\n                            if x[a] != y[a]:\n                                old, new = sorted([x[a], y[a]], key=lambda v: (len(v), v), reverse=True)\n                                for z in t:\n                                    if z[a] == old: z[a] = new\n                                again = True\n    return any(all(z[a] == a for a in R) for z in t)\ndef keeps(F, D, l, r):\n    z = set(l)\n    while True:\n        n = set(z)\n        for d in D: n |= clo(n & set(d), F) & set(d)\n        if n == z: return set(r) <= z\n        z = n\nR = set(\"blt p\".replace(\" \", \"\"))\nF = [(\"b\", \"l\"), (\"l\", \"t\"), (\"t\", \"p\"), (\"p\", \"b\")]\nD = [\"bl\", \"lt\", \"tp\"]\nkept = all(keeps(F, D, l, r) for l, r in F)\njoin = lossless(R, F, D)\nans = {(True, True): \"Lossless, and all four are preserved\", (True, False): \"Lossless, but pin → badge is lost\",\n       (False, True): \"Lossy, but all four are preserved\", (False, False): \"Lossy, and pin → badge is lost\"}\nprint(json.dumps({\"answer\": ans[(join, kept)]}))\n",
+  "revision_card": {
+    "front": "An FD spans no single table. Is it surely lost?",
+    "back": "No. Project F+ (not only F) onto each part and check if it follows."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Locker niyam jo khoya lagta hai",
+      "stem": "`Access(badge, locker, tag, pin)` me dependencies `badge → locker`, `locker → tag`, `tag → pin` aur `pin → badge` hain. Ise `(badge, locker)`, `(locker, tag)` aur `(tag, pin)` me toda gaya. Is split ke baare me kya sahi hai?",
+      "options": [
+        "Lossless, par pin → badge kho gayi",
+        "Lossy, par charon preserve hain",
+        "Lossy, aur pin → badge kho gayi",
+        "Lossless, aur charon preserve hain"
+      ],
+      "explanation": "Chaar dependencies ek chakkar banati hain: har attribute baaki sabko tay karta hai.\n\n**Preservation:** har hissa apne columns par `F⁺` ki saari dependencies rakhta hai, sirf likhi hui nahi.\n\n- `(badge, locker)` me `locker → badge` bhi hai.\n- `(locker, tag)` me `tag → locker` bhi hai.\n- `(tag, pin)` me `pin → tag` bhi hai.\n\nTo `pin → tag → locker → badge` ek-ek table se jaanchi ja sakti hai: `pin → badge` **preserve** hai, chahe koi table dono column na rakhe. Baaki teen seedhe tables me hain.\n\n**Lossless:** `locker` `(badge, locker)` ki key hai, aur `(tag, pin)` jodte waqt `tag` key hai. Dono join surakshit.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "pin aur badge ko ek table me dhoondha aur wahin ruk gaye"
+        },
+        {
+          "option": 1,
+          "mistake": "socha kinare ki dono tables me common column hona chahiye"
+        },
+        {
+          "option": 2,
+          "mistake": "dono gun sirf likhe aur common columns se tay kiye"
+        }
+      ],
+      "revision_card": {
+        "front": "Koi FD kisi ek table me nahi. Kya pakka kho gayi?",
+        "back": "Nahi. Har hisse par F+ (sirf F nahi) project karke dekho ki woh nikalti hai ya nahi."
+      }
+    }
+  }
+}

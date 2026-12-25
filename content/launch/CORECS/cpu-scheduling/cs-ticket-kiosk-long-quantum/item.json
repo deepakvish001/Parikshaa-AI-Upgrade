@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ticket-kiosk-long-quantum",
+  "version": 1,
+  "title": "A quantum longer than every job",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "round-robin",
+      "quantum-choice"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A ticket kiosk schedules its jobs with round robin and a time quantum of 20 ms. Jobs A (6 ms), B (9 ms) and C (4 ms) are all ready at time 0, queued in that order. No other job arrives, there is no I/O, and switching costs nothing.\n\nWhich statement describes this run?",
+  "options": [
+    "The jobs finish at 6, 15 and 19 ms, exactly as under FCFS",
+    "The jobs finish at 4, 10 and 19 ms, exactly as under SJF",
+    "The jobs finish at 20, 40 and 60 ms, one quantum apart",
+    "The jobs finish at 14, 19 and 12 ms, after taking turns"
+  ],
+  "correct": 0,
+  "explanation": "A job under round robin leaves the CPU when its quantum ends **or** when it finishes, whichever comes first. Every burst here is shorter than 20 ms, so no timer ever fires.\n\n1. A runs from 0 to 6.\n2. B runs from 6 to 15.\n3. C runs from 15 to 19.\n\nThat is the FCFS schedule. \"4, 10 and 19 ms\" would need the scheduler to know burst lengths and pick the shortest, which round robin never does. \"20, 40 and 60 ms\" wrongly leaves the CPU idle: a finished job frees it at once. \"14, 19 and 12 ms\" is what a 4 ms quantum would give. So a very large quantum loses the quick response that round robin is chosen for.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought round robin favours the shortest job by itself"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a job keeps the CPU for the whole quantum even after it is done"
+    },
+    {
+      "option": 3,
+      "mistake": "used a 4 ms quantum in place of 20 ms"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json\ndef rr(jobs, q, cs=0, arrivals_first=True):\n    left = {n: b for n, a, b in jobs}\n    due = sorted(jobs, key=lambda j: j[1])\n    queue, done, t, last = [], {}, 0, None\n    def tick():\n        nonlocal t\n        t += 1\n    def admit():\n        while due and due[0][1] <= t:\n            queue.append(due.pop(0)[0])\n    admit()\n    while len(done) < len(jobs):\n        if not queue:\n            tick(); admit(); continue\n        n = queue.pop(0)\n        if last not in (None, n):\n            for _ in range(cs):\n                tick(); admit()\n        run = min(q, left[n])\n        for i in range(run):\n            tick()\n            if i < run - 1:\n                admit()\n        left[n] -= run\n        last = n\n        if left[n] == 0:\n            done[n] = t; admit()\n        elif arrivals_first:\n            admit(); queue.append(n)\n        else:\n            queue.append(n); admit()\n    return done\nd = rr([(\"A\", 0, 6), (\"B\", 0, 9), (\"C\", 0, 4)], 20)\nassert [d[n] for n in \"ABC\"] == [6, 15, 19]\nprint(json.dumps({\"answer\": f\"The jobs finish at {d['A']}, {d['B']} and {d['C']} ms, exactly as under FCFS\"}))\n",
+  "revision_card": {
+    "front": "Round robin with a quantum longer than every CPU burst?",
+    "back": "It behaves exactly like FCFS."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har job se lamba quantum",
+      "stem": "Ek ticket kiosk apne jobs ko round robin se schedule karta hai aur time quantum 20 ms hai. Jobs A (6 ms), B (9 ms) aur C (4 ms) teeno time 0 par ready hain aur isi order me queue me hain. Koi aur job nahi aata, I/O nahi hai aur switching ka koi kharch nahi.\n\nIs run ke baare me kaunsa statement sahi hai?",
+      "options": [
+        "Jobs 6, 15 aur 19 ms par khatam hote hain, bilkul FCFS jaisa",
+        "Jobs 4, 10 aur 19 ms par khatam hote hain, bilkul SJF jaisa",
+        "Jobs 20, 40 aur 60 ms par khatam hote hain, ek-ek quantum ke faasle par",
+        "Jobs baari-baari chalkar 14, 19 aur 12 ms par khatam hote hain"
+      ],
+      "explanation": "Round robin me job CPU tab chhodta hai jab uska quantum khatam ho **ya** job khud poora ho jaaye, jo pehle ho. Yahan har burst 20 ms se chhota hai, isliye timer kabhi bajta hi nahi.\n\n1. A 0 se 6 tak chalta hai.\n2. B 6 se 15 tak.\n3. C 15 se 19 tak.\n\nYehi FCFS schedule hai. \"4, 10 aur 19 ms\" ke liye scheduler ko burst length pata honi chahiye aur sabse chhota chunna padta, jo round robin kabhi nahi karta. \"20, 40 aur 60 ms\" galat tarah se CPU ko khaali chhodta hai: job khatam hote hi CPU free ho jaata hai. \"14, 19 aur 12 ms\" 4 ms quantum ka result hai. Matlab bahut bada quantum round robin ka tez response hi khatam kar deta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki round robin khud se sabse chhote job ko pehle chalata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki job khatam hone ke baad bhi poora quantum CPU rakhta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "20 ms ki jagah 4 ms quantum laga diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Har CPU burst se bade quantum wala round robin?",
+        "back": "Bilkul FCFS jaisa chalta hai."
+      }
+    }
+  }
+}

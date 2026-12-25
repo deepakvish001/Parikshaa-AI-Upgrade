@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-mess-menu-layers",
+  "version": 1,
+  "title": "The Mess Menu in Layers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "collections-chainmap"
+    ],
+    "patterns": [
+      "chainmap-layers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic idea is layered lookup, as in nested scopes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines hold `item price` for the base. Then `q` lines follow: `NEW`, `END`, `PUT item price`, `OFF item`, `BASE item price`, `GET item` or `COUNT`.",
+  "output_format": "For every `GET` one line with the price, or `-` if there is none. For every `COUNT` one line with the number. For every `END` or `OFF` that returns `False`, one line with `no`. There is at least one `GET` or `COUNT`.",
+  "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ q ≤ 4000`\n- at most `50` layers above the base at any time\n- item names have `1` to `6` lowercase letters\n- `0 ≤ price ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A missing price prints `-`. There is always at least one `GET` or `COUNT`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-day-copies.py"
+      },
+      "expect": "WA",
+      "why": "Each day starts as a copy of all prices, so a later base change stays hidden."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-price-is-missing.py"
+      },
+      "expect": "WA",
+      "why": "A price of zero is treated as if there were no price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-off-reaches-down.py"
+      },
+      "expect": "WA",
+      "why": "off removes the item from whichever layer has it, not only from the top."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-layers.py"
+      },
+      "expect": "WA",
+      "why": "Adding the sizes of the layers counts an item in two layers twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 9\ndal 30\nrice 20\nNEW\nPUT dal 40\nGET dal\nGET rice\nBASE rice 25\nGET rice\nCOUNT\nEND\nGET dal\n",
+          "expected": "40\n20\n25\n2\n30\n",
+          "explanation": "The special day changes dal only. Rice still comes from the base, so its new base price is seen at once. Ending the day brings dal back to 30."
+        },
+        {
+          "input": "1 6\ntea 10\nEND\nNEW\nOFF tea\nGET tea\nOFF oil\nCOUNT\n",
+          "expected": "no\nno\n10\nno\n1\n",
+          "explanation": "There is no layer to end. The new top layer has neither tea nor oil, so both `OFF` commands are refused and tea still costs 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\nCOUNT\n",
+          "note": "empty base"
+        },
+        {
+          "input": "1 1\ntea 5\nGET tea\n",
+          "note": "one item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\ntea 0\noil 1000\nGET tea\nGET oil\nCOUNT\n",
+          "note": "price zero and a thousand"
+        },
+        {
+          "input": "1 4\ntea 9\nNEW\nPUT tea 0\nGET tea\nCOUNT\n",
+          "note": "zero on top of a paid price"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\ntea 9\nNEW\nPUT tea 12\nOFF tea\nGET tea\nCOUNT\n",
+          "note": "off uncovers the lower price"
+        },
+        {
+          "input": "1 3\ntea 9\nNEW\nOFF tea\nGET tea\n",
+          "note": "off cannot reach the base from above"
+        },
+        {
+          "input": "1 4\ntea 9\nOFF tea\nGET tea\nCOUNT\nOFF tea\n",
+          "note": "off on the base"
+        },
+        {
+          "input": "1 8\ntea 9\nNEW\nNEW\nBASE tea 11\nBASE oil 4\nGET tea\nGET oil\nCOUNT\nEND\n",
+          "note": "three layers and a base change below"
+        },
+        {
+          "input": "0 5\nNEW\nEND\nEND\nEND\nCOUNT\n",
+          "note": "ending more days than there are"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\nGET tea\nOFF tea\nEND\nGET tea\n",
+          "note": "nothing but dashes and refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          14,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          15,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          16,
+          2,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          18,
+          3,
+          "free"
+        ],
+        [
+          6,
+          2,
+          18,
+          3,
+          "free"
+        ],
+        [
+          7,
+          1,
+          20,
+          2,
+          "deep"
+        ],
+        [
+          8,
+          3,
+          20,
+          4,
+          "deep"
+        ],
+        [
+          9,
+          4,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          0,
+          20,
+          4,
+          "free"
+        ],
+        [
+          11,
+          2,
+          20,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          20,
+          3,
+          "deep"
+        ],
+        [
+          14,
+          1,
+          12,
+          2,
+          "free"
+        ],
+        [
+          15,
+          4,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          17,
+          6,
+          18,
+          6,
+          "free"
+        ],
+        [
+          18,
+          3,
+          20,
+          5,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4000,
+          250,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          4000,
+          220,
+          "deep"
+        ],
+        [
+          23,
+          100,
+          4000,
+          120,
+          "free"
+        ],
+        [
+          24,
+          0,
+          4000,
+          100,
+          "mix"
+        ],
+        [
+          25,
+          200,
+          3000,
+          210,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          4000,
+          205,
+          "deep"
+        ],
+        [
+          32,
+          2,
+          4000,
+          3,
+          "free"
+        ],
+        [
+          33,
+          200,
+          4000,
+          200,
+          "mix"
+        ],
+        [
+          34,
+          5,
+          4000,
+          6,
+          "deep"
+        ],
+        [
+          35,
+          0,
+          4000,
+          2,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which `collections` class looks through several dictionaries in order, without copying them?",
+    "`ChainMap` writes and deletes only in its first map; `new_child` and `parents` add and drop a layer.",
+    "Keep a `ChainMap(base)`; use `new_child()`, `parents`, `maps[0]` for the top and `maps[-1]` for the base."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * layers * n)",
+      "space": "O(layers * n)",
+      "summary": "Keep a list of dictionaries and walk them from the top for every lookup."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * layers * n)",
+      "space": "O(layers * n)",
+      "summary": "A ChainMap searches the layers from the top and writes only in the first; no prices are copied."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a ChainMap do on a write and on a lookup?",
+    "back": "A lookup searches its maps from first to last; writes and deletes touch only the first map. new_child and parents add and drop it."
+  },
+  "related": [
+    "py-station-train-cards",
+    "py-railway-bus-queues"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess Menu ki Parten",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines mein base ke liye `item price`. Phir `q` lines hain: `NEW`, `END`, `PUT item price`, `OFF item`, `BASE item price`, `GET item` ya `COUNT`.",
+      "output_format": "Har `GET` ke liye price wali ek line, ya price na ho to `-`. Har `COUNT` ke liye number wali ek line. Jo `END` ya `OFF` `False` return kare, uske liye `no` wali ek line. Kam se kam ek `GET` ya `COUNT` hota hai.",
+      "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ q ≤ 4000`\n- base ke upar kisi bhi samay zyada se zyada `50` parten\n- item names mein `1` se `6` lowercase letters\n- `0 ≤ price ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Na milne wala price `-` print karta hai. Kam se kam ek `GET` ya `COUNT` hota hai."
+      },
+      "hints": [
+        "`collections` ki kaunsi class kai dictionaries mein order se dekhti hai, bina copy kiye?",
+        "`ChainMap` sirf apni pehli map mein likhta aur delete karta hai; `new_child` aur `parents` parat jodte aur hatate hain.",
+        "`ChainMap(base)` rakho; `new_child()`, `parents`, top ke liye `maps[0]` aur base ke liye `maps[-1]` use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dictionaries ki list rakho aur har lookup par upar se neeche dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "ChainMap parten upar se dhoondhta hai aur sirf pehli mein likhta hai; koi price copy nahi hota."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khaas din sirf dal badalta hai. Rice ab bhi base se aata hai, isliye uska naya base price turant dikhta hai. Din khatam hote hi dal wapas 30 ho jaata hai."
+            },
+            {
+              "explanation": "Khatam karne ke liye koi parat nahi hai. Nayi top parat mein na tea hai na oil, isliye dono `OFF` mana ho jaate hain aur tea ab bhi 10 ka hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "ChainMap likhne aur dhoondhne par kya karta hai?",
+        "back": "Lookup pehli se aakhri map tak dekhta hai; likhna aur delete sirf pehli map par hota hai. new_child aur parents use jodte aur hatate hain."
+      }
+    }
+  }
+}

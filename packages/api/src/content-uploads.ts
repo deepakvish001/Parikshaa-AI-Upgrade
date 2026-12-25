@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { EMPTY_PROBLEM_EXTRAS, isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { EMPTY_PROBLEM_EXTRAS, isPlanTrack, isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
 import { RunnerTimedOut, RunnerUnavailable, type RunRequest } from "@parikshaa/runner";
 import {
   ContentChanged,
@@ -23,6 +23,7 @@ import {
   type ModuleTextOverlay,
   type PracticeStore,
   type PrepStore,
+  type TrackDraft,
   type ProblemDraft,
   type ProblemTextOverlay,
   type TrackTextOverlay,
@@ -81,7 +82,7 @@ import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBui
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
-import type { HandsOn, Placement } from "./content/types.js";
+import type { HandsOn, ManifestTrack, Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
 import { canonicalTests, TestSets, TestsUnavailable } from "./test-sets.js";
 
@@ -153,12 +154,20 @@ export interface ContentActor {
   readonly name: string;
 }
 
+/** What a manifest's `reuse` lists came to: how many problems stand in the tracks a second time, and what is left out and why. */
+export interface ReuseWritten {
+  readonly placed: number;
+  readonly warnings: readonly string[];
+}
+
 export interface PublishResult {
   readonly published: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number }[];
   /** With a code when the publish rules refused it (content-publish-rules.ts); without one for the rest (not passed, changed since, live already). */
   readonly refused: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly message: string; readonly code?: PublishRefusalCode }[];
   /** The manifest's timed tests, once its problems are live (content-stage-tests.ts). Absent for a manifest without one. */
   readonly stageTests?: StageTestsWritten;
+  /** The problems of other tracks its modules hold (the import's last step). Absent for a manifest without any. */
+  readonly reuse?: ReuseWritten;
 }
 
 /** How long a worker may go without reporting on an item before another takes it. */
@@ -775,7 +784,9 @@ export class ContentUploads {
     const manifest = isObject(bundle.manifest) ? bundle.manifest : null;
     const problems: GateProblem[] = [...bundle.problems];
     if (manifest === null) problems.push({ gate: "manifest", message: "The bundle has no manifest: give bundle_id, version, title, author, created_on, licence and originality" });
-    if (bundle.items.length === 0) problems.push({ gate: "manifest", message: "The bundle has no items" });
+    // Study plans (core learn-plans.ts) hold no item of their own: their manifest reuses the site's.
+    const reuses = isObject(bundle.manifest) && Array.isArray(bundle.manifest.tracks) && (bundle.manifest.tracks as ManifestTrack[]).some((t) => (t?.reuse ?? []).length > 0);
+    if (bundle.items.length === 0 && !reuses) problems.push({ gate: "manifest", message: "The bundle has no items" });
     const languages = manifestLanguages(manifest);
     const tracks = new Set(Array.isArray(manifest?.tracks) ? manifest.tracks.flatMap((t) => (isObject(t) && typeof t.slug === "string" ? [t.slug] : [])) : []);
 
@@ -1585,6 +1596,69 @@ export class ContentUploads {
     const upload = await this.#store.upload(orgId, uploadId);
     if (upload === null) throw new PracticeError("not_found", "No such upload");
     return saveStageTests(this.#store.stageTests, orgId, upload.manifest, new Date(upload.createdAt));
+  }
+
+  /**
+   * A manifest's study plans and company mocks (core learn-plans.ts): tracks that place no item of their own, so nothing
+   * else puts them on the site. Each stands as its manifest says, its modules by name, before its tests and its `reuse`
+   * are written. A module it has already keeps its items. Any other track is left to its items.
+   */
+  async publishPlanTracks(orgId: OrgId, uploadId: string): Promise<void> {
+    const upload = await this.#store.upload(orgId, uploadId);
+    if (upload === null) throw new PracticeError("not_found", "No such upload");
+    const own = (isObject(upload.manifest) && Array.isArray(upload.manifest.tracks) ? (upload.manifest.tracks as ManifestTrack[]) : []).filter((t) => isPlanTrack(t.slug));
+    if (own.length === 0) return;
+    const language = isObject(upload.manifest) ? upload.manifest.text_language : undefined;
+    const textLanguage = isTextLanguage(language) ? language : "en";
+    const site = await this.#prep.tracks(practiceStaff(orgId), { withTranslations: true });
+    let last = Math.max(-1, ...site.map((t) => t.position));
+    for (const t of own) {
+      const now = site.find((x) => x.slug === t.slug);
+      const texts = Object.entries(t.translations ?? {}).filter(([lang]) => lang !== textLanguage);
+      const draft: TrackDraft = {
+        slug: t.slug,
+        title: t.title,
+        description: t.description,
+        position: now?.position ?? ++last,
+        published: now?.published ?? NEW_TRACK_PUBLISHED,
+        textLanguage,
+        translations: Object.fromEntries(texts.flatMap(([lang, x]) => (x?.title === undefined ? [] : [[lang, { title: x.title, description: x.description ?? "" }]]))),
+        modules: t.modules.map((title, i) => ({
+          title,
+          items: (now?.modules.find((m) => m.title === title)?.items ?? []).map((x) => (x.problemId !== null ? { problemId: x.problemId } : { lessonId: x.lessonId! })),
+          translations: Object.fromEntries(texts.flatMap(([lang, x]) => (x?.modules?.[i] === undefined ? [] : [[lang, { title: x.modules[i] }]]))),
+        })),
+      };
+      const same = (x: { title: string; description: string; translations?: object; modules: readonly { title: string; translations?: object }[] }) =>
+        JSON.stringify([x.title, x.description, x.translations ?? {}, x.modules.map((m) => [m.title, m.translations ?? {}])]);
+      if (now !== undefined && same(now) === same(draft)) continue;
+      await this.#prep.saveTrack(orgId, now?.id ?? null, draft);
+    }
+  }
+
+  /**
+   * The problems a manifest teaches in its tracks a second time (`reuse`, the language tracks), written once its own
+   * items are live: also where nothing was left to publish. Null for a manifest that reuses none.
+   */
+  async publishReuse(orgId: OrgId, uploadId: string): Promise<ReuseWritten | null> {
+    const upload = await this.#store.upload(orgId, uploadId);
+    if (upload === null) throw new PracticeError("not_found", "No such upload");
+    const tracks = isObject(upload.manifest) && Array.isArray(upload.manifest.tracks) ? (upload.manifest.tracks as ManifestTrack[]) : [];
+    const written: { placed: number; warnings: string[] } = { placed: 0, warnings: [] };
+    let any = false;
+    for (const t of tracks) {
+      if (t.reuse === undefined) continue;
+      any = true;
+      const r = await this.#prep.reuseProblems(orgId, t.slug, t.reuse);
+      if (r === null) {
+        written.warnings.push(`${t.slug}: the track is not on the site yet, so it reuses nothing: publish one of its own problems first`);
+        continue;
+      }
+      written.placed += r.placed;
+      if (r.noModule.length > 0) written.warnings.push(`${t.slug}: no module on the site named ${r.noModule.join(", ")}`);
+      if (r.missing.length > 0) written.warnings.push(`${t.slug}: ${r.missing.length} problems to reuse are not on the site (${r.missing.slice(0, 5).join(", ")}${r.missing.length > 5 ? ", ..." : ""}): publish them, then import this again`);
+    }
+    return any ? written : null;
   }
 
   /**

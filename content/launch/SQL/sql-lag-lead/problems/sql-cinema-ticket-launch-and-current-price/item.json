@@ -1,0 +1,198 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-ticket-launch-and-current-price",
+  "version": 1,
+  "title": "Launch price and current price of every film",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "first-and-last-per-group"
+    ],
+    "extra": [
+      "window-frame",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cinema price log story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A single-screen cinema writes a new line in its price log whenever it sets the ticket price of a film. The manager wants a one-page card: where each film started and where it stands now.\n\n**Table** `price_log` (primary key `(film, set_on)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `film` | TEXT, not null | Film name |\n| `set_on` | TEXT, not null | ISO date from which this entry holds |\n| `price` | INTEGER | Ticket price in rupees; NULL means bookings are paused |\n\n**Task:** return one row per film in the log with `film`, `launch_price` (the `price` of its earliest entry) and `current_price` (the `price` of its latest entry). If that entry has a NULL price, show NULL; do not look for an older price. A price can go up or down. Sort by `film` ascending.",
+  "schema_sql": "CREATE TABLE price_log (\n  film TEXT NOT NULL,\n  set_on TEXT NOT NULL,\n  price INTEGER,\n  PRIMARY KEY (film, set_on)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_log VALUES ('Monsoon Mail', '2026-07-03', 150), ('Monsoon Mail', '2026-07-10', 170), ('Monsoon Mail', '2026-07-17', 160), ('Monsoon Mail', '2026-07-24', 180), ('Paper Boats', '2026-07-10', 200), ('Night Shift', '2026-07-01', 120), ('Night Shift', '2026-07-08', 160);",
+      "explanation": "Monsoon Mail opened at 150, went to 170, dipped to 160 and now sells at 180. Paper Boats has one entry, so both prices are 200. Night Shift went from 120 to 160."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_log VALUES ('Last Tram', '2026-08-01', 100), ('Last Tram', '2026-08-15', 100);",
+      "explanation": "Two entries with the same price: it started at 100 and is still 100."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "paused-bookings",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO price_log VALUES ('Alpha', '2026-05-01', 200), ('Alpha', '2026-05-09', NULL), ('Beta', '2026-05-01', NULL), ('Beta', '2026-05-09', 150), ('Gamma', '2026-05-02', NULL), ('Delta', '2026-05-01', 90), ('Delta', '2026-05-02', NULL), ('Delta', '2026-05-03', 110);"
+    },
+    {
+      "id": "same-dates-across-films",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO price_log VALUES ('Zed', '2026-06-01', 300), ('Ace', '2026-06-01', 300), ('Zed', '2026-06-08', 250), ('Ace', '2026-06-08', 350), ('Mid', '2026-06-08', 300), ('Mid', '2026-06-01', 300);"
+    },
+    {
+      "id": "repeated-prices",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO price_log VALUES ('Echo', '2026-03-01', 180), ('Echo', '2026-03-02', 220), ('Echo', '2026-03-03', 180), ('Echo', '2026-03-04', 180), ('Fox', '2026-03-01', 220), ('Fox', '2026-03-02', 180), ('Fox', '2026-03-03', 220), ('Fox', '2026-03-04', 180);"
+    },
+    {
+      "id": "one-entry-each",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO price_log VALUES ('Solo', '2026-04-04', 240), ('Uno', '2026-04-01', 0);"
+    },
+    {
+      "id": "price-cuts-and-year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_log VALUES ('Winter Fair', '2027-01-01', 90), ('Winter Fair', '2026-12-31', 400), ('Winter Fair', '2026-12-01', 250), ('Leap', '2028-02-29', 0), ('Leap', '2028-02-28', 500), ('Leap', '2028-03-01', 60);"
+    },
+    {
+      "id": "long-run",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 60 30"
+      }
+    },
+    {
+      "id": "many-films",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 500 8"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-join-end-dates.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-default-frame.sql"
+      },
+      "why": "Keeps the default frame, so LAST_VALUE is only the row's own price, then squeezes the rows with MAX and reports the highest price as current."
+    },
+    {
+      "src": {
+        "$file": "wrong-min-max.sql"
+      },
+      "why": "Takes the lowest and highest price instead of the earliest and latest entry; a price cut breaks it."
+    },
+    {
+      "src": {
+        "$file": "wrong-skips-paused.sql"
+      },
+      "why": "Filters out paused entries, so it reports an old price for a paused film and drops a film that was never priced."
+    }
+  ],
+  "starter": "-- film, launch_price, current_price, sorted by film.\nSELECT film, 0 AS launch_price, 0 AS current_price\nFROM price_log;",
+  "hints": [
+    "One row per film, but the two numbers come from two particular lines of its log: the first and the last by date.",
+    "`FIRST_VALUE` and `LAST_VALUE` can read them. Check which rows a window with `ORDER BY` can see by default.",
+    "Partition by `film`, order by `set_on`, use `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`, then `SELECT DISTINCT`."
+  ],
+  "approaches": [
+    {
+      "name": "Full-frame window",
+      "summary": "Read the first and last price of each film's partition with a frame that covers the whole partition."
+    },
+    {
+      "name": "Join on the end dates",
+      "summary": "Find each film's earliest and latest date, then join the log twice to fetch those two prices."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Why does LAST_VALUE often return the current row's own value?",
+    "back": "With ORDER BY, the default frame ends at the current row (and its peers). Add ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING to see the whole partition."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har film ka launch price aur current price",
+      "stem": "Ek single-screen cinema jab bhi kisi film ka ticket price set karta hai, apne price log mein ek nayi line likhta hai. Manager ko ek page ka card chahiye: har film kahan se shuru hui aur ab kahan hai.\n\n**Table** `price_log` (primary key `(film, set_on)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `film` | TEXT, not null | Film ka naam |\n| `set_on` | TEXT, not null | ISO date jisse yeh entry lagu hai |\n| `price` | INTEGER | Ticket price rupees mein; NULL ka matlab bookings ruki hui hain |\n\n**Task:** log ki har film ke liye ek row lautao: `film`, `launch_price` (sabse purani entry ka `price`) aur `current_price` (sabse nayi entry ka `price`). Us entry ka price NULL ho to NULL dikhao; purana price mat dhoondo. Price upar bhi ja sakta hai aur neeche bhi. `film` ascending sort karo.",
+      "hints": [
+        "Har film ki ek row, par dono numbers uske log ki do khaas lines se aate hain: date ke hisaab se pehli aur aakhri.",
+        "`FIRST_VALUE` aur `LAST_VALUE` inhe padh sakte hain. Dekho ki `ORDER BY` wali window by default kaunsi rows dekhti hai.",
+        "`film` par partition, `set_on` par order, `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` lagao, phir `SELECT DISTINCT`."
+      ],
+      "approaches": [
+        {
+          "name": "Full-frame window",
+          "summary": "Har film ke partition ka pehla aur aakhri price aise frame se padho jo poora partition cover kare."
+        },
+        {
+          "name": "Join on the end dates",
+          "summary": "Har film ki sabse purani aur nayi date nikalo, phir un do prices ke liye log ko do baar join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "LAST_VALUE aksar current row ki apni value kyun lautata hai?",
+        "back": "ORDER BY ke saath default frame current row (aur uske peers) par khatam hota hai. Poora partition dekhne ke liye ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING lagao."
+      }
+    }
+  }
+}

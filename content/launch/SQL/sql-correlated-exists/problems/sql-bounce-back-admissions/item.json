@@ -1,0 +1,196 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-bounce-back-admissions",
+  "version": 1,
+  "title": "Back within 30 days of going home",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "exists",
+      "correlated-subquery"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The hospital's quality team checks **bounce-back** admissions: the patient came in again soon after going home.\n\n**Tables**\n\n`stays`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | One admission |\n| `patient_id` | INTEGER, not null | The patient |\n| `patient_name` | TEXT, not null | Two patients can have the same name |\n| `admitted_on` | TEXT, not null | ISO date |\n| `discharged_on` | TEXT | ISO date; **NULL while still admitted** |\n\n**Task:** a stay is a **bounce-back** if **another** stay of the **same patient** ended on or before this stay's `admitted_on`, and not more than 30 days before it. That is, the other stay's `discharged_on` lies from `date(admitted_on, '-30 days')` to `admitted_on`, both ends included. Return each bounce-back stay **once**: `stay_id`, `patient_id`, `patient_name`, `admitted_on`. Another stay whose `discharged_on` is NULL does not count. Sort by `admitted_on`, then `stay_id`, both ascending.",
+  "schema_sql": "CREATE TABLE stays (\n  stay_id INTEGER PRIMARY KEY,\n  patient_id INTEGER NOT NULL,\n  patient_name TEXT NOT NULL,\n  admitted_on TEXT NOT NULL,\n  discharged_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stays VALUES (1, 11, 'Anil', '2026-10-01', '2026-10-02'), (2, 11, 'Anil', '2026-10-20', '2026-10-21'), (3, 12, 'Bela', '2026-09-01', '2026-09-03'), (4, 12, 'Bela', '2026-11-15', '2026-11-16'), (5, 13, 'Cyrus', '2026-10-05', NULL);",
+      "expected": "2\t11\tAnil\t2026-10-20\n",
+      "explanation": "Anil came back on 20 October, 18 days after leaving on 2 October, so stay 2 is listed. Bela came back after more than 30 days. Cyrus has only 1 stay."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "still-admitted",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO stays VALUES (1, 21, 'Dina', '2026-05-01', '2026-05-04'), (2, 21, 'Dina', '2026-05-10', NULL), (3, 22, 'Eklavya', '2026-05-01', NULL), (4, 22, 'Eklavya', '2026-05-12', NULL);"
+    },
+    {
+      "id": "same-admission-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO stays VALUES (9, 31, 'Farid', '2026-06-01', '2026-06-02'), (4, 31, 'Farid', '2026-06-10', '2026-06-11'), (8, 32, 'Gauri', '2026-06-01', '2026-06-02'), (3, 32, 'Gauri', '2026-06-10', '2026-06-11'), (7, 33, 'Hari', '2026-06-01', '2026-06-02'), (5, 33, 'Hari', '2026-06-09', '2026-06-09');"
+    },
+    {
+      "id": "two-earlier-stays",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO stays VALUES (1, 41, 'Ira', '2026-07-01', '2026-07-03'), (2, 41, 'Ira', '2026-07-08', '2026-07-09'), (3, 41, 'Ira', '2026-07-20', '2026-07-22');"
+    },
+    {
+      "id": "single-visits",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO stays VALUES (1, 51, 'Jas', '2026-07-01', '2026-07-01'), (2, 52, 'Kabir', '2026-07-02', '2026-07-05');"
+    },
+    {
+      "id": "thirty-days-exactly",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stays VALUES (1, 61, 'Lina', '2028-01-30', '2028-01-30'), (2, 61, 'Lina', '2028-02-29', '2028-03-01'), (3, 62, 'Manu', '2028-01-29', '2028-01-29'), (4, 62, 'Manu', '2028-02-29', '2028-03-01'), (5, 63, 'Nila', '2026-12-20', '2026-12-31'), (6, 63, 'Nila', '2026-12-31', '2027-01-02');"
+    },
+    {
+      "id": "long-first-stay",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stays VALUES (1, 71, 'Omar', '2026-01-01', '2026-03-15'), (2, 71, 'Omar', '2026-03-20', '2026-03-21'), (3, 72, 'Pooja', '2026-04-01', '2026-04-25'), (4, 72, 'Pooja', '2026-05-20', '2026-05-22');"
+    },
+    {
+      "id": "two-patients-one-name",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stays VALUES (1, 81, 'Ravi Kumar', '2026-08-01', '2026-08-03'), (2, 82, 'Ravi Kumar', '2026-08-10', '2026-08-11'), (3, 83, 'Sita', '2026-08-01', '2026-08-02'), (4, 83, 'Sita', '2026-08-05', '2026-08-06');"
+    },
+    {
+      "id": "busy-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 150 600"
+      }
+    },
+    {
+      "id": "busy-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "57 400 1200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-distinct-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-join-repeats.sql"
+      },
+      "why": "A join gives one row for each earlier stay, so a stay with 2 earlier stays in the window is listed twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-admission-to-admission.sql"
+      },
+      "why": "It measures the gap between admission dates, not from going home to coming back."
+    },
+    {
+      "src": {
+        "$file": "wrong-match-by-name.sql"
+      },
+      "why": "Two different patients with the same name are treated as one person."
+    }
+  ],
+  "starter": "-- stay_id, patient_id, patient_name, admitted_on\n-- Sorted by admitted_on, then stay_id.\nSELECT stay_id, patient_id, patient_name, admitted_on\nFROM stays;",
+  "hints": [
+    "For each stay, ask: is there at least one earlier stay of this patient that ended recently?",
+    "`EXISTS` answers yes or no, so the outer row can never repeat. The subquery reads the same table with another alias.",
+    "Match on `patient_id`, skip the same `stay_id`, and keep `discharged_on` between `date(s.admitted_on, '-30 days')` and `s.admitted_on`."
+  ],
+  "approaches": [
+    {
+      "name": "EXISTS on the same table",
+      "summary": "For each stay, test whether another stay of the patient ended in the 30 days before it."
+    },
+    {
+      "name": "Self join with DISTINCT",
+      "summary": "Join a stay to the patient's other stays, filter the gap in days and remove the repeats."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghar jaane ke 30 din ke andar wapas",
+      "stem": "Hospital ki quality team un **wapas aane wali** admissions ko check karti hai jahan patient ghar jaane ke thodi hi der baad phir bharti hua.\n\n**Tables**\n\n`stays`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | Ek admission |\n| `patient_id` | INTEGER, not null | Patient |\n| `patient_name` | TEXT, not null | Do patients ka naam same ho sakta hai |\n| `admitted_on` | TEXT, not null | ISO date |\n| `discharged_on` | TEXT | ISO date; **abhi bharti ho to NULL** |\n\n**Task:** ek stay **bounce-back** hai agar **usi patient** ki koi **doosri** stay is stay ke `admitted_on` par ya usse pehle khatam hui ho, aur 30 din se zyada pehle nahi. Yaani us doosri stay ka `discharged_on`, `date(admitted_on, '-30 days')` se `admitted_on` tak (dono ends shamil) ho. Har bounce-back stay **ek baar** return karo: `stay_id`, `patient_id`, `patient_name`, `admitted_on`. Jis doosri stay ka `discharged_on` NULL hai wo count nahi hoti. `admitted_on`, phir `stay_id` ascending sort karo.",
+      "hints": [
+        "Har stay ke liye pucho: kya is patient ki kam se kam ek pichhli stay hai jo haal hi mein khatam hui?",
+        "`EXISTS` haan ya na batata hai, isliye bahar wali row kabhi repeat nahi hoti. Subquery usi table ko doosre alias se padhti hai.",
+        "`patient_id` se match karo, wahi `stay_id` chhodo, aur `discharged_on` ko `date(s.admitted_on, '-30 days')` se `s.admitted_on` ke beech rakho."
+      ],
+      "approaches": [
+        {
+          "name": "EXISTS on the same table",
+          "summary": "Har stay ke liye check karo ki patient ki koi doosri stay usse pehle ke 30 din mein khatam hui ya nahi."
+        },
+        {
+          "name": "Self join with DISTINCT",
+          "summary": "Stay ko patient ki doosri stays se join karo, din ka gap filter karo aur repeats hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

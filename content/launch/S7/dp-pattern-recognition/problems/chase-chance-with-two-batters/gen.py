@@ -22,6 +22,30 @@ def five():
     return out
 
 
+# Args: seed maxballs maxruns [kind]. kind: tail (strong A, hopeless B), ones (only singles
+# and dots: strike changes), sure (only singles, always scored: the answer is 1), fours (only
+# dots, fours and rare outs with runs not a multiple of 4), short (one over boundary matters).
+if len(A) > 3:
+    kind = A[3]
+    pairs = {
+        "tail": ([35, 20, 15, 30, 0], [60, 25, 0, 0, 15]),
+        "ones": ([10, 90, 0, 0, 0], [80, 20, 0, 0, 0]),
+        "sure": ([0, 100, 0, 0, 0], [0, 100, 0, 0, 0]),
+        "fours": ([70, 0, 0, 30, 0], [85, 0, 0, 14, 1]),
+        "short": ([20, 70, 0, 10, 0], [90, 0, 0, 0, 10]),
+    }
+    if kind == "sure":
+        runs = balls
+    elif kind == "ones":
+        runs = balls // 2
+    elif kind == "fours":
+        runs = min(mr, balls) - 1 | 1
+    elif kind == "short":
+        balls, runs = 13, 9
+    print(balls, runs)
+    for p in pairs[kind]:
+        print(*p)
+    sys.exit()
 print(balls, runs)
 print(*five())
 print(*five())

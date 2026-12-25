@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-dairy-server-timer-expires",
+  "version": 1,
+  "title": "The dairy server's timer runs out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "timeout",
+      "reno"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A dairy's TCP Reno sender has cwnd = 20 MSS with 20 MSS in flight when its retransmission timer expires for the first time. It restarts with the loss window of 1 MSS. After that nothing is lost, the receive window is large and every segment is acknowledged separately. cwnd doubles each round trip but stops at ssthresh, then grows by 1 MSS each round trip. What is cwnd after 5 complete round trips following the timeout?",
+  "options": [
+    "32 MSS",
+    "15 MSS",
+    "25 MSS",
+    "11 MSS"
+  ],
+  "correct": 3,
+  "explanation": "On a timeout, RFC 5681 sets ssthresh = max(flight size / 2, 2 MSS) = 10 MSS and cwnd = 1 MSS. Slow start begins again.\n\nAfter each round trip: 2, 4, 8, then 10 (doubling would give 16, but it stops at ssthresh), then 11 by congestion avoidance. After 5 round trips cwnd is 11 MSS.\n\n\"32 MSS\" doubles five times and forgets the threshold of 10. \"15 MSS\" starts at 10 and adds 5, which is what follows fast recovery, not a timeout. \"25 MSS\" behaves as if nothing happened, but a timeout is the strongest sign of congestion and cuts the window to 1.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "doubled every time and ignored the new threshold"
+    },
+    {
+      "option": 1,
+      "mistake": "treated the timeout like three duplicate ACKs and started from half"
+    },
+    {
+      "option": 2,
+      "mistake": "kept the old window and added 1 MSS per round trip"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nflight = 20\nssthresh, cwnd = max(flight // 2, 2), 1\nfor r in range(5):\n    if cwnd < ssthresh:\n        for ack in range(cwnd):\n            if cwnd < ssthresh:\n                cwnd += 1\n    else:\n        cwnd += 1\nprint(json.dumps({\"answer\": f\"{cwnd} MSS\"}))\n",
+  "revision_card": {
+    "front": "What does a TCP timeout do to cwnd?",
+    "back": "ssthresh becomes half the flight size, cwnd becomes 1 MSS, slow start again."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dairy server ka timer khatam",
+      "stem": "Ek dairy ke TCP Reno sender ka cwnd = 20 MSS hai aur 20 MSS in flight hain, tabhi uska retransmission timer pehli baar expire hota hai. Wo 1 MSS ke loss window se dobara shuru karta hai. Uske baad kuch nahi khota, receive window bada hai aur har segment ka alag ACK aata hai. cwnd har round trip me double hota hai par ssthresh par rukta hai, phir har round trip me 1 MSS badhta hai. Timeout ke baad 5 poore round trips ke baad cwnd kitna hai?",
+      "options": [
+        "32 MSS",
+        "15 MSS",
+        "25 MSS",
+        "11 MSS"
+      ],
+      "explanation": "Timeout par RFC 5681 ssthresh = max(flight size / 2, 2 MSS) = 10 MSS aur cwnd = 1 MSS set karta hai. Slow start dobara shuru hota hai.\n\nHar round trip ke baad: 2, 4, 8, phir 10 (double karne par 16 hota, par ssthresh par rukta hai), phir congestion avoidance se 11. 5 round trips ke baad cwnd 11 MSS hai.\n\n\"32 MSS\" paanch baar double karta hai aur 10 ka threshold bhool jata hai. \"15 MSS\" 10 se shuru karke 5 jodta hai, jo fast recovery ke baad hota hai, timeout ke baad nahi. \"25 MSS\" aise chalta hai jaise kuch hua hi nahi, jabki timeout congestion ka sabse tez signal hai aur window ko 1 kar deta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har baar double kiya aur naya threshold ignore kiya"
+        },
+        {
+          "option": 1,
+          "mistake": "timeout ko teen duplicate ACK jaisa maana aur aadhe se shuru kiya"
+        },
+        {
+          "option": 2,
+          "mistake": "purana window rakha aur har round trip me 1 MSS joda"
+        }
+      ],
+      "revision_card": {
+        "front": "TCP timeout cwnd ka kya karta hai?",
+        "back": "ssthresh flight size ka aadha, cwnd 1 MSS, phir slow start."
+      }
+    }
+  }
+}

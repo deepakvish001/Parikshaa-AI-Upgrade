@@ -1,0 +1,732 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-overtake-on-counting-night",
+  "version": 1,
+  "title": "The k-th overtake of counting night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "geometry",
+      "binary-search",
+      "sorting"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "inversion-counting",
+      "line-intersections",
+      "rational-recovery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of vote totals on a panchayat counting night, with our own tests; selecting the k-th intersection of lines by counting inversions is a classic idea, here asked as an exact fraction with ties and repeated lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. Each of the next `n` lines has two integers `a_i` and `b_i`.",
+  "output_format": "Print `p` and `q` (the time is `p / q`, with `gcd(p, q) = 1` and `q > 0`), or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 2 · 10^4`\n- `1 ≤ k ≤ n(n−1)/2`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ b_i ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 199990000,
+      "note": "at most n(n-1)/2"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are fewer than k overtakes (also when there is none at all), print -1.",
+    "ties": "Pairs that meet at the same time are counted one by one; their order does not change the answer."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-inversions.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only pairs whose order is strictly reversed, so a pair that is exactly equal at time T is not counted yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-twins-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets that two candidates with the same a and b are always equal and never overtake."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-coarse-grid.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses a time grid of 2^20, which is coarser than the gap between two different overtake times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distinct-times.py"
+      },
+      "expect": "WA",
+      "why": "Counts every different time only once, although each pair is its own overtake."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-pairs.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the meeting time of every pair, which is about 200 million fractions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n10 1\n6 3\n0 4\n",
+          "expected": "10 3\n",
+          "explanation": "The first two candidates meet at time 2, the first and third at 10/3, the last two at 6. The second of these is 10/3."
+        },
+        {
+          "input": "4 5\n6 1\n4 2\n2 3\n2 3\n",
+          "expected": "2 1\n",
+          "explanation": "All totals are 8 at time 2. That gives 5 overtakes there: every pair except the two identical candidates. So the 5th is at time 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n0 0\n5 1\n",
+          "note": "two who never meet"
+        },
+        {
+          "input": "2 1\n5 0\n0 1\n",
+          "note": "two who meet once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1000000 0\n0 1\n",
+          "note": "the largest possible time"
+        },
+        {
+          "input": "2 1\n1 0\n0 10000\n",
+          "note": "the smallest possible time"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n7 1\n7 2\n7 3\n",
+          "note": "equal start, different speed: no overtake"
+        },
+        {
+          "input": "4 3\n5 5\n5 5\n5 5\n5 5\n",
+          "note": "identical candidates only"
+        },
+        {
+          "input": "4 1\n10000 0\n0 9999\n9999 0\n0 9998\n",
+          "note": "two times that are very close"
+        },
+        {
+          "input": "4 4\n10000 0\n0 9999\n9999 0\n0 9998\n",
+          "note": "two times that are very close, second one"
+        },
+        {
+          "input": "3 3\n5 0\n3 1\n9 9\n",
+          "note": "k is one more than the number of overtakes"
+        },
+        {
+          "input": "4 4\n9 1\n9 1\n1 3\n1 3\n",
+          "note": "twins overtaking twins"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n999999 1\n1 10000\n",
+          "note": "a large numerator and denominator"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          2,
+          "small"
+        ],
+        [
+          101,
+          3,
+          "twins"
+        ],
+        [
+          102,
+          4,
+          "meet"
+        ],
+        [
+          103,
+          5,
+          "random"
+        ],
+        [
+          104,
+          6,
+          "close"
+        ],
+        [
+          105,
+          8,
+          "parallel"
+        ],
+        [
+          106,
+          12,
+          "small"
+        ],
+        [
+          107,
+          7,
+          "small"
+        ],
+        [
+          108,
+          2,
+          "twins"
+        ],
+        [
+          109,
+          3,
+          "meet"
+        ],
+        [
+          110,
+          4,
+          "random"
+        ],
+        [
+          111,
+          5,
+          "close"
+        ],
+        [
+          112,
+          6,
+          "parallel"
+        ],
+        [
+          113,
+          8,
+          "small"
+        ],
+        [
+          114,
+          12,
+          "small"
+        ],
+        [
+          115,
+          7,
+          "twins"
+        ],
+        [
+          116,
+          2,
+          "meet"
+        ],
+        [
+          117,
+          3,
+          "random"
+        ],
+        [
+          118,
+          4,
+          "close"
+        ],
+        [
+          119,
+          5,
+          "parallel"
+        ],
+        [
+          120,
+          6,
+          "small"
+        ],
+        [
+          121,
+          8,
+          "small"
+        ],
+        [
+          122,
+          12,
+          "twins"
+        ],
+        [
+          123,
+          7,
+          "meet"
+        ],
+        [
+          124,
+          2,
+          "random"
+        ],
+        [
+          125,
+          3,
+          "close"
+        ],
+        [
+          126,
+          4,
+          "parallel"
+        ],
+        [
+          127,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          20000,
+          "random"
+        ],
+        [
+          201,
+          19999,
+          "small"
+        ],
+        [
+          202,
+          20000,
+          "close"
+        ],
+        [
+          203,
+          19999,
+          "twins"
+        ],
+        [
+          204,
+          20000,
+          "random"
+        ],
+        [
+          205,
+          19999,
+          "small"
+        ],
+        [
+          206,
+          20000,
+          "close"
+        ],
+        [
+          207,
+          19999,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          20000,
+          "random"
+        ],
+        [
+          301,
+          20000,
+          "random"
+        ],
+        [
+          302,
+          20000,
+          "random"
+        ],
+        [
+          303,
+          20000,
+          "random"
+        ],
+        [
+          310,
+          20000,
+          "meet"
+        ],
+        [
+          311,
+          20000,
+          "chase"
+        ],
+        [
+          312,
+          20000,
+          "parallel"
+        ],
+        [
+          313,
+          20000,
+          "meet"
+        ],
+        [
+          314,
+          20000,
+          "small"
+        ],
+        [
+          315,
+          20000,
+          "chase"
+        ],
+        [
+          316,
+          20000,
+          "twins"
+        ],
+        [
+          317,
+          20000,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Listing all pairs is too much. For one fixed time `T`, can you count how many overtakes happen at or before `T`?",
+    "Sort by the order at time `0`. A pair has met by time `T` exactly when its order at time `T` is reversed or equal. That is an inversion count, and you can binary search on `T`.",
+    "Two different overtake times differ by at least `10^-8`. Search `T = m / 2^28` for the first `m` with enough overtakes, then take the smallest denominator `q` whose fraction lies in `((m-1)/2^28, m/2^28]`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n^2)",
+      "summary": "Work out the meeting time of every pair as an exact fraction, sort the times and take the k-th."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n · log(max a · 2^28))",
+      "space": "O(n)",
+      "summary": "Binary search the time on a fine grid; at each step count inversions between the starting order and the order at that time. Then recover the fraction with the smallest denominator in the last grid cell."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "kth-overtake-on-counting-night-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three candidates are read, the time is searched on a fine grid, and denominators 1, 2 and 3 are tried until 10 / 3 fits.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lines",
+          "q",
+          "low",
+          "scale"
+        ],
+        "steps": {
+          "line": {
+            "caption": "Read one candidate as a start and a speed.",
+            "focus": {
+              "layer": "lines",
+              "at": "len(lines) - 1"
+            }
+          },
+          "try": {
+            "caption": "The grid search is done. Is there a fraction with denominator {q} in the last cell?",
+            "focus": {
+              "layer": "lines",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the second overtake is at 10 / 3 hours."
+        },
+        "view": [
+          {
+            "id": "lines",
+            "layer": "array",
+            "label": "candidates as (a, b) |",
+            "value": "lines"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "q"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n lines a_i + b_i t. How do you find the k-th smallest time at which two of them cross, without listing the pairs?",
+    "back": "Crossings up to T = inversions between the order at 0 and the order at T. Binary search T, merge sort to count. For an exact fraction, search a grid finer than 1/(max denominator)^2, then take the smallest denominator in the last cell."
+  },
+  "related": [
+    "handshakes-big",
+    "chessboard-squares-big",
+    "product-mod-billion",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ginti ki raat ka k-va overtake",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Agli `n` lines me se har ek me do integers `a_i` aur `b_i` hain.",
+      "output_format": "`p` aur `q` print karo (time `p / q` hai, `gcd(p, q) = 1` aur `q > 0`), ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 2 · 10^4`\n- `1 ≤ k ≤ n(n−1)/2`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ b_i ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Agar overtakes k se kam hain (ya ek bhi nahi), to -1 print karo.",
+        "ties": "Ek hi time par milne wale pairs ek-ek karke gine jaate hain; unka aapsi kram jawab nahi badalta."
+      },
+      "hints": [
+        "Saare pairs list karna bahut zyada hai. Ek fixed time `T` ke liye kya tum gin sakte ho ki `T` tak kitne overtakes hue?",
+        "Time `0` wale kram se sort karo. Koi pair `T` tak mil chuka hai tabhi jab time `T` par uska kram ulta ya barabar ho. Ye inversion count hai, aur `T` par binary search kar sakte ho.",
+        "Do alag overtake times me kam se kam `10^-8` ka farak hota hai. `T = m / 2^28` par pehla `m` dhoondo jisme kaafi overtakes hon, phir sabse chhota denominator `q` lo jiska fraction `((m-1)/2^28, m/2^28]` me aata ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pair ka milne ka time exact fraction me nikaalo, times sort karo aur k-va lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Time ko ek baareek grid par binary search karo; har step par shuruaati kram aur us time ke kram ke beech inversions gino. Phir aakhri grid cell me sabse chhote denominator wala fraction nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle do candidates time 2 par milte hain, pehla aur teesra 10/3 par, aakhri do 6 par. Inme doosra 10/3 hai."
+            },
+            {
+              "explanation": "Time 2 par sabke total 8 hain. Wahan 5 overtakes hote hain: do ek jaise candidates ko chhodkar har pair. Isliye 5va time 2 par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kth-overtake-on-counting-night-run",
+          "alt": "Pehla sample. Teen candidates padhe jaate hain, time ko baareek grid par dhoonda jaata hai, aur denominator 1, 2, 3 try hote hain jab tak 10 / 3 fit ho jaaye.",
+          "data": {
+            "steps": {
+              "line": {
+                "caption": "Ek candidate ko start aur speed ki tarah padha."
+              },
+              "try": {
+                "caption": "Grid search ho chuka hai. Kya aakhri cell me denominator {q} wala koi fraction hai?"
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: doosra overtake 10 / 3 ghante par hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n lines a_i + b_i t. Pairs list kiye bina k-va sabse chhota crossing time kaise nikaaloge?",
+        "back": "T tak crossings = time 0 ke kram aur T ke kram ke beech inversions. T par binary search, ginne ke liye merge sort. Exact fraction ke liye 1/(max denominator)^2 se baareek grid par search karo, phir aakhri cell me sabse chhota denominator lo."
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Args: seed t maxn [mode]. Prints one test: t values of n in 1..maxn.
 # Modes: random (default, uniform), log (n = 10^x with x uniform, so all sizes appear),
 #        pow (powers of 2, 3 and 6 and their neighbours), dup (few different n, many repeats),
-#        top (n close to maxn).
+#        top (n close to maxn), tiny (every n is at most 12, so the base cases decide the answer).
 import random
 import sys
 
@@ -25,6 +25,8 @@ def one():
         return max(1, min(maxn, v))
     if mode == "top":
         return maxn - rng.randint(0, min(maxn - 1, 1000))
+    if mode == "tiny":
+        return rng.randint(1, min(12, maxn))
     return rng.randint(1, maxn)
 
 

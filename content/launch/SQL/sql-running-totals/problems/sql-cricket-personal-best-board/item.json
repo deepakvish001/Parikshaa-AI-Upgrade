@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cricket-personal-best-board",
+  "version": 1,
+  "title": "Was this a new personal best?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "running-max",
+      "window-frame"
+    ],
+    "extra": [
+      "ties",
+      "null-handling",
+      "case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 204
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cricket league app shows, for every innings of a batter, their highest score at that point of the season and whether that innings set a new one.\n\n**Table** `innings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `player` | TEXT, not null | |\n| `match_no` | INTEGER, not null | Number of the match |\n| `played_on` | TEXT, not null | ISO date; two matches can be on one day |\n| `runs` | INTEGER | Runs scored; **NULL when the player did not bat** |\n\n`(player, match_no)` is the primary key. A player's innings happen in order of `played_on`, and on the same day in order of `match_no`.\n\n**Task:** for every row where the player batted, return `player`, `match_no`, `played_on`, `runs`, `best_so_far` (the highest `runs` of this player up to and including this innings) and `new_best`: `'yes'` if this score is **strictly higher** than every earlier score of the player, else `'no'`. A player's first innings is `'yes'`, even with 0 runs.\n\nSort by `player`, then `played_on`, then `match_no`.",
+  "schema_sql": "CREATE TABLE innings (\n  player TEXT NOT NULL,\n  match_no INTEGER NOT NULL,\n  played_on TEXT NOT NULL,\n  runs INTEGER,\n  PRIMARY KEY (player, match_no)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO innings VALUES ('Anika', 1, '2026-11-01', 34), ('Anika', 2, '2026-11-08', 12), ('Anika', 3, '2026-11-15', NULL), ('Anika', 4, '2026-11-22', 51), ('Dev', 1, '2026-11-01', 0);",
+      "explanation": "Anika's 34 is her first best and 12 is lower. She did not bat in match 3. 51 is a new best. Dev's first innings is 'yes' although he scored 0."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO innings VALUES ('Ira', 7, '2026-11-14', 63), ('Ira', 6, '2026-11-14', 40), ('Ira', 8, '2026-11-21', 58);",
+      "explanation": "Matches 6 and 7 are on the same day, so match 6 comes first: 40 is a best, then 63 is a new best. 58 is not."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "did-not-bat",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO innings VALUES ('Kabir', 1, '2026-11-01', NULL), ('Kabir', 2, '2026-11-08', 5), ('Kabir', 3, '2026-11-15', NULL), ('Kabir', 4, '2026-11-22', 4), ('Lata', 1, '2026-11-01', NULL);"
+    },
+    {
+      "id": "equalled-again",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO innings VALUES ('Meher', 1, '2026-11-01', 70), ('Meher', 2, '2026-11-02', 70), ('Meher', 3, '2026-11-03', 71), ('Meher', 4, '2026-11-04', 71), ('Meher', 5, '2026-11-05', 70);"
+    },
+    {
+      "id": "same-scores-two-players",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO innings VALUES ('Nikhil', 1, '2026-11-01', 20), ('Nikhil', 2, '2026-11-01', 45), ('Nikhil', 3, '2026-11-08', 45), ('Om', 1, '2026-11-01', 20), ('Om', 2, '2026-11-01', 45), ('Om', 3, '2026-11-08', 45);"
+    },
+    {
+      "id": "one-innings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO innings VALUES ('Pia', 9, '2026-11-28', 17);"
+    },
+    {
+      "id": "ducks-and-double-headers",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO innings VALUES ('Qadir', 1, '2026-11-01', 0), ('Qadir', 2, '2026-11-01', 0), ('Qadir', 3, '2026-11-01', 1), ('Rhea', 12, '2026-12-31', 90), ('Rhea', 11, '2026-12-31', 15), ('Rhea', 13, '2027-01-01', 91), ('Rhea', 14, '2027-01-01', 91);"
+    },
+    {
+      "id": "rearranged-fixtures",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO innings VALUES ('Sana', 1, '2026-11-20', 80), ('Sana', 2, '2026-11-06', 30), ('Sana', 3, '2026-11-13', 55), ('Sana', 4, '2026-11-27', 60), ('Tarun', 1, '2026-11-06', 99), ('Tarun', 2, '2026-11-13', 10);"
+    },
+    {
+      "id": "long-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 40 2000"
+      }
+    },
+    {
+      "id": "low-scores",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 8 1600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-equal-counts.sql"
+      },
+      "why": "Calls an equalled best a new best."
+    },
+    {
+      "src": {
+        "$file": "wrong-previous-only.sql"
+      },
+      "why": "Compares only with the previous innings, not with all earlier ones."
+    },
+    {
+      "src": {
+        "$file": "wrong-match-number-order.sql"
+      },
+      "why": "Takes the match number as the time order, but rearranged matches are played on other dates."
+    }
+  ],
+  "starter": "-- player, match_no, played_on, runs, best_so_far, new_best\n-- Sorted by player, played_on, match_no.\nSELECT player, match_no, played_on, runs, runs AS best_so_far, 'no' AS new_best\nFROM innings;",
+  "hints": [
+    "Two different numbers help: the best including this innings, and the best before it.",
+    "A window can stop one row short of the current row: `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING`. It gives NULL for a first innings.",
+    "Keep rows with `runs` not NULL, compute `MAX(runs)` per player up to the previous row, then `CASE WHEN runs > COALESCE(best_before, -1) THEN 'yes' ELSE 'no' END`."
+  ],
+  "approaches": [
+    {
+      "name": "Two window maximums",
+      "summary": "One maximum up to this row for the board, one up to the previous row for the yes or no."
+    },
+    {
+      "name": "Left join to earlier innings",
+      "summary": "Join each innings to all earlier ones and compare with their maximum; no earlier row means first innings."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you tell whether a row beats every earlier row, not just equals it?",
+    "back": "Take MAX over UNBOUNDED PRECEDING to 1 PRECEDING and test with >. NULL there means first row."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya ye naya personal best tha?",
+      "stem": "Ek cricket league app batter ki har innings ke saath season me us point tak ka highest score dikhata hai, aur ye bhi ki us innings ne naya record banaya ya nahi.\n\n**Table** `innings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `player` | TEXT, not null | |\n| `match_no` | INTEGER, not null | Match ka number |\n| `played_on` | TEXT, not null | ISO date; ek din me do match ho sakte hain |\n| `runs` | INTEGER | Banaye gaye run; **player ne bat nahi kiya to NULL** |\n\n`(player, match_no)` primary key hai. Player ki innings `played_on` ke order me hoti hain, aur same din par `match_no` ke order me.\n\n**Task:** jis row me player ne bat kiya, uske liye `player`, `match_no`, `played_on`, `runs`, `best_so_far` (is innings tak, ise milakar, player ka sabse bada `runs`) aur `new_best` return karo: score player ke har pehle score se **strictly zyada** ho to `'yes'`, warna `'no'`. Player ki pehli innings `'yes'` hai, 0 run par bhi.\n\nSort: `player`, phir `played_on`, phir `match_no`.",
+      "hints": [
+        "Do alag numbers kaam aate hain: is innings ko milakar best, aur isse pehle ka best.",
+        "Window current row se ek row pehle ruk sakti hai: `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING`. Pehli innings ke liye ye NULL deti hai.",
+        "`runs` NULL nahi wali rows rakho, har player ka pichhli row tak `MAX(runs)` nikalo, phir `CASE WHEN runs > COALESCE(best_before, -1) THEN 'yes' ELSE 'no' END`."
+      ],
+      "approaches": [
+        {
+          "name": "Two window maximums",
+          "summary": "Board ke liye is row tak ka maximum, yes ya no ke liye pichhli row tak ka."
+        },
+        {
+          "name": "Left join to earlier innings",
+          "summary": "Har innings ko saari pehle wali se join karo aur unke maximum se compare karo; koi pehle wali row nahi to pehli innings."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kaise pata kare ki row har pehli row se aage hai, sirf barabar nahi?",
+        "back": "UNBOUNDED PRECEDING se 1 PRECEDING tak MAX lo aur > se check karo. Wahan NULL matlab pehli row."
+      }
+    }
+  }
+}

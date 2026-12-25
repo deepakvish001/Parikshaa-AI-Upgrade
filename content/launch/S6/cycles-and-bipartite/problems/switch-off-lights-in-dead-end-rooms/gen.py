@@ -1,3 +1,5 @@
+# Args: seed n m k kind. kind: random, tree, path, ends, tail,
+# pairs (separate pairs and lonely rooms), comb (a ring with tails, some tips are offices).
 import random
 import sys
 
@@ -62,6 +64,24 @@ elif kind == "tree":
     es += edges(n, m)
     es = list(dict.fromkeys((min(u, v), max(u, v)) for u, v in es))
     off = perm(n)[:k]
+elif kind == "pairs":
+    p = perm(n)
+    half = 2 * (2 * n // 5)
+    es = [(p[i], p[i + 1]) for i in range(0, half, 2)]
+    off = rng.sample(p, k)
+    rng.shuffle(es)
+elif kind == "comb":
+    ring = n // 5
+    es = [(i, i % ring + 1) for i in range(1, ring + 1)]
+    tips = []
+    at = ring + 1
+    while at + 20 <= n + 1:
+        path = [rng.randint(1, ring)] + list(range(at, at + 20))
+        at += 20
+        es += [(path[i], path[i + 1]) for i in range(20)]
+        tips.append(path[-1])
+    off = rng.sample(tips, min(k, len(tips)))
+    rng.shuffle(es)
 else:
     es = edges(n, m)
     off = perm(n)[:k]

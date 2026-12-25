@@ -10,6 +10,8 @@
 #   inverse - capacity in 1..99999, rent mostly falls as the capacity grows (1..9): the smallest hall
 #             that fits is rarely the cheapest one
 #   dupcap  - only a few different capacities (1..99999), many halls share each, rents 1..9
+#   rising  - capacity in 1..99999, rent grows with the capacity (1..9): a prefix minimum instead of a
+#             suffix minimum gives a rent that is too small
 #   same    - every hall has the same capacity
 #   tiny    - capacity and rent in 1..20 (many ties, easy to check by hand)
 #   maxv    - capacity and rent in 10^9 - 1000..10^9
@@ -18,6 +20,7 @@
 #   exact   - exactly the capacity of a random hall (catches > instead of >=)
 #   above   - more guests than any hall seats: every answer is -1
 #   low     - at most the smallest capacity: every hall fits
+#   over1   - 1 more than the capacity of a random hall (that hall no longer counts)
 #   mix     - each query picks one of the modes above
 import random
 import sys
@@ -28,7 +31,7 @@ hmode = args[3] if len(args) > 3 else "rand"
 gmode = args[4] if len(args) > 4 else "rand"
 rng = random.Random(seed)
 B = 10**9
-top = 99999 if hmode in ("small", "inverse", "dupcap") else B
+top = 99999 if hmode in ("small", "inverse", "dupcap", "rising") else B
 
 if hmode == "rand":
     h = [(rng.randint(1, B), rng.randint(1, B)) for _ in range(n)]
@@ -40,6 +43,11 @@ elif hmode == "inverse":
         c = rng.randint(1, top)
         base = 9 - (c * 8) // top
         h.append((c, max(1, min(9, base + rng.randint(-1, 1)))))
+elif hmode == "rising":
+    h = []
+    for _ in range(n):
+        c = rng.randint(1, top)
+        h.append((c, max(1, min(9, 1 + (c * 8) // top + rng.randint(-1, 1)))))
 elif hmode == "dupcap":
     caps = [rng.randint(1, top) for _ in range(rng.randint(2, 30))]
     h = [(rng.choice(caps), rng.randint(1, 9)) for _ in range(n)]
@@ -60,6 +68,8 @@ cmax = max(c for c, _ in h)
 def one(mode):
     if mode == "exact":
         return rng.choice(h)[0]
+    if mode == "over1":
+        return min(B, rng.choice(h)[0] + 1)
     if mode == "above":
         return rng.randint(cmax + 1, min(B, max(cmax + 1, top))) if cmax < B else B
     if mode == "low":

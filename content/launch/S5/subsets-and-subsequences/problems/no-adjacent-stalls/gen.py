@@ -8,6 +8,9 @@
 #   max     S = best: only the best choices count.
 #   over    S = best + 1: the answer is 0.
 #   same    every value is lo, S uniform in 0..best.
+#   exact   S is exactly the total of a random set with no neighbours: > instead of >= loses sets.
+#   ends    the two end stalls are hi, the others lo..lo+9, S = 2 * hi: sets with both ends count,
+#           so a slip at the last stall (i = n + 1) or treating the row as a circle shows.
 import random
 import sys
 
@@ -18,6 +21,8 @@ rng = random.Random(seed)
 assert 1 <= n <= 30 and 1 <= lo <= hi <= 10**6
 
 a = [lo] * n if mode == "same" else [rng.randint(lo, hi) for _ in range(n)]
+if mode == "ends":
+    a = [hi] + [rng.randint(lo, lo + 9) for _ in range(n - 2)] + [hi]
 take, leave = 0, 0
 for v in a:
     take, leave = leave + v, max(take, leave)
@@ -29,6 +34,16 @@ elif mode == "low":
     s = rng.randint(0, best // 4)
 elif mode == "max":
     s = best
+elif mode == "exact":
+    s, i = 0, 0
+    while i < n:
+        if rng.random() < 0.4:
+            s += a[i]
+            i += 2
+        else:
+            i += 1
+elif mode == "ends":
+    s = 2 * hi
 elif mode == "over":
     s = best + 1
 else:

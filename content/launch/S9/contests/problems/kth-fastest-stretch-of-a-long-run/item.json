@@ -1,0 +1,762 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-fastest-stretch-of-a-long-run",
+  "version": 1,
+  "title": "The K-th Best Stretch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "math",
+      "data-structures"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "ratio-optimization",
+      "inversion-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a coach who ranks every stretch of a training run by pace, with our own numbers and tests; finding the k-th smallest subarray ratio by bisection and pair counting is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. Each of the next `n` lines has two integers `d` and `t` for one lap, in order.",
+  "output_format": "Print the pace as a decimal number with at least 6 digits after the point.",
+  "constraints": "- `1 ≤ n ≤ 10000`\n- `1 ≤ k ≤ n (n + 1) / 2`\n- `1 ≤ d[i], t[i] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50005000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one lap, so there is always an answer to print.",
+    "ties": "Equal paces take separate places in the list.",
+    "floating": "An absolute or relative error up to 10^-6 is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-lap-paces.py"
+      },
+      "expect": "WA",
+      "why": "Takes the pace of a stretch as the plain average of its lap paces, which is wrong when lap lengths differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-laps-one-length.py"
+      },
+      "expect": "WA",
+      "why": "Assumes every lap is as long as the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-single-precision.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums in float, which loses the small differences when the sums grow large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compare-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Counts the pairs of prefix sums one by one for every guess, about 1.6 billion comparisons in all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n100 30\n100 20\n100 25\n",
+          "expected": "0.225000\n",
+          "explanation": "The paces are 0.2, 0.225, three times 0.25, and 0.3. The second smallest is the stretch of laps 2 and 3: 45 seconds over 200 metres."
+        },
+        {
+          "input": "2 1\n100 20\n200 60\n",
+          "expected": "0.200000\n",
+          "explanation": "The three paces are 0.2, 0.3 and 80 / 300. The smallest is the first lap alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000 1\n",
+          "note": "one lap, smallest pace"
+        },
+        {
+          "input": "1 1\n1 1000\n",
+          "note": "one lap, largest pace"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1000\n1000 1\n",
+          "note": "k is the last of the list"
+        },
+        {
+          "input": "2 1\n1 1000\n1000 1\n",
+          "note": "k is the first of the list"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 7\n3 1\n6 2\n9 3\n3 1\n",
+          "note": "every stretch has the same pace"
+        },
+        {
+          "input": "3 4\n1 10\n1000 1\n1 10\n",
+          "note": "lap lengths differ a lot"
+        },
+        {
+          "input": "2 2\n1000 999\n999 998\n",
+          "note": "two paces that are very close"
+        },
+        {
+          "input": "4 5\n10 2\n10 2\n10 3\n10 2\n",
+          "note": "ties around the k-th place"
+        },
+        {
+          "input": "3 3\n5 9\n7 2\n3 8\n",
+          "note": "the longest stretch is the k-th"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1000 1\n999 1\n997 1\n",
+          "note": "a tiny pace with many digits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          10,
+          "rand",
+          "rand"
+        ],
+        [
+          2,
+          3,
+          10,
+          "rand",
+          "rand"
+        ],
+        [
+          3,
+          4,
+          20,
+          "first",
+          "rand"
+        ],
+        [
+          4,
+          5,
+          20,
+          "last",
+          "rand"
+        ],
+        [
+          5,
+          6,
+          30,
+          "mid",
+          "rand"
+        ],
+        [
+          6,
+          7,
+          30,
+          "rand",
+          "even"
+        ],
+        [
+          7,
+          8,
+          30,
+          "rand",
+          "same"
+        ],
+        [
+          8,
+          9,
+          1000,
+          "rand",
+          "rand"
+        ],
+        [
+          9,
+          10,
+          1000,
+          "rand",
+          "ends"
+        ],
+        [
+          10,
+          12,
+          1000,
+          "mid",
+          "close"
+        ],
+        [
+          11,
+          14,
+          50,
+          "rand",
+          "ramp"
+        ],
+        [
+          12,
+          16,
+          5,
+          "rand",
+          "rand"
+        ],
+        [
+          13,
+          18,
+          1000,
+          "near",
+          "rand"
+        ],
+        [
+          14,
+          20,
+          100,
+          "rand",
+          "rand"
+        ],
+        [
+          15,
+          25,
+          1000,
+          "rand",
+          "rand"
+        ],
+        [
+          16,
+          30,
+          9,
+          "mid",
+          "ends"
+        ],
+        [
+          17,
+          35,
+          1000,
+          "rand",
+          "close"
+        ],
+        [
+          18,
+          40,
+          1000,
+          "first",
+          "ramp"
+        ],
+        [
+          19,
+          40,
+          1000,
+          "last",
+          "ramp"
+        ],
+        [
+          20,
+          45,
+          60,
+          "rand",
+          "same"
+        ],
+        [
+          21,
+          50,
+          1000,
+          "rand",
+          "rand"
+        ],
+        [
+          22,
+          55,
+          1000,
+          "near",
+          "ends"
+        ],
+        [
+          23,
+          60,
+          2,
+          "rand",
+          "rand"
+        ],
+        [
+          24,
+          33,
+          1000,
+          "mid",
+          "rand"
+        ],
+        [
+          25,
+          27,
+          1000,
+          "rand",
+          "even"
+        ],
+        [
+          26,
+          22,
+          12,
+          "rand",
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10000,
+          1000,
+          "rand",
+          "rand"
+        ],
+        [
+          42,
+          10000,
+          1000,
+          "mid",
+          "rand"
+        ],
+        [
+          43,
+          10000,
+          1000,
+          "rand",
+          "ramp"
+        ],
+        [
+          44,
+          10000,
+          1000,
+          "rand",
+          "ends"
+        ],
+        [
+          45,
+          8000,
+          1000,
+          "near",
+          "rand"
+        ],
+        [
+          46,
+          10000,
+          1000,
+          "rand",
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          10000,
+          1000,
+          "first",
+          "rand"
+        ],
+        [
+          52,
+          10000,
+          1000,
+          "last",
+          "rand"
+        ],
+        [
+          53,
+          10000,
+          1000,
+          "mid",
+          "close"
+        ],
+        [
+          54,
+          10000,
+          1000,
+          "near",
+          "close"
+        ],
+        [
+          55,
+          10000,
+          1000,
+          "mid",
+          "ends"
+        ],
+        [
+          56,
+          10000,
+          1000,
+          "rand",
+          "even"
+        ],
+        [
+          57,
+          10000,
+          1000,
+          "last",
+          "ramp"
+        ],
+        [
+          58,
+          10000,
+          1000,
+          "mid",
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Listing all stretches is too much. Can you instead count how many have a pace of at most x?",
+    "A stretch has pace at most x exactly when the sum of (t - x d) over its laps is at most zero. Bisect on x.",
+    "With prefix sums Q of (t - x d), count the pairs i < j with Q[j] <= Q[i], using merge sort or a Fenwick tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n^2)",
+      "summary": "Compute the pace of every stretch, sort all of them and take the k-th."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n · 32)",
+      "space": "O(n)",
+      "summary": "Bisect on the pace. For a guess x, count the stretches with pace at most x as non-increasing pairs among the prefix sums of t - x d."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "kth-fastest-stretch-of-a-long-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The interval of possible paces is halved again and again.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "mid",
+          "count",
+          "k",
+          "d",
+          "t"
+        ],
+        "steps": {
+          "guess": {
+            "caption": "Guess {mid}: {count} stretches have at most this pace, and we need {k}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'mid'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, the pace where the count first reaches k."
+        },
+        "view": [
+          {
+            "id": "d",
+            "layer": "array",
+            "label": "lap lengths",
+            "value": "d"
+          },
+          {
+            "id": "t",
+            "layer": "array",
+            "label": "lap times",
+            "value": "t"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "mid",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the k-th smallest value of sum(t) / sum(d) over all subarrays?",
+    "back": "Bisect on x. Count subarrays with sum(t - x d) <= 0: pairs i < j with prefix Q[j] <= Q[i], by merge sort. O(n log n) per guess."
+  },
+  "related": [
+    "best-paying-rate-through-depots",
+    "coats-of-bands-on-hall-floor",
+    "charging-docks-along-the-corridor",
+    "hired-racks-keep-or-return"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "K-th sabse tez hissa",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Agli `n` lines me har lap ke do integers `d` aur `t` hain, order me.",
+      "output_format": "Pace ko decimal number ki tarah print karo, point ke baad kam se kam 6 digits.",
+      "constraints": "- `1 ≤ n ≤ 10000`\n- `1 ≤ k ≤ n (n + 1) / 2`\n- `1 ≤ d[i], t[i] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek lap hota hai, to print karne ko hamesha jawab hota hai.",
+        "ties": "Barabar pace wale list me alag alag jagah lete hain.",
+        "floating": "10^-6 tak ka absolute ya relative error maanya hai."
+      },
+      "hints": [
+        "Saare stretches likhna bahut zyada hai. Kya tum ye gin sakte ho ki kitno ki pace x tak hai?",
+        "Stretch ki pace x tak tabhi hai jab uske laps par (t - x d) ka jod zero ya kam ho. x par bisection karo.",
+        "(t - x d) ke prefix sums Q banao, aur i < j wali jodiyan gino jinme Q[j] <= Q[i], merge sort ya Fenwick tree se."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stretch ki pace nikaalo, sabko sort karo aur k-th lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pace par bisection karo. Guess x ke liye t - x d ke prefix sums me non-increasing jodiyan ginkar pata karo ki kitne stretches ki pace x tak hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paces 0.2, 0.225, teen baar 0.25, aur 0.3 hain. Doosra sabse chhota laps 2 aur 3 wala stretch hai: 200 metres me 45 seconds."
+            },
+            {
+              "explanation": "Teen paces 0.2, 0.3 aur 80 / 300 hain. Sabse chhota akela pehla lap hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kth-fastest-stretch-of-a-long-run",
+          "alt": "Pehla sample. Possible paces ka interval baar baar aadha hota hai.",
+          "data": {
+            "steps": {
+              "guess": {
+                "caption": "Guess {mid}: itni pace tak {count} stretches hain, aur humein {k} chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, wo pace jahan ginti pehli baar k tak pahunchti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare subarrays me sum(t) / sum(d) ki k-th sabse chhoti value kaise nikaaloge?",
+        "back": "x par bisection. sum(t - x d) <= 0 wale subarrays gino: prefix Q me i < j aur Q[j] <= Q[i] wali jodiyan, merge sort se. Har guess O(n log n)."
+      }
+    }
+  }
+}

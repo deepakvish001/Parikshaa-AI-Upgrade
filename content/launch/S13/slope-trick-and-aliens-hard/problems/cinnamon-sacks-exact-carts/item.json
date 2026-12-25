@@ -1,0 +1,987 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cinnamon-sacks-exact-carts",
+  "version": 1,
+  "title": "Cinnamon sacks on exactly k carts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2425,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "binary-search",
+      "constructive"
+    ],
+    "patterns": [
+      "aliens-trick",
+      "convex-hull-trick",
+      "path-splicing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of cinnamon sacks loaded on carts in order, with our own numbers and tests; the fee per piece and the exchange of two crossing paths are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 210
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `k` and `least`. The second line has `n` integers `weight[1], ..., weight[n]`.",
+  "output_format": "Print the least total wear on the first line. On the second line print `k` integers: the number of sacks on cart `1`, cart `2`, ..., cart `k`. If `k` carts cannot be loaded, print only `-1`.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^4`\n- `1 ≤ least ≤ n`\n- `0 ≤ weight[i]`\n- `weight[1] + ... + weight[n] ≤ 2 · 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "at most n"
+    },
+    {
+      "name": "least",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "at most n"
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 200000,
+      "note": "the sum is at most 2 · 10^5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If all sacks are empty, the wear is 0, but the numbers of sacks must still be printed.",
+    "no_answer": "If k carts with at least `least` sacks each need more than n sacks, print -1.",
+    "multiple_answers": "Any loading with the least wear is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-loading-is-enough.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints the cheapest loading for the found fee as it is; when several numbers of carts tie at this fee, it does not have k carts."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fee-never-negative.cpp"
+      },
+      "expect": "WA",
+      "why": "Searches only fees from 0 up; the rule of the least number of sacks can make more carts worse, and then the fee must be negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ties-not-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Ignores the number of carts when two start points cost the same, so the fewest and the most carts are not really found."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-joined-at-the-first-cart.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins the two loadings after the extra carts without looking for a cart of one that covers a cart of the other, so the joined loading is dearer or impossible."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wear-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the wear in 32 bits, but one cart with 200000 kg already wears 4 · 10^10 units."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-of-carts-and-sacks.py"
+      },
+      "expect": "TLE",
+      "why": "Fills a table over all carts and all sacks, far more than 10^8 steps at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 3 2\n6 2 3 1 3 1 3\n",
+          "expected": "129\n2 2 3\n",
+          "explanation": "The loads are 6 + 2 = 8, 3 + 1 = 4 and 3 + 1 + 3 = 7. The wear is 64 + 16 + 49 = 129."
+        },
+        {
+          "input": "8 3 2\n1 4 1 3 1 6 6 5\n",
+          "expected": "251\n4 2 2\n",
+          "explanation": "The loads are 9, 7 and 11, so the wear is 81 + 49 + 121 = 251. No cart may carry only one sack."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n5\n",
+          "note": "one sack"
+        },
+        {
+          "input": "3 2 2\n1 1 1\n",
+          "note": "too few sacks for two carts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5 1\n3 0 2 0 4\n",
+          "note": "every sack gets its own cart"
+        },
+        {
+          "input": "6 1 6\n1 2 3 4 5 6\n",
+          "note": "one cart takes all"
+        },
+        {
+          "input": "6 3 2\n9 0 0 9 1 1\n",
+          "note": "exactly enough sacks for the carts"
+        },
+        {
+          "input": "5 3 2\n1 1 1 1 1\n",
+          "note": "one sack short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 3 2\n0 0 0 0 0 0 0\n",
+          "note": "all sacks are empty"
+        },
+        {
+          "input": "6 3 2\n0 0 9 9 0 0\n",
+          "note": "more carts are worse: the fee is negative"
+        },
+        {
+          "input": "10 5 2\n0 0 0 0 7 7 0 0 0 0\n",
+          "note": "two heavy sacks side by side in the middle"
+        },
+        {
+          "input": "9 4 1\n0 0 5 0 0 0 5 0 0\n",
+          "note": "many numbers of carts cost the same"
+        },
+        {
+          "input": "10 4 1\n2 2 2 2 2 2 2 2 2 2\n",
+          "note": "equal sacks and a k that fits no equal split"
+        },
+        {
+          "input": "8 5 1\n0 0 0 0 0 0 3 4\n",
+          "note": "empty sacks in front"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 2\n100000 0 0 100000\n",
+          "note": "the largest wear, one cart"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          7,
+          3,
+          1,
+          14,
+          "rand"
+        ],
+        [
+          2,
+          8,
+          3,
+          2,
+          20,
+          "rand"
+        ],
+        [
+          3,
+          9,
+          4,
+          2,
+          9,
+          "rand"
+        ],
+        [
+          4,
+          10,
+          3,
+          3,
+          25,
+          "rand"
+        ],
+        [
+          5,
+          11,
+          5,
+          2,
+          12,
+          "rand"
+        ],
+        [
+          6,
+          12,
+          7,
+          1,
+          10,
+          "rand"
+        ],
+        [
+          7,
+          8,
+          4,
+          1,
+          0,
+          "zero"
+        ],
+        [
+          8,
+          11,
+          3,
+          3,
+          0,
+          "zero"
+        ],
+        [
+          9,
+          12,
+          5,
+          2,
+          12,
+          "equal"
+        ],
+        [
+          10,
+          10,
+          7,
+          1,
+          20,
+          "equal"
+        ],
+        [
+          11,
+          13,
+          4,
+          1,
+          13,
+          "equal"
+        ],
+        [
+          12,
+          9,
+          4,
+          2,
+          18,
+          "spikes"
+        ],
+        [
+          13,
+          14,
+          6,
+          2,
+          20,
+          "spikes"
+        ],
+        [
+          14,
+          15,
+          4,
+          3,
+          30,
+          "spikes"
+        ],
+        [
+          15,
+          14,
+          7,
+          2,
+          28,
+          "twins"
+        ],
+        [
+          16,
+          15,
+          7,
+          2,
+          30,
+          "twins"
+        ],
+        [
+          17,
+          16,
+          5,
+          3,
+          24,
+          "twins"
+        ],
+        [
+          18,
+          18,
+          6,
+          3,
+          24,
+          "twins"
+        ],
+        [
+          19,
+          9,
+          5,
+          1,
+          8,
+          "ends"
+        ],
+        [
+          20,
+          12,
+          5,
+          2,
+          10,
+          "ends"
+        ],
+        [
+          21,
+          10,
+          4,
+          2,
+          9,
+          "last"
+        ],
+        [
+          22,
+          13,
+          8,
+          1,
+          9,
+          "last"
+        ],
+        [
+          23,
+          16,
+          6,
+          1,
+          32,
+          "blocks"
+        ],
+        [
+          24,
+          18,
+          8,
+          2,
+          36,
+          "blocks"
+        ],
+        [
+          25,
+          14,
+          5,
+          2,
+          40,
+          "slope"
+        ],
+        [
+          26,
+          15,
+          9,
+          1,
+          40,
+          "slope"
+        ],
+        [
+          27,
+          14,
+          6,
+          2,
+          28,
+          "alt"
+        ],
+        [
+          28,
+          15,
+          11,
+          1,
+          30,
+          "alt"
+        ],
+        [
+          29,
+          14,
+          5,
+          1,
+          5,
+          "ones"
+        ],
+        [
+          30,
+          16,
+          7,
+          2,
+          6,
+          "ones"
+        ],
+        [
+          31,
+          18,
+          12,
+          1,
+          7,
+          "ones"
+        ],
+        [
+          32,
+          20,
+          9,
+          2,
+          8,
+          "ones"
+        ],
+        [
+          33,
+          20,
+          5,
+          4,
+          60,
+          "small"
+        ],
+        [
+          34,
+          24,
+          8,
+          3,
+          48,
+          "twins"
+        ],
+        [
+          35,
+          25,
+          12,
+          2,
+          50,
+          "spikes"
+        ],
+        [
+          36,
+          30,
+          14,
+          2,
+          15,
+          "ones"
+        ],
+        [
+          37,
+          30,
+          9,
+          3,
+          90,
+          "small"
+        ],
+        [
+          38,
+          12,
+          7,
+          2,
+          12,
+          "rand"
+        ],
+        [
+          39,
+          32,
+          16,
+          2,
+          64,
+          "twins"
+        ],
+        [
+          40,
+          28,
+          13,
+          2,
+          14,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          100,
+          5,
+          200000,
+          "rand"
+        ],
+        [
+          102,
+          20000,
+          10000,
+          1,
+          200000,
+          "rand"
+        ],
+        [
+          103,
+          20000,
+          3000,
+          3,
+          200000,
+          "small"
+        ],
+        [
+          104,
+          20000,
+          7,
+          1000,
+          200000,
+          "rand"
+        ],
+        [
+          105,
+          19999,
+          6666,
+          3,
+          200000,
+          "rand"
+        ],
+        [
+          106,
+          20000,
+          1500,
+          10,
+          200000,
+          "spikes"
+        ],
+        [
+          107,
+          20000,
+          9000,
+          2,
+          200000,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          7000,
+          1,
+          0,
+          "zero"
+        ],
+        [
+          202,
+          20000,
+          6000,
+          3,
+          200000,
+          "equal"
+        ],
+        [
+          203,
+          20000,
+          15000,
+          1,
+          10000,
+          "ones"
+        ],
+        [
+          204,
+          20000,
+          4999,
+          4,
+          200000,
+          "twins"
+        ],
+        [
+          205,
+          20000,
+          10000,
+          2,
+          200000,
+          "twins"
+        ],
+        [
+          206,
+          20000,
+          9999,
+          2,
+          200000,
+          "alt"
+        ],
+        [
+          207,
+          20000,
+          1,
+          1,
+          200000,
+          "last"
+        ],
+        [
+          208,
+          20000,
+          19999,
+          1,
+          200000,
+          "blocks"
+        ],
+        [
+          209,
+          20000,
+          5000,
+          2,
+          200000,
+          "ends"
+        ],
+        [
+          210,
+          20000,
+          2,
+          1,
+          200000,
+          "slope"
+        ],
+        [
+          211,
+          20000,
+          12345,
+          1,
+          200000,
+          "blocks"
+        ],
+        [
+          212,
+          20000,
+          6001,
+          3,
+          5000,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A table over carts and sacks is too big. What if every cart costs a fixed fee and you may take as many carts as you like? Can this fee be negative?",
+    "More carts are not always better here, because of `least`. So search the fee on both sides of 0. For the right fee, find a cheapest loading `few` with the fewest carts and a cheapest loading `many` with the most carts. Then `few` has at most `k` carts and `many` at least `k`.",
+    "If neither has exactly `k`, join them. Let `d` be `k` minus the number of carts of `few`. Look for the first cart `i` of `few` that ends at or after the end of cart `i + d` of `many`. Take `many` up to where that cart starts, then one cart that ends where cart `i` of `few` ends, then the rest of `few`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · n^2)",
+      "space": "O(k · n)",
+      "summary": "For every number of carts and every number of sacks, try all sizes of the last cart, and remember the best one to print the loading."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log S), S is the square of the total weight",
+      "space": "O(n)",
+      "summary": "Charge a fee per cart, which may be negative, and find by binary search the fee at which k carts are cheapest. Take the cheapest loadings with the fewest and with the most carts and splice them where one cart of the first covers a cart of the second."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cinnamon-sacks-exact-carts-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The fee per cart is found by halving its range. With it exactly 3 carts are cheapest, and their wear is 129.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "weight",
+          "k",
+          "least",
+          "lo",
+          "hi",
+          "fee"
+        ],
+        "steps": {
+          "fee": {
+            "caption": "The right fee is between {lo} and {hi}. Try the fee {fee}: if the cheapest loading needs at most {k} carts, the fee may be smaller.",
+            "focus": {
+              "layer": "vars",
+              "at": "'fee'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The fee is found and the two loadings are joined. Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "weight",
+            "layer": "array",
+            "label": "weight of each sack",
+            "value": "weight"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "fee",
+              "k"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The fee per piece jumps from fewer than `k` to more than `k` pieces. How do you print a plan with exactly `k`?",
+    "back": "At this fee take a cheapest plan `few` with the fewest pieces and one `many` with the most. Find a piece of `few` that covers the piece of `many` that is ahead by `k` minus the number of pieces of `few`. Go along `many` to the start of that covered piece, jump to the end of the covering piece, go on along `few`. With a convex cost the joined plan is cheapest too."
+  },
+  "related": [
+    "honey-teams-fewest-windows",
+    "honey-farms-share-machines",
+    "repair-desk-urgent-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dalchini ke bore theek k gaadiyon par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `k` aur `least` hain. Doosri line me `n` integers `weight[1], ..., weight[n]` hain.",
+      "output_format": "Pehli line me sabse kam kul ghisaai print karo. Doosri line me `k` integers print karo: gaadi `1`, gaadi `2`, ..., gaadi `k` par boron ki ginti. Agar `k` gaadiyan nahi laadi ja saktin, to sirf `-1` print karo.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 2 · 10^4`\n- `1 ≤ least ≤ n`\n- `0 ≤ weight[i]`\n- `weight[1] + ... + weight[n] ≤ 2 · 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Agar saare bore khaali hain, to ghisaai 0 hai, par boron ki ginti phir bhi print karni hai.",
+        "no_answer": "Agar kam se kam `least` bore wali k gaadiyon ko n se zyada bore chahiye, to -1 print karo.",
+        "multiple_answers": "Sabse kam ghisaai wala koi bhi tareeka chalega."
+      },
+      "hints": [
+        "Gaadiyon aur boron ki table bahut badi hai. Agar har gaadi ki ek tay fees ho aur tum kitni bhi gaadiyan le sako, to? Kya ye fees negative ho sakti hai?",
+        "`least` ki wajah se yahan zyada gaadiyan hamesha behtar nahi hain. Isliye fees ko 0 ke dono taraf dhoondho. Sahi fees par sabse kam gaadiyon wali ek sabse sasti loading `few` nikaalo, aur sabse zyada gaadiyon wali ek sabse sasti loading `many`. Tab `few` me zyada se zyada `k` gaadiyan hain aur `many` me kam se kam `k`.",
+        "Agar kisi me bhi theek `k` nahi hain, to dono ko jodo. `d` ko `k` minus `few` ki gaadiyon ki ginti maano. `few` ki pehli gaadi `i` dhoondho jo `many` ki gaadi `i + d` ke ant par ya uske baad khatam hoti hai. `many` ko us gaadi ki shuruaat tak lo, phir ek gaadi jo wahan khatam ho jahan `few` ki gaadi `i` khatam hoti hai, phir `few` ka baaki hissa."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gaadiyon ki har ginti aur boron ki har ginti ke liye aakhri gaadi ke saare size try karo, aur best yaad rakho taaki loading print ho sake."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har gaadi par ek fees lagao, jo negative bhi ho sakti hai, aur binary search se wo fees dhoondho jis par k gaadiyan sabse sasti hain. Sabse kam aur sabse zyada gaadiyon wali sabse sasti loadings lo aur unhe wahan jodo jahan pehli ki ek gaadi doosri ki ek gaadi ko dhak leti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loads 6 + 2 = 8, 3 + 1 = 4 aur 3 + 1 + 3 = 7 hain. Ghisaai 64 + 16 + 49 = 129 hai."
+            },
+            {
+              "explanation": "Loads 9, 7 aur 11 hain, to ghisaai 81 + 49 + 121 = 251 hai. Kisi gaadi par sirf ek bora nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cinnamon-sacks-exact-carts-run",
+          "alt": "Pehla sample. Har gaadi ki fees uski range aadhi karke milti hai. Us par theek 3 gaadiyan sabse sasti hain, aur unki ghisaai 129 hai.",
+          "data": {
+            "steps": {
+              "fee": {
+                "caption": "Sahi fees {lo} aur {hi} ke beech hai. Fees {fee} try karo: agar sabse sasti loading ko zyada se zyada {k} gaadiyan chahiye, to fees aur chhoti ho sakti hai."
+              }
+            },
+            "end": {
+              "caption": "Fees mil gayi aur dono loadings jud gayin. Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Fees par pieces ki ginti `k` se kam se seedhe `k` se zyada ho jaati hai. Theek `k` wala plan kaise print karoge?",
+        "back": "Is fees par sabse kam pieces wala sasta plan `few` aur sabse zyada wala `many` lo. `few` ka wo piece dhoondho jo `many` ke us piece ko dhak le jo `k` minus `few` ke pieces ki ginti jitna aage hai. `many` par us dhake piece ki shuruaat tak chalo, dhakne wale piece ke ant par koodo, phir `few` par chalo. Convex cost me juda hua plan bhi sabse sasta hai."
+      }
+    }
+  }
+}

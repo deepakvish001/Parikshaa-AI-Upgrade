@@ -1,0 +1,664 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lottery-rows-with-equal-pair-sums",
+  "version": 1,
+  "title": "Lottery rows with equal pair sums",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "strings",
+      "palindromes",
+      "math"
+    ],
+    "patterns": [
+      "manacher",
+      "difference-array",
+      "count-substrings"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a lottery stall with our own numbers and tests; palindrome radii on a hidden sequence is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `a_1, ..., a_n`.",
+  "output_format": "Print one integer: the number of paired blocks with at least `k` tickets.",
+  "constraints": "- `2 ≤ k ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no block qualifies, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in an int, which overflows when almost every block is paired."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-length-k-differences.cpp"
+      },
+      "expect": "WA",
+      "why": "Asks for k differences instead of k - 1, so blocks of exactly k tickets are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distance-not-difference.py"
+      },
+      "expect": "WA",
+      "why": "Takes the size of each difference without its sign, so a rise is treated like a fall."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-even-blocks.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at centres on a ticket difference, so blocks with an odd number of tickets are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expand-every-centre.py"
+      },
+      "expect": "TLE",
+      "why": "Expands every centre from zero without using the mirrored radius, which is quadratic on equal differences."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n1 4 2 5 3\n",
+          "expected": "2\n",
+          "explanation": "Block `1 4 2 5` has sums 6 and 6. Block `4 2 5 3` has sums 7 and 7. No other block of 3 or more tickets works."
+        },
+        {
+          "input": "4 2\n7 7 7 7\n",
+          "expected": "6\n",
+          "explanation": "All numbers are equal, so every block of 2 or more tickets is paired: 3 + 2 + 1 blocks."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n5 9\n",
+          "note": "two tickets"
+        },
+        {
+          "input": "2 2\n0 0\n",
+          "note": "two equal tickets"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 4\n",
+          "note": "three tickets, not paired as a whole"
+        },
+        {
+          "input": "3 3\n9 5 1\n",
+          "note": "three tickets in equal steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n0 4 0\n",
+          "note": "rise then fall of the same size is not paired"
+        },
+        {
+          "input": "5 4\n0 1000000000 0 1000000000 0\n",
+          "note": "largest numbers, mirrored differences"
+        },
+        {
+          "input": "6 6\n1 3 4 6 7 9\n",
+          "note": "k equals n and the whole row works"
+        },
+        {
+          "input": "6 6\n1 3 4 6 7 10\n",
+          "note": "k equals n and only the last ticket spoils it"
+        },
+        {
+          "input": "7 3\n2 4 7 8 9 12 14\n",
+          "note": "odd block with a middle that matches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n1 2 4 8 16 32\n",
+          "note": "nothing qualifies"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "tiny"
+        ],
+        [
+          2,
+          5,
+          "tiny"
+        ],
+        [
+          3,
+          6,
+          "tiny"
+        ],
+        [
+          4,
+          7,
+          "tiny"
+        ],
+        [
+          5,
+          8,
+          "tiny"
+        ],
+        [
+          6,
+          9,
+          "tiny"
+        ],
+        [
+          7,
+          10,
+          "tiny"
+        ],
+        [
+          8,
+          12,
+          "tiny"
+        ],
+        [
+          9,
+          14,
+          "tiny"
+        ],
+        [
+          10,
+          16,
+          "tiny"
+        ],
+        [
+          11,
+          9,
+          "mirror"
+        ],
+        [
+          12,
+          12,
+          "mirror"
+        ],
+        [
+          13,
+          15,
+          "mirror"
+        ],
+        [
+          14,
+          20,
+          "mirror"
+        ],
+        [
+          15,
+          8,
+          "same"
+        ],
+        [
+          16,
+          9,
+          "line"
+        ],
+        [
+          17,
+          10,
+          "zigzag"
+        ],
+        [
+          18,
+          13,
+          "wave"
+        ],
+        [
+          19,
+          11,
+          "whole"
+        ],
+        [
+          20,
+          12,
+          "long"
+        ],
+        [
+          21,
+          10,
+          "random"
+        ],
+        [
+          22,
+          18,
+          "wave"
+        ],
+        [
+          23,
+          25,
+          "tiny"
+        ],
+        [
+          24,
+          30,
+          "mirror"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          "tiny"
+        ],
+        [
+          33,
+          100000,
+          "mirror"
+        ],
+        [
+          34,
+          100000,
+          "wave"
+        ],
+        [
+          35,
+          100000,
+          "long"
+        ],
+        [
+          36,
+          90000,
+          "mirror"
+        ],
+        [
+          37,
+          100000,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "same"
+        ],
+        [
+          42,
+          100000,
+          "line"
+        ],
+        [
+          43,
+          100000,
+          "zigzag"
+        ],
+        [
+          44,
+          99999,
+          "same"
+        ],
+        [
+          45,
+          99999,
+          "line"
+        ],
+        [
+          46,
+          80000,
+          "zigzag"
+        ],
+        [
+          47,
+          100000,
+          "wave"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compare the first two conditions of a block: the outer sum and the next sum. What does their equality say about neighbouring numbers?",
+    "Look at the differences of neighbouring tickets. A block is paired exactly when its differences read the same both ways.",
+    "Find the palindrome radius at every centre of the difference list, then count the lengths that are at least k - 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "Try every block of at least k tickets and put all its pair sums in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A block is paired exactly when its neighbour differences form a palindrome. Run the radius algorithm on the differences and count lengths of at least k - 1 at each centre."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lottery-rows-with-equal-pair-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The differences are 3, -2, 3, -2. Only the two centres with a palindrome of length 3 add to the count, so the answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "r",
+          "total",
+          "d"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Centre {c} has radius {r}, so the count is now {total}.",
+            "focus": {
+              "layer": "d",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the paired blocks with at least 3 tickets."
+        },
+        "view": [
+          {
+            "id": "d",
+            "layer": "array",
+            "label": "radius at each centre of the differences",
+            "value": "d"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "r",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "When are all pair sums `a[l+i] + a[r-i]` of a block equal?",
+    "back": "Exactly when the neighbour differences inside the block form a palindrome. Run the radius algorithm on the differences and count lengths of at least k - 1. O(n)."
+  },
+  "related": [
+    "window-distinct-anti-hash",
+    "headline-blocks-printed-twice-over"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar jodi-jod wali lottery rows",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `a_1, ..., a_n` hain.",
+      "output_format": "Ek integer print karo: kam se kam `k` tickets wale paired blocks ki ginti.",
+      "constraints": "- `2 ≤ k ≤ n ≤ 10^5`\n- `0 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi block paired nahi hai to 0 print karo."
+      },
+      "hints": [
+        "Block ki pehli do conditions dekho: bahar wala jod aur agla jod. Unki barabari padosi numbers ke baare me kya kehti hai?",
+        "Padosi tickets ke differences dekho. Block paired tabhi hai jab uske differences dono taraf se same padhe jaate hain.",
+        "Difference list ke har center par palindrome radius nikalo, phir wo lengths gino jo kam se kam k - 1 hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kam se kam k tickets wala har block lo aur uske saare pair sums ek set me daalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Block paired tabhi hai jab uske padosi differences palindrome hain. Differences par radius wala algorithm chalao aur har center par k - 1 ya usse badi lengths gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Block `1 4 2 5` ke jod 6 aur 6 hain. Block `4 2 5 3` ke jod 7 aur 7 hain. 3 ya zyada tickets ka koi aur block nahi chalta."
+            },
+            {
+              "explanation": "Saare numbers barabar hain, to 2 ya zyada tickets ka har block paired hai: 3 + 2 + 1 blocks."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lottery-rows-with-equal-pair-s-run",
+          "alt": "Pehla sample. Differences 3, -2, 3, -2 hain. Sirf do centres, jahan length 3 ka palindrome hai, ginti badhate hain, to jawab 2 hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Center {c} ka radius {r} hai, to ab ginti {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: kam se kam 3 tickets wale paired blocks."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi block ke saare pair sums `a[l+i] + a[r-i]` barabar kab hote hain?",
+        "back": "Tabhi jab block ke andar padosi differences palindrome banate hain. Differences par radius algorithm chalao aur k - 1 ya badi lengths gino. O(n)."
+      }
+    }
+  }
+}

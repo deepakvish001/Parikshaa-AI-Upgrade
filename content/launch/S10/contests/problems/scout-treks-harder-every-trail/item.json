@@ -1,0 +1,753 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "scout-treks-harder-every-trail",
+  "version": 1,
+  "title": "Treks that only get harder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bitset"
+    ],
+    "patterns": [
+      "bitset-dp",
+      "edges-by-weight",
+      "offline-processing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of scout treks whose trails must get harder, with our own tests; processing edges by weight and joining reachable sets as bit sets are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has three integers `a`, `b` and `w`: a trail between camps `a` and `b` with difficulty `w`.",
+  "output_format": "Print one integer, the number of ordered pairs.",
+  "constraints": "- `2 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 45000`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- `1 ≤ w ≤ 100000`\n- Two camps may be joined by several trails.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 45000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one trail, so the answer is at least 2."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-trail-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Updates the sets trail by trail, so a trek can use two trails of the same difficulty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-freezes-one-trail-only.py"
+      },
+      "expect": "WA",
+      "why": "Reads both sets before changing them, but per trail and not per difficulty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-visit-each-camp-once.py"
+      },
+      "expect": "WA",
+      "why": "Searches from every camp and never comes back to a camp, although a later arrival with an easier last trail can go further."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-from-every-camp.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a separate search from each camp, hundreds of millions of steps or more."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n1 2 1\n2 3 2\n3 4 3\n1 4 4\n",
+          "expected": "11\n",
+          "explanation": "From camp 1 the scout can reach 2, 3 and 4. From camp 2 he can reach 1, 3 and 4. From camp 3 he can reach 1, 2 and 4, where camp 1 is reached over camp 4. From camp 4 only camps 1 and 3 can be reached, each by one trail."
+        },
+        {
+          "input": "3 2\n1 2 5\n2 3 9\n",
+          "expected": "5\n",
+          "explanation": "From camp 1 the trek 1, 2, 3 goes up from 5 to 9. From camp 3 only camp 2 is reachable, because after 9 no trail is harder. From camp 2 both neighbours are reachable."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 7\n",
+          "note": "one trail"
+        },
+        {
+          "input": "2 2\n1 2 3\n2 1 4\n",
+          "note": "two trails between the same camps"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 5\n2 3 5\n",
+          "note": "two trails of equal difficulty in a line"
+        },
+        {
+          "input": "3 2\n1 2 100000\n2 3 1\n",
+          "note": "the largest difficulty and the smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n1 2 4\n2 3 4\n3 4 4\n4 5 4\n5 6 4\n",
+          "note": "a long equal chain gives only neighbours"
+        },
+        {
+          "input": "5 4\n1 2 9\n1 3 1\n3 2 2\n2 4 5\n",
+          "note": "a later arrival with an easier last trail goes further"
+        },
+        {
+          "input": "5 5\n1 2 1\n2 3 2\n3 4 3\n4 2 4\n2 5 5\n",
+          "note": "the trek passes a camp twice"
+        },
+        {
+          "input": "6 4\n1 2 1\n2 3 2\n4 5 1\n5 6 1\n",
+          "note": "two groups that never meet"
+        },
+        {
+          "input": "4 4\n1 2 2\n2 3 2\n3 1 2\n3 4 3\n",
+          "note": "equal trails around a triangle and one harder tail"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 10\n1 2 1\n1 3 2\n1 4 3\n1 5 4\n2 3 5\n2 4 6\n2 5 7\n3 4 8\n3 5 9\n4 5 10\n",
+          "note": "every ordered pair is reachable"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "random",
+          3
+        ],
+        [
+          2,
+          5,
+          7,
+          "random",
+          2
+        ],
+        [
+          3,
+          6,
+          8,
+          "random",
+          4
+        ],
+        [
+          4,
+          6,
+          10,
+          "random",
+          100
+        ],
+        [
+          5,
+          7,
+          9,
+          "random",
+          3
+        ],
+        [
+          6,
+          8,
+          12,
+          "random",
+          5
+        ],
+        [
+          7,
+          5,
+          12,
+          "random",
+          1
+        ],
+        [
+          8,
+          7,
+          7,
+          "path",
+          7
+        ],
+        [
+          9,
+          9,
+          12,
+          "path",
+          3
+        ],
+        [
+          10,
+          8,
+          10,
+          "star",
+          3
+        ],
+        [
+          11,
+          9,
+          12,
+          "star",
+          20
+        ],
+        [
+          12,
+          8,
+          11,
+          "hubs",
+          4
+        ],
+        [
+          13,
+          9,
+          12,
+          "tree",
+          9
+        ],
+        [
+          14,
+          10,
+          14,
+          "tree",
+          4
+        ],
+        [
+          15,
+          7,
+          10,
+          "cycle",
+          7
+        ],
+        [
+          16,
+          8,
+          12,
+          "cycle",
+          3
+        ],
+        [
+          17,
+          10,
+          14,
+          "mixed",
+          3
+        ],
+        [
+          18,
+          8,
+          12,
+          "mixed",
+          20
+        ],
+        [
+          19,
+          3,
+          4,
+          "random",
+          2
+        ],
+        [
+          20,
+          2,
+          3,
+          "random",
+          3
+        ],
+        [
+          21,
+          10,
+          20,
+          "random",
+          6
+        ],
+        [
+          22,
+          12,
+          18,
+          "random",
+          100000
+        ],
+        [
+          23,
+          6,
+          9,
+          "random",
+          2
+        ],
+        [
+          24,
+          11,
+          16,
+          "random",
+          8
+        ],
+        [
+          25,
+          9,
+          14,
+          "mixed",
+          2
+        ],
+        [
+          26,
+          13,
+          20,
+          "hubs",
+          8
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          45000,
+          "random",
+          100000
+        ],
+        [
+          42,
+          20000,
+          45000,
+          "random",
+          100000
+        ],
+        [
+          43,
+          20000,
+          45000,
+          "random",
+          50
+        ],
+        [
+          44,
+          5000,
+          45000,
+          "random",
+          1000
+        ],
+        [
+          45,
+          20000,
+          45000,
+          "hubs",
+          100000
+        ],
+        [
+          46,
+          64,
+          45000,
+          "random",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          45000,
+          "path",
+          100000
+        ],
+        [
+          52,
+          20000,
+          45000,
+          "star",
+          100000
+        ],
+        [
+          53,
+          20000,
+          45000,
+          "tree",
+          100000
+        ],
+        [
+          54,
+          20000,
+          45000,
+          "mixed",
+          100000
+        ],
+        [
+          55,
+          20000,
+          45000,
+          "random",
+          1
+        ],
+        [
+          56,
+          20000,
+          45000,
+          "cycle",
+          100000
+        ],
+        [
+          57,
+          20000,
+          45000,
+          "hubs",
+          3
+        ],
+        [
+          58,
+          4096,
+          45000,
+          "random",
+          100000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think about the first trail of a trek. What can follow it depends on the trails that are harder than it.",
+    "Go through the trails from the hardest to the easiest, and keep for every camp the set of camps it can reach using the trails seen so far. Be careful with equal difficulties.",
+    "For a trail between `a` and `b`, camp `a` gains `b` and everything `b` could reach before this difficulty. Store each set as bits, and update all trails of one difficulty from the old sets."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m²)",
+      "space": "O(n + m)",
+      "summary": "From every camp, search all pairs of camp and last difficulty, and count the camps that are seen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m + m · n / 64)",
+      "space": "O(n² / 64)",
+      "summary": "Handle trails from hardest to easiest, one difficulty at a time. Each camp keeps a bit set of reachable camps, and a trail ORs the other end's old set into it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scout-treks-harder-every-trail-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Trails are taken from the hardest down, and each one adds to the sets of its two camps.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "w",
+          "old",
+          "reach"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Difficulty {w}: camp {a} takes camp {b} and its older set. Its number is now {reach[a]}. Camp {b} gets camp {a} in the next line.",
+            "focus": {
+              "layer": "reach",
+              "at": "a"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the ones of all rows, leaving out each camp itself."
+        },
+        "view": [
+          {
+            "id": "reach",
+            "layer": "array",
+            "label": "set of each camp, stored as a number: bit v means camp v",
+            "value": "reach"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "w"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs joined by a walk with strictly increasing edge weights.",
+    "back": "Take edges from the largest weight down, one weight at a time: R[a] |= old R[b] + b, and the same for b. Bit sets make each OR n/64."
+  },
+  "related": [
+    "three-mela-handcarts-fairest-loads",
+    "stock-days-queries",
+    "farm-pump-skip-neighbour-fields",
+    "min-flips-sorted-signal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har kadam par mushkil hote trek",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me teen integers `a`, `b` aur `w` hain: camps `a` aur `b` ke beech difficulty `w` wali pagdandi.",
+      "output_format": "Ek integer print karo, ordered pairs ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 45000`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- `1 ≤ w ≤ 100000`\n- Do camps ke beech kai pagdandiyan ho sakti hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pagdandi hai, to jawab kam se kam 2 hai."
+      },
+      "hints": [
+        "Trek ki pehli pagdandi socho. Uske baad kya aa sakta hai wo us se zyada mushkil pagdandiyon par depend karta hai.",
+        "Pagdandiyon par sabse mushkil se sabse aasaan ki taraf chalo, aur har camp ke liye ab tak ki pagdandiyon se pahunch wale camps ka set rakho. Barabar difficulty ka dhyan rakho.",
+        "`a` aur `b` ke beech pagdandi ke liye camp `a` ko `b` aur wo sab milta hai jahan `b` is difficulty se pehle pahunch sakta tha. Har set ko bits me rakho, aur ek difficulty ki saari pagdandiyan purane sets se update karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har camp se camp aur aakhri difficulty ke jodon par search karo, aur jo camps dikhein unhe gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pagdandiyan sabse mushkil se aasaan ki taraf, ek difficulty ek saath lo. Har camp pahunch wale camps ka bit set rakhta hai, aur pagdandi doosre sire ka purana set usme OR karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Camp 1 se scout 2, 3 aur 4 tak ja sakta hai. Camp 2 se 1, 3 aur 4 tak. Camp 3 se 1, 2 aur 4 tak, jahan camp 1, camp 4 ke raaste milta hai. Camp 4 se sirf camp 1 aur 3, ek-ek pagdandi se."
+            },
+            {
+              "explanation": "Camp 1 se trek 1, 2, 3 difficulty 5 se 9 tak badhta hai. Camp 3 se sirf camp 2 tak ja sakte hain, kyunki 9 ke baad koi pagdandi usse mushkil nahi. Camp 2 se dono padosi tak ja sakte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scout-treks-harder-every-trail-run",
+          "alt": "Pehla sample. Pagdandiyan sabse mushkil se neeche li jaati hain, aur har ek apne dono camps ke sets me jodti hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Difficulty {w}: camp {a}, camp {b} aur uska purana set leta hai. Uska number ab {reach[a]} hai. Camp {b} ko camp {a} agli line me milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saari rows ke ones, har camp khud ko chhodkar."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Strictly badhte edge weights wale walk se jude pairs gino.",
+        "back": "Edges sabse bade weight se neeche, ek weight ek saath: R[a] |= purana R[b] + b, aur b ke liye bhi. Bit set se har OR n/64."
+      }
+    }
+  }
+}

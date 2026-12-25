@@ -1,0 +1,371 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-cricket-team-innings-report",
+  "version": 1,
+  "title": "The team innings report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "missing-group-keys",
+      "size-vs-count",
+      "named-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of missing group keys and of counting rows against counting values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n` and `m`, then `n` lines `team player runs`. A missing team is written `-`, a missing `runs` is written `NA`.",
+  "output_format": "For every case, one line `team picked batted total` for each kept group, in the order asked. If no group is kept, print `NONE`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `0 ≤ m ≤ 3000`\n- `0 ≤ runs ≤ 200`\n- team names are words of letters, never `NOTEAM`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print NONE when no group has enough innings.",
+    "ties": "Equal totals are ordered by team name, and NOTEAM is ordered by its name like any other."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-guests.py"
+      },
+      "expect": "WA",
+      "why": "groupby leaves out rows with a missing key, so the guest players disappear."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-rows-as-innings.py"
+      },
+      "expect": "WA",
+      "why": "size counts every row, also the players who did not bat."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-duck-is-not-an-innings.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the rows with runs above 0, so a score of 0 is lost from the innings."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2\nLions Ravi 30\nKites Meena NA\n- Sonu 45\nLions Amit 0\n- Pooja 10\n",
+          "expected": "NOTEAM 2 2 55\nLions 2 2 30\n",
+          "explanation": "The two guests make 55 in 2 innings. Lions have 2 innings, one of them a 0. Kites have no innings, which is below 2."
+        },
+        {
+          "input": "1\n3 1\nTigers Jai NA\nTigers Isha NA\nAces Gita NA\n",
+          "expected": "NONE\n",
+          "explanation": "Nobody batted, so no group reaches 1 innings."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\nAces Jai NA\n",
+          "note": "one row, m is zero, nothing batted"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 3000\nAces Jai 200\n2 2\nAces Jai 200\nAces Isha 200\n",
+          "note": "largest m and largest score"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\nRoyals A 10\n- B 10\nLions C 10\nZebras D 10\n",
+          "note": "equal totals, NOTEAM between two names"
+        },
+        {
+          "input": "1\n3 1\n- A 5\n- B NA\n- C 0\n",
+          "note": "only guests"
+        },
+        {
+          "input": "2\n3 3\nKites A 0\nKites B 0\nKites C 0\n3 3\nKites A 0\nKites B NA\nKites C 0\n",
+          "note": "innings of zero count"
+        },
+        {
+          "input": "1\n3 0\nTigers A NA\nTigers B NA\nAces C 0\n",
+          "note": "a team with rows but no innings, m zero"
+        },
+        {
+          "input": "1\n5 3\nLions A 100\nLions B NA\nLions C NA\nKites D 1\n- E 2\n",
+          "note": "enough rows but not enough innings"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          6,
+          "ties"
+        ],
+        [
+          3,
+          30,
+          8,
+          "guest"
+        ],
+        [
+          4,
+          30,
+          5,
+          "allguest"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          120,
+          "full"
+        ],
+        [
+          22,
+          4,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          40,
+          "ties"
+        ],
+        [
+          32,
+          100,
+          120,
+          "guest"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "What does `groupby` do with a missing key if you say nothing?",
+    "Pass `dropna=False`; `size` counts rows, `count` counts values that are present.",
+    "Aggregate first, rename the missing key, then filter the result and sort it on two columns."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * g)",
+      "space": "O(n)",
+      "summary": "For every team name, walk over all rows and add up its three numbers, then sort the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + g log g)",
+      "space": "O(n)",
+      "summary": "One named aggregation that keeps the missing key gives all three numbers; then filter the small table and sort it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a groupby, what is the difference between size and count, and what happens to a missing key?",
+    "back": "`size` counts rows, `count` counts values that are present. A missing key is dropped unless you pass `dropna=False`."
+  },
+  "related": [
+    "pd-cricket-debut-and-latest-innings",
+    "pd-hostel-late-night-rooms"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Team innings report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `m` se shuru hota hai, phir `n` lines `team player runs`. Missing team `-` aur missing `runs` `NA` likha hai.",
+      "output_format": "Har case ke liye, har rakhe gaye group ki ek line `team picked batted total`, maange gaye order mein. Koi group na bache to `NONE` print karo.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `0 ≤ m ≤ 3000`\n- `0 ≤ runs ≤ 200`\n- team names are words of letters, never `NOTEAM`",
+      "statement_rules": {
+        "output_when_empty": "Jab kisi group mein kaafi innings na hon to NONE print karo.",
+        "ties": "Barabar total team name se order hote hain, aur NOTEAM bhi apne naam se hi order hota hai."
+      },
+      "hints": [
+        "Agar kuch na kaho to `groupby` missing key ka kya karta hai?",
+        "`dropna=False` do; `size` rows ginta hai, `count` sirf maujood values.",
+        "Pehle aggregate karo, missing key ka naam badlo, phir result ko filter karke do columns par sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har team name ke liye saari rows par chalo, teeno numbers jodo, phir list sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Missing key ko rakhne wala ek named aggregation teeno numbers deta hai; phir chhoti table ko filter aur sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do guests 2 innings mein 55 banate hain. Lions ki 2 innings hain, jinme ek 0 hai. Kites ki koi innings nahi, jo 2 se kam hai."
+            },
+            {
+              "explanation": "Kisi ne bat nahi kiya, to koi group 1 innings tak nahi pahunchta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "groupby mein size aur count mein kya farak hai, aur missing key ka kya hota hai?",
+        "back": "`size` rows ginta hai, `count` maujood values. Missing key hat jaati hai jab tak `dropna=False` na do."
+      }
+    }
+  }
+}

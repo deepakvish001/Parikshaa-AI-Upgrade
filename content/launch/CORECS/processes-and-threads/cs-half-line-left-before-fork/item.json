@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-half-line-left-before-fork",
+  "version": 1,
+  "title": "Text still in the buffer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "processes-and-threads",
+  "tags": {
+    "topics": [
+      "processes-and-threads"
+    ],
+    "patterns": [
+      "fork-buffering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "This C program runs on Linux with glibc. Its output goes to a terminal or a file, both calls succeed, and `stdout` uses its default buffering. What appears in total?\n\n```c\n#include <stdio.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint main(void) {\n    printf(\"Hi \");\n    if (fork() == 0) {\n        printf(\"C \");\n        return 0;\n    }\n    wait(NULL);\n    printf(\"P \");\n    return 0;\n}\n```",
+  "options": [
+    "`Hi C P`",
+    "`Hi P Hi C`",
+    "`Hi C Hi P`",
+    "`C Hi P`"
+  ],
+  "correct": 2,
+  "explanation": "`\"Hi \"` has no newline. On a terminal `stdout` is line buffered and in a file it is fully buffered, so in both cases the text is still inside the process's buffer when `fork()` runs. The buffer is part of memory, so the child gets a copy.\n\n1. The child adds `\"C \"` to its copy and on exit writes `Hi C `.\n2. The parent waits, adds `\"P \"` to its own buffer and on exit writes `Hi P `.\n3. Total: `Hi C Hi P`.\n\n\"`Hi C P`\" would be right only if the buffer were flushed before the fork, for example with `fflush(stdout)`. \"`Hi P Hi C`\" breaks the order set by `wait`. \"`C Hi P`\" forgets that the child inherits the pending text.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed the first text was written out before the fork"
+    },
+    {
+      "option": 1,
+      "mistake": "ignored that the parent waits for the child"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the child starts with an empty buffer"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nscreen = \"\"\nbuf = \"Hi \"\nchild = str(buf)\nchild += \"C \"\nscreen += child\nbuf += \"P \"\nscreen += buf\nprint(json.dumps({\"answer\": \"`\" + screen.strip() + \"`\"}))\n",
+  "revision_card": {
+    "front": "printf without newline, then fork()?",
+    "back": "The unflushed buffer is copied, so the text can be written twice. Flush before fork."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Buffer me pada text",
+      "stem": "Ye C program Linux par glibc ke saath chalta hai. Output terminal ya file me jata hai, dono calls safal hoti hain, aur `stdout` apni default buffering use karta hai. Kul milakar kya dikhta hai?\n\n```c\n#include <stdio.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint main(void) {\n    printf(\"Hi \");\n    if (fork() == 0) {\n        printf(\"C \");\n        return 0;\n    }\n    wait(NULL);\n    printf(\"P \");\n    return 0;\n}\n```",
+      "options": [
+        "`Hi C P`",
+        "`Hi P Hi C`",
+        "`Hi C Hi P`",
+        "`C Hi P`"
+      ],
+      "explanation": "`\"Hi \"` me newline nahi hai. Terminal par `stdout` line buffered hota hai aur file me fully buffered, to dono case me `fork()` ke waqt text process ke buffer me hi hai. Buffer memory ka hissa hai, isliye child ko uski copy milti hai.\n\n1. Child apni copy me `\"C \"` jodta hai aur exit par `Hi C ` likhta hai.\n2. Parent wait karta hai, apne buffer me `\"P \"` jodta hai aur exit par `Hi P ` likhta hai.\n3. Kul: `Hi C Hi P`.\n\n\"`Hi C P`\" tabhi sahi hota jab fork se pehle buffer flush hota, jaise `fflush(stdout)` se. \"`Hi P Hi C`\" `wait` wala order todta hai. \"`C Hi P`\" bhool jata hai ki child ko pending text virasat me milta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki pehla text fork se pehle likh diya gaya"
+        },
+        {
+          "option": 1,
+          "mistake": "dhyan nahi diya ki parent child ka wait karta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki child ka buffer khaali shuru hota hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Bina newline printf, phir fork()?",
+        "back": "Unflushed buffer copy hota hai, text do baar likha ja sakta hai. Fork se pehle flush karo."
+      }
+    }
+  }
+}

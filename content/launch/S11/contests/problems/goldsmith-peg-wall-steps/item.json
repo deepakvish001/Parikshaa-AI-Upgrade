@@ -1,0 +1,678 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "goldsmith-peg-wall-steps",
+  "version": 1,
+  "title": "The goldsmith's peg wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "heap"
+    ],
+    "patterns": [
+      "slope-trick",
+      "two-heaps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a goldsmith moving the pegs that hold chains on a wall, with our own numbers and tests; it uses slope trick with shifted heaps and unequal weights.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has five integers `n lo hi up down`. The second line has the `n` heights `a[1], ..., a[n]`.",
+  "output_format": "Print one integer, the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10000 ≤ lo ≤ hi ≤ 10000`\n- `1 ≤ up, down ≤ 100`\n- `-10^6 ≤ a[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "up",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "down",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one peg there are no steps, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shift-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Moves both heaps by hi, as if every step had to be exactly the largest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-rest-of-the-weight.py"
+      },
+      "expect": "WA",
+      "why": "After moving one point across the heaps it stops, although weight of the new peg is still left."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fixes-left-to-right.py"
+      },
+      "expect": "WA",
+      "why": "Fixes pegs one by one, moving each just enough to fit after the already fixed one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total cost in an int, which overflows for large rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shifts-every-point.py"
+      },
+      "expect": "TLE",
+      "why": "Rewrites every stored point at each step instead of keeping one shift for each heap, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1 2 3 1\n5 2 6 5\n",
+          "expected": "6\n",
+          "explanation": "New heights 1, 2, 4, 5 work: pegs move down by 4, 0, 2 and 0, at 1 rupee each millimetre, so the cost is 6. Nothing cheaper exists."
+        },
+        {
+          "input": "2 5 5 2 2\n0 0\n",
+          "expected": "10\n",
+          "explanation": "The step must be exactly 5, so the two heights must move apart by 5 in all, at 2 rupees each millimetre."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3 7 5 5\n42\n",
+          "note": "one peg"
+        },
+        {
+          "input": "2 -1 1 100 100\n4 5\n",
+          "note": "two pegs already fine"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 10000 10000 100 100\n1000000 -1000000\n",
+          "note": "largest numbers on two pegs"
+        },
+        {
+          "input": "2 -10000 -10000 100 1\n-1000000 1000000\n",
+          "note": "smallest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0 0 100 1\n1 9 2 8\n",
+          "note": "going up is costly"
+        },
+        {
+          "input": "4 0 0 1 100\n1 9 2 8\n",
+          "note": "going down is costly"
+        },
+        {
+          "input": "5 1 1 1 1\n0 10 11 12 13\n",
+          "note": "a later peg pulls earlier ones"
+        },
+        {
+          "input": "4 -5 -3 2 3\n0 0 0 0\n",
+          "note": "negative steps are forced"
+        },
+        {
+          "input": "6 0 0 3 4\n7 7 7 100 7 7\n",
+          "note": "one odd peg in a flat row"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 -10 10 100 100\n0 10 0 -10 -20 -10\n",
+          "note": "nothing has to move, so the answer is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mixed"
+        ],
+        [
+          2,
+          3,
+          "mixed"
+        ],
+        [
+          3,
+          4,
+          "mixed"
+        ],
+        [
+          4,
+          5,
+          "mixed"
+        ],
+        [
+          5,
+          5,
+          "mixed"
+        ],
+        [
+          6,
+          6,
+          "mixed"
+        ],
+        [
+          7,
+          6,
+          "mixed"
+        ],
+        [
+          8,
+          7,
+          "mixed"
+        ],
+        [
+          9,
+          4,
+          "exact"
+        ],
+        [
+          10,
+          6,
+          "exact"
+        ],
+        [
+          11,
+          4,
+          "rise"
+        ],
+        [
+          12,
+          6,
+          "rise"
+        ],
+        [
+          13,
+          7,
+          "rise"
+        ],
+        [
+          14,
+          3,
+          "heavy"
+        ],
+        [
+          15,
+          5,
+          "heavy"
+        ],
+        [
+          16,
+          6,
+          "heavy"
+        ],
+        [
+          17,
+          7,
+          "heavy"
+        ],
+        [
+          18,
+          4,
+          "equal"
+        ],
+        [
+          19,
+          6,
+          "equal"
+        ],
+        [
+          20,
+          4,
+          "loose"
+        ],
+        [
+          21,
+          6,
+          "loose"
+        ],
+        [
+          22,
+          7,
+          "loose"
+        ],
+        [
+          23,
+          8,
+          "mixed"
+        ],
+        [
+          24,
+          8,
+          "heavy"
+        ],
+        [
+          25,
+          7,
+          "exact"
+        ],
+        [
+          26,
+          5,
+          "rise"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "huge"
+        ],
+        [
+          32,
+          100000,
+          "mixed"
+        ],
+        [
+          33,
+          100000,
+          "heavy"
+        ],
+        [
+          34,
+          100000,
+          "huge"
+        ],
+        [
+          35,
+          99999,
+          "exact"
+        ],
+        [
+          36,
+          100000,
+          "loose"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "over"
+        ],
+        [
+          42,
+          100000,
+          "falling"
+        ],
+        [
+          43,
+          100000,
+          "narrow"
+        ],
+        [
+          44,
+          100000,
+          "keep"
+        ],
+        [
+          45,
+          100000,
+          "sorted"
+        ],
+        [
+          46,
+          99999,
+          "sorted"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let f(h) be the smallest cost for the first i pegs when peg i ends at height h. What shape is this function?",
+    "It is convex and made of straight pieces. Keep the points where the slope changes: the falling side in one heap, the rising side in another.",
+    "The next step moves the falling side by lo and the rising side by hi. Then add the new peg's V shape, moving weight across the two heaps and adding what that costs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V · (hi - lo)), V is the number of heights",
+      "space": "O(V)",
+      "summary": "For every peg, try every height in a wide range and take the best allowed height of the previous peg."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · w · log n), w is the larger of up and down",
+      "space": "O(n)",
+      "summary": "Keep the slope change points of the convex cost in two weighted heaps with one lazy shift each."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "goldsmith-peg-wall-steps-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Pegs are added one at a time. The two heaps shift for the allowed step, and the cost grows to 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "i",
+          "target",
+          "total",
+          "shift_left",
+          "shift_right"
+        ],
+        "steps": {
+          "peg": {
+            "caption": "Peg at height {target} is added. The falling side has shifted by {shift_left}, the rising side by {shift_right}, and the cost so far is {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest total cost."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "peg heights now",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total",
+              "shift_left",
+              "shift_right"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Minimise a weighted sum of |x[i] - a[i]| with lo ≤ x[i] - x[i-1] ≤ hi.",
+    "back": "The DP is convex piecewise linear. Keep breakpoints in a left max-heap and a right min-heap; each step shifts left by lo and right by hi; add the V of a[i] by moving weight across and adding the distance."
+  },
+  "related": [
+    "repair-desk-urgent-first",
+    "bank-flow-window-median",
+    "haveli-roof-rainwater",
+    "last-stone-heap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sunar ki khoonti wali deewar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me paanch integers `n lo hi up down` hain. Doosri line me `n` heights `a[1], ..., a[n]` hain.",
+      "output_format": "Ek integer print karo, sabse kam total kharcha.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10000 ≤ lo ≤ hi ≤ 10000`\n- `1 ≤ up, down ≤ 100`\n- `-10^6 ≤ a[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi khoonti ho to koi step nahi, isliye 0 print karo."
+      },
+      "hints": [
+        "Maan lo f(h) pehli i khoontiyon ka sabse kam kharcha hai jab khoonti i height h par ho. Is function ki shape kaisi hai?",
+        "Ye convex hai aur seedhe tukdon se bana hai. Slope badalne wale points rakho: girne wali side ek heap me, chadhne wali doosre me.",
+        "Agla step girne wali side ko lo aur chadhne wali side ko hi se khiska deta hai. Phir nayi khoonti ka V shape jodo, dono heaps ke beech weight le jao aur uska kharcha jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har khoonti ke liye ek chaudi range ki har height try karo aur pichhli khoonti ki sabse achhi allowed height lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Convex cost ke slope badalne wale points do weighted heaps me rakho, har ek par ek lazy shift."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Nayi heights 1, 2, 4, 5 chalti hain: khoontiyan 4, 0, 2 aur 0 neeche jaati hain, 1 rupaya har millimetre, to kharcha 6. Isse sasta kuch nahi."
+            },
+            {
+              "explanation": "Step theek 5 hona chahiye, to dono heights ko kul 5 door karna padega, 2 rupaye har millimetre."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "goldsmith-peg-wall-steps-run",
+          "alt": "Pehla sample. Khoontiyan ek-ek karke judti hain. Allowed step ke liye dono heaps khiskte hain aur kharcha 6 tak pahunchta hai.",
+          "data": {
+            "steps": {
+              "peg": {
+                "caption": "Height {target} wali khoonti judi. Girne wali side {shift_left} se aur chadhne wali {shift_right} se khiski hai, ab tak kharcha {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam total kharcha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "|x[i] - a[i]| ka weighted sum kam karo jab lo ≤ x[i] - x[i-1] ≤ hi ho.",
+        "back": "DP convex piecewise linear hai. Breakpoints left max-heap aur right min-heap me rakho; har step par left ko lo aur right ko hi se khiskao; a[i] ka V jodte waqt weight doosri side le jao aur doori jodo."
+      }
+    }
+  }
+}

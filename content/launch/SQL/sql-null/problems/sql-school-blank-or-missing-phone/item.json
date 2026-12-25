@@ -1,0 +1,176 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-blank-or-missing-phone",
+  "version": 1,
+  "title": "School office: whose family cannot be reached?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "nullif-blank",
+      "coalesce-default"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Before a school trip, the office wants the students whose family **cannot be reached by phone**. Old records left an unfilled box as NULL, but the new web form saves it as empty text `''`.\n\n**Table** `contacts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `student_id` | INTEGER, primary key | |\n| `student` | TEXT, not null | |\n| `phone` | TEXT | Main number; NULL or `''` if not filled |\n| `alt_phone` | TEXT | Second number; NULL or `''` if not filled |\n\n**Task:** return `student_id` and `student` for every student who has **no usable number**, meaning both `phone` and `alt_phone` are NULL or `''`. Sort by `student_id` ascending. If everyone can be reached, return no rows.",
+  "schema_sql": "CREATE TABLE contacts (\n  student_id INTEGER PRIMARY KEY,\n  student TEXT NOT NULL,\n  phone TEXT,\n  alt_phone TEXT\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO contacts VALUES (1, 'Anu', '9700000001', ''), (2, 'Bala', NULL, NULL), (3, 'Charu', '9700000003', NULL), (4, 'Dinesh', NULL, NULL);",
+      "expected": "2\tBala\n4\tDinesh\n",
+      "explanation": "Bala and Dinesh have neither number. Anu's second box is empty text, but her main number works, and Charu has a main number too."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "mixed-nulls",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO contacts VALUES (1, 'Ekta', NULL, '9711000001'), (2, 'Firoz', NULL, NULL), (3, 'Gopal', '9711000002', NULL);"
+    },
+    {
+      "id": "blank-boxes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO contacts VALUES (1, 'Harsh', '', ''), (2, 'Ila', '', NULL), (3, 'Jatin', NULL, ''), (4, 'Kavi', '', '9722000001'), (5, 'Lina', '9722000002', ''), (6, 'Mohit', NULL, '9722000003');"
+    },
+    {
+      "id": "out-of-order",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO contacts VALUES (30, 'Nanda', '', ''), (10, 'Ojas', NULL, NULL), (20, 'Payal', '9733000001', NULL);"
+    },
+    {
+      "id": "twins",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO contacts VALUES (1, 'Riya', '', NULL), (2, 'Riya', '', NULL), (3, 'Riya', '', '9744000001');"
+    },
+    {
+      "id": "all-reachable",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO contacts VALUES (1, 'Sahil', '9755000001', NULL), (2, 'Tanu', '', '9755000002');"
+    },
+    {
+      "id": "big-school",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 300"
+      }
+    },
+    {
+      "id": "big-school-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-spelled-out.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-only.sql"
+      },
+      "why": "Empty text is not NULL, so students whose boxes hold '' are missed."
+    },
+    {
+      "src": {
+        "$file": "wrong-coalesce-first.sql"
+      },
+      "why": "COALESCE stops at an empty phone and never looks at a good alt_phone."
+    },
+    {
+      "src": {
+        "$file": "wrong-main-only.sql"
+      },
+      "why": "It ignores alt_phone, so a family with only a second number is listed."
+    }
+  ],
+  "starter": "-- student_id and student with no usable number.\nSELECT student_id, student\nFROM contacts;",
+  "hints": [
+    "There are two ways to write an empty box. Does `phone IS NULL` catch `''`?",
+    "`NULLIF(phone, '')` turns empty text into NULL, so both kinds of empty box look the same.",
+    "Keep rows where `COALESCE(NULLIF(phone, ''), NULLIF(alt_phone, ''))` is NULL, sorted by `student_id`."
+  ],
+  "approaches": [
+    {
+      "name": "NULLIF then COALESCE",
+      "summary": "Turn empty text into NULL in each column, then check that no value is left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School office: kiske ghar tak phone nahi pahunchta?",
+      "stem": "School trip se pehle office ko un students ki list chahiye jinke ghar **phone se baat nahi ho sakti**. Purane record me khali box NULL hai, par naya web form use khali text `''` save karta hai.\n\n**Table** `contacts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `student_id` | INTEGER, primary key | |\n| `student` | TEXT, not null | |\n| `phone` | TEXT | Mukhya number; nahi bhara to NULL ya `''` |\n| `alt_phone` | TEXT | Doosra number; nahi bhara to NULL ya `''` |\n\n**Kaam:** har us student ka `student_id` aur `student` lautao jiske paas **koi kaam ka number nahi** hai, yani `phone` aur `alt_phone` dono NULL ya `''` hain. `student_id` ke badhte kram me sort karo. Sabse baat ho sakti ho to koi row mat lautao.",
+      "hints": [
+        "Khali box do tarah se likha ja sakta hai. Kya `phone IS NULL` se `''` pakda jata hai?",
+        "`NULLIF(phone, '')` khali text ko NULL bana deta hai, to dono tarah ke khali box ek jaise dikhte hain.",
+        "Woh rows rakho jahan `COALESCE(NULLIF(phone, ''), NULLIF(alt_phone, ''))` NULL ho, `student_id` par sort karke."
+      ],
+      "approaches": [
+        {
+          "name": "NULLIF then COALESCE",
+          "summary": "Har column me khali text ko NULL banao, phir dekho ki koi value bachi to nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

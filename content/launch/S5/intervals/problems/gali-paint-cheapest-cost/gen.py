@@ -6,7 +6,9 @@
 #        handover (cheap offers that end exactly where pricier ones start: an offer whose r equals the
 #                  current metre must not be used),
 #        costly (long offers with costs near 10^4: the total passes 2^31),
-#        mixed (a bit of everything).
+#        mixed (a bit of everything),
+#        undercut (one costly offer over the whole lane and many short cheaper ones that start while it runs:
+#                  staying with the chosen painter until the offer ends costs too much).
 import random
 import sys
 
@@ -28,6 +30,13 @@ def lane(n, L, kind):
         while len(offers) < n:
             l = rng.randint(0, L - 1)
             offers.append((l, rng.randint(l + 1, min(L, l + 3)), rng.randint(1, maxc)))
+        rng.shuffle(offers)
+        return offers
+    if kind == "undercut":
+        offers.append((0, L, maxc))
+        while len(offers) < n:
+            l = rng.randint(0, L - 1)
+            offers.append((l, min(L, l + rng.randint(1, max(1, 2 * L // n))), rng.randint(1, max(1, maxc // 2))))
         rng.shuffle(offers)
         return offers
     k = rng.randint(1, max(1, min(n // 2, L)))

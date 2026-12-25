@@ -2,7 +2,8 @@
 # coaches 1..n), then q lines "l r p" with 1 <= l <= r <= n and 0 <= p <= n - (r - l + 1).
 # Modes: random (default), front (l = 1 often, p = 0 often), back (r = n often, p at the end often),
 #        inplace (p = l - 1 often: the piece is turned where it stands), long (pieces of n/2 .. n coaches),
-#        single (l = r often), mix (each operation picks one of the modes above).
+#        single (l = r often), near (p is within a few places of l, just where the old and the new counting differ),
+#        mix (each operation picks one of the modes above).
 import random
 import sys
 
@@ -35,6 +36,8 @@ def op(m, n):
         p = 0
     if m == "back" and rng.random() < 0.5:
         p = rest
+    if m == "near":
+        p = min(rest, max(0, l - 1 + rng.randint(-2, 3)))
     return l, r, p
 
 

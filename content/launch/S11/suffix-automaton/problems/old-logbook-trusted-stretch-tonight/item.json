@@ -1,0 +1,772 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "old-logbook-trusted-stretch-tonight",
+  "version": 1,
+  "title": "What can the night operator trust?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "binary-search",
+      "sparse-table"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "matching-statistics",
+      "occurrence-count",
+      "binary-search",
+      "sparse-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a telegraph office comparing tonight's message with its old logbook, with our own numbers and tests; matching one string against the automaton of another is a classic idea, changed here to need k occurrences and to answer for parts of the message.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the logbook `s`. The second line has tonight's message `t`. The third line has two integers `k` and `q`. Each of the next `q` lines has two integers `l` and `r`. Positions in `t` start at `1`.",
+  "output_format": "Print `q` lines, the answer to each question in order.",
+  "constraints": "- `1 ≤ |s|, |t| ≤ 10^5`\n- `s` and `t` have only lowercase English letters\n- `1 ≤ k ≤ 10^5`\n- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ l ≤ r ≤ |t|`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at least l"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no letter of the chosen part appears k times in the logbook, the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-left-edge.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the largest trusted length that ends anywhere in the part, even if that phrase starts before l."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rare-match-becomes-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "When the current match appears fewer than k times it writes 0, instead of taking the longest shorter suffix that is common enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-counts-as-an-occurrence.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives a copied state the count 1, so some phrases look more frequent than they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-the-whole-part.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every position of the part for every question, which is 4 billion steps for long parts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abcab\ncabca\n2 3\n1 5\n4 5\n1 1\n",
+          "expected": "2\n1\n0\n",
+          "explanation": "With k = 2 the trusted phrases are \"a\", \"b\" and \"ab\". The whole message holds \"ab\", so 2. The part \"ca\" holds \"a\", so 1. The part \"c\" holds nothing trusted."
+        },
+        {
+          "input": "morse\nremorseful\n1 3\n1 10\n3 5\n8 10\n",
+          "expected": "5\n3\n0\n",
+          "explanation": "With k = 1 every phrase of the logbook is trusted. The message holds \"morse\" (5 letters). The part from 3 to 5 is \"mor\" (3). The part \"ful\" shares no letter with the logbook."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\na\n1 1\n1 1\n",
+          "note": "one letter, trusted"
+        },
+        {
+          "input": "a\na\n2 1\n1 1\n",
+          "note": "one letter, needed twice but seen once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaa\naaaaa\n5 3\n1 5\n2 2\n1 3\n",
+          "note": "k equals the length of an all equal logbook"
+        },
+        {
+          "input": "abc\nabc\n100000 2\n1 3\n2 2\n",
+          "note": "k larger than the logbook"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abababab\nababab\n3 4\n3 6\n4 4\n2 5\n1 6\n",
+          "note": "the best phrase starts before l"
+        },
+        {
+          "input": "aaaab\naaabaaa\n3 3\n1 7\n4 7\n3 4\n",
+          "note": "overlapping appearances count"
+        },
+        {
+          "input": "abcbc\nabcbc\n2 3\n1 5\n1 3\n3 5\n",
+          "note": "a copied state must not add a count"
+        },
+        {
+          "input": "xabcyabcabz\nxabcy\n3 2\n1 5\n1 4\n",
+          "note": "rare long match with a common suffix"
+        },
+        {
+          "input": "abab\nzzabzzbaz\n2 4\n1 9\n1 2\n5 7\n8 8\n",
+          "note": "letters that the logbook never saw"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdeabcde\nabcde\n2 2\n1 5\n2 4\n",
+          "note": "the whole message is trusted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          6,
+          5,
+          6
+        ],
+        [
+          2,
+          "same",
+          8,
+          7,
+          6
+        ],
+        [
+          3,
+          "fib",
+          10,
+          9,
+          6
+        ],
+        [
+          4,
+          "thue",
+          12,
+          11,
+          6
+        ],
+        [
+          5,
+          "copy",
+          14,
+          13,
+          6
+        ],
+        [
+          6,
+          "halves",
+          16,
+          15,
+          6
+        ],
+        [
+          7,
+          "absent",
+          18,
+          17,
+          6
+        ],
+        [
+          8,
+          "random",
+          20,
+          19,
+          6
+        ],
+        [
+          9,
+          "same",
+          22,
+          5,
+          6
+        ],
+        [
+          10,
+          "fib",
+          6,
+          7,
+          6
+        ],
+        [
+          11,
+          "thue",
+          8,
+          9,
+          6
+        ],
+        [
+          12,
+          "copy",
+          10,
+          11,
+          6
+        ],
+        [
+          13,
+          "halves",
+          12,
+          13,
+          6
+        ],
+        [
+          14,
+          "absent",
+          14,
+          15,
+          6
+        ],
+        [
+          15,
+          "random",
+          16,
+          17,
+          6
+        ],
+        [
+          16,
+          "same",
+          18,
+          19,
+          6
+        ],
+        [
+          17,
+          "fib",
+          20,
+          5,
+          6
+        ],
+        [
+          18,
+          "thue",
+          22,
+          7,
+          6
+        ],
+        [
+          19,
+          "copy",
+          6,
+          9,
+          6
+        ],
+        [
+          20,
+          "halves",
+          8,
+          11,
+          6
+        ],
+        [
+          21,
+          "absent",
+          10,
+          13,
+          6
+        ],
+        [
+          22,
+          "random",
+          12,
+          15,
+          6
+        ],
+        [
+          23,
+          "same",
+          14,
+          17,
+          6
+        ],
+        [
+          24,
+          "fib",
+          16,
+          19,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "random",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          52,
+          "copy",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          53,
+          "thue",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          54,
+          "absent",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          55,
+          "copy",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          56,
+          "random",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          57,
+          "thue",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          58,
+          "copy",
+          100000,
+          100000,
+          40000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          71,
+          "same",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          72,
+          "same",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          73,
+          "fib",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          74,
+          "fib",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          75,
+          "halves",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          76,
+          "halves",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          77,
+          "thue",
+          100000,
+          100000,
+          40000
+        ],
+        [
+          78,
+          "copy",
+          100000,
+          100000,
+          40000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First forget the questions. For each position of `t`, how long is the longest trusted phrase that ends there?",
+    "Read `t` over a structure built from `s` that knows how often each matched phrase occurs. When the current match is too rare, a shorter suffix of it may still be common enough.",
+    "The starting point of the longest trusted phrase never moves left as the end moves right. So in a question, a first group of ends is cut by `l`, and the rest need only a range maximum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · |t|^2 · |s|)",
+      "space": "O(|t|)",
+      "summary": "For each question try the lengths from long to short, and count in the logbook every phrase of that length inside the part."
+    },
+    {
+      "name": "optimal",
+      "time": "O((|s| + |t|) · 26 + |t| log |t| + q log |t|)",
+      "space": "O(|s| · 26 + |t| log |t|)",
+      "summary": "Build the suffix automaton of s with occurrence counts, match t to get the longest trusted length ending at each position, then answer each question with one binary search and a sparse table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "old-logbook-trusted-stretch-to-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The message is read letter by letter against the logbook. A match that occurs only once is cut down to a shorter part that occurs twice.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "t",
+          "i",
+          "c",
+          "state",
+          "size",
+          "m"
+        ],
+        "steps": {
+          "read": {
+            "caption": "Letter {c}: the longest match with the logbook has {size} letters. The longest trusted one ending here has {m}.",
+            "focus": {
+              "layer": "list(t)",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one length for each question."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "tonight's message",
+            "value": "list(t)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "c",
+              "size",
+              "m"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many questions ask for the longest phrase inside t[l..r] that occurs at least k times in s. How?",
+    "back": "Suffix automaton of s with counts. While matching t, drop to the nearest suffix-link ancestor with count >= k. Starts never move left, so binary search the cut by l, then a range maximum."
+  },
+  "related": [
+    "two-stations-shared-morse-phrases",
+    "shortest-clip-naming-each-second",
+    "office-title-longest-rank-ladder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ka operator kis par bharosa kare?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me logbook `s` hai. Doosri line me aaj ka message `t` hai. Teesri line me do integers `k` aur `q` hain. Agli `q` lines me har ek me do integers `l` aur `r` hain. `t` me positions `1` se shuru hoti hain.",
+      "output_format": "`q` lines print karo, har sawaal ka jawab kram se.",
+      "constraints": "- `1 ≤ |s|, |t| ≤ 10^5`\n- `s` aur `t` me sirf lowercase English letters hain\n- `1 ≤ k ≤ 10^5`\n- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ l ≤ r ≤ |t|`",
+      "statement_rules": {
+        "output_when_empty": "Agar chune hue hisse ka koi letter logbook me k baar nahi aata, to jawab 0 hai."
+      },
+      "hints": [
+        "Pehle sawaalon ko bhool jao. `t` ki har position par khatam hone wala sabse lamba bharosemand phrase kitna lamba hai?",
+        "`s` se bani aisi structure par `t` padho jise pata ho ki har match hua phrase kitni baar aata hai. Jab abhi ka match bahut kam aata ho, to uska chhota suffix phir bhi kaafi baar aa sakta hai.",
+        "End ko right le jaane par sabse lambe bharosemand phrase ka start kabhi left nahi jaata. To sawaal me pehle kuch ends `l` se kat jaate hain, aur baaki par bas range maximum chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal me lengths badi se chhoti try karo, aur us hisse ke har phrase ko logbook me gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "s ka suffix automaton occurrence counts ke saath banao, t match karke har position par khatam hone wali sabse lambi bharosemand length nikaalo, phir har sawaal ek binary search aur sparse table se suljhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "k = 2 par bharosemand phrases \"a\", \"b\" aur \"ab\" hain. Poore message me \"ab\" hai, to 2. Hisse \"ca\" me \"a\" hai, to 1. Hisse \"c\" me kuch bharosemand nahi."
+            },
+            {
+              "explanation": "k = 1 par logbook ka har phrase bharosemand hai. Message me \"morse\" hai (5 letters). 3 se 5 tak ka hissa \"mor\" hai (3). \"ful\" ka koi letter logbook me nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "old-logbook-trusted-stretch-to-run",
+          "alt": "Pehla sample. Message ko logbook ke saath letter letter padha jaata hai. Jo match sirf ek baar aata hai use chhota karke do baar aane wala hissa liya jaata hai.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "Letter {c}: logbook se sabse lamba match {size} letters ka hai. Yahan khatam hone wala sabse lamba bharosemand {m} ka hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawaal ki ek length."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai sawaal: t[l..r] ke andar sabse lamba phrase jo s me kam se kam k baar aaye. Kaise?",
+        "back": "s ka suffix automaton counts ke saath. t match karte waqt count >= k wale sabse paas ke suffix-link ancestor par utro. Start kabhi left nahi jaata, to l wala cut binary search se, phir range maximum."
+      }
+    }
+  }
+}

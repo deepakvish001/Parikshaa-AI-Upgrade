@@ -7,6 +7,7 @@
 #   full     k = n or k = n - 1: nothing or one digit left
 #   anti     1111...9999...0000 with k = the number of 9s: one-at-a-time striking scans far every round
 #   small    random digits from only 1..3: many equal digits
+#   saw      56789 0 repeated, k = the number of digits above 0 minus a few: one small digit must strike many
 import random
 import sys
 
@@ -27,6 +28,9 @@ def coupon(n):
         b = n // 4
         c = n - a - b
         return "1" * a + "9" * b + "0" * c, b
+    if mode == "saw":
+        s = ("567890" * (n // 6 + 1))[:n]
+        return s, max(0, n - s.count("0") - rng.randint(0, min(3, n - s.count("0"))))
     if mode == "asc":
         d = sorted(rng.choice("123456789") for _ in range(n))
         return "".join(d), rng.randint(0, n)

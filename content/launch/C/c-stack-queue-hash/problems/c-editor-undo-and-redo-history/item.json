@@ -1,0 +1,561 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-editor-undo-and-redo-history",
+  "version": 1,
+  "title": "The ward note with a short memory",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "stacks",
+      "design"
+    ],
+    "patterns": [
+      "undo-redo",
+      "ring-buffer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic undo and redo stacks, changed so that the history is bounded and drops its oldest change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `h` and `q`. Each of the next `q` lines is one command.",
+  "output_format": "For every `P` print the length and the last letter (`-` if the note is empty). At the end print the note, or `-` if it is empty.",
+  "constraints": "- `1 ≤ h ≤ 100000`\n- `1 ≤ q ≤ 200000`\n- `c` is a small English letter",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "c",
+      "type": "char"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty note is printed as `-`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-shifts-everything.c"
+      },
+      "expect": "TLE",
+      "why": "When the history is full, every entry is moved down by one to drop the oldest."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-newest.c"
+      },
+      "expect": "WA",
+      "why": "When the history is full, the new change is not remembered at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-redo-survives.c"
+      },
+      "expect": "WA",
+      "why": "Adding a letter does not throw away the redo stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-redo-not-remembered.c"
+      },
+      "expect": "WA",
+      "why": "A change that was redone cannot be undone again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 6\nA a\nA b\nU\nP\nR\nP\n",
+          "expected": "1 a\n2 b\nab\n",
+          "explanation": "U takes back the letter b, so the note is `a`. R types it again."
+        },
+        {
+          "input": "2 12\nA x\nA y\nA z\nU\nU\nU\nP\nR\nD\nR\nP\nU\n",
+          "expected": "1 x\n1 x\nxy\n",
+          "explanation": "Only the last two changes are remembered, so `x` can never be undone. After D the redo list is empty, and the last U brings `y` back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nP\n",
+          "note": "ask an empty note"
+        },
+        {
+          "input": "1 1\nA q\n",
+          "note": "one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\nA a\nA b\nU\nU\nP\nR\n",
+          "note": "memory of one change"
+        },
+        {
+          "input": "100000 4\nA m\nD\nU\nP\n",
+          "note": "largest h"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\nU\nR\nD\nP\nU\n",
+          "note": "undo, redo and delete on nothing"
+        },
+        {
+          "input": "3 6\nA a\nU\nD\nR\nP\nD\n",
+          "note": "delete on empty does not clear redo"
+        },
+        {
+          "input": "4 9\nA a\nA b\nU\nU\nR\nR\nU\nP\nR\n",
+          "note": "redone changes can be undone again"
+        },
+        {
+          "input": "3 12\nA a\nA b\nA c\nA d\nA e\nU\nU\nU\nU\nP\nR\nR\n",
+          "note": "wrap round the history several times"
+        },
+        {
+          "input": "2 8\nA k\nA l\nD\nD\nU\nU\nP\nU\n",
+          "note": "undo of a delete"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\nA z\nD\nP\nU\nU\n",
+          "note": "ends empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          15,
+          "undo"
+        ],
+        [
+          3,
+          2,
+          15,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          20,
+          "redo"
+        ],
+        [
+          5,
+          2,
+          25,
+          "undo"
+        ],
+        [
+          6,
+          3,
+          20,
+          "cut"
+        ],
+        [
+          7,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          30,
+          "redo"
+        ],
+        [
+          9,
+          4,
+          30,
+          "type"
+        ],
+        [
+          10,
+          4,
+          40,
+          "undo"
+        ],
+        [
+          11,
+          5,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          40,
+          "redo"
+        ],
+        [
+          13,
+          6,
+          50,
+          "cut"
+        ],
+        [
+          14,
+          2,
+          50,
+          "type"
+        ],
+        [
+          15,
+          8,
+          50,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          40,
+          "redo"
+        ],
+        [
+          17,
+          3,
+          60,
+          "undo"
+        ],
+        [
+          18,
+          4,
+          60,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          60,
+          "cut"
+        ],
+        [
+          20,
+          10,
+          60,
+          "redo"
+        ],
+        [
+          21,
+          7,
+          70,
+          "undo"
+        ],
+        [
+          22,
+          3,
+          70,
+          "full"
+        ],
+        [
+          23,
+          5,
+          80,
+          "mix"
+        ],
+        [
+          24,
+          2,
+          90,
+          "undo"
+        ],
+        [
+          25,
+          4,
+          90,
+          "mix"
+        ],
+        [
+          26,
+          6,
+          90,
+          "redo"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          200000,
+          "mix"
+        ],
+        [
+          32,
+          100,
+          200000,
+          "undo"
+        ],
+        [
+          33,
+          1000,
+          200000,
+          "redo"
+        ],
+        [
+          34,
+          100000,
+          200000,
+          "cut"
+        ],
+        [
+          35,
+          100000,
+          200000,
+          "undo"
+        ],
+        [
+          36,
+          1,
+          200000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          200000,
+          "full"
+        ],
+        [
+          42,
+          60000,
+          200000,
+          "full"
+        ],
+        [
+          43,
+          70000,
+          200000,
+          "type"
+        ],
+        [
+          44,
+          80000,
+          200000,
+          "full"
+        ],
+        [
+          45,
+          40000,
+          200000,
+          "type"
+        ],
+        [
+          46,
+          100000,
+          200000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To undo a change, what is the smallest thing you must remember about it: the whole note, or one letter?",
+    "Keep one stack of changes for undo and one for redo; each entry says add or remove, and which letter.",
+    "The undo stack must lose its bottom when full: store it in a circular array with a start index and a count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * h)",
+      "space": "O(h)",
+      "summary": "Keep the changes in a plain array and shift them all down to drop the oldest; a full history makes each change slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(h + q)",
+      "summary": "A ring buffer drops the oldest change by moving its start, so every command takes constant time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do undo and redo work when only the last `h` changes are kept?",
+    "back": "Store changes, not whole texts; a circular array for undo drops the oldest, a stack holds redo, and a new change empties it."
+  },
+  "related": [
+    "c-plate-stack-in-an-array",
+    "c-canteen-queue-that-wraps-around",
+    "c-last-few-shelf-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam yaaddasht wala ward note",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `h` aur `q` hain. Agli `q` lines mein ek ek command hai.",
+      "output_format": "Har `P` ke liye length aur aakhri letter print karo (note khaali ho to `-`). Ant mein note print karo, khaali ho to `-`.",
+      "constraints": "- `1 ≤ h ≤ 100000`\n- `1 ≤ q ≤ 200000`\n- `c` chhota English letter hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali note `-` print hota hai."
+      },
+      "hints": [
+        "Change undo karne ke liye kam se kam kya yaad rakhna hai: poora note, ya ek letter?",
+        "Undo ke liye changes ka ek stack rakho aur redo ke liye ek; har entry batati hai add ya remove, aur kaunsa letter.",
+        "Undo stack full hone par uska sabse neeche wala jaana chahiye: use circular array mein start index aur count ke saath rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Changes seedhe array mein rakho aur sabse purana hatane ko sabko ek khisaka do; bhari history par har change dheema."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ring buffer start aage badha kar sabse purana change hata deta hai, isliye har command constant time leti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "U letter b wapas leta hai, to note `a` hai. R use phir type karta hai."
+            },
+            {
+              "explanation": "Sirf aakhri do changes yaad hain, isliye `x` kabhi undo nahi hota. D ke baad redo khaali hai, aur aakhri U `y` wapas laata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf aakhri `h` changes rakhne ho to undo aur redo kaise chalte hain?",
+        "back": "Poora text nahi, changes rakho; undo ka circular array sabse purana hatata hai, redo stack mein, aur naya change use khaali karta hai."
+      }
+    }
+  }
+}

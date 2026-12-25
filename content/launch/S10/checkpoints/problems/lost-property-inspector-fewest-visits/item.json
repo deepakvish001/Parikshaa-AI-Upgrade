@@ -1,0 +1,737 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lost-property-inspector-fewest-visits",
+  "version": 1,
+  "title": "The fewest visits to see every lost item",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "dp",
+      "intervals",
+      "two-pointers"
+    ],
+    "patterns": [
+      "interval-stabbing",
+      "counting-dp",
+      "prefix-sums",
+      "monotone-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an inspector visiting a lost-and-found office, with our own numbers and tests; choosing the fewest points that touch every interval is a classic idea, and we also count all the smallest choices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `a[i]` and `b[i]`.",
+  "output_format": "Print two integers: the smallest number of visit days, and the number of such sets modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ a[i] ≤ b[i] ≤ 300000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 300000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 300000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one item, so at least one visit is always needed and at least one set works."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiply-greedy-groups.py"
+      },
+      "expect": "WA",
+      "why": "Groups the items greedily and multiplies the common days of each group, which misses sets that share items between groups differently."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-visit-own-range.py"
+      },
+      "expect": "WA",
+      "why": "Finds the earliest and latest day of every visit and multiplies the ranges, as if the visits could be chosen on their own."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts two prefix sums kept modulo p and forgets that the difference can be negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-whole-window.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every earlier day of the window for each day, which is quadratic when items stay long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 3\n2 5\n6 7\n",
+          "expected": "2 4\n",
+          "explanation": "One day cannot see all three. The first visit must be day 2 or 3, and the second day 6 or 7. That gives 4 sets of 2 days."
+        },
+        {
+          "input": "3\n2 4\n2 4\n3 3\n",
+          "expected": "1 1\n",
+          "explanation": "Day 3 is the only single day that sees all three items."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one item for one day"
+        },
+        {
+          "input": "1\n3 9\n",
+          "note": "one item for several days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 300000\n",
+          "note": "one item for the longest possible time"
+        },
+        {
+          "input": "2\n1 4\n4 8\n",
+          "note": "two items touching at one day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2\n2 3\n3 4\n",
+          "note": "visits that depend on each other"
+        },
+        {
+          "input": "5\n1 3\n3 5\n5 7\n7 9\n9 11\n",
+          "note": "a chain of five"
+        },
+        {
+          "input": "4\n2 6\n2 6\n2 6\n2 6\n",
+          "note": "equal items"
+        },
+        {
+          "input": "4\n1 12\n3 10\n5 8\n6 6\n",
+          "note": "nested items"
+        },
+        {
+          "input": "3\n1 1\n150000 150000\n300000 300000\n",
+          "note": "one-day items far apart"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2\n3 4\n5 6\n7 8\n9 10\n11 12\n",
+          "note": "every visit has two free choices"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          8,
+          4,
+          "random"
+        ],
+        [
+          2,
+          3,
+          9,
+          5,
+          "random"
+        ],
+        [
+          3,
+          4,
+          10,
+          5,
+          "random"
+        ],
+        [
+          4,
+          5,
+          10,
+          4,
+          "random"
+        ],
+        [
+          5,
+          6,
+          12,
+          6,
+          "random"
+        ],
+        [
+          6,
+          7,
+          12,
+          4,
+          "random"
+        ],
+        [
+          7,
+          8,
+          12,
+          3,
+          "random"
+        ],
+        [
+          8,
+          4,
+          12,
+          8,
+          "random"
+        ],
+        [
+          9,
+          3,
+          6,
+          3,
+          "random"
+        ],
+        [
+          10,
+          5,
+          8,
+          3,
+          "points"
+        ],
+        [
+          11,
+          8,
+          10,
+          2,
+          "random"
+        ],
+        [
+          12,
+          4,
+          12,
+          3,
+          "chain"
+        ],
+        [
+          13,
+          5,
+          12,
+          4,
+          "chain"
+        ],
+        [
+          14,
+          6,
+          13,
+          3,
+          "chain"
+        ],
+        [
+          15,
+          4,
+          12,
+          3,
+          "blocks"
+        ],
+        [
+          16,
+          5,
+          12,
+          2,
+          "blocks"
+        ],
+        [
+          17,
+          3,
+          12,
+          4,
+          "blocks"
+        ],
+        [
+          18,
+          5,
+          12,
+          3,
+          "long"
+        ],
+        [
+          19,
+          6,
+          14,
+          4,
+          "long"
+        ],
+        [
+          20,
+          5,
+          12,
+          4,
+          "tail"
+        ],
+        [
+          21,
+          7,
+          12,
+          3,
+          "tail"
+        ],
+        [
+          22,
+          6,
+          11,
+          4,
+          "nested"
+        ],
+        [
+          23,
+          4,
+          9,
+          3,
+          "nested"
+        ],
+        [
+          24,
+          8,
+          14,
+          5,
+          "random"
+        ],
+        [
+          25,
+          7,
+          11,
+          3,
+          "chain"
+        ],
+        [
+          26,
+          9,
+          12,
+          4,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          300000,
+          100,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          300000,
+          5000,
+          "random"
+        ],
+        [
+          33,
+          50000,
+          300000,
+          7,
+          "chain"
+        ],
+        [
+          34,
+          50000,
+          300000,
+          30000,
+          "long"
+        ],
+        [
+          35,
+          20000,
+          300000,
+          10,
+          "blocks"
+        ],
+        [
+          36,
+          50000,
+          300000,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          300000,
+          1,
+          "long"
+        ],
+        [
+          42,
+          5,
+          300000,
+          10,
+          "long"
+        ],
+        [
+          43,
+          50000,
+          300000,
+          6,
+          "blocks"
+        ],
+        [
+          44,
+          40000,
+          300000,
+          13,
+          "chain"
+        ],
+        [
+          45,
+          50000,
+          300000,
+          100000,
+          "tail"
+        ],
+        [
+          46,
+          50000,
+          300000,
+          100000,
+          "nested"
+        ],
+        [
+          47,
+          3000,
+          300000,
+          100,
+          "blocks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at a chosen set of days in increasing order. When is it allowed that day `x` is followed directly by day `y`?",
+    "No item may live completely between them. So for each `y` the previous day `x` must be at least the largest start among the items that ended before `y`.",
+    "Keep for each day the fewest visits when it is the last one, and the number of ways. The fewest never goes down as the day grows, so the best `x` are one block at the left of the window."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^D · n)",
+      "space": "O(D)",
+      "summary": "Try all sets of days by size, smallest first, and count the sets of the first size that sees every item."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + D), D is the last day",
+      "space": "O(D)",
+      "summary": "Each day y may follow any day x from the largest start of an item ended before y. Take the fewest visits there and add their ways with prefix sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lost-property-inspector-fewest-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every day takes its count from the days that may stand just before it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "y",
+          "low",
+          "least",
+          "ways",
+          "fewest"
+        ],
+        "steps": {
+          "day": {
+            "caption": "Day {y}: the day before it can be from {low} on. {least} visits are the fewest there, so day {y} gets {least + 1}, with {ways} ways.",
+            "focus": {
+              "layer": "fewest",
+              "at": "y"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the extra day after the end is not counted as a visit."
+        },
+        "view": [
+          {
+            "id": "fewest",
+            "layer": "array",
+            "label": "fewest visits when this day is the last one",
+            "value": "fewest"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "y",
+              "low",
+              "least",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Intervals: find the fewest points that touch them all, and count the smallest sets. How?",
+    "back": "DP on the last chosen point. x may precede y only if x ≥ max start of intervals ending before y. The minimum is monotone, so sum ways over one block with prefix sums. O(n + D)."
+  },
+  "related": [
+    "cable-car-rides-that-stop-every-few-stations",
+    "cable-spans-grow-but-never-double-more",
+    "gravel-orders-from-quarries-for-road",
+    "ropeway-cabins-neighbours-differ-twice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har khoyi cheez dekhne ke sabse kam visits",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me har ek me do integers `a[i]` aur `b[i]` hain.",
+      "output_format": "Do integers print karo: visit dino ki sabse chhoti ginti, aur aise sets ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ a[i] ≤ b[i] ≤ 300000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek cheez hoti hai, to kam se kam ek visit zaroor lagta hai aur kam se kam ek set kaam karta hai."
+      },
+      "hints": [
+        "Chune hue dino ko badhte kram me dekho. Din `x` ke theek baad din `y` kab aa sakta hai?",
+        "Koi cheez poori tarah un dono ke beech nahi reh sakti. To har `y` ke liye pichhla din `x` kam se kam wo sabse badi shuruaat ho jo `y` se pehle khatam hui cheezon me hai.",
+        "Har din ke liye, jab wo aakhri visit ho, sabse kam visits aur tareeke rakho. Din badhne par ye minimum kabhi ghatta nahi, to best `x` window ke baayein sire par ek block banate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dino ke saare sets size ke kram me try karo, aur pehla size jisme har cheez dikh jaaye uske sets gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Din y kisi bhi din x ke baad aa sakta hai jo y se pehle khatam hui cheezon ki sabse badi shuruaat se shuru ho. Wahan ke sabse kam visits lo aur unke tareeke prefix sums se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek din me teeno nahi dikhti. Pehla visit din 2 ya 3 hona chahiye, aur doosra din 6 ya 7. Isse 2 din ke 4 sets bante hain."
+            },
+            {
+              "explanation": "Sirf din 3 akela teeno cheezein dikhata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lost-property-inspector-fewest-run",
+          "alt": "Pehla sample. Har din apni ginti un dino se leta hai jo uske theek pehle aa sakte hain.",
+          "data": {
+            "steps": {
+              "day": {
+                "caption": "Din {y}: usse pehle wala din {low} se aage ho sakta hai. Wahan sabse kam {least} visits hain, to din {y} ko {least + 1} milta hai, {ways} tareekon se."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aakhir ke baad wala extra din visit me nahi gina jaata."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Intervals: sabko chhoone wale sabse kam points aur aise sets ki ginti. Kaise?",
+        "back": "Aakhri chune point par DP. x, y se pehle tabhi aa sakta hai jab x ≥ y se pehle khatam intervals ki max shuruaat. Minimum monotone hai, to ek block ke tareeke prefix sums se jodo. O(n + D)."
+      }
+    }
+  }
+}

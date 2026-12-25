@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-notes-upload-split-overhead",
+  "version": 1,
+  "title": "Headers paid for a split upload",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "osi-and-tcp-ip-layers",
+  "tags": {
+    "topics": [
+      "osi-and-tcp-ip-layers"
+    ],
+    "patterns": [
+      "encapsulation",
+      "overhead",
+      "segmentation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An app uploads 4,000 bytes over one open TCP connection with MSS 1,460 bytes. TCP and IPv4 headers are 20 bytes each; Ethernet adds 14 bytes of header and 4 of FCS. Count only the data frames (no ACKs, no retransmissions, no preamble) and use as few segments as possible. How many bytes of frames are sent?",
+  "options": [
+    "4174 bytes",
+    "4058 bytes",
+    "4120 bytes",
+    "4162 bytes"
+  ],
+  "correct": 0,
+  "explanation": "MSS is the most **application data** one segment can carry; headers are not counted in it.\n\n1. Segments needed: 4000 = 1460 + 1460 + 1080, so **3** segments.\n2. Each segment goes in its own packet and frame, with its own headers: 20 + 20 + 14 + 4 = 58 bytes.\n3. Total: 4000 + 3 × 58 = 4000 + 174 = **4174 bytes**.\n\nAll three frames carry more than the 46-byte minimum, so there is no padding.\n\n\"4058 bytes\" pays for headers once, as if the file travelled as one unit. \"4120 bytes\" counts 3 × 40 for TCP and IP but forgets that each packet also needs an Ethernet frame. \"4162 bytes\" uses 54 bytes per frame, dropping the 4-byte FCS.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "added the headers only once for the whole upload"
+    },
+    {
+      "option": 2,
+      "mistake": "added TCP and IP headers per segment but not Ethernet"
+    },
+    {
+      "option": 3,
+      "mistake": "left out the FCS in every frame"
+    }
+  ],
+  "time_target_sec": 110,
+  "solver": "import json\ndata = bytes(4000)\nframes = []\nwhile data:\n    piece, data = data[:1460], data[1460:]\n    packet = bytes(20) + bytes(20) + piece\n    packet += bytes(max(0, 46 - len(packet)))\n    frames.append(bytes(14) + packet + bytes(4))\nans = f\"{sum(map(len, frames))} bytes\"\nassert ans not in {\"4058 bytes\", \"4120 bytes\", \"4162 bytes\"}\nprint(json.dumps({\"answer\": ans}))\n",
+  "revision_card": {
+    "front": "Overhead when data is split by MSS?",
+    "back": "Every segment pays all the headers again."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Tukdon me upload ke headers",
+      "stem": "Ek app ek khule TCP connection par 4,000 bytes upload karta hai, MSS 1,460 bytes. TCP aur IPv4 header har ek 20 bytes; Ethernet 14 byte header aur 4 byte FCS lagata hai. Sirf data frames gino (ACK, retransmission, preamble nahi) aur kam se kam segments lo. Kul kitne bytes ke frames jaate hain?",
+      "options": [
+        "4174 bytes",
+        "4058 bytes",
+        "4120 bytes",
+        "4162 bytes"
+      ],
+      "explanation": "MSS ek segment me zyada se zyada **application data** hai; headers isme nahi gine jaate.\n\n1. Segments: 4000 = 1460 + 1460 + 1080, yaani **3** segments.\n2. Har segment apne packet aur frame me jaata hai, apne headers ke saath: 20 + 20 + 14 + 4 = 58 bytes.\n3. Kul: 4000 + 3 × 58 = 4000 + 174 = **4174 bytes**.\n\nTeenon frames me 46 byte minimum se zyada data hai, isliye padding nahi.\n\n\"4058 bytes\" headers ek hi baar ginta hai, jaise file ek unit me gayi ho. \"4120 bytes\" TCP aur IP ke 3 × 40 ginta hai par bhoolta hai ki har packet ko Ethernet frame bhi chahiye. \"4162 bytes\" har frame par 54 byte leta hai, 4 byte ka FCS chhod kar.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "poore upload par headers sirf ek baar jode"
+        },
+        {
+          "option": 2,
+          "mistake": "har segment par TCP aur IP headers jode, Ethernet nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "har frame me FCS chhod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "MSS se data tootne par overhead?",
+        "back": "Har segment saare headers dobara bharta hai."
+      }
+    }
+  }
+}

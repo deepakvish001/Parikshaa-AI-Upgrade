@@ -1,0 +1,687 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pulse-shape-found-despite-gain-shift",
+  "version": 1,
+  "title": "Finding the pulse in a drifting receiver",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "signal-matching",
+      "arrays"
+    ],
+    "patterns": [
+      "fft",
+      "convolution",
+      "wildcard-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a radio dish at an asteroid defence centre, with our own numbers and tests; matching a pattern with don't care places by sums of squares is a classic idea, changed here so that an unknown constant shift is allowed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. The second line has the `n` readings. The third line has the `m` pulse values, where `0` means lost.",
+  "output_format": "Print the number of starts. If it is not zero, print the starts on the next line in increasing order.",
+  "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `1 ≤ reading ≤ 100`\n- `0 ≤ pulse value ≤ 100`\n- At least one pulse value is not `0`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "0 means lost"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the pulse appears nowhere, print only 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-total-difference.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks that the differences add up to zero, so a plus one and a minus one cancel each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-only-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the first and the last known value of the pulse."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-offset-from-the-first-reading.py"
+      },
+      "expect": "WA",
+      "why": "Takes c from the first reading of the window, even when the first known pulse value is further on."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compare-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Compares the pulse place by place at every start, about 2.5 billion steps in the worst case."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n5 7 9 4 6 8\n3 0 7\n",
+          "expected": "2\n1 4\n",
+          "explanation": "At start 1 both known values are raised by 2. At start 4 both are raised by 1. At starts 2 and 3 the two differences are not equal."
+        },
+        {
+          "input": "4 2\n2 2 3 3\n5 5\n",
+          "expected": "2\n1 3\n",
+          "explanation": "At start 1 the pulse is lowered by 3, and at start 3 by 2. At start 2 the readings are 2 and 3, which cannot both come from 5 and 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n100\n",
+          "note": "one reading, one value"
+        },
+        {
+          "input": "2 1\n100 1\n50\n",
+          "note": "one known value matches anywhere"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n10 11 12 13\n1 2 3 4\n",
+          "note": "pulse as long as the readings, raised"
+        },
+        {
+          "input": "4 4\n10 11 12 14\n1 2 3 4\n",
+          "note": "pulse as long as the readings, one wrong value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n5 6 4 5\n5 5 5 5\n",
+          "note": "differences plus one and minus one cancel"
+        },
+        {
+          "input": "5 3\n9 4 5 9 4\n0 1 2\n",
+          "note": "the first value of the pulse is lost"
+        },
+        {
+          "input": "4 3\n3 1 4 1\n0 0 9\n",
+          "note": "only the last value is known"
+        },
+        {
+          "input": "3 3\n2 9 2\n1 1 1\n",
+          "note": "first and last agree but the middle does not"
+        },
+        {
+          "input": "4 2\n1 1 100 100\n100 100\n",
+          "note": "largest drop and largest rise"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 3 5 7 9\n1 2\n",
+          "note": "no start at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "any"
+        ],
+        [
+          2,
+          "any"
+        ],
+        [
+          3,
+          "any"
+        ],
+        [
+          4,
+          "plant"
+        ],
+        [
+          5,
+          "plant"
+        ],
+        [
+          6,
+          "plant"
+        ],
+        [
+          7,
+          "trap"
+        ],
+        [
+          8,
+          "trap"
+        ],
+        [
+          9,
+          "trap"
+        ],
+        [
+          10,
+          "lead"
+        ],
+        [
+          11,
+          "lead"
+        ],
+        [
+          12,
+          "holes"
+        ],
+        [
+          13,
+          "holes"
+        ],
+        [
+          14,
+          "same"
+        ],
+        [
+          15,
+          "same"
+        ],
+        [
+          16,
+          "full"
+        ],
+        [
+          17,
+          "full"
+        ],
+        [
+          18,
+          "one"
+        ],
+        [
+          19,
+          "any"
+        ],
+        [
+          20,
+          "trap"
+        ],
+        [
+          21,
+          "lead"
+        ],
+        [
+          22,
+          "plant"
+        ],
+        [
+          60,
+          "any"
+        ],
+        [
+          61,
+          "plant"
+        ],
+        [
+          62,
+          "trap"
+        ],
+        [
+          63,
+          "lead"
+        ],
+        [
+          64,
+          "holes"
+        ],
+        [
+          65,
+          "same"
+        ],
+        [
+          66,
+          "full"
+        ],
+        [
+          67,
+          "one"
+        ],
+        [
+          68,
+          "any"
+        ],
+        [
+          69,
+          "plant"
+        ],
+        [
+          70,
+          "trap"
+        ],
+        [
+          71,
+          "lead"
+        ],
+        [
+          72,
+          "holes"
+        ],
+        [
+          73,
+          "same"
+        ],
+        [
+          74,
+          "full"
+        ],
+        [
+          75,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "bigper"
+        ],
+        [
+          42,
+          "bigper"
+        ],
+        [
+          43,
+          "bigstep"
+        ],
+        [
+          44,
+          "bigper"
+        ],
+        [
+          45,
+          "bigsmall"
+        ],
+        [
+          46,
+          "bigsmall"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "biglast"
+        ],
+        [
+          52,
+          "bigsame"
+        ],
+        [
+          53,
+          "bigtrap"
+        ],
+        [
+          54,
+          "bigtrap"
+        ],
+        [
+          55,
+          "biglead"
+        ],
+        [
+          56,
+          "bigstep"
+        ],
+        [
+          57,
+          "biglast"
+        ],
+        [
+          58,
+          "biglead"
+        ],
+        [
+          59,
+          "bigsame"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For a fixed start, one known position of the pulse already tells you what `c` must be.",
+    "All differences are zero exactly when the sum of their squares over the known positions is zero. Open the square.",
+    "Each part of the opened sum is a sliding dot product of two arrays. All starts of such a product can be computed together by multiplying two polynomials quickly."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(1)",
+      "summary": "For every start, take c from the first known position and compare all known positions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Take c from one known position and test whether the sum of squared differences is zero; the three sliding products it needs come from fast polynomial multiplication."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pulse-shape-found-despite-gain-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each of the four starts gets its own c and one sum. Starts 1 and 4 give zero.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "t",
+          "d",
+          "c",
+          "total",
+          "starts"
+        ],
+        "steps": {
+          "check": {
+            "caption": "Start {d + 1}: c is {c}, and the sum of squared differences is {total}.",
+            "focus": {
+              "layer": "s",
+              "at": "d"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: two starts have a sum of zero."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the readings",
+            "value": "s"
+          },
+          {
+            "id": "t",
+            "layer": "array",
+            "label": "the pulse, 0 is lost",
+            "value": "t"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "c",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pattern with don't care places, allowed to be shifted by a constant. How do you find all matches fast?",
+    "back": "Take c from one known place. A match means the sum of w * (s - t - c)^2 is 0. Open the square into three sliding dot products and compute each by fast polynomial multiplication. O(n log n)."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "boss-chain-depths",
+    "bead-necklace-count",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Drifting receiver me pulse dhoondhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Doosri line me `n` readings hain. Teesri line me pulse ki `m` values hain, jahan `0` ka matlab hai kho gayi.",
+      "output_format": "Starts ki ginti print karo. Agar wo zero nahi hai, to agli line me starts badhte kram me print karo.",
+      "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `1 ≤ reading ≤ 100`\n- `0 ≤ pulse value ≤ 100`\n- Kam se kam ek pulse value `0` nahi hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar pulse kahin nahi dikhti, to sirf 0 print karo."
+      },
+      "hints": [
+        "Fixed start ke liye pulse ki ek jaani hui position hi bata deti hai ki `c` kya hona chahiye.",
+        "Saare differences zero tabhi hain jab jaani hui positions par unke squares ka sum zero ho. Square ko kholo.",
+        "Khule hue sum ka har hissa do arrays ka sliding dot product hai. Aisa product saare starts ke liye ek saath, do polynomials ko tezi se guna karke nikalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start ke liye pehli jaani position se c lo aur saari jaani positions compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek jaani position se c lo aur check karo ki squared differences ka sum zero hai ya nahi; iske teen sliding products tez polynomial multiplication se milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Start 1 par dono jaani values 2 se upar hain. Start 4 par dono 1 se upar hain. Start 2 aur 3 par dono differences barabar nahi hain."
+            },
+            {
+              "explanation": "Start 1 par pulse 3 se neeche hai, aur start 3 par 2 se. Start 2 par readings 2 aur 3 hain, jo 5 aur 5 se ek saath nahi ban sakti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pulse-shape-found-despite-gain-run",
+          "alt": "Pehla sample. Chaaron starts ko apna c aur ek sum milta hai. Start 1 aur 4 par sum zero aata hai.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Start {d + 1}: c ki value {c} hai, aur squared differences ka sum {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do starts ka sum zero hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pattern me don't care jagah hain aur wo constant se shift ho sakta hai. Saare matches tezi se kaise nikaaloge?",
+        "back": "Ek jaani jagah se c lo. Match ka matlab hai w * (s - t - c)^2 ka sum 0. Square ko teen sliding dot products me kholo aur har ek tez polynomial multiplication se nikaalo. O(n log n)."
+      }
+    }
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-bus-log-keeps-function-name",
+  "version": 1,
+  "title": "The bus desk log that keeps names",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "decorators",
+      "functools"
+    ],
+    "patterns": [
+      "functools-wraps",
+      "logging-decorator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a logging decorator that keeps the function's name and docstring.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow. `F km` calls `fare`, `S row col` calls `seat`, `H F` asks for help on `fare`, and `H S` asks for help on `seat`.",
+  "output_format": "The log lines of each call, followed by `rejected` if it raised. For help, print the name, a colon, a space and the docstring on one line.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `-100 ≤ km ≤ 1000`\n- `0 ≤ row ≤ 20`\n- `0 ≤ col ≤ 4`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": -100,
+      "max": 1000
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "col",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request, so there is always output."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-wraps.py"
+      },
+      "expect": "WA",
+      "why": "Without `functools.wraps` the decorated function is called `wrapper` and has no docstring."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copies-only-the-name.py"
+      },
+      "expect": "WA",
+      "why": "Only `__name__` is copied by hand, so the help text is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swallows-the-error.py"
+      },
+      "expect": "WA",
+      "why": "The error line is printed but the exception is not raised again, so the program never prints `rejected`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nF 5\nS 3 2\n",
+          "expected": "-> fare(5)\n<- fare 20\n-> seat(3, 2)\n<- seat 3B\n",
+          "explanation": "`fare(5)` is 10 + 2 * 5. Column 2 of row 3 is seat `3B`."
+        },
+        {
+          "input": "3\nH F\nF -1\nH S\n",
+          "expected": "fare: price of a ride in rupees\n-> fare(-1)\n!! fare\nrejected\nseat: label of a seat in the bus\n",
+          "explanation": "Help shows the real name and docstring. The negative distance raises, the wrapper logs it, and the program catches it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nH F\n",
+          "note": "only help"
+        },
+        {
+          "input": "1\nF 0\n",
+          "note": "one free-distance ride"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nF 1000\nF -100\n",
+          "note": "largest and smallest distance"
+        },
+        {
+          "input": "1\nS 20 4\n",
+          "note": "last seat of the bus"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nH S\nH F\n",
+          "note": "both helps"
+        },
+        {
+          "input": "3\nS 0 1\nS 1 0\nS 0 0\n",
+          "note": "seat with zero row or column"
+        },
+        {
+          "input": "3\nF -5\nH F\nF 5\n",
+          "note": "help after an error"
+        },
+        {
+          "input": "2\nS 1 1\nS 1 1\n",
+          "note": "the same call twice"
+        },
+        {
+          "input": "4\nF 1\nS 0 3\nF 2\nS 2 3\n",
+          "note": "error between good calls"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nF -1\nF -1\nF -1\n",
+          "note": "every call rejected"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          5,
+          "zero"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "fare"
+        ],
+        [
+          6,
+          5,
+          "seat"
+        ],
+        [
+          7,
+          4,
+          "help"
+        ],
+        [
+          8,
+          4,
+          "bad"
+        ],
+        [
+          9,
+          7,
+          "small"
+        ],
+        [
+          10,
+          8,
+          "zero"
+        ],
+        [
+          11,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          "small"
+        ],
+        [
+          14,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "zero"
+        ],
+        [
+          23,
+          1999,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "bad"
+        ],
+        [
+          32,
+          2000,
+          "help"
+        ],
+        [
+          33,
+          2000,
+          "seat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The log lines belong in a wrapper around the real function.",
+    "Use `try` with `except` to print the error line, then `raise` again; `functools.wraps(fn)` copies the name and docstring.",
+    "Put `@functools.wraps(fn)` above the wrapper; print `->`, call `fn` inside `try`, print `!!` and `raise` in `except`, else print `<-`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Print the log lines by hand around every call, and keep the names and help texts in a table."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A wrapper made with `functools.wraps` prints the lines and re-raises, so names, values and errors stay as they were."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `functools.wraps(fn)` do on a wrapper?",
+    "back": "It copies `__name__`, `__doc__` and other details of `fn` onto the wrapper, so the decorated function still looks like itself."
+  },
+  "related": [
+    "py-mess-counter-counts-every-call",
+    "py-bus-fare-answers-remembered"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus desk ka log jo naam bachata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain. `F km` `fare` ko call karta hai, `S row col` `seat` ko, `H F` `fare` ki help maangta hai, aur `H S` `seat` ki.",
+      "output_format": "Har call ki log lines, aur raise hua to uske baad `rejected`. Help ke liye ek line mein naam, colon, space aur docstring.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `-100 ≤ km ≤ 1000`\n- `0 ≤ row ≤ 20`\n- `0 ≤ col ≤ 4`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "Log lines asli function ke aas paas wale wrapper mein aati hain.",
+        "Error line ke liye `try` aur `except` use karo, phir `raise` dobara; `functools.wraps(fn)` naam aur docstring copy karta hai.",
+        "Wrapper ke upar `@functools.wraps(fn)` lagao; `->` print karo, `try` mein `fn` call karo, `except` mein `!!` print karke `raise`, warna `<-`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ke aas paas log lines haath se print karo, aur naam aur help text ek table mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`functools.wraps` wala wrapper lines print karta hai aur dobara raise karta hai, to naam, values aur errors waise hi rehte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`fare(5)` 10 + 2 * 5 hai. Row 3 ka column 2 seat `3B` hai."
+            },
+            {
+              "explanation": "Help asli naam aur docstring dikhati hai. Negative distance raise karta hai, wrapper log karta hai, aur program pakadta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Wrapper par `functools.wraps(fn)` kya karta hai?",
+        "back": "Wo `fn` ka `__name__`, `__doc__` aur baaki details wrapper par copy karta hai, to decorated function apne jaisa hi dikhta hai."
+      }
+    }
+  }
+}

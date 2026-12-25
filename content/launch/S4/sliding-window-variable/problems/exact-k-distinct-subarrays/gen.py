@@ -11,6 +11,7 @@
 #   cycle    - the d ids 1..d in a shuffled order, repeated: every long block holds all d
 #   same     - one id for the whole log
 #   two      - 2 ids in random order
+#   lastnew  - one id everywhere except the last d entries, which are d other different ids
 # k: a number, or "all" (the number of different ids in the log), "over" (one more than that,
 # capped at n), "half" (about half of it), "rand" (uniform in 1..that number)
 import random
@@ -45,6 +46,9 @@ elif mode == "same":
 elif mode == "two":
     x, y = rng.sample(range(1, 1000), 2)
     a = [rng.choice((x, y)) for _ in range(n)]
+elif mode == "lastnew":
+    ids = rng.sample(range(1, 1000), d + 1)
+    a = [ids[0]] * (n - d) + ids[1:]
 else:
     raise SystemExit("unknown mode " + mode)
 

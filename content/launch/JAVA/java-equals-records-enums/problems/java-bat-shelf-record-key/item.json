@@ -1,0 +1,432 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-bat-shelf-record-key",
+  "version": 1,
+  "title": "The bat shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "records",
+      "hash-map"
+    ],
+    "patterns": [
+      "value-equality",
+      "record-as-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of using a small value object as a map key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `1 brand size qty` (add), `2 brand size` (sell) or `3 brand size` (ask).",
+  "output_format": "One line per request. For add: the new count. For sell: `sold` if it worked, else `no` followed by the key as Java prints a record, for example `no BatKey[brand=mrf, size=5]`. For ask: the count. After all requests, one more line with `kinds()`.",
+  "constraints": "- `1 ≤ q ≤ 40000`\n- `brand` has `1` to `8` lowercase letters\n- `1 ≤ size ≤ 7`\n- `1 ≤ qty ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "brand",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request, and the last line is printed even when it is `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counts-empty-kinds.java"
+      },
+      "expect": "WA",
+      "why": "A kind whose last bat was sold stays in the map and is still counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-plain-class-key.java"
+      },
+      "expect": "WA",
+      "why": "A class without equals and hashCode makes every new key object a different key."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-brand-only.java"
+      },
+      "expect": "WA",
+      "why": "The map is keyed by the brand alone, so bats of different sizes are mixed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 mrf 5 2\n1 mrf 6 1\n2 mrf 5\n3 mrf 5\n",
+          "expected": "2\n1\nsold\n1\n2\n",
+          "explanation": "Sizes 5 and 6 are two kinds. One bat of size 5 is sold, so one is left; both kinds still have a bat."
+        },
+        {
+          "input": "3\n1 sg 4 1\n2 sg 4\n2 sg 4\n",
+          "expected": "1\nsold\nno BatKey[brand=sg, size=4]\n0\n",
+          "explanation": "The only bat is sold, the second sale fails, and no kind has a bat any more."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 mrf 1\n",
+          "note": "ask an empty shelf"
+        },
+        {
+          "input": "1\n2 gm 7\n",
+          "note": "sell from an empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 abcdefgh 7 1000\n3 abcdefgh 7\n",
+          "note": "the largest qty and size"
+        },
+        {
+          "input": "3\n1 a 1 1\n3 a 1\n3 a 2\n",
+          "note": "one letter brand, smallest size"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 ss 3 1\n2 ss 3\n1 ss 3 4\n3 ss 3\n",
+          "note": "a kind returns after being sold out"
+        },
+        {
+          "input": "3\n1 sg 5 2\n1 ss 5 3\n3 sg 5\n",
+          "note": "same size, different brands"
+        },
+        {
+          "input": "4\n1 gm 1 1\n1 gm 2 1\n1 gm 3 1\n2 gm 2\n",
+          "note": "same brand, all sizes"
+        },
+        {
+          "input": "3\n1 ton 4 1000\n1 ton 4 1000\n1 ton 4 1000\n",
+          "note": "adds pile up"
+        },
+        {
+          "input": "5\n1 sf 2 2\n2 sf 2\n2 sf 2\n2 sf 2\n3 sf 2\n",
+          "note": "sell the same kind until it fails"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 a 1\n2 b 2\n2 a 1\n",
+          "note": "every sale fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "one"
+        ],
+        [
+          4,
+          10,
+          "same"
+        ],
+        [
+          5,
+          12,
+          "sold"
+        ],
+        [
+          6,
+          12,
+          "sold"
+        ],
+        [
+          7,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "one"
+        ],
+        [
+          9,
+          20,
+          "sold"
+        ],
+        [
+          10,
+          25,
+          "mix"
+        ],
+        [
+          11,
+          30,
+          "same"
+        ],
+        [
+          12,
+          30,
+          "many"
+        ],
+        [
+          13,
+          9,
+          "sold"
+        ],
+        [
+          14,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          "mix"
+        ],
+        [
+          22,
+          40000,
+          "sold"
+        ],
+        [
+          23,
+          35000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "many"
+        ],
+        [
+          32,
+          40000,
+          "same"
+        ],
+        [
+          33,
+          40000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two separate `BatKey` objects with the same brand and size must reach the same entry of the map.",
+    "A record gets `equals`, `hashCode` and `toString` by itself, all from its parts.",
+    "When the last bat of a kind is sold, think about what `kinds()` must say; removing the entry is the easy way."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Keep a plain list of kinds and search it from the start for every request."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(k)",
+      "summary": "A record key compares by its parts, so a HashMap finds the entry at once; an entry is removed when its count reaches zero."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When can two different objects reach the same HashMap entry?",
+    "back": "When they are equal and give the same hashCode; a record does both from its parts."
+  },
+  "related": [
+    "java-order-slip-moving-day",
+    "java-shop-bill-checked-record"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bat wali shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `1 brand size qty` (add), `2 brand size` (sell) ya `3 brand size` (poochho) hai.",
+      "output_format": "Har request ke liye ek line. Add par: nayi ginti. Sell par: ho gaya to `sold`, warna `no` aur uske baad key jaise Java record ko print karta hai, jaise `no BatKey[brand=mrf, size=5]`. Poochhne par: ginti. Saari requests ke baad ek aur line mein `kinds()`.",
+      "constraints": "- `1 ≤ q ≤ 40000`\n- `brand` has `1` to `8` lowercase letters\n- `1 ≤ size ≤ 7`\n- `1 ≤ qty ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hoti hai, aur aakhri line `0` ho tab bhi print hoti hai."
+      },
+      "hints": [
+        "Ek hi brand aur size wale do alag `BatKey` objects map ki ek hi entry tak pahunchne chahiye.",
+        "Record ko `equals`, `hashCode` aur `toString` apne aap milte hain, uske hisson se.",
+        "Jab kisi kind ka aakhri bat bik jaaye to socho `kinds()` kya bole; entry hata dena sabse aasaan hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kinds ki ek seedhi list rakho aur har request par shuru se dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Record key apne hisson se compare hoti hai, isliye HashMap entry turant dhoondh leta hai; ginti zero ho to entry hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Size 5 aur 6 do alag kinds hain. Size 5 ka ek bat bikta hai to ek bacha; dono kinds mein abhi bat hai."
+            },
+            {
+              "explanation": "Akela bat bik gaya, doosri sale fail hoti hai, aur ab kisi kind mein bat nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do alag objects HashMap ki ek hi entry tak kab pahunchte hain?",
+        "back": "Jab wo equal hon aur same hashCode dein; record ye dono apne hisson se khud karta hai."
+      }
+    }
+  }
+}

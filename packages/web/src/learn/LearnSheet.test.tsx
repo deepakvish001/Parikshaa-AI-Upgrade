@@ -9,6 +9,7 @@ import { CATALOG, SHEET, SHEET_CARD } from "./fixtures-tp1.ts";
 import { FM } from "./focus-mode.tsx";
 import { filtersFrom, filtersQuery, fromTrack, SH } from "./LearnSheet.tsx";
 import { keptView, viewKey } from "./learn-mode.ts";
+import { T } from "./text.ts";
 import { chooseTextLang, TEXT_KEY } from "./text-lang.ts";
 
 /**
@@ -342,6 +343,48 @@ describe("a catalog sheet (0099)", () => {
     expect(screen.getByRole("link", { name: "How to learn coding" })).toHaveAttribute("href", `/practice/${SITE}/lessons/how-to-learn-coding?track=dsa-cp&seq=blind-75`);
     expect(screen.getByRole("link", { name: "Hello, world" })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-world?seq=blind-75`);
     expect(screen.getByRole("link", { name: SH.nextProblem })).toHaveAttribute("href", `/practice/${SITE}/problems/exact-output?seq=blind-75`);
+  });
+
+  describe("a study plan", () => {
+    const plan = (slug: string, title: string, group: string, live = true) => ({ ...SHEET_CARD, slug, title, group, live });
+    beforeEach(() => {
+      api.routes["GET /practice/demo/catalog"] = bilingual({
+        ...CATALOG,
+        sheets: [plan("first-fifty", "First fifty", "plan-interview"), plan("graph-ladder", "Graph ladder", "plan-topic"), ...CATALOG.sheets, plan("top-hundred", "Top hundred", "plan-interview"), plan("not-yet", "Not yet", "plan-interview", false)],
+      });
+      api.routes["GET /practice/demo/catalog/sheets/first-fifty"] = bilingual({ ...SHEET, slug: "first-fifty", title: "First fifty" });
+    });
+
+    it("stands among its section's plans, under Study plans, with the way back", async () => {
+      localStorage.setItem(viewKey(SITE), "list");
+      at("/sheet/first-fifty");
+      renderLearn(SITE);
+      await screen.findByRole("heading", { level: 1, name: "First fifty" });
+      const strip = screen.getByRole("navigation", { name: "Interview lists" });
+      expect(within(strip).getAllByRole("link").map((a) => a.textContent)).toEqual(["First fifty", "Top hundred"]);
+      expect(screen.getByRole("link", { name: SH.allPlans })).toHaveAttribute("href", `/practice/${SITE}/study-plans`);
+      const crumbs = screen.getByRole("navigation", { name: T.breadcrumb[0] });
+      expect(within(crumbs).getByRole("link", { name: "Study plans" })).toHaveAttribute("href", `/practice/${SITE}/study-plans`);
+      expect(document.querySelector('.ln-side a[aria-current="page"]')).toHaveTextContent("Study plans");
+    });
+
+    it("is not opened by the bare sheet, nor among another sheet's others", async () => {
+      localStorage.setItem(viewKey(SITE), "list");
+      at("/sheet");
+      renderLearn(SITE);
+      await screen.findByRole("heading", { level: 1, name: SHEET.title });
+      expect(screen.queryByRole("link", { name: "First fifty" })).toBeNull();
+      expect(screen.queryByRole("link", { name: SH.allPlans })).toBeNull();
+    });
+
+    it("alone on the site, leaves the bare sheet to a track that is no plan's", async () => {
+      api.routes["GET /practice/demo/catalog"] = bilingual({ ...CATALOG, sheets: [plan("first-fifty", "First fifty", "plan-interview")] });
+      api.routes["GET /practice/demo/tracks"] = () => ({ body: { tracks: [{ slug: "plan-first-fifty", title: "First fifty", description: "", modules: 1, items: 1, done: 0 }, { slug: "dsa", title: DSA.title, description: "", modules: 1, items: 1, done: 0 }] } });
+      at("/sheet");
+      renderLearn(SITE);
+      expect(await screen.findByRole("heading", { level: 1, name: DSA.title })).toBeInTheDocument();
+      expect(screen.queryByText("First fifty")).toBeNull();
+    });
   });
 
   it("ticks a lesson done and saves a problem to Bookmarks", async () => {

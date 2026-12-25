@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-laddoo-stock-compare-exchange",
+  "version": 1,
+  "title": "Sell only what is in stock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "concurrency",
+      "atomics"
+    ],
+    "patterns": [
+      "compare-exchange",
+      "retry-loop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own sweet shop story and tests; the classic compare-and-swap loops for take-if-enough and atomic maximum.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s`, the stock, and `t`. Each of the next `t` lines is one of: `1 k w` (`k` buyers at once, each wants `w` boxes), `2 k v1 ... vk` (`k` bills arrive at once) or `3 x` (`x` new boxes are added to the stock).",
+  "output_format": "For a line of kind `1`: the number of buyers served and the stock left. For kind `2`: the biggest bill so far (it starts at `0`). For kind `3`: the stock after adding.",
+  "constraints": "- `0 ≤ s ≤ 10^9`\n- `1 ≤ t ≤ 30`\n- `1 ≤ k ≤ 8`\n- `1 ≤ w ≤ 10^9`\n- `1 ≤ v, x ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line, so there is always output."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-check-then-take.cpp"
+      },
+      "expect": "WA",
+      "why": "The check and the subtraction are two steps, so every buyer passes the check on the same old stock."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-load-then-store-maximum.cpp"
+      },
+      "expect": "WA",
+      "why": "A smaller bill that was compared with the old maximum can be written after a bigger one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-swaps-only-once.cpp"
+      },
+      "expect": "WA",
+      "why": "Tries compare_exchange a single time, so a buyer who loses the race is turned away although boxes are left."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n1 4 2\n2 3 40 90 70\n",
+          "expected": "2 1\n90\n",
+          "explanation": "Five boxes serve two buyers of 2 each, one box stays. The biggest of the three bills is 90."
+        },
+        {
+          "input": "0 3\n1 2 1\n3 3\n1 3 1\n",
+          "expected": "0 0\n3\n3 0\n",
+          "explanation": "With no stock both buyers fail. After 3 new boxes, all three buyers get one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1 1\n",
+          "note": "one buyer, one box"
+        },
+        {
+          "input": "0 1\n2 1 1\n",
+          "note": "one bill"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000 1\n1 8 100000000\n",
+          "note": "eight buyers, huge stock"
+        },
+        {
+          "input": "0 1\n2 8 1000000000 1 2 3 4 5 6 7\n",
+          "note": "eight bills at the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n1 4 6\n",
+          "note": "wants more than there is"
+        },
+        {
+          "input": "16 1\n1 8 2\n",
+          "note": "exactly enough for all"
+        },
+        {
+          "input": "0 3\n2 1 500\n2 3 100 200 300\n2 2 600 550\n",
+          "note": "smaller bills after a big one"
+        },
+        {
+          "input": "0 2\n2 4 7 7 7 7\n2 4 7 7 7 7\n",
+          "note": "equal bills"
+        },
+        {
+          "input": "3 4\n1 3 2\n3 1\n1 5 2\n3 10\n",
+          "note": "restock between sales"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 2\n1 8 1\n1 8 5\n",
+          "note": "nobody is served"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          "tight"
+        ],
+        [
+          8,
+          6,
+          "tight"
+        ],
+        [
+          9,
+          3,
+          "exact"
+        ],
+        [
+          10,
+          5,
+          "exact"
+        ],
+        [
+          11,
+          4,
+          "empty"
+        ],
+        [
+          12,
+          5,
+          "empty"
+        ],
+        [
+          13,
+          6,
+          "bills"
+        ],
+        [
+          14,
+          3,
+          "bills"
+        ],
+        [
+          15,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          9,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          20,
+          "big"
+        ],
+        [
+          23,
+          20,
+          "bills"
+        ],
+        [
+          24,
+          20,
+          "tight"
+        ],
+        [
+          25,
+          20,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          "tight"
+        ],
+        [
+          32,
+          20,
+          "big"
+        ],
+        [
+          33,
+          20,
+          "bills"
+        ],
+        [
+          34,
+          20,
+          "exact"
+        ],
+        [
+          35,
+          20,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Between your `load` and your next write, another buyer can change the stock.",
+    "Write the new value only if the counter still holds the value you looked at.",
+    "Loop on `compare_exchange_weak`: when it fails it puts the fresh value in your variable, so check the condition again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t * k)",
+      "space": "O(1)",
+      "summary": "Guard both numbers with one mutex and check and update inside it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t * k^2)",
+      "space": "O(1)",
+      "summary": "Read the value, compute the new one and write it with compare_exchange; on failure check again with the fresh value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you update an atomic only when a condition on its value holds?",
+    "back": "Load it, check, then `compare_exchange_weak` in a loop; a failed try gives you the fresh value, so check again."
+  },
+  "related": [
+    "cc-cpp-gully-score-many-scorers",
+    "cc-cpp-price-list-loaded-once"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jitna stock, utni sale",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein stock `s` aur `t` hain. Agli `t` lines mein se har ek: `1 k w` (`k` buyers ek saath, har ek ko `w` boxes chahiye), `2 k v1 ... vk` (`k` bills ek saath aate hain) ya `3 x` (stock mein `x` naye boxes).",
+      "output_format": "Kind `1` ki line ke liye: kitne buyers ko mila aur bacha stock. Kind `2` ke liye: ab tak ka sabse bada bill (shuru mein `0`). Kind `3` ke liye: jodne ke baad stock.",
+      "constraints": "- `0 ≤ s ≤ 10^9`\n- `1 ≤ t ≤ 30`\n- `1 ≤ k ≤ 8`\n- `1 ≤ w ≤ 10^9`\n- `1 ≤ v, x ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "Tumhare `load` aur agle write ke beech doosra buyer stock badal sakta hai.",
+        "Nayi value tabhi likho jab counter mein abhi bhi wahi value ho jo tumne dekhi thi.",
+        "`compare_exchange_weak` par loop chalao: fail hone par wo taazi value tumhare variable mein daal deta hai, to condition phir check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono numbers par ek mutex rakho aur uske andar check aur update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Value padho, nayi nikalo aur compare_exchange se likho; fail ho to taazi value se phir check karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanch boxes se 2-2 wale do buyers ko milta hai, ek box bachta hai. Teen bills mein sabse bada 90 hai."
+            },
+            {
+              "explanation": "Stock na ho to dono buyers khaali jaate hain. 3 naye boxes ke baad teeno ko ek ek milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Atomic ko sirf condition sach hone par kaise update karein?",
+        "back": "Load karo, check karo, phir loop mein `compare_exchange_weak`; fail hone par taazi value milti hai, to phir check karo."
+      }
+    }
+  }
+}

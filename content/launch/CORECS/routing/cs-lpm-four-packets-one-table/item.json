@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-lpm-four-packets-one-table",
+  "version": 1,
+  "title": "Sorting four packets through one table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "routing",
+  "tags": {
+    "topics": [
+      "routing"
+    ],
+    "patterns": [
+      "longest-prefix-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A router uses longest prefix match on this table.\n\n| Prefix | Interface |\n|---|---|\n| 0.0.0.0/0 | eth0 |\n| 10.8.0.0/13 | eth1 |\n| 10.12.0.0/14 | eth2 |\n| 10.12.64.0/18 | eth3 |\n\nPackets arrive for 10.9.1.1, 10.13.200.7, 10.12.100.4 and 10.16.0.1. Which list gives their outgoing interfaces in that order?",
+  "options": [
+    "eth1, eth2, eth3, eth0",
+    "eth1, eth1, eth3, eth0",
+    "eth1, eth2, eth2, eth0",
+    "eth1, eth2, eth3, eth1"
+  ],
+  "correct": 0,
+  "explanation": "First find each block on the second byte.\n\n- 10.8.0.0/13 covers 10.8 to 10.15.\n- 10.12.0.0/14 covers 10.12 to 10.15.\n- 10.12.64.0/18 covers 10.12.64.0 to 10.12.127.255.\n\n1. 10.9.1.1: only /13 (and default), so eth1.\n2. 10.13.200.7: /13 and /14, longer is /14, so eth2.\n3. 10.12.100.4: /13, /14 and /18, so eth3.\n4. 10.16.0.1: outside 10.8 to 10.15, so eth0.\n\n\"eth1, eth1, eth3, eth0\" ignores the longer /14. \"eth1, eth2, eth2, eth0\" misses the /18. \"eth1, eth2, eth3, eth1\" stretches the /13, which ends at 10.15.255.255.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "chose the /13 over the longer /14 for 10.13.200.7"
+    },
+    {
+      "option": 2,
+      "mistake": "stopped at /14 and missed the /18"
+    },
+    {
+      "option": 3,
+      "mistake": "took the /13 block to reach past 10.15"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json, ipaddress\ntable = [(\"0.0.0.0/0\",\"eth0\"),(\"10.8.0.0/13\",\"eth1\"),(\"10.12.0.0/14\",\"eth2\"),(\"10.12.64.0/18\",\"eth3\")]\nout = []\nfor a in [\"10.9.1.1\",\"10.13.200.7\",\"10.12.100.4\",\"10.16.0.1\"]:\n    ip = ipaddress.ip_address(a)\n    out.append(max((ipaddress.ip_network(p).prefixlen, i) for p, i in table if ip in ipaddress.ip_network(p))[1])\nprint(json.dumps({\"answer\": \", \".join(out)}))\n",
+  "revision_card": {
+    "front": "How wide is a /13 on the second byte?",
+    "back": "8 values, starting at a multiple of 8."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek table se chaar packets",
+      "stem": "Ek router is table par longest prefix match use karta hai.\n\n| Prefix | Interface |\n|---|---|\n| 0.0.0.0/0 | eth0 |\n| 10.8.0.0/13 | eth1 |\n| 10.12.0.0/14 | eth2 |\n| 10.12.64.0/18 | eth3 |\n\n10.9.1.1, 10.13.200.7, 10.12.100.4 aur 10.16.0.1 ke liye packets aate hain. Kaunsi list isi kram me unke outgoing interfaces deti hai?",
+      "options": [
+        "eth1, eth2, eth3, eth0",
+        "eth1, eth1, eth3, eth0",
+        "eth1, eth2, eth2, eth0",
+        "eth1, eth2, eth3, eth1"
+      ],
+      "explanation": "Pehle second byte par har block nikalo.\n\n- 10.8.0.0/13: 10.8 se 10.15.\n- 10.12.0.0/14: 10.12 se 10.15.\n- 10.12.64.0/18: 10.12.64.0 se 10.12.127.255.\n\n1. 10.9.1.1: sirf /13 (aur default), to eth1.\n2. 10.13.200.7: /13 aur /14, lamba /14, to eth2.\n3. 10.12.100.4: /13, /14 aur /18, to eth3.\n4. 10.16.0.1: 10.8 se 10.15 ke bahar, to eth0.\n\n\"eth1, eth1, eth3, eth0\" lamba /14 ignore karta hai. \"eth1, eth2, eth2, eth0\" /18 chhod deta hai. \"eth1, eth2, eth3, eth1\" /13 ko kheench deta hai, jo 10.15.255.255 par khatam hota hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "10.13.200.7 ke liye lambe /14 ki jagah /13 chuna"
+        },
+        {
+          "option": 2,
+          "mistake": "/14 par ruk gaya aur /18 chhod diya"
+        },
+        {
+          "option": 3,
+          "mistake": "/13 block ko 10.15 se aage tak maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "/13 second byte par kitna chauda hai?",
+        "back": "8 values, 8 ke multiple se shuru."
+      }
+    }
+  }
+}

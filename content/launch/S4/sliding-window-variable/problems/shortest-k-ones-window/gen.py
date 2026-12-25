@@ -12,6 +12,9 @@
 #   zeros  - no lamp is lit (NONE)
 # A slow solution that walks from every start to the end runs about n^2 / 2 steps on
 # "count" with x = k and on any test with fewer than k lit lamps.
+#   late   - long gaps everywhere, then near the end one tight group of k lit lamps and, after it,
+#            a second tight group whose pattern is smaller: stopping early or keeping the first is wrong
+
 import random
 import sys
 
@@ -62,6 +65,15 @@ elif mode == "ones":
     s = "1" * n
 elif mode == "zeros":
     s = "0" * n
+elif mode == "late":
+    a = "1" + "1" * (k - 2) + "001" if k >= 2 else "1"
+    b = "1001" + "1" * (k - 2) if k >= 2 else "1"
+    tail = a + "0" * 500 + b + "0" * 7
+    head = []
+    while len(head) < n - len(tail) - 500:
+        head += "1" + "0" * rng.randint(200, 400)
+    head = "".join(head)[: n - len(tail) - 500]
+    s = head + "0" * 500 + tail
 else:
     raise SystemExit("unknown mode " + mode)
 

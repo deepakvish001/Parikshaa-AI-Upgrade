@@ -1,0 +1,184 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-courier-van-over-bike-record",
+  "version": 1,
+  "title": "Van parcels heavier than the bike record",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "scalar-subquery"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own delivery company story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A delivery company thinks some parcels sent by **van** were really too big for any bike. To check, it compares them with the heaviest parcel a bike has ever carried.\n\n**Table** `parcels`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `vehicle` | TEXT, not null | `'bike'`, `'van'` or `'truck'` |\n| `weight_g` | INTEGER | Weight in grams; **NULL** if it was not weighed |\n\n**Task:** list every `'van'` parcel whose weight is **strictly more** than the weight of the heaviest `'bike'` parcel. Return `parcel_id`, `weight_g`. Parcels with NULL weight are ignored on both sides. If there is no weighed bike parcel, there is nothing to compare with, so return no rows. Sort by `weight_g` descending, then `parcel_id` ascending.",
+  "schema_sql": "CREATE TABLE parcels (\n  parcel_id INTEGER PRIMARY KEY,\n  vehicle TEXT NOT NULL,\n  weight_g INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'bike', 9000), (2, 'bike', 4000), (3, 'van', 12000), (4, 'van', 7000), (5, 'van', 15500);",
+      "explanation": "The heaviest bike parcel weighs 9000 g. Van parcels 5 and 3 are heavier. Parcel 4, at 7000 g, is not.",
+      "expected": "5\t15500\n3\t12000\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unweighed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'bike', NULL), (2, 'bike', 5000), (3, 'van', NULL), (4, 'van', 6000), (5, 'bike', NULL);"
+    },
+    {
+      "id": "equal-to-record",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'bike', 8000), (2, 'van', 8000), (3, 'van', 8001), (9, 'van', 9500), (4, 'van', 9500);"
+    },
+    {
+      "id": "repeated-bike-weights",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'bike', 3000), (2, 'bike', 7000), (3, 'bike', 7000), (4, 'van', 5000), (5, 'van', 7100), (6, 'van', 7100);"
+    },
+    {
+      "id": "no-weighed-bike",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'van', 2000), (2, 'van', 30000), (3, 'bike', NULL), (4, 'truck', 90000);"
+    },
+    {
+      "id": "trucks-too",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'bike', 10000), (2, 'truck', 50000), (3, 'van', 11000), (4, 'van', 0), (5, 'truck', 10001), (6, 'bike', 0);"
+    },
+    {
+      "id": "big-yard",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 400"
+      }
+    },
+    {
+      "id": "huge-yard",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 1600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cte-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-max.sql"
+      },
+      "why": "Without `MAX`, SQLite silently compares with the first bike row, not the heaviest."
+    },
+    {
+      "src": {
+        "$file": "wrong-greater-equal.sql"
+      },
+      "why": "A van parcel exactly as heavy as the bike record is not heavier than it."
+    },
+    {
+      "src": {
+        "$file": "wrong-coalesce-zero.sql"
+      },
+      "why": "With no weighed bike parcel this compares with 0 and lists every van parcel."
+    }
+  ],
+  "starter": "-- parcel_id, weight_g of van parcels heavier than the heaviest bike parcel.\n-- Sorted by weight_g descending, then parcel_id.\nSELECT parcel_id, weight_g\nFROM parcels\nWHERE vehicle = 'van';",
+  "hints": [
+    "The number you compare with is not given. Which query would find it?",
+    "The heaviest bike parcel is `SELECT MAX(weight_g) FROM parcels WHERE vehicle = 'bike'`. Where can you put a query that returns 1 value?",
+    "Keep `vehicle = 'van'` in the outer `WHERE` and add `weight_g > (...)` with that query inside the brackets."
+  ],
+  "approaches": [
+    {
+      "name": "Scalar subquery",
+      "summary": "Compare each van parcel with the single value given by a MAX query over bike parcels."
+    },
+    {
+      "name": "CTE + CROSS JOIN",
+      "summary": "Compute the bike maximum once as a 1 row table and attach it to every parcel."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bike record se bhaari van parcels",
+      "stem": "Ek delivery company ko lagta hai ki **van** se bheje gaye kuch parcels sach mein kisi bhi bike ke liye bahut bade the. Check karne ke liye woh unhe bike ke ab tak ke sabse bhaari parcel se compare karti hai.\n\n**Table** `parcels`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `vehicle` | TEXT, not null | `'bike'`, `'van'` ya `'truck'` |\n| `weight_g` | INTEGER | Weight grams mein; tola nahi gaya to **NULL** |\n\n**Task:** har woh `'van'` parcel list karo jiska weight sabse bhaari `'bike'` parcel ke weight se **strictly zyada** ho. `parcel_id`, `weight_g` return karo. NULL weight wale parcels dono taraf ignore hote hain. Agar koi tola hua bike parcel nahi hai, to compare karne ko kuch nahi, isliye koi row return mat karo. `weight_g` descending, phir `parcel_id` ascending se sort karo.",
+      "hints": [
+        "Jis number se compare karna hai woh diya nahi hai. Kaunsi query use dhoondhegi?",
+        "Sabse bhaari bike parcel `SELECT MAX(weight_g) FROM parcels WHERE vehicle = 'bike'` hai. 1 value dene wali query ko kahan rakh sakte ho?",
+        "Bahar ke `WHERE` mein `vehicle = 'van'` rakho aur `weight_g > (...)` jodo, brackets ke andar woh query."
+      ],
+      "approaches": [
+        {
+          "name": "Scalar subquery",
+          "summary": "Har van parcel ko bike parcels ki MAX query se mili ek value se compare karo."
+        },
+        {
+          "name": "CTE + CROSS JOIN",
+          "summary": "Bike maximum ek baar 1 row ki table ke roop mein nikalo aur har parcel ke saath jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

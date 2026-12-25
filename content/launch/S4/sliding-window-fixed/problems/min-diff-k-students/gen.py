@@ -10,6 +10,12 @@
 #   ends    - every height is 1000 or 2000
 #   same    - every student has the same height
 #   steps   - heights 1000, 1000 + d, 1000 + 2d, ... in random order, d = 1000 // n (at least 1)
+#   top     - k heights in 1997..2000, the rest in 1000..1900: only the last window of the sorted list is
+#             tight (catches a loop that stops 1 window early)
+#   low     - k heights in 1040..1043, the rest in 1200..2000 (catches taking the k heights nearest the
+#             median or the mean)
+#   clumps  - several clumps of k // 3 equal heights, far apart, and 1 band of k heights in 1700..1703
+#             (catches growing the row from the closest pair)
 import random
 import sys
 
@@ -55,6 +61,21 @@ elif hmode == "same":
 elif hmode == "steps":
     d = max(1, 1000 // n)
     h = [min(HI, LO + i * d) for i in range(n)]
+    rng.shuffle(h)
+elif hmode == "top":
+    h = [rng.randint(1997, HI) for _ in range(k)] + [rng.randint(LO, 1900) for _ in range(n - k)]
+    rng.shuffle(h)
+elif hmode == "low":
+    h = [rng.randint(1040, 1043) for _ in range(k)] + [rng.randint(1200, HI) for _ in range(n - k)]
+    rng.shuffle(h)
+elif hmode == "clumps":
+    h = [rng.randint(1700, 1703) for _ in range(k)]
+    size = max(1, k // 3)
+    v = LO
+    while len(h) < n and v <= 1600:
+        h += [v] * min(size, n - len(h))
+        v += 100
+    h += [rng.randint(1800, HI) for _ in range(n - len(h))]
     rng.shuffle(h)
 else:
     raise SystemExit("unknown hmode " + hmode)

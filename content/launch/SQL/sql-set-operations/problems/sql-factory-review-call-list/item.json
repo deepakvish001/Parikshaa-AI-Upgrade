@@ -1,0 +1,209 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-review-call-list",
+  "version": 1,
+  "title": "Who gets called for the supplier review?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "set-operations",
+      "subqueries"
+    ],
+    "patterns": [
+      "compound-operator-order"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 206
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "On 1 February 2028, a tractor factory is making its list of suppliers to call for a review meeting. There are 2 ways to get on the list.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Two suppliers can have the same name |\n\n`complaints` (quality complaints)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `raised_on` | TEXT, not null | ISO date |\n| `closed_on` | TEXT | ISO date it was solved; **NULL while it is open** |\n\n`contracts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `contract_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | One supplier can have several contracts |\n| `ends_on` | TEXT | ISO date of the last day; **NULL for a contract with no end** |\n\n`renewals` (papers for extending a contract)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `renewal_id` | INTEGER, primary key | |\n| `contract_id` | INTEGER, not null | The contract it extends |\n| `signed_on` | TEXT | ISO date; **NULL if it is only a draft** |\n\n**Task:** return `supplier_id` and `name` of every supplier that is on the call list:\n\n1. every supplier with at least one open complaint, **whatever happens with its contracts**; and\n2. every supplier with at least one contract that ends from 2028-02-01 to 2028-03-31 (both days included) and has no signed renewal.\n\nA renewal covers only its own contract. A signed renewal does not remove an open complaint. Each supplier appears once. Sort by `name`, then `supplier_id`, both ascending. If nobody is on the list, return no rows.",
+  "schema_sql": "CREATE TABLE suppliers (supplier_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE complaints (complaint_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, raised_on TEXT NOT NULL, closed_on TEXT);\nCREATE TABLE contracts (contract_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, ends_on TEXT);\nCREATE TABLE renewals (renewal_id INTEGER PRIMARY KEY, contract_id INTEGER NOT NULL, signed_on TEXT);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Asha Tyres'), (2,'Bose Hydraulics'), (3,'Chawla Glass'), (4,'Dev Radiators');\nINSERT INTO complaints VALUES (1,1,'2028-01-12',NULL), (2,4,'2028-01-02','2028-01-20');\nINSERT INTO contracts VALUES (11,2,'2028-02-29'), (12,3,'2028-03-15'), (13,4,'2028-06-30');\nINSERT INTO renewals VALUES (1,12,'2028-01-28');",
+      "expected": "1\tAsha Tyres\n2\tBose Hydraulics\n",
+      "explanation": "Asha Tyres has an open complaint. Bose Hydraulics has a contract ending on 29 February with no renewal. Chawla Glass has a signed renewal. Dev Radiators has a closed complaint and a contract that ends in June."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "open-and-no-end",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Eshan Rubber'),(2,'Farah Castings'),(3,'Gupta Paints'),(4,'Hari Forge');\nINSERT INTO complaints VALUES (1,1,'2027-05-01',NULL),(2,2,'2028-01-01','2028-01-05');\nINSERT INTO contracts VALUES (21,2,NULL),(22,3,'2028-02-10'),(23,4,'2028-02-10');\nINSERT INTO renewals VALUES (1,22,NULL),(2,23,'2028-01-09');"
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO suppliers VALUES (7,'Iyer Belts'),(3,'Iyer Belts'),(5,'Jain Bolts');\nINSERT INTO complaints VALUES (1,7,'2028-01-03',NULL),(2,3,'2028-01-03',NULL),(3,5,'2028-01-03',NULL);"
+    },
+    {
+      "id": "many-reasons",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Kapoor Seals'),(2,'Lal Springs');\nINSERT INTO complaints VALUES (1,1,'2028-01-03',NULL),(2,1,'2028-01-04',NULL);\nINSERT INTO contracts VALUES (31,1,'2028-02-05'),(32,1,'2028-03-05'),(33,2,'2028-02-05'),(34,2,'2028-03-05');\nINSERT INTO renewals VALUES (1,33,'2028-01-01'),(2,33,'2028-01-02'),(3,34,NULL),(4,34,'2028-01-30');"
+    },
+    {
+      "id": "nobody",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Menon Pumps'),(2,'Nair Valves');\nINSERT INTO complaints VALUES (1,1,'2028-01-03','2028-01-09');\nINSERT INTO contracts VALUES (41,2,'2028-04-01');"
+    },
+    {
+      "id": "window-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Om Wires'),(2,'Pal Gears'),(3,'Qureshi Dies'),(4,'Rao Lamps');\nINSERT INTO contracts VALUES (51,1,'2028-01-31'),(52,2,'2028-02-01'),(53,3,'2028-03-31'),(54,4,'2028-04-01');"
+    },
+    {
+      "id": "complaint-and-renewed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Sethi Foams'),(2,'Thomas Hoses');\nINSERT INTO complaints VALUES (1,1,'2028-01-15',NULL);\nINSERT INTO contracts VALUES (61,1,'2028-02-20'),(62,2,'2028-02-20');\nINSERT INTO renewals VALUES (1,61,'2028-01-25'),(2,62,'2028-01-25');"
+    },
+    {
+      "id": "one-of-two-renewed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Uppal Nuts'),(2,'Varma Inks');\nINSERT INTO contracts VALUES (71,1,'2028-02-12'),(72,1,'2028-03-12'),(73,2,'2028-03-20'),(74,2,'2028-09-30');\nINSERT INTO renewals VALUES (1,71,'2028-01-11'),(2,74,'2028-01-11');"
+    },
+    {
+      "id": "draft-then-signed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Wadia Coats'),(2,'Xavier Pins');\nINSERT INTO contracts VALUES (81,1,'2028-03-01'),(82,2,'2028-03-01');\nINSERT INTO renewals VALUES (1,81,NULL),(2,81,NULL),(3,82,NULL),(4,82,'2028-01-31');"
+    },
+    {
+      "id": "big-base",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 90"
+      }
+    },
+    {
+      "id": "big-busy",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 250"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-flat-order.sql"
+      },
+      "why": "Compound operators run from left to right, so EXCEPT also removes suppliers who have an open complaint."
+    },
+    {
+      "src": {
+        "$file": "wrong-except-by-supplier.sql"
+      },
+      "why": "Subtracts whole suppliers, so one signed renewal hides the supplier's other contracts."
+    },
+    {
+      "src": {
+        "$file": "wrong-draft-counts.sql"
+      },
+      "why": "A draft renewal with no signature is treated as signed."
+    },
+    {
+      "src": {
+        "$file": "wrong-union-all.sql"
+      },
+      "why": "UNION ALL keeps a supplier once for every open complaint and every time it qualifies."
+    }
+  ],
+  "starter": "-- supplier_id, name of every supplier on the call list.\nSELECT supplier_id, name\nFROM suppliers;",
+  "hints": [
+    "Write the list as sets: which part is added, and which part is subtracted from which? Is a renewal about a supplier or about a contract?",
+    "`A UNION B EXCEPT C` runs from left to right. Which rows would that subtract that you want to keep?",
+    "First do `EXCEPT` on contract ids in a CTE, then `UNION` the open complaint suppliers with the owners of the remaining contracts."
+  ],
+  "approaches": [
+    {
+      "name": "Grouped set operations",
+      "summary": "Subtract the renewed contracts inside a CTE first, then unite the result with the complaint suppliers."
+    },
+    {
+      "name": "EXISTS with OR",
+      "summary": "Test each supplier for an open complaint or an unrenewed contract, so no operator order is involved."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Supplier review ke liye kise bulaayein?",
+      "stem": "1 February 2028 ko ek tractor factory un suppliers ki list bana rahi hai jinhe review meeting ke liye bulana hai. List mein aane ke 2 raaste hain.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Do suppliers ka naam same ho sakta hai |\n\n`complaints` (quality complaints)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `raised_on` | TEXT, not null | ISO date |\n| `closed_on` | TEXT | Solve hone ki ISO date; **khuli ho tab tak NULL** |\n\n`contracts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `contract_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | Ek supplier ke kai contracts ho sakte hain |\n| `ends_on` | TEXT | Aakhri din ki ISO date; **jis contract ka end nahi, uske liye NULL** |\n\n`renewals` (contract badhane ke papers)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `renewal_id` | INTEGER, primary key | |\n| `contract_id` | INTEGER, not null | Jis contract ko badhata hai |\n| `signed_on` | TEXT | ISO date; **sirf draft ho to NULL** |\n\n**Kaam:** call list ke har supplier ka `supplier_id` aur `name` return karo:\n\n1. har wo supplier jiski kam se kam ek open complaint hai, **uske contracts ke saath kuch bhi ho**; aur\n2. har wo supplier jiska kam se kam ek contract 2028-02-01 se 2028-03-31 (dono din shaamil) ke beech khatam hota hai aur uska koi signed renewal nahi.\n\nRenewal sirf apne contract ko cover karta hai. Signed renewal open complaint ko nahi hataata. Har supplier ek baar aata hai. `name` phir `supplier_id` ko ascending sort karo. List mein koi na ho to koi row mat do.",
+      "hints": [
+        "List ko sets ki tarah likho: kaunsa hissa judta hai, aur kaunsa hissa kisse ghatta hai? Renewal supplier ka hota hai ya contract ka?",
+        "`A UNION B EXCEPT C` left se right chalta hai. Isse kaunsi rows ghat jaayengi jinhe tum rakhna chahte ho?",
+        "Pehle CTE mein contract ids par `EXCEPT` karo, phir open complaint wale suppliers ko bache contracts ke maalikon ke saath `UNION` karo."
+      ],
+      "approaches": [
+        {
+          "name": "Grouped set operations",
+          "summary": "Pehle CTE ke andar renewed contracts ghatao, phir result ko complaint wale suppliers se jodo."
+        },
+        {
+          "name": "EXISTS with OR",
+          "summary": "Har supplier ke liye open complaint ya unrenewed contract check karo, to operator order ka sawaal hi nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

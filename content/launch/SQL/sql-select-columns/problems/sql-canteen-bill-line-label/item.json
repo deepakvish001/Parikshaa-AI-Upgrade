@@ -1,0 +1,175 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-bill-line-label",
+  "version": 1,
+  "title": "Canteen bill: print each line as one text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "select",
+      "expressions"
+    ],
+    "patterns": [
+      "string-concatenation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The college canteen's new printer can print only one column of text. Every line typed at the counter is stored in `bill_lines`.\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | Name of the item |\n| `qty` | INTEGER, not null | Plates; 0 for a cancelled line, negative for a return |\n| `unit_price` | INTEGER, not null | Rupees for one plate |\n\n**Task:** return one column, `bill_line`, with one row for **every** row of `bill_lines`, written exactly like `2 x Samosa = Rs 30`: the quantity, `x`, the item, `=`, `Rs` and the line amount (`qty * unit_price`), with single spaces as shown. Cancelled lines and returns are printed too (a return shows a minus sign, such as `-1 x Tea = Rs -10`). Two lines that read the same are both printed. Any order.",
+  "schema_sql": "CREATE TABLE bill_lines (\n  line_id INTEGER PRIMARY KEY,\n  item TEXT NOT NULL,\n  qty INTEGER NOT NULL,\n  unit_price INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bill_lines VALUES (1, 'Samosa', 2, 15), (2, 'Masala Dosa', 1, 45), (3, 'Tea', 3, 10);",
+      "expected": "2 x Samosa = Rs 30\n1 x Masala Dosa = Rs 45\n3 x Tea = Rs 30\n",
+      "explanation": "Each row becomes one text. The amount is the quantity times the price, so 3 teas at Rs 10 make Rs 30."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "repeat-lines",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bill_lines VALUES (1, 'Tea', 2, 10), (2, 'Tea', 2, 10), (3, 'Vada', 1, 20), (4, 'Tea', 2, 10);"
+    },
+    {
+      "id": "same-item",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bill_lines VALUES (1, 'Idli', 1, 30), (2, 'Idli', 2, 30), (3, 'Poha', 2, 25), (4, 'Upma', 2, 25);"
+    },
+    {
+      "id": "cancel-return",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bill_lines VALUES (1, 'Samosa', 0, 15), (2, 'Tea', -1, 10), (3, 'Tea', 1, 10), (4, 'Water', 2, 0);"
+    },
+    {
+      "id": "one-line",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bill_lines VALUES (9, 'Chef''s Thali', 12, 120);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 80"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 220"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-printf.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "DISTINCT throws away a second line that reads the same, though it was a separate order."
+    },
+    {
+      "src": {
+        "$file": "wrong-skip-cancelled.sql"
+      },
+      "why": "Cancelled lines and returns are removed, but the task prints every row."
+    },
+    {
+      "src": {
+        "$file": "wrong-merged.sql"
+      },
+      "why": "Grouping by item adds separate lines of the same item into one."
+    }
+  ],
+  "starter": "-- One text per row, like: 2 x Samosa = Rs 30\nSELECT item AS bill_line\nFROM bill_lines;",
+  "hints": [
+    "SQL has an operator that glues pieces of text and numbers into one text.",
+    "Join the quantity, a text with spaces and `x`, the item, another text, and the amount using `||`.",
+    "`||` is applied before `*`, so put the amount in brackets: `(qty * unit_price)`."
+  ],
+  "approaches": [
+    {
+      "name": "Join with ||",
+      "summary": "Glue the columns and fixed texts with `||`, with the multiplication in brackets."
+    },
+    {
+      "name": "Use printf",
+      "summary": "Write the shape of the line once as a `printf` pattern and pass the three values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen bill: har line ek text mein print karo",
+      "stem": "College canteen ka naya printer sirf ek column ka text print kar sakta hai. Counter par type hui har line `bill_lines` mein store hoti hai.\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | Item ka naam |\n| `qty` | INTEGER, not null | Plates; cancel hui line mein 0, return mein negative |\n| `unit_price` | INTEGER, not null | Ek plate ke rupaye |\n\n**Task:** ek column `bill_line` lautao, jisme `bill_lines` ki **har** row ke liye ek row ho, bilkul aise likhi hui: `2 x Samosa = Rs 30`: quantity, `x`, item, `=`, `Rs` aur line ka amount (`qty * unit_price`), dikhaye gaye single spaces ke saath. Cancel hui lines aur returns bhi print hote hain (return mein minus sign aata hai, jaise `-1 x Tea = Rs -10`). Ek jaisi padhne wali do lines dono print hoti hain. Order koi bhi chalega.",
+      "hints": [
+        "SQL mein ek operator hai jo text aur numbers ke tukdon ko jodkar ek text banata hai.",
+        "`||` se quantity, spaces aur `x` wala text, item, ek aur text aur amount ko jodo.",
+        "`||` `*` se pehle chalta hai, isliye amount ko brackets mein rakho: `(qty * unit_price)`."
+      ],
+      "approaches": [
+        {
+          "name": "Join with ||",
+          "summary": "Columns aur fixed text ko `||` se jodo, multiplication brackets mein."
+        },
+        {
+          "name": "Use printf",
+          "summary": "Line ka shape ek baar `printf` pattern mein likho aur teen values pass karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

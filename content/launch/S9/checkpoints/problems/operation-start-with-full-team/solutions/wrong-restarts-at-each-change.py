@@ -1,0 +1,37 @@
+import sys
+
+
+def earliest_start(n, p, q, d, role, l, r):
+    # role[i] is "S" or "A"; slot i covers minutes l[i] up to, not including, r[i].
+    events = []
+    for i in range(n):
+        s, a = (1, 0) if role[i] == "S" else (0, 1)
+        events.append((l[i], s, a))
+        events.append((r[i], -s, -a))
+    events.sort()
+    surgeons = others = 0
+    since = -1
+    i = 0
+    while i < len(events):
+        now = events[i][0]
+        while i < len(events) and events[i][0] == now:
+            surgeons += events[i][1]
+            others += events[i][2]
+            i += 1
+        ok = surgeons >= p and others >= q  # viz: look
+        if since >= 0 and now - since >= d:
+            return since
+        since = now if ok else -1
+    return -1
+
+
+def main():
+    data = sys.stdin.read().split()
+    n, p, q, d = map(int, data[:4])
+    role = data[4::3]
+    l = [int(x) for x in data[5::3]]
+    r = [int(x) for x in data[6::3]]
+    print(earliest_start(n, p, q, d, role, l, r))
+
+
+main()

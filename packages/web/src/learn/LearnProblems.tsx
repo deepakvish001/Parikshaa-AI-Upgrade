@@ -49,6 +49,7 @@ export const PB = {
   random: ["A random problem"],
   potd: ["Problem of the day"],
   sheets: ["Sheets"],
+  studyPlans: ["All study plans"],
   sheetProgress: ["{title}: {done} of {items} done"],
   problems: ["Problems"],
   search: ["Search problems"],
@@ -551,9 +552,12 @@ function Bank({
 
       {tracks.length === 0 ? null : (
         <section aria-labelledby={`${id}-sheets`} className="lp-sheets-wrap">
-          <h2 className="ln-h3" id={`${id}-sheets`}>
-            {t(PB.sheets)}
-          </h2>
+          <div className="lp-sheets-h">
+            <h2 className="ln-h3" id={`${id}-sheets`}>
+              {t(PB.sheets)}
+            </h2>
+            {screenOn(config, "study-plans") ? <ScreenLink to="study-plans">{t(PB.studyPlans)}</ScreenLink> : null}
+          </div>
           <ul className="lp-sheets">
             {tracks.map((x) => {
               const { done, total } = progressOf(x);

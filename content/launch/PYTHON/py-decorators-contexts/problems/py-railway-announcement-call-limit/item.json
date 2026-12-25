@@ -1,0 +1,503 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-railway-announcement-call-limit",
+  "version": 1,
+  "title": "Announcements with a quota",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1240,
+  "tags": {
+    "topics": [
+      "decorators",
+      "closures"
+    ],
+    "patterns": [
+      "decorator-with-arguments",
+      "closure-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a decorator factory that limits how often a function runs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `a`, `b` and `q`. Each of the next `q` lines is a request: `P train`, `G train`, `L train` or `L train minutes`. When `minutes` is missing, the function's default `5` is used; otherwise it is passed by name.",
+  "output_format": "One line for each request: the announcement or `silent`. Then `runs P G L`, the three run counts.",
+  "constraints": "- `0 ≤ a, b ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ train ≤ 99999`\n- `1 ≤ minutes ≤ 999`",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request; with a quota of `0` every answer is `silent`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-by-decorator.py"
+      },
+      "expect": "WA",
+      "why": "The counter lives in limit, so the two functions decorated by one decorator share one quota."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-too-many.py"
+      },
+      "expect": "WA",
+      "why": "The comparison lets one call more than the quota run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-named-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Named arguments are not passed on, so a late train is always announced with the default minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-then-hides.py"
+      },
+      "expect": "WA",
+      "why": "The function always runs and only its answer is hidden after the quota."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 2 4\nP 12001\nP 12002\nG 12003\nL 12004\n",
+          "expected": "platform for 12001 (1)\nsilent\ngate for 12003 (1)\n12004 late by 5 (1)\nruns 1 1 1\n",
+          "explanation": "The platform quota of `1` is used up by the first request; the gate still has its own `1`."
+        },
+        {
+          "input": "2 1 3\nL 501 40\nL 502 15\nP 503\n",
+          "expected": "501 late by 40 (1)\nsilent\nplatform for 503 (1)\nruns 1 0 1\n",
+          "explanation": "The late-train quota is `1`, so the second late request is silent. The platform is not affected."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 1\nP 1\n",
+          "note": "quota zero"
+        },
+        {
+          "input": "1 1 1\nL 7\n",
+          "note": "one request, one run"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2000 2000 3\nP 99999\nG 99999\nL 99999 999\n",
+          "note": "largest values"
+        },
+        {
+          "input": "3 3 8\nP 1\nP 2\nP 3\nP 4\nL 1 1\nL 2\nL 3 3\nL 4 4\n",
+          "note": "exactly the quota and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 6\nP 1\nP 2\nP 3\nG 4\nG 5\nG 6\n",
+          "note": "platform quota used up, gate still speaks"
+        },
+        {
+          "input": "0 2 5\nP 1\nG 2\nL 3 9\nL 4\nL 5\n",
+          "note": "only late trains are allowed"
+        },
+        {
+          "input": "1 3 3\nL 10 1\nL 10 999\nL 10 5\n",
+          "note": "named minutes must arrive"
+        },
+        {
+          "input": "1 1 4\nG 8\nP 8\nG 8\nP 8\n",
+          "note": "gate first then platform"
+        },
+        {
+          "input": "1 1 6\nP 1\nG 2\nL 3 4\nP 1\nG 2\nL 3 4\n",
+          "note": "every kind over its quota"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 6\nP 1\nG 1\nL 1 2\nL 2\nP 3\nG 4\n",
+          "note": "everything silent"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          2,
+          "pg"
+        ],
+        [
+          3,
+          7,
+          3,
+          "lates"
+        ],
+        [
+          4,
+          6,
+          1,
+          "one"
+        ],
+        [
+          5,
+          8,
+          3,
+          "zero"
+        ],
+        [
+          6,
+          8,
+          3,
+          "zerolate"
+        ],
+        [
+          7,
+          9,
+          2,
+          "full"
+        ],
+        [
+          8,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          2,
+          "pg"
+        ],
+        [
+          10,
+          12,
+          3,
+          "lates"
+        ],
+        [
+          11,
+          12,
+          1,
+          "one"
+        ],
+        [
+          12,
+          9,
+          4,
+          "zero"
+        ],
+        [
+          13,
+          11,
+          4,
+          "zerolate"
+        ],
+        [
+          14,
+          15,
+          3,
+          "full"
+        ],
+        [
+          15,
+          14,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          17,
+          18,
+          4,
+          "pg"
+        ],
+        [
+          18,
+          20,
+          6,
+          "lates"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          500,
+          "pg"
+        ],
+        [
+          23,
+          2000,
+          1000,
+          "lates"
+        ],
+        [
+          24,
+          1800,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          2000,
+          50,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          700,
+          "pg"
+        ],
+        [
+          32,
+          2000,
+          600,
+          "full"
+        ],
+        [
+          33,
+          2000,
+          2000,
+          "zero"
+        ],
+        [
+          34,
+          2000,
+          300,
+          "lates"
+        ],
+        [
+          35,
+          2000,
+          1,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need three functions inside one another: one takes `k`, one takes `fn`, one takes the call's arguments.",
+    "Make the counter inside the function that receives `fn`, so that each function gets a new one.",
+    "Change it from the wrapper with `nonlocal`, and pass `*args, **kwargs` on."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep one counter for each announcement by hand and compare it with its quota before every call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "The middle function creates a counter for the function it wraps; the wrapper checks it and counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How is a decorator that takes an argument built?",
+    "back": "Three layers: `limit(k)` returns `decorate(fn)`, which returns the wrapper. State made in `decorate` is separate for each function."
+  },
+  "related": [
+    "py-bus-fare-answers-remembered",
+    "py-cricket-score-stacked-decorators"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Announcement ka quota",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `a`, `b` aur `q` hain. Agli `q` lines mein har ek request hai: `P train`, `G train`, `L train` ya `L train minutes`. `minutes` na ho to function ka default `5` lagta hai; warna wo naam se pass hota hai.",
+      "output_format": "Har request ke liye ek line: announcement ya `silent`. Phir `runs P G L`, teeno ki run count.",
+      "constraints": "- `0 ≤ a, b ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ train ≤ 99999`\n- `1 ≤ minutes ≤ 999`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai; quota `0` ho to har jawab `silent` hai."
+      },
+      "hints": [
+        "Teen functions ek ke andar ek chahiye: ek `k` leta hai, ek `fn`, aur ek call ke arguments.",
+        "Counter us function ke andar banao jise `fn` milta hai, taaki har function ko naya counter mile.",
+        "Wrapper se use `nonlocal` se badlo, aur `*args, **kwargs` aage do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har announcement ke liye haath se ek counter rakho aur har call se pehle use quota se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Beech wala function jis function ko wrap karta hai uske liye counter banata hai; wrapper use jaanch kar ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Platform ka quota `1` pehli request mein khatam ho jaata hai; gate ka apna `1` abhi bacha hai."
+            },
+            {
+              "explanation": "Late train ka quota `1` hai, isliye doosri late request silent hai. Platform par koi asar nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Argument lene wala decorator kaise banta hai?",
+        "back": "Teen layer: `limit(k)` `decorate(fn)` lautata hai, jo wrapper lautata hai. `decorate` mein bana state har function ka alag hota hai."
+      }
+    }
+  }
+}

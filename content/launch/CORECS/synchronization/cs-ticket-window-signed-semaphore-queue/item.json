@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ticket-window-signed-semaphore-queue",
+  "version": 1,
+  "title": "Who is still in the semaphore queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "semaphore-value",
+      "fifo-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Semaphore `S` starts at 2. `P(S)` subtracts 1 and, if the new value is negative, blocks the caller in a FIFO queue. `V(S)` adds 1 and, if the new value is 0 or less, wakes the process at the front of the queue. The calls happen in this order:\n\n`P1: P`, `P2: P`, `P3: P`, `P4: P`, `P1: V`, `P5: P`, `P6: P`, `P2: V`\n\nWhat are the value of `S` and the blocked processes at the end?",
+  "options": [
+    "−2, with P5 and P6 blocked",
+    "−2, with P3 and P4 blocked",
+    "−4, with P3, P4, P5 and P6 blocked",
+    "0, with no process blocked"
+  ],
+  "correct": 0,
+  "explanation": "| Call | S | Queue |\n|---|---|---|\n| P1, P2: P | 0 | empty |\n| P3: P | −1 | P3 |\n| P4: P | −2 | P3, P4 |\n| P1: V | −1 | P4 (P3 woken) |\n| P5: P | −2 | P4, P5 |\n| P6: P | −3 | P4, P5, P6 |\n| P2: V | −2 | P5, P6 (P4 woken) |\n\nSo S is −2 and, in this definition, a negative value's size equals the number of waiters. \"−2, with P3 and P4 blocked\" wakes in last-in order, against the FIFO rule. \"−4\" forgets the two V calls, each adding 1. \"0\" lets one V release several processes; a V wakes at most one.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "woke the newest waiter first, like a stack"
+    },
+    {
+      "option": 2,
+      "mistake": "counted only the P calls and ignored both V calls"
+    },
+    {
+      "option": 3,
+      "mistake": "stopped the value at zero and let each V clear the queue"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ns, q = 2, []\nfor who, op in [(1,\"P\"),(2,\"P\"),(3,\"P\"),(4,\"P\"),(1,\"V\"),(5,\"P\"),(6,\"P\"),(2,\"V\")]:\n    assert who not in q\n    if op == \"P\":\n        s -= 1\n        if s < 0: q.append(who)\n    else:\n        s += 1\n        if s <= 0: q.pop(0)\nnames = \" and \".join(f\"P{p}\" for p in q)\nprint(json.dumps({\"answer\": f\"{str(s).replace('-', '−')}, with {names} blocked\"}))\n",
+  "revision_card": {
+    "front": "In the signed definition of a semaphore, what does a value of −n mean?",
+    "back": "n processes are blocked on it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Semaphore ki line me ab kaun hai",
+      "stem": "Semaphore `S` 2 se shuru hota hai. `P(S)` 1 ghatata hai aur nayi value negative ho to caller ko FIFO queue me block karta hai. `V(S)` 1 jodta hai aur nayi value 0 ya kam ho to queue ke aage wale process ko jagata hai. Calls is order me hoti hain:\n\n`P1: P`, `P2: P`, `P3: P`, `P4: P`, `P1: V`, `P5: P`, `P6: P`, `P2: V`\n\nAakhir me `S` ki value aur blocked processes kya hain?",
+      "options": [
+        "−2, P5 aur P6 blocked",
+        "−2, P3 aur P4 blocked",
+        "−4, P3, P4, P5 aur P6 blocked",
+        "0, koi process blocked nahi"
+      ],
+      "explanation": "| Call | S | Queue |\n|---|---|---|\n| P1, P2: P | 0 | khali |\n| P3: P | −1 | P3 |\n| P4: P | −2 | P3, P4 |\n| P1: V | −1 | P4 (P3 jaaga) |\n| P5: P | −2 | P4, P5 |\n| P6: P | −3 | P4, P5, P6 |\n| P2: V | −2 | P5, P6 (P4 jaaga) |\n\nTo S −2 hai, aur is definition me negative value ka size waiters ki ginti ke barabar hota hai. \"−2, with P3 and P4 blocked\" last-in pehle jagata hai, FIFO ke khilaf. \"−4\" do V calls bhool jata hai, har ek 1 jodti hai. \"0\" ek V se kai processes chhod deta hai; V zyada se zyada ek ko jagata hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "stack ki tarah sabse naye waiter ko pehle jagaya"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf P calls gine aur dono V chhod diye"
+        },
+        {
+          "option": 3,
+          "mistake": "value ko zero par roka aur har V se queue khali kar di"
+        }
+      ],
+      "revision_card": {
+        "front": "Signed semaphore definition me value −n ka matlab?",
+        "back": "Us par n processes blocked hain."
+      }
+    }
+  }
+}

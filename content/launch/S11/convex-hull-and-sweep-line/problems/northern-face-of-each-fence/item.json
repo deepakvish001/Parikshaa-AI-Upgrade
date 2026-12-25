@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "northern-face-of-each-fence",
+  "version": 1,
+  "title": "Which fences can be seen from the north?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "geometry",
+      "sorting",
+      "sweep-line"
+    ],
+    "patterns": [
+      "sweep-line",
+      "ordered-active-segments",
+      "non-crossing-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of boundary fences seen on a survey map; a sweep over segments that never cross is a classic idea, the tests are our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 604
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has four integers `x1 y1 x2 y2`.",
+  "output_format": "Print `n` integers on one line, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `-10^7 ≤ x1 < x2 ≤ 10^7`\n- `-10^7 ≤ y1, y2 ≤ 10^7`\n- No two fences have a common point.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "x1",
+      "type": "int",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "y1",
+      "type": "int",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "x2",
+      "type": "int",
+      "min": -10000000,
+      "max": 10000000
+    },
+    {
+      "name": "y2",
+      "type": "int",
+      "min": -10000000,
+      "max": 10000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A fence that is fully hidden gets 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-by-left-height.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the fences sorted by the height of their left end, but slanted fences compare differently further east."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-by-middle-height.py"
+      },
+      "expect": "WA",
+      "why": "Ranks every fence by its average height, which says nothing about who is north at one place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stretch-only-at-starts.py"
+      },
+      "expect": "WA",
+      "why": "Adds length only when a new fence starts, so the fence that becomes visible after another ends gets the wrong amount."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-cross.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies differences in 32 bits, which overflows for coordinates in the millions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-strip.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every fence again in every strip."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n0 0 10 0\n2 3 5 4\n7 -2 12 -2\n",
+          "expected": "7 3 2\n",
+          "explanation": "The second fence hides the first from x = 2 to 5, so the first is seen for 7. The third lies south of the first until x = 10, and is seen only from 10 to 12."
+        },
+        {
+          "input": "2\n0 5 8 5\n2 1 6 2\n",
+          "expected": "8 0\n",
+          "explanation": "The second fence lies fully south of the first, so it is never seen."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-10000000 0 10000000 0\n",
+          "note": "one fence"
+        },
+        {
+          "input": "2\n0 0 1 1\n5 5 9 2\n",
+          "note": "two fences apart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-10000000 -10000000 10000000 -10000000\n-10000000 10000000 10000000 10000000\n",
+          "note": "longest possible hidden below longest possible"
+        },
+        {
+          "input": "2\n0 0 4 0\n4 3 9 3\n",
+          "note": "one ends exactly where the other starts in x"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 9 3 0\n2 6 8 6\n4 7 9 20\n",
+          "note": "a slanted fence that starts higher but passes below"
+        },
+        {
+          "input": "2\n0 0 100 100\n90 80 99 85\n",
+          "note": "slopes: left end order is not the order later"
+        },
+        {
+          "input": "3\n0 0 12 0\n3 2 9 2\n5 4 7 4\n",
+          "note": "nested fences seen on both sides"
+        },
+        {
+          "input": "3\n0 0 2 0\n10 0 12 0\n4 -5 5 -5\n",
+          "note": "gap with no fence at all"
+        },
+        {
+          "input": "4\n0 1 5 1\n0 2 4 2\n0 3 3 3\n0 4 2 4\n",
+          "note": "same start x, different heights"
+        },
+        {
+          "input": "3\n0 0 9 0\n3 1 9 1\n5 2 9 2\n",
+          "note": "same end x"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 1 8 1\n2 2 8 2\n2 3 8 3\n2 4 8 4\n1 9 9 9\n",
+          "note": "all but the top one hidden"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "small"
+        ],
+        [
+          2,
+          6,
+          "tall"
+        ],
+        [
+          3,
+          14,
+          "wide"
+        ],
+        [
+          4,
+          5,
+          "slope"
+        ],
+        [
+          5,
+          10,
+          "small"
+        ],
+        [
+          6,
+          4,
+          "tall"
+        ],
+        [
+          7,
+          8,
+          "wide"
+        ],
+        [
+          8,
+          3,
+          "slope"
+        ],
+        [
+          9,
+          7,
+          "small"
+        ],
+        [
+          10,
+          3,
+          "small"
+        ],
+        [
+          11,
+          7,
+          "tall"
+        ],
+        [
+          12,
+          2,
+          "wide"
+        ],
+        [
+          13,
+          6,
+          "slope"
+        ],
+        [
+          14,
+          14,
+          "small"
+        ],
+        [
+          15,
+          5,
+          "tall"
+        ],
+        [
+          16,
+          10,
+          "wide"
+        ],
+        [
+          17,
+          4,
+          "slope"
+        ],
+        [
+          18,
+          8,
+          "small"
+        ],
+        [
+          19,
+          4,
+          "small"
+        ],
+        [
+          20,
+          8,
+          "tall"
+        ],
+        [
+          21,
+          3,
+          "wide"
+        ],
+        [
+          22,
+          7,
+          "slope"
+        ],
+        [
+          23,
+          2,
+          "small"
+        ],
+        [
+          24,
+          6,
+          "tall"
+        ],
+        [
+          25,
+          14,
+          "wide"
+        ],
+        [
+          26,
+          5,
+          "slope"
+        ],
+        [
+          27,
+          10,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          "layers"
+        ],
+        [
+          102,
+          20000,
+          "bigslope"
+        ],
+        [
+          103,
+          20000,
+          "pyramid"
+        ],
+        [
+          104,
+          20000,
+          "many"
+        ],
+        [
+          105,
+          15000,
+          "layers"
+        ],
+        [
+          106,
+          20000,
+          "bigslope"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          "bigslope"
+        ],
+        [
+          202,
+          20000,
+          "pyramid"
+        ],
+        [
+          203,
+          20000,
+          "layers"
+        ],
+        [
+          204,
+          19999,
+          "bigslope"
+        ],
+        [
+          205,
+          20000,
+          "many"
+        ],
+        [
+          206,
+          19999,
+          "pyramid"
+        ],
+        [
+          207,
+          20000,
+          "layers"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two fences never cross. So while both exist at the same `x`, which one is north never changes.",
+    "Move a north-south line from west to east. Keep the fences it cuts in their south-to-north order, and change the list only where a fence starts or ends.",
+    "Between two neighbouring end places, the top fence of the list earns that whole stretch. A new fence finds its place by binary search with a cross product."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "Cut the map at every fence end, and in each strip compare all covering fences at the middle of the strip."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) comparisons",
+      "space": "O(n)",
+      "summary": "Sweep over the fence ends, keep the fences under the line in order, and give each stretch to the top one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "northern-face-of-each-fence-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The sweep line moves east over the six fence ends, and each stretch is added to the northernmost fence. Fences are numbered from 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "i",
+          "order",
+          "last",
+          "seen"
+        ],
+        "steps": {
+          "stretch": {
+            "caption": "Up to x = {x} the top fence is number {order[len(order)-1]} in the list; its total is now {seen[order[len(order)-1]]}.",
+            "focus": {
+              "layer": "seen",
+              "at": "order[-1]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "fences under the sweep line, south to north",
+            "value": "order"
+          },
+          {
+            "id": "seen",
+            "layer": "array",
+            "label": "seen length of each fence",
+            "value": "seen"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "last"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Segments never cross. What stays true about their south-to-north order under a sweep line?",
+    "back": "It never changes, so a new segment can be placed by binary search with a cross product, and only starts and ends change the list."
+  },
+  "related": [
+    "corner-posts-a-well-needs",
+    "wells-inside-stepped-estate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "North se kaun si fence dikhti hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me har line par chaar integers `x1 y1 x2 y2` hain.",
+      "output_format": "Ek line me `n` integers spaces se alag karke print karo.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `-10^7 ≤ x1 < x2 ≤ 10^7`\n- `-10^7 ≤ y1, y2 ≤ 10^7`\n- Kisi do fences ka koi common point nahi.",
+      "statement_rules": {
+        "output_when_empty": "Poori tarah chhupi fence ko 0 milta hai."
+      },
+      "hints": [
+        "Do fences kabhi cross nahi karti. To jab tak dono ek hi `x` par maujood hain, kaun north me hai ye kabhi nahi badalta.",
+        "Ek north-south line ko west se east chalao. Jo fences wo kaatti hai unhe south-se-north order me rakho, aur list sirf wahan badlo jahan koi fence shuru ya khatam ho.",
+        "Do padosi end-places ke beech, list ki top fence ko poora stretch milta hai. Nayi fence binary search aur cross product se apni jagah dhoondhti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Map ko har fence ke sire par kaato, aur har patti me use cover karne wali saari fences ko beech me compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Fence ke siron par sweep karo, line ke neeche wali fences ko order me rakho, aur har stretch top wali ko do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri fence pehli ko x = 2 se 5 tak chhupati hai, to pehli 7 tak dikhti hai. Teesri x = 10 tak pehli ke south me hai, aur sirf 10 se 12 tak dikhti hai."
+            },
+            {
+              "explanation": "Doosri fence poori pehli ke south me hai, to kabhi nahi dikhti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "northern-face-of-each-fence-run",
+          "alt": "Pehla sample. Sweep line chhe fence-siron par east ki taraf chalti hai, aur har stretch sabse north wali fence me judta hai. Fences 0 se ginti hain.",
+          "data": {
+            "steps": {
+              "stretch": {
+                "caption": "x = {x} tak top fence list me number {order[len(order)-1]} hai; uska total ab {seen[order[len(order)-1]]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Segments kabhi cross nahi karte. Sweep line ke neeche unka south-se-north order kaisa rehta hai?",
+        "back": "Kabhi nahi badalta, to naya segment binary search aur cross product se rakha jaata hai, aur list sirf start aur end par badalti hai."
+      }
+    }
+  }
+}

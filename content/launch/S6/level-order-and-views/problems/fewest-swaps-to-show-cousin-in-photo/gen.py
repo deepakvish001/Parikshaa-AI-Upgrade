@@ -1,3 +1,8 @@
+# Args: seed n kind. kind: random, left, right, complete, comb, or one of these hard shapes:
+#   reach  : two arms of the same length, x ends the left one (the other just reaches the row)
+#   short  : the other arm stops one row above x (no swap)
+#   turn   : the other branch goes right once and then only left, down to the row of x
+#   full   : a full tree, x is the leftmost of the last row (a swap at every level)
 import random
 import sys
 
@@ -47,7 +52,52 @@ def path(kind, vals):
     return out
 
 
+def emit(val, kids):
+    # level order of the tree given as values and {(parent, side): child}
+    out, queue = [], [0]
+    for u in queue:
+        out.append(-1 if u is None else val[u])
+        if u is not None:
+            queue += [kids.get((u, 0)), kids.get((u, 1))]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def chain(val, kids, at, moves, value=1):
+    # hang a path under node `at`, one node per letter L or R; returns the new nodes
+    made = []
+    for m in moves:
+        val.append(value)
+        kids[(at, "LR".index(m))] = len(val) - 1
+        at = len(val) - 1
+        made.append(at)
+    return made
+
+
+def special(n, kind):
+    val, kids = [1], {}
+    h = (n - 1) // 2
+    if kind == "full":
+        size = 1
+        while 2 * size + 1 <= n:
+            size = 2 * size + 1
+        kids = {((i - 1) // 2, (i - 1) % 2): i for i in range(1, size)}
+        val, target = [1] * size, size // 2
+    else:
+        target = chain(val, kids, 0, "L" * h)[-1]
+        chain(val, kids, 0, {"reach": "R" * h, "short": "R" * (h - 1), "turn": "R" + "L" * (h - 1)}[kind])
+    val = rng.sample(range(1, 50001), len(val))
+    return emit(val, kids), val[target]
+
+
 n, kind = A[1], A[2]
+if kind in ["reach", "short", "turn", "full"]:
+    a, x = special(n, kind)
+    print(len(a))
+    print(*a)
+    print(x)
+    sys.exit()
 vals = rng.sample(range(1, 50001), n)
 if kind in ("left", "right", "comb"):
     a = path(kind, vals)

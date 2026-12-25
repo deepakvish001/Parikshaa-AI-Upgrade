@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-hostel-electricity-bill-columns",
+  "version": 1,
+  "title": "Hostel electricity dues",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "pandas",
+      "dataframe",
+      "columns"
+    ],
+    "patterns": [
+      "assign",
+      "new-columns",
+      "clip"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic step of computing new columns from old ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of tables. For each table: one line with `n`, `rate` and `fixed`, then the heading `room,units,paid`, then `n` CSV rows.",
+  "output_format": "For each table: the column names of `df` after the call, then the column names of your result, each on one line joined by commas. Then for every row the room, its `bill` and its `due`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the `n` of all tables add up to at most `3000`\n- `1 ≤ rate ≤ 100`, `0 ≤ fixed ≤ 1000`\n- `0 ≤ units ≤ 100000`, `0 ≤ paid ≤ 20000000`\n- `room` is an integer from `1` to `9999`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "fixed",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "units",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "paid",
+      "type": "int",
+      "min": 0,
+      "max": 20000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every table has at least one room, so there is always a row to print.",
+    "no_answer": "A room that owes nothing prints `0` as its due, never a negative number."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-negative-due.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the payment but lets a room that paid extra show a negative due."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-extra-turned-into-due.py"
+      },
+      "expect": "WA",
+      "why": "Uses abs to remove the minus sign, so money paid extra is shown as money owed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 8 20\nroom,units,paid\n101,10,50\n102,5,60\n103,0,100\n",
+          "expected": "room,units,paid\nroom,units,paid,bill,due\n101 100 50\n102 60 0\n103 20 0\n",
+          "explanation": "Room 101 owes 100 - 50 = 50. Room 102 paid its bill of 60 exactly. Room 103 paid more than its bill of 20, so nothing is due."
+        },
+        {
+          "input": "2\n1 2 0\nroom,units,paid\n7,6,0\n2 5 5\nroom,units,paid\n9,1,3\n9,1,11\n",
+          "expected": "room,units,paid\nroom,units,paid,bill,due\n7 12 12\nroom,units,paid\nroom,units,paid,bill,due\n9 10 7\n9 10 0\n",
+          "explanation": "With nothing paid the whole bill is due. In the second table the same room appears twice and each row is worked out on its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\nroom,units,paid\n1,0,0\n",
+          "note": "one room that used nothing and owes nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 100 1000\nroom,units,paid\n9999,100000,0\n9998,100000,20000000\n1 100 1000\nroom,units,paid\n1,100000,10001000\n",
+          "note": "largest rate, units and payment"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 10 5\nroom,units,paid\n11,4,44\n12,4,45\n13,4,46\n",
+          "note": "one rupee short and one rupee extra"
+        },
+        {
+          "input": "1\n3 3 0\nroom,units,paid\n1,1,100\n2,2,100\n3,3,100\n",
+          "note": "every room paid extra"
+        },
+        {
+          "input": "1\n2 7 30\nroom,units,paid\n5,0,0\n6,0,29\n",
+          "note": "no units, only the fixed charge"
+        },
+        {
+          "input": "1\n2 9 9\nroom,units,paid\n20,1,0\n21,2,0\n",
+          "note": "nobody paid anything"
+        },
+        {
+          "input": "3\n1 1 0\nroom,units,paid\n4,10,5\n1 50 0\nroom,units,paid\n4,10,5\n1 1 500\nroom,units,paid\n4,10,5\n",
+          "note": "different rates in different tables"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          12,
+          "exact"
+        ],
+        [
+          3,
+          6,
+          15,
+          "over"
+        ],
+        [
+          4,
+          3,
+          9,
+          "none"
+        ],
+        [
+          5,
+          8,
+          24,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          3000,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          3000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          200,
+          3000,
+          "over"
+        ],
+        [
+          9,
+          100,
+          3000,
+          "exact"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Arithmetic on a whole column works row by row without any loop.",
+    "`df.assign(...)` returns a new table with extra columns and leaves the old one alone.",
+    "Inside `assign`, a later column can use an earlier one through a `lambda`; `clip(lower=0)` replaces negative values by 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Work out the bill and the due of every row with ordinary numbers in a loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Use assign to add bill, then due computed from bill and clipped at zero."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you add columns to a DataFrame without changing the original?",
+    "back": "df.assign(name=values) returns a new table; a lambda can use a column made just before it."
+  },
+  "related": [
+    "pd-school-marks-table-first-look",
+    "pd-school-report-tidy-headings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ke bijli ke dues",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani tables ki ginti. Har table ke liye: ek line mein `n`, `rate` aur `fixed`, phir heading `room,units,paid`, phir `n` CSV rows.",
+      "output_format": "Har table ke liye: call ke baad `df` ke column names, phir tumhare result ke column names, har ek ek line mein comma se jude. Phir har row ke liye room, uska `bill` aur uska `due`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saari tables ke `n` milkar zyada se zyada `3000` hain\n- `1 ≤ rate ≤ 100`, `0 ≤ fixed ≤ 1000`\n- `0 ≤ units ≤ 100000`, `0 ≤ paid ≤ 20000000`\n- `room` `1` se `9999` tak ka integer hai",
+      "statement_rules": {
+        "output_when_empty": "Har table mein kam se kam ek room hai, isliye print karne ko row hamesha hoti hai.",
+        "no_answer": "Jis room par kuch baaki nahi uska due `0` print hota hai, negative number kabhi nahi."
+      },
+      "hints": [
+        "Poore column par arithmetic bina loop ke row by row chalta hai.",
+        "`df.assign(...)` extra columns wali nayi table lautata hai aur purani ko chhedta nahi.",
+        "`assign` ke andar baad wala column `lambda` se pehle wale ko use kar sakta hai; `clip(lower=0)` negative values ko 0 kar deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ka bill aur due loop mein saade numbers se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "assign se bill jodo, phir bill se due nikal kar zero par clip karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room 101 par 100 - 50 = 50 baaki hai. Room 102 ne apna 60 ka bill poora bhara. Room 103 ne 20 ke bill se zyada bhara, isliye kuch baaki nahi."
+            },
+            {
+              "explanation": "Kuch nahi bhara to poora bill baaki hai. Doosri table mein ek hi room do baar hai aur har row alag se nikalti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Original ko badle bina DataFrame mein columns kaise jodte ho?",
+        "back": "df.assign(name=values) nayi table lautata hai; lambda abhi abhi bane column ko use kar sakta hai."
+      }
+    }
+  }
+}

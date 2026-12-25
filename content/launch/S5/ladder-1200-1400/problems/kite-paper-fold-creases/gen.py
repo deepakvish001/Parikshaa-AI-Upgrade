@@ -1,7 +1,9 @@
 # Args: seed q nlo nhi [mode]. Prints one test: q queries (n, p) with nlo <= n <= nhi.
 # Modes: random (p uniform in 1..2^n - 1), marks (p is a middle or a quarter mark, or one off it:
 #        the places where the recursion changes branch), ends (p = 1, 2^n - 1, or the middle),
-#        far (p in the right half, as far right as possible: the slow count walks almost 2^n positions).
+#        far (p in the right half, as far right as possible: the slow count walks almost 2^n positions),
+#        word (p is at most 2 away from 2^30, 2^31 or 2^32 when the pattern is that long: 32-bit
+#        positions or counts break here).
 import random
 import sys
 
@@ -21,6 +23,8 @@ for _ in range(q):
         p = rng.choice([1, top, 1 << (n - 1)])
     elif mode == "far":
         p = rng.randint(max(1, top - (top >> 3)), top)
+    elif mode == "word":
+        p = min(top, max(1, (1 << rng.randint(30, 32)) + rng.randint(-2, 2)))
     else:
         p = rng.randint(1, top)
     lines.append(f"{n} {p}")

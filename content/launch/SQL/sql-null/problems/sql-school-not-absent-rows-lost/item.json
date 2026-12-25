@@ -1,0 +1,183 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-not-absent-rows-lost",
+  "version": 1,
+  "title": "School attendance: everyone not marked absent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "null-safe-inequality"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A class teacher is preparing the list for the mid-day meal of 16 November 2026. Everyone who is **not marked absent** that day gets a meal, including students the teacher has not marked yet.\n\n**Table** `attendance` (one row per student per day)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `att_date` | TEXT, not null | ISO date |\n| `roll_no` | INTEGER, not null | Primary key together with `att_date` |\n| `student_name` | TEXT, not null | |\n| `status` | TEXT | `'P'` present, `'A'` absent, `'L'` came late; **NULL if not marked** |\n\n**Task:** for the date `'2026-11-16'`, return `roll_no`, `student_name` and `status` of every row whose `status` is not `'A'`. Rows with a NULL `status` belong in the list and show NULL.\n\nSort by `roll_no`, ascending.",
+  "schema_sql": "CREATE TABLE attendance (\n  att_date TEXT NOT NULL,\n  roll_no INTEGER NOT NULL,\n  student_name TEXT NOT NULL,\n  status TEXT,\n  PRIMARY KEY (att_date, roll_no)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO attendance VALUES ('2026-11-16', 1, 'Aarav', 'P'), ('2026-11-16', 2, 'Bhavna', 'A'), ('2026-11-16', 3, 'Chirag', 'P'), ('2026-11-17', 1, 'Aarav', 'A'), ('2026-11-17', 2, 'Bhavna', 'P');",
+      "expected": "1\tAarav\tP\n3\tChirag\tP\n",
+      "explanation": "On 16 November Bhavna is marked absent, so only Aarav and Chirag are listed. Rows of 17 November are ignored. (Nobody is unmarked here; such a student would be listed.)"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-marked",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO attendance VALUES ('2026-11-16', 3, 'Dia', NULL), ('2026-11-16', 1, 'Ekta', NULL), ('2026-11-16', 2, 'Farid', NULL), ('2026-11-17', 4, 'Gia', NULL);"
+    },
+    {
+      "id": "all-absent",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO attendance VALUES ('2026-11-16', 1, 'Harsh', 'A'), ('2026-11-16', 2, 'Ila', 'A'), ('2026-11-17', 1, 'Harsh', 'P');"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO attendance VALUES ('2026-11-16', 5, 'Kiran', 'P'), ('2026-11-16', 9, 'Kiran', NULL), ('2026-11-16', 2, 'Kiran', 'A'), ('2026-11-16', 7, 'Kiran', 'L'), ('2026-11-17', 5, 'Kiran', NULL);"
+    },
+    {
+      "id": "late-and-blank",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO attendance VALUES ('2026-11-16', 1, 'Lalit', 'L'), ('2026-11-16', 2, 'Meena', NULL), ('2026-11-16', 3, 'Nitin', 'A'), ('2026-11-16', 4, 'Ojas', ''), ('2026-11-16', 5, 'Pia', 'P');"
+    },
+    {
+      "id": "other-days-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO attendance VALUES ('2026-11-15', 1, 'Qasim', NULL), ('2026-11-17', 2, 'Ria', 'P'), ('2025-11-16', 3, 'Sam', NULL), ('2026-10-16', 4, 'Tara', 'L');"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 600"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-coalesce.sql"
+    },
+    {
+      "$file": "alt-is-not.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-plain-not-equal.sql"
+      },
+      "why": "NULL <> 'A' is unknown, so unmarked students are silently dropped."
+    },
+    {
+      "src": {
+        "$file": "wrong-forgets-late.sql"
+      },
+      "why": "Listing the good values forgets 'L': late students are not absent."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-brackets.sql"
+      },
+      "why": "Without brackets, unmarked rows of every date are included."
+    }
+  ],
+  "starter": "-- Not-absent students of 2026-11-16: roll_no, student_name, status.\nSELECT roll_no, student_name, status\nFROM attendance;",
+  "hints": [
+    "What is the answer to `NULL <> 'A'`: true, false, or something else?",
+    "`WHERE` keeps a row only when the condition is true. Unmarked rows need their own test with `IS NULL`.",
+    "Filter the date, then `AND (status <> 'A' OR status IS NULL)`, with the brackets."
+  ],
+  "approaches": [
+    {
+      "name": "OR status IS NULL",
+      "summary": "Add the NULL rows back with a second test inside brackets."
+    },
+    {
+      "name": "COALESCE or IS NOT",
+      "summary": "Turn NULL into an empty string before comparing, or use SQLite's NULL-safe IS NOT."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School attendance: jo absent mark nahi hue",
+      "stem": "Ek class teacher 16 November 2026 ke mid-day meal ki list bana rahi hain. Us din jo **absent mark nahi** hai use meal milega, wo students bhi jinhe teacher ne abhi mark nahi kiya.\n\n**Table** `attendance` (har student ki har din ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `att_date` | TEXT, not null | ISO date |\n| `roll_no` | INTEGER, not null | `att_date` ke saath milkar primary key |\n| `student_name` | TEXT, not null | |\n| `status` | TEXT | `'P'` present, `'A'` absent, `'L'` late aaya; **mark na hua ho toh NULL** |\n\n**Kaam:** `'2026-11-16'` date ke liye har us row ka `roll_no`, `student_name` aur `status` do jiska `status` `'A'` nahi hai. NULL `status` wali rows list mein aani chahiye aur NULL hi dikhayein.\n\n`roll_no` ke hisaab se chhote se bade kram mein sort karo.",
+      "hints": [
+        "`NULL <> 'A'` ka jawab kya hai: true, false, ya kuch aur?",
+        "`WHERE` row tabhi rakhta hai jab condition true ho. Bina mark wali rows ko `IS NULL` wala apna test chahiye.",
+        "Pehle date filter karo, phir `AND (status <> 'A' OR status IS NULL)`, brackets ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "OR status IS NULL",
+          "summary": "Brackets ke andar doosre test se NULL rows wapas jodo."
+        },
+        {
+          "name": "COALESCE or IS NOT",
+          "summary": "Compare karne se pehle NULL ko khaali string banao, ya SQLite ka NULL-safe IS NOT use karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ export const NEXT_ATTEMPT = "a2000000-0000-4000-8000-000000000002";
 
 export const TEST_ROW: StageTestRow = {
   id: "s0-first",
+  kind: "test",
   title: "First programs, on the clock",
   textLanguage: "en",
   afterModule: "Getting started",
@@ -24,6 +25,9 @@ export const TEST_ROW: StageTestRow = {
   best: null,
   last: null,
 };
+
+/** A practice contest: one set, so every try has the same problems. */
+export const CONTEST_ROW: StageTestRow = { ...TEST_ROW, id: "contest-s3-1", kind: "contest", title: "Practice contest S3, round 1", minutes: 90, sets: 1 };
 
 export const SET_ONE: readonly StageTestProblem[] = [
   { slug: "kept-sum", title: "Sum of the kept marks", difficulty: "easy", kind: "code", status: null, tries: 0, verdict: null, solvedAfter: null, checking: false },
@@ -79,10 +83,11 @@ export interface StageTestServer {
 
 /**
  * The stage tests' routes on a fake site with one test of two sets at the end of S0, as the server keeps them: one
- * attempt at a time, the first set and then the next, over when its time is up or it is finished.
+ * attempt at a time, the first set and then the next, over when its time is up or it is finished. `row`: another test, or
+ * a contest, in its place.
  */
-export function stageTests(api: FakeApi, { ahead = 0, result = MISSED }: { readonly ahead?: number; readonly result?: StageTestResult } = {}): StageTestServer {
-  const server: StageTestServer = { row: TEST_ROW, attempts: {}, ahead };
+export function stageTests(api: FakeApi, { ahead = 0, result = MISSED, row = TEST_ROW }: { readonly ahead?: number; readonly result?: StageTestResult; readonly row?: StageTestRow } = {}): StageTestServer {
+  const server: StageTestServer = { row, attempts: {}, ahead };
   const now = () => Date.now() + server.ahead;
   const base = "/practice/demo/stage-tests";
   const live = () => Object.values(server.attempts).find((a) => a.state === "running" && Date.parse(a.endsAt) > now());
@@ -117,33 +122,37 @@ export function stageTests(api: FakeApi, { ahead = 0, result = MISSED }: { reado
   };
   api.routes[`GET ${base}`] = () => {
     const a = live();
+    const only = [{ stage: "S0", title: "Getting started", track: "dsa-cp", stageTests: [server.row] }];
     const list: StageTestList = {
-      stages: [{ stage: "S0", title: "Getting started", track: "dsa-cp", stageTests: [server.row] }],
-      running: a === undefined ? null : { attemptId: a.id, testId: a.testId, title: a.title, startedAt: a.startedAt, endsAt: a.endsAt, now: iso(now()) },
+      stages: row.kind === "test" ? only : [],
+      contests: row.kind === "contest" ? only : [],
+      running: a === undefined ? null : { attemptId: a.id, testId: a.testId, kind: a.kind, title: a.title, startedAt: a.startedAt, endsAt: a.endsAt, now: iso(now()) },
     };
     return { body: list };
   };
-  api.routes[`POST ${base}/${TEST_ROW.id}/start`] = () => {
+  api.routes[`POST ${base}/${row.id}/start`] = () => {
     const a = live();
     if (a !== undefined) return { status: 200, body: view(a.id) };
     const second = server.attempts[ATTEMPT] !== undefined;
     const id = second ? NEXT_ATTEMPT : ATTEMPT;
     server.attempts[id] = {
       id,
-      testId: TEST_ROW.id,
-      title: TEST_ROW.title,
+      testId: row.id,
+      kind: row.kind,
+      title: row.title,
       textLanguage: "en",
       stage: "S0",
       track: "dsa-cp",
       state: "running",
       startedAt: iso(now()),
-      endsAt: iso(now() + TEST_ROW.minutes * 60_000),
+      endsAt: iso(now() + row.minutes * 60_000),
       now: iso(now()),
-      minutes: TEST_ROW.minutes,
-      passPercent: TEST_ROW.passPercent,
-      need: TEST_ROW.need,
-      set: second ? 2 : 1,
-      problems: second ? SET_TWO : SET_ONE,
+      minutes: row.minutes,
+      passPercent: row.passPercent,
+      need: row.need,
+      set: second && row.sets > 1 ? 2 : 1,
+      sets: row.sets,
+      problems: second && row.sets > 1 ? SET_TWO : SET_ONE,
       result: null,
     };
     serve(id);

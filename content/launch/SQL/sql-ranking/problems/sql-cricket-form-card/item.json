@@ -1,0 +1,200 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cricket-form-card",
+  "version": 1,
+  "title": "Each player's form card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "latest-row-per-group",
+      "row-number"
+    ],
+    "extra": [
+      "null-handling",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cricket league shows a **form card** next to each player's name: the score from that player's **latest** innings with the bat.\n\n**Tables**\n\n`players`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `player_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Two players may share a name |\n\n`innings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `innings_id` | INTEGER, primary key | Grows in the order innings were played |\n| `player_id` | INTEGER, not null | The player |\n| `match_date` | TEXT, not null | ISO date |\n| `runs` | INTEGER | Runs scored; **NULL means the player did not bat** |\n\nA player can have two innings on the same date (a double-header). Then the one with the larger `innings_id` is the later one. Rows where `runs` is NULL never count; 0 runs is a real score.\n\n**Task:** return `player_id`, `name`, `match_date` and `runs` of the latest counted innings of each player, one row per player. Players with no counted innings are left out. Sort by `player_id` ascending.",
+  "schema_sql": "CREATE TABLE players (\n  player_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE innings (\n  innings_id INTEGER PRIMARY KEY,\n  player_id INTEGER NOT NULL REFERENCES players(player_id),\n  match_date TEXT NOT NULL,\n  runs INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Asha'), (2, 'Ravi'), (3, 'Meera'), (4, 'Kabir');\nINSERT INTO innings VALUES (1, 1, '2026-11-02', NULL), (2, 2, '2026-11-02', 18), (3, 3, '2026-11-02', NULL), (4, 1, '2026-11-09', 34), (5, 2, '2026-11-09', 0), (6, 3, '2026-11-09', 52);",
+      "explanation": "Asha did not bat on 2 November and made 34 on 9 November. Ravi's 0 is a real score and is his latest. Meera's first row is NULL and her 52 is later. Kabir has no innings and is not listed.",
+      "expected": "1\tAsha\t2026-11-09\t34\n2\tRavi\t2026-11-09\t0\n3\tMeera\t2026-11-09\t52\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO players VALUES (10, 'Dev'), (11, 'Sana');\nINSERT INTO innings VALUES (1, 11, '2026-10-04', 7), (2, 10, '2026-10-11', 61), (3, 11, '2026-10-18', 29);",
+      "explanation": "Each player's newest date is taken: Dev 61, Sana 29."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "did-not-bat-latest",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Om'), (2, 'Pia'), (3, 'Jai');\nINSERT INTO innings VALUES (1, 1, '2026-11-01', 40), (2, 1, '2026-11-08', NULL), (3, 2, '2026-11-01', NULL), (4, 2, '2026-11-08', NULL), (5, 3, '2026-11-08', 0), (6, 3, '2026-11-15', NULL);"
+    },
+    {
+      "id": "double-headers",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Lata'), (2, 'Nikhil');\nINSERT INTO innings VALUES (1, 1, '2026-11-07', 12), (2, 1, '2026-11-07', 45), (3, 2, '2026-11-07', 33), (4, 2, '2026-11-07', NULL), (5, 2, '2026-11-01', 90), (6, 1, '2026-11-01', 99);"
+    },
+    {
+      "id": "same-names-same-scores",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Rahul'), (2, 'Rahul');\nINSERT INTO innings VALUES (1, 1, '2026-11-01', 25), (2, 2, '2026-11-01', 25), (3, 1, '2026-11-08', 25), (4, 2, '2026-11-08', 25);"
+    },
+    {
+      "id": "players-without-innings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO players VALUES (1, 'Tara'), (2, 'Uday'), (3, 'Vani');\nINSERT INTO innings VALUES (1, 2, '2026-10-31', 3);"
+    },
+    {
+      "id": "year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO players VALUES (5, 'Zoya'), (2, 'Aman');\nINSERT INTO innings VALUES (1, 5, '2027-01-01', 4), (2, 5, '2026-12-31', 150), (3, 2, '2026-09-30', 8), (4, 2, '2026-10-01', 0);"
+    },
+    {
+      "id": "long-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 40 900"
+      }
+    },
+    {
+      "id": "crowded-days",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 120 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-no-later-row.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-max-date.sql"
+      },
+      "why": "Matching the latest date returns both innings of a double-header."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-tie-break.sql"
+      },
+      "why": "No tie-break on innings_id, so a double-header picks an arbitrary innings."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-after-ranking.sql"
+      },
+      "why": "Numbers the did-not-bat rows too, so a player whose newest row is NULL vanishes."
+    }
+  ],
+  "starter": "-- player_id, name, match_date, runs of each player's latest batting innings.\nSELECT player_id, name, NULL AS match_date, NULL AS runs\nFROM players;",
+  "hints": [
+    "You need a whole row per player, not only the latest date.",
+    "Remove did-not-bat rows first, then give each player's innings a position from newest to oldest.",
+    "Use `ROW_NUMBER()` with `PARTITION BY player_id ORDER BY match_date DESC, innings_id DESC` and keep position 1."
+  ],
+  "approaches": [
+    {
+      "name": "Number and keep the first",
+      "summary": "Number each player's counted innings from newest to oldest and keep number 1."
+    },
+    {
+      "name": "No later innings",
+      "summary": "Keep an innings only when no later counted innings exists for the same player."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you pick exactly one latest row per group?",
+    "back": "Filter unwanted rows, then ROW_NUMBER() partitioned by the group, ordered newest first with a unique tie-break; keep 1."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har player ka form card",
+      "stem": "Ek cricket league har player ke naam ke saath **form card** dikhati hai: us player ki **latest** batting innings ka score.\n\n**Tables**\n\n`players`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `player_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Do players ka naam same ho sakta hai |\n\n`innings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `innings_id` | INTEGER, primary key | Innings jis order me kheli gayi, usi order me badhta hai |\n| `player_id` | INTEGER, not null | Player |\n| `match_date` | TEXT, not null | ISO date |\n| `runs` | INTEGER | Banaye gaye runs; **NULL matlab player ne bat nahi kiya** |\n\nEk player ki same date par do innings ho sakti hain (double-header). Tab jiska `innings_id` bada hai, wahi baad wali hai. Jin rows me `runs` NULL hai wo kabhi count nahi hoti; 0 runs ek asli score hai.\n\n**Task:** har player ki latest counted innings ka `player_id`, `name`, `match_date` aur `runs` return karo, har player ki ek row. Jis player ki koi counted innings nahi, wo output me nahi aayega. `player_id` ascending sort karo.",
+      "hints": [
+        "Har player ki poori row chahiye, sirf latest date nahi.",
+        "Pehle did-not-bat rows hatao, phir har player ki innings ko naye se purane tak position do.",
+        "`ROW_NUMBER()` me `PARTITION BY player_id ORDER BY match_date DESC, innings_id DESC` lagao aur position 1 rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Number and keep the first",
+          "summary": "Har player ki counted innings ko naye se purane tak number do aur number 1 rakho."
+        },
+        {
+          "name": "No later innings",
+          "summary": "Innings tabhi rakho jab usi player ki koi baad ki counted innings na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Har group ki exactly ek latest row kaise chunte hain?",
+        "back": "Faltu rows filter karo, phir group par partition karke ROW_NUMBER(), naya pehle aur unique tie-break ke saath; 1 rakho."
+      }
+    }
+  }
+}

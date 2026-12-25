@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rail-cart-with-unknown-start",
+  "version": 1,
+  "title": "Where did the cart start",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "arrays",
+      "two-pointers"
+    ],
+    "patterns": [
+      "prefix-walk-range",
+      "sliding-window-min-max",
+      "clamping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of vault engineers and an inspection cart on a short rail, with our own numbers and tests; sliding window minimum and maximum is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `W`. The second line has the `n` commands.",
+  "output_format": "Print one integer: the number of settled blocks.",
+  "constraints": "- `1 ≤ n ≤ 7·10^4`\n- `1 ≤ W ≤ 10^9`\n- `−10^9 ≤ d[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "W",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "one command"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no block is settled, print 0.",
+    "ties": "Two blocks are different if their l or r differ, even when their commands look the same."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-net-move-only.py"
+      },
+      "expect": "WA",
+      "why": "Calls a block settled when the sum of its commands is at least W in size, and misses blocks that go and come back."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strictly-wider.cpp"
+      },
+      "expect": "WA",
+      "why": "Needs the walk to be wider than W, but a width of exactly W already brings the carts together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counter-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of blocks in a 32-bit integer, but it can be about 2.45 billion."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-carts-for-each-start.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a cart from 0 and one from W for every start of a block, which is about 2.5 billion steps when few blocks are settled."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n3 -4 2 4 -1\n",
+          "expected": "6\n",
+          "explanation": "The settled blocks are those ending at command 4 or 5 and starting at command 1, 2 or 3. For example, commands 3 and 4 move right by 6, so every start ends at 5."
+        },
+        {
+          "input": "3 4\n4 1 -4\n",
+          "expected": "5\n",
+          "explanation": "Only the block with command 2 alone is not settled. Command 1 or command 3 alone already pushes every start to one end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n",
+          "note": "one command that does nothing"
+        },
+        {
+          "input": "1 1\n-1\n",
+          "note": "one command that crosses the rail"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 10\n9\n",
+          "note": "one command one short of the width"
+        },
+        {
+          "input": "2 1\n1000000000 -1000000000\n",
+          "note": "commands far beyond the rail"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 6\n3 -3 -3 3\n",
+          "note": "there and back, together exactly W"
+        },
+        {
+          "input": "3 5\n5 -5 0\n",
+          "note": "goes and comes back, net move zero"
+        },
+        {
+          "input": "6 4\n1 1 1 1 1 1\n",
+          "note": "many small steps that add up"
+        },
+        {
+          "input": "6 10\n4 -4 4 -4 4 -4\n",
+          "note": "never wide enough"
+        },
+        {
+          "input": "4 7\n7 1 1 -7\n",
+          "note": "width reached only with the start point of the block"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n3 -3 3 3 -3 -3\n",
+          "note": "every block is settled"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "random"
+        ],
+        [
+          2,
+          6,
+          6,
+          "small"
+        ],
+        [
+          3,
+          7,
+          3,
+          "tiny"
+        ],
+        [
+          4,
+          8,
+          8,
+          "small"
+        ],
+        [
+          5,
+          8,
+          1,
+          "tiny"
+        ],
+        [
+          6,
+          9,
+          5,
+          "swing"
+        ],
+        [
+          7,
+          9,
+          5,
+          "almost"
+        ],
+        [
+          8,
+          10,
+          8,
+          "halves"
+        ],
+        [
+          9,
+          10,
+          6,
+          "halves"
+        ],
+        [
+          10,
+          12,
+          12,
+          "drift"
+        ],
+        [
+          11,
+          12,
+          4,
+          "tiny"
+        ],
+        [
+          12,
+          6,
+          2,
+          "huge"
+        ],
+        [
+          13,
+          7,
+          9,
+          "zero"
+        ],
+        [
+          14,
+          12,
+          10,
+          "spikes"
+        ],
+        [
+          15,
+          14,
+          7,
+          "small"
+        ],
+        [
+          16,
+          15,
+          5,
+          "random"
+        ],
+        [
+          17,
+          10,
+          3,
+          "drift"
+        ],
+        [
+          18,
+          11,
+          9,
+          "random"
+        ],
+        [
+          19,
+          13,
+          2,
+          "small"
+        ],
+        [
+          20,
+          16,
+          11,
+          "small"
+        ],
+        [
+          21,
+          16,
+          4,
+          "spikes"
+        ],
+        [
+          22,
+          20,
+          6,
+          "tiny"
+        ],
+        [
+          23,
+          18,
+          16,
+          "small"
+        ],
+        [
+          24,
+          9,
+          1,
+          "random"
+        ],
+        [
+          25,
+          14,
+          8,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          1000000000,
+          "random"
+        ],
+        [
+          42,
+          70000,
+          1000000000,
+          "small"
+        ],
+        [
+          43,
+          70000,
+          1000000,
+          "drift"
+        ],
+        [
+          44,
+          70000,
+          50,
+          "tiny"
+        ],
+        [
+          45,
+          70000,
+          1000000000,
+          "spikes"
+        ],
+        [
+          46,
+          69999,
+          1000000000,
+          "halves"
+        ],
+        [
+          47,
+          70000,
+          100,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          70000,
+          1000000000,
+          "huge"
+        ],
+        [
+          52,
+          70000,
+          1,
+          "random"
+        ],
+        [
+          53,
+          70000,
+          1000000000,
+          "almost"
+        ],
+        [
+          54,
+          70000,
+          1000000000,
+          "tiny"
+        ],
+        [
+          55,
+          70000,
+          1000000000,
+          "swing"
+        ],
+        [
+          56,
+          70000,
+          1000000000,
+          "zero"
+        ],
+        [
+          57,
+          70000,
+          1000000000,
+          "drift"
+        ],
+        [
+          58,
+          70000,
+          20000,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start two carts at 0 and at W. What must happen to them in a settled block?",
+    "Forget the buffers and draw the free walk of the sum of commands. How far apart must its highest and lowest points be?",
+    "A block is settled exactly when its free walk, with its start, spans at least W. Count such windows of the prefix sums with two pointers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · W)",
+      "space": "O(W)",
+      "summary": "For every start of a block keep the set of possible positions and add commands one by one; count when one position is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Two carts keep their distance until a buffer pushes them together, and they all meet exactly when the free walk spans at least W. Count those blocks with a sliding window over prefix sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rail-cart-with-unknown-start-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The free walk is 0 3 -1 1 5 4. From command 4 on, three starts give a span of at least 5, so the total is 3 + 3 = 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "walk",
+          "r",
+          "left",
+          "answer",
+          "W"
+        ],
+        "steps": {
+          "shrink": {
+            "caption": "The walk from position {left - 1} spans at least {W}, so blocks starting there are settled.",
+            "focus": {
+              "layer": "walk",
+              "at": "left"
+            }
+          },
+          "add": {
+            "caption": "After command {r}, {left} blocks ending here are settled. The total is {answer}.",
+            "focus": {
+              "layer": "walk",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: six blocks are settled."
+        },
+        "view": [
+          {
+            "id": "walk",
+            "layer": "array",
+            "label": "free walk: sum of the commands so far",
+            "value": "walk"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "left",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A point moves on [0, W] and stops at the ends. When is its final position the same for every start?",
+    "back": "When the free walk (prefix sums, with the start) has max − min ≥ W. Otherwise the starts that never touch an end stay apart."
+  },
+  "related": [
+    "cable-tree-fixed-sockets-longest-route",
+    "bobbin-guide-thread-pairs-in-stretch",
+    "coast-hop-table-rebuild-cable-tree",
+    "border-echo-motif-after-plain-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cart kahan se chali thi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `W` hain. Doosri line me `n` commands hain.",
+      "output_format": "Ek integer print karo: settled blocks ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 7·10^4`\n- `1 ≤ W ≤ 10^9`\n- `−10^9 ≤ d[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi block settled na ho to 0 print karo.",
+        "ties": "Do blocks alag hain agar unka l ya r alag ho, chahe commands ek jaise dikhte hon."
+      },
+      "hints": [
+        "Do carts 0 aur W par rakho. Settled block me unke saath kya hona chahiye?",
+        "Buffers bhool jao aur commands ke sum ki khuli walk socho. Uske sabse oonche aur sabse neeche point me kitna fasla hona chahiye?",
+        "Block tabhi settled hai jab uski khuli walk, shuruaat samet, kam se kam W tak faile. Prefix sums ki aisi windows two pointers se gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Block ke har start ke liye possible positions ka set rakho aur ek-ek command jodo; ek hi position bache to gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Carts ka fasla tab tak rehta hai jab tak buffer unhe paas na laaye, aur sab tabhi milti hain jab khuli walk kam se kam W tak faile. Prefix sums par sliding window se ye blocks gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Settled blocks wo hain jo command 4 ya 5 par khatam hote hain aur command 1, 2 ya 3 se shuru. Jaise commands 3 aur 4 milkar 6 right le jaate hain, to har start 5 par khatam hota hai."
+            },
+            {
+              "explanation": "Sirf akele command 2 wala block settled nahi hai. Command 1 ya command 3 akela hi har start ko ek sire par pahuncha deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rail-cart-with-unknown-start-run",
+          "alt": "Pehla sample. Khuli walk 0 3 -1 1 5 4 hai. Command 4 se teen starts ka span kam se kam 5 hai, to total 3 + 3 = 6.",
+          "data": {
+            "steps": {
+              "shrink": {
+                "caption": "Position {left - 1} se walk kam se kam {W} tak failti hai, to wahan se shuru blocks settled hain."
+              },
+              "add": {
+                "caption": "Command {r} ke baad yahan khatam hone wale {left} blocks settled hain. Total {answer} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: chhe blocks settled hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek point [0, W] par chalta hai aur siron par rukta hai. Aakhri position har start ke liye ek hi kab hoti hai?",
+        "back": "Jab khuli walk (prefix sums, start samet) me max − min ≥ W ho. Warna jo starts kabhi sire nahi chhoote, wo alag rehte hain."
+      }
+    }
+  }
+}

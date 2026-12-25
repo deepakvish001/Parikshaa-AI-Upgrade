@@ -1,6 +1,6 @@
 # Language tracks: C, C++, Java, Python (plan, 25 Dec 2026)
 
-Status: **proposed, waiting for the owner's yes**. Tracker row 156.
+Status: **written** (owner, 25 Dec 2026: "charo track banao"). Tracker row 156. Chapters: `docs/content/curriculum/language-tracks.json`; the writers' brief: [SESSION-BRIEF-LANGUAGES.md](SESSION-BRIEF-LANGUAGES.md).
 
 A learner who has never programmed picks one language, learns it by solving problems up to placement level, then goes on to
 DSA (S4 to S8, 1,426 problems) and competitive programming (S9 to S13, 1,571). Someone who finished a language track skips S0 to S3.
@@ -39,10 +39,10 @@ linked hash map, iterators, comparators 40 → lambdas, streams, `Optional` 20 �
 iterators and generators 14 → classes, special methods, dataclasses 22 → decorators, context managers 12 → exceptions, parsing text 10 →
 `collections`, `itertools`, `functools`, `heapq`, `bisect` 26 → `re`, `datetime`, `math`, `json`, `decimal` 8.
 
-## What the platform needs first
+## How the platform holds them
 
-1. A bundle that puts a live problem into a second track. The database already allows it (`prep_items`); an item's `placement` names one track.
-2. Problems in one language: the schema asks for all five today (`dsa-problem.schema.json`, `languages.minItems` 5).
+1. A manifest's `reuse` puts live problems into a second track's modules, at the import's end (`prep-store.ts` `reuseProblems`).
+2. A problem may be in one language: its own reference, and a Python program beside it that makes the expected outputs.
 3. The judge compares output, so it can not see whether a class or a pointer was used. The new problems give the program around a class or
    function the learner writes, so the feature is what makes it work.
 

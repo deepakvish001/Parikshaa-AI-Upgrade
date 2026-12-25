@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-first-instalment-date",
+  "version": 1,
+  "title": "The first instalment date",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dates"
+    ],
+    "patterns": [
+      "month-end"
+    ],
+    "extra": [
+      "date-modifiers",
+      "leap-year",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Sahyadri Bank collects the first instalment of a loan **one month after** the money is paid out, on the same day of the month.\n\n**Table** `loans`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `customer` | TEXT, not null | |\n| `paid_out_on` | TEXT | ISO date the money reached the customer; **NULL if not paid out yet** |\n\nThe rule of the bank: take the same day number in the next calendar month. **If the next month has no such day, take the last day of that month.** So money paid out on `'2027-01-31'` is first due on `'2027-02-28'`, and money paid out on `'2028-01-30'` is first due on `'2028-02-29'`. The rule never pushes a date into a third month. A day that is the last day of its month gets no special treatment: `'2027-02-28'` leads to `'2027-03-28'`.\n\n**Task:** for every loan that has been paid out return `loan_id`, `customer` and `first_due_on` (ISO date). Loans not paid out are not listed. Sort by `first_due_on` ascending, then `loan_id` ascending.",
+  "schema_sql": "CREATE TABLE loans (\n  loan_id INTEGER PRIMARY KEY,\n  customer TEXT NOT NULL,\n  paid_out_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Farah Khan', '2027-04-12'), (2, 'Gopal Iyer', '2027-06-05'), (3, 'Hema Dutt', NULL), (4, 'Irfan Ali', '2027-04-02');",
+      "explanation": "Loan 4 is due on 2 May, loan 1 on 12 May and loan 2 on 5 July. Loan 3 has not been paid out, so it is not listed."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (8, 'Jaya Nair', '2027-09-15'), (7, 'Kunal Roy', '2027-09-15'), (9, 'Lata More', '2027-11-20');",
+      "explanation": "Loans 7 and 8 share a due date of 15 October, so the smaller loan number comes first. Loan 9 is due on 20 December."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "awaiting-payout",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'A', NULL), (2, 'B', '2027-05-31'), (3, 'C', NULL), (4, 'D', '2027-07-09');"
+    },
+    {
+      "id": "many-land-on-28-feb",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO loans VALUES (5, 'E', '2027-01-31'), (2, 'F', '2027-01-28'), (9, 'G', '2027-01-30'), (1, 'H', '2027-01-29'), (3, 'I', '2027-02-01');"
+    },
+    {
+      "id": "same-customer-same-day",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'M Shaikh', '2027-08-31'), (2, 'M Shaikh', '2027-08-31'), (3, 'M Shaikh', '2027-08-30');"
+    },
+    {
+      "id": "one-pending-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'N', NULL);"
+    },
+    {
+      "id": "short-months",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'a', '2027-01-31'), (2, 'b', '2027-03-31'), (3, 'c', '2027-05-31'), (4, 'd', '2027-08-31'), (5, 'e', '2027-10-31'), (6, 'f', '2027-02-28'), (7, 'g', '2027-04-30'), (8, 'h', '2027-07-31'), (9, 'i', '2027-12-31'), (10, 'j', '2027-12-05'), (11, 'k', '2027-03-29');"
+    },
+    {
+      "id": "leap-and-not",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'a', '2028-01-29'), (2, 'b', '2028-01-31'), (3, 'c', '2027-01-29'), (4, 'd', '2028-02-29'), (5, 'e', '2100-01-31'), (6, 'f', '2000-01-31'), (7, 'g', '2024-01-30'), (8, 'h', '2028-03-31');"
+    },
+    {
+      "id": "mixed-book",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 1500 25"
+      }
+    },
+    {
+      "id": "month-end-rush",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 2500 80"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-detect-overflow.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-plain-plus-month.sql"
+      },
+      "why": "SQLite's '+1 month' overflows: 31 January becomes a date in March."
+    },
+    {
+      "src": {
+        "$file": "wrong-thirty-days.sql"
+      },
+      "why": "A month is not always 30 days."
+    },
+    {
+      "src": {
+        "$file": "wrong-cap-at-28.sql"
+      },
+      "why": "Caps the day at 28 for every month, although most months have day 29 and 30, and many have 31."
+    }
+  ],
+  "starter": "-- loan_id, customer, first_due_on. Earliest due date first.\nSELECT loan_id, customer, paid_out_on AS first_due_on\nFROM loans;",
+  "hints": [
+    "Try `date('2027-01-31', '+1 month')` in your head. Which month does the bank want, and which would you get by counting 31 days?",
+    "`date(d, 'start of month', '+2 months', '-1 day')` is the last day of the month after `d`.",
+    "The wanted date is the earlier of two candidates: `date(paid_out_on, '+1 month')` and that last day. `MIN` with two arguments picks it."
+  ],
+  "approaches": [
+    {
+      "name": "Smaller of two dates",
+      "summary": "Compute the plain next-month date and the end of the next month, and keep the earlier one."
+    },
+    {
+      "name": "Detect the overflow",
+      "summary": "Add one month; if the day number changed, step back to the end of the intended month."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "What does SQLite's `'+1 month'` do with 31 January, and how do you clamp to the month end?",
+    "back": "It overflows into March. Clamp with MIN(date(d,'+1 month'), date(d,'start of month','+2 months','-1 day'))."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehli kist ki date",
+      "stem": "Sahyadri Bank loan ki pehli kist paisa dene ke **ek mahine baad** leta hai, mahine ke usi din.\n\n**Table** `loans`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `customer` | TEXT, not null | |\n| `paid_out_on` | TEXT | ISO date jab paisa customer tak pahuncha; **NULL agar abhi diya nahi** |\n\nBank ka rule: agle calendar mahine me wahi din number lo. **Agar agle mahine me wo din hai hi nahi, to us mahine ka aakhri din lo.** Yaani `'2027-01-31'` ko diya paisa pehli baar `'2027-02-28'` ko due hai, aur `'2028-01-30'` ko diya paisa `'2028-02-29'` ko. Ye rule date ko kabhi teesre mahine me nahi dhakelta. Jo din apne mahine ka aakhri din hai use koi khaas treatment nahi milta: `'2027-02-28'` se `'2027-03-28'` banta hai.\n\n**Kaam:** har diye ja chuke loan ke liye `loan_id`, `customer` aur `first_due_on` (ISO date) return karo. Jo loans diye nahi gaye wo list nahi hote. Pehle `first_due_on` ascending, phir `loan_id` ascending sort karo.",
+      "hints": [
+        "Man me `date('2027-01-31', '+1 month')` socho. Bank ko kaunsa mahina chahiye, aur 31 din ginne par kaunsa milta?",
+        "`date(d, 'start of month', '+2 months', '-1 day')` `d` ke agle mahine ka aakhri din hai.",
+        "Chahiye wali date do candidates me se pehle wali hai: `date(paid_out_on, '+1 month')` aur wo aakhri din. Do arguments wala `MIN` use chunta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Smaller of two dates",
+          "summary": "Seedhi next-month date aur agle mahine ka aakhiri din nikalo, aur pehle wali rakho."
+        },
+        {
+          "name": "Detect the overflow",
+          "summary": "Ek mahina jodo; din number badal gaya to sahi mahine ke ant par laut aao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "SQLite ka `'+1 month'` 31 January ke saath kya karta hai, aur month end par kaise rokoge?",
+        "back": "Wo March me chala jaata hai. MIN(date(d,'+1 month'), date(d,'start of month','+2 months','-1 day')) se roko."
+      }
+    }
+  }
+}

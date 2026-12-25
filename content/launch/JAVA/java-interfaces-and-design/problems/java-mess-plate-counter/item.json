@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-mess-plate-counter",
+  "version": 1,
+  "title": "The plate counter of the mess",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "interfaces"
+    ],
+    "patterns": [
+      "factory",
+      "polymorphism"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic idea of a factory method that builds an object from a word.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `order kind qty`, `ghee t` or `bill t`, where `t` is a token number.",
+  "output_format": "One line per command. For `order`: the token and the price, or `no item`. For `ghee`: the new price, or `no ghee`. For `bill`: the price. For `ghee` or `bill` with a token not given yet: `no token`.",
+  "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ qty ≤ 1000`\n- `1 ≤ t ≤ 100000`\n- `kind` is a word of at most 10 letters; capital and small letters are different",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, so something is always printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-plate-per-order-type.java"
+      },
+      "expect": "WA",
+      "why": "The factory keeps one plate for each kind and quantity and hands it out again, so two tokens share their ghee."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ghee-only-on-paid-roti.java"
+      },
+      "expect": "WA",
+      "why": "Charges ghee only for the rotis that were paid for."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-extras-added-again.java"
+      },
+      "expect": "TLE",
+      "why": "Stores each ghee charge in a list and sums the list every time the price is asked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\norder roti 6\norder chai 2\nghee 1\nghee 2\norder dosa 1\nbill 1\n",
+          "expected": "1 35\n2 24\n47\nno ghee\nno item\n47\n",
+          "explanation": "Six rotis cost five rotis, 35. Ghee adds 2 for all six, giving 47. Chai takes no ghee, and dosa is not sold."
+        },
+        {
+          "input": "5\norder rice 3\norder rice 2\nghee 1\nbill 2\nghee 5\n",
+          "expected": "1 90\n2 60\n108\n60\nno token\n",
+          "explanation": "Ghee on plate 1 leaves plate 2 alone. Token 5 was never given."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\norder chai 1\n",
+          "note": "one command, an order"
+        },
+        {
+          "input": "1\nbill 1\n",
+          "note": "a bill before any order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\norder roti 1000\nghee 1\norder rice 1000\nghee 2\n",
+          "note": "largest quantity"
+        },
+        {
+          "input": "3\norder roti 5\norder roti 6\norder roti 12\n",
+          "note": "the free roti begins at six"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\norder roti 6\norder roti 6\nghee 2\nbill 1\n",
+          "note": "two equal orders, ghee on one"
+        },
+        {
+          "input": "4\norder Roti 2\norder idli 1\norder chai 1\nbill 2\n",
+          "note": "unknown words and capital letters take no token"
+        },
+        {
+          "input": "4\norder rice 1\nghee 1\nghee 1\nghee 1\n",
+          "note": "ghee many times"
+        },
+        {
+          "input": "3\norder chai 3\nghee 2\nbill 2\n",
+          "note": "no token just past the last"
+        },
+        {
+          "input": "3\norder chai 7\nghee 1\nbill 1\n",
+          "note": "chai stays the same after ghee"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\norder pizza 2\nghee 1\nbill 1\n",
+          "note": "nothing is ever sold"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          "same"
+        ],
+        [
+          7,
+          10,
+          "same"
+        ],
+        [
+          8,
+          11,
+          "same"
+        ],
+        [
+          9,
+          8,
+          "odd"
+        ],
+        [
+          10,
+          10,
+          "odd"
+        ],
+        [
+          11,
+          12,
+          "odd"
+        ],
+        [
+          12,
+          5,
+          "none"
+        ],
+        [
+          13,
+          8,
+          "none"
+        ],
+        [
+          14,
+          12,
+          "many"
+        ],
+        [
+          15,
+          15,
+          "many"
+        ],
+        [
+          16,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          25,
+          "same"
+        ],
+        [
+          18,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          61990,
+          "mix"
+        ],
+        [
+          22,
+          61980,
+          "big"
+        ],
+        [
+          23,
+          61970,
+          "many"
+        ],
+        [
+          24,
+          61960,
+          "same"
+        ],
+        [
+          25,
+          61950,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "oneplate"
+        ],
+        [
+          32,
+          99999,
+          "oneplate"
+        ],
+        [
+          33,
+          99000,
+          "oneplate"
+        ],
+        [
+          34,
+          100000,
+          "oneplate"
+        ],
+        [
+          35,
+          95000,
+          "oneplate"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The program only knows `Plate`. Which class to build is decided from the word, in one place.",
+    "Each call of `make` must use `new`: two plates of the same kind can have different ghee.",
+    "Keep the price in a field of the plate and add to it inside `ghee()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Remember every ghee call in a list and add the whole list again each time a price is asked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "The factory builds a new object for each order, and each object keeps its own price, so every command takes constant time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a factory method give you?",
+    "back": "One place that turns a word or a setting into the right class; the caller works only with the interface."
+  },
+  "related": [
+    "java-film-diary-of-shots",
+    "java-restaurant-table-offers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka plate counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `order kind qty`, `ghee t` ya `bill t` hai, jahan `t` token number hai.",
+      "output_format": "Har command ki ek line. `order` ke liye token aur daam, ya `no item`. `ghee` ke liye naya daam, ya `no ghee`. `bill` ke liye daam. Jo token abhi diya hi nahi gaya, uske `ghee` ya `bill` par `no token`.",
+      "constraints": "- `1 ≤ q ≤ 100000`\n- `1 ≤ qty ≤ 1000`\n- `1 ≤ t ≤ 100000`\n- `kind` zyada se zyada 10 letters ka word hai; capital aur small letters alag hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, isliye kuch na kuch print hota hai."
+      },
+      "hints": [
+        "Program sirf `Plate` ko jaanta hai. Kaunsi class banani hai ye word dekh kar ek hi jagah tay hota hai.",
+        "`make` ki har call mein `new` hona chahiye: ek hi kind ki do plates par alag ghee ho sakta hai.",
+        "Daam plate ki field mein rakho aur `ghee()` ke andar usme jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ghee call list mein yaad rakho aur har baar daam poochhne par poori list dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Factory har order ke liye naya object banati hai aur har object apna daam rakhta hai, isliye har command constant time leti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhe roti ka daam paanch roti jitna, 35. Ghee chhe rotis ke liye 2-2 jodta hai, to 47. Chai par ghee nahi lagta, aur dosa bikta nahi."
+            },
+            {
+              "explanation": "Plate 1 par ghee lagne se plate 2 nahi badalti. Token 5 kabhi diya hi nahi gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Factory method se kya milta hai?",
+        "back": "Ek hi jagah jo word ya setting se sahi class banati hai; caller sirf interface ke saath kaam karta hai."
+      }
+    }
+  }
+}

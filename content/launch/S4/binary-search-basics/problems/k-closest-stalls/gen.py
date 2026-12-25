@@ -19,6 +19,8 @@
 #   left   - before the first stall
 #   right  - after the last stall
 #   far    - anywhere in 1..10^9
+#   outside - before the first stall or after the last one
+#   gap    - around the middle of the widest empty stretch (the chosen window is lopsided)
 import random
 import sys
 
@@ -47,7 +49,15 @@ else:
     raise SystemExit("unknown vmode " + vmode)
 
 
+wide = max(range(n - 1), key=lambda i: a[i + 1] - a[i]) if n > 1 else 0
+
+
 def where():
+    if xmode == "outside":
+        return rng.randint(1, a[0]) if rng.random() < 0.5 else rng.randint(a[-1], V)
+    if xmode == "gap" and n > 1:
+        l, r = a[wide], a[wide + 1]
+        return rng.choice([(l + r) // 2, (l + r + 1) // 2, rng.randint(l, r), l + 1, r - 1])
     if xmode == "on":
         return rng.choice(a)
     if xmode == "tie" and n > 1:

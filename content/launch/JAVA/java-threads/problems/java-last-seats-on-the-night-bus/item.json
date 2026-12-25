@@ -1,0 +1,517 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-last-seats-on-the-night-bus",
+  "version": 1,
+  "title": "The last seats of the night bus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "threads",
+      "synchronization"
+    ],
+    "patterns": [
+      "synchronized",
+      "race-condition",
+      "check-then-act"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic check-then-act race, fixed with a lock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `seats` and `q`. Each of the next `q` lines is one of: `1 k` (one counter books `k`), `2 k` (cancel `k`), or `3 m k` (`m` counters each book `k` at the same moment).",
+  "output_format": "For `1` and `2`: `yes` or `no`, then the free seats. For `3`: the number of counters that got their seats, then the free seats.",
+  "constraints": "- `1 ≤ seats ≤ 200000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ k ≤ 200000`\n- `2 ≤ m ≤ 4`, at most `100` lines of kind `3`",
+  "constraints_structured": [
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 4
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-lock.java"
+      },
+      "expect": "WA",
+      "why": "Without a lock, all counters pass the check before any of them takes its seats."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-locks-only-the-update.java"
+      },
+      "expect": "WA",
+      "why": "Only the subtraction is locked; the check happens outside, so it is already out of date."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-new-lock-each-time.java"
+      },
+      "expect": "WA",
+      "why": "Every call locks a new object, so no thread ever waits for another."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-seat-map-scan.java"
+      },
+      "expect": "TLE",
+      "why": "Counts the free seats on a seat map for every request, which is far too slow for a large bus."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n3 2 2\n3 3 1\n2 4\n",
+          "expected": "2 1\n1 0\nyes 4\n",
+          "explanation": "Two counters take 2 seats each, leaving 1. Then three counters want that one seat and only one gets it. Then 4 seats are cancelled."
+        },
+        {
+          "input": "4 3\n1 3\n1 2\n2 4\n",
+          "expected": "yes 1\nno 1\nno 1\n",
+          "explanation": "Only 1 seat is left for a request of 2, and only 3 seats are booked, so 4 cannot be cancelled."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one seat, one booking"
+        },
+        {
+          "input": "1 1\n3 2 1\n",
+          "note": "one seat, two counters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "200000 2\n3 4 200000\n3 2 1\n",
+          "note": "the whole bus at once"
+        },
+        {
+          "input": "10 3\n1 11\n3 4 11\n2 1\n",
+          "note": "more than the bus holds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1\n3 4 2\n",
+          "note": "room for exactly all counters"
+        },
+        {
+          "input": "7 1\n3 4 2\n",
+          "note": "room for all but one"
+        },
+        {
+          "input": "3 2\n1 3\n3 3 1\n",
+          "note": "full bus, then a rush"
+        },
+        {
+          "input": "4 4\n1 4\n2 2\n3 4 2\n3 2 2\n",
+          "note": "cancel then fight for it"
+        },
+        {
+          "input": "5 2\n2 1\n3 2 3\n",
+          "note": "cancel on an empty bus"
+        },
+        {
+          "input": "9 4\n3 2 2\n3 2 2\n3 2 2\n3 2 2\n",
+          "note": "rush after rush"
+        },
+        {
+          "input": "6 3\n1 6\n2 6\n3 3 4\n",
+          "note": "cancel exactly what is booked"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 3\n3 2 3\n2 2\n",
+          "note": "nothing ever sells"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          6,
+          "tight"
+        ],
+        [
+          5,
+          10,
+          8,
+          "tight"
+        ],
+        [
+          6,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          9,
+          9,
+          "calm"
+        ],
+        [
+          8,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          7,
+          "tight"
+        ],
+        [
+          10,
+          12,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          10,
+          "tight"
+        ],
+        [
+          12,
+          15,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          10,
+          "calm"
+        ],
+        [
+          14,
+          6,
+          5,
+          "tight"
+        ],
+        [
+          15,
+          11,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          13,
+          8,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          10,
+          "tight"
+        ],
+        [
+          18,
+          30,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200000,
+          50000,
+          "calm"
+        ],
+        [
+          22,
+          200000,
+          40000,
+          "mix"
+        ],
+        [
+          23,
+          100,
+          2000,
+          "mix"
+        ],
+        [
+          24,
+          200000,
+          200,
+          "tight"
+        ],
+        [
+          25,
+          1000,
+          3000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200000,
+          60000,
+          "calm"
+        ],
+        [
+          32,
+          200000,
+          59000,
+          "calm"
+        ],
+        [
+          33,
+          200000,
+          60000,
+          "mix"
+        ],
+        [
+          34,
+          5,
+          200,
+          "tight"
+        ],
+        [
+          35,
+          3,
+          200,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two threads can both see the same free seats before either of them takes one.",
+    "The check and the update must happen as one step that no other thread can enter.",
+    "Make `book` and `cancel` `synchronized`; one number is enough to remember the free seats."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * seats)",
+      "space": "O(seats)",
+      "summary": "Keep a seat map and count the free seats one by one inside a lock; correct, but each request walks the whole bus."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "One number for the free seats; book, cancel and left are synchronized, so checking and taking happen as one step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can a check followed by an update go wrong with threads, and how do you fix it?",
+    "back": "Another thread can change the value between them. Put both inside one `synchronized` block or method on the same object."
+  },
+  "related": [
+    "java-speed-guns-one-board",
+    "java-depot-fare-boxes-in-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Night bus ki aakhri seats",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `seats` aur `q` hain. Agli `q` lines mein se har ek hai: `1 k` (ek counter `k` book karta hai), `2 k` (cancel `k`), ya `3 m k` (`m` counters ek hi pal mein `k` book karte hain).",
+      "output_format": "`1` aur `2` ke liye: `yes` ya `no`, phir khali seats. `3` ke liye: kitne counters ko seats milin, phir khali seats.",
+      "constraints": "- `1 ≤ seats ≤ 200000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ k ≤ 200000`\n- `2 ≤ m ≤ 4`, at most `100` lines of kind `3`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "Do threads kisi ke lene se pehle ek hi khali seats dekh sakte hain.",
+        "Check aur update ek aisa step hona chahiye jisme doosra thread na ghus sake.",
+        "`book` aur `cancel` ko `synchronized` banao; khali seats yaad rakhne ke liye ek number kaafi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Seat map rakho aur lock ke andar khali seats ek ek karke gino; sahi, par har request poori bus par chalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khali seats ke liye ek number; book, cancel aur left synchronized hain, to check aur lena ek hi step ban jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do counters 2 seats lete hain, 1 bachti hai. Phir teen counters wahi ek seat chahte hain aur sirf ek ko milti hai. Phir 4 seats cancel hoti hain."
+            },
+            {
+              "explanation": "2 ki request ke liye sirf 1 seat bachi hai, aur sirf 3 booked hain, isliye 4 cancel nahi ho sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Threads mein check ke baad update kyun bigad sakta hai, aur fix kya hai?",
+        "back": "Beech mein doosra thread value badal sakta hai. Dono ko ek hi object ke ek `synchronized` block ya method mein rakho."
+      }
+    }
+  }
+}

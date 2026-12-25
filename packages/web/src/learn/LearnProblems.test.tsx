@@ -86,6 +86,22 @@ describe("the problems bank", () => {
     expect(within(quizzes).queryByRole("progressbar")).toBeNull();
   });
 
+  it("leaves a study plan's track and the mocks' out of the sheets, with the way to every plan beside them while that screen is on", async () => {
+    const track = (slug: string, title: string) => ({ slug, title, description: "", modules: 1, items: 2, done: 0 });
+    api.routes["GET /practice/demo/tracks"] = () => ({ body: { tracks: [track("dsa", "DSA for placements"), track("plan-first-fifty", "First fifty"), track("company-mocks", "Company mocks")] } });
+    const withOn = (on: readonly string[]) => ({ ...DEFAULT_LEARN_CONFIG, screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: on.includes(s.id) ? "on" : s.state })) });
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withOn(["practice", "study-plans"]) });
+    at("/practice");
+    const first = renderLearn(SITE, { launch: "switch" });
+    const sheets = await screen.findByRole("region", { name: en(PB.sheets) });
+    expect(within(sheets).getAllByRole("listitem")).toHaveLength(1);
+    expect(within(sheets).getByRole("link", { name: "All study plans" })).toHaveAttribute("href", `/practice/${SITE}/study-plans`);
+    first.unmount();
+    api.routes["GET /practice/demo/learn-config"] = () => ({ body: withOn(["practice"]) });
+    renderLearn(SITE, { launch: "switch" });
+    expect(within(await screen.findByRole("region", { name: en(PB.sheets) })).queryByRole("link", { name: "All study plans" })).toBeNull();
+  });
+
   it("lists the sheets and the problems with the learner's standing in words, 50 to a page", async () => {
     at("/practice");
     const { container } = renderLearn();

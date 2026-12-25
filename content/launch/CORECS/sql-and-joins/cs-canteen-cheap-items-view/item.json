@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-canteen-cheap-items-view",
+  "version": 1,
+  "title": "A view after the table changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "view"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A canteen table `item` holds:\n\n| name | price |\n|---|---|\n| chai | 15 |\n| samosa | 20 |\n| juice | 40 |\n| thali | 90 |\n\nThese statements then run in order:\n\n```sql\nCREATE VIEW cheap AS SELECT * FROM item WHERE price <= 50;\nINSERT INTO item VALUES ('biscuit', 10), ('lassi', 35);\nUPDATE item SET price = 60 WHERE name = 'samosa';\nSELECT COUNT(*) FROM cheap;\n```\n\n`cheap` is an ordinary (not materialized) view. What does the last query print?",
+  "options": [
+    "4",
+    "3",
+    "5",
+    "6"
+  ],
+  "correct": 0,
+  "explanation": "An ordinary view stores only its query, not rows. Each time it is read, the query runs on the **current** table.\n\nAt the time of the SELECT:\n\n1. chai 15, juice 40, biscuit 10 and lassi 35 satisfy `price <= 50`.\n2. samosa is now 60, so it is no longer in the view.\n3. thali at 90 never was.\n\nThe count is **4**.\n\n\"3\" is what a snapshot taken at creation would give; a materialized view behaves like that until it is refreshed. \"5\" forgets that an update can move a row out of a view. \"6\" counts `item` itself and skips the view's condition.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought the view stores the rows that existed when it was created"
+    },
+    {
+      "option": 2,
+      "mistake": "added the new items but left samosa in the view after its price rose"
+    },
+    {
+      "option": 3,
+      "mistake": "counted the whole table, ignoring the view's WHERE"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.executescript('''CREATE TABLE item(name TEXT, price INT);\nINSERT INTO item VALUES ('chai',15),('samosa',20),('juice',40),('thali',90);\nCREATE VIEW cheap AS SELECT * FROM item WHERE price <= 50;\nINSERT INTO item VALUES ('biscuit',10),('lassi',35);\nUPDATE item SET price = 60 WHERE name = 'samosa';''')\nprint(json.dumps({\"answer\": str(db.execute('SELECT COUNT(*) FROM cheap').fetchone()[0])}))\n",
+  "revision_card": {
+    "front": "Does an ordinary view keep its own rows?",
+    "back": "No. It stores the query and reads the current table every time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Table badalne ke baad view",
+      "stem": "Canteen ki table `item` me ye data hai:\n\n| name | price |\n|---|---|\n| chai | 15 |\n| samosa | 20 |\n| juice | 40 |\n| thali | 90 |\n\nPhir ye statements is kram me chalte hain:\n\n```sql\nCREATE VIEW cheap AS SELECT * FROM item WHERE price <= 50;\nINSERT INTO item VALUES ('biscuit', 10), ('lassi', 35);\nUPDATE item SET price = 60 WHERE name = 'samosa';\nSELECT COUNT(*) FROM cheap;\n```\n\n`cheap` ek saadharan view hai (materialized nahi). Aakhri query kya print karti hai?",
+      "options": [
+        "4",
+        "3",
+        "5",
+        "6"
+      ],
+      "explanation": "Saadharan view sirf apni query save karta hai, rows nahi. Har baar padhne par query **abhi ki** table par chalti hai.\n\nSELECT ke samay:\n\n1. chai 15, juice 40, biscuit 10 aur lassi 35 `price <= 50` poora karte hain.\n2. samosa ab 60 ka hai, isliye view me nahi raha.\n3. 90 wali thali kabhi thi hi nahi.\n\nCount **4** hai.\n\n\"3\" creation ke samay ke snapshot ka jawab hota; materialized view refresh hone tak aisa hi karta hai. \"5\" bhool jaata hai ki update kisi row ko view se bahar kar sakta hai. \"6\" seedha `item` ginta hai aur view ki condition chhod deta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki view banne ke samay ki rows save kar leta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "naye items jode par daam badhne ke baad bhi samosa ko view me rakha"
+        },
+        {
+          "option": 3,
+          "mistake": "view ka WHERE chhodkar poori table gin li"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya saadharan view apni rows rakhta hai?",
+        "back": "Nahi. Wo query save karta hai aur har baar abhi ki table padhta hai."
+      }
+    }
+  }
+}

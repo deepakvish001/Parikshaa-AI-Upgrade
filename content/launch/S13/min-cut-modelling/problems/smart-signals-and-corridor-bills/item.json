@@ -1,0 +1,988 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smart-signals-and-corridor-bills",
+  "version": 1,
+  "title": "Smart signals and corridor bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2430,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow",
+      "min-cut"
+    ],
+    "patterns": [
+      "concave-count-cost",
+      "helper-node-per-bend",
+      "two-label-min-cut"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of traffic signals in shared corridors with our own numbers and tests; writing a concave cost as a sum of capped lines is a classic idea, here built into a minimum cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `t_1 ... t_n` and the third line has `s_1 ... s_n`. Then come two lines per corridor. The first has `z` and then its `z` signals. The second has the `z + 1` prices `g_0 ... g_z`.",
+  "output_format": "Print one integer: the smallest total.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `0 ≤ q ≤ 30`\n- `1 ≤ z ≤ min(n, 20)`\n- `0 ≤ t_i, s_i, g_k ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "z",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no corridor, every signal simply takes its cheaper type."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-switches-one-signal-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Starts with the cheaper type of every signal and switches single signals while the total falls. Several signals must often switch together before the bill falls."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-switches-a-signal-or-a-corridor.py"
+      },
+      "expect": "WA",
+      "why": "Switches single signals and also sets whole corridors to timer or to smart while the total falls. Overlapping corridors still leave it in a local best."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cap-counted-from-the-other-end.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives the helper node the price of the signals after the bend, z - j, in place of the j signals before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-a-falling-bill-counts-as-flat.java"
+      },
+      "expect": "WA",
+      "why": "Uses 0 for the last slope when the bill falls at the end, so the reward for the last smart signals is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-bends-in-32-bits.java"
+      },
+      "expect": "WA",
+      "why": "Computes the bend and its capacity with int, but a bend times its place can be about 2 · 10^10."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-choice.py"
+      },
+      "expect": "TLE",
+      "why": "Goes through all 2^n choices, which never ends for 100 signals."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n4 6 3 7\n2 3 4 1\n4 1 2 3 4\n0 9 12 13 8\n3 2 3 4\n4 8 9 3\n",
+          "expected": "21\n",
+          "explanation": "Make all four signals smart: 2 + 3 + 4 + 1 = 10, and the bills are 8 and 3. The total is 21. All timers cost 20 + 0 + 4 = 24. If only signal 3 stays a timer, the bills are 13 and 9 and the total is 31."
+        },
+        {
+          "input": "3 3\n7 1 4\n2 6 1\n2 1 2\n1 2 3\n2 2 3\n0 3 1\n2 1 3\n2 4 5\n",
+          "expected": "13\n",
+          "explanation": "Only signal 1 becomes smart: 2 + 1 + 4 = 7, and the bills are 2, 0 and 4. The total is 13. With signals 1 and 3 smart it is 4 + 2 + 3 + 5 = 14."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n7\n3\n",
+          "note": "one signal, no corridor"
+        },
+        {
+          "input": "1 1\n5\n4\n1 1\n0 3\n",
+          "note": "one signal in a corridor of its own"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0\n1 9 5 5\n9 1 5 6\n",
+          "note": "no corridor at all"
+        },
+        {
+          "input": "2 1\n3 3\n2 5\n2 1 2\n4 5 6\n",
+          "note": "a corridor of two with a straight price list"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n5 5 5 5\n5 5 5 5\n4 1 2 3 4\n3 9 11 9 0\n",
+          "note": "only a joint switch pays"
+        },
+        {
+          "input": "3 1\n0 0 0\n4 4 4\n3 1 2 3\n20 20 20 5\n",
+          "note": "the last slope is a large reward"
+        },
+        {
+          "input": "3 1\n9 9 9\n4 4 4\n3 1 2 3\n0 10 10 10\n",
+          "note": "the bend is at the first signal"
+        },
+        {
+          "input": "3 2\n1 4 9\n9 4 1\n2 1 2\n0 5 6\n2 2 3\n6 5 0\n",
+          "note": "two corridors pull one signal to different sides"
+        },
+        {
+          "input": "3 2\n6 6 1\n2 2 3\n3 1 2 3\n0 4 5 3\n3 3 2 1\n0 4 5 3\n",
+          "note": "the same corridor twice"
+        },
+        {
+          "input": "2 1\n0 0\n0 0\n2 2 1\n0 0 0\n",
+          "note": "all prices and costs are zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1000000000 1000000000 1000000000 1000000000\n1000000000 1000000000 1000000000 1000000000\n4 1 2 3 4\n1000000000 1000000000 1000000000 1000000000 1000000000\n4 1 2 3 4\n1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the total passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          3,
+          9,
+          "any"
+        ],
+        [
+          2,
+          4,
+          3,
+          4,
+          9,
+          "any"
+        ],
+        [
+          3,
+          5,
+          3,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          4,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          5,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          5,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          7,
+          9,
+          6,
+          7,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          10,
+          6,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          3,
+          5,
+          20,
+          "hump"
+        ],
+        [
+          10,
+          7,
+          4,
+          6,
+          30,
+          "hump"
+        ],
+        [
+          11,
+          9,
+          5,
+          8,
+          40,
+          "hump"
+        ],
+        [
+          12,
+          5,
+          3,
+          5,
+          20,
+          "cap"
+        ],
+        [
+          13,
+          7,
+          4,
+          6,
+          30,
+          "cap"
+        ],
+        [
+          14,
+          9,
+          5,
+          8,
+          40,
+          "cap"
+        ],
+        [
+          15,
+          5,
+          3,
+          5,
+          20,
+          "fall"
+        ],
+        [
+          16,
+          8,
+          4,
+          7,
+          30,
+          "fall"
+        ],
+        [
+          17,
+          5,
+          2,
+          5,
+          20,
+          "drop"
+        ],
+        [
+          18,
+          7,
+          3,
+          6,
+          30,
+          "drop"
+        ],
+        [
+          19,
+          9,
+          4,
+          8,
+          40,
+          "drop"
+        ],
+        [
+          20,
+          6,
+          3,
+          6,
+          30,
+          "line"
+        ],
+        [
+          21,
+          6,
+          3,
+          4,
+          40,
+          "pull"
+        ],
+        [
+          22,
+          8,
+          4,
+          5,
+          40,
+          "pull"
+        ],
+        [
+          23,
+          10,
+          5,
+          6,
+          60,
+          "pull"
+        ],
+        [
+          24,
+          8,
+          4,
+          4,
+          30,
+          "ring"
+        ],
+        [
+          25,
+          10,
+          5,
+          6,
+          40,
+          "ring"
+        ],
+        [
+          26,
+          7,
+          3,
+          7,
+          30,
+          "full"
+        ],
+        [
+          27,
+          10,
+          4,
+          9,
+          60,
+          "full"
+        ],
+        [
+          28,
+          11,
+          8,
+          5,
+          100,
+          "mix"
+        ],
+        [
+          29,
+          6,
+          4,
+          6,
+          1000000000,
+          "mix"
+        ],
+        [
+          30,
+          8,
+          6,
+          6,
+          3,
+          "any"
+        ],
+        [
+          31,
+          6,
+          3,
+          6,
+          40,
+          "tent"
+        ],
+        [
+          32,
+          9,
+          5,
+          8,
+          60,
+          "tent"
+        ],
+        [
+          33,
+          10,
+          3,
+          10,
+          1000000000,
+          "tent"
+        ],
+        [
+          34,
+          10,
+          6,
+          4,
+          60,
+          "pull"
+        ],
+        [
+          35,
+          11,
+          7,
+          4,
+          60,
+          "pull"
+        ],
+        [
+          36,
+          10,
+          5,
+          7,
+          60,
+          "tent"
+        ],
+        [
+          37,
+          11,
+          6,
+          7,
+          80,
+          "tent"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          30,
+          20,
+          1000000000,
+          "any"
+        ],
+        [
+          42,
+          100,
+          30,
+          20,
+          1000000000,
+          "mix"
+        ],
+        [
+          43,
+          100,
+          30,
+          20,
+          1000000000,
+          "hump"
+        ],
+        [
+          44,
+          100,
+          30,
+          20,
+          1000000000,
+          "ring"
+        ],
+        [
+          45,
+          100,
+          30,
+          12,
+          1000000,
+          "mix"
+        ],
+        [
+          46,
+          60,
+          30,
+          20,
+          1000000000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100,
+          30,
+          20,
+          1000000000,
+          "pull"
+        ],
+        [
+          52,
+          60,
+          30,
+          15,
+          1000000000,
+          "pull"
+        ],
+        [
+          53,
+          100,
+          30,
+          20,
+          1000000000,
+          "drop"
+        ],
+        [
+          54,
+          40,
+          20,
+          20,
+          1000000000,
+          "full"
+        ],
+        [
+          55,
+          100,
+          30,
+          20,
+          1000,
+          "full"
+        ],
+        [
+          56,
+          20,
+          30,
+          20,
+          1000000000,
+          "full"
+        ],
+        [
+          57,
+          100,
+          30,
+          20,
+          1000000000,
+          "cap"
+        ],
+        [
+          58,
+          100,
+          15,
+          20,
+          1000000000,
+          "pull"
+        ],
+        [
+          59,
+          50,
+          30,
+          10,
+          1000000000,
+          "ring"
+        ],
+        [
+          60,
+          100,
+          30,
+          20,
+          1000000000,
+          "fall"
+        ],
+        [
+          61,
+          22,
+          30,
+          20,
+          1000000000,
+          "pull"
+        ],
+        [
+          62,
+          100,
+          30,
+          20,
+          1000000000,
+          "tent"
+        ],
+        [
+          63,
+          40,
+          30,
+          20,
+          1000000000,
+          "tent"
+        ],
+        [
+          64,
+          25,
+          6,
+          20,
+          1000000000,
+          "tent"
+        ],
+        [
+          65,
+          100,
+          30,
+          6,
+          1000000000,
+          "pull"
+        ],
+        [
+          66,
+          60,
+          30,
+          8,
+          1000000000,
+          "tent"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In a cut every signal is on one side. A cost per signal is easy. Which bills that depend on a count can one helper node make?",
+    "A helper node chooses the cheaper of two bills: w for each smart signal, or w · j once. That is w · min(k, j), a line that turns flat at j.",
+    "A price list that bends only downward is a straight line plus such capped lines, one for each bend. The size of the bend at j is w, and the last slope is the straight line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · (n + total z))",
+      "space": "O(n + total z)",
+      "summary": "Try all 2^n choices of timer or smart and add up the costs and the bills."
+    },
+    {
+      "name": "optimal",
+      "time": "one flow on n + Σz nodes and Σz² edges",
+      "space": "O(n + Σz²)",
+      "summary": "Split every price list into its last slope, which goes to the signals, and one helper node for each bend. One minimum cut gives the total."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "smart-signals-and-corridor-bil-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first price list has three bends and the second has two. Five helper nodes are built, and the answer is 21.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "j",
+          "w",
+          "z",
+          "price",
+          "slope",
+          "own",
+          "base"
+        ],
+        "steps": {
+          "bend": {
+            "caption": "At {j} smart signals the growth falls from {price[j] - price[j - 1]} to {price[j + 1] - price[j]}. This bend of size {w} gets a helper node with cap {w} · {j} = {w * j}.",
+            "focus": {
+              "layer": "price",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the cheapest cut plus the fixed part."
+        },
+        "view": [
+          {
+            "id": "price",
+            "layer": "array",
+            "label": "the price list of this corridor",
+            "value": "price"
+          },
+          {
+            "id": "own",
+            "layer": "array",
+            "label": "smart cost of each signal with the last slopes added (index 0 is not used)",
+            "value": "own"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "w",
+              "slope",
+              "base"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node picks 0 or 1. A group pays g(number of ones), and g bends only downward. How does this fit into a minimum cut?",
+    "back": "g(k) = g(0) + (last slope) · k + sum over bends j of w_j · min(k, j), with w_j = 2g(j) - g(j-1) - g(j+1). Each capped line is one helper node: v → helper with w, helper → sink with w · j."
+  },
+  "related": [
+    "timer-or-sensor-at-every-junction",
+    "card-gates-qr-gates-and-staff-passes",
+    "last-trains-after-the-final"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Smart signals aur corridor ke bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `t_1 ... t_n` aur teesri line me `s_1 ... s_n` hain. Phir har corridor ki do lines hain. Pehli me `z` aur phir uske `z` signals hain. Doosri me `z + 1` prices `g_0 ... g_z` hain.",
+      "output_format": "Ek integer print karo: sabse chhota total.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `0 ≤ q ≤ 30`\n- `1 ≤ z ≤ min(n, 20)`\n- `0 ≤ t_i, s_i, g_k ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi corridor na ho to har signal bas apna sasta type leta hai."
+      },
+      "hints": [
+        "Cut me har signal ek side par hota hai. Har signal ka apna kharch aasan hai. Ginti par depend karne wala kaunsa bill ek helper node bana sakta hai?",
+        "Helper node do bills me se sasta chunta hai: har smart signal ka w, ya ek baar me w · j. Ye w · min(k, j) hai, yaani line jo j par flat ho jaati hai.",
+        "Jo price list sirf neeche ki taraf mudti hai, wo ek seedhi line aur aisi capped lines ka sum hai, har mod ke liye ek. j par mod ka size w hai, aur aakhri slope seedhi line hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Timer ya smart ki saari 2^n choices try karo aur kharch aur bills jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har price list ko uske aakhri slope me, jo signals par jaata hai, aur har mod ke ek helper node me baanto. Ek minimum cut total deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaaron signals smart banao: 2 + 3 + 4 + 1 = 10, aur bills 8 aur 3 hain. Total 21 hai. Saare timers ka kharch 20 + 0 + 4 = 24 hai. Agar sirf signal 3 timer rahe, to bills 13 aur 9 hain aur total 31 hai."
+            },
+            {
+              "explanation": "Sirf signal 1 smart banta hai: 2 + 1 + 4 = 7, aur bills 2, 0 aur 4 hain. Total 13 hai. Signals 1 aur 3 smart hon to 4 + 2 + 3 + 5 = 14 aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smart-signals-and-corridor-bil-run",
+          "alt": "Pehla sample. Pehli price list me teen mod hain aur doosri me do. Paanch helper nodes bante hain, aur jawab 21 hai.",
+          "data": {
+            "steps": {
+              "bend": {
+                "caption": "{j} smart signals par badhat {price[j] - price[j - 1]} se {price[j + 1] - price[j]} ho jaati hai. {w} size ke is mod ko helper node milta hai, cap {w} · {j} = {w * j}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse sasta cut aur fixed hissa."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node 0 ya 1 chunta hai. Group g(ones ki ginti) deta hai, aur g sirf neeche ki taraf mudta hai. Ye minimum cut me kaise aayega?",
+        "back": "g(k) = g(0) + (aakhri slope) · k + har mod j ke w_j · min(k, j) ka sum, jahan w_j = 2g(j) - g(j-1) - g(j+1). Har capped line ek helper node hai: v → helper par w, helper → sink par w · j."
+      }
+    }
+  }
+}

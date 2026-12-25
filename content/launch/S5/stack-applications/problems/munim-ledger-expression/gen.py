@@ -6,6 +6,8 @@
 #   big     9-digit numbers and many '*' (values must be taken mod 10^9 + 7 at every step)
 #   deep    each expression is one deep chain of brackets: -(1+(2*-(3-(4...))))
 #   pairs   each expression is many small bracket pairs side by side: (12-5)*(3+4)-(8*-2)...
+#   close   small brackets followed by "-": (3)-4, so a minus after ")" must be binary
+#   minus   runs of many minus signs: 5----3, -(---2), where an odd or even count decides the sign
 # The output is built with a loop, never by recursion, so deep expressions are safe to make.
 import random
 import sys
@@ -96,6 +98,32 @@ def make_pairs(target):
     return "".join(parts)
 
 
+def make_close(target):
+    parts, length = [], 0
+    while True:
+        piece = "(" + number() + rng.choice(["", "+" + number(), "*" + number()]) + ")"
+        parts.append(piece)
+        length += len(piece) + 1
+        if length + 30 > target:
+            break
+        parts.append(rng.choice(["-", "-", "-", "+", "*"]))
+    return "".join(parts)
+
+
+def make_minus(target):
+    parts, length = [], 0
+    while True:
+        piece = "-" * rng.randint(0, 6) + number()
+        if rng.random() < 0.2:
+            piece = "-" * rng.randint(1, 3) + "(" + piece + ")"
+        parts.append(piece)
+        length += len(piece) + 1
+        if length + 30 > target:
+            break
+        parts.append(rng.choice("+-*"))
+    return "".join(parts)
+
+
 lines = [str(t)]
 each = max(1, total // t)
 used = 0
@@ -105,6 +133,10 @@ for q in range(t):
     while True:
         if mode == "deep":
             e = make_deep(target)
+        elif mode == "close":
+            e = make_close(target)
+        elif mode == "minus":
+            e = make_minus(target)
         elif mode == "pairs":
             e = make_pairs(target)
         else:

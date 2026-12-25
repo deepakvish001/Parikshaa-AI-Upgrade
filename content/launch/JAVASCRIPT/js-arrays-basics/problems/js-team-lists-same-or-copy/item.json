@@ -1,0 +1,501 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-team-lists-same-or-copy",
+  "version": 1,
+  "title": "Same list or a copy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "arrays"
+    ],
+    "patterns": [
+      "references",
+      "splice",
+      "spread-syntax",
+      "shallow-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of tracking which names refer to one array.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Five lines give the lists of `a` to `e`: a count and then that many names. The next line holds `q`. Then `q` commands follow, one a line.",
+  "output_format": "`q` lines with a length each. Then five lines: the name, the first name sharing its array, the number of items and the items.",
+  "constraints": "- `0 ≤ count ≤ 10` at the start, names are 1 to 8 English letters\n- `0 ≤ q ≤ 300`\n- `-100 ≤ i ≤ 100`, `0 ≤ k ≤ 100`\n- no list ever holds more than `100` items",
+  "constraints_structured": [
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list is printed with the count `0` and no items."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-add-makes-new-array.js"
+      },
+      "expect": "WA",
+      "why": "Spreading into a new array for add breaks the sharing, so the other names do not see the new item."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-cut-with-slice.js"
+      },
+      "expect": "WA",
+      "why": "slice only reads, so the items stay in the source list."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-join-pushes-into-first.js"
+      },
+      "expect": "WA",
+      "why": "Pushing into the list of y changes it for every name that refers to it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 Anu Dev\n0\n0\n0\n0\n2\ncopy b a\nadd b Om\n",
+          "expected": "2\n3\na a 2 Anu Dev\nb b 3 Anu Dev Om\nc c 0\nd d 0\ne e 0\n",
+          "explanation": "`b` is a copy, so adding to it leaves `a` with two players. Every list is its own."
+        },
+        {
+          "input": "3 Anu Dev Jai\n1 Om\n0\n0\n0\n4\nsame c a\nadd c Mira\ncut d a -2 1\njoin e a b\n",
+          "expected": "3\n4\n1\n4\na a 3 Anu Dev Mira\nb b 1 Om\nc a 3 Anu Dev Mira\nd d 1 Jai\ne e 4 Anu Dev Mira Om\n",
+          "explanation": "`c` and `a` are one array, so `Mira` and the cut show in both. The cut takes the second item from the end, `Jai`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n0\n0\n0\n0\n0\n",
+          "note": "all empty, no command"
+        },
+        {
+          "input": "0\n0\n0\n0\n0\n1\ncut a b 0 1\n",
+          "note": "cut from an empty list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 Anu Bala Dev\n0\n0\n0\n0\n2\ncut b a -100 2\ncut c a 100 5\n",
+          "note": "a start far before the beginning"
+        },
+        {
+          "input": "3 Anu Bala Dev\n0\n0\n0\n0\n2\ncut b a 1 0\ncut c a 0 100\n",
+          "note": "take nothing and take all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 Anu Bala Dev\n0\n0\n0\n0\n3\nsame b a\ncut a a 0 1\nadd b Om\n",
+          "note": "cut into the same name while another shares it"
+        },
+        {
+          "input": "2 Jai Om\n0\n0\n0\n0\n3\nsame b a\njoin c a b\nadd a Dev\n",
+          "note": "join a list with itself"
+        },
+        {
+          "input": "1 Anu\n0\n0\n0\n0\n4\nsame b a\ncopy c b\nadd c Om\nadd b Jai\n",
+          "note": "same then copy then change"
+        },
+        {
+          "input": "1 Anu\n1 Bala\n0\n0\n0\n3\nsame c a\nsame a b\nadd c Dev\n",
+          "note": "a name moves away from a shared list"
+        },
+        {
+          "input": "1 Anu\n1 Bala\n0\n0\n0\n3\nsame c a\njoin a a b\nadd c Om\n",
+          "note": "join into one of its own sources"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 Mira\n0\n0\n0\n0\n4\nsame b a\nsame c b\nsame d c\nsame e d\n",
+          "note": "five names, one array"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          "share"
+        ],
+        [
+          3,
+          3,
+          4,
+          "cuts"
+        ],
+        [
+          4,
+          3,
+          5,
+          "joins"
+        ],
+        [
+          5,
+          3,
+          4,
+          "empty"
+        ],
+        [
+          6,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          6,
+          "share"
+        ],
+        [
+          8,
+          5,
+          5,
+          "cuts"
+        ],
+        [
+          9,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          8,
+          "share"
+        ],
+        [
+          11,
+          1,
+          6,
+          "joins"
+        ],
+        [
+          12,
+          6,
+          7,
+          "cuts"
+        ],
+        [
+          13,
+          3,
+          8,
+          "empty"
+        ],
+        [
+          14,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          9,
+          "share"
+        ],
+        [
+          16,
+          5,
+          8,
+          "joins"
+        ],
+        [
+          17,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          18,
+          8,
+          6,
+          "cuts"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          10,
+          300,
+          "share"
+        ],
+        [
+          23,
+          10,
+          300,
+          "joins"
+        ],
+        [
+          24,
+          10,
+          300,
+          "cuts"
+        ],
+        [
+          25,
+          8,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          300,
+          "empty"
+        ],
+        [
+          32,
+          10,
+          250,
+          "share"
+        ],
+        [
+          33,
+          10,
+          300,
+          "joins"
+        ],
+        [
+          34,
+          10,
+          300,
+          "cuts"
+        ],
+        [
+          35,
+          1,
+          300,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each command ask: does it change an array, or does it give a name another array?",
+    "Only `add` and `cut` may change an array that already exists.",
+    "`same` stores the reference itself, `copy` spreads, `add` pushes, `cut` splices, `join` spreads two arrays into a new one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * 100)",
+      "space": "O(500)",
+      "summary": "Keep a list of boxes and let every name hold a box number; change the box for add and cut."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * 100)",
+      "space": "O(500)",
+      "summary": "Let the arrays themselves be shared: set the same reference for same, and make new arrays only for copy, cut and join."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which array operations change the array that other names also see?",
+    "back": "`push` and `splice` change it in place; spread and `slice` make a new array; `=` only shares the reference."
+  },
+  "related": [
+    "js-bus-timetable-old-versions",
+    "js-bus-seat-rows-of-their-own"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wahi list ya uski copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Paanch lines `a` se `e` ki lists deti hain: ek count aur phir utne naam. Agli line mein `q`. Phir `q` commands, ek line mein ek.",
+      "output_format": "`q` lines, har ek mein ek length. Phir paanch lines: naam, uska array share karne wala pehla naam, items ki ginti aur items.",
+      "constraints": "- shuru mein `0 ≤ count ≤ 10`, naam 1 se 8 English letters ke\n- `0 ≤ q ≤ 300`\n- `-100 ≤ i ≤ 100`, `0 ≤ k ≤ 100`\n- koi list kabhi `100` se zyada items nahi rakhti",
+      "statement_rules": {
+        "output_when_empty": "Khali list count `0` ke saath print hoti hai, items ke bina."
+      },
+      "hints": [
+        "Har command ke liye poochho: ye kisi array ko badalta hai, ya naam ko doosra array deta hai?",
+        "Pehle se maujood array ko sirf `add` aur `cut` badal sakte hain.",
+        "`same` reference hi rakhta hai, `copy` spread karta hai, `add` push karta hai, `cut` splice karta hai, `join` do arrays ko naye mein spread karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Boxes ki list rakho aur har naam ek box number pakde; add aur cut par box badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Arrays ko hi share hone do: same ke liye wahi reference set karo, aur naye arrays sirf copy, cut aur join ke liye banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`b` ek copy hai, isliye usme add karne par `a` mein do hi players rehte hain. Har list alag hai."
+            },
+            {
+              "explanation": "`c` aur `a` ek hi array hain, isliye `Mira` aur cut dono mein dikhte hain. Cut ant se doosra item `Jai` leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunse array operations us array ko badalte hain jise doosre naam bhi dekhte hain?",
+        "back": "`push` aur `splice` use wahin badalte hain; spread aur `slice` naya array banate hain; `=` sirf reference share karta hai."
+      }
+    }
+  }
+}

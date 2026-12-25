@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hostel-shelf-expiry-sweep",
+  "version": 1,
+  "title": "Clearing the snack shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "arraylist",
+      "iterators"
+    ],
+    "patterns": [
+      "iterator-remove",
+      "remove-if",
+      "concurrent-modification"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of removing items from a list while walking it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `A day` (a packet is put at the end of the shelf) or `S today`.",
+  "output_format": "For every `S`, the number removed. Then one last line with the days left on the shelf, separated by spaces, or `empty`.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ day, today ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "today",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the shelf is empty at the end, the last line is `empty`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-index-skips-neighbour.java"
+      },
+      "expect": "WA",
+      "why": "After `remove(i)` the next packet moves into index `i`, and the loop steps over it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-removes-in-for-each.java"
+      },
+      "expect": "RE",
+      "why": "Removing from the list inside a for-each loop throws ConcurrentModificationException at the next step."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-stops-after-one.java"
+      },
+      "expect": "WA",
+      "why": "A `break` after the removal avoids the exception but leaves other old packets on the shelf."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nA 9\nA 2\nA 7\nS 5\n",
+          "expected": "1\n9 7\n",
+          "explanation": "Only the packet with day `2` is older than day `5`."
+        },
+        {
+          "input": "3\nA 4\nS 4\nS 1\n",
+          "expected": "0\n0\n4\n",
+          "explanation": "A packet whose last good day is today is still good, so nothing is removed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nS 1\n",
+          "note": "sweep on an empty shelf"
+        },
+        {
+          "input": "1\nA 1000\n",
+          "note": "one packet, no sweep"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nA 1000\nA 999\nS 1000\n",
+          "note": "largest day and largest today"
+        },
+        {
+          "input": "3\nA 1\nA 1\nS 1\n",
+          "note": "smallest today removes nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nA 1\nA 2\nA 8\nA 3\nA 4\nS 5\n",
+          "note": "old packets side by side"
+        },
+        {
+          "input": "4\nA 1\nA 2\nA 3\nS 9\n",
+          "note": "every packet is old"
+        },
+        {
+          "input": "4\nA 8\nA 9\nA 1\nS 5\n",
+          "note": "only the last one is old"
+        },
+        {
+          "input": "5\nA 6\nA 6\nA 6\nS 6\nS 7\n",
+          "note": "equal days repeated"
+        },
+        {
+          "input": "6\nA 3\nA 8\nS 5\nA 4\nS 5\nS 9\n",
+          "note": "sweep, add, sweep again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nA 2\nA 2\nA 2\nA 2\nS 3\n",
+          "note": "nothing left after many"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          8
+        ],
+        [
+          2,
+          "small",
+          12
+        ],
+        [
+          3,
+          "small",
+          15
+        ],
+        [
+          4,
+          "often",
+          10
+        ],
+        [
+          5,
+          "often",
+          16
+        ],
+        [
+          6,
+          "same",
+          8
+        ],
+        [
+          7,
+          "same",
+          14
+        ],
+        [
+          8,
+          "rising",
+          20
+        ],
+        [
+          9,
+          "falling",
+          20
+        ],
+        [
+          10,
+          "small",
+          25
+        ],
+        [
+          11,
+          "big",
+          10
+        ],
+        [
+          12,
+          "small",
+          6
+        ],
+        [
+          13,
+          "often",
+          30
+        ],
+        [
+          14,
+          "same",
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "big",
+          3000
+        ],
+        [
+          16,
+          "small",
+          3000
+        ],
+        [
+          17,
+          "falling",
+          3000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "same",
+          3000
+        ],
+        [
+          19,
+          "rising",
+          3000
+        ],
+        [
+          20,
+          "often",
+          3000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Removing from a list inside a for-each loop over that same list breaks the loop.",
+    "The list's iterator can remove the element it has just given you.",
+    "Use `Iterator<Integer> it = shelf.iterator()`, and call `it.remove()` when `it.next() < today`; or use `shelf.removeIf(...)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Build a new list of the good packets and copy it back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "`removeIf`, or an explicit iterator with `it.remove()`, removes safely while walking."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you remove elements from a list while walking through it?",
+    "back": "Use `Iterator.remove()` or `removeIf`; calling `list.remove` inside a for-each throws ConcurrentModificationException."
+  },
+  "related": [
+    "java-study-hall-bag-list",
+    "java-night-duty-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Snack shelf ki safai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `A day` (packet shelf ke ant mein rakha jaata hai) ya `S today` hai.",
+      "output_format": "Har `S` ke liye hataye gaye packets ki ginti. Phir aakhri line mein shelf par bache din, space se alag, ya `empty`.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ day, today ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar ant mein shelf khali hai to aakhri line `empty` hai."
+      },
+      "hints": [
+        "Kisi list par for-each chalate hue usi list se hatana loop ko tod deta hai.",
+        "List ka iterator abhi diye hue element ko hata sakta hai.",
+        "`Iterator<Integer> it = shelf.iterator()` lo, aur `it.next() < today` hone par `it.remove()` bulao; ya `shelf.removeIf(...)` use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sahi packets ki nayi list banao aur wapas copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`removeIf`, ya iterator ke saath `it.remove()`, chalte chalte surakshit hataata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf din `2` wala packet din `5` se purana hai."
+            },
+            {
+              "explanation": "Jis packet ka aakhri sahi din aaj hai wo abhi sahi hai, isliye kuch nahi hatta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "List par chalte hue elements kaise hatate hain?",
+        "back": "`Iterator.remove()` ya `removeIf` use karo; for-each ke andar `list.remove` ConcurrentModificationException deta hai."
+      }
+    }
+  }
+}

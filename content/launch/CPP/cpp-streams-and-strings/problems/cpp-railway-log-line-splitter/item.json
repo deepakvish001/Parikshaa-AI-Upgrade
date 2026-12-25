@@ -1,0 +1,439 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-log-line-splitter",
+  "version": 1,
+  "title": "The station master's delay log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "streams",
+      "strings"
+    ],
+    "patterns": [
+      "stringstream",
+      "parsing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of splitting a line into fields with a string stream.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "C++ beyond C",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines has the form `train,station,delays`, with exactly two commas.",
+  "output_format": "For every line `train station count total`, with `|` between the four values. Then `all` and the sum of all totals.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `train` is `5` digits\n- `station` is `1` to `30` characters: letters and single spaces between words\n- at most `50` delays in a line\n- `-100 ≤ delay ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "train",
+      "type": "string",
+      "min": 5,
+      "max": 5
+    },
+    {
+      "name": "station",
+      "type": "string",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "min": -100,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line with no delays shows count `0` and total `0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-eof-loop.cpp"
+      },
+      "expect": "WA",
+      "why": "Testing `eof` before reading counts one delay too many when the field is empty or ends in spaces."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-splits-at-each-space.cpp"
+      },
+      "expect": "WA",
+      "why": "Cutting at every single space counts the empty pieces between two spaces as delays."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-station-one-word.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps only the first word of the station name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n12951,Surat,5 0 7\n22436,Kanpur,-3 10\n",
+          "expected": "12951|Surat|3|12\n22436|Kanpur|2|7\nall 19\n",
+          "explanation": "The first train has three delays with sum `12`, the second two with sum `7`; together `19`."
+        },
+        {
+          "input": "1\n11061,Pt Deen Dayal Nagar,4  4 -1\n",
+          "expected": "11061|Pt Deen Dayal Nagar|3|7\nall 7\n",
+          "explanation": "The station has four words, and two spaces stand between two delays. There are still three delays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10000,A,0\n",
+          "note": "one delay of zero"
+        },
+        {
+          "input": "1\n99999,Agra,\n",
+          "note": "no delays at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12345,Itarsi,-100 1000\n",
+          "note": "smallest and largest delay"
+        },
+        {
+          "input": "1\n54321,Abcdefghij Klmnopqrst Uvwxyzab,1 2 3\n",
+          "note": "station of the largest length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n10001,Pune,\n10002,Pune,8 8\n10003,Pune,\n",
+          "note": "empty, then full, then empty"
+        },
+        {
+          "input": "2\n20000,Gaya,-5 -6 -7\n20001,Gaya,-1\n",
+          "note": "negative totals"
+        },
+        {
+          "input": "1\n30000,Bina,1     2     3\n",
+          "note": "wide gaps between delays"
+        },
+        {
+          "input": "1\n40000,Katni,50 -50 50 -50\n",
+          "note": "delays that cancel"
+        },
+        {
+          "input": "1\n50000,a b c d e f g,9\n",
+          "note": "many words in the station"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n11111,X,\n22222,Y,0\n33333,Z,3 -3\n",
+          "note": "every total is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "word"
+        ],
+        [
+          2,
+          3,
+          "empty"
+        ],
+        [
+          3,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          "gaps"
+        ],
+        [
+          5,
+          3,
+          "words"
+        ],
+        [
+          6,
+          4,
+          "word"
+        ],
+        [
+          7,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          7,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          "empty"
+        ],
+        [
+          10,
+          9,
+          "words"
+        ],
+        [
+          11,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          "empty"
+        ],
+        [
+          13,
+          2,
+          "gaps"
+        ],
+        [
+          14,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "words"
+        ],
+        [
+          23,
+          999,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "max"
+        ],
+        [
+          32,
+          1000,
+          "empty"
+        ],
+        [
+          33,
+          1000,
+          "word"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A string can be read like `cin` if you wrap it in a `stringstream`.",
+    "`getline` can stop at a comma instead of a newline.",
+    "Take the first two fields with `getline(ss, field, ',')`, then read numbers with `while (ss >> x)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(length of one line)",
+      "summary": "Cut the line at its two commas and split the third part at spaces."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(length of one line)",
+      "summary": "One string stream: `getline` with `,` for the text fields, then `>>` until it fails for the numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you split a line such as `a,b c,1 2 3`?",
+    "back": "Put it in a `stringstream`; use `getline(ss, part, ',')` for comma fields and `while (ss >> x)` for numbers."
+  },
+  "related": [
+    "cpp-railway-name-line-after-number",
+    "cpp-railway-address-find-replace"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station master ka delay log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines ki shakal `train,station,delays` hai, theek do commas ke saath.",
+      "output_format": "Har line ke liye `train station count total`, chaaron values ke beech `|`. Phir `all` aur saare totals ka sum.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `train` `5` digits ka hai\n- `station` `1` se `30` characters ka hai: letters aur words ke beech ek space\n- ek line mein zyada se zyada `50` delays\n- `-100 ≤ delay ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina delay wali line mein count `0` aur total `0` aata hai."
+      },
+      "hints": [
+        "String ko `stringstream` mein daalo to use `cin` ki tarah padh sakte ho.",
+        "`getline` newline ki jagah comma par bhi ruk sakta hai.",
+        "Pehle do fields `getline(ss, field, ',')` se lo, phir `while (ss >> x)` se numbers padho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line ko do commas par kaato aur teesre hisse ko spaces par todo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek string stream: text fields ke liye `,` wala `getline`, phir numbers ke liye `>>` jab tak fail na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli train ke teen delays ka sum `12`, doosri ke do ka `7`; milakar `19`."
+            },
+            {
+              "explanation": "Station mein chaar words hain, aur do delays ke beech do spaces hain. Delays phir bhi teen hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`a,b c,1 2 3` jaisi line ko kaise todte hain?",
+        "back": "Use `stringstream` mein daalo; comma fields ke liye `getline(ss, part, ',')` aur numbers ke liye `while (ss >> x)`."
+      }
+    }
+  }
+}

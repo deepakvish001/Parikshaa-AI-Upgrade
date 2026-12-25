@@ -3,6 +3,9 @@
 # Modes: pal (reads the same both ways), pal1 (a palindrome with one extra card put in somewhere),
 #        pal2 (two extra cards), change (a palindrome with one card's letter changed), rand (random letters),
 #        wall (a^k b c d a^k cut to length n: the answer is NO and every removal must be checked deep inside),
+#        fork (two a/b alternating halves with a few c pairs and one extra b at an end: at the first mismatch
+#        both removals look right for a long way, only one is), mid (a palindrome with two different cards put
+#        side by side in the middle), anagram (the letters of a palindrome in random order),
 #        mix (each banner picks one of pal, pal1, pal2, change, rand).
 # straight = 1 keeps the chain as 1, 2, ..., n; otherwise the card numbers are shuffled.
 import random
@@ -37,6 +40,18 @@ for _ in range(t):
         s = palindrome(n - 2)
         s.insert(rng.randint(0, len(s)), rng.choice(ALPHA))
         s.insert(rng.randint(0, len(s)), rng.choice(ALPHA))
+    elif m == "fork" and n >= 8:
+        half = [("a", "b")[i % 2] for i in range((n - 1) // 2)]
+        for i in rng.sample(range(2, len(half)), rng.randint(1, min(3, len(half) - 2))):
+            half[i] = "c"
+        s = half + ["a"] * (1 - n % 2) + half[::-1]  # an even n keeps one extra card in the middle
+        s = ["b"] + s if rng.random() < 0.5 else s + ["b"]
+    elif m == "mid" and n >= 2:
+        half = [rng.choice(ALPHA) for _ in range((n - 2) // 2)]
+        s = half + rng.sample(ALPHA, 2) + ["a"] * (n % 2) + half[::-1]
+    elif m == "anagram":
+        s = palindrome(n)
+        rng.shuffle(s)
     elif m == "change":
         s = palindrome(n)
         s[rng.randrange(n)] = rng.choice(ALPHA)

@@ -59,7 +59,7 @@ describe("Learn's catalog: a node's checks", () => {
     const meta = readCatalogMeta("course", { group: "dsa", codeLang: "rust", tone: "red", motif: "dots", badge: "hot", stats: { minutes: 0 }, default: "yes", faq: [{ q: "Q", a: "A" }] }, problems);
     expect(meta).toMatchObject({ group: "dsa", codeLang: null, tone: "pen", motif: "dots", badge: null, stats: { minutes: null }, default: false, faq: [{ q: "Q", a: "A" }] });
     expect(problems).toEqual([
-      "meta.codeLang: cpp, java, python or none",
+      "meta.codeLang: cpp, java, python, c, javascript or none",
       "meta.tone: pen, teal, coin, ai",
       "meta.badge: popular, new or none",
       "meta.stats.minutes: a whole number from 1 to 100000, or none",
@@ -70,6 +70,7 @@ describe("Learn's catalog: a node's checks", () => {
     expect(codeLangOfSlug("track-cpp")).toBe("cpp");
     expect(codeLangOfSlug("java")).toBe("java");
     expect(codeLangOfSlug("dsa-cp")).toBeNull();
+    expect(["learn-c", "learn-python", "c"].map(codeLangOfSlug)).toEqual(["c", "python", null]);
   });
 
   it("reads a sheet's levels: tiers 1 to 3 once each, a difficulty in one level, our own words", () => {
@@ -141,7 +142,7 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
     expect(browser.LAUNCH_CATALOG).toBe(LAUNCH_CATALOG);
   });
 
-  it("has the eight launch courses with today's ids as slugs, their code, their stage ranges and one default", () => {
+  it("has the eight launch courses with today's ids as slugs, their code and their stage ranges, then the tracks of their own, and one default", () => {
     expect(courses.map((c) => [c.slug, (c.meta as { group: string }).group, (c.meta as { codeLang: string }).codeLang, (c.source as { from: string }).from, (c.source as { to: string }).to])).toEqual([
       ["track-cpp", "track", "cpp", "S0", "S13"],
       ["track-java", "track", "java", "S0", "S13"],
@@ -151,15 +152,30 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       ["dsa-java", "dsa", "java", "S4", "S8"],
       ["cp-cpp", "cp", "cpp", "S9", "S13"],
       ["cp-java", "cp", "java", "S9", "S13"],
+      ["learn-c", "lang", "c", null, null],
+      ["learn-cpp", "lang", "cpp", null, null],
+      ["learn-java", "lang", "java", null, null],
+      ["learn-python", "lang", "python", null, null],
+      ["learn-javascript", "lang", "javascript", null, null],
+      ["interview-patterns", "dsa", null, null, null],
+      ["interview-classics", "dsa", null, null, null],
+      ["sql", "sql", null, null, null],
+      ["maths-for-cp", "maths", null, null, null],
+      ["learn-numpy", "data", "python", null, null],
+      ["learn-pandas", "data", "python", null, null],
+      ["concurrency", "systems", null, null, null],
+      ["learn-shell", "systems", null, null, null],
     ]);
     expect(courses.filter((c) => (c.meta as { default: boolean }).default).map((c) => c.slug)).toEqual(["track-cpp"]);
-    for (const c of courses) expect((c.source as { track: string }).track).toBe("dsa-cp");
+    // The patterns course is a study plan's track: it only reuses problems (learn-plans.ts).
+    for (const c of courses) expect((c.source as { track: string }).track).toBe((c.source as { from: string | null }).from !== null ? "dsa-cp" : c.slug === "interview-patterns" ? "plan-interview-patterns" : c.slug);
   });
 
   it("gives each course a section per stage of its range, titled in English with the curriculum's Hinglish", () => {
     const stages = curriculum.levels.map((l) => l.id);
     for (const c of courses) {
       const source = c.source as { from: string; to: string };
+      if (source.from === null) continue;
       const sections = nodes.filter((n) => n.parentId === c.id).sort((a, b) => a.position - b.position);
       expect(sections.map((s) => (s.source as { stage: string }).stage), c.slug!).toEqual(stages.slice(stages.indexOf(source.from), stages.indexOf(source.to) + 1));
       for (const s of sections) expect(s.translations["hi-Latn"]?.title).toBe(curriculum.levels.find((l) => l.id === (s.source as { stage: string }).stage)!.title);

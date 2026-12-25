@@ -1,0 +1,505 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-post-office-tray-turns",
+  "version": 1,
+  "title": "The postman takes turns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "itertools"
+    ],
+    "patterns": [
+      "zip-longest",
+      "chain",
+      "islice"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of round-robin merging, with a window cut out of the merged order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k`, `skip` and `take`. Then `k` lines follow, one for each tray: the number of letters `m`, then the `m` codes from the top.",
+  "output_format": "The codes of the wanted letters on one line, separated by spaces. If there are none, print `EMPTY`.",
+  "constraints": "- `1 ≤ k ≤ 100`\n- `0 ≤ m`, and all `m` together are at most `20000`\n- `0 ≤ skip, take ≤ 20000`\n- `0 ≤ code ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "skip",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "take",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `EMPTY` when no letter falls in the wanted part."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-zero.py"
+      },
+      "expect": "WA",
+      "why": "Filters by truth, so the letter with code 0 is thrown away with the gaps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-shortest.py"
+      },
+      "expect": "WA",
+      "why": "Uses zip, so everything stops when the shortest tray runs out."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-not-length.py"
+      },
+      "expect": "WA",
+      "why": "Gives islice the number of letters as the end position, though the end is skip plus take."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 0 5\n2 11 12\n3 21 22 23\n2 31 32\n",
+          "expected": "11 21 31 12 22\n",
+          "explanation": "The order is 11 21 31 12 22 32 23. Nothing is skipped and the first five are taken."
+        },
+        {
+          "input": "2 2 4\n1 5\n4 6 7 8 9\n",
+          "expected": "7 8 9\n",
+          "explanation": "The order is 5 6 7 8 9. Two letters are skipped, and only three are left for the four wanted."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n0\n",
+          "note": "one empty tray"
+        },
+        {
+          "input": "1 0 1\n1 0\n",
+          "note": "one letter with code zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0\n2 1 2\n2 3 4\n",
+          "note": "nothing wanted"
+        },
+        {
+          "input": "2 20000 20000\n1 1\n1 2\n",
+          "note": "skip past the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 10\n2 0 0\n1 0\n3 0 0 0\n",
+          "note": "all codes zero"
+        },
+        {
+          "input": "3 0 4\n0\n2 7 8\n1 9\n",
+          "note": "first tray empty"
+        },
+        {
+          "input": "3 0 5\n0\n0\n0\n",
+          "note": "all trays empty"
+        },
+        {
+          "input": "3 3 3\n1 1\n6 2 3 4 5 6 7\n2 8 9\n",
+          "note": "very different lengths"
+        },
+        {
+          "input": "1 2 2\n5 10 20 30 40 50\n",
+          "note": "one tray only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 1\n2 1 2\n2 3 4\n",
+          "note": "the window starts exactly at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          7,
+          "zeros"
+        ],
+        [
+          4,
+          3,
+          8,
+          "past"
+        ],
+        [
+          5,
+          4,
+          9,
+          "zeros"
+        ],
+        [
+          6,
+          2,
+          6,
+          "tail"
+        ],
+        [
+          7,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          4,
+          4,
+          "equal"
+        ],
+        [
+          9,
+          6,
+          9,
+          "onelong"
+        ],
+        [
+          10,
+          3,
+          9,
+          "all"
+        ],
+        [
+          11,
+          5,
+          12,
+          "zeros"
+        ],
+        [
+          12,
+          2,
+          8,
+          "onelong"
+        ],
+        [
+          13,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          12,
+          "equal"
+        ],
+        [
+          15,
+          3,
+          10,
+          "tail"
+        ],
+        [
+          16,
+          6,
+          14,
+          "zeros"
+        ],
+        [
+          17,
+          7,
+          7,
+          "past"
+        ],
+        [
+          18,
+          5,
+          15,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          20000,
+          "mix"
+        ],
+        [
+          23,
+          3,
+          20000,
+          "zeros"
+        ],
+        [
+          24,
+          50,
+          19000,
+          "equal"
+        ],
+        [
+          25,
+          7,
+          20000,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          20000,
+          "maxk"
+        ],
+        [
+          32,
+          100,
+          19900,
+          "onelong"
+        ],
+        [
+          33,
+          2,
+          20000,
+          "zeros"
+        ],
+        [
+          34,
+          100,
+          20000,
+          "equal"
+        ],
+        [
+          35,
+          1,
+          20000,
+          "all"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one round at a time: what does the first round hold, and what happens when a tray is shorter than the others?",
+    "`zip_longest` gives the rounds and fills the gaps, and `chain.from_iterable` joins the rounds into one stream.",
+    "Fill the gaps with `None`, drop only the items that are `None`, then cut the window with `islice(stream, skip, skip + take)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * longest)",
+      "space": "O(total)",
+      "summary": "Read every tray into a list, walk the row numbers, take from each tray that is long enough, then slice the result."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k * longest)",
+      "space": "O(k)",
+      "summary": "zip_longest yields the rounds, chain flattens them, the None gaps are filtered out and islice cuts the window."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take one item from each of several iterators in turn, when their lengths differ?",
+    "back": "zip_longest gives the rounds, chain.from_iterable flattens them, drop the fill value with `is not None`, and islice cuts a window."
+  },
+  "related": [
+    "py-railway-first-steep-climbs",
+    "py-library-store-room-clearing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Postman baari baari uthata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k`, `skip` aur `take` hain. Phir `k` lines hain, har tray ki ek: letters ki ginti `m`, phir upar se `m` codes.",
+      "output_format": "Maange gaye letters ke codes ek line mein, space se alag. Agar koi nahi hai to `EMPTY` print karo.",
+      "constraints": "- `1 ≤ k ≤ 100`\n- `0 ≤ m`, and all `m` together are at most `20000`\n- `0 ≤ skip, take ≤ 20000`\n- `0 ≤ code ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jab maange gaye hisse mein koi letter na aaye to `EMPTY` print karo."
+      },
+      "hints": [
+        "Ek baar mein ek round dekho: pehle round mein kya hai, aur jab koi tray chhoti ho to kya hota hai?",
+        "`zip_longest` rounds deta hai aur khaali jagah bharta hai, aur `chain.from_iterable` rounds ko ek stream mein jodta hai.",
+        "Khaali jagah `None` se bharo, sirf `None` wale items hatao, phir `islice(stream, skip, skip + take)` se hissa kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tray ko list mein padho, row number par chalo, jo tray utni lambi ho usse uthao, phir result ko slice karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "zip_longest rounds deta hai, chain unhe seedha karta hai, None wali jagah hatayi jaati hai aur islice hissa kaatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order hai 11 21 31 12 22 32 23. Kuch skip nahi hota aur pehle paanch liye jaate hain."
+            },
+            {
+              "explanation": "Order hai 5 6 7 8 9. Do letters skip hote hain, aur chaar maange the par sirf teen bache hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Alag alag lambai wale iterators se baari baari ek item kaise lete ho?",
+        "back": "zip_longest rounds deta hai, chain.from_iterable unhe seedha karta hai, fill value `is not None` se hatao, aur islice hissa kaatta hai."
+      }
+    }
+  }
+}

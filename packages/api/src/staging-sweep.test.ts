@@ -45,6 +45,8 @@ function course(): string {
     sections: [{ kind: "concept", visual: { id: "a", kind: "dry-run" } }, { kind: "summary", visual: { id: "b", kind: "table" } }, { kind: "why" }],
   });
   write("content/launch/S0/first/problems/sum/item.json", { slug: "sum", visuals: [{ id: "trace", kind: "dry-run" }] });
+  // Kept for a stage test: not on the course, so its absence is no fault.
+  write("content/launch/S0/checkpoints/problems/kept/item.json", { slug: "kept", reserved: true });
   return root;
 }
 

@@ -1,0 +1,545 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-replay-the-last-call",
+  "version": 1,
+  "title": "One more, exactly like that",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "functions",
+      "higher-order-functions"
+    ],
+    "patterns": [
+      "this-forwarding",
+      "rest-parameters",
+      "default-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a wrapper that forwards this and the arguments, here repeating the last call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the names of A and B. The second holds `q`. Each of the next `q` lines is one of:\n\n- `call r who k a1 .. ak`: call recorder `r` on `who` with `k` arguments: the scene, then possibly the stamp, then extras. A stamp written as `-` means `undefined` is passed.\n- `again r who`: call `again` of recorder `r` on `who`.\n- `rename who name`: give actor `who` a new name.\n\n`who` is `A`, `B` or `N` (no actor; `rename` never uses it). `clock` starts at 0 and belongs to the whole program.",
+  "output_format": "One line for every `call` and every `again`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `r` is `0` or `1`\n- `1 ≤ k ≤ 6`\n- names, scenes and extras have 1 to 6 small letters\n- a given stamp is between `0` and `999`\n- there is at least one `call` or `again`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`again` on a recorder that was never called prints `NOTHING` and leaves the clock as it is."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-arrow-wrapper.js"
+      },
+      "expect": "WA",
+      "why": "An arrow has no this of its own, so the actor before the dot is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-answer.js"
+      },
+      "expect": "WA",
+      "why": "The old result is returned again, so a missing stamp and a new name are not worked out again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-fixed-parameters.js"
+      },
+      "expect": "WA",
+      "why": "Passing a fixed list of parameters changes the number of arguments that fn sees."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-store-for-all.js"
+      },
+      "expect": "WA",
+      "why": "The saved call is kept outside remember, so the two recorders overwrite each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-owner-of-again.js"
+      },
+      "expect": "WA",
+      "why": "again uses the object it is called on instead of the object of the saved call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "ravi meena\n3\ncall 0 A 1 gate\nagain 0 B\nagain 1 A\n",
+          "expected": "ravi gate 1 1\nravi gate 2 1\nNOTHING\n",
+          "explanation": "The repeat runs `roll` again on A, so the clock gives a new stamp, 2. Recorder 1 was never called."
+        },
+        {
+          "input": "om tara\n4\ncall 1 B 3 sea 0 rain\nrename B zoya\nagain 1 N\ncall 0 N 2 sea -\n",
+          "expected": "tara sea 0 3 rain\nzoya sea 0 3 rain\nnobody sea 1 2\n",
+          "explanation": "The repeat keeps the given stamp 0 and the same actor, now called zoya. In the last call the stamp is `undefined`, so the clock is used, and two arguments are counted."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a b\n1\nagain 0 N\n",
+          "note": "again before any call"
+        },
+        {
+          "input": "a b\n1\ncall 0 N 1 x\n",
+          "note": "one call with only a scene"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdef fedcba\n2\ncall 1 A 6 abcdef 999 a b c d\nagain 1 B\n",
+          "note": "six arguments, largest stamp"
+        },
+        {
+          "input": "a b\n2\ncall 0 B 4 s - t u\nagain 0 A\n",
+          "note": "stamp written as undefined with extras"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a b\n4\ncall 0 A 1 s\nagain 0 A\nagain 0 A\nagain 0 A\n",
+          "note": "many repeats move the clock each time"
+        },
+        {
+          "input": "a b\n4\ncall 0 A 2 s 5\ncall 1 B 2 t 7\nagain 0 N\nagain 1 N\n",
+          "note": "two recorders do not disturb each other"
+        },
+        {
+          "input": "a b\n4\ncall 0 A 1 s\ncall 0 B 1 t\nagain 0 A\nagain 0 N\n",
+          "note": "the latest call wins"
+        },
+        {
+          "input": "a b\n3\ncall 0 N 1 s\nagain 0 A\nagain 0 B\n",
+          "note": "a plain call stays plain"
+        },
+        {
+          "input": "a b\n4\ncall 0 A 3 s 0 e\nrename A z\nagain 0 B\nrename A y\n",
+          "note": "rename between call and repeat"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a b\n3\nagain 0 A\nagain 1 B\nagain 0 N\n",
+          "note": "only NOTHING"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "again"
+        ],
+        [
+          4,
+          5,
+          "fresh"
+        ],
+        [
+          5,
+          6,
+          "plain"
+        ],
+        [
+          6,
+          6,
+          "rename"
+        ],
+        [
+          7,
+          7,
+          "bare"
+        ],
+        [
+          8,
+          7,
+          "dash"
+        ],
+        [
+          9,
+          8,
+          "single"
+        ],
+        [
+          10,
+          8,
+          "long"
+        ],
+        [
+          11,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          9,
+          "again"
+        ],
+        [
+          13,
+          10,
+          "fresh"
+        ],
+        [
+          14,
+          10,
+          "plain"
+        ],
+        [
+          15,
+          11,
+          "rename"
+        ],
+        [
+          16,
+          11,
+          "bare"
+        ],
+        [
+          17,
+          12,
+          "dash"
+        ],
+        [
+          18,
+          12,
+          "single"
+        ],
+        [
+          19,
+          6,
+          "mix"
+        ],
+        [
+          20,
+          7,
+          "again"
+        ],
+        [
+          21,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          9,
+          "rename"
+        ],
+        [
+          23,
+          10,
+          "long"
+        ],
+        [
+          24,
+          4,
+          "again"
+        ],
+        [
+          25,
+          5,
+          "bare"
+        ],
+        [
+          26,
+          13,
+          "mix"
+        ],
+        [
+          27,
+          14,
+          "mix"
+        ],
+        [
+          28,
+          15,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          "mix"
+        ],
+        [
+          42,
+          2000,
+          "again"
+        ],
+        [
+          43,
+          2000,
+          "fresh"
+        ],
+        [
+          44,
+          1999,
+          "long"
+        ],
+        [
+          45,
+          2000,
+          "rename"
+        ],
+        [
+          46,
+          1500,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2000,
+          "long"
+        ],
+        [
+          52,
+          2000,
+          "again"
+        ],
+        [
+          53,
+          2000,
+          "bare"
+        ],
+        [
+          54,
+          2000,
+          "dash"
+        ],
+        [
+          55,
+          2000,
+          "single"
+        ],
+        [
+          56,
+          2000,
+          "rename"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must be stored so that a second call of `fn` looks just like the first one?",
+    "Store the object and the list of arguments, not the result; each `remember` needs its own store.",
+    "Use a normal function with a rest parameter, call `fn.apply(this, args)`, and let `again` apply the saved pair."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Keep a history of all calls of a recorder and repeat the last entry of the history."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Each recorder keeps only the last this and argument list, and applies fn to them again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a wrapper pass a call on unchanged?",
+    "back": "Write it as a normal function with `...args` and call `fn.apply(this, args)`. An arrow or fixed parameters would change `this` or the count."
+  },
+  "related": [
+    "js-slate-take-number-only-when-missing",
+    "js-cue-follows-the-caller"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek aur, bilkul waisa hi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein A aur B ke naam hain. Doosri mein `q`. Agli `q` lines mein se har ek inmein se koi hai:\n\n- `call r who k a1 .. ak`: recorder `r` ko `who` par `k` arguments ke saath call karo: scene, phir shayad stamp, phir extras. Stamp ki jagah `-` matlab `undefined` pass hota hai.\n- `again r who`: recorder `r` ka `again` `who` par call karo.\n- `rename who name`: actor `who` ko naya naam do.\n\n`who` `A`, `B` ya `N` hai (koi actor nahi; `rename` mein ye nahi aata). `clock` 0 se shuru hota hai aur poore program ka ek hi hai.",
+      "output_format": "Har `call` aur har `again` ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `r` `0` ya `1` hai\n- `1 ≤ k ≤ 6`\n- naam, scenes aur extras mein 1 se 6 small letters hain\n- diya hua stamp `0` se `999` tak hai\n- kam se kam ek `call` ya `again` hota hai",
+      "statement_rules": {
+        "output_when_empty": "Jis recorder ko kabhi call nahi kiya uska `again` `NOTHING` print karta hai aur clock waisa hi rehta hai."
+      },
+      "hints": [
+        "Kya save karein ki `fn` ki doosri call bilkul pehli jaisi dikhe?",
+        "Object aur arguments ki list save karo, result nahi; har `remember` ko apni jagah chahiye.",
+        "Rest parameter wala normal function banao, `fn.apply(this, args)` call karo, aur `again` se saved jodi apply karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Recorder ki saari calls ki history rakho aur aakhri entry dobara chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har recorder sirf aakhri this aur argument list rakhta hai aur unpar fn ko phir apply karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Repeat `roll` ko phir A par chalata hai, isliye clock naya stamp 2 deta hai. Recorder 1 kabhi call nahi hua."
+            },
+            {
+              "explanation": "Repeat diya hua stamp 0 aur wahi actor rakhta hai, jiska naam ab zoya hai. Aakhri call mein stamp `undefined` hai, isliye clock use hota hai, aur do arguments gine jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Wrapper call ko bina badle aage kaise bhejta hai?",
+        "back": "Use `...args` wala normal function banao aur `fn.apply(this, args)` call karo. Arrow ya fixed parameters `this` ya ginti badal dete."
+      }
+    }
+  }
+}

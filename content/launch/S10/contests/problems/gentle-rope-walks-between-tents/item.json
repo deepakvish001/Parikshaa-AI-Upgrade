@@ -1,0 +1,784 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gentle-rope-walks-between-tents",
+  "version": 1,
+  "title": "Rope Walks Between Tree Tents",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "counting",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "coordinate-transform",
+      "offline-bit",
+      "two-dimensional-dominance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of scouts tying rope walks between tree tents, with our own numbers and tests; turning an absolute difference condition into a two-key count with a binary indexed tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`, the number of tents. The second line has `n` integers `h[1], h[2], ..., h[n]`.",
+  "output_format": "Print one integer: the number of pairs that can be joined.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ h[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one tent there is no pair, so print 0.",
+    "ties": "A height difference exactly equal to the distance is still allowed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-rising-limit.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the later tent is not too much higher and forgets that it must not be too much lower, so it counts inversions of one key."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-first-keys-in-wrong-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Among tents with the same h + i it takes the smaller h - i first, so their pairs are never counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-pair-count.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the pairs into a 32-bit int, which overflows when almost all of 5 * 10^9 pairs can be joined."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-near-neighbours-only.py"
+      },
+      "expect": "WA",
+      "why": "Stops looking from a tent at the first later tent it cannot join, but a tent further away can still be joinable."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Checks all pairs, which is about 5 * 10^9 checks for 10^5 tents."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n3 4 8 9 9\n",
+          "expected": "4\n",
+          "explanation": "The pairs are tents 1-2, 3-4, 3-5 and 4-5. Tents 2 and 3 differ by 4 in height but stand 1 metre apart."
+        },
+        {
+          "input": "3\n7 7 7\n",
+          "expected": "3\n",
+          "explanation": "All heights are equal, so every one of the 3 pairs can be joined."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one tent"
+        },
+        {
+          "input": "2\n4 5\n",
+          "note": "two tents exactly at the limit"
+        },
+        {
+          "input": "2\n5 3\n",
+          "note": "two tents just past the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000 0 1000000\n",
+          "note": "largest heights"
+        },
+        {
+          "input": "4\n3 9 9 0\n",
+          "note": "difference equal to the whole distance, falling"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n10 9 8 7 6 5\n",
+          "note": "falling by one each step: all pairs, one shared key"
+        },
+        {
+          "input": "6\n5 6 7 8 9 10\n",
+          "note": "rising by one each step"
+        },
+        {
+          "input": "4\n0 2 0 0\n",
+          "note": "a near tent fails but a far one works"
+        },
+        {
+          "input": "7\n6 5 9 3 9 1 0\n",
+          "note": "equal h plus i for several tents"
+        },
+        {
+          "input": "5\n0 10 20 30 40\n",
+          "note": "no pair at all"
+        },
+        {
+          "input": "7\n0 1 2 3 2 1 0\n",
+          "note": "a mountain with slope one"
+        },
+        {
+          "input": "6\n0 3 0 3 0 3\n",
+          "note": "two levels"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n30 20 10 0\n",
+          "note": "no tents can be joined, falling steeply"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "random"
+        ],
+        [
+          2,
+          3,
+          3,
+          "random"
+        ],
+        [
+          3,
+          4,
+          4,
+          "random"
+        ],
+        [
+          4,
+          5,
+          5,
+          "random"
+        ],
+        [
+          5,
+          6,
+          6,
+          "random"
+        ],
+        [
+          6,
+          7,
+          3,
+          "random"
+        ],
+        [
+          7,
+          8,
+          8,
+          "random"
+        ],
+        [
+          8,
+          9,
+          4,
+          "random"
+        ],
+        [
+          9,
+          10,
+          10,
+          "random"
+        ],
+        [
+          10,
+          12,
+          3,
+          "random"
+        ],
+        [
+          11,
+          10,
+          1000000,
+          "random"
+        ],
+        [
+          12,
+          8,
+          4,
+          "equal"
+        ],
+        [
+          13,
+          9,
+          5,
+          "up"
+        ],
+        [
+          14,
+          9,
+          5,
+          "down"
+        ],
+        [
+          15,
+          8,
+          0,
+          "steep"
+        ],
+        [
+          16,
+          8,
+          0,
+          "steepdown"
+        ],
+        [
+          17,
+          10,
+          5,
+          "walk1"
+        ],
+        [
+          18,
+          10,
+          5,
+          "walk2"
+        ],
+        [
+          19,
+          10,
+          5,
+          "walk3"
+        ],
+        [
+          20,
+          9,
+          6,
+          "zigzag"
+        ],
+        [
+          21,
+          9,
+          0,
+          "tent"
+        ],
+        [
+          22,
+          10,
+          3,
+          "saw"
+        ],
+        [
+          23,
+          8,
+          3,
+          "diag"
+        ],
+        [
+          24,
+          10,
+          4,
+          "diag"
+        ],
+        [
+          25,
+          12,
+          6,
+          "diag"
+        ],
+        [
+          26,
+          11,
+          2,
+          "diag"
+        ],
+        [
+          27,
+          12,
+          20,
+          "spikes"
+        ],
+        [
+          28,
+          12,
+          2,
+          "random"
+        ],
+        [
+          29,
+          7,
+          2,
+          "diag"
+        ],
+        [
+          30,
+          12,
+          6,
+          "walk2"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          42,
+          100000,
+          100000,
+          "random"
+        ],
+        [
+          43,
+          100000,
+          1000,
+          "random"
+        ],
+        [
+          44,
+          100000,
+          3,
+          "random"
+        ],
+        [
+          45,
+          100000,
+          500000,
+          "walk2"
+        ],
+        [
+          46,
+          100000,
+          500000,
+          "walk3"
+        ],
+        [
+          47,
+          100000,
+          100,
+          "diag"
+        ],
+        [
+          48,
+          100000,
+          50000,
+          "spikes"
+        ],
+        [
+          49,
+          100000,
+          1000,
+          "saw"
+        ],
+        [
+          50,
+          99999,
+          10,
+          "diag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          0,
+          "equal"
+        ],
+        [
+          52,
+          100000,
+          0,
+          "up"
+        ],
+        [
+          53,
+          100000,
+          0,
+          "down"
+        ],
+        [
+          54,
+          100000,
+          500000,
+          "walk1"
+        ],
+        [
+          55,
+          100000,
+          0,
+          "steep"
+        ],
+        [
+          56,
+          100000,
+          0,
+          "steepdown"
+        ],
+        [
+          57,
+          100000,
+          1000000,
+          "zigzag"
+        ],
+        [
+          58,
+          100000,
+          0,
+          "tent"
+        ],
+        [
+          59,
+          100000,
+          1,
+          "diag"
+        ],
+        [
+          60,
+          100000,
+          1,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`|h[i] - h[j]| ≤ j - i` is two conditions at once. Write both of them, with everything about `i` on one side and about `j` on the other.",
+    "For `i < j` you get `h[i] + i ≤ h[j] + j` and `h[j] - j ≤ h[i] - i`. Look at each tent as the two numbers `h + i` and `h - i`.",
+    "Sort by `h + i` (equal ones: larger `h - i` first). For each tent, count the earlier ones whose `h - i` is at least its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Check every pair of tents with the rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "A pair works exactly when one tent is not larger in h + i and not smaller in h - i. Sort by the first and count the second with a binary indexed tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "gentle-rope-walks-between-tent-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Tents come in order of h plus i. Each one counts earlier tents with h minus i at least as large as its own, using the tree.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "h",
+          "pairs",
+          "tree",
+          "r",
+          "x",
+          "low"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "The tent with h-i = {-low} reads cell {x} of the tree, which holds {tree[x]}. Pairs found so far: {pairs}.",
+            "focus": {
+              "layer": "tree",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of tent pairs that can be joined."
+        },
+        "view": [
+          {
+            "id": "h",
+            "layer": "array",
+            "label": "tent heights",
+            "value": "h"
+          },
+          {
+            "id": "tree",
+            "layer": "array",
+            "label": "binary indexed tree over h-i ranks",
+            "value": "tree"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "pairs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs with |h[i] - h[j]| ≤ j - i. What do you do with the absolute value?",
+    "back": "Split it: h[i] + i ≤ h[j] + j and h[j] - j ≤ h[i] - i. Sort by h + i (ties: larger h - i first) and count with a binary indexed tree on h - i. O(n log n). The count needs 64 bits."
+  },
+  "related": [
+    "stock-days-queries",
+    "min-flips-sorted-signal",
+    "fair-removal-count",
+    "best-and-pair"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ped wale tentos ke beech rassi ke raaste",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai, tents ki ginti. Doosri line me `n` integers `h[1], h[2], ..., h[n]` hain.",
+      "output_format": "Ek integer print karo: kitne pairs jud sakte hain.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ h[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi tent ho to koi pair nahi, isliye 0 print karo.",
+        "ties": "Height ka fark doori ke theek barabar ho to bhi allowed hai."
+      },
+      "hints": [
+        "`|h[i] - h[j]| ≤ j - i` ek saath do shartein hain. Dono likho, `i` wali cheezein ek taraf aur `j` wali doosri taraf.",
+        "`i < j` ke liye milta hai `h[i] + i ≤ h[j] + j` aur `h[j] - j ≤ h[i] - i`. Har tent ko do numbers `h + i` aur `h - i` ki tarah dekho.",
+        "`h + i` se sort karo (barabar hon to bada `h - i` pehle). Har tent ke liye pehle wale wo gino jinka `h - i` uske barabar ya bada hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tents ka har pair rule se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pair tabhi chalta hai jab ek tent h + i me bada na ho aur h - i me chhota na ho. Pehle se sort karo aur doosre ko binary indexed tree se gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pairs hain tents 1-2, 3-4, 3-5 aur 4-5. Tents 2 aur 3 ki height me 4 ka fark hai par doori 1 metre hai."
+            },
+            {
+              "explanation": "Saari heights barabar hain, to teeno pairs jud sakte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gentle-rope-walks-between-tent-run",
+          "alt": "Pehla sample. Tents h plus i ke order me aate hain. Har tent tree se gin-ta hai ki pehle wale kitnon ka h minus i uske barabar ya bada hai.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "h-i = {-low} wala tent tree ka cell {x} padhta hai, usme {tree[x]} hai. Ab tak pairs: {pairs}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: jud sakne wale tent pairs ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "|h[i] - h[j]| ≤ j - i wale pairs ginne hain. Absolute value ka kya karoge?",
+        "back": "Todo: h[i] + i ≤ h[j] + j aur h[j] - j ≤ h[i] - i. h + i se sort karo (tie me bada h - i pehle) aur h - i par binary indexed tree se gino. O(n log n). Ginti 64 bits maangti hai."
+      }
+    }
+  }
+}

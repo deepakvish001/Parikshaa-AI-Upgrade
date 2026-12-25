@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-train-board-chain-steps",
+  "version": 1,
+  "title": "The train board that branches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "array-methods",
+      "closures"
+    ],
+    "patterns": [
+      "method-chaining",
+      "immutability",
+      "closures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic design of a chain whose every step returns a new object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, then `n` lines follow, each `name platform delay`. The next line holds `q`, then `q` commands. The starting view has number 0. Every command except `show` makes a new view from view `p` and gives it the next number:\n- `late p x`: keep trains with `delay >= x`.\n- `half p r`: keep the positions with `index % 2 == r`.\n- `add p x`: every delay becomes `delay + x + index`.\n- `sort p f`: order by `f`, which is `platform` or `delay`.\n- `first p k`: the first `k` trains.\n- `show p`: print view `p`.",
+  "output_format": "For every `show` one line: the trains as `name/platform/delay` with single spaces, or `empty`.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 300`\n- `1 ≤ platform ≤ 20`, `0 ≤ delay ≤ 500`\n- `0 ≤ x ≤ 500`, `r` is `0` or `1`, `0 ≤ k ≤ 100`\n- `p` is the number of a view that exists; there is at least one `show`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A view with no trains is printed as `empty`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-shared-object.js"
+      },
+      "expect": "WA",
+      "why": "every step changes the array of the one object and returns it, so older views change too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sort-in-place.js"
+      },
+      "expect": "WA",
+      "why": "sortedBy sorts the array of the view itself before passing it on."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-list-gives-own-array.js"
+      },
+      "expect": "WA",
+      "why": "list hands out the array of the view, so the caller's changes get into the view."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nrajdhani 4 30\nlocal 1 5\nmail 2 20\n4\nlate 0 10\nsort 1 delay\nshow 2\nshow 0\n",
+          "expected": "mail/2/20 rajdhani/4/30\nrajdhani/4/30 local/1/5 mail/2/20\n",
+          "explanation": "View 1 keeps the two trains at least 10 late. View 2 sorts them. View 0 still holds all three in the first order."
+        },
+        {
+          "input": "2\ngoa 3 0\npuri 5 7\n5\nadd 0 10\nshow 1\nfirst 0 0\nshow 2\nshow 1\n",
+          "expected": "goa/3/10 puri/5/18\nempty\ngoa/3/10 puri/5/18\n",
+          "explanation": "`add` gives 0+10+0 and 7+10+1. A view of the first 0 trains is empty. Showing view 1 again gives the same line, although the program changed the array it got before."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na 1 0\n1\nshow 0\n",
+          "note": "one train shown as it is"
+        },
+        {
+          "input": "1\na 1 5\n2\nlate 0 6\nshow 1\n",
+          "note": "one train filtered away"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na 20 500\nb 1 0\n4\nadd 0 500\nlate 0 500\nshow 1\nshow 2\n",
+          "note": "limits of delay and platform"
+        },
+        {
+          "input": "2\na 2 2\nb 3 3\n3\nfirst 0 100\nshow 1\nshow 0\n",
+          "note": "first 100 of fewer"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na 4 10\nb 3 40\nc 2 30\nd 1 20\n7\nsort 0 platform\nsort 0 delay\nshow 0\nshow 1\nshow 2\nhalf 1 0\nshow 3\n",
+          "note": "two branches from one view"
+        },
+        {
+          "input": "3\na 1 1\nb 2 2\nc 3 3\n3\nshow 0\nshow 0\nshow 0\n",
+          "note": "same view shown three times"
+        },
+        {
+          "input": "4\nd 2 7\nc 1 7\nb 2 7\na 1 7\n4\nsort 0 platform\nsort 1 delay\nshow 2\nshow 1\n",
+          "note": "equal keys keep their order"
+        },
+        {
+          "input": "5\na 1 1\nb 1 50\nc 1 2\nd 1 60\ne 1 70\n4\nlate 0 10\nhalf 1 1\nadd 1 0\nshow 2\n",
+          "note": "positions are of the view, not of the first list"
+        },
+        {
+          "input": "1\na 1 1\n5\nlate 0 9\nsort 1 delay\nadd 2 3\nshow 3\nshow 0\n",
+          "note": "steps after an empty view"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na 1 1\nb 1 2\n3\nfirst 0 0\nshow 1\nshow 1\n",
+          "note": "only empty lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          10,
+          "show"
+        ],
+        [
+          4,
+          5,
+          10,
+          "show"
+        ],
+        [
+          5,
+          5,
+          12,
+          "sort"
+        ],
+        [
+          6,
+          4,
+          9,
+          "late"
+        ],
+        [
+          7,
+          5,
+          10,
+          "half"
+        ],
+        [
+          8,
+          6,
+          12,
+          "add"
+        ],
+        [
+          9,
+          5,
+          10,
+          "first"
+        ],
+        [
+          10,
+          6,
+          12,
+          "ties"
+        ],
+        [
+          11,
+          6,
+          12,
+          "ties"
+        ],
+        [
+          12,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          7,
+          15,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          15,
+          "sort"
+        ],
+        [
+          15,
+          7,
+          14,
+          "show"
+        ],
+        [
+          16,
+          3,
+          12,
+          "first"
+        ],
+        [
+          17,
+          6,
+          14,
+          "add"
+        ],
+        [
+          18,
+          8,
+          16,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          300,
+          "show"
+        ],
+        [
+          23,
+          100,
+          300,
+          "add"
+        ],
+        [
+          24,
+          100,
+          300,
+          "ties"
+        ],
+        [
+          25,
+          100,
+          300,
+          "half"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          300,
+          "show"
+        ],
+        [
+          32,
+          100,
+          300,
+          "sort"
+        ],
+        [
+          33,
+          100,
+          300,
+          "ties"
+        ],
+        [
+          34,
+          100,
+          300,
+          "sort"
+        ],
+        [
+          35,
+          100,
+          300,
+          "show"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What goes wrong if a step edits the array of the view it was called on?",
+    "Let `chain` keep its own array and let every step call `chain` again with a fresh array.",
+    "`filter`, `map` and `slice` already give new arrays; `sort` does not, and `list` should hand out a copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q * n log n)",
+      "space": "O(q)",
+      "summary": "Store only the list of steps of every view and replay them all from the first trains at each show."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n log n)",
+      "space": "O(q * n)",
+      "summary": "Each view closes over its own array, and every step builds a new array, so no view can change another."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make a chain whose steps do not disturb earlier results?",
+    "back": "Every step returns a new object made from a new array; never `sort` or `splice` the array the object holds, and hand out copies."
+  },
+  "related": [
+    "js-ward-list-many-keys",
+    "js-film-set-own-array-methods",
+    "js-library-boxes-own-flat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Branch hone wala train board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, phir `n` lines, har ek `name platform delay`. Agli line mein `q` hai, phir `q` commands. Shuru wale view ka number 0 hai. `show` ke alawa har command view `p` se naya view banati hai aur use agla number milta hai:\n- `late p x`: `delay >= x` wali trains rakho.\n- `half p r`: `index % 2 == r` wali positions rakho.\n- `add p x`: har delay `delay + x + index` ho jaata hai.\n- `sort p f`: `f` se order karo, jo `platform` ya `delay` hai.\n- `first p k`: pehli `k` trains.\n- `show p`: view `p` print karo.",
+      "output_format": "Har `show` ke liye ek line: trains `name/platform/delay` ki tarah single space ke saath, ya `empty`.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 300`\n- `1 ≤ platform ≤ 20`, `0 ≤ delay ≤ 500`\n- `0 ≤ x ≤ 500`, `r` `0` ya `1` hai, `0 ≤ k ≤ 100`\n- `p` kisi maujood view ka number hai; kam se kam ek `show` hoti hai",
+      "statement_rules": {
+        "output_when_empty": "Bina train wala view `empty` print hota hai."
+      },
+      "hints": [
+        "Agar step usi view ka array badal de jis par call hua, to kya bigdega?",
+        "`chain` apna array rakhe aur har step naye array ke saath phir `chain` call kare.",
+        "`filter`, `map` aur `slice` naya array dete hain; `sort` nahi, aur `list` ko copy deni chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har view ke sirf steps store karo aur har show par shuru ki trains se sab dobara chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har view apne array par closure rakhta hai aur har step naya array banata hai, isliye koi view doosre ko nahi badal sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "View 1 kam se kam 10 late wali do trains rakhta hai. View 2 unhe sort karta hai. View 0 mein teeno abhi bhi pehle order mein hain."
+            },
+            {
+              "explanation": "`add` 0+10+0 aur 7+10+1 deta hai. Pehli 0 trains wala view khaali hai. View 1 dobara dikhane par wahi line aati hai, chahe program ne pehle mila array badal diya tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aisi chain kaise banayein jiske step purane results ko na chhedein?",
+        "back": "Har step naye array se bana naya object return kare; object ke array par kabhi `sort` ya `splice` na chalao, aur bahar copy do."
+      }
+    }
+  }
+}

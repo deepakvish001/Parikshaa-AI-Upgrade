@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-money-order-balance-sorting",
+  "version": 1,
+  "title": "The ledger of huge balances",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "comparator"
+    ],
+    "patterns": [
+      "comparator",
+      "integer-compare",
+      "overflow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic trap of a comparator that subtracts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines holds `id` and `balance`.",
+  "output_format": "Line 1: the ids in ledger order. Line 2: the id of the first account and the id of the last one.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ id ≤ 1000000000`, all ids different\n- `-2147483648 ≤ balance ≤ 2147483647`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": -2147483648,
+      "max": 2147483647
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one account.",
+    "ties": "Equal balances go by smaller id first."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-subtraction.java"
+      },
+      "expect": "WA",
+      "why": "The difference of two far apart balances overflows int and gets the wrong sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-long-then-cast.java"
+      },
+      "expect": "WA",
+      "why": "The difference is exact as a long, but casting it back to int loses the sign again."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-id-tie-break.java"
+      },
+      "expect": "WA",
+      "why": "Equal balances keep the order of the input instead of going by id."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n8 50\n2 -10\n5 50\n",
+          "expected": "2 5 8\n2 8\n",
+          "explanation": "`-10` is lowest. Accounts 8 and 5 have the same balance, so 5 goes first."
+        },
+        {
+          "input": "3\n1 2000000000\n2 -2000000000\n3 0\n",
+          "expected": "2 3 1\n2 1\n",
+          "explanation": "The two ends are 4000000000 apart, more than an `int` can hold."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 0\n",
+          "note": "one account"
+        },
+        {
+          "input": "2\n1 5\n2 3\n",
+          "note": "two accounts in the wrong order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2147483647\n2 -2147483648\n",
+          "note": "both limits of int"
+        },
+        {
+          "input": "3\n1000000000 -2147483648\n1 -2147483648\n500 2147483647\n",
+          "note": "largest id and limit balances"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n9 5\n3 5\n7 5\n1 5\n",
+          "note": "all equal"
+        },
+        {
+          "input": "3\n1 -1\n2 2147483647\n3 0\n",
+          "note": "a negative against the largest"
+        },
+        {
+          "input": "2\n1 1\n2 -2147483647\n",
+          "note": "difference of exactly 2 to the 31"
+        },
+        {
+          "input": "4\n1 -3\n2 -2\n3 -1\n4 0\n",
+          "note": "already in order"
+        },
+        {
+          "input": "4\n4 2147483647\n3 -2147483648\n2 2147483647\n1 -2147483648\n",
+          "note": "ties at the limits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 -2147483648\n",
+          "note": "first and last are the same account"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "ends"
+        ],
+        [
+          2,
+          5,
+          "far"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "ends"
+        ],
+        [
+          6,
+          9,
+          "far"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          11,
+          "small"
+        ],
+        [
+          9,
+          3,
+          "ends"
+        ],
+        [
+          10,
+          4,
+          "far"
+        ],
+        [
+          11,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          "small"
+        ],
+        [
+          13,
+          7,
+          "ends"
+        ],
+        [
+          14,
+          8,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "mix"
+        ],
+        [
+          32,
+          20000,
+          "small"
+        ],
+        [
+          33,
+          15000,
+          "bigid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          "far"
+        ],
+        [
+          42,
+          20000,
+          "ends"
+        ],
+        [
+          43,
+          19999,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A comparator only has to say which of two comes first: a negative number, zero or a positive number.",
+    "`a.balance - b.balance` can pass the limit of `int` and change its sign.",
+    "`Integer.compare(x, y)` gives the right sign for any two ints; use the ids only when it returns 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Pick the smallest remaining account again and again, comparing balance and then id."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort with a comparator that uses Integer.compare on the balance and then on the id."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why should a comparator not return a - b?",
+    "back": "The difference of two ints can overflow and change sign. Use Integer.compare or Long.compare."
+  },
+  "related": [
+    "java-parcel-dispatch-order-rules",
+    "java-parcel-rack-full-or-empty"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bade balances wala ledger",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein `id` aur `balance` hain.",
+      "output_format": "Line 1: ledger order mein ids. Line 2: pehle account ka id aur aakhri account ka id.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ id ≤ 1000000000`, saare ids alag\n- `-2147483648 ≤ balance ≤ 2147483647`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek account hamesha hota hai.",
+        "ties": "Barabar balance mein chhota id pehle."
+      },
+      "hints": [
+        "Comparator ko bas batana hai ki do mein se kaun pehle: negative number, zero ya positive number.",
+        "`a.balance - b.balance` `int` ki limit paar karke apna sign badal sakta hai.",
+        "`Integer.compare(x, y)` kisi bhi do ints ke liye sahi sign deta hai; ids tabhi dekho jab ye 0 de."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baar baar bache hue accounts mein se sabse chhota chuno, pehle balance phir id compare karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aise comparator se sort karo jo pehle balance aur phir id par Integer.compare lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`-10` sabse kam hai. Accounts 8 aur 5 ka balance barabar hai, to 5 pehle."
+            },
+            {
+              "explanation": "Dono siron ka fark 4000000000 hai, jo `int` mein nahi aata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Comparator mein a - b kyun return nahi karna chahiye?",
+        "back": "Do ints ka fark overflow ho kar sign badal sakta hai. Integer.compare ya Long.compare use karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,661 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "overhead-cable-worst-crossing",
+  "version": 1,
+  "title": "The cable that crosses the most",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "fenwick-tree",
+      "offline-queries",
+      "intervals"
+    ],
+    "patterns": [
+      "fenwick-tree",
+      "sweep-interval-endpoints",
+      "count-crossing-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of overhead cables on poles, with our own numbers and tests; counting crossing intervals with a sweep is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. Each of the next `n` lines has two poles `a` and `b`, for cables `1, 2, ..., n` in order.",
+  "output_format": "Print three integers: the cable, its number of crossings, and the crossing pairs that remain.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ a < b ≤ 10^6`\n- Two cables may join the same two poles.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 999999
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 2,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no two cables cross, cable 1 is removed: print 1 0 0.",
+    "ties": "Among cables with the same most crossings, the smallest number wins."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the cables that start inside and end after, not those from the other side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-right-end-counted.py"
+      },
+      "expect": "WA",
+      "why": "Stores each cable right after its own query, so two cables with the same right end are counted as crossing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds all crossings in a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every pair of cables, about 1.25 billion checks at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 5\n3 8\n4 9\n5 7\n",
+          "expected": "1 2 1\n",
+          "explanation": "Cable 1 crosses cables 2 and 3, cable 2 crosses cables 1 and 3, cable 3 crosses cables 1 and 2. Cables 1 and 4 only share pole 5. Cables 1, 2 and 3 tie with 2, so cable 1 goes and one pair remains."
+        },
+        {
+          "input": "3\n1 4\n2 3\n4 6\n",
+          "expected": "1 0 0\n",
+          "explanation": "One cable lies inside cable 1 and another only touches it at pole 4, so nothing crosses."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n",
+          "note": "one cable"
+        },
+        {
+          "input": "2\n1 3\n2 4\n",
+          "note": "two crossing cables"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1000000\n1 999999\n",
+          "note": "the far ends of the road"
+        },
+        {
+          "input": "3\n1 2\n2 3\n3 4\n",
+          "note": "adjacent poles never cross"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 5\n1 5\n3 7\n",
+          "note": "the same pair of poles twice and one crosser"
+        },
+        {
+          "input": "3\n1 5\n2 5\n3 5\n",
+          "note": "same right end does not cross"
+        },
+        {
+          "input": "3\n2 4\n2 6\n2 9\n",
+          "note": "same left end does not cross"
+        },
+        {
+          "input": "5\n4 10\n2 5\n3 6\n8 12\n9 13\n",
+          "note": "the winner is crossed from both sides"
+        },
+        {
+          "input": "4\n10 11\n1 5\n3 9\n4 8\n",
+          "note": "the winner is not the first cable"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 7\n2 8\n3 9\n4 10\n5 11\n6 12\n",
+          "note": "every pair crosses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "small"
+        ],
+        [
+          2,
+          3,
+          "small"
+        ],
+        [
+          3,
+          4,
+          "small"
+        ],
+        [
+          4,
+          5,
+          "small"
+        ],
+        [
+          5,
+          6,
+          "small"
+        ],
+        [
+          6,
+          7,
+          "small"
+        ],
+        [
+          7,
+          8,
+          "small"
+        ],
+        [
+          8,
+          10,
+          "small"
+        ],
+        [
+          9,
+          12,
+          "small"
+        ],
+        [
+          10,
+          6,
+          "nest"
+        ],
+        [
+          11,
+          7,
+          "chain"
+        ],
+        [
+          12,
+          8,
+          "chainrev"
+        ],
+        [
+          13,
+          5,
+          "same"
+        ],
+        [
+          14,
+          10,
+          "touch"
+        ],
+        [
+          15,
+          14,
+          "touch"
+        ],
+        [
+          16,
+          9,
+          "far"
+        ],
+        [
+          17,
+          12,
+          "far"
+        ],
+        [
+          18,
+          15,
+          "rand"
+        ],
+        [
+          19,
+          20,
+          "rand"
+        ],
+        [
+          20,
+          25,
+          "small"
+        ],
+        [
+          21,
+          30,
+          "small"
+        ],
+        [
+          22,
+          20,
+          "touch"
+        ],
+        [
+          23,
+          11,
+          "ends"
+        ],
+        [
+          24,
+          16,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "rand"
+        ],
+        [
+          42,
+          50000,
+          "small"
+        ],
+        [
+          43,
+          50000,
+          "touch"
+        ],
+        [
+          44,
+          50000,
+          "far"
+        ],
+        [
+          45,
+          40000,
+          "rand"
+        ],
+        [
+          46,
+          30000,
+          "small"
+        ],
+        [
+          47,
+          50000,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "chain"
+        ],
+        [
+          52,
+          49999,
+          "chain"
+        ],
+        [
+          53,
+          50000,
+          "chainrev"
+        ],
+        [
+          54,
+          50000,
+          "nest"
+        ],
+        [
+          55,
+          50000,
+          "same"
+        ],
+        [
+          56,
+          50000,
+          "rand"
+        ],
+        [
+          57,
+          50000,
+          "ends"
+        ],
+        [
+          58,
+          50000,
+          "touch"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A cable `(a, b)` is crossed from two sides: by cables that start inside it and end after it, and by cables that start before it and end inside it.",
+    "For the first side, handle cables from the largest right end to the smallest. When you reach `(a, b)`, only cables with a larger right end should be stored. Count their left ends inside `(a, b)`.",
+    "A Fenwick tree over pole numbers does the count. The second side is the first side in a mirror. Query all cables with the same right end before storing any of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Compare every pair of cables with the two inequalities and count the crossings of each cable."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + L) log L), L is the largest pole number",
+      "space": "O(n + L)",
+      "summary": "Count for each cable the crossers on its right by sweeping right ends from large to small, then mirror the road for the other side."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "overhead-cable-worst-crossing-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The sweep runs on the road and then on its mirror, adding to the count of each cable.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cables",
+          "i",
+          "inside",
+          "cross"
+        ],
+        "steps": {
+          "count": {
+            "caption": "On this side, the cable at index {i} finds {inside} crossing cables.",
+            "focus": {
+              "layer": "cross",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "After both sides every crossing pair is counted once for each of its two cables."
+        },
+        "view": [
+          {
+            "id": "cross",
+            "layer": "array",
+            "label": "crossings counted so far for cables 1, 2, 3, ...",
+            "value": "cross"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "inside"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every interval, how many other intervals cross it?",
+    "back": "Sweep by right end from large to small, count left ends strictly inside in a Fenwick tree. Mirror the line for the other side. Handle equal ends as a group."
+  },
+  "related": [
+    "stock-days-queries",
+    "min-flips-sorted-signal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse zyada crossing wala cable",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agli `n` lines me do poles `a` aur `b` hain, cables `1, 2, ..., n` ke liye kram me.",
+      "output_format": "Teen integers print karo: cable, uski crossings ki ginti, aur bache hue crossing pairs.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ a < b ≤ 10^6`\n- Do cables same do poles ko jod sakte hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi do cables cross na karein to cable 1 hatta hai: 1 0 0 print karo.",
+        "ties": "Sabse zyada crossings barabar hon to sabse chhota number jeetta hai."
+      },
+      "hints": [
+        "Cable `(a, b)` do taraf se cross hota hai: wo cables jo uske andar shuru hoke uske baad khatam hote hain, aur wo jo usse pehle shuru hoke andar khatam hote hain.",
+        "Pehli taraf ke liye cables ko sabse bade right end se chhote ki taraf lo. `(a, b)` par pahunchne tak sirf bade right end wale cables store hone chahiye. Unke left ends `(a, b)` ke andar gino.",
+        "Ginti Fenwick tree se pole numbers par hoti hai. Doosri taraf pehli ka mirror hai. Same right end wale saare cables pehle query karo, phir store karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cables ke har pair ko dono inequalities se check karo aur har cable ki crossings gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har cable ke right side wale crossers right ends ko bade se chhote sweep karke gino, phir sadak ko mirror karke doosri taraf gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cable 1, cables 2 aur 3 ko cross karta hai, cable 2, cables 1 aur 3 ko, aur cable 3, cables 1 aur 2 ko. Cables 1 aur 4 bas pole 5 share karte hain. 1, 2, 3 barabar hain, to cable 1 hatta hai aur ek pair bachta hai."
+            },
+            {
+              "explanation": "Ek cable cable 1 ke andar hai aur doosra use sirf pole 4 par chhoota hai, to kuch cross nahi karta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "overhead-cable-worst-crossing-run",
+          "alt": "Pehla sample. Sweep pehle sadak par aur phir uske mirror par chalta hai, aur har cable ki ginti badhata hai.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Is taraf, index {i} wale cable ko {inside} crossing cables milte hain."
+              }
+            },
+            "end": {
+              "caption": "Dono taraf ke baad har crossing pair uske dono cables ke liye ek-ek baar gin liya jata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har interval ke liye, kitne doosre intervals use cross karte hain?",
+        "back": "Right end ko bade se chhote sweep karo, strictly andar wale left ends Fenwick tree me gino. Doosri taraf ke liye line mirror karo. Barabar ends ko group me lo."
+      }
+    }
+  }
+}

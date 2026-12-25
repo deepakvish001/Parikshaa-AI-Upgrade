@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-festival-day-report",
+  "version": 1,
+  "title": "The festival report with no missing days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dates",
+      "joins"
+    ],
+    "patterns": [
+      "calendar-series"
+    ],
+    "extra": [
+      "recursive-cte",
+      "left-join",
+      "conditional-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cinema festival story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A town cinema runs a film festival, and the organisers want a day-by-day report.\n\n**Tables**\n\n`festival` (one row)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `name` | TEXT, primary key | Festival name |\n| `first_day` | TEXT, not null | ISO date of the first day |\n| `last_day` | TEXT, not null | ISO date of the last day, not before `first_day` |\n\n`shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `show_date` | TEXT, not null | ISO date |\n| `tickets` | INTEGER | Tickets sold; NULL if the counter was not read |\n| `cancelled` | INTEGER, not null | 1 if the show was cancelled, else 0 |\n\n**Task:** return one row for **every date** from `first_day` to `last_day`, both included, with columns `day`, `shows_run` and `tickets_sold`.\n\n- `shows_run` is the number of shows on that date that were not cancelled.\n- `tickets_sold` is the total `tickets` of those shows. A NULL adds nothing. If there is nothing to add, it is 0.\n- Shows outside the festival dates are ignored.\n\nSort by `day`. If `festival` is empty, return no rows.",
+  "schema_sql": "CREATE TABLE festival (\n  name TEXT PRIMARY KEY,\n  first_day TEXT NOT NULL,\n  last_day TEXT NOT NULL\n);\nCREATE TABLE shows (\n  show_id INTEGER PRIMARY KEY,\n  show_date TEXT NOT NULL,\n  tickets INTEGER,\n  cancelled INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2026-11-05', '2026-11-08');\nINSERT INTO shows VALUES (1, '2026-11-05', 120, 0), (2, '2026-11-05', 80, 0), (3, '2026-11-07', 95, 0), (4, '2026-11-07', 60, 1), (5, '2026-11-08', 140, 0), (6, '2026-11-12', 50, 0);",
+      "explanation": "5 November has two shows with 200 tickets. Nothing was listed on the 6th, so it shows 0 and 0. On the 7th one show was cancelled, so only the other one counts. The show on 12 November is outside the festival.",
+      "expected": "2026-11-05\t2\t200\n2026-11-06\t0\t0\n2026-11-07\t1\t95\n2026-11-08\t1\t140\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "quiet-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2026-11-01', '2026-11-05');\nINSERT INTO shows VALUES (1, '2026-11-02', 40, 0), (2, '2026-11-04', 55, 0);"
+    },
+    {
+      "id": "all-cancelled-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2026-11-10', '2026-11-13');\nINSERT INTO shows VALUES (1, '2026-11-10', 70, 0), (2, '2026-11-11', 30, 1), (3, '2026-11-11', 45, 1), (4, '2026-11-12', 0, 0), (5, '2026-11-13', 90, 0);"
+    },
+    {
+      "id": "counter-not-read",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2026-11-14', '2026-11-16');\nINSERT INTO shows VALUES (1, '2026-11-14', NULL, 0), (2, '2026-11-14', 100, 0), (3, '2026-11-15', NULL, 0), (4, '2026-11-16', 20, 0);"
+    },
+    {
+      "id": "twin-shows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2026-11-20', '2026-11-21');\nINSERT INTO shows VALUES (1, '2026-11-20', 75, 0), (2, '2026-11-20', 75, 0), (3, '2026-11-20', 75, 0), (4, '2026-11-21', 75, 0), (5, '2026-11-21', 75, 1);"
+    },
+    {
+      "id": "identical-days",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2026-11-25', '2026-11-28');\nINSERT INTO shows VALUES (1, '2026-11-28', 50, 0), (2, '2026-11-25', 50, 0), (3, '2026-11-27', 50, 0);"
+    },
+    {
+      "id": "no-shows-at-all",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2026-12-01', '2026-12-03');"
+    },
+    {
+      "id": "leap-february",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO festival VALUES ('Monsoon Reels', '2028-02-27', '2028-03-02');\nINSERT INTO shows VALUES (1, '2028-02-27', 10, 0), (2, '2028-02-29', 29, 0), (3, '2028-03-02', 12, 0), (4, '2028-02-26', 99, 0), (5, '2028-03-03', 99, 0);"
+    },
+    {
+      "id": "long-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 120 260"
+      }
+    },
+    {
+      "id": "year-end-run",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 75 90"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-offsets-daily-totals.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-range-from-shows.sql"
+      },
+      "why": "Takes the first and last date from the shows, so quiet days at the start or end of the festival disappear."
+    },
+    {
+      "src": {
+        "$file": "wrong-cancel-in-where.sql"
+      },
+      "why": "Filters cancelled shows after the join, so a day whose shows were all cancelled disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-tickets.sql"
+      },
+      "why": "Counts tickets values instead of shows, so a show whose counter was not read is missed."
+    }
+  ],
+  "starter": "-- day, shows_run, tickets_sold: one row for every festival date.\nSELECT show_date AS day, 0 AS shows_run, 0 AS tickets_sold\nFROM shows\nWHERE 0;",
+  "hints": [
+    "A date with no show has no row in `shows`. Where can a row for it come from?",
+    "Generate every date from `first_day` to `last_day` with `WITH RECURSIVE` and `date(day, '+1 day')`.",
+    "`LEFT JOIN` `shows` to the dates with `cancelled = 0` inside `ON`, then use `COUNT(show_id)` and `COALESCE(SUM(tickets), 0)`."
+  ],
+  "approaches": [
+    {
+      "name": "Dates then join",
+      "summary": "Generate the dates recursively, `LEFT JOIN` the live shows and group by date."
+    },
+    {
+      "name": "Offsets and daily totals",
+      "summary": "Generate day offsets, total the shows per date first, then join the totals."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A report needs a line for every day, but quiet days have no rows. What do you do?",
+    "back": "Generate the dates with a recursive CTE, LEFT JOIN the data, keep row filters in ON, then COUNT(a right-table column) and COALESCE(SUM, 0)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival report jisme koi din na chhoote",
+      "stem": "Ek kasbe ka cinema film festival chalata hai, aur organisers ko din-ba-din report chahiye.\n\n**Tables**\n\n`festival` (ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `name` | TEXT, primary key | Festival ka naam |\n| `first_day` | TEXT, not null | Pehle din ki ISO date |\n| `last_day` | TEXT, not null | Aakhri din ki ISO date, `first_day` se pehle nahi |\n\n`shows`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `show_date` | TEXT, not null | ISO date |\n| `tickets` | INTEGER | Bike hue tickets; counter padha nahi gaya to NULL |\n| `cancelled` | INTEGER, not null | Show cancel hua to 1, warna 0 |\n\n**Task:** `first_day` se `last_day` tak (dono shamil) **har date** ki ek row lautao, columns `day`, `shows_run` aur `tickets_sold` ke saath.\n\n- `shows_run` us date ke un shows ki ginti hai jo cancel nahi hue.\n- `tickets_sold` un shows ke `tickets` ka total hai. NULL kuch nahi jodta. Jodne ko kuch na ho to 0.\n- Festival ki dates ke bahar ke shows ignore hote hain.\n\n`day` se sort karo. `festival` khaali ho to koi row mat lautao.",
+      "hints": [
+        "Jis date par koi show nahi, uski `shows` mein koi row nahi. Uski row kahan se aayegi?",
+        "`WITH RECURSIVE` aur `date(day, '+1 day')` se `first_day` se `last_day` tak har date banao.",
+        "Dates par `shows` ko `LEFT JOIN` karo, `cancelled = 0` ko `ON` ke andar rakho, phir `COUNT(show_id)` aur `COALESCE(SUM(tickets), 0)` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Dates then join",
+          "summary": "Dates recursively banao, live shows ko `LEFT JOIN` karo aur date se group karo."
+        },
+        {
+          "name": "Offsets and daily totals",
+          "summary": "Din ke offsets banao, pehle har date ke shows ka total nikalo, phir totals join karo."
+        }
+      ],
+      "revision_card": {
+        "front": "Report mein har din ki line chahiye, par khaali dinon ki rows hi nahi. Kya karoge?",
+        "back": "Recursive CTE se dates banao, data ko LEFT JOIN karo, row filters ON mein rakho, phir right table ke column par COUNT aur COALESCE(SUM, 0)."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

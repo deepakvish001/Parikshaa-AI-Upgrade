@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-night-duty-write-skew",
+  "version": 1,
+  "title": "Both doctors leave the night duty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "write-skew",
+      "snapshot-isolation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In **PostgreSQL** at REPEATABLE READ, doctors Asha and Vikram are both on call; the rule is that at least one must remain. T1 (for Asha) and T2 (for Vikram) each first count the on-call doctors and see 2. Then each sets **only its own** doctor's row to off call, and both try to commit. No explicit locks are taken. What happens?",
+  "options": [
+    "Both commit, and no doctor is left on call",
+    "T2's commit fails, as both relied on the same count",
+    "T2's update waits for T1, then fails with an error",
+    "T2's update waits for T1, then both commit, leaving one on call"
+  ],
+  "correct": 0,
+  "explanation": "REPEATABLE READ in PostgreSQL is **snapshot isolation**. Each transaction counts 2 in its own snapshot and concludes that leaving is safe. They then update **different** rows, so there is no write-write conflict: nobody waits and nobody fails. Both commit and **no doctor is on call**.\n\nThis is **write skew**: each write invalidates what the other transaction read. No serial order gives this result, because the second transaction would have counted 1.\n\nSERIALIZABLE would detect the dependency and abort one of them. An update waits and errors only on the same row. The database knows nothing about the rule kept in application code, and the two rows share no lock, so neither waits.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "that needs SERIALIZABLE, which tracks read-write dependencies"
+    },
+    {
+      "option": 2,
+      "mistake": "that needs both to update the same row"
+    },
+    {
+      "option": 3,
+      "mistake": "treated the two rows as one locked row"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "What is write skew?",
+    "back": "Two transactions read the same data, update different rows, and together break a rule; snapshot isolation allows it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dono doctor night duty chhod dete hain",
+      "stem": "**PostgreSQL** me REPEATABLE READ par doctor Asha aur Vikram dono on call hain; rule hai ki kam se kam ek rehna chahiye. T1 (Asha ke liye) aur T2 (Vikram ke liye) pehle on-call doctors ginte hain aur 2 dekhte hain. Phir dono **sirf apne** doctor ki row ko off call karte hain aur commit ki koshish karte hain. Koi explicit lock nahi liya gaya. Kya hota hai?",
+      "options": [
+        "Both commit, and no doctor is left on call",
+        "T2's commit fails, as both relied on the same count",
+        "T2's update waits for T1, then fails with an error",
+        "T2's update waits for T1, then both commit, leaving one on call"
+      ],
+      "explanation": "PostgreSQL ka REPEATABLE READ asal me **snapshot isolation** hai. Har transaction apne snapshot me 2 ginta hai aur samajhta hai ki jaana safe hai. Phir dono **alag** rows update karte hain, isliye write-write conflict nahi: na koi rukta hai, na fail hota hai. Dono commit karte hain aur **koi doctor on call nahi** bachta.\n\nYeh **write skew** hai: har ek ka write doosre ke read ko galat kar deta hai. Kisi bhi serial order me yeh result nahi aata, kyunki doosra transaction 1 ginta.\n\nSERIALIZABLE is dependency ko pakad kar ek ko abort karta. Update sirf same row par rukta aur error deta hai. Application code wale rule ko database nahi jaanta, aur dono rows ka koi saanjha lock nahi, isliye koi nahi rukta.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "iske liye SERIALIZABLE chahiye, jo read-write dependencies track karta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "iske liye dono ka ek hi row update karna zaroori hai"
+        },
+        {
+          "option": 3,
+          "mistake": "do alag rows ko ek hi locked row maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Write skew kya hai?",
+        "back": "Do transaction wahi data padhkar alag rows update karein aur milkar rule tod dein; snapshot isolation ise hone deta hai."
+      }
+    }
+  }
+}

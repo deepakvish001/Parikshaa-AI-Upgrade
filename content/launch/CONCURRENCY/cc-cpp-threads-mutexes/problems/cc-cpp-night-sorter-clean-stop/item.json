@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-night-sorter-clean-stop",
+  "version": 1,
+  "title": "Closing the night sorting room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "condition-variable"
+    ],
+    "patterns": [
+      "graceful-shutdown",
+      "worker-threads"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mail room story and tests; the classic idea of worker threads that drain their queue before they stop.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of nights. Each night is one line: `k` and `m`, followed by the `m` letters.",
+  "output_format": "For each night one line with four numbers: handled, sum, most at once, and `1` or `0` for the late `post`.",
+  "constraints": "- `1 ≤ t ≤ 6`\n- `1 ≤ k ≤ 6`\n- `0 ≤ m ≤ 500`\n- `-1000000000 ≤ letter ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A night with no letters prints handled 0 and sum 0."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-leaves-at-stop.cpp"
+      },
+      "expect": "WA",
+      "why": "A worker leaves as soon as it is told to stop, even while letters are still queued."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wakes-only-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses notify_one at shutdown, so the other sleeping workers never hear of the stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-handles-under-lock.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the mutex while handling a letter, so only one sorter can work at a time and post must wait."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 10 20 30\n4 0\n",
+          "expected": "3 60 2 0\n0 0 0 0\n",
+          "explanation": "Two sorters take two letters at once and the third waits; all three are handled. The second night has no letters, but all four workers must still wake and leave."
+        },
+        {
+          "input": "1\n1 4 5 -5 7 1\n",
+          "expected": "4 8 1 0\n",
+          "explanation": "One sorter handles the four letters one at a time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "one worker, no letters"
+        },
+        {
+          "input": "1\n1 1 42\n",
+          "note": "one worker, one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n6 0\n6 1 -1000000000\n",
+          "note": "six idle workers"
+        },
+        {
+          "input": "1\n6 40 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "six workers, many equal letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 1 2 3 4\n",
+          "note": "exactly as many letters as workers"
+        },
+        {
+          "input": "1\n4 5 1 2 3 4 5\n",
+          "note": "one letter more than the workers"
+        },
+        {
+          "input": "1\n1 8 8 7 6 5 4 3 2 1\n",
+          "note": "one worker with a queue"
+        },
+        {
+          "input": "1\n2 6 5 -5 5 -5 5 -5\n",
+          "note": "letters that cancel"
+        },
+        {
+          "input": "3\n2 4 1 2 3 4\n5 0\n3 5 9 9 9 9 9\n",
+          "note": "a quiet night between two busy ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "sum past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "idle"
+        ],
+        [
+          5,
+          5,
+          "idle"
+        ],
+        [
+          6,
+          2,
+          "one"
+        ],
+        [
+          7,
+          4,
+          "one"
+        ],
+        [
+          8,
+          3,
+          "backlog"
+        ],
+        [
+          9,
+          4,
+          "backlog"
+        ],
+        [
+          10,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          "idle"
+        ],
+        [
+          12,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          "idle"
+        ],
+        [
+          14,
+          2,
+          "backlog"
+        ],
+        [
+          15,
+          6,
+          "backlog"
+        ],
+        [
+          16,
+          4,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          "one"
+        ],
+        [
+          18,
+          3,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          "idle"
+        ],
+        [
+          20,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          6,
+          "big"
+        ],
+        [
+          22,
+          5,
+          "plus"
+        ],
+        [
+          23,
+          4,
+          "big"
+        ],
+        [
+          24,
+          6,
+          "plus"
+        ],
+        [
+          25,
+          3,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6,
+          "idle"
+        ],
+        [
+          32,
+          6,
+          "backlog"
+        ],
+        [
+          33,
+          6,
+          "plus"
+        ],
+        [
+          34,
+          6,
+          "one"
+        ],
+        [
+          35,
+          6,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "What should a worker do when it is told to stop but the queue still has letters?",
+    "Let a worker leave only when the stop flag is set and the queue is empty. Every waiting worker must hear about the stop.",
+    "Wait with the predicate `stop || !q.empty()`, call `handle` without the lock, use `notify_all` in `shutdown`, then join."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "One worker that handles letters in turn closes cleanly, but then the sorters cannot work side by side."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + k)",
+      "space": "O(m)",
+      "summary": "Workers wait for a letter or the stop flag, leave only when stopped and empty, and shutdown wakes all of them before joining."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you stop worker threads without losing queued work?",
+    "back": "Set a stop flag under the lock, notify_all, join; a worker returns only when the queue is empty and stop is set."
+  },
+  "related": [
+    "cc-cpp-money-order-two-locks",
+    "cc-cpp-trolley-belt-close"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Night sorting room band karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, raaton ki ginti. Har raat ek line hai: `k` aur `m`, uske baad `m` letters.",
+      "output_format": "Har raat ke liye ek line mein chaar numbers: handled, sum, ek saath sabse zyada, aur late `post` ke liye `1` ya `0`.",
+      "constraints": "- `1 ≤ t ≤ 6`\n- `1 ≤ k ≤ 6`\n- `0 ≤ m ≤ 500`\n- `-1000000000 ≤ letter ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina letters wali raat mein handled 0 aur sum 0 print hota hai."
+      },
+      "hints": [
+        "Jab worker ko rukne ko bola jaaye par queue mein letters bache hon, to wo kya kare?",
+        "Worker tabhi nikle jab stop flag set ho aur queue khaali ho. Har soye hue worker tak stop ki khabar pahunchni chahiye.",
+        "Predicate `stop || !q.empty()` ke saath wait karo, `handle` bina lock ke call karo, `shutdown` mein `notify_all` karo, phir join."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi worker baari baari letters handle kare to band karna aasaan hai, par tab sorters saath kaam nahi kar paate."
+        },
+        {
+          "name": "optimal",
+          "summary": "Workers letter ya stop flag ka wait karte hain, stopped aur khaali hone par hi nikalte hain, aur shutdown sabko jaga kar join karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do sorters do letters ek saath lete hain aur teesra wait karta hai; teeno handle hote hain. Doosri raat koi letter nahi, phir bhi chaaron workers ko jaag kar nikalna hai."
+            },
+            {
+              "explanation": "Ek sorter chaaron letters ek ek karke handle karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Queue ka kaam khoye bina worker threads kaise rokte ho?",
+        "back": "Lock mein stop flag set karo, notify_all karo, join karo; worker tabhi lautta hai jab queue khaali ho aur stop set ho."
+      }
+    }
+  }
+}

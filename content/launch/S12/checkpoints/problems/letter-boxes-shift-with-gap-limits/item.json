@@ -1,0 +1,878 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "letter-boxes-shift-with-gap-limits",
+  "version": 1,
+  "title": "Shifting the letter boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "heaps"
+    ],
+    "patterns": [
+      "slope-trick",
+      "two-heaps",
+      "weighted-median"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of letter boxes along a highway, with our own numbers and tests; convex cost tables kept in two heaps are a classic idea, here with weights and a different allowed gap at every step.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `a[i]` and `w[i]`. Then each of the next `n − 1` lines has two integers `l[i]` and `r[i]`.",
+  "output_format": "Print one integer, the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `−10^8 ≤ a[i] ≤ 10^8`\n- `1 ≤ w[i] ≤ 100`\n- `0 ≤ l[i] ≤ r[i] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -100000000,
+      "max": 100000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every box can stay where the villagers want it, the cost is 0. With one box it is always 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shifts-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Shifts the falling part by r and the rising part by l."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Places each box as close to its wish as the box before allows and never moves an earlier box again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-gap.py"
+      },
+      "expect": "WA",
+      "why": "Shifts both sides by l, as if every gap had to be the smallest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-entry-moves.py"
+      },
+      "expect": "WA",
+      "why": "Moves a whole break point to the other heap even when fewer units are needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-every-step.py"
+      },
+      "expect": "TLE",
+      "why": "Rewrites every break point at each step instead of keeping one shift, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n0 1\n1 5\n10 1\n3 5\n3 5\n",
+          "expected": "6\n",
+          "explanation": "Put the boxes at −2, 1 and 6. Box 1 pays 2 and box 3 pays 4. Box 2, which is 5 times as costly, stays."
+        },
+        {
+          "input": "2\n5 3\n2 1\n0 0\n",
+          "expected": "3\n",
+          "explanation": "Both boxes must share a mark. Mark 5 costs only 3 for box 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-7 100\n",
+          "note": "one box"
+        },
+        {
+          "input": "2\n0 1\n5 1\n5 5\n",
+          "note": "two boxes already fine"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100000000 100\n-100000000 100\n1000 1000\n",
+          "note": "largest distance apart"
+        },
+        {
+          "input": "3\n9 1\n-9 1\n3 100\n0 0\n0 0\n",
+          "note": "zero gaps with three boxes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 1\n0 1\n0 100\n10 10\n10 10\n",
+          "note": "a light box moves for a heavy one"
+        },
+        {
+          "input": "5\n20 2\n15 2\n10 2\n5 2\n0 2\n1 3\n1 3\n1 3\n1 3\n",
+          "note": "wishes go backwards"
+        },
+        {
+          "input": "4\n0 4\n100 1\n200 1\n300 4\n0 2\n0 2\n0 2\n",
+          "note": "gap too small for the wishes"
+        },
+        {
+          "input": "4\n10 100\n0 3\n0 3\n0 3\n0 0\n0 0\n0 0\n",
+          "note": "part of a heavy break point is used"
+        },
+        {
+          "input": "4\n-50 7\n-40 2\n-90 9\n-10 1\n2 8\n0 0\n5 6\n",
+          "note": "negative marks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n-3 100\n-1 100\n4 100\n4 100\n0 5\n5 5\n0 0\n",
+          "note": "every wish can be kept"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          5,
+          3,
+          "random"
+        ],
+        [
+          2,
+          2,
+          10,
+          5,
+          3,
+          "random"
+        ],
+        [
+          3,
+          3,
+          6,
+          1,
+          2,
+          "random"
+        ],
+        [
+          4,
+          3,
+          8,
+          9,
+          3,
+          "down"
+        ],
+        [
+          5,
+          4,
+          8,
+          3,
+          4,
+          "up"
+        ],
+        [
+          6,
+          4,
+          10,
+          5,
+          0,
+          "random"
+        ],
+        [
+          7,
+          5,
+          10,
+          2,
+          3,
+          "same"
+        ],
+        [
+          8,
+          5,
+          12,
+          6,
+          3,
+          "exact"
+        ],
+        [
+          9,
+          5,
+          6,
+          8,
+          4,
+          "free"
+        ],
+        [
+          10,
+          6,
+          10,
+          5,
+          3,
+          "zero"
+        ],
+        [
+          11,
+          6,
+          10,
+          4,
+          4,
+          "fit"
+        ],
+        [
+          12,
+          6,
+          9,
+          50,
+          2,
+          "heavy"
+        ],
+        [
+          13,
+          6,
+          10,
+          5,
+          3,
+          "ends"
+        ],
+        [
+          14,
+          7,
+          7,
+          5,
+          2,
+          "rise"
+        ],
+        [
+          15,
+          7,
+          10,
+          3,
+          5,
+          "random"
+        ],
+        [
+          16,
+          7,
+          10,
+          100,
+          3,
+          "random"
+        ],
+        [
+          17,
+          8,
+          6,
+          5,
+          3,
+          "down"
+        ],
+        [
+          18,
+          8,
+          6,
+          5,
+          3,
+          "up"
+        ],
+        [
+          19,
+          8,
+          3,
+          2,
+          2,
+          "random"
+        ],
+        [
+          20,
+          7,
+          12,
+          7,
+          4,
+          "random"
+        ],
+        [
+          21,
+          9,
+          8,
+          5,
+          3,
+          "heavy"
+        ],
+        [
+          22,
+          9,
+          8,
+          1,
+          3,
+          "random"
+        ],
+        [
+          23,
+          10,
+          6,
+          4,
+          3,
+          "free"
+        ],
+        [
+          24,
+          6,
+          15,
+          9,
+          6,
+          "exact"
+        ],
+        [
+          25,
+          5,
+          20,
+          100,
+          5,
+          "random"
+        ],
+        [
+          26,
+          9,
+          5,
+          9,
+          2,
+          "zero"
+        ],
+        [
+          27,
+          10,
+          5,
+          5,
+          3,
+          "down"
+        ],
+        [
+          28,
+          8,
+          10,
+          10,
+          3,
+          "random"
+        ],
+        [
+          29,
+          7,
+          9,
+          6,
+          4,
+          "same"
+        ],
+        [
+          30,
+          10,
+          8,
+          8,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          100000000,
+          100,
+          1000,
+          "random"
+        ],
+        [
+          42,
+          30000,
+          100000000,
+          100,
+          1000,
+          "up"
+        ],
+        [
+          43,
+          30000,
+          100000000,
+          100,
+          1000,
+          "free"
+        ],
+        [
+          44,
+          30000,
+          1000000,
+          100,
+          1000,
+          "heavy"
+        ],
+        [
+          45,
+          30000,
+          100000000,
+          1,
+          3,
+          "random"
+        ],
+        [
+          46,
+          30000,
+          100000000,
+          100,
+          1000,
+          "exact"
+        ],
+        [
+          47,
+          30000,
+          100000000,
+          100,
+          1000,
+          "fit"
+        ],
+        [
+          48,
+          30000,
+          1000,
+          100,
+          10,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          100000000,
+          100,
+          1000,
+          "down"
+        ],
+        [
+          52,
+          30000,
+          100000000,
+          100,
+          1000,
+          "ends"
+        ],
+        [
+          53,
+          30000,
+          100000000,
+          100,
+          1,
+          "rise"
+        ],
+        [
+          54,
+          29999,
+          100000000,
+          100,
+          1,
+          "rise"
+        ],
+        [
+          55,
+          30000,
+          100000000,
+          1,
+          0,
+          "up"
+        ],
+        [
+          56,
+          30000,
+          100000000,
+          100,
+          0,
+          "random"
+        ],
+        [
+          57,
+          30000,
+          100000000,
+          100,
+          1000,
+          "same"
+        ],
+        [
+          58,
+          25000,
+          100000000,
+          100,
+          1,
+          "up"
+        ],
+        [
+          59,
+          30000,
+          100000000,
+          100,
+          1000,
+          "zero"
+        ],
+        [
+          60,
+          27000,
+          100000000,
+          100,
+          1,
+          "rise"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `f(x)` be the cheapest cost of the boxes so far when the last one stands at `x`. What shape is this function?",
+    "It is convex. Moving to the next box flattens its bottom: the falling part shifts by `l`, the rising part by `r`, and then `w · |x − a|` is added.",
+    "Keep the break points of the falling part in a max heap and of the rising part in a min heap, each with a weight and a common shift. Move `w` units across and add what they cost."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · W · R), W is the range of marks",
+      "space": "O(W)",
+      "summary": "For every box and every possible mark, take the cheapest allowed mark of the box before."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "The cost function is convex; keep its break points in two weighted heaps, shift them by l and r for each step and push w units from one side to the other."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "letter-boxes-shift-with-gap-li-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each box the break points are shifted, then units move from one heap to the other and their distance from the wished mark is added to the cost.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "take",
+          "top",
+          "bottom",
+          "cost",
+          "need"
+        ],
+        "steps": {
+          "falling": {
+            "caption": "Box {i+1} wants mark {x}; {take} units at {top} cross over and add {take*(top-x)}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "rising": {
+            "caption": "From the rising side {take} units at {bottom} come back and add {take*(x-bottom)}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest total cost."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "wished marks of the boxes",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "x",
+              "cost"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Choose integers x with l[i] <= x[i+1] - x[i] <= r[i] to minimise sum w[i]|x[i] - a[i]|. How?",
+    "back": "The cost as a function of the last x is convex. Keep break points in two weighted heaps; per step add l to the left heap's shift and r to the right's, then move w units across and add their distance from a[i]. O(n log n)."
+  },
+  "related": [
+    "equal-sum-one-swap",
+    "retiring-room-nearest-wanted-number-queue",
+    "shortest-first-vs-best",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Letter box khiskana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli har `n` line me do integers `a[i]` aur `w[i]` hain. Uske baad agli har `n − 1` line me do integers `l[i]` aur `r[i]` hain.",
+      "output_format": "Ek integer print karo, sabse kam total kharch.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `−10^8 ≤ a[i] ≤ 10^8`\n- `1 ≤ w[i] ≤ 100`\n- `0 ≤ l[i] ≤ r[i] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar har box wahin reh sakta hai jahan gaon wale chahte hain, to kharch 0 hai. Ek box ho to hamesha 0 hai."
+      },
+      "hints": [
+        "Maano `f(x)` ab tak ke boxes ka sabse kam kharch hai jab aakhri box `x` par ho. Is function ka shape kya hai?",
+        "Ye convex hai. Agle box par jaane se iska neecha hissa chauda hota hai: girne wala hissa `l` se khisakta hai, chadhne wala `r` se, aur phir `w · |x − a|` judta hai.",
+        "Girne wale hisse ke break points max heap me aur chadhne wale ke min heap me rakho, har ek weight aur ek saajha shift ke saath. `w` units udhar le jao aur unka kharch jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har box aur har mumkin mark ke liye pichhle box ka sabse sasta allowed mark lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cost function convex hai; uske break points do weighted heaps me rakho, har step par l aur r se khiskao aur w units ek taraf se doosri taraf bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Boxes ko −2, 1 aur 6 par rakho. Box 1 ka kharch 2 aur box 3 ka 4 hai. Box 2, jo 5 guna mehenga hai, apni jagah rehta hai."
+            },
+            {
+              "explanation": "Dono boxes ek hi mark par honge. Mark 5 par sirf box 2 ka 3 lagta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "letter-boxes-shift-with-gap-li-run",
+          "alt": "Pehla sample. Har box par break points khiskte hain, phir units ek heap se doosre me jaati hain aur chahe gaye mark se unki doori kharch me judti hai.",
+          "data": {
+            "steps": {
+              "falling": {
+                "caption": "Box {i+1} mark {x} chahta hai; {top} par ki {take} units udhar jaati hain aur {take*(top-x)} judta hai."
+              },
+              "rising": {
+                "caption": "Chadhne wali taraf se {bottom} par ki {take} units wapas aati hain aur {take*(x-bottom)} judta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam total kharch."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l[i] <= x[i+1] - x[i] <= r[i] wale integers x chuno jisse sum w[i]|x[i] - a[i]| sabse kam ho. Kaise?",
+        "back": "Aakhri x ke function ke roop me cost convex hai. Break points do weighted heaps me rakho; har step par left ke shift me l aur right me r jodo, phir w units udhar bhejo aur a[i] se unki doori jodo. O(n log n)."
+      }
+    }
+  }
+}

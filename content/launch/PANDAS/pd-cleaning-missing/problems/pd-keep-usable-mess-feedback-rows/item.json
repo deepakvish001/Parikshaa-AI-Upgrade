@@ -1,0 +1,358 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-keep-usable-mess-feedback-rows",
+  "version": 1,
+  "title": "Which Feedback Slips Count",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "pandas",
+      "missing-values"
+    ],
+    "patterns": [
+      "dropna",
+      "subset-columns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess feedback story and tests; the classic step of dropping rows that miss a needed column.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `t`, the number of boxes of slips. Each box is a line `n`, then `n` lines `roll rating comment`. A blank part is `-`. A comment is one word of small letters. The slips of a box are numbered `1` to `n` in input order.",
+  "output_format": "For each box, one line: how many slips count, then their slip numbers, separated by spaces.",
+  "constraints": "- `1 <= t <= 100`\n- `0 <= n`, and the sum of `n` is at most `6000`\n- `1 <= roll <= 999`, `0 <= rating <= 5` when written\n- a comment has at most `8` letters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "boxes"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 6000,
+      "note": "slips in one box"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no slip counts, the line is just 0."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-any-blank.py"
+      },
+      "expect": "WA",
+      "why": "A plain dropna also throws away good slips that only have no comment."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-when-both-blank.py"
+      },
+      "expect": "WA",
+      "why": "how=\"all\" removes a slip only when both needed parts are blank."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-rating-only.py"
+      },
+      "expect": "WA",
+      "why": "A slip without a roll number is kept because only the rating is checked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n12 4 good\n15 - late\n21 5 tasty\n",
+          "expected": "2 1 3\n",
+          "explanation": "Slip 2 has no rating, so it does not count."
+        },
+        {
+          "input": "1\n4\n- 3 cold\n8 0 -\n- - ok\n9 2 -\n",
+          "expected": "2 2 4\n",
+          "explanation": "Slips 2 and 4 have no comment but still count. A rating of 0 is filled in. Slips 1 and 3 have no roll number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "an empty box"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n1 0 -\n999 5 abcdefgh\n- 5 ok\n",
+          "note": "smallest and largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n- 1 good\n4 - good\n- - -\n",
+          "note": "no slip counts"
+        },
+        {
+          "input": "1\n3\n1 1 -\n2 2 -\n3 3 -\n",
+          "note": "all blank comments"
+        },
+        {
+          "input": "1\n2\n- 5 tasty\n- 4 late\n",
+          "note": "roll missing everywhere"
+        },
+        {
+          "input": "1\n3\n5 5 good\n6 4 ok\n5 3 late\n",
+          "note": "every part filled"
+        },
+        {
+          "input": "3\n0\n1\n7 - ok\n0\n",
+          "note": "empty boxes between others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          5,
+          "oneblank"
+        ],
+        [
+          3,
+          6,
+          5,
+          "quiet"
+        ],
+        [
+          4,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          6,
+          "oneblank"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          60,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          6000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          60,
+          "quiet"
+        ],
+        [
+          32,
+          100,
+          60,
+          "oneblank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A row may miss something that does not matter.",
+    "dropna removes rows with blanks, and it can be told which columns to look at.",
+    "Give it the two needed columns as its subset."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Look at the roll and the rating of each slip and keep its number when neither is a dash."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "dropna with subset looks for blanks only in roll and rating."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you drop rows that miss a value only in some columns?",
+    "back": "df.dropna(subset=[\"a\", \"b\"]). Blanks in other columns do not matter."
+  },
+  "related": [
+    "pd-count-unmarked-mess-plates",
+    "pd-total-typed-ration-weights"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi Feedback Parchi Ginegi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, parchi ke dabbon ki ginti. Har dabba ek line `n` hai, phir `n` lines `roll rating comment`. Khaali hissa `-` hai. Comment chhote letters ka ek shabd hai. Dabbe ki parchiyan input order mein `1` se `n` tak numbered hain.",
+      "output_format": "Har dabbe ke liye ek line: kitni parchiyan ginti mein hain, phir unke slip numbers, space se alag.",
+      "constraints": "- `1 <= t <= 100`\n- `0 <= n`, aur `n` ka jod zyada se zyada `6000`\n- Likha ho to `1 <= roll <= 999`, `0 <= rating <= 5`\n- comment mein zyada se zyada `8` letters",
+      "statement_rules": {
+        "output_when_empty": "Koi parchi ginti mein na ho to line sirf 0 hoti hai."
+      },
+      "hints": [
+        "Kisi row mein aisi cheez khaali ho sakti hai jisse farak nahi padta.",
+        "dropna blank wali rows hatata hai, aur use bataya ja sakta hai ki kaunse columns dekhne hain.",
+        "Dono zaroori columns use subset mein do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har parchi ka roll aur rating dekho aur dono dash na hon to uska number rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "subset wala dropna sirf roll aur rating mein blank dhoondhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Parchi 2 par rating nahi hai, isliye wo nahi ginti."
+            },
+            {
+              "explanation": "Parchi 2 aur 4 par comment nahi, phir bhi ginti hain. Rating 0 bhari hui hai. Parchi 1 aur 3 par roll number nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf kuch columns mein blank wali rows kaise hatate ho?",
+        "back": "df.dropna(subset=[\"a\", \"b\"]). Doosre columns ke blanks se farak nahi padta."
+      }
+    }
+  }
+}

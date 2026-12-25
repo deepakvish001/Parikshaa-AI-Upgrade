@@ -1,0 +1,652 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "headline-blocks-printed-twice-over",
+  "version": 1,
+  "title": "The mirror word printed twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "strings",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "manacher",
+      "offline-queries",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a newspaper proof reader, with our own tests; counting palindromes of palindromes by radius and an offline sweep is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s`.",
+  "output_format": "Print one integer: the number of faulty blocks.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `s` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no faulty block, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-even-palindrome.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts every even palindrome and forgets that its half must be a palindrome too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the blocks in a 32-bit int, which overflows on a long line of one letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-odd-halves-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at halves of odd length, so doubled words such as abbaabba are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-half-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the half as long as the whole radius of the gap and misses the shorter doubled words around it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-half.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every half length at every gap, about 2.5 billion checks on a line of one letter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abaaba\n",
+          "expected": "2\n",
+          "explanation": "The blocks are `aa` (`P = a`) and `abaaba` (`P = aba`). The block `baab` is a mirror word, but `ba` is not."
+        },
+        {
+          "input": "zzzz\n",
+          "expected": "4\n",
+          "explanation": "`zz` appears at three places, and `zzzz` is `zz` twice. That makes 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "bb\n",
+          "note": "two equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ab\n",
+          "note": "two different letters"
+        },
+        {
+          "input": "ccc\n",
+          "note": "three equal letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abab\n",
+          "note": "repeated but not a mirror word"
+        },
+        {
+          "input": "abbaabba\n",
+          "note": "even half"
+        },
+        {
+          "input": "xyxxyx\n",
+          "note": "mirror word of length three twice"
+        },
+        {
+          "input": "abccba\n",
+          "note": "even palindromes with no palindromic half"
+        },
+        {
+          "input": "aabaaaabaa\n",
+          "note": "nested doubles"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnop\n",
+          "note": "no faulty block"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "two"
+        ],
+        [
+          2,
+          9,
+          "word"
+        ],
+        [
+          3,
+          12,
+          "pals"
+        ],
+        [
+          4,
+          8,
+          "two"
+        ],
+        [
+          5,
+          9,
+          "word"
+        ],
+        [
+          6,
+          12,
+          "pals"
+        ],
+        [
+          7,
+          16,
+          "word"
+        ],
+        [
+          8,
+          18,
+          "pals"
+        ],
+        [
+          9,
+          20,
+          "two"
+        ],
+        [
+          10,
+          16,
+          "word"
+        ],
+        [
+          11,
+          18,
+          "pals"
+        ],
+        [
+          12,
+          20,
+          "two"
+        ],
+        [
+          13,
+          10,
+          "same"
+        ],
+        [
+          14,
+          13,
+          "alt"
+        ],
+        [
+          15,
+          15,
+          "nest"
+        ],
+        [
+          16,
+          14,
+          "spike"
+        ],
+        [
+          17,
+          28,
+          "long"
+        ],
+        [
+          18,
+          30,
+          "thue"
+        ],
+        [
+          19,
+          28,
+          "long"
+        ],
+        [
+          20,
+          30,
+          "thue"
+        ],
+        [
+          21,
+          26,
+          "pals"
+        ],
+        [
+          22,
+          32,
+          "nest"
+        ],
+        [
+          101,
+          19,
+          "two"
+        ],
+        [
+          102,
+          24,
+          "pals"
+        ],
+        [
+          103,
+          27,
+          "word"
+        ],
+        [
+          104,
+          31,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          100000,
+          "two"
+        ],
+        [
+          24,
+          100000,
+          "pals"
+        ],
+        [
+          25,
+          99999,
+          "word"
+        ],
+        [
+          26,
+          100000,
+          "long"
+        ],
+        [
+          27,
+          100000,
+          "nest"
+        ],
+        [
+          28,
+          100000,
+          "thue"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          100000,
+          "same"
+        ],
+        [
+          30,
+          99999,
+          "same"
+        ],
+        [
+          31,
+          100000,
+          "spike"
+        ],
+        [
+          32,
+          99999,
+          "nest"
+        ],
+        [
+          33,
+          100000,
+          "long"
+        ],
+        [
+          34,
+          100000,
+          "alt"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If `P` is a mirror word, what can you say about the whole block `PP`? Look from the point between the two copies.",
+    "`PP` is then an even palindrome around that point, and its left half must itself be a palindrome. So you need a condition on two centres.",
+    "For the gap g with half radius R, count centres in the R places before g (in the separator string) whose own palindrome reaches the gap; sweep the gaps in order and keep a Fenwick tree of centres that still reach."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "Try every start and every half length, and check that the two halves are equal and the half is a palindrome."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "For every gap, count the centres inside its even radius whose palindrome reaches the gap, with a Fenwick tree that drops centres as the gap moves past their reach."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "headline-blocks-printed-twice-run",
+      "kind": "dry-run",
+      "alt": "The first sample. At every gap the centres inside its radius that still reach it are counted.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "gap",
+          "half",
+          "total",
+          "d"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "Gap {gap} has {half} letters of even radius, and after counting the centres that reach it the total is {total}.",
+            "focus": {
+              "layer": "d",
+              "at": "gap"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the faulty blocks of the line."
+        },
+        "view": [
+          {
+            "id": "d",
+            "layer": "array",
+            "label": "radius of each centre of the row with separators",
+            "value": "d"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "gap",
+              "half",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count substrings of the form PP where P is a palindrome.",
+    "back": "PP is an even palindrome whose half is a palindrome. For gap g, count centres within its radius whose reach includes g; sweep gaps and remove finished centres from a Fenwick tree. O(n log n)."
+  },
+  "related": [
+    "stretch-product-queries-mod",
+    "duplicate-segments-count",
+    "busiest-box-on-lottery-strip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do baar chhapa mirror word",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s`.",
+      "output_format": "Ek integer print karo: galat blocks ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `s` me sirf lowercase English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Koi galat block na ho to 0 print karo."
+      },
+      "hints": [
+        "Agar `P` mirror word hai, to poore block `PP` ke baare me kya keh sakte ho? Dono copies ke beech ke point se dekho.",
+        "Tab `PP` us point ke around even palindrome hai, aur uska baaya aadha hissa khud palindrome hona chahiye. To do centres par condition chahiye.",
+        "Har gap ke liye uske radius R ke andar wale wo centres gino jinka apna palindrome gap tak pahunchta hai; gaps ko kram se sweep karo aur abhi tak pahunchne wale centres ka Fenwick tree rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start aur har half length try karo, aur check karo ki dono aadhe barabar hon aur aadha palindrome ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har gap ke liye uske even radius ke andar wale wo centres gino jinka palindrome gap tak pahunchta hai, ek Fenwick tree se jo gap aage nikalne par centres hata deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Blocks hain `aa` (`P = a`) aur `abaaba` (`P = aba`). `baab` mirror word hai, par `ba` nahi."
+            },
+            {
+              "explanation": "`zz` teen jagah aata hai, aur `zzzz` do baar `zz` hai. Kul 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "headline-blocks-printed-twice-run",
+          "alt": "Pehla sample. Har gap par uske radius ke andar wale wo centres gine jaate hain jo use ab bhi chhoote hain.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Gap {gap} ka even radius {half} letters hai, aur pahunchne wale centres ginne par total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: line ke galat blocks."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "PP roop ke substrings gino jahan P palindrome ho.",
+        "back": "PP ek even palindrome hai jiska aadha bhi palindrome hai. Gap g par radius ke andar wale wo centres gino jinki reach g tak hai; gaps sweep karo aur khatam centres Fenwick tree se hatao. O(n log n)."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-clinic-moves-resolver-remembers",
+  "version": 1,
+  "title": "The clinic moved but the resolver remembers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "dns-and-http",
+  "tags": {
+    "topics": [
+      "dns-and-http"
+    ],
+    "patterns": [
+      "ttl-caching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A clinic's A record has a TTL of 3600 seconds. A campus resolver, with nothing cached, fetches it at 10:00 sharp. At 10:20 the clinic changes the address on its authoritative server. A student asks the campus resolver at 10:45. The resolver keeps records for their full TTL and no longer, and is not restarted or flushed. What does the student get?",
+  "options": [
+    "Old address, with TTL 3600 seconds",
+    "New address, with TTL 3600 seconds",
+    "New address, with TTL 900 seconds",
+    "Old address, with TTL 900 seconds"
+  ],
+  "correct": 3,
+  "explanation": "The resolver cached the record at 10:00 for 3600 seconds, so it is valid until 11:00. A change on the authoritative server is not pushed to resolvers. They learn it only when they ask again. At 10:45, 45 minutes = 2700 seconds have passed, so the resolver answers from its cache with the old address and the remaining TTL, 3600 − 2700 = **900 seconds**.\n\n- \"Old address, with TTL 3600 seconds\" forgets that a cache counts the TTL down and passes on only what is left.\n- \"New address, with TTL 3600 seconds\" would need the resolver to ask again, which it will not do before 11:00.\n- \"New address, with TTL 900 seconds\" mixes a fresh address with an old timer; DNS has no such push.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a cached answer keeps the original TTL"
+    },
+    {
+      "option": 1,
+      "mistake": "thought a change is pushed to resolvers"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the change is pushed but the timer runs on"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nttl, cache, out = 3600, None, None\nfor now in range(0, 45 * 60 + 1):\n    truth = \"Old\" if now < 20 * 60 else \"New\"\n    if cache and cache[1] == 0:\n        cache = None\n    if now in (0, 45 * 60):\n        if cache is None:\n            cache = [truth, ttl]\n        out = tuple(cache)\n    if cache:\n        cache[1] -= 1\nprint(json.dumps({\"answer\": f\"{out[0]} address, with TTL {out[1]} seconds\"}))\n",
+  "revision_card": {
+    "front": "What does a resolver return from cache before the TTL ends?",
+    "back": "The stored data, even if changed at the source, with the TTL counted down."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Clinic badla, par resolver ko purana yaad",
+      "stem": "Ek clinic ke A record ka TTL 3600 seconds hai. Campus resolver, jiske cache me kuch nahi, use theek 10:00 baje laata hai. 10:20 par clinic apne authoritative server par address badal deta hai. Ek student 10:45 par campus resolver se poochhta hai. Resolver records poore TTL tak hi rakhta hai, na restart hota hai na flush. Student ko kya milta hai?",
+      "options": [
+        "Purana address, TTL 3600 seconds ke saath",
+        "Naya address, TTL 3600 seconds ke saath",
+        "Naya address, TTL 900 seconds ke saath",
+        "Purana address, TTL 900 seconds ke saath"
+      ],
+      "explanation": "Resolver ne record 10:00 par 3600 seconds ke liye cache kiya, to woh 11:00 tak valid hai. Authoritative server par badlaav resolvers tak push nahi hota; unhe tabhi pata chalta hai jab woh dobara poochhein. 10:45 tak 45 minute = 2700 seconds beet chuke, to resolver cache se purana address aur bacha hua TTL deta hai, 3600 − 2700 = **900 seconds**.\n\n- \"Purana address, TTL 3600 seconds ke saath\" bhool jaata hai ki cache TTL ko ghatata hai aur sirf bacha hua aage deta hai.\n- \"Naya address, TTL 3600 seconds ke saath\" ke liye resolver ko dobara poochhna padta, jo 11:00 se pehle nahi hoga.\n- \"Naya address, TTL 900 seconds ke saath\" naye address ko purane timer se milata hai; DNS me aisa push nahi hota.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki cached jawab me asli TTL hi rehta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki badlaav resolvers tak khud pahunch jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki badlaav pahunch gaya par timer chalta raha"
+        }
+      ],
+      "revision_card": {
+        "front": "TTL khatam hone se pehle resolver cache se kya deta hai?",
+        "back": "Rakha hua data, source par badal gaya ho tab bhi, ghate hue TTL ke saath."
+      }
+    }
+  }
+}

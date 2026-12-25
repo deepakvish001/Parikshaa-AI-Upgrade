@@ -1,0 +1,528 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-post-slip-first-stamp-counts",
+  "version": 1,
+  "title": "The first stamp on the slip counts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1340,
+  "tags": {
+    "topics": [
+      "promises"
+    ],
+    "patterns": [
+      "promise-constructor",
+      "settle-once"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a deferred promise that can be decided only once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `d s q`: slips, other offices and commands. Then `q` lines follow. `yes i v` calls `resolve(v)` on slip `i`. `no i r` calls `reject(r)` on slip `i`. `wait i j` calls `resolve` on slip `i` with the promise of office `j`. `open j v` fulfils office `j` with `v`, and `break j r` rejects it; an office keeps its first decision. `ask i` asks the state of slip `i`.",
+  "output_format": "One line per command. It starts with `true` or `false` for `yes`, `no` and `wait`, the state for `ask`, and `done` for `open` and `break`. After that, for every slip whose `promise` settled during this command, in order of slip number, add ` i=ok:v` or ` i=no:r`.",
+  "constraints": "- `1 ≤ d, s ≤ 1000`\n- `1 ≤ q ≤ 3000`\n- `0 ≤ v, r ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-locked-only-when-settled.js"
+      },
+      "expect": "WA",
+      "why": "The state changes only when the value arrives, so a call made while the slip is waiting is reported as accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-follows-by-hand.js"
+      },
+      "expect": "WA",
+      "why": "It subscribes to the other promise itself and leaves the slip open, so a later direct call wins over the waiting one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-a-flag-for-each.js"
+      },
+      "expect": "WA",
+      "why": "resolve and reject each remember only their own calls, so reject after resolve is reported as accepted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 1 3\nyes 1 5\nyes 1 9\nask 1\n",
+          "expected": "true 1=ok:5\nfalse\nkept\n",
+          "explanation": "The first call fulfils the slip with 5. The second is ignored."
+        },
+        {
+          "input": "2 1 5\nwait 1 1\nno 1 7\nask 1\nyes 2 4\nopen 1 8\n",
+          "expected": "true\nfalse\nwaiting\ntrue 2=ok:4\ndone 1=ok:8\n",
+          "explanation": "Slip 1 follows office 1, so the later `reject(7)` is ignored although nothing has arrived. It gets 8 when the office answers."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nask 1\n",
+          "note": "one question on an empty slip"
+        },
+        {
+          "input": "1 1 1\nno 1 0\n",
+          "note": "one rejection with 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 3\nyes 2 1000\nopen 2 1000\nwait 1 2\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "1 1 3\nbreak 1 0\nwait 1 1\nask 1\n",
+          "note": "office answers before anyone waits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 4\nwait 1 1\nyes 1 3\nopen 1 4\nask 1\n",
+          "note": "direct resolve after wait must lose"
+        },
+        {
+          "input": "1 2 5\nwait 1 1\nwait 1 2\nopen 2 9\nask 1\nbreak 1 2\n",
+          "note": "second wait on another office is ignored"
+        },
+        {
+          "input": "3 1 5\nwait 3 1\nwait 1 1\nwait 2 1\nbreak 1 6\nask 2\n",
+          "note": "many slips follow one office"
+        },
+        {
+          "input": "2 1 5\nopen 1 1\nwait 1 1\nopen 1 2\nbreak 1 3\nwait 2 1\n",
+          "note": "the office changes its mind"
+        },
+        {
+          "input": "1 1 4\nno 1 5\nyes 1 6\nwait 1 1\nask 1\n",
+          "note": "reject first, then everything else"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 4\nwait 1 1\nwait 2 2\nask 1\nask 2\n",
+          "note": "nothing ever settles"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          1,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          2,
+          16,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          5,
+          1,
+          2,
+          10,
+          "waits"
+        ],
+        [
+          6,
+          2,
+          1,
+          14,
+          "waits"
+        ],
+        [
+          7,
+          3,
+          3,
+          20,
+          "waits"
+        ],
+        [
+          8,
+          4,
+          2,
+          25,
+          "waits"
+        ],
+        [
+          9,
+          1,
+          1,
+          8,
+          "clash"
+        ],
+        [
+          10,
+          2,
+          2,
+          15,
+          "clash"
+        ],
+        [
+          11,
+          4,
+          1,
+          20,
+          "clash"
+        ],
+        [
+          12,
+          2,
+          2,
+          16,
+          "late"
+        ],
+        [
+          13,
+          4,
+          2,
+          24,
+          "late"
+        ],
+        [
+          14,
+          5,
+          3,
+          30,
+          "late"
+        ],
+        [
+          15,
+          1,
+          1,
+          10,
+          "asks"
+        ],
+        [
+          16,
+          3,
+          2,
+          20,
+          "asks"
+        ],
+        [
+          17,
+          5,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          1,
+          25,
+          "waits"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          1000,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          20,
+          3000,
+          "waits"
+        ],
+        [
+          23,
+          100,
+          100,
+          3000,
+          "clash"
+        ],
+        [
+          24,
+          1000,
+          5,
+          3000,
+          "late"
+        ],
+        [
+          25,
+          50,
+          50,
+          3000,
+          "asks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          1,
+          3000,
+          "late"
+        ],
+        [
+          32,
+          10,
+          1000,
+          3000,
+          "waits"
+        ],
+        [
+          33,
+          1,
+          1,
+          3000,
+          "mix"
+        ],
+        [
+          34,
+          200,
+          200,
+          3000,
+          "clash"
+        ],
+        [
+          35,
+          1000,
+          1000,
+          3000,
+          "waits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the two functions of `new Promise` so that they can be called later.",
+    "A native promise already ignores later calls, but it does not tell you that it did.",
+    "Keep your own state, set it at the moment a call is accepted, and only move from `waiting` when the followed promise settles."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(d)",
+      "summary": "Keep every waiting call in a list and look for the winner by hand when an office answers; easy to get wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(d)",
+      "summary": "Keep the resolvers of one native promise and a state that leaves empty at the first accepted call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You resolve a promise with another pending promise and then call reject. What happens?",
+    "back": "The reject is ignored. The first call fixes the fate, even though the promise is still pending while it follows the other one."
+  },
+  "related": [
+    "js-parcel-route-with-rescue-counters",
+    "js-bowling-machine-always-given-back",
+    "js-coach-checks-before-departure"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Slip par pehla stamp hi chalta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `d s q` hain: slips, doosre offices aur commands. Phir `q` lines hain. `yes i v` slip `i` par `resolve(v)` call karta hai. `no i r` slip `i` par `reject(r)` call karta hai. `wait i j` slip `i` par office `j` ke promise ke saath `resolve` call karta hai. `open j v` office `j` ko `v` se fulfil karta hai aur `break j r` reject karta hai; office ka pehla faisla hi rehta hai. `ask i` slip `i` ki state poochhta hai.",
+      "output_format": "Har command ke liye ek line. `yes`, `no` aur `wait` ke liye `true` ya `false` se, `ask` ke liye state se, aur `open` va `break` ke liye `done` se shuru hoti hai. Uske baad har us slip ke liye jiska `promise` is command mein settle hua, slip number ke order mein, ` i=ok:v` ya ` i=no:r` jodo.",
+      "constraints": "- `1 ≤ d, s ≤ 1000`\n- `1 ≤ q ≤ 3000`\n- `0 ≤ v, r ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "`new Promise` ke dono functions bacha kar rakho taaki baad mein call ho sakein.",
+        "Native promise baad ki calls khud ignore karta hai, par batata nahi.",
+        "Apni state rakho, call accept hote hi use badlo, aur `waiting` se tabhi aage badho jab peeche wala promise settle ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har waiting call ko list mein rakho aur office ke jawab par haath se jeetne wala dhoondo; galti hona aasaan hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek native promise ke resolvers rakho aur ek state jo pehli accepted call par empty se hat jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla call slip ko 5 se fulfil karta hai. Doosra ignore hota hai."
+            },
+            {
+              "explanation": "Slip 1 office 1 ke peeche hai, isliye baad ka `reject(7)` ignore hota hai jabki abhi kuch aaya nahi. Office ke jawab par use 8 milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aapne ek promise ko doosre pending promise se resolve kiya aur phir reject call kiya. Kya hoga?",
+        "back": "Reject ignore hoga. Pehli call kismat tay kar deti hai, chahe doosre ke peeche chalte hue promise abhi pending ho."
+      }
+    }
+  }
+}

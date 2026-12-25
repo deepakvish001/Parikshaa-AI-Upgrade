@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-train-announcement-buttons",
+  "version": 1,
+  "title": "One announcement button per train",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "functions",
+      "closures"
+    ],
+    "patterns": [
+      "closures",
+      "late-binding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic trap of functions created in a loop, with one value fixed early and one read late.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Functions in depth",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `q` and the starting delay. Then `n` lines hold a train name and its minute. Then `q` lines are `delay d` or `call i`.",
+  "output_format": "The first line is `buttons <number of functions>`. Then one line for each command: `board <d>` for `delay`, and the announcement for `call`.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ minute ≤ 1439`\n- `0 ≤ delay, d ≤ 600`\n- `1 ≤ i ≤ n`\n- `name` is a word of up to `8` letters and digits; names may repeat",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The first line is always printed, so the output is never empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-binding.py"
+      },
+      "expect": "WA",
+      "why": "Every function reads the loop variables after the loop has ended, so all announce the last train."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delay-frozen.py"
+      },
+      "expect": "WA",
+      "why": "The delay is read once when the button is made, so later changes are not seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-list-later.py"
+      },
+      "expect": "WA",
+      "why": "Each function fixes only the index and reads the list after the program has overwritten it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 1 5\nMail 600\ncall 1\n",
+          "expected": "buttons 1\nMail 605\n",
+          "explanation": "Minute `600` plus a delay of `5` is `605`."
+        },
+        {
+          "input": "2 4 0\nMail 100\nLocal 200\ncall 1\ndelay 30\ncall 1\ncall 2\n",
+          "expected": "buttons 2\nMail 100\nboard 30\nMail 130\nLocal 230\n",
+          "explanation": "Button `1` still says `Mail`, and after the board shows `30` it adds `30`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\nA 0\ncall 1\n",
+          "note": "one train, no delay"
+        },
+        {
+          "input": "1 1 0\nB 1\ndelay 1\n",
+          "note": "only a board change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 600\nABCDEFGH 1439\ncall 1\ndelay 600\n",
+          "note": "latest minute and largest delay"
+        },
+        {
+          "input": "1 3 600\nZ 1439\ndelay 0\ncall 1\ncall 1\n",
+          "note": "delay back to zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 4\nA 10\nB 20\nC 30\ncall 1\ncall 3\n",
+          "note": "the first and the last button"
+        },
+        {
+          "input": "2 3 0\nX 5\nX 9\ncall 1\ncall 2\ncall 1\n",
+          "note": "same names, different minutes"
+        },
+        {
+          "input": "2 5 1\nP 100\nQ 100\ncall 2\ndelay 7\ncall 2\ndelay 0\ncall 2\n",
+          "note": "same button before and after changes"
+        },
+        {
+          "input": "4 4 2\nA 1\nB 2\nC 3\nD 4\ncall 4\ncall 3\ncall 2\ncall 1\n",
+          "note": "every button backwards"
+        },
+        {
+          "input": "2 4 9\nM 50\nN 60\ndelay 1\ndelay 2\ndelay 3\ncall 1\n",
+          "note": "delay changes many times before a call"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 0\nA 1\nB 2\ndelay 5\ndelay 5\n",
+          "note": "no calls at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          5,
+          "same"
+        ],
+        [
+          3,
+          4,
+          6,
+          "calls"
+        ],
+        [
+          4,
+          5,
+          7,
+          "delays"
+        ],
+        [
+          5,
+          6,
+          8,
+          "nodelay"
+        ],
+        [
+          6,
+          2,
+          9,
+          "ends"
+        ],
+        [
+          7,
+          3,
+          10,
+          "first"
+        ],
+        [
+          8,
+          4,
+          11,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          12,
+          "same"
+        ],
+        [
+          10,
+          6,
+          13,
+          "calls"
+        ],
+        [
+          11,
+          2,
+          4,
+          "delays"
+        ],
+        [
+          12,
+          3,
+          5,
+          "nodelay"
+        ],
+        [
+          13,
+          4,
+          6,
+          "ends"
+        ],
+        [
+          14,
+          5,
+          7,
+          "first"
+        ],
+        [
+          15,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          9,
+          "same"
+        ],
+        [
+          17,
+          3,
+          10,
+          "calls"
+        ],
+        [
+          18,
+          4,
+          11,
+          "delays"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          500,
+          2000,
+          "mix"
+        ],
+        [
+          102,
+          500,
+          2000,
+          "same"
+        ],
+        [
+          103,
+          500,
+          2000,
+          "calls"
+        ],
+        [
+          104,
+          500,
+          2000,
+          "delays"
+        ],
+        [
+          105,
+          500,
+          2000,
+          "nodelay"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          500,
+          2000,
+          "delays"
+        ],
+        [
+          202,
+          500,
+          2000,
+          "mix"
+        ],
+        [
+          203,
+          500,
+          2000,
+          "ends"
+        ],
+        [
+          204,
+          500,
+          2000,
+          "same"
+        ],
+        [
+          205,
+          500,
+          2000,
+          "calls"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When does a function made in a loop look up the loop variable: when it is made or when it runs?",
+    "Give every button its own copy of the name and minute, but not of the delay.",
+    "Make each button inside a helper function that takes `name` and `minute` as parameters, and read `board[\"delay\"]` inside the button."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Copy the timetable first, then answer each call by looking up the number and adding the current delay."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "A helper call gives each button its own name and minute, while the board is shared and read at press time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why do functions made in a loop often all use the last value?",
+    "back": "A closure looks the name up when it runs, not when it is made. Fix a value early with a helper function call or a default argument."
+  },
+  "related": [
+    "py-farm-tank-controls",
+    "py-window-ticket-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har train ka ek announcement button",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `q` aur shuruaati delay hai. Phir `n` lines mein train ka naam aur uska minute. Phir `q` lines `delay d` ya `call i` hain.",
+      "output_format": "Pehli line `buttons <number of functions>` hai, yaani kitne functions mile. Phir har command ke liye ek line: `delay` par `board <d>`, aur `call` par announcement.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ minute ≤ 1439`\n- `0 ≤ delay, d ≤ 600`\n- `1 ≤ i ≤ n`\n- `name` is a word of up to `8` letters and digits; names may repeat",
+      "statement_rules": {
+        "output_when_empty": "Pehli line hamesha print hoti hai, isliye output kabhi khali nahi hota."
+      },
+      "hints": [
+        "Loop mein bana function loop variable ko kab dhoondhta hai: bante waqt ya chalte waqt?",
+        "Har button ko naam aur minute ki apni copy do, par delay ki nahi.",
+        "Har button ek helper function ke andar banao jo `name` aur `minute` parameter le, aur `board[\"delay\"]` button ke andar padho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle timetable copy karo, phir har call par number se dekho aur abhi ki delay jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Helper call har button ko apna naam aur minute deti hai, jabki board saajha hai aur dabate waqt padha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute `600` plus delay `5`, yaani `605`."
+            },
+            {
+              "explanation": "Button `1` ab bhi `Mail` bolta hai, aur board par `30` aane ke baad `30` jodta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Loop mein bane functions aksar sab aakhri value kyun use karte hain?",
+        "back": "Closure naam ko chalte waqt dhoondhta hai, bante waqt nahi. Value jaldi fix karne ke liye helper function call ya default argument lagao."
+      }
+    }
+  }
+}

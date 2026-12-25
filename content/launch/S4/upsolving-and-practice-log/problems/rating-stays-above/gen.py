@@ -13,6 +13,8 @@
 #   small  - a walk kept in 0..999 (short numbers, for the test with n = 2 * 10^5)
 #   band   - a walk kept in 100..999 (3-digit numbers, for the largest timing tests)
 #   dip    - a rising walk, then the last tenth drops by 300 to 600 (a late drop below many targets)
+#   lastdrop - a rising walk whose very last rating falls to 0..600 (catches a suffix minimum that
+#            leaves out the last contest)
 # tmode (the targets):
 #   rand   - uniform in 1..4000
 #   low    - at most the smallest rating (max 1): every answer is 1
@@ -72,6 +74,9 @@ elif mode == "dip":
     drop = rng.randint(300, 600)
     for i in range(n - k, n):
         r[i] = clip(r[i] - drop)
+elif mode == "lastdrop":
+    r = walk(-20, 40, 900)
+    r[-1] = rng.randint(0, 600)
 else:
     raise SystemExit("unknown mode " + mode)
 

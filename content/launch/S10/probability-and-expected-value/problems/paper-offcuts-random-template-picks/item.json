@@ -1,0 +1,694 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "paper-offcuts-random-template-picks",
+  "version": 1,
+  "title": "Clearing the offcut shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1980,
+  "tags": {
+    "topics": [
+      "probability",
+      "data-structures"
+    ],
+    "patterns": [
+      "linearity-of-expectation",
+      "fenwick-tree",
+      "dominance-counting",
+      "offline-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of paper offcuts at a printing press, with our own tests; the classic idea that an item is picked when it comes first among the items that can remove it, joined with counting points that dominate a point.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 510
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `w[i]` and `h[i]`.",
+  "output_format": "Print one integer: the expected number of picks modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ w[i], h[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The shelf has at least one offcut, so at least one pick happens.",
+    "ties": "Offcuts of equal size are different offcuts. Picking one of them removes all of them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-width-added-one-by-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Asks for the count right after adding each offcut, so later offcuts of the same width are not counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-size-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Drops repeated sizes before counting, although offcuts of equal size raise the number that covers them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-uncovered-ones.py"
+      },
+      "expect": "WA",
+      "why": "Counts just the offcuts that nothing else covers, as if the printer always chose those first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compare-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Counts the covering offcuts by looking at every pair, 3.6 billion comparisons."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 3\n1 2\n2 1\n1 1\n",
+          "expected": "748683267\n",
+          "explanation": "The offcut 3×3 is always picked if still there: chance 1. The next two have chance 1/2 each, and 1×1 has 1/4. The sum is 9/4."
+        },
+        {
+          "input": "3\n2 5\n2 5\n4 1\n",
+          "expected": "2\n",
+          "explanation": "One of the two equal offcuts is picked, and the offcut 4×1 is picked too: 2 picks always."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 7\n",
+          "note": "one offcut"
+        },
+        {
+          "input": "2\n4 4\n4 4\n",
+          "note": "two offcuts of equal size"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\n1000000 1000000\n",
+          "note": "largest and smallest sizes"
+        },
+        {
+          "input": "2\n1 1000000\n1000000 1\n",
+          "note": "neither covers the other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 9\n5 4\n5 1\n",
+          "note": "equal width, the taller one listed first"
+        },
+        {
+          "input": "3\n9 5\n4 5\n1 5\n",
+          "note": "equal height"
+        },
+        {
+          "input": "4\n2 2\n2 2\n2 2\n3 3\n",
+          "note": "three equal and one bigger"
+        },
+        {
+          "input": "5\n1 5\n2 4\n3 3\n4 2\n5 1\n",
+          "note": "a staircase where nothing covers anything"
+        },
+        {
+          "input": "5\n1 1\n2 2\n3 3\n4 4\n5 5\n",
+          "note": "a full chain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n9 9\n1 1\n9 1\n1 9\n",
+          "note": "the answer is exactly one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          1,
+          5
+        ],
+        [
+          2,
+          "random",
+          2,
+          3
+        ],
+        [
+          3,
+          "random",
+          3,
+          3
+        ],
+        [
+          4,
+          "random",
+          4,
+          4
+        ],
+        [
+          5,
+          "random",
+          5,
+          4
+        ],
+        [
+          6,
+          "random",
+          6,
+          5
+        ],
+        [
+          7,
+          "random",
+          7,
+          3
+        ],
+        [
+          8,
+          "random",
+          8,
+          8
+        ],
+        [
+          9,
+          "random",
+          8,
+          100
+        ],
+        [
+          10,
+          "same",
+          4,
+          7
+        ],
+        [
+          11,
+          "same",
+          7,
+          1
+        ],
+        [
+          12,
+          "chain",
+          5,
+          9
+        ],
+        [
+          13,
+          "chain",
+          8,
+          3
+        ],
+        [
+          14,
+          "anti",
+          6,
+          9
+        ],
+        [
+          15,
+          "width",
+          5,
+          6
+        ],
+        [
+          16,
+          "width",
+          8,
+          2
+        ],
+        [
+          17,
+          "height",
+          5,
+          6
+        ],
+        [
+          18,
+          "height",
+          8,
+          2
+        ],
+        [
+          19,
+          "few",
+          6,
+          9
+        ],
+        [
+          20,
+          "few",
+          8,
+          4
+        ],
+        [
+          21,
+          "random",
+          7,
+          2
+        ],
+        [
+          22,
+          "random",
+          8,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "random",
+          60000,
+          1000000
+        ],
+        [
+          102,
+          "random",
+          60000,
+          1000
+        ],
+        [
+          103,
+          "random",
+          60000,
+          50
+        ],
+        [
+          104,
+          "chain",
+          60000,
+          1000000
+        ],
+        [
+          105,
+          "width",
+          60000,
+          1000000
+        ],
+        [
+          106,
+          "height",
+          60000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "random",
+          60000,
+          1000000
+        ],
+        [
+          202,
+          "anti",
+          60000,
+          1000000
+        ],
+        [
+          203,
+          "chain",
+          60000,
+          500
+        ],
+        [
+          204,
+          "same",
+          60000,
+          1000000
+        ],
+        [
+          205,
+          "few",
+          60000,
+          1000000
+        ],
+        [
+          206,
+          "width",
+          60000,
+          2
+        ],
+        [
+          207,
+          "height",
+          60000,
+          1000000
+        ],
+        [
+          208,
+          "random",
+          60000,
+          2
+        ],
+        [
+          209,
+          "anti",
+          59999,
+          1000000
+        ],
+        [
+          210,
+          "chain",
+          59999,
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Add up, over all offcuts, the chance that this offcut is ever picked by hand.",
+    "Offcut i can be picked only while nothing that covers it has been picked. It is picked exactly when it comes first among those.",
+    "If c offcuts are at least as wide and at least as tall (itself included), the chance is 1/c. Count c with a sweep by width."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n^2)",
+      "space": "O(2^n)",
+      "summary": "Keep the expected picks for every set of remaining offcuts and try each offcut as the next pick."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Offcut i is picked with chance 1/c, where c counts offcuts at least as wide and as tall. Sweep widths downward and count heights in a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "paper-offcuts-random-template-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The four offcuts add 1, one half, one half and one quarter.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cover",
+          "total",
+          "first",
+          "last"
+        ],
+        "steps": {
+          "add": {
+            "caption": "{cover} offcut(s) cover this one, so it adds 1/{cover}. Total is now {total} (modulo).",
+            "focus": {
+              "layer": "tree",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, which is 9/4."
+        },
+        "view": [
+          {
+            "id": "tree",
+            "layer": "array",
+            "label": "counts of heights seen so far",
+            "value": "tree"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cover",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Random picks remove everything they dominate. How many picks are expected?",
+    "back": "An item is picked iff it is first in random order among the c items that dominate it (itself included): chance 1/c. Sum 1/c with a sweep and a Fenwick tree."
+  },
+  "related": [
+    "binding-volumes-never-thinner",
+    "press-lamps-random-stretch-switches"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Offcuts wali shelf khaali karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me do integers `w[i]` aur `h[i]` hain.",
+      "output_format": "Ek integer print karo: picks ki expected ginti modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ w[i], h[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Shelf par kam se kam ek offcut hai, to kam se kam ek pick hota hai.",
+        "ties": "Barabar size ke offcuts alag-alag offcuts hain. Ek ko uthane se sab hat jaate hain."
+      },
+      "hints": [
+        "Saare offcuts par jodo ki ye offcut kabhi haath se uthaya jaaye, iska chance kya hai.",
+        "Offcut i tabhi uth sakta hai jab use cover karne wala koi na utha ho. Wo theek tab uthta hai jab un sab me pehle aaye.",
+        "Agar c offcuts kam se kam utne chaude aur lambe hain (khud samet), to chance 1/c hai. Width par sweep karke c gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bache offcuts ke har set ke liye expected picks rakho aur har offcut ko agla pick maan kar dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Offcut i 1/c chance se uthta hai, jahan c kam se kam utne chaude aur lambe offcuts hain. Width ghatte kram me chalo aur heights Fenwick tree me gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3×3 ka chance 1 hai. Agle dono ka 1/2 aur 1×1 ka 1/4. Jod 9/4 hai."
+            },
+            {
+              "explanation": "Do barabar offcuts me se ek uthta hai aur 4×1 bhi uthta hai: hamesha 2 picks."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "paper-offcuts-random-template-run",
+          "alt": "Pehla sample. Chaar offcuts 1, aadha, aadha aur chauthai jodte hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Ise {cover} offcut cover karte hain, to ye 1/{cover} jodta hai. Total ab {total} (modulo) hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, jo 9/4 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Random pick apne se dominated sab kuch hata deta hai. Expected picks kitne?",
+        "back": "Item tabhi uthta hai jab use dominate karne wale c items (khud samet) me random order me pehle aaye: chance 1/c. Sweep aur Fenwick tree se 1/c jodo."
+      }
+    }
+  }
+}

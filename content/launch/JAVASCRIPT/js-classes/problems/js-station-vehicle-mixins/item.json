@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-station-vehicle-mixins",
+  "version": 1,
+  "title": "Add-ons for station vehicles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "classes",
+      "mixins"
+    ],
+    "patterns": [
+      "mixin-functions",
+      "super-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of mixins as functions that return a subclass.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines, each one of: `new name letters` (`letters` uses `F`, `T`, `D` at most once each and is applied left to right on `Vehicle`; `-` means none), `fuel i x`, `sell i k`, `late i m`, `has i`, `show i`, `reset i`. Vehicles are numbered from 1.",
+  "output_format": "`fuel` and `late` print the number returned. `sell` prints `yes` or `no`. For a vehicle without that method these three print `none`. `has` prints the methods the vehicle has, from `fuel sell late` in this order, or `plain`. `show` prints `describe()`. `new` and `reset` print nothing.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- a `name` is 1 to 6 small letters\n- `1 ≤ x, k, m ≤ 100`\n- an operation uses only a vehicle that already exists",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is only `new` and `reset`, nothing is printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-reset-stops.js"
+      },
+      "expect": "WA",
+      "why": "The reset of Ticketed does not call super.reset, so the layers below keep their numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shared-per-class.js"
+      },
+      "expect": "WA",
+      "why": "Keeps the delay in one variable of the class, so vehicles with the same add-ons share it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-fuel-on-everyone.js"
+      },
+      "expect": "WA",
+      "why": "Puts fuel on the base class prototype, so every vehicle gets the method."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nnew cart FT\nnew bus -\nfuel 1 30\nshow 1\nhas 2\nfuel 2 5\n",
+          "expected": "30\ncart fuel=30 sold=0\nplain\nnone\n",
+          "explanation": "`cart` got fuel first and tickets second, so its text has that order. `bus` has no add-ons."
+        },
+        {
+          "input": "6\nnew van DT\nlate 1 10\nsell 1 41\nsell 1 40\nshow 1\nhas 1\n",
+          "expected": "10\nno\nyes\nvan late=10 sold=40\nsell late\n",
+          "explanation": "41 seats are too many, 40 fit exactly. `has` always lists in the order `fuel sell late`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnew a -\nshow 1\n",
+          "note": "a plain vehicle"
+        },
+        {
+          "input": "2\nnew a F\nreset 1\n",
+          "note": "nothing printed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nnew a F\nfuel 1 100\nfuel 1 100\nshow 1\n",
+          "note": "fuel cap"
+        },
+        {
+          "input": "4\nnew a T\nsell 1 39\nsell 1 1\nsell 1 1\n",
+          "note": "seats exactly full then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nnew a D\nnew b D\nlate 1 7\nlate 2 3\nshow 1\nshow 2\n",
+          "note": "two vehicles with the same add-ons stay apart"
+        },
+        {
+          "input": "7\nnew a FTD\nfuel 1 5\nsell 1 5\nlate 1 5\nreset 1\nshow 1\nhas 1\n",
+          "note": "reset clears every layer"
+        },
+        {
+          "input": "5\nnew a DTF\nfuel 1 5\nsell 1 6\nlate 1 7\nshow 1\n",
+          "note": "reverse order of layers"
+        },
+        {
+          "input": "4\nnew a F\nnew b -\nhas 2\nfuel 2 9\n",
+          "note": "a plain vehicle after a fuelled one"
+        },
+        {
+          "input": "4\nnew a TF\nsell 1 30\nsell 1 30\nshow 1\n",
+          "note": "a refused sale changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nnew a -\nfuel 1 1\nsell 1 1\nlate 1 1\nhas 1\n",
+          "note": "every answer is none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "two"
+        ],
+        [
+          4,
+          10,
+          "same"
+        ],
+        [
+          5,
+          12,
+          "many"
+        ],
+        [
+          6,
+          12,
+          "plain"
+        ],
+        [
+          7,
+          14,
+          "big"
+        ],
+        [
+          8,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          16,
+          "two"
+        ],
+        [
+          10,
+          18,
+          "same"
+        ],
+        [
+          11,
+          20,
+          "many"
+        ],
+        [
+          12,
+          20,
+          "plain"
+        ],
+        [
+          13,
+          22,
+          "big"
+        ],
+        [
+          14,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          25,
+          "two"
+        ],
+        [
+          16,
+          30,
+          "same"
+        ],
+        [
+          17,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          30,
+          "many"
+        ],
+        [
+          19,
+          35,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "many"
+        ],
+        [
+          23,
+          2000,
+          "two"
+        ],
+        [
+          24,
+          2000,
+          "same"
+        ],
+        [
+          25,
+          2000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "plain"
+        ],
+        [
+          32,
+          1500,
+          "same"
+        ],
+        [
+          33,
+          2000,
+          "two"
+        ],
+        [
+          34,
+          1800,
+          "mix"
+        ],
+        [
+          35,
+          2000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A class can be written inside a function, and `extends` can use the function's parameter.",
+    "`const Fuelled = (Base) => class extends Base { ... };` with a field for its own number.",
+    "In `describe` and `reset`, call `super.describe()` and `super.reset()` so the layers below also work."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Write one class by hand for every possible choice and order of add-ons, sixteen classes in all."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Each mixin is a function from a class to a subclass, and `super` chains the layers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is a mixin in JavaScript and how do layers call each other?",
+    "back": "A function that takes a class and returns a subclass of it; `super.method()` calls the layer below."
+  },
+  "related": [
+    "js-kiosk-buttons-keep-owner",
+    "js-depot-buses-built-in-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station vehicles ke add-ons",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` lines, har ek in mein se: `new name letters` (`letters` mein `F`, `T`, `D` zyada se zyada ek baar, `Vehicle` par baayein se daayein lagte hain; `-` matlab koi nahi), `fuel i x`, `sell i k`, `late i m`, `has i`, `show i`, `reset i`. Vehicles 1 se number hote hain.",
+      "output_format": "`fuel` aur `late` lautaya gaya number print karte hain. `sell` `yes` ya `no`. Jis vehicle mein wo method nahi, us par ye teeno `none` print karte hain. `has` vehicle ke methods print karta hai, `fuel sell late` mein se isi order mein, ya `plain`. `show` `describe()` print karta hai. `new` aur `reset` kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `name` 1 se 6 small letters ka hai\n- `1 ≤ x, k, m ≤ 100`\n- operation sirf us vehicle par hota hai jo pehle se bana hai",
+      "statement_rules": {
+        "output_when_empty": "Agar sirf `new` aur `reset` hain to kuch print nahi hota."
+      },
+      "hints": [
+        "Class ko function ke andar likh sakte hain, aur `extends` function ka parameter use kar sakta hai.",
+        "`const Fuelled = (Base) => class extends Base { ... };` apne number ke liye ek field ke saath.",
+        "`describe` aur `reset` mein `super.describe()` aur `super.reset()` call karo taaki neeche wali layers bhi chalein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Add-ons ke har chunav aur order ke liye haath se ek class likho, kul solah classes."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har mixin class se subclass banane wala function hai, aur `super` layers ko jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`cart` ko pehle fuel aur phir tickets mila, to uska text usi order mein hai. `bus` ke paas koi add-on nahi."
+            },
+            {
+              "explanation": "41 seats zyada hain, 40 poore baithte hain. `has` hamesha `fuel sell late` ke order mein batata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "JavaScript mein mixin kya hai aur layers ek doosre ko kaise call karti hain?",
+        "back": "Ek function jo class lekar uski subclass lautata hai; `super.method()` neeche wali layer chalata hai."
+      }
+    }
+  }
+}

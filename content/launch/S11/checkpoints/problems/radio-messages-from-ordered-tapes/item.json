@@ -1,0 +1,804 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "radio-messages-from-ordered-tapes",
+  "version": 1,
+  "title": "Messages cut from police tapes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "strings",
+      "counting"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "greedy-canonical-split",
+      "backward-dp-by-first-letter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a fake radio message stitched from police tapes, with our own numbers and tests; counting distinct substrings with an automaton is a classic idea, here extended to ordered clips from many strings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `k`. Each of the next `k` lines has one string: the texts of tapes `1, 2, ..., k`.",
+  "output_format": "Print one integer: the number of different messages modulo `1000000007`.",
+  "constraints": "- `1 ≤ k ≤ 100000`\n- every tape is a non-empty string of letters `a` to `z`\n- the total length of all tapes is at most `100000`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "tape",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "the total length is at most 100000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The empty message is always one of the messages, so the answer is never 0 before the modulo."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-multiply-the-counts.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies the number of clips of all tapes, so a message that can be cut in two ways is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-tape-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Runs the table from the first tape to the last, which builds messages with the clips in the reverse order of the tapes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-absent-letters.py"
+      },
+      "expect": "WA",
+      "why": "After a tape it keeps only the messages that start with a letter of that tape, though an empty clip keeps all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-set-of-all-messages.py"
+      },
+      "expect": "TLE",
+      "why": "Stores every message in a set, and there are far more than billions of them on the large tests."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nab\nab\n",
+          "expected": "12\n",
+          "explanation": "Each clip is the empty string, a, b or ab. The 16 pairs give 12 different strings, for example a then b and ab then nothing are the same message."
+        },
+        {
+          "input": "3\na\na\na\n",
+          "expected": "4\n",
+          "explanation": "The message is a letter a repeated 0, 1, 2 or 3 times."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one tape with one letter"
+        },
+        {
+          "input": "2\na\nb\n",
+          "note": "two different letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nabab\n",
+          "note": "one short tape, plain distinct substrings"
+        },
+        {
+          "input": "2\nab\na\n",
+          "note": "the order of the tapes matters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nab\ncd\nab\n",
+          "note": "the second tape has none of the first letters"
+        },
+        {
+          "input": "2\nz\nabc\n",
+          "note": "an empty clip must keep the later messages"
+        },
+        {
+          "input": "3\naab\naba\nbaa\n",
+          "note": "greedy split through the same letter"
+        },
+        {
+          "input": "2\nabcbc\nbcb\n",
+          "note": "a clone state in the automaton"
+        },
+        {
+          "input": "4\nabacaba\nc\nb\na\n",
+          "note": "the long tape first, short ones later"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nabcd\nefgh\nijkl\nmnop\n",
+          "note": "no two cuts give the same message, so the count is the largest"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          4,
+          2,
+          "random"
+        ],
+        [
+          2,
+          2,
+          6,
+          2,
+          "random"
+        ],
+        [
+          3,
+          3,
+          8,
+          2,
+          "random"
+        ],
+        [
+          4,
+          3,
+          9,
+          2,
+          "random"
+        ],
+        [
+          5,
+          4,
+          10,
+          2,
+          "random"
+        ],
+        [
+          6,
+          4,
+          11,
+          3,
+          "random"
+        ],
+        [
+          7,
+          2,
+          10,
+          3,
+          "random"
+        ],
+        [
+          8,
+          3,
+          12,
+          2,
+          "random"
+        ],
+        [
+          9,
+          1,
+          8,
+          2,
+          "random"
+        ],
+        [
+          10,
+          1,
+          10,
+          3,
+          "random"
+        ],
+        [
+          11,
+          4,
+          8,
+          4,
+          "ones"
+        ],
+        [
+          12,
+          5,
+          10,
+          2,
+          "random"
+        ],
+        [
+          13,
+          3,
+          9,
+          2,
+          "same"
+        ],
+        [
+          14,
+          4,
+          12,
+          2,
+          "same"
+        ],
+        [
+          15,
+          3,
+          9,
+          1,
+          "aaaa"
+        ],
+        [
+          16,
+          4,
+          10,
+          3,
+          "disjoint"
+        ],
+        [
+          17,
+          3,
+          10,
+          2,
+          "bigfirst"
+        ],
+        [
+          18,
+          3,
+          10,
+          2,
+          "biglast"
+        ],
+        [
+          19,
+          3,
+          12,
+          2,
+          "fib"
+        ],
+        [
+          20,
+          2,
+          12,
+          2,
+          "fib"
+        ],
+        [
+          21,
+          3,
+          12,
+          4,
+          "pairs"
+        ],
+        [
+          22,
+          5,
+          9,
+          3,
+          "random"
+        ],
+        [
+          23,
+          2,
+          8,
+          2,
+          "random"
+        ],
+        [
+          24,
+          3,
+          7,
+          2,
+          "random"
+        ],
+        [
+          25,
+          4,
+          9,
+          2,
+          "random"
+        ],
+        [
+          26,
+          2,
+          11,
+          4,
+          "random"
+        ],
+        [
+          27,
+          3,
+          11,
+          3,
+          "random"
+        ],
+        [
+          28,
+          5,
+          12,
+          3,
+          "random"
+        ],
+        [
+          29,
+          6,
+          9,
+          2,
+          "ones"
+        ],
+        [
+          30,
+          2,
+          12,
+          2,
+          "biglast"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10,
+          100000,
+          26,
+          "random"
+        ],
+        [
+          42,
+          1000,
+          100000,
+          3,
+          "random"
+        ],
+        [
+          43,
+          100,
+          100000,
+          2,
+          "random"
+        ],
+        [
+          44,
+          2,
+          100000,
+          2,
+          "random"
+        ],
+        [
+          45,
+          5000,
+          100000,
+          26,
+          "random"
+        ],
+        [
+          46,
+          20,
+          100000,
+          4,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          100000,
+          2,
+          "random"
+        ],
+        [
+          52,
+          1,
+          100000,
+          1,
+          "aaaa"
+        ],
+        [
+          53,
+          100000,
+          100000,
+          26,
+          "ones"
+        ],
+        [
+          54,
+          100000,
+          100000,
+          2,
+          "ones"
+        ],
+        [
+          55,
+          2,
+          100000,
+          2,
+          "bigfirst"
+        ],
+        [
+          56,
+          50000,
+          100000,
+          3,
+          "bigfirst"
+        ],
+        [
+          57,
+          50000,
+          100000,
+          3,
+          "biglast"
+        ],
+        [
+          58,
+          4,
+          100000,
+          26,
+          "same"
+        ],
+        [
+          59,
+          100,
+          100000,
+          2,
+          "fib"
+        ],
+        [
+          60,
+          1,
+          100000,
+          2,
+          "fib"
+        ],
+        [
+          61,
+          10000,
+          100000,
+          26,
+          "disjoint"
+        ],
+        [
+          62,
+          25000,
+          100000,
+          26,
+          "pairs"
+        ],
+        [
+          63,
+          3,
+          100000,
+          26,
+          "random"
+        ],
+        [
+          64,
+          1,
+          100000,
+          26,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One message can be cut in many ways. Pick one special way to cut it, and count only that way.",
+    "Let each tape in turn take the longest possible prefix of what is left. Then the next letter, if there is one, cannot extend that clip on this tape.",
+    "Work from the last tape to the first. Keep, for each letter, the number of messages of the later tapes that start with it, and add them up over the states of a suffix automaton."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(product of the number of clips of all tapes)",
+      "space": "O(number of messages · length)",
+      "summary": "Build the set of all messages tape by tape: join every message so far with every clip of the next tape."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length · log 26 + k · 26)",
+      "space": "O(longest tape · 26)",
+      "summary": "Cut every message greedily. Going from the last tape to the first, a suffix automaton of the tape counts each longest clip once, followed by nothing or by a later part that starts with a letter the clip cannot take."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "radio-messages-from-ordered-ta-run",
+      "kind": "dry-run",
+      "alt": "Both tapes are ab. The states of the automaton are filled from the longest to the start, first for tape 2 and then for tape 1. The answer is 12.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tape",
+          "v",
+          "ways",
+          "total"
+        ],
+        "steps": {
+          "state": {
+            "caption": "Tape {tape}, state {v}: it gives {ways[v]} messages, counting the clip itself and every later part that may follow it.",
+            "focus": {
+              "layer": "ways",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, with the empty message counted."
+        },
+        "view": [
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "ways[state] = messages that begin with a clip ending in this state",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "tape",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the different strings made as a substring of tape 1, then of tape 2, and so on.",
+    "back": "Cut greedily: each tape takes the longest prefix it can. Go backwards over tapes, keep counts per first letter, and add over suffix automaton states: after a clip, only a letter without a transition may follow."
+  },
+  "related": [
+    "total-airtime-of-every-tune",
+    "front-note-duel-over-recording",
+    "letters-that-always-ride-along",
+    "old-logbook-trusted-stretch-tonight"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Police tapes se kate hue messages",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `k` hai. Agli `k` lines me ek-ek string hai: tapes `1, 2, ..., k` ke text.",
+      "output_format": "Ek integer print karo: alag messages ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ k ≤ 100000`\n- har tape `a` se `z` letters ki non-empty string hai\n- saare tapes ki total length zyada se zyada `100000` hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali message hamesha ek message hai, isliye modulo se pehle jawab kabhi 0 nahi hota."
+      },
+      "hints": [
+        "Ek message kai tarah se kata ja sakta hai. Ek khaas tareeka chuno aur sirf usi ko gino.",
+        "Har tape baari-baari bache hue message ka sabse lamba possible prefix le. Tab agla letter, agar hai, us clip ko is tape par aage nahi badha sakta.",
+        "Aakhri tape se pehle ki taraf chalo. Har letter ke liye baad wale tapes ke us letter se shuru hone wale messages ki ginti rakho, aur suffix automaton ke states par jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare messages ka set tape-dar-tape banao: ab tak ke har message ke saath agle tape ka har clip jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har message ko greedy tareeke se kaato. Aakhri tape se pehle ki taraf, tape ka suffix automaton har sabse lambe clip ko ek baar ginta hai, uske baad ya kuch nahi ya aisa agla hissa jo us letter se shuru ho jise clip nahi le sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har clip khaali, a, b ya ab hai. 16 jodiyan 12 alag strings deti hain, jaise a ke baad b aur ab ke baad khaali ek hi message hai."
+            },
+            {
+              "explanation": "Message letter a ko 0, 1, 2 ya 3 baar likhne se banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "radio-messages-from-ordered-ta-run",
+          "alt": "Dono tapes ab hain. Automaton ke states sabse lambe se start tak bharte hain, pehle tape 2 ke, phir tape 1 ke. Jawab 12 hai.",
+          "data": {
+            "steps": {
+              "state": {
+                "caption": "Tape {tape}, state {v}: isse {ways[v]} messages milte hain, clip khud aur uske baad aa sakne wale saare hisse."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, khaali message ko gin kar."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tape 1 ka substring, phir tape 2 ka, aur aage: kitni alag strings banti hain?",
+        "back": "Greedy kaato: har tape jitna lamba prefix le sakta hai le. Tapes par ulta chalo, pehle letter ke hisaab se ginti rakho, aur suffix automaton ke states par jodo: clip ke baad wahi letter aa sakta hai jiska transition nahi hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,539 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-festival-stall-price-rules",
+  "version": 1,
+  "title": "Price rules at the festival stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "classes"
+    ],
+    "patterns": [
+      "composition",
+      "strategy-pattern",
+      "duck-typing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an object that is given its behaviour as another object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Each of the next `n` lines is a rule spec: `plain`, `free k` or `off step off`. Then `q` lines follow:\n\n- `sell i price qty` or `quote i price qty`\n- `rule i spec`: stall `i` gets the new rule\n- `also i spec`: stall `i` gets `BestOf([old, new])`\n- `coupon i v`: stall `i` gets `Coupon(old, v)`, which cuts `v` more rupees, never below `0`\n- `total i`",
+  "output_format": "For every `sell`, `quote` and `total` print one number. After the last command print the totals of all stalls on one line.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ price ≤ 1000`, `1 ≤ qty ≤ 1000`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ off ≤ step ≤ 1000000`\n- `1 ≤ v ≤ 1000000`\n- A stall gets at most `30` `also` and `coupon` commands after its last `rule` command.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "off",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line of totals is always printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bound-method-kept.py"
+      },
+      "expect": "WA",
+      "why": "The stall saves the first rule's method, so a later change of rule has no effect."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-off-only-once.py"
+      },
+      "expect": "WA",
+      "why": "The cut is taken once, not once for every full step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-free-after-k.py"
+      },
+      "expect": "WA",
+      "why": "It gives one item free after k paid ones instead of every k-th item."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quote-also-sells.py"
+      },
+      "expect": "WA",
+      "why": "A quote is added to the total as if the customer had paid."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 5\nfree 3\nsell 1 10 7\nalso 1 off 30 15\nquote 1 10 7\nrule 1 plain\nsell 1 5 2\n",
+          "expected": "50\n40\n10\n60\n",
+          "explanation": "With every 3rd item free, 2 of 7 items cost nothing: 50. The off rule asks 70 - 2 * 15 = 40, which is smaller, so `BestOf` quotes 40. The last sale is plain."
+        },
+        {
+          "input": "2 5\nplain\noff 20 5\nsell 2 10 5\ncoupon 2 100\nsell 2 10 5\ntotal 1\ntotal 2\n",
+          "expected": "40\n0\n0\n40\n0 40\n",
+          "explanation": "50 rupees hold two full steps of 20, so 10 is cut. The coupon of 100 is larger than the bill, so the customer pays 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nplain\ntotal 1\n",
+          "note": "one stall, one total"
+        },
+        {
+          "input": "1 1\nfree 1\nsell 1 1000 1\n",
+          "note": "one item, every item free"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nfree 4\nsell 1 10 3\nsell 1 10 4\nsell 1 10 5\n",
+          "note": "qty just below, at and above k"
+        },
+        {
+          "input": "1 3\noff 100 100\nsell 1 99 1\nsell 1 100 1\nsell 1 101 1\n",
+          "note": "bill just below and exactly at a step"
+        },
+        {
+          "input": "1 3\nplain\nsell 1 1000 1000\nsell 1 1000 1000\ntotal 1\n",
+          "note": "largest values with a plain rule"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nplain\nquote 1 5 5\nquote 1 5 5\ntotal 1\nsell 1 1 1\n",
+          "note": "many quotes change no total"
+        },
+        {
+          "input": "1 5\nfree 2\nsell 1 10 4\nrule 1 off 10 3\nsell 1 10 4\nrule 1 plain\nsell 1 10 4\n",
+          "note": "rule replaced after it was sold with"
+        },
+        {
+          "input": "2 6\nplain\nplain\ncoupon 1 30\nalso 1 free 2\nsell 1 20 2\nalso 2 free 2\ncoupon 2 30\nsell 2 20 2\n",
+          "note": "the order of coupon and best-of matters"
+        },
+        {
+          "input": "3 4\nplain\nfree 2\noff 7 2\nsell 1 7 3\nsell 2 7 3\nsell 3 7 3\ntotal 2\n",
+          "note": "several stalls keep separate totals"
+        },
+        {
+          "input": "1 4\nplain\ncoupon 1 50\nsell 1 10 10\nrule 1 plain\nsell 1 10 10\n",
+          "note": "coupon removed by a new rule"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          10,
+          "free"
+        ],
+        [
+          3,
+          1,
+          10,
+          "off"
+        ],
+        [
+          4,
+          1,
+          12,
+          "change"
+        ],
+        [
+          5,
+          1,
+          14,
+          "stack"
+        ],
+        [
+          6,
+          2,
+          15,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          18,
+          "stack"
+        ],
+        [
+          8,
+          3,
+          20,
+          "change"
+        ],
+        [
+          9,
+          2,
+          20,
+          "free"
+        ],
+        [
+          10,
+          2,
+          20,
+          "off"
+        ],
+        [
+          11,
+          3,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          1,
+          25,
+          "stack"
+        ],
+        [
+          13,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          30,
+          "change"
+        ],
+        [
+          15,
+          2,
+          30,
+          "stack"
+        ],
+        [
+          16,
+          5,
+          30,
+          "free"
+        ],
+        [
+          17,
+          5,
+          35,
+          "off"
+        ],
+        [
+          18,
+          1,
+          40,
+          "mix"
+        ],
+        [
+          19,
+          6,
+          40,
+          "change"
+        ],
+        [
+          20,
+          2,
+          40,
+          "stack"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          3000,
+          "mix"
+        ],
+        [
+          32,
+          500,
+          3000,
+          "change"
+        ],
+        [
+          33,
+          100,
+          3000,
+          "stack"
+        ],
+        [
+          34,
+          1,
+          3000,
+          "change"
+        ],
+        [
+          35,
+          300,
+          3000,
+          "off"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          3000,
+          "big"
+        ],
+        [
+          42,
+          3,
+          3000,
+          "big"
+        ],
+        [
+          43,
+          1,
+          2000,
+          "stack"
+        ],
+        [
+          44,
+          500,
+          3000,
+          "free"
+        ],
+        [
+          45,
+          2,
+          3000,
+          "change"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A stall does not need to know which rule it holds. It only calls `amount`.",
+    "Read `self.rule` every time, because the program replaces it. `BestOf` is itself a rule, so it has `amount` too.",
+    "`BestOf.amount` is the `min` of `r.amount(price, qty)` over its rules."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * d)",
+      "space": "O(n + q)",
+      "summary": "Store each stall's rule as a nested tuple and evaluate the tuple with one recursive function that has a branch per kind."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * d)",
+      "space": "O(n + q)",
+      "summary": "Every rule is an object with `amount`; the stall holds one and calls it, and `BestOf` holds several."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can an object change its behaviour while the program runs, without subclasses of it?",
+    "back": "Hold the behaviour as another object and call its method. Any object with that method will do (duck typing)."
+  },
+  "related": [
+    "py-film-set-camera-kits",
+    "py-library-lending-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival stalls ke price rules",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Agli `n` lines mein har ek ek rule spec hai: `plain`, `free k` ya `off step off`. Phir `q` lines hain:\n\n- `sell i price qty` ya `quote i price qty`\n- `rule i spec`: stall `i` ko naya rule milta hai\n- `also i spec`: stall `i` ko `BestOf([old, new])` milta hai\n- `coupon i v`: stall `i` ko `Coupon(old, v)` milta hai, jo `v` rupees aur kaat-ta hai, `0` se neeche kabhi nahi\n- `total i`",
+      "output_format": "Har `sell`, `quote` aur `total` par ek number print karo. Aakhri command ke baad saare stalls ke totals ek line mein print karo.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ price ≤ 1000`, `1 ≤ qty ≤ 1000`\n- `1 ≤ k ≤ 1000`\n- `1 ≤ off ≤ step ≤ 1000000`\n- `1 ≤ v ≤ 1000000`\n- A stall gets at most `30` `also` and `coupon` commands after its last `rule` command.",
+      "statement_rules": {
+        "output_when_empty": "Totals wali line hamesha print hoti hai."
+      },
+      "hints": [
+        "Stall ko jaanne ki zaroorat nahi ki uske paas kaunsa rule hai. Wo bas `amount` call karta hai.",
+        "`self.rule` har baar padho, kyunki program use badal deta hai. `BestOf` khud ek rule hai, isliye usme bhi `amount` hota hai.",
+        "`BestOf.amount` uske rules par `r.amount(price, qty)` ka `min` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stall ka rule nested tuple ki tarah rakho aur ek recursive function se nikalo jisme har kind ki alag branch ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rule `amount` wala object hai; stall ek rakhta hai aur use call karta hai, aur `BestOf` kai rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har 3ra item free hone se 7 mein se 2 items free: 50. Off rule 70 - 2 * 15 = 40 maangta hai, jo chhota hai, isliye `BestOf` 40 batata hai. Aakhri sale plain hai."
+            },
+            {
+              "explanation": "50 rupees mein 20 ke do poore steps hain, to 10 katte hain. 100 ka coupon bill se bada hai, isliye customer 0 deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bina subclass banaye object ka behaviour chalte program mein kaise badalta hai?",
+        "back": "Behaviour ko doosre object mein rakho aur uska method call karo. Us method wala koi bhi object chalega (duck typing)."
+      }
+    }
+  }
+}

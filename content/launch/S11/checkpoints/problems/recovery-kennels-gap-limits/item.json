@@ -1,0 +1,833 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "recovery-kennels-gap-limits",
+  "version": 1,
+  "title": "Moving the recovery kennels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "data-structures"
+    ],
+    "patterns": [
+      "slope-trick",
+      "two-heaps",
+      "lazy-shift"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of kennels in the recovery ward of an animal hospital, with our own numbers and tests; minimising a sum of distances with slope trick is a classic idea, here with a lowest and a highest gap for every neighbouring pair.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `x_1 ... x_n`. Each of the next `n - 1` lines has two integers `lo_i` and `hi_i`.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ x_i ≤ 10^9`\n- `0 ≤ lo_i ≤ hi_i ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "kennels"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "current position"
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "smallest gap"
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "largest gap, at least lo"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one kennel there is no gap rule, so the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-spot-each-time.py"
+      },
+      "expect": "WA",
+      "why": "Places every kennel as close to its old spot as the previous one allows and never moves an earlier kennel again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shift-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Shifts both heaps by the smallest gap and forgets that the rising part moves by the largest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cost-in-an-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total cost in a 32-bit integer, which overflows when the kennels are far apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-both-sides.py"
+      },
+      "expect": "TLE",
+      "why": "Rewrites every stored breakpoint at each kennel instead of keeping one shift per side, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n5 6 20 21\n4 6\n4 6\n1 2\n",
+          "expected": "10\n",
+          "explanation": "One best answer is 5, 11, 17, 19: the costs are 0, 5, 3 and 2."
+        },
+        {
+          "input": "2\n10 4\n0 5\n",
+          "expected": "6\n",
+          "explanation": "The second kennel may not be left of the first one. Putting both at one spot between 4 and 10 costs 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000\n",
+          "note": "one kennel"
+        },
+        {
+          "input": "2\n3 7\n4 4\n",
+          "note": "two kennels already fine"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 0 1000000000\n0 0\n0 0\n",
+          "note": "the largest positions and a fixed zero gap"
+        },
+        {
+          "input": "3\n0 0 0\n10000 10000\n10000 10000\n",
+          "note": "the largest gaps from one spot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0 0\n5 9\n5 9\n",
+          "note": "the answer needs negative positions"
+        },
+        {
+          "input": "4\n10 10 10 0\n0 1\n0 1\n0 1\n",
+          "note": "later kennels pull the first one left"
+        },
+        {
+          "input": "5\n50 40 30 20 10\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "reversed order, no gap allowed"
+        },
+        {
+          "input": "5\n1 100 3 200 5\n2 2\n2 2\n2 2\n2 2\n",
+          "note": "rigid gaps: a median"
+        },
+        {
+          "input": "5\n0 0 1000 0 0\n1 3\n1 3\n1 3\n1 3\n",
+          "note": "a far kennel in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n1000000000 1000000000 1000000000 1000000000 1000000000 0 0 0 0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "the answer passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "random",
+          5,
+          12,
+          3
+        ],
+        [
+          101,
+          "rigid",
+          6,
+          12,
+          3
+        ],
+        [
+          102,
+          "free",
+          6,
+          10,
+          3
+        ],
+        [
+          103,
+          "same",
+          6,
+          8,
+          3
+        ],
+        [
+          104,
+          "down",
+          6,
+          15,
+          3
+        ],
+        [
+          105,
+          "up",
+          6,
+          15,
+          3
+        ],
+        [
+          106,
+          "ends",
+          6,
+          10,
+          2
+        ],
+        [
+          107,
+          "zigzag",
+          6,
+          9,
+          3
+        ],
+        [
+          108,
+          "late",
+          7,
+          12,
+          2
+        ],
+        [
+          109,
+          "flat",
+          7,
+          20,
+          2
+        ],
+        [
+          110,
+          "random",
+          5,
+          12,
+          3
+        ],
+        [
+          111,
+          "rigid",
+          6,
+          12,
+          3
+        ],
+        [
+          112,
+          "free",
+          6,
+          10,
+          3
+        ],
+        [
+          113,
+          "same",
+          6,
+          8,
+          3
+        ],
+        [
+          114,
+          "down",
+          6,
+          15,
+          3
+        ],
+        [
+          115,
+          "up",
+          6,
+          15,
+          3
+        ],
+        [
+          116,
+          "ends",
+          6,
+          10,
+          2
+        ],
+        [
+          117,
+          "zigzag",
+          6,
+          9,
+          3
+        ],
+        [
+          118,
+          "late",
+          7,
+          12,
+          2
+        ],
+        [
+          119,
+          "flat",
+          7,
+          20,
+          2
+        ],
+        [
+          120,
+          "random",
+          5,
+          12,
+          3
+        ],
+        [
+          121,
+          "rigid",
+          6,
+          12,
+          3
+        ],
+        [
+          122,
+          "free",
+          6,
+          10,
+          3
+        ],
+        [
+          123,
+          "same",
+          6,
+          8,
+          3
+        ],
+        [
+          124,
+          "down",
+          6,
+          15,
+          3
+        ],
+        [
+          125,
+          "up",
+          6,
+          15,
+          3
+        ],
+        [
+          126,
+          "ends",
+          6,
+          10,
+          2
+        ],
+        [
+          127,
+          "zigzag",
+          6,
+          9,
+          3
+        ],
+        [
+          128,
+          "late",
+          7,
+          12,
+          2
+        ],
+        [
+          129,
+          "flat",
+          7,
+          20,
+          2
+        ],
+        [
+          130,
+          "random",
+          5,
+          12,
+          3
+        ],
+        [
+          131,
+          "rigid",
+          6,
+          12,
+          3
+        ],
+        [
+          132,
+          "free",
+          6,
+          10,
+          3
+        ],
+        [
+          133,
+          "same",
+          6,
+          8,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          "random",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          201,
+          "down",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          202,
+          "up",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          203,
+          "free",
+          40000,
+          100000,
+          10
+        ],
+        [
+          204,
+          "random",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          205,
+          "down",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          206,
+          "up",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          207,
+          "free",
+          40000,
+          100000,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "ends",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          301,
+          "zigzag",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          302,
+          "flat",
+          40000,
+          1000000000,
+          0
+        ],
+        [
+          303,
+          "down",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          304,
+          "late",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          305,
+          "same",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          306,
+          "ends",
+          40000,
+          1000000000,
+          0
+        ],
+        [
+          307,
+          "rigid",
+          39999,
+          1000000000,
+          10000
+        ],
+        [
+          308,
+          "ends",
+          40000,
+          1000000000,
+          10000
+        ],
+        [
+          309,
+          "zigzag",
+          40000,
+          1000000000,
+          10000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `f(p)` be the smallest cost of the first `i` kennels if kennel `i` is at `p`. What shape does `f` have?",
+    "It is convex and made of straight pieces. The gap rule moves its falling part right by `lo` and its rising part right by `hi`, and leaves a flat piece between them.",
+    "Keep the breakpoints left of the flat part in a max-heap and the others in a min-heap, each with one shared shift. Adding `|p - x|` moves at most one point between them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3 · 4^n)",
+      "space": "O(n · 2^n)",
+      "summary": "Some best answer keeps every kennel at one old spot plus or minus smallest and largest gaps. Try all such positions, kennel by kennel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Slope trick with two heaps: shift the left heap by lo and the right heap by hi, then add the next distance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "recovery-kennels-gap-limits-run",
+      "kind": "dry-run",
+      "alt": "The first sample. After each kennel the range of its cheapest positions is shown with the cost so far, which ends at 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "p",
+          "cost",
+          "flat"
+        ],
+        "steps": {
+          "kennel": {
+            "caption": "Kennel with old spot {p}: the cheapest spots now go from {flat[0]} to {flat[1]}, at cost {cost}.",
+            "focus": {
+              "layer": "flat",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "The smallest total cost is {join($out)}."
+        },
+        "view": [
+          {
+            "id": "flat",
+            "layer": "array",
+            "label": "cheapest positions of the current kennel, from and to",
+            "value": "flat"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "cost"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Minimise the sum of |y_i - x_i| when every gap y_{i+1} - y_i must lie in [lo_i, hi_i].",
+    "back": "Slope trick: max-heap of left breakpoints shifted by lo, min-heap of right ones shifted by hi, then add |p - x|. O(n log n)."
+  },
+  "related": [
+    "ring-field-around-the-well",
+    "canal-bed-step-limits-plan",
+    "canal-gauge-pinned-reach",
+    "dam-gate-release-schedule"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Recovery kennels ko khiskana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `x_1 ... x_n` hain. Agli `n - 1` lines me se har ek me do integers `lo_i` aur `hi_i` hain.",
+      "output_format": "Ek integer print karo: sabse chhota total cost.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ x_i ≤ 10^9`\n- `0 ≤ lo_i ≤ hi_i ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Ek kennel ho to gap ka koi niyam nahi, to jawab 0 hai."
+      },
+      "hints": [
+        "Maano `f(p)` pehle `i` kennels ka sabse chhota cost hai jab kennel `i` position `p` par ho. `f` ka shape kaisa hai?",
+        "Wo convex hai aur seedhe tukdon se bana hai. Gap ka niyam uske girne wale hisse ko `lo` se aur chadhne wale hisse ko `hi` se daayein khiskata hai, aur beech me flat tukda chhodta hai.",
+        "Flat hisse ke baayein ke breakpoints max-heap me aur baaki min-heap me rakho, dono ka ek saanjha shift. `|p - x|` jodne par zyada se zyada ek point idhar se udhar jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Koi best jawab har kennel ko kisi purani jagah par, ya usse sabse chhote aur bade gaps jod-ghata kar, rakhta hai. Aisi saari positions kennel-dar-kennel try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do heaps wala slope trick: left heap ko lo se aur right heap ko hi se shift karo, phir agli doori jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek best jawab 5, 11, 17, 19 hai: costs 0, 5, 3 aur 2 hain."
+            },
+            {
+              "explanation": "Doosra kennel pehle ke baayein nahi ho sakta. Dono ko 4 aur 10 ke beech ek hi jagah rakhne ka cost 6 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "recovery-kennels-gap-limits-run",
+          "alt": "Pehla sample. Har kennel ke baad uski sabse sasti positions ki range aur ab tak ka cost dikhta hai, jo 10 par khatam hota hai.",
+          "data": {
+            "steps": {
+              "kennel": {
+                "caption": "Purani jagah {p} wala kennel: sabse saste spots ab {flat[0]} se {flat[1]} tak hain, cost {cost}."
+              }
+            },
+            "end": {
+              "caption": "Sabse chhota total cost {join($out)} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "|y_i - x_i| ka jod minimise karo jab har gap y_{i+1} - y_i [lo_i, hi_i] me ho.",
+        "back": "Slope trick: left breakpoints ka max-heap lo se shift, right walon ka min-heap hi se, phir |p - x| jodo. O(n log n)."
+      }
+    }
+  }
+}

@@ -9,9 +9,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import { RunnerUnavailable, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { ContentStore, IdentityStore, LedgerStore, pgliteExecutor, PracticeStore, practiceStaff, PrepStore, staffScope } from "@parikshaa/store";
-import { readBundle } from "./content-bundle.js";
+import { BUNDLE_LIMITS, readBundle } from "./content-bundle.js";
 import { NOT_CHECKED } from "./content-gates.js";
-import { formatReport, importCommit, importExitCode, importRunner, ImportSetupError, importSetup, importStages, parseImportArgs, readFolder } from "./content-import.js";
+import { FOLDER_LIMITS, formatReport, importCommit, importExitCode, importRunner, ImportSetupError, importSetup, importStages, parseImportArgs, readFolder } from "./content-import.js";
 import { ContentUploads, STALE_MS } from "./content-uploads.js";
 import { bundleJson, dsaItem, fakeRunner, MANIFEST, storyMcq } from "./testing/content-fixtures.js";
 import { freshDatabase } from "./testing/harness.js";
@@ -121,6 +121,19 @@ describe("reading a stage folder", () => {
 
   it("refuses a folder without a manifest at its top", () => {
     expect(() => readFolder(join(S0, "how-to-learn-coding"))).toThrow(/no manifest.json/);
+  });
+
+  it("takes more items than one console upload (S11 has 656), and still stops at a limit of its own", () => {
+    const stage = join(tmp, "big");
+    mkdirSync(stage);
+    writeFileSync(join(stage, "manifest.json"), "{}");
+    const write = (from: number, to: number) => {
+      for (let i = from; i < to; i++) writeFileSync(join(stage, `q${i}.json`), '{"schema":"parikshaa.content/mcq@1"}');
+    };
+    write(0, BUNDLE_LIMITS.items + 1);
+    expect(readFolder(stage).bundle.items).toHaveLength(BUNDLE_LIMITS.items + 1);
+    write(BUNDLE_LIMITS.items + 1, FOLDER_LIMITS.items + 1);
+    expect(() => readFolder(stage)).toThrow(`more than ${FOLDER_LIMITS.items} items`);
   });
 });
 

@@ -1,0 +1,809 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "branch-molecule-copy-limit",
+  "version": 1,
+  "title": "Molecules with few equal branches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2410,
+  "tags": {
+    "topics": [
+      "math",
+      "combinatorics",
+      "generating-functions",
+      "trees"
+    ],
+    "patterns": [
+      "euler-transform",
+      "relaxed-convolution",
+      "unlabelled-trees"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a branching molecule with a limit on equal branches, with our own numbers and tests; counting unordered rooted trees with an Euler transform is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard counting and number theory",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with three integers `n`, `c`, `k`.",
+  "output_format": "Print one integer: the number of molecules modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ c ≤ 10^18`\n- `1 ≤ k ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "c",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000,
+      "note": "number of elements"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "copies of one branch that an atom can hold"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The input is never empty: a molecule has at least one atom.",
+    "no_answer": "There is always a molecule, for example a chain, but the count modulo 998244353 may be 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-side-of-the-product.cpp"
+      },
+      "expect": "WA",
+      "why": "Sends forward only new sets times old sums, and forgets the new sums times old sets."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-elements-not-reduced.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the number of elements without reducing it first, so the product passes 64 bits."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-copy-limit-in-int.java"
+      },
+      "expect": "FAIL",
+      "why": "Computes (k + 1) · d in 32 bits, which overflows for a large k and gives a wrong or negative step."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-product-in-doubles.js"
+      },
+      "expect": "WA",
+      "why": "Multiplies two residues as doubles, which loses the low digits once the product passes 2^53."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-recurrence.cpp"
+      },
+      "expect": "TLE",
+      "why": "Uses the right recurrence but adds all earlier terms for every size, which is 1.8 billion steps for n = 60000."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 1 2\n",
+          "expected": "7\n",
+          "explanation": "Without the limit there are 9 shapes with 5 atoms. Two of them have an atom with three or more single atoms below it: the head with 4 single atoms, and the head with one branch whose top holds 3 single atoms."
+        },
+        {
+          "input": "3 2 1\n",
+          "expected": "10\n",
+          "explanation": "A chain of three atoms has 2 · 2 · 2 = 8 choices of elements. If two atoms hang from the head, they must be of different elements: 2 choices for the head, 1 for the pair. 8 + 2 = 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n",
+          "note": "one atom"
+        },
+        {
+          "input": "2 3 1\n",
+          "note": "two atoms"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000000000000000000 1000000000\n",
+          "note": "one atom, more elements than the modulus"
+        },
+        {
+          "input": "3 1 2\n",
+          "note": "two equal atoms under the head are just allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 1\n",
+          "note": "equal branches of two atoms"
+        },
+        {
+          "input": "6 1 4\n",
+          "note": "four copies are allowed: only the largest star is refused"
+        },
+        {
+          "input": "7 1 1000000000\n",
+          "note": "k is far larger than n"
+        },
+        {
+          "input": "6 2 1073741\n",
+          "note": "k is large but not the largest"
+        },
+        {
+          "input": "5 3 2\n",
+          "note": "three elements and pairs of equal branches"
+        },
+        {
+          "input": "5 2 3\n",
+          "note": "exactly k + 1 copies fit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 1 1000000000\n",
+          "note": "the largest k: every shape is allowed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          1,
+          1
+        ],
+        [
+          2,
+          4,
+          1,
+          2
+        ],
+        [
+          3,
+          5,
+          1,
+          3
+        ],
+        [
+          4,
+          5,
+          1,
+          4
+        ],
+        [
+          5,
+          6,
+          1,
+          1
+        ],
+        [
+          6,
+          6,
+          1,
+          2
+        ],
+        [
+          7,
+          6,
+          1,
+          3
+        ],
+        [
+          8,
+          6,
+          1,
+          5
+        ],
+        [
+          9,
+          7,
+          1,
+          1
+        ],
+        [
+          10,
+          7,
+          1,
+          2
+        ],
+        [
+          11,
+          7,
+          1,
+          3
+        ],
+        [
+          12,
+          8,
+          1,
+          1
+        ],
+        [
+          13,
+          8,
+          1,
+          2
+        ],
+        [
+          14,
+          8,
+          1,
+          4
+        ],
+        [
+          15,
+          9,
+          1,
+          1
+        ],
+        [
+          16,
+          9,
+          1,
+          2
+        ],
+        [
+          17,
+          9,
+          1,
+          3
+        ],
+        [
+          18,
+          10,
+          1,
+          1
+        ],
+        [
+          19,
+          10,
+          1,
+          2
+        ],
+        [
+          20,
+          10,
+          1,
+          4
+        ],
+        [
+          21,
+          11,
+          1,
+          1
+        ],
+        [
+          22,
+          4,
+          2,
+          1
+        ],
+        [
+          23,
+          4,
+          2,
+          2
+        ],
+        [
+          24,
+          5,
+          2,
+          1
+        ],
+        [
+          25,
+          5,
+          2,
+          2
+        ],
+        [
+          26,
+          6,
+          2,
+          1
+        ],
+        [
+          27,
+          6,
+          2,
+          3
+        ],
+        [
+          28,
+          7,
+          2,
+          2
+        ],
+        [
+          29,
+          4,
+          3,
+          1
+        ],
+        [
+          30,
+          5,
+          3,
+          2
+        ],
+        [
+          31,
+          5,
+          4,
+          1
+        ],
+        [
+          32,
+          3,
+          50,
+          1
+        ],
+        [
+          33,
+          4,
+          9,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          1,
+          1
+        ],
+        [
+          42,
+          5000,
+          7,
+          3
+        ],
+        [
+          43,
+          30000,
+          1000000000000000000,
+          2
+        ],
+        [
+          44,
+          32768,
+          5,
+          1
+        ],
+        [
+          45,
+          32769,
+          123456789123456780,
+          4
+        ],
+        [
+          46,
+          40000,
+          1,
+          1000
+        ],
+        [
+          47,
+          45000,
+          2,
+          1000000000
+        ],
+        [
+          48,
+          55000,
+          1000000007,
+          7
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          60000,
+          1,
+          1
+        ],
+        [
+          52,
+          60000,
+          1000000000000000000,
+          1
+        ],
+        [
+          53,
+          60000,
+          1000000000000000000,
+          1000000000
+        ],
+        [
+          54,
+          60000,
+          998244354,
+          2
+        ],
+        [
+          55,
+          60000,
+          1,
+          59999
+        ],
+        [
+          56,
+          60000,
+          9007199254740992,
+          5
+        ],
+        [
+          57,
+          59999,
+          3,
+          29999
+        ],
+        [
+          58,
+          129,
+          2,
+          1
+        ],
+        [
+          59,
+          200,
+          1000000000000000000,
+          3
+        ],
+        [
+          60,
+          60000,
+          1,
+          715827882
+        ],
+        [
+          61,
+          60000,
+          2,
+          429496729
+        ],
+        [
+          62,
+          1000,
+          998244353,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let t_d be the number of molecules with d atoms. A head and a set of branches make a molecule. One sort of branch with d atoms gives the factor `1 + x^d + x^(2d) + ... + x^(kd)`, and there are t_d such sorts.",
+    "That factor is `(1 - x^((k+1)d)) / (1 - x^d)`. Take the logarithm of the whole product: `x · F' = S · F`, where every t_d adds `d · t_d` to S at multiples of d and takes away `(k + 1) · d · t_d` at multiples of (k + 1)d.",
+    "F gives t, and t gives S, which gives the next F. So neither factor of the product S · F is known in advance. Split the range in halves and send forward the products of both kinds as soon as they are known."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(number of molecules · n)",
+      "space": "O(number of molecules · n)",
+      "summary": "Build all molecules with fewer atoms, number them, and list every set of branches with at most k copies of each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "The product over all sorts of branches has a simple logarithm. The equation x · F' = S · F is solved from left to right, and both factors are found on the way."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "branch-molecule-copy-limit-run",
+      "kind": "dry-run",
+      "alt": "The first sample, one element and at most two equal branches. The numbers of molecules with 1, 2, 3, 4, 5 atoms are 1, 1, 2, 3, 7. So the answer is 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "f",
+          "s",
+          "c",
+          "k",
+          "n"
+        ],
+        "steps": {
+          "atom": {
+            "caption": "The branches of one atom can hold {i} atoms in total in {f[i]} ways. So there are {c * f[i]} molecules with {i + 1} atoms.",
+            "focus": {
+              "layer": "f",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of molecules with 5 atoms."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "s: the series x · F' / F, filled as soon as a size is known",
+            "value": "s"
+          },
+          {
+            "id": "f",
+            "layer": "array",
+            "label": "f[i]: sets of branches with i atoms in total",
+            "value": "f"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count unordered rooted trees when an atom may hold at most k equal branches?",
+    "back": "F = product over d of ((1 - x^((k+1)d)) / (1 - x^d))^(t_d), and t_(i+1) = c · f_i. With x · F' = S · F, every new t_d fills S at multiples of d and (k+1)d. Solve with an online convolution where both factors grow."
+  },
+  "related": [
+    "bead-packs-two-sizes",
+    "crystal-tips-forbidden-holding",
+    "bead-row-exact-swap-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam barabar branches wale molecules",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me teen integers `n`, `c`, `k`.",
+      "output_format": "Ek integer print karo: molecules ki ginti modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ c ≤ 10^18`\n- `1 ≤ k ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Input kabhi khaali nahi hota: molecule me kam se kam ek atom hai.",
+        "no_answer": "Molecule hamesha hota hai, jaise ek chain, par ginti modulo 998244353 me 0 ho sakti hai."
+      },
+      "hints": [
+        "t_d ko d atoms wale molecules ki ginti maano. Ek head aur branches ka ek set molecule banate hain. d atoms wali ek tarah ki branch factor `1 + x^d + x^(2d) + ... + x^(kd)` deti hai, aur aisi t_d tarah ki branches hain.",
+        "Wo factor `(1 - x^((k+1)d)) / (1 - x^d)` hai. Poore product ka logarithm lo: `x · F' = S · F`, jahan har t_d, d ke multiples par S me `d · t_d` jodta hai aur (k + 1)d ke multiples par `(k + 1) · d · t_d` ghatata hai.",
+        "F se t milta hai, t se S, aur S se agla F. To product S · F ka koi bhi factor pehle se pata nahi hai. Range ko aadha karo aur dono tarah ke products ko pata chalte hi aage bhejo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kam atoms wale saare molecules banao, unhe number do, aur branches ke wo saare sets likho jinme har ek ki zyada se zyada k copies hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari tarah ki branches ke product ka logarithm aasan hai. Equation x · F' = S · F left se right solve hoti hai, aur dono factors raaste me hi milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Limit ke bina 5 atoms wali 9 shapes hain. Unme se do me ek atom ke neeche teen ya zyada akele atoms hain: head jisme 4 akele atoms hain, aur head jiski ek branch ke top par 3 akele atoms hain."
+            },
+            {
+              "explanation": "Teen atoms ki chain me elements ke 2 · 2 · 2 = 8 tareeke hain. Agar head se do atoms latke hain, to wo alag elements ke hone chahiye: head ke 2 tareeke, jodi ka 1. 8 + 2 = 10."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "branch-molecule-copy-limit-run",
+          "alt": "Pehla sample, ek element aur zyada se zyada do barabar branches. 1, 2, 3, 4, 5 atoms wale molecules 1, 1, 2, 3, 7 hain. To jawab 7 hai.",
+          "data": {
+            "steps": {
+              "atom": {
+                "caption": "Ek atom ki branches me kul {i} atoms {f[i]} tareekon se ho sakte hain. To {i + 1} atoms wale {c * f[i]} molecules hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 5 atoms wale molecules ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bina kram wale rooted trees kaise ginoge jab ek atom par zyada se zyada k barabar branches hon?",
+        "back": "F = d par ((1 - x^((k+1)d)) / (1 - x^d))^(t_d) ka product, aur t_(i+1) = c · f_i. x · F' = S · F me har naya t_d, S ko d aur (k+1)d ke multiples par bharta hai. Aisa online convolution lagao jisme dono factors badhte hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-single-cut-during-shift",
+  "version": 1,
+  "title": "The longest power cut a shift had to bear",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "offline-queries",
+      "fenwick-tree",
+      "binary-search"
+    ],
+    "patterns": [
+      "offline-sort-by-left",
+      "interval-overlap-cases",
+      "fenwick-prefix-max"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of shifts and power cuts; the largest overlap of a query interval with any given interval is split by how the two ends lie, with an offline sweep for the contained case.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 408
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `n` lines has `s` and `e` of one cut. Each of the next `q` lines has `l` and `r` of one shift.",
+  "output_format": "Print `q` lines, one number for each shift.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ s_i < e_i ≤ 10^6`\n- `1 ≤ l < r ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no cut shares any time with the shift.",
+    "ties": "A cut that only touches the shift at one end shares 0 minutes."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-inside-cuts.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at cuts that cross an end of the shift."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-latest-starter-only.py"
+      },
+      "expect": "WA",
+      "why": "On the left end it looks only at the cut that started last, not the one that ends latest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-the-cuts-up.py"
+      },
+      "expect": "WA",
+      "why": "Adds the shared minutes of all cuts, but only one cut counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-cut-per-shift.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every shift with every cut, about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n2 9\n10 12\n14 19\n5 13\n12 14\n1 30\n",
+          "expected": "4\n0\n7\n",
+          "explanation": "In shift 5..13 the cut 2..9 shares 4 minutes and 10..12 shares 2. Shift 12..14 only touches two cuts. In shift 1..30 the longest cut is 2..9 with 7."
+        },
+        {
+          "input": "2 2\n1 8\n6 20\n7 15\n3 5\n",
+          "expected": "8\n2\n",
+          "explanation": "In shift 7..15 the second cut covers all 8 minutes. In shift 3..5 the first cut covers 2 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 4\n1 9\n",
+          "note": "one cut inside"
+        },
+        {
+          "input": "1 1\n3 4\n5 9\n",
+          "note": "one cut far away"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1 1000000\n1 1000000\n500 501\n",
+          "note": "whole day cut"
+        },
+        {
+          "input": "2 1\n1 5\n9 12\n5 9\n",
+          "note": "cuts only touch the shift"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 100\n50 52\n60 90\n51 200\n",
+          "note": "the early long cut beats a later short one"
+        },
+        {
+          "input": "3 2\n40 60\n10 12\n55 56\n5 50\n1 58\n",
+          "note": "the right side decides"
+        },
+        {
+          "input": "4 3\n5 8\n5 8\n5 8\n5 8\n1 20\n6 7\n8 20\n",
+          "note": "several equal cuts"
+        },
+        {
+          "input": "3 1\n1 12\n15 40\n45 60\n10 50\n",
+          "note": "inside beats both ends"
+        },
+        {
+          "input": "3 3\n1 20\n5 15\n9 11\n9 11\n8 9\n19 25\n",
+          "note": "nested cuts, short shifts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n10 20\n30 40\n1 10\n20 30\n40 50\n",
+          "note": "all zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          2,
+          "short"
+        ],
+        [
+          3,
+          3,
+          "long"
+        ],
+        [
+          4,
+          5,
+          "one"
+        ],
+        [
+          5,
+          8,
+          "edge"
+        ],
+        [
+          6,
+          2,
+          "random"
+        ],
+        [
+          7,
+          3,
+          "short"
+        ],
+        [
+          8,
+          5,
+          "long"
+        ],
+        [
+          9,
+          8,
+          "one"
+        ],
+        [
+          10,
+          1,
+          "edge"
+        ],
+        [
+          11,
+          3,
+          "random"
+        ],
+        [
+          12,
+          5,
+          "short"
+        ],
+        [
+          13,
+          8,
+          "long"
+        ],
+        [
+          14,
+          1,
+          "one"
+        ],
+        [
+          15,
+          2,
+          "edge"
+        ],
+        [
+          16,
+          5,
+          "random"
+        ],
+        [
+          17,
+          8,
+          "short"
+        ],
+        [
+          18,
+          1,
+          "long"
+        ],
+        [
+          19,
+          2,
+          "one"
+        ],
+        [
+          20,
+          3,
+          "edge"
+        ],
+        [
+          21,
+          8,
+          "random"
+        ],
+        [
+          22,
+          1,
+          "short"
+        ],
+        [
+          23,
+          2,
+          "long"
+        ],
+        [
+          24,
+          3,
+          "one"
+        ],
+        [
+          25,
+          5,
+          "edge"
+        ],
+        [
+          26,
+          1,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "random"
+        ],
+        [
+          102,
+          30000,
+          "edge"
+        ],
+        [
+          103,
+          30000,
+          "short"
+        ],
+        [
+          104,
+          30000,
+          "random"
+        ],
+        [
+          105,
+          30000,
+          "edge"
+        ],
+        [
+          106,
+          30000,
+          "short"
+        ],
+        [
+          107,
+          30000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "wide"
+        ],
+        [
+          202,
+          30000,
+          "long"
+        ],
+        [
+          203,
+          30000,
+          "wide"
+        ],
+        [
+          204,
+          30000,
+          "wide"
+        ],
+        [
+          205,
+          30000,
+          "long"
+        ],
+        [
+          206,
+          30000,
+          "wide"
+        ],
+        [
+          207,
+          30000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How can a cut lie compared with a shift? Some cases are much easier than others.",
+    "A cut that starts at or before l: only the largest end among them matters. A cut that ends at or after r: only the smallest start matters. What is left?",
+    "Cuts lying fully inside [l, r] need their own length. Sort shifts by l from large to small, add cuts, and keep the longest length for every end in a max Fenwick tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every shift, compute the shared minutes with each cut and keep the largest."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Handle cuts crossing the left or right end with a prefix maximum of ends and a suffix minimum of starts; handle contained cuts by a sweep on l with a max Fenwick tree over ends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-single-cut-during-shif-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Shifts are taken from the latest start; each checks inside, left and right cuts. The answers are 4, 0 and 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "by_start",
+          "used",
+          "l",
+          "r",
+          "left",
+          "right",
+          "best",
+          "answer",
+          "j"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Cut {by_start[used][0]}-{by_start[used][1]} starts at or after {l}, so it may lie inside: store its length.",
+            "focus": {
+              "layer": "by_start",
+              "at": "used"
+            }
+          },
+          "left": {
+            "caption": "Shift {l}-{r}: cuts inside give {best}; now check cuts that began by {l}.",
+            "focus": {
+              "layer": "answer",
+              "at": "j"
+            }
+          },
+          "ask": {
+            "caption": "The worst single cut shares {answer[j]} minutes.",
+            "focus": {
+              "layer": "answer",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "by_start",
+            "layer": "array",
+            "label": "cuts by start",
+            "value": "by_start"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest overlap of [l, r] with any one of n intervals.",
+    "back": "Cuts with s<=l: take the largest end. Cuts with e>=r: take the smallest start. Contained cuts: sweep l downwards, max Fenwick over ends. O((n+q) log n)."
+  },
+  "related": [
+    "power-cuts-nested-pairs-window",
+    "first-to-last-complaint-span-sum"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shift ne sabse lamba power cut kaunsa jhela",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli `n` lines me se har ek me ek cut ka `s` aur `e`. Agli `q` lines me se har ek me ek shift ka `l` aur `r`.",
+      "output_format": "`q` lines print karo, har shift ka ek number.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ s_i < e_i ≤ 10^6`\n- `1 ≤ l < r ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Koi cut shift se time share na kare to 0 print karo.",
+        "ties": "Jo cut shift ko sirf ek sire par chhoota hai wo 0 minute share karta hai."
+      },
+      "hints": [
+        "Cut shift ke muqable kaise ho sakta hai? Kuch cases doosron se bahut aasaan hain.",
+        "Jo cut l par ya pehle shuru hota hai: unme sirf sabse bada end matter karta hai. Jo cut r par ya baad me khatam hota hai: sirf sabse chhota start. Bacha kya?",
+        "[l, r] ke poora andar wale cuts ko unki apni length chahiye. Shifts ko l ke bade se chhote sort karo, cuts jodo, aur har end ki sabse lambi length max Fenwick tree me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shift ke liye har cut ke saath common minute nikaalo aur sabse bada rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Left ya right sira paar karne wale cuts ke liye ends ka prefix maximum aur starts ka suffix minimum; andar wale cuts ke liye l par sweep aur ends par max Fenwick tree."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shift 5..13 me cut 2..9, 4 minute share karta hai aur 10..12, 2 minute. Shift 12..14 do cuts ko bas chhooti hai. Shift 1..30 me sabse lamba 2..9 hai, 7 minute."
+            },
+            {
+              "explanation": "Shift 7..15 me doosra cut saare 8 minute dhakta hai. Shift 3..5 me pehla cut 2 minute."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-single-cut-during-shif-run",
+          "alt": "Pehla sample. Shifts sabse baad wale start se li jaati hain; har ek andar, left aur right wale cuts check karti hai. Jawab 4, 0 aur 5 hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Cut {by_start[used][0]}-{by_start[used][1]} {l} ya baad me shuru hota hai, andar ho sakta hai: length rakho."
+              },
+              "left": {
+                "caption": "Shift {l}-{r}: andar wale cuts {best} dete hain; ab {l} tak shuru hue cuts dekho."
+              },
+              "ask": {
+                "caption": "Sabse bura akela cut {answer[j]} minute share karta hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab hain {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "[l, r] ka kisi ek interval se sabse bada overlap.",
+        "back": "s<=l wale cuts: sabse bada end. e>=r wale: sabse chhota start. Andar wale: l ko ghatate hue sweep, ends par max Fenwick. O((n+q) log n)."
+      }
+    }
+  }
+}

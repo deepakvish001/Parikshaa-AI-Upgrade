@@ -1,0 +1,753 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-most-lanterns-of-one-colour",
+  "version": 1,
+  "title": "The lantern walk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "graphs",
+      "topological-sort",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "dag-dp-over-topological-order",
+      "count-per-letter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of one-way lanes between lantern stalls at a festival; the largest count of one letter on a path of a directed graph is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Orders, groups and routes",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has a string `s` of `n` lowercase letters. Each of the next `m` lines has two integers `u v`: a lane that goes from stall `u` to stall `v`.",
+  "output_format": "Print one integer: the largest score, or `-1` if there is a loop.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ m ≤ 60000`\n- `s` has exactly `n` lowercase English letters.\n- `1 ≤ u, v ≤ n` (a lane may lead from a stall back to itself, which is a loop; the same lane may be listed twice)",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no lanes, a walk is a single stall, so the answer is 1.",
+    "no_answer": "Print -1 when the lanes contain a loop anywhere, even one that the best walk never touches."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-colour-a-stall.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the leading colour and its count at each stall, and loses a colour that is behind now but wins later."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stalls-in-number-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Passes the counts on in the order of the stall numbers, though a lane may lead from a larger number to a smaller one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loop-only-without-start.py"
+      },
+      "expect": "WA",
+      "why": "Reports a loop only when no stall can start the order, and misses a loop that lies behind a starting stall."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seen-twice-means-loop.py"
+      },
+      "expect": "WA",
+      "why": "Calls it a loop as soon as a search meets a stall seen before, though two walks may simply join."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relax-until-quiet.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all the lanes again and again until no count changes, which takes as many rounds as the longest walk."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\nabaca\n1 2\n1 3\n3 4\n4 5\n",
+          "expected": "3\n",
+          "explanation": "The walk 1, 3, 4, 5 has the colours a, a, c, a, so three lanterns are of colour a. No walk does better."
+        },
+        {
+          "input": "3 3\nxyz\n1 2\n2 3\n3 1\n",
+          "expected": "-1\n",
+          "explanation": "The lanes go round from stall 1 to 2 to 3 and back to 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\nq\n",
+          "note": "one stall"
+        },
+        {
+          "input": "1 1\nq\n1 1\n",
+          "note": "one stall with a lane to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\naa\n2 1\n",
+          "note": "two stalls of one colour, the lane goes to the smaller number"
+        },
+        {
+          "input": "2 2\nab\n1 2\n2 1\n",
+          "note": "two stalls that lead to each other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 6\nbbaaaab\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n",
+          "note": "the colour that is behind wins at the end"
+        },
+        {
+          "input": "4 4\nabca\n1 2\n1 3\n2 4\n3 4\n",
+          "note": "two walks join again, no loop"
+        },
+        {
+          "input": "4 4\naaaa\n1 2\n2 3\n3 4\n4 2\n",
+          "note": "a loop behind a starting stall"
+        },
+        {
+          "input": "6 4\naaaabc\n1 2\n2 3\n3 4\n6 6\n",
+          "note": "a loop away from the best walk"
+        },
+        {
+          "input": "5 5\nzzzzz\n5 4\n4 3\n3 2\n2 1\n3 2\n",
+          "note": "lanes go from larger numbers to smaller ones, and one lane is listed twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 0\nabcdef\n",
+          "note": "no lanes at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          2,
+          "dag"
+        ],
+        [
+          2,
+          5,
+          4,
+          2,
+          "dag"
+        ],
+        [
+          3,
+          6,
+          6,
+          2,
+          "dag"
+        ],
+        [
+          4,
+          6,
+          8,
+          3,
+          "dag"
+        ],
+        [
+          5,
+          7,
+          7,
+          1,
+          "dag"
+        ],
+        [
+          6,
+          7,
+          9,
+          2,
+          "upward"
+        ],
+        [
+          7,
+          7,
+          10,
+          26,
+          "dag"
+        ],
+        [
+          8,
+          8,
+          9,
+          2,
+          "dag"
+        ],
+        [
+          9,
+          8,
+          12,
+          3,
+          "dag"
+        ],
+        [
+          10,
+          5,
+          5,
+          2,
+          "loop"
+        ],
+        [
+          11,
+          6,
+          7,
+          2,
+          "loop"
+        ],
+        [
+          12,
+          5,
+          0,
+          1,
+          "tail"
+        ],
+        [
+          13,
+          6,
+          0,
+          2,
+          "bigloop"
+        ],
+        [
+          14,
+          5,
+          0,
+          2,
+          "apart"
+        ],
+        [
+          15,
+          7,
+          0,
+          2,
+          "diamonds"
+        ],
+        [
+          16,
+          7,
+          0,
+          2,
+          "path"
+        ],
+        [
+          17,
+          8,
+          0,
+          2,
+          "backpath"
+        ],
+        [
+          18,
+          9,
+          0,
+          2,
+          "late"
+        ],
+        [
+          19,
+          7,
+          0,
+          2,
+          "late"
+        ],
+        [
+          20,
+          8,
+          6,
+          3,
+          "dag"
+        ],
+        [
+          21,
+          3,
+          3,
+          1,
+          "dag"
+        ],
+        [
+          22,
+          8,
+          14,
+          2,
+          "upward"
+        ],
+        [
+          23,
+          8,
+          10,
+          2,
+          "dag"
+        ],
+        [
+          24,
+          4,
+          4,
+          2,
+          "loop"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          60000,
+          1,
+          "dag"
+        ],
+        [
+          32,
+          50000,
+          60000,
+          2,
+          "dag"
+        ],
+        [
+          33,
+          50000,
+          60000,
+          26,
+          "dag"
+        ],
+        [
+          34,
+          50000,
+          60000,
+          3,
+          "upward"
+        ],
+        [
+          35,
+          30000,
+          60000,
+          4,
+          "loop"
+        ],
+        [
+          36,
+          1000,
+          60000,
+          2,
+          "dag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          0,
+          1,
+          "path"
+        ],
+        [
+          42,
+          50000,
+          0,
+          2,
+          "backpath"
+        ],
+        [
+          43,
+          50000,
+          0,
+          26,
+          "backpath"
+        ],
+        [
+          44,
+          50000,
+          0,
+          2,
+          "tail"
+        ],
+        [
+          45,
+          50000,
+          0,
+          3,
+          "bigloop"
+        ],
+        [
+          46,
+          50000,
+          0,
+          1,
+          "apart"
+        ],
+        [
+          47,
+          50000,
+          0,
+          2,
+          "diamonds"
+        ],
+        [
+          48,
+          50000,
+          0,
+          2,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If there is no loop, the stalls can be put in an order where every lane goes forward.",
+    "The best colour so far is not enough: a colour that is behind now may win later. What must each stall remember?",
+    "For each stall keep 26 numbers: the most lanterns of each colour on a walk ending there. Pass them forward in topological order, and watch whether every stall gets taken."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "O(n)",
+      "summary": "From every stall, follow every walk, remember the stalls on it, and report a loop when a lane returns to one of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 · (n + m))",
+      "space": "O(26 · n + m)",
+      "summary": "Take the stalls in topological order and carry, for each stall, the best count of all 26 colours. If some stall is never taken there is a loop. An interviewer may ask next for the walk itself, which needs a parent kept for every stall and colour."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-most-lanterns-of-one-c-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Stalls are taken as 1, 2, 3, 4, 5. The count of colour a grows to 2 at stall 3 and to 3 at stall 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "head",
+          "best",
+          "order",
+          "waiting"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Stall {u} is taken. With its own lantern counted, the best score so far is {best}.",
+            "focus": {
+              "layer": "order",
+              "at": "head - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the walk 1, 3, 4, 5 sees three lanterns of colour a."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "stalls ready to be taken, in order",
+            "value": "order"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the most copies of one letter on a path of a directed graph?",
+    "back": "Topological order, and at each node a table of 26 best counts: take the maximum from predecessors, then add the node's own letter. Nodes left over mean a loop: -1. O(26(n+m))."
+  },
+  "related": [
+    "classic-places-on-the-shot-grid",
+    "classic-cheapest-shuttle-routes-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi rang ki sabse zyada laltenein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` lowercase letters ki string `s` hai. Agli `m` lines me har ek me do integers `u v` hain: stall `u` se stall `v` ko jaati gali.",
+      "output_format": "Ek integer print karo: sabse bada score, ya loop ho to `-1`.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ m ≤ 60000`\n- `s` me theek `n` lowercase English letters hain.\n- `1 ≤ u, v ≤ n` (gali kisi stall se usi stall par laut sakti hai, jo loop hai; ek hi gali do baar likhi ho sakti hai)",
+      "statement_rules": {
+        "output_when_empty": "Koi gali na ho to walk ek hi stall hai, isliye jawab 1 hai.",
+        "no_answer": "Galiyon me kahin bhi loop ho to -1 print karo, chahe best walk use chhoo bhi na rahi ho."
+      },
+      "hints": [
+        "Agar loop nahi hai, to stalls ko aise order me rakh sakte hain ki har gali aage ki taraf jaaye.",
+        "Ab tak ka best rang kaafi nahi hai: jo rang abhi peeche hai wo aage jeet sakta hai. Har stall ko kya yaad rakhna hoga?",
+        "Har stall ke liye 26 numbers rakho: us par khatam hone wali walk me har rang ke sabse zyada lanterns. Inhe topological order me aage bhejo, aur dekho ki har stall uthta hai ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stall se har walk chalo, uske stalls yaad rakho, aur jab koi gali unme se kisi par lautaye to loop batao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stalls ko topological order me lo aur har stall ke liye saare 26 rangon ka best count le chalo. Agar koi stall kabhi na uthe to loop hai. Interviewer aage walk hi poochh sakta hai, jisme har stall aur rang ka parent rakhna padta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Walk 1, 3, 4, 5 ke rang a, a, c, a hain, to teen lanterns rang a ke hain. Koi walk isse behtar nahi."
+            },
+            {
+              "explanation": "Galiyan stall 1 se 2 se 3 tak aur wapas 1 tak ghoomti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-most-lanterns-of-one-c-run",
+          "alt": "Pehla sample. Stalls 1, 2, 3, 4, 5 ke kram me uthte hain. Rang a ki ginti stall 3 par 2 aur stall 5 par 3 ho jaati hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Stall {u} uthaya. Uske apne lantern ke saath ab tak ka best score {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: walk 1, 3, 4, 5 me rang a ke teen lanterns dikhte hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Directed graph ke path par ek letter ki sabse zyada ginti kaise nikaaloge?",
+        "back": "Topological order, aur har node par 26 best counts ka table: predecessors ka maximum lo, phir node ka apna letter jodo. Bache hue nodes matlab loop: -1. O(26(n+m))."
+      }
+    }
+  }
+}

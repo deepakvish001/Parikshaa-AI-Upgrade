@@ -288,6 +288,8 @@ const OUTPUT_CAP = 1024 * 1024;
 const REPORT_CAP = 4096;
 const MAX_FILE_BYTES = 16 * 1024 * 1024;
 const MAX_PROCESSES = 128;
+/** NumPy's linear algebra starts a thread, with a stack of address space, for every CPU it sees: one is enough for a test, and fits its limit. */
+const ONE_THREAD = { OPENBLAS_NUM_THREADS: "1", OMP_NUM_THREADS: "1" } as const;
 const MAX_OPEN_FILES = 64;
 
 export const clampLimits = (limits: Partial<Limits> | undefined): Limits => ({
@@ -549,7 +551,7 @@ function contained(
       cwd: options.cwd,
       // Nothing of the runner's own environment — no token, no proxy settings,
       // no JAVA_TOOL_OPTIONS — reaches candidate code.
-      env: { PATH: process.env["PATH"] ?? "/usr/local/bin:/usr/bin:/bin", HOME: options.cwd, TMPDIR: options.cwd, LANG: "C.UTF-8" },
+      env: { PATH: process.env["PATH"] ?? "/usr/local/bin:/usr/bin:/bin", HOME: options.cwd, TMPDIR: options.cwd, LANG: "C.UTF-8", ...ONE_THREAD },
       detached: true,
       stdio: measure ? ["pipe", "pipe", "pipe", "pipe"] : ["pipe", "pipe", "pipe"],
     });

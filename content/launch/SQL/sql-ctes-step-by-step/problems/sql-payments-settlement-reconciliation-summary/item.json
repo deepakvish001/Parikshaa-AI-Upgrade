@@ -1,0 +1,224 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-settlement-reconciliation-summary",
+  "version": 1,
+  "title": "Did the merchants get the right money? Matched and mismatched days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "cte",
+      "union",
+      "aggregation",
+      "reconciliation"
+    ],
+    "patterns": [
+      "reconciliation",
+      "signed-ledger",
+      "reuse-a-cte"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payments company pays each merchant, day by day, the money of that day's successful sales **minus the refunds made that day**. The finance team wants to check the payouts.\n\n**Table** `transactions`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | |\n| `merchant_id` | INTEGER, not null | |\n| `txn_date` | TEXT, not null | ISO date of the sale |\n| `amount` | INTEGER, not null | Rupees, more than 0 |\n| `status` | TEXT, not null | `'success'` or `'failed'` |\n\n**Table** `refunds`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `refund_id` | INTEGER, primary key | |\n| `txn_id` | INTEGER, not null | A successful transaction. It can have several part refunds |\n| `refund_date` | TEXT, not null | ISO date, the sale date or later |\n| `amount` | INTEGER, not null | Rupees, more than 0 |\n\n**Table** `settlements`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `settlement_id` | INTEGER, primary key | |\n| `merchant_id` | INTEGER, not null | |\n| `for_date` | TEXT, not null | The day this payout covers |\n| `amount` | INTEGER, not null | Rupees. It can be negative (money taken back) |\n\n**Rules**\n\n- A **merchant day** is a pair (merchant, date) that has at least one of: a successful sale on that date, a refund made on that date (`refund_date`), or a settlement with that `for_date`. A failed sale alone does not make one.\n- **Expected** = successful sales of that day − refunds made that day. A refund belongs to the merchant of its transaction and to its `refund_date`, not to the sale date. Expected can be 0 or negative.\n- **Settled** = the sum of all settlements of that merchant day, or 0 if there is none. A day can be paid in several parts.\n- A merchant day is `matched` when settled equals expected, else `mismatched`.\n\n**Task:** return exactly 2 rows, first `matched`, then `mismatched`, with columns `status`, `merchant_days` (how many), `expected_total`, `settled_total` and `gap` (the sum over those days of the absolute difference between settled and expected). A group with no days shows 0 in all 4 numbers, even when all tables are empty.",
+  "schema_sql": "CREATE TABLE transactions (\n  txn_id INTEGER PRIMARY KEY,\n  merchant_id INTEGER NOT NULL,\n  txn_date TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  status TEXT NOT NULL\n);\nCREATE TABLE refunds (\n  refund_id INTEGER PRIMARY KEY,\n  txn_id INTEGER NOT NULL,\n  refund_date TEXT NOT NULL,\n  amount INTEGER NOT NULL\n);\nCREATE TABLE settlements (\n  settlement_id INTEGER PRIMARY KEY,\n  merchant_id INTEGER NOT NULL,\n  for_date TEXT NOT NULL,\n  amount INTEGER NOT NULL\n);",
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-keys-and-left-joins.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-refund-on-sale-date.sql"
+      },
+      "why": "Takes a refund off the day of the sale instead of the day the refund was made."
+    },
+    {
+      "src": {
+        "$file": "wrong-left-join-from-sales.sql"
+      },
+      "why": "Starts from sales and refunds and LEFT JOINs the payouts, so a payout on a day with no activity is never seen."
+    },
+    {
+      "src": {
+        "$file": "wrong-union-distinct.sql"
+      },
+      "why": "UNION instead of UNION ALL removes identical ledger lines, so 2 equal sales of one day count once."
+    },
+    {
+      "src": {
+        "$file": "wrong-settlements-not-summed.sql"
+      },
+      "why": "Joins each settlement row to the day without summing first, so a day paid in 2 parts is compared part by part."
+    }
+  ],
+  "starter": "-- status, merchant_days, expected_total, settled_total, gap\n-- Exactly 2 rows: matched, then mismatched.\nSELECT 'matched' AS status, 0 AS merchant_days, 0 AS expected_total, 0 AS settled_total, 0 AS gap;",
+  "hints": [
+    "Put all 3 sources into 1 list of rows: merchant, day, expected, settled. Sales are plus on expected, refunds minus, payouts go to settled. Use `UNION ALL`.",
+    "`GROUP BY` merchant and day on that list gives 1 row per merchant day, even when only 1 source has it. Name this step, because you need it twice.",
+    "Write 1 `SELECT` with `WHERE settled = expected`, another with `<>`, and join them with `UNION ALL`. `COUNT(*)` without `GROUP BY` still returns a row; `COALESCE` the sums to 0."
+  ],
+  "approaches": [
+    {
+      "name": "Signed ledger, then 2 summaries",
+      "summary": "UNION ALL sales, negative refunds and payouts into 1 ledger, group it to merchant days, and read that step twice: once for matched days and once for mismatched days."
+    },
+    {
+      "name": "Key list and LEFT JOINs",
+      "summary": "Sum each source per merchant day, build the list of days with UNION, LEFT JOIN the 3 totals to it and summarise from a fixed list of the 2 statuses."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 280
+  },
+  "revision_card": {
+    "front": "How do you reconcile 2 sides that can each miss a day?",
+    "back": "Stack every source in 1 signed ledger with UNION ALL, group by the key, then compare. Read the grouped step once per status so both rows always appear."
+  },
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 500, 'success'), (2, 1, '2026-03-01', 300, 'failed'), (3, 2, '2026-03-01', 400, 'success'), (4, 2, '2026-03-01', 600, 'success'), (5, 1, '2026-03-02', 800, 'success'); INSERT INTO refunds VALUES (1, 3, '2026-03-01', 100); INSERT INTO settlements VALUES (1, 1, '2026-03-01', 500), (2, 2, '2026-03-01', 900), (3, 1, '2026-03-02', 750);",
+      "expected": "matched\t2\t1400\t1400\t0\nmismatched\t1\t800\t750\t50\n",
+      "explanation": "Merchant 1 on 1 March: the failed 300 is ignored, expected 500, paid 500. Merchant 2: 400 + 600 - 100 = 900, paid 900. Merchant 1 on 2 March: expected 800, paid 750, so a gap of 50."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "only-failed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 500, 'failed'), (2, 2, '2026-03-02', 900, 'failed');"
+    },
+    {
+      "id": "nothing-paid",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 500, 'success'), (2, 2, '2026-03-01', 700, 'success');"
+    },
+    {
+      "id": "payout-without-activity",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 500, 'success'), (2, 1, '2026-03-02', 200, 'failed'); INSERT INTO settlements VALUES (1, 1, '2026-03-01', 500), (2, 1, '2026-03-02', 300), (3, 9, '2026-03-03', 0), (4, 2, '2026-03-03', -40);"
+    },
+    {
+      "id": "late-refunds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 1000, 'success'), (2, 1, '2026-03-02', 600, 'success'), (3, 2, '2026-03-01', 250, 'success'); INSERT INTO refunds VALUES (1, 1, '2026-03-02', 400), (2, 3, '2026-03-03', 250); INSERT INTO settlements VALUES (1, 1, '2026-03-01', 1000), (2, 1, '2026-03-02', 200), (3, 2, '2026-03-01', 250), (4, 2, '2026-03-03', -250);"
+    },
+    {
+      "id": "split-payouts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 900, 'success'), (2, 2, '2026-03-01', 500, 'success'); INSERT INTO settlements VALUES (1, 1, '2026-03-01', 450), (2, 1, '2026-03-01', 450), (3, 2, '2026-03-01', 200), (4, 2, '2026-03-01', 200);"
+    },
+    {
+      "id": "equal-sales-equal-refunds",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 300, 'success'), (2, 1, '2026-03-01', 300, 'success'), (3, 1, '2026-03-01', 300, 'success'), (4, 2, '2026-03-02', 800, 'success'); INSERT INTO refunds VALUES (1, 1, '2026-03-01', 50), (2, 1, '2026-03-01', 50), (3, 4, '2026-03-02', 100); INSERT INTO settlements VALUES (1, 1, '2026-03-01', 800), (2, 2, '2026-03-02', 700);"
+    },
+    {
+      "id": "all-matched",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 100, 'success'), (2, 2, '2026-03-02', 200, 'success'); INSERT INTO settlements VALUES (1, 1, '2026-03-01', 100), (2, 2, '2026-03-02', 200);"
+    },
+    {
+      "id": "full-refund-same-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-03-01', 700, 'success'), (2, 2, '2026-03-01', 700, 'success'); INSERT INTO refunds VALUES (1, 1, '2026-03-01', 700), (2, 2, '2026-03-01', 300), (3, 2, '2026-03-01', 400);"
+    },
+    {
+      "id": "month-end-off-by-one",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO transactions VALUES (1, 1, '2026-02-28', 1000, 'success'), (2, 1, '2026-03-01', 999, 'success'), (3, 2, '2025-12-31', 50, 'success'), (4, 2, '2026-01-01', 50, 'success'); INSERT INTO refunds VALUES (1, 1, '2026-03-01', 1), (2, 3, '2026-01-01', 50); INSERT INTO settlements VALUES (1, 1, '2026-02-28', 999), (2, 1, '2026-03-01', 998), (3, 2, '2025-12-31', 50), (4, 2, '2026-01-01', 0);"
+    },
+    {
+      "id": "quarter-mix",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 40 60 5000"
+      }
+    },
+    {
+      "id": "busy-week",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 300 7 6000"
+      }
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Merchants ko sahi paisa mila? Matched aur mismatched din",
+      "stem": "Ek payments company har merchant ko, din ke hisaab se, us din ki successful sales ka paisa **minus us din kiye gaye refunds** deti hai. Finance team payouts check karna chahti hai.\n\n**Table** `transactions`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | |\n| `merchant_id` | INTEGER, not null | |\n| `txn_date` | TEXT, not null | Sale ki ISO date |\n| `amount` | INTEGER, not null | Rupees, 0 se zyada |\n| `status` | TEXT, not null | `'success'` ya `'failed'` |\n\n**Table** `refunds`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `refund_id` | INTEGER, primary key | |\n| `txn_id` | INTEGER, not null | Ek successful transaction. Iske kai part refunds ho sakte hain |\n| `refund_date` | TEXT, not null | ISO date, sale date ya uske baad |\n| `amount` | INTEGER, not null | Rupees, 0 se zyada |\n\n**Table** `settlements`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `settlement_id` | INTEGER, primary key | |\n| `merchant_id` | INTEGER, not null | |\n| `for_date` | TEXT, not null | Ye payout kis din ka hai |\n| `amount` | INTEGER, not null | Rupees. Negative bhi ho sakta hai (paisa wapas liya) |\n\n**Rules**\n\n- **Merchant day** ek (merchant, date) jodi hai jisme in mein se kam se kam ek ho: us date ki successful sale, us date ko kiya gaya refund (`refund_date`), ya us `for_date` ka settlement. Sirf failed sale se merchant day nahi banta.\n- **Expected** = us din ki successful sales − us din kiye gaye refunds. Refund apne transaction ke merchant ka aur apni `refund_date` ka hota hai, sale date ka nahi. Expected 0 ya negative ho sakta hai.\n- **Settled** = us merchant day ke saare settlements ka sum, koi na ho to 0. Ek din ka paisa kai hisson mein diya ja sakta hai.\n- Settled aur expected barabar hon to merchant day `matched` hai, warna `mismatched`.\n\n**Task:** bilkul 2 rows return karo, pehle `matched`, phir `mismatched`, columns `status`, `merchant_days` (kitne), `expected_total`, `settled_total` aur `gap` (un dino par settled aur expected ke absolute difference ka sum). Jis group mein koi din nahi, uske saare 4 numbers 0 dikhao, chahe saare tables khali hon.",
+      "hints": [
+        "Saare 3 sources ko rows ki 1 list mein daalo: merchant, day, expected, settled. Sales expected mein plus, refunds minus, payouts settled mein. `UNION ALL` use karo.",
+        "Us list par merchant aur day se `GROUP BY` karo to har merchant day ki 1 row milti hai, chahe wo sirf 1 source mein ho. Is step ko naam do, kyunki ye dobara chahiye.",
+        "1 `SELECT` `WHERE settled = expected` ke saath likho, doosra `<>` ke saath, aur dono ko `UNION ALL` se jodo. `GROUP BY` ke bina `COUNT(*)` phir bhi row deta hai; sums par `COALESCE` se 0 lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Signed ledger, then 2 summaries",
+          "summary": "Sales, negative refunds aur payouts ko UNION ALL se 1 ledger banao, use merchant days mein group karo, aur us step ko do baar padho: ek baar matched ke liye, ek baar mismatched ke liye."
+        },
+        {
+          "name": "Key list and LEFT JOINs",
+          "summary": "Har source ko merchant day par sum karo, dino ki list UNION se banao, 3 totals ko LEFT JOIN karo aur 2 statuses ki fixed list se summary nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Jab 2 sides mein se koi bhi din chhod sakti ho to reconcile kaise karein?",
+        "back": "Har source ko UNION ALL se 1 signed ledger mein rakho, key par group karo, phir compare karo. Grouped step ko har status ke liye ek baar padho taaki dono rows hamesha aayein."
+      }
+    }
+  }
+}

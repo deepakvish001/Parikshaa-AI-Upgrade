@@ -1,0 +1,671 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "jalebi-queue-whistle-step-back",
+  "version": 1,
+  "title": "The fewest whistles at the jalebi stall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "constructive",
+      "permutations",
+      "sorting"
+    ],
+    "patterns": [
+      "binary-labels",
+      "stable-radix",
+      "lower-bound-then-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a mixed-up token queue at a mela stall, with our own tests; sorting by repeated stable splits is the classic radix idea, here asked as a minimum on the runs already in order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Greedy proofs, constructive and bits",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the `n` tokens from the front of the queue to the back.",
+  "output_format": "Print the number of whistles `t`. Then print `t` lines, the strings in the order of the whistles.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- The tokens are `1..n`, each exactly once",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "queue",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "each of 1..n once"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the queue is already in order, print only 0.",
+    "multiple_answers": "Any list of groups with the smallest length that sorts the queue is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-block-per-whistle.py"
+      },
+      "expect": "WA",
+      "why": "Sends the later blocks back one block at a time, which sorts the queue but uses far more whistles than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-drops-in-the-queue.py"
+      },
+      "expect": "WA",
+      "why": "Takes the number of whistles from the places where the queue goes down, not from the tokens that stand in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-must-touch.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new block whenever token v is not directly behind token v-1, although being anywhere behind is enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-the-queue.py"
+      },
+      "expect": "TLE",
+      "why": "Looks up the place of every token by scanning the whole queue, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n5 6 3 4 1 2\n",
+          "expected": "2\n001100\n000011\n",
+          "explanation": "Whistle 1 takes out tokens 3 and 4: the queue is 5 6 1 2 3 4. Whistle 2 takes out 5 and 6: the queue is 1 to 6. One whistle cannot do it."
+        },
+        {
+          "input": "3\n1 2 3\n",
+          "expected": "0\n",
+          "explanation": "The queue is already in order, so no whistle is needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one person"
+        },
+        {
+          "input": "2\n2 1\n",
+          "note": "two in the wrong order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 2 1\n",
+          "note": "three blocks of one, needs two whistles"
+        },
+        {
+          "input": "5\n2 3 4 5 1\n",
+          "note": "one token at the back"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2 4 6 1 3 5\n",
+          "note": "two blocks interleaved"
+        },
+        {
+          "input": "4\n4 3 2 1\n",
+          "note": "four blocks need two whistles"
+        },
+        {
+          "input": "5\n5 4 3 2 1\n",
+          "note": "five blocks need three whistles"
+        },
+        {
+          "input": "7\n4 1 5 2 6 3 7\n",
+          "note": "the queue goes down often but there are only two blocks"
+        },
+        {
+          "input": "6\n1 2 4 3 5 6\n",
+          "note": "a single neighbouring swap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 2 3 4 5 6 7\n",
+          "note": "already sorted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          4,
+          "random"
+        ],
+        [
+          3,
+          5,
+          "random"
+        ],
+        [
+          4,
+          6,
+          "random"
+        ],
+        [
+          5,
+          6,
+          "random"
+        ],
+        [
+          6,
+          6,
+          "reverse"
+        ],
+        [
+          7,
+          5,
+          "reverse"
+        ],
+        [
+          8,
+          6,
+          "chunks"
+        ],
+        [
+          9,
+          6,
+          "chunks"
+        ],
+        [
+          10,
+          6,
+          "power"
+        ],
+        [
+          11,
+          5,
+          "over"
+        ],
+        [
+          12,
+          6,
+          "over"
+        ],
+        [
+          13,
+          6,
+          "few"
+        ],
+        [
+          14,
+          6,
+          "five"
+        ],
+        [
+          15,
+          5,
+          "five"
+        ],
+        [
+          16,
+          6,
+          "swap"
+        ],
+        [
+          17,
+          6,
+          "rotate"
+        ],
+        [
+          18,
+          6,
+          "zigzag"
+        ],
+        [
+          19,
+          4,
+          "sorted"
+        ],
+        [
+          20,
+          6,
+          "random"
+        ],
+        [
+          21,
+          6,
+          "random"
+        ],
+        [
+          22,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          50000,
+          "random"
+        ],
+        [
+          24,
+          50000,
+          "random"
+        ],
+        [
+          25,
+          50000,
+          "few"
+        ],
+        [
+          26,
+          50000,
+          "chunks"
+        ],
+        [
+          27,
+          49999,
+          "few"
+        ],
+        [
+          28,
+          50000,
+          "five"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          50000,
+          "reverse"
+        ],
+        [
+          30,
+          50000,
+          "power"
+        ],
+        [
+          31,
+          50000,
+          "over"
+        ],
+        [
+          32,
+          32769,
+          "reverse"
+        ],
+        [
+          33,
+          50000,
+          "sorted"
+        ],
+        [
+          34,
+          50000,
+          "rotate"
+        ],
+        [
+          35,
+          50000,
+          "zigzag"
+        ],
+        [
+          36,
+          50000,
+          "swap"
+        ],
+        [
+          37,
+          32768,
+          "reverse"
+        ],
+        [
+          38,
+          50000,
+          "chunks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at tokens `v` and `v+1`. When is `v` already ahead of `v+1`, and when must something happen to them?",
+    "For each person write down, whistle by whistle, whether he stepped out. People with the same record keep their old order.",
+    "Cut `1..n` into the longest blocks that already stand in the right order. `t` whistles give only `2^t` different records, and the block number written in binary uses exactly that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · 2^n)",
+      "space": "O(n!)",
+      "summary": "Search all queues reachable with 1 whistle, then 2, trying every group, until the sorted queue appears."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n log n)",
+      "summary": "Number the blocks of consecutive tokens that already stand in order; whistle j takes out everyone whose block number has bit j set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "jalebi-queue-whistle-step-back-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Tokens get block numbers 0 0 1 1 2 2, and each binary digit gives one whistle.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "place",
+          "block",
+          "v",
+          "bit",
+          "plan"
+        ],
+        "steps": {
+          "scan": {
+            "caption": "Token {v-1} is at place {place[v-1]} and token {v} at place {place[v]} (counting from 0), so token {v} gets block {block[v]}.",
+            "focus": {
+              "layer": "block",
+              "at": "v"
+            }
+          },
+          "call": {
+            "caption": "Whistle {bit+1} takes out the tokens whose block number has bit {bit} set.",
+            "focus": {
+              "layer": "plan",
+              "at": "len(plan)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Two whistles are enough for three blocks."
+        },
+        "view": [
+          {
+            "id": "block",
+            "layer": "array",
+            "label": "block number of each token (index 0 is not used)",
+            "value": "block"
+          },
+          {
+            "id": "plan",
+            "layer": "array",
+            "label": "groups, one per whistle",
+            "value": "plan"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "bit"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One operation moves any subset to the back, keeping order. Fewest operations to sort?",
+    "back": "Split 1..n into k maximal runs whose positions increase. t operations give 2^t histories, so t = ceil(log2 k); operation j takes the runs with bit j set (stable radix)."
+  },
+  "related": [
+    "k-distinct-gaps-order",
+    "firecracker-stands-two-swap-beats"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jalebi stall par sabse kam seeti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me line ke aage se peeche tak `n` token hain.",
+      "output_format": "Seetiyon ki ginti `t` print karo. Phir `t` lines me strings, seetiyon ke kram me.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- Tokens `1..n` hain, har ek theek ek baar",
+      "statement_rules": {
+        "output_when_empty": "Line pehle se sahi ho to sirf 0 print karo.",
+        "multiple_answers": "Sabse chhoti lambai wali koi bhi group list jo line sahi kar de chalegi."
+      },
+      "hints": [
+        "Token `v` aur `v+1` dekho. `v` kab pehle se `v+1` ke aage hai, aur kab un dono ke saath kuch karna padega?",
+        "Har aadmi ke liye seeti dar seeti likho ki wo nikla ya nahi. Same record wale apna purana kram rakhte hain.",
+        "`1..n` ko un sabse lambe blocks me kaato jo pehle se sahi kram me khade hain. `t` seetiyon se sirf `2^t` alag records bante hain, aur binary me likha block number theek utna hi use karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1 seeti se, phir 2 se banne wali saari lines har group aazma kar dhoondho, jab tak sahi line na mil jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle se sahi kram wale lagataar tokens ke blocks ko number do; seeti j unhe nikalti hai jinke block number me bit j set hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seeti 1 token 3 aur 4 ko nikalti hai: line 5 6 1 2 3 4. Seeti 2, 5 aur 6 ko nikalti hai: line 1 se 6. Ek seeti se nahi hota."
+            },
+            {
+              "explanation": "Line pehle se sahi hai, to koi seeti nahi chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "jalebi-queue-whistle-step-back-run",
+          "alt": "Pehla sample. Tokens ko block numbers 0 0 1 1 2 2 milte hain, aur har binary ank ek seeti deta hai.",
+          "data": {
+            "steps": {
+              "scan": {
+                "caption": "Token {v-1} jagah {place[v-1]} par hai aur token {v} jagah {place[v]} par (0 se ginte hue), to token {v} ko block {block[v]} milta hai."
+              },
+              "call": {
+                "caption": "Seeti {bit+1} un tokens ko nikalti hai jinke block number me bit {bit} set hai."
+              }
+            },
+            "end": {
+              "caption": "Teen blocks ke liye do seetiyan kaafi hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek operation koi bhi subset kram rakhte hue peeche bhejta hai. Sort karne ke sabse kam operations?",
+        "back": "1..n ko k maximal runs me kaato jinki positions badhti hain. t operations se 2^t records bante hain, to t = ceil(log2 k); operation j bit j wale runs leta hai (stable radix)."
+      }
+    }
+  }
+}

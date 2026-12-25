@@ -1,6 +1,6 @@
 import { act, configure, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_LEARN_CONFIG, LAUNCH_COURSES } from "@parikshaa/core/browser";
+import { DEFAULT_LEARN_CONFIG, LAUNCH_COURSES, PLAN_GROUPS } from "@parikshaa/core/browser";
 import { PracticeClient } from "../practice/client.ts";
 import type { ProblemSummary } from "../practice/client.ts";
 import { catalogKey } from "./catalog.ts";
@@ -8,7 +8,7 @@ import { courseKey } from "./courses.ts";
 import { dropEarly, dropScreenEarly, EARLY_FOR_MS, EARLY_GUESS, earlyReads, earlyWaiting, istMonth, startEarly, takeEarly } from "./early.ts";
 import { bilingual, DSA, fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { launchCatalog, serveLaunchCatalog } from "./fixtures-courses.ts";
-import { HUB, SHEET } from "./fixtures-tp1.ts";
+import { HUB, SHEET, SHEET_CARD } from "./fixtures-tp1.ts";
 import { LAUNCH_TRACK, LEARN_FULL_KEY } from "./launch.ts";
 import { chunkOf, CHUNKS, openLearn, readyScreen } from "./screen-chunks.tsx";
 import { TEXT_KEY } from "./text-lang.ts";
@@ -33,7 +33,7 @@ const withScreens = (on: readonly string[], off: readonly string[] = []) => ({
   ...DEFAULT_LEARN_CONFIG,
   screens: DEFAULT_LEARN_CONFIG.screens.map((s) => ({ ...s, state: on.includes(s.id) ? "on" : off.includes(s.id) ? "off" : s.state })),
 });
-const ALL_ON = withScreens(["practice", "sql", "sheet", "roadmap", "potd"]);
+const ALL_ON = withScreens(["practice", "study-plans", "sql", "sheet", "roadmap", "potd"]);
 
 let api: FakeApi;
 /** Every address fetched, in order, as the page asked for it. */
@@ -50,6 +50,7 @@ beforeEach(() => {
   api.routes["GET /practice/demo/tracks"] = () => ({ body: { tracks: [] } });
   api.routes["GET /practice/demo/tracks/dsa-cp"] = bilingual({ ...DSA, slug: "dsa-cp" });
   api.routes["GET /practice/demo/catalog/sheets/dsa-cp"] = bilingual(SHEET);
+  api.routes["GET /practice/demo/stage-tests"] = () => ({ body: { stages: [], contests: [], running: null } });
   api.routes["GET /practice/demo/catalog/hubs/learn"] = bilingual(HUB);
   api.routes["GET /practice/demo/lessons/binary-search"] = bilingual({ slug: "binary-search", title: "Searching a sorted array", body: "Halve it.", videoUrl: null, estMinutes: 20, quiz: [], done: false, locked: false, visuals: [], images: [] });
   api.routes["GET /practice/demo/potd"] = (url) => ({ body: { date: `${url.searchParams.get("month")}-05`, today: null, calendar: [], daysOff: [] } });
@@ -70,6 +71,7 @@ describe("what an address reads first", () => {
     ["/courses", /Learn anything/],
     ["/course/cpp", /C\+\+ from zero/],
     ["/practice", /Every problem, one place/],
+    ["/study-plans", /^Study plans$/],
     ["/sheet/dsa-cp", new RegExp(SHEET.title)],
     ["/sheet", new RegExp(SHEET.title)],
     ["/roadmap", /^Roadmaps$/],
@@ -139,6 +141,16 @@ describe("what an address reads first", () => {
     expect(reads("")).toEqual(expect.arrayContaining(["/catalog/courses/own?textLang=en", "/tracks/own-track?textLang=en"]));
     expect(reads("/roadmap")).toContain("/catalog/hubs/start?textLang=en");
     expect(reads("/sheet/dsa-cp").some((p) => p.startsWith("/catalog/sheets/"))).toBe(false);
+    // The first sheet that is no study plan, whatever stands before it; a plan's own address where only Study plans is on.
+    const plans = [{ ...SHEET_CARD, slug: "first-fifty", group: "plan-interview" }, { ...SHEET_CARD, slug: "own-sheet" }];
+    localStorage.setItem(catalogKey(SITE), JSON.stringify({ ...catalog, sheets: plans }));
+    expect(PLAN_GROUPS.every((g) => g.id.startsWith("plan-"))).toBe(true);
+    expect(reads("/sheet").filter((p) => p.startsWith("/catalog/sheets/"))).toEqual(["/catalog/sheets/own-sheet?textLang=en"]);
+    localStorage.setItem(CONFIG, JSON.stringify(withScreens(["study-plans"], ["sheet"])));
+    expect(reads("/sheet/first-fifty")).toContain("/catalog/sheets/first-fifty?textLang=en");
+    expect(reads("/sheet").some((p) => p.startsWith("/catalog/sheets/"))).toBe(false);
+    localStorage.setItem(CONFIG, JSON.stringify({ ...ALL_ON, features: { ...ALL_ON.features, stageTests: false } }));
+    expect(reads("/study-plans").some((p) => p.startsWith("/stage-tests"))).toBe(false);
     localStorage.setItem(TEXT_KEY, "hi-Latn");
     expect(reads("/practice")).toContain("/problems?textLang=hi-Latn");
     // The site has Hinglish off, as last read here: English.

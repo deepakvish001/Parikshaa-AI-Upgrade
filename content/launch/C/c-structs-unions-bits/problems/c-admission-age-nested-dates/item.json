@@ -1,0 +1,444 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-admission-age-nested-dates",
+  "version": 1,
+  "title": "Age on admission day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "structs"
+    ],
+    "patterns": [
+      "nested-structs",
+      "date-comparison"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of completed years between two dates, with dates nested inside a record.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each with seven numbers: the roll, the birth day, month and year, then the joining day, month and year.",
+  "output_format": "For every child one line with the roll number and the age. Then one last line with the roll number of the youngest child.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ roll ≤ 100000`\n- `1990 ≤ year ≤ 2050`\n- Every date is a real date, and the joining date is not before the birth date.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 31
+    },
+    {
+      "name": "month",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "year",
+      "type": "int",
+      "min": 1990,
+      "max": 2050
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one child.",
+    "ties": "Among children born on the same latest date, the first in the input is the youngest."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-year-difference-only.c"
+      },
+      "expect": "WA",
+      "why": "Subtracts the years and never asks whether the birthday has come."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-month-only.c"
+      },
+      "expect": "WA",
+      "why": "Looks only at the month, so a birthday later in the joining month counts as done."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-all-parts-larger.c"
+      },
+      "expect": "WA",
+      "why": "Calls a date later only when its year, month and day are not smaller, which misses most later dates."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 10 1 2015 5 6 2021\n2 3 4 2016 7 7 2022\n",
+          "expected": "1 6\n2 6\n2\n",
+          "explanation": "Both birthdays had passed in the joining year, so each age is the difference of the years. Roll 2 was born later."
+        },
+        {
+          "input": "2\n8 1 3 2014 1 3 2020\n9 1 3 2014 2 4 2020\n",
+          "expected": "8 6\n9 6\n8\n",
+          "explanation": "Roll 8 joins on the birthday itself, so the sixth year is complete. Both were born on one date, so the first is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 5 2000 5 5 2000\n",
+          "note": "joins on the day of birth"
+        },
+        {
+          "input": "1\n2 5 5 2000 4 5 2001\n",
+          "note": "one day before the first birthday"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000 1 1 1990 31 12 2050\n",
+          "note": "the widest span"
+        },
+        {
+          "input": "2\n1 31 12 2050 31 12 2050\n2 1 1 1990 1 1 1990\n",
+          "note": "the last day of the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 20 8 2012 10 8 2018\n",
+          "note": "birthday later in the same month"
+        },
+        {
+          "input": "2\n4 29 2 2012 28 2 2019\n5 29 2 2012 1 3 2019\n",
+          "note": "born on 29 February, joins on 28 February and 1 March"
+        },
+        {
+          "input": "2\n1 30 12 2013 1 6 2020\n2 1 1 2014 1 6 2020\n",
+          "note": "youngest has a small month and day"
+        },
+        {
+          "input": "2\n1 28 3 2014 1 6 2020\n2 2 9 2014 1 10 2020\n",
+          "note": "later month, smaller day, same year"
+        },
+        {
+          "input": "3\n7 9 9 2015 1 1 2021\n6 9 9 2015 1 10 2021\n5 9 9 2015 9 9 2021\n",
+          "note": "three born on one date"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 1 2020 31 12 2020\n2 2 1 2020 3 1 2020\n3 1 2 2019 1 1 2020\n",
+          "note": "every age is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "month"
+        ],
+        [
+          2,
+          3,
+          "month"
+        ],
+        [
+          3,
+          4,
+          "month"
+        ],
+        [
+          4,
+          3,
+          "leap"
+        ],
+        [
+          5,
+          5,
+          "leap"
+        ],
+        [
+          6,
+          4,
+          "same"
+        ],
+        [
+          7,
+          6,
+          "same"
+        ],
+        [
+          8,
+          3,
+          "birthday"
+        ],
+        [
+          9,
+          6,
+          "birthday"
+        ],
+        [
+          10,
+          5,
+          "close"
+        ],
+        [
+          11,
+          8,
+          "close"
+        ],
+        [
+          12,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          "birthday"
+        ],
+        [
+          15,
+          6,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "birthday"
+        ],
+        [
+          23,
+          999,
+          "close"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "month"
+        ],
+        [
+          32,
+          1000,
+          "leap"
+        ],
+        [
+          33,
+          1000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A struct member can itself be a struct: reach it with two dots, such as `s.birth.year`.",
+    "Start with the difference of the years, then ask whether the birthday of the joining year has come.",
+    "Compare dates by year first, then month, then day. Take 1 away if the joining month and day are before the birth month and day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * years)",
+      "space": "O(1)",
+      "summary": "Count one birthday after another, year by year, until the next one is after the joining date."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Subtract the years, take one away when the birthday is still to come, and compare dates member by member."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you reach the year inside a `Date` that is a member of another struct?",
+    "back": "With one dot for each level, as in `s.birth.year`. The inner type must be declared before the outer one."
+  },
+  "related": [
+    "c-school-bell-time-typedef",
+    "c-merit-list-three-rules"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Admission ke din umar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein saat numbers: roll, birth ka day, month aur year, phir joining ka day, month aur year.",
+      "output_format": "Har bachche ke liye ek line mein roll number aur umar. Phir aakhri line mein sabse chhote bachche ka roll number.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ roll ≤ 100000`\n- `1990 ≤ year ≤ 2050`\n- Har date asli date hai, aur joining date birth date se pehle nahi hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bachcha hamesha hota hai.",
+        "ties": "Sabse baad wali ek hi date par paida bachchon mein input ka pehla sabse chhota maana jaata hai."
+      },
+      "hints": [
+        "Struct ka member khud struct ho sakta hai: do dots se pahuncho, jaise `s.birth.year`.",
+        "Saalon ke antar se shuru karo, phir poochho ki joining wale saal ka birthday aa chuka hai ya nahi.",
+        "Dates ko pehle year, phir month, phir day se compare karo. Agar joining ka month aur day birth ke month aur day se pehle hai to 1 ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saal dar saal ek ek birthday gino, jab tak agla birthday joining date ke baad na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saal ghatao, birthday abhi aana baaki ho to ek kam karo, aur dates ko member dar member compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Joining wale saal mein dono birthdays ho chuke the, isliye har umar saalon ka antar hai. Roll 2 baad mein paida hua."
+            },
+            {
+              "explanation": "Roll 8 birthday ke din hi join karta hai, isliye chhata saal poora hai. Dono ek hi date par paida hue, isliye pehla print hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi doosre struct ke member `Date` ke andar ke year tak kaise pahunchte hain?",
+        "back": "Har level ke liye ek dot, jaise `s.birth.year`. Andar wala type bahar wale se pehle declare hona chahiye."
+      }
+    }
+  }
+}

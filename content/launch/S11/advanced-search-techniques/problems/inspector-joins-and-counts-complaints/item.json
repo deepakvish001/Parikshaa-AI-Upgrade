@@ -1,0 +1,781 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "inspector-joins-and-counts-complaints",
+  "version": 1,
+  "title": "The day each inspector is satisfied",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "fenwick-tree",
+      "offline-queries"
+    ],
+    "patterns": [
+      "parallel-binary-search",
+      "fenwick-range-update-range-sum",
+      "offline"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of inspectors counting complaints from the day they join; parallel binary search is a classic idea, the joining day is our own change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `q`. Each of the next `m` lines has `x_d y_d w_d`. Each of the next `q` lines has `l_j r_j s_j need_j`.",
+  "output_format": "Print `q` lines: the day for every inspector, in input order.",
+  "constraints": "- `1 ≤ n, m, q ≤ 8000`\n- `1 ≤ x_d ≤ y_d ≤ n`\n- `1 ≤ w_d ≤ 10^6`\n- `1 ≤ l_j ≤ r_j ≤ n`\n- `1 ≤ s_j ≤ m`\n- `1 ≤ need_j ≤ 10^14`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "need",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one inspector, so there is at least one line.",
+    "no_answer": "Print -1 for an inspector whose count stays below need up to day m."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-from-day-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets the complaints that came before the joining day and compares the whole total with need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-the-joining-day.py"
+      },
+      "expect": "WA",
+      "why": "Takes the history after adding the joining day, so that day's complaints are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-target.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores the targets in a 32-bit int."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strictly-more.cpp"
+      },
+      "expect": "WA",
+      "why": "Waits until the count is larger than need instead of at least need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-by-day.py"
+      },
+      "expect": "TLE",
+      "why": "Replays the days separately for every inspector, which is q times m steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 3\n1 2 5\n2 4 1\n3 3 7\n2 3 1 7\n4 4 2 1\n1 1 1 100\n",
+          "expected": "2\n2\n-1\n",
+          "explanation": "Inspector 1 counts beats 2 and 3: 5 on day 1, then 2 more on day 2, total 7. Inspector 2 sees 1 complaint on day 2. Inspector 3 never gets 100."
+        },
+        {
+          "input": "2 2 1\n2 2 9\n1 1 4\n1 1 2 4\n",
+          "expected": "2\n",
+          "explanation": "He joins on day 2 at beat 1 and gets 4 complaints that day."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1 1 5\n1 1 1 5\n",
+          "note": "one of everything, enough"
+        },
+        {
+          "input": "1 1 1\n1 1 5\n1 1 1 6\n",
+          "note": "one of everything, short"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 2\n1 2 1\n1 2 1\n1 1 3\n1 2 3 1\n1 2 3 2\n",
+          "note": "joins on the last day"
+        },
+        {
+          "input": "3 2 2\n1 3 1000000\n1 3 1000000\n1 3 1 6000000\n1 3 1 100000000000000\n",
+          "note": "largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4 2\n1 1 100\n1 1 1\n1 1 1\n1 1 1\n1 1 2 3\n1 1 2 4\n",
+          "note": "history must not count"
+        },
+        {
+          "input": "5 3 1\n1 1 9\n5 5 9\n3 3 1\n2 4 1 1\n",
+          "note": "days that miss the beats"
+        },
+        {
+          "input": "3 5 2\n1 1 2\n2 2 2\n3 3 2\n1 1 2\n2 2 2\n1 3 2 6\n1 3 2 7\n",
+          "note": "exactly enough on a middle day"
+        },
+        {
+          "input": "6 2 2\n1 3 4\n4 6 4\n3 4 1 8\n3 4 2 4\n",
+          "note": "partial overlap only"
+        },
+        {
+          "input": "2 4 4\n1 2 1\n1 2 1\n1 2 1\n1 2 1\n1 2 1 4\n1 2 2 4\n1 2 3 4\n1 2 4 4\n",
+          "note": "same query with different joining days"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 3\n1 1 1\n1 1 1\n2 2 1 1\n2 2 2 1\n1 2 1 3\n",
+          "note": "all never"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          4,
+          "exact"
+        ],
+        [
+          2,
+          3,
+          4,
+          6,
+          "exact"
+        ],
+        [
+          3,
+          4,
+          6,
+          8,
+          "exact"
+        ],
+        [
+          4,
+          5,
+          8,
+          10,
+          "exact"
+        ],
+        [
+          5,
+          6,
+          10,
+          12,
+          "exact"
+        ],
+        [
+          6,
+          8,
+          10,
+          12,
+          "exact"
+        ],
+        [
+          7,
+          8,
+          15,
+          15,
+          "exact"
+        ],
+        [
+          8,
+          10,
+          20,
+          20,
+          "exact"
+        ],
+        [
+          9,
+          12,
+          20,
+          20,
+          "exact"
+        ],
+        [
+          10,
+          15,
+          25,
+          20,
+          "exact"
+        ],
+        [
+          11,
+          20,
+          30,
+          30,
+          "exact"
+        ],
+        [
+          12,
+          2,
+          30,
+          20,
+          "exact"
+        ],
+        [
+          13,
+          30,
+          10,
+          30,
+          "exact"
+        ],
+        [
+          14,
+          5,
+          10,
+          20,
+          "point"
+        ],
+        [
+          15,
+          8,
+          20,
+          20,
+          "point"
+        ],
+        [
+          16,
+          6,
+          15,
+          20,
+          "early"
+        ],
+        [
+          17,
+          9,
+          16,
+          20,
+          "early"
+        ],
+        [
+          18,
+          7,
+          32,
+          30,
+          "exact"
+        ],
+        [
+          19,
+          7,
+          33,
+          30,
+          "exact"
+        ],
+        [
+          20,
+          16,
+          31,
+          30,
+          "exact"
+        ],
+        [
+          21,
+          25,
+          40,
+          40,
+          "exact"
+        ],
+        [
+          22,
+          4,
+          7,
+          25,
+          "point"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8000,
+          8000,
+          8000,
+          "big"
+        ],
+        [
+          32,
+          8000,
+          8000,
+          8000,
+          "big"
+        ],
+        [
+          33,
+          8000,
+          8000,
+          8000,
+          "big"
+        ],
+        [
+          34,
+          8000,
+          8000,
+          8000,
+          "point"
+        ],
+        [
+          35,
+          8000,
+          8000,
+          8000,
+          "early"
+        ],
+        [
+          36,
+          1,
+          8000,
+          8000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          8000,
+          8000,
+          8000,
+          "heavy"
+        ],
+        [
+          42,
+          8000,
+          8000,
+          8000,
+          "heavy"
+        ],
+        [
+          43,
+          8000,
+          8000,
+          8000,
+          "never"
+        ],
+        [
+          44,
+          8000,
+          8000,
+          8000,
+          "never"
+        ],
+        [
+          45,
+          8000,
+          8000,
+          8000,
+          "late"
+        ],
+        [
+          46,
+          8000,
+          8000,
+          8000,
+          "late"
+        ],
+        [
+          47,
+          8000,
+          8000,
+          8000,
+          "big"
+        ],
+        [
+          48,
+          8000,
+          8000,
+          8000,
+          "heavy"
+        ],
+        [
+          49,
+          8000,
+          8000,
+          8000,
+          "never"
+        ],
+        [
+          50,
+          7999,
+          8000,
+          8000,
+          "late"
+        ],
+        [
+          51,
+          8000,
+          8000,
+          8000,
+          "never"
+        ],
+        [
+          52,
+          8000,
+          8000,
+          8000,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The count from day `s` is the total up to the day, minus the total before day `s`. Turn it into one target.",
+    "The total of a range of beats only grows with time, so each inspector's day can be binary searched.",
+    "Binary search all inspectors together: in each round replay the days once, with range add and range sum, and test every inspector at his middle day."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · m)",
+      "space": "O(q)",
+      "summary": "For every inspector go through the days from s and add the complaints that fall on his beats."
+    },
+    {
+      "name": "optimal",
+      "time": "O((m + q) log n log m)",
+      "space": "O(n + m + q)",
+      "summary": "One sweep finds each target; then parallel binary search replays the days with two Fenwick trees for range add and range sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "inspector-joins-and-counts-com-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each round replays the days once and halves every inspector's range.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "inspectors",
+          "target",
+          "lo",
+          "hi",
+          "day",
+          "j"
+        ],
+        "steps": {
+          "test": {
+            "caption": "Day {day}: test inspector {j+1}, who needs a total of {target[j]} over his beats.",
+            "focus": {
+              "layer": "lo",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one day or -1 for each inspector."
+        },
+        "view": [
+          {
+            "id": "target",
+            "layer": "array",
+            "label": "total each inspector must see",
+            "value": "target"
+          },
+          {
+            "id": "lo",
+            "layer": "array",
+            "label": "earliest possible day",
+            "value": "lo"
+          },
+          {
+            "id": "hi",
+            "layer": "array",
+            "label": "first day known to be enough",
+            "value": "hi"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "day",
+              "j"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many queries ask for the first time a growing sum reaches a target. How?",
+    "back": "Parallel binary search: each round, bucket queries by mid, replay the updates once, test each bucket. A \"count from day s\" becomes target = need + total before s."
+  },
+  "related": [
+    "torches-for-night-patrol",
+    "letters-erased-still-hidden"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har inspector kis din poora karega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `q` hain. Agli `m` lines me se har ek me `x_d y_d w_d` hai. Agli `q` lines me se har ek me `l_j r_j s_j need_j` hai.",
+      "output_format": "`q` lines print karo: har inspector ka din, input ke order me.",
+      "constraints": "- `1 ≤ n, m, q ≤ 8000`\n- `1 ≤ x_d ≤ y_d ≤ n`\n- `1 ≤ w_d ≤ 10^6`\n- `1 ≤ l_j ≤ r_j ≤ n`\n- `1 ≤ s_j ≤ m`\n- `1 ≤ need_j ≤ 10^14`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek inspector hai, to kam se kam ek line hoti hai.",
+        "no_answer": "Jis inspector ka count din m tak need se kam rahe, uske liye -1 print karo."
+      },
+      "hints": [
+        "Din `s` se count = us din tak ka total minus din `s` se pehle ka total. Ise ek hi target me badlo.",
+        "Beats ki range ka total time ke saath sirf badhta hai, to har inspector ka din binary search ho sakta hai.",
+        "Saare inspectors ko saath binary search karo: har round me days ek baar replay karo, range add aur range sum ke saath, aur har inspector ko uske middle day par test karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har inspector ke liye din s se chalo aur uske beats par aayi complaints jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek sweep se har target milta hai; phir parallel binary search do Fenwick trees se range add aur range sum karke days replay karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Inspector 1 beats 2 aur 3 ginta hai: din 1 par 5, din 2 par 2 aur, total 7. Inspector 2 ko din 2 par 1 complaint milti hai. Inspector 3 ko 100 kabhi nahi milta."
+            },
+            {
+              "explanation": "Wo din 2 par beat 1 join karta hai aur usi din 4 complaints milti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "inspector-joins-and-counts-com-run",
+          "alt": "Pehla sample. Har round days ek baar replay karta hai aur har inspector ki range aadhi karta hai.",
+          "data": {
+            "steps": {
+              "test": {
+                "caption": "Din {day}: inspector {j+1} test karo, use apne beats par total {target[j]} chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har inspector ka din ya -1."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut queries poochti hain ki badhta sum pehli baar target kab chhuega. Kaise?",
+        "back": "Parallel binary search: har round queries ko mid se bucket karo, updates ek baar replay karo, har bucket test karo. \"Din s se ginti\" ka matlab target = need + s se pehle ka total."
+      }
+    }
+  }
+}

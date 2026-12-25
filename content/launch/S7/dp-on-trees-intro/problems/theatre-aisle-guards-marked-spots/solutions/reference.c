@@ -19,7 +19,7 @@ long long guard_cost(int n, const int* parent, const int* cost, const int* need)
         long long relies = need[v] ? far : none[v];
         here[p] += smaller(here[v], smaller(below[v], none[v]));
         below[p] = smaller(below[p] + smaller(here[v], smaller(below[v], relies)), none[p] + here[v]);
-        none[p] += smaller(below[v], relies);
+        none[p] = smaller(far, none[p] + smaller(below[v], relies)); /* stays at far: many children would overflow */
     }
     long long best = smaller(here[1], below[1]);
     if (!need[1]) best = smaller(best, none[1]);

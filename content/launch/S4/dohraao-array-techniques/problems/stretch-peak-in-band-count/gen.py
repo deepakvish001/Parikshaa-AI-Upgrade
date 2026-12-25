@@ -9,6 +9,9 @@
 #   spikes - prices below L most of the time, a price in the band now and then (1 in 8), and a
 #            price above R now and then (1 in 50), so runs are long and many stretches peak low
 #   edges  - every price is one of L - 1, L, R, R + 1 (clamped to lo..hi), to test both ends
+#   onepeak - every price below L except 1 price in L..R near the middle: the count is
+#             (i + 1) * (n - i) for that day i, above 2^31
+#   below   - every price below L (answer 0)
 import random
 import sys
 
@@ -37,6 +40,10 @@ elif mode == "spikes":
 elif mode == "edges":
     choices = [clamp(L - 1), clamp(L), clamp(R), clamp(R + 1)]
     p = [rng.choice(choices) for _ in range(n)]
+elif mode in ("onepeak", "below"):
+    p = [rng.randint(lo, L - 1) if lo < L else L for _ in range(n)]
+    if mode == "onepeak":
+        p[rng.randint(n // 3, (2 * n) // 3) if n > 2 else 0] = rng.randint(L, R)
 else:
     p = [rng.randint(lo, hi) for _ in range(n)]
 print(n, L, R)

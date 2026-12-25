@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-farm-planting-chart",
+  "version": 1,
+  "title": "The planting chart on the farm",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "smart-pointers",
+      "binary-tree"
+    ],
+    "patterns": [
+      "unique-ptr",
+      "tree-ownership"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; a binary search tree owned by unique_ptr, where removal cuts off a whole subtree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each `add x`, `cut x` or `depth x`.",
+  "output_format": "For every command one line with two numbers: the answer (`1` or `0` for `add`) and the number of nodes alive after the command.",
+  "constraints": "- `1 ≤ q ≤ 4000`\n- `1 ≤ x ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-release-leaks.cpp"
+      },
+      "expect": "WA",
+      "why": "release() only gives up ownership, so the cut nodes are never destroyed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cut-counts-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns 1 for any card that is found and forgets the cards below it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cut-keeps-children.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes only the one card and lifts a child into its place, as a normal tree delete would."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd 50\nadd 30\nadd 70\nadd 20\ndepth 20\ncut 30\ndepth 20\n",
+          "expected": "1 1\n1 2\n1 3\n1 4\n3 4\n2 2\n0 2\n",
+          "explanation": "Card 20 hangs below 30, which hangs below 50. Cutting 30 removes 30 and 20."
+        },
+        {
+          "input": "5\nadd 5\nadd 5\ncut 9\ncut 5\nadd 9\n",
+          "expected": "1 1\n0 1\n0 1\n1 0\n1 1\n",
+          "explanation": "A repeated number is refused, and cutting the top card leaves an empty chart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncut 1\n",
+          "note": "cut on an empty chart"
+        },
+        {
+          "input": "2\ndepth 7\nadd 7\n",
+          "note": "depth on an empty chart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd 1000000000\nadd 1\ndepth 1\ncut 1000000000\ndepth 1\n",
+          "note": "smallest and largest numbers"
+        },
+        {
+          "input": "4\nadd 1\ncut 1\ncut 1\nadd 1\n",
+          "note": "one card added and cut twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nadd 1\nadd 2\nadd 3\nadd 4\nadd 5\ncut 3\ndepth 2\n",
+          "note": "a straight line cut in the middle"
+        },
+        {
+          "input": "9\nadd 10\nadd 5\nadd 15\nadd 3\nadd 7\nadd 12\ncut 5\ndepth 12\nadd 7\n",
+          "note": "both children and grandchildren"
+        },
+        {
+          "input": "5\nadd 2\nadd 1\nadd 3\ncut 3\ndepth 1\n",
+          "note": "a leaf"
+        },
+        {
+          "input": "6\nadd 8\nadd 4\ncut 4\nadd 4\ndepth 4\nadd 4\n",
+          "note": "add again after a cut"
+        },
+        {
+          "input": "7\nadd 1\nadd 9\nadd 2\nadd 8\nadd 3\ndepth 3\ncut 9\n",
+          "note": "zig zag"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncut 4\ndepth 4\ncut 5\ndepth 5\n",
+          "note": "nothing is ever found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          10,
+          "grow"
+        ],
+        [
+          4,
+          15,
+          6,
+          "cuts"
+        ],
+        [
+          5,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          20,
+          10,
+          "cuts"
+        ],
+        [
+          7,
+          15,
+          30,
+          "up"
+        ],
+        [
+          8,
+          15,
+          30,
+          "down"
+        ],
+        [
+          9,
+          18,
+          40,
+          "zig"
+        ],
+        [
+          10,
+          30,
+          25,
+          "grow"
+        ],
+        [
+          11,
+          30,
+          15,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          100,
+          "cuts"
+        ],
+        [
+          13,
+          40,
+          50,
+          "up"
+        ],
+        [
+          14,
+          50,
+          50,
+          "zig"
+        ],
+        [
+          15,
+          50,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          200,
+          "grow"
+        ],
+        [
+          17,
+          25,
+          4,
+          "cuts"
+        ],
+        [
+          18,
+          60,
+          60,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4000,
+          1000000000,
+          "mix"
+        ],
+        [
+          22,
+          4000,
+          1000000000,
+          "grow"
+        ],
+        [
+          23,
+          4000,
+          5000,
+          "cuts"
+        ],
+        [
+          24,
+          4000,
+          1000000000,
+          "cuts"
+        ],
+        [
+          25,
+          4000,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4000,
+          1000000000,
+          "up"
+        ],
+        [
+          32,
+          4000,
+          1000000000,
+          "down"
+        ],
+        [
+          33,
+          4000,
+          1000000000,
+          "zig"
+        ],
+        [
+          34,
+          3999,
+          100000,
+          "up"
+        ],
+        [
+          35,
+          4000,
+          1000000000,
+          "grow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who owns the card you want to remove? Find that `unique_ptr`, not only the node.",
+    "Walk with a pointer to a `unique_ptr<Node>`: start at `&root`, then go to `&(*p)->left` or `&(*p)->right`.",
+    "Count the nodes below, then `reset()` that one `unique_ptr`: the rest is destroyed by itself."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the added numbers in a list and rebuild the parent of each number to answer every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * h)",
+      "space": "O(q)",
+      "summary": "Walk down to the owning unique_ptr; for a cut count its subtree and reset it, which destroys the whole branch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to a whole subtree when its unique_ptr is reset?",
+    "back": "The node is destroyed, and its unique_ptr members destroy their children in turn; release() would only leak them."
+  },
+  "related": [
+    "cpp-film-set-call-sheet",
+    "cpp-fair-banners-and-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farm ka planting chart",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines, har ek `add x`, `cut x` ya `depth x`.",
+      "output_format": "Har command ke liye do numbers ki ek line: jawab (`add` ke liye `1` ya `0`) aur command ke baad zinda nodes.",
+      "constraints": "- `1 ≤ q ≤ 4000`\n- `1 ≤ x ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Jo card hatana hai use kaun own karta hai? Sirf node nahi, wo `unique_ptr` dhoondho.",
+        "`unique_ptr<Node>` ke pointer se chalo: `&root` se shuru, phir `&(*p)->left` ya `&(*p)->right`.",
+        "Neeche ke nodes gino, phir us ek `unique_ptr` par `reset()` karo: baaki apne aap destroy ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jode gaye numbers list mein rakho aur har command ke liye har number ka parent dobara nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Owner unique_ptr tak neeche jao; cut ke liye subtree gino aur reset karo, poori shaakh destroy ho jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Card 20, 30 ke neeche hai aur 30, 50 ke neeche. 30 kaatne par 30 aur 20 dono hat jaate hain."
+            },
+            {
+              "explanation": "Dobara wala number mana hota hai, aur sabse upar ka card kaatne par chart khaali ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "unique_ptr reset karne par poore subtree ka kya hota hai?",
+        "back": "Node destroy hota hai, aur uske unique_ptr members apne children ko destroy karte hain; release() sirf leak karta."
+      }
+    }
+  }
+}

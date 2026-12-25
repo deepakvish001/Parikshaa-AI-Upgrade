@@ -18,7 +18,27 @@ def parents(n, kind="random"):
     return [rng.randint(1, i - 1) for i in range(2, n + 1)]
 
 
+# Args: seed n q kind top. kind: random, path, star, binary, deep; rising (a long line, higher bridges further
+# out, so the first one decides); equal (all bridges have height top, levels around it); broom (a long line
+# with one low bridge half way, then many villages at its end).
 n, q, kind, top = A[1], A[2], A[3], A[4]
+if kind in ("rising", "equal", "broom"):
+    print(n, q)
+    half = n // 2
+    for i in range(2, n + 1):
+        if kind == "rising":
+            print(i - 1, i)
+        elif kind == "equal":
+            print(rng.randint(1, i - 1), top)
+        else:
+            print(i - 1 if i <= half else half, 5 if i == half // 2 else rng.randint(top // 2, top))
+    if kind == "rising":
+        print(*[rng.randint(0, n) for _ in range(q)])
+    elif kind == "equal":
+        print(*[top + rng.randint(-1, 1) for _ in range(q)])
+    else:
+        print(*[rng.choice([4, 5, 6, rng.randint(0, top)]) for _ in range(q)])
+    sys.exit()
 print(n, q)
 for i, p in enumerate(parents(n, kind)):
     print(p, rng.randint(1, top))

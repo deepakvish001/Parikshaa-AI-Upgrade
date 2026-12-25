@@ -1,0 +1,576 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-film-slate-record-bytes",
+  "version": 1,
+  "title": "The camera card of takes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "typed-arrays",
+      "proxy"
+    ],
+    "patterns": [
+      "data-view",
+      "endianness",
+      "symbol-iterator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of fixed-width records read and written in a shared byte buffer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` commands, with slots from `0`: `SET i field v`, `POKE b v` (the program writes byte `v` at position `b` itself), `SHOW i`, `BYTES i`, `HOLD i` (keep `record(i)`), `HELD` (show the kept record) and `LIST`.",
+  "output_format": "`SET` prints the field as read back, or `NO FIELD` after a `TypeError`. `POKE` and `HOLD` print `OK`. `SHOW` and `HELD` print the JSON. `BYTES` prints the 8 bytes of the slot as numbers. `LIST` prints `scene:take` for every record of the loop, separated by spaces, or `EMPTY`.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 3000`\n- `-10000000000 ≤ v ≤ 10000000000` in `SET`, `0 ≤ v ≤ 255` in `POKE`\n- `HELD` comes only after a `HOLD`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "v",
+      "type": "int64",
+      "min": -10000000000,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-byte-order.js"
+      },
+      "expect": "WA",
+      "why": "Leaves the DataView's default, high byte first, for frames too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-scene-low-byte-first.js"
+      },
+      "expect": "WA",
+      "why": "Writes scene low byte first, as a Uint16Array on a usual machine would."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-record-is-a-snapshot.js"
+      },
+      "expect": "WA",
+      "why": "Reads the fields once when the record is made, so a kept record does not see later writes."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-gap.js"
+      },
+      "expect": "WA",
+      "why": "Ends the loop at the first slot with take 0 instead of skipping it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\nSET 1 scene 258\nSET 1 frames 258\nSET 1 take 1\nBYTES 1\nLIST\n",
+          "expected": "258\n258\n1\n1 2 1 0 2 1 0 0\n258:1\n",
+          "explanation": "`258` is one `256` and `2`. For scene the high byte comes first (`1 2`), for frames the low byte (`2 1 0 0`). Slot `0` has take `0`, so the loop skips it."
+        },
+        {
+          "input": "1 6\nHOLD 0\nPOKE 3 200\nSET 0 take 260\nHELD\nSET 0 iso 5\nLIST\n",
+          "expected": "OK\nOK\n4\n{\"scene\":0,\"take\":4,\"mood\":-56,\"frames\":0}\nNO FIELD\n0:4\n",
+          "explanation": "The kept record shows the byte poked later: `200` read as signed is `-56`. `260` wraps to `4`. There is no field `iso`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nLIST\n",
+          "note": "empty log"
+        },
+        {
+          "input": "1 1\nSHOW 0\n",
+          "note": "one fresh record"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 7\nSET 0 scene 65535\nSET 0 take 255\nSET 0 frames 4294967295\nSET 0 mood 127\nBYTES 0\nSHOW 0\nLIST\n",
+          "note": "largest unsigned values"
+        },
+        {
+          "input": "1 7\nSET 0 scene 65536\nSET 0 take 256\nSET 0 frames 4294967296\nSET 0 mood 128\nBYTES 0\nSHOW 0\nLIST\n",
+          "note": "one past every limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\nSET 0 scene -1\nSET 0 take -1\nSET 0 frames -1\nSET 0 mood -129\nBYTES 0\nSHOW 0\n",
+          "note": "negative values wrap"
+        },
+        {
+          "input": "4 5\nSET 1 take 2\nSET 3 take 7\nLIST\nSET 1 take 0\nLIST\n",
+          "note": "gaps in the loop"
+        },
+        {
+          "input": "2 6\nHOLD 1\nSET 1 frames 1000\nHELD\nPOKE 15 1\nHELD\nHOLD 0\n",
+          "note": "kept record sees every write"
+        },
+        {
+          "input": "1 10\nPOKE 0 1\nPOKE 1 2\nPOKE 2 3\nPOKE 3 4\nPOKE 4 5\nPOKE 5 6\nPOKE 6 7\nPOKE 7 8\nSHOW 0\nLIST\n",
+          "note": "bytes written from outside"
+        },
+        {
+          "input": "1 4\nSET 0 toString 3\nSET 0 iso 3\nSHOW 0\nBYTES 0\n",
+          "note": "unknown fields"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nSET 1 take 5\nLIST\nSET 1 take 256\nLIST\n",
+          "note": "nothing left after clearing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "edge"
+        ],
+        [
+          3,
+          3,
+          15,
+          "small"
+        ],
+        [
+          4,
+          2,
+          14,
+          "bytes"
+        ],
+        [
+          5,
+          1,
+          10,
+          "one"
+        ],
+        [
+          6,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          15,
+          "edge"
+        ],
+        [
+          8,
+          4,
+          18,
+          "small"
+        ],
+        [
+          9,
+          2,
+          16,
+          "bytes"
+        ],
+        [
+          10,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          25,
+          "edge"
+        ],
+        [
+          12,
+          1,
+          9,
+          "small"
+        ],
+        [
+          13,
+          2,
+          22,
+          "bytes"
+        ],
+        [
+          14,
+          4,
+          20,
+          "one"
+        ],
+        [
+          15,
+          5,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          18,
+          "edge"
+        ],
+        [
+          17,
+          2,
+          20,
+          "small"
+        ],
+        [
+          18,
+          1,
+          18,
+          "bytes"
+        ],
+        [
+          19,
+          3,
+          25,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          10,
+          "edge"
+        ],
+        [
+          21,
+          4,
+          30,
+          "small"
+        ],
+        [
+          22,
+          3,
+          24,
+          "bytes"
+        ],
+        [
+          51,
+          2,
+          16,
+          "mix"
+        ],
+        [
+          52,
+          3,
+          24,
+          "edge"
+        ],
+        [
+          53,
+          1,
+          11,
+          "one"
+        ],
+        [
+          54,
+          4,
+          28,
+          "bytes"
+        ],
+        [
+          55,
+          2,
+          19,
+          "small"
+        ],
+        [
+          56,
+          6,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          3000,
+          "mix"
+        ],
+        [
+          32,
+          100,
+          3000,
+          "edge"
+        ],
+        [
+          33,
+          100,
+          3000,
+          "small"
+        ],
+        [
+          34,
+          100,
+          3000,
+          "bytes"
+        ],
+        [
+          35,
+          10,
+          3000,
+          "mix"
+        ],
+        [
+          36,
+          50,
+          3000,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          3000,
+          "bytes"
+        ],
+        [
+          42,
+          1,
+          3000,
+          "one"
+        ],
+        [
+          43,
+          3,
+          3000,
+          "bytes"
+        ],
+        [
+          44,
+          100,
+          3000,
+          "small"
+        ],
+        [
+          45,
+          2,
+          3000,
+          "edge"
+        ],
+        [
+          46,
+          5,
+          3000,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One kind of view over a buffer lets you pick the width, the place and the byte order of every read.",
+    "Use a `DataView`; its methods take a flag for \"low byte first\".",
+    "A record can be a proxy over an empty object with `get`, `set`, `ownKeys` and `getOwnPropertyDescriptor`, or an object with getters and setters."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Read the bytes one by one and put the numbers together with multiplication and remainders."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "A DataView reads and writes each field at its offset with its byte order; a proxy or accessors make the record live."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you read a multi-byte number from an `ArrayBuffer` with a fixed byte order?",
+    "back": "Use a `DataView`: `getUint32(offset, true)` is low byte first, without `true` it is high byte first."
+  },
+  "related": [
+    "js-film-light-three-meters",
+    "js-farm-field-strip-windows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Takes wala camera card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `q` commands, slots `0` se: `SET i field v`, `POKE b v` (program khud position `b` par byte `v` likhta hai), `SHOW i`, `BYTES i`, `HOLD i` (`record(i)` rakh lo), `HELD` (rakha hua record dikhao) aur `LIST`.",
+      "output_format": "`SET` field ko wapas padh kar print karta hai, ya `TypeError` ke baad `NO FIELD`. `POKE` aur `HOLD` `OK` print karte hain. `SHOW` aur `HELD` JSON print karte hain. `BYTES` slot ke 8 bytes numbers ki tarah print karta hai. `LIST` loop ke har record ke liye `scene:take` print karta hai, spaces se alag, ya `EMPTY`.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 3000`\n- `-10000000000 ≤ v ≤ 10000000000` in `SET`, `0 ≤ v ≤ 255` in `POKE`\n- `HELD` comes only after a `HOLD`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Buffer par ek tarah ka view har read ki width, jagah aur byte order chunne deta hai.",
+        "`DataView` use karo; uske methods \"low byte pehle\" ke liye ek flag lete hain.",
+        "Record ek khali object par `get`, `set`, `ownKeys` aur `getOwnPropertyDescriptor` wala proxy ho sakta hai, ya getters aur setters wala object."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bytes ek ek karke padho aur guna aur remainder se numbers banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "DataView har field ko uske offset aur byte order se padhta aur likhta hai; proxy ya accessors record ko live banate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`258` matlab ek `256` aur `2`. Scene mein high byte pehle aata hai (`1 2`), frames mein low byte (`2 1 0 0`). Slot `0` ka take `0` hai, isliye loop use chhodta hai."
+            },
+            {
+              "explanation": "Rakha hua record baad mein poke kiya byte dikhata hai: `200` signed padhne par `-56` hai. `260` ghoom kar `4` hota hai. `iso` naam ka field nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`ArrayBuffer` se fixed byte order mein kai bytes ka number kaise padhte hain?",
+        "back": "`DataView` use karo: `getUint32(offset, true)` low byte pehle padhta hai, `true` ke bina high byte pehle."
+      }
+    }
+  }
+}

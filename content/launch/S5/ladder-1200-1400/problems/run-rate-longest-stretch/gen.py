@@ -5,7 +5,11 @@
 #        target: the whole season), drift (a slow wave up and down), big (target near 10^5 with
 #        runs near 0 and 10^5), climb (runs near 10^5 every day but the last: the prefix sums
 #        of r - T climb past 2^31), valley (runs near 0 for the first half and near 10^5
-#        for the second: the prefix sums of r - T fall to about -2.5 * 10^9 and climb back).
+#        for the second: the prefix sums of r - T fall to about -2.5 * 10^9 and climb back),
+#        twopeaks (two huge days far apart among days just below: windows of many lengths in
+#        between do not exist, so binary search on the length goes wrong),
+#        exactlong (runless days, then a long middle stretch with average exactly T, then
+#        runless days again: needing "above T" loses the answer). target must be <= 10000.
 import random
 import sys
 
@@ -47,6 +51,18 @@ elif mode == "climb":
 elif mode == "valley":
     h = n // 2
     r = [rng.randint(0, 10) for _ in range(h)] + [M - rng.randint(0, 10) for _ in range(n - h)]
+elif mode == "twopeaks":
+    r = [T - 5] * n
+    a = rng.randint(n // 10, n // 5)
+    r[a] = T + 80000
+    r[a + 3 * n // 10 + rng.randint(0, 100)] = T + 80000
+elif mode == "exactlong":
+    a = rng.randint(n // 5, 2 * n // 5)
+    mid = []
+    for _ in range(n // 5):
+        d = rng.randint(1, min(T, M - T))
+        mid += [T + d, T - d]
+    r = [0] * a + mid + [0] * (n - a - len(mid))
 else:
     r = [clip(T + rng.randint(-20, 20)) for _ in range(n)]
 print(n, T)

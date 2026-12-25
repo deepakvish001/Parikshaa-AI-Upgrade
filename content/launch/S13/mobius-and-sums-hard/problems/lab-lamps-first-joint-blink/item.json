@@ -1,0 +1,847 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lab-lamps-first-joint-blink",
+  "version": 1,
+  "title": "Lamps that soon blink together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "math",
+      "number-theory"
+    ],
+    "patterns": [
+      "pair-divisor-sieve",
+      "mobius-inversion",
+      "product-threshold-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of blinking warning lamps in a chemistry lab, with our own numbers and tests; counting coprime pairs with Möbius inversion over multiples is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard counting and number theory",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `L`: the number of lamps and the last second that counts. The second line has `n` integers `a[1], a[2], ..., a[n]`, the periods of the lamps.",
+  "output_format": "Print one integer: the number of pairs of lamps that are in step.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ L ≤ 2.5 · 10^9`\n- `1 ≤ a[i] ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "L",
+      "type": "int64",
+      "min": 1,
+      "max": 2500000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no two lamps blink together by second L, or there is only one lamp, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-never-adds-back.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes away the larger common divisors for each prime but never adds back the ones that were removed twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-bound-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies L by the gcd in 32 bits, which overflows for large L and large periods."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-lamp-with-itself.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes n self pairs, but a lamp with a period larger than L was never counted with itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-distinct-periods.cpp"
+      },
+      "expect": "TLE",
+      "why": "Groups equal periods and then tests every pair of different periods with a gcd, up to 1.25 billion pairs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 12\n4 6 3 5 4\n",
+          "expected": "6\n",
+          "explanation": "The two lamps with period 4 blink together at second 4. Each of them blinks with the lamp of period 6 at second 12, and with the lamp of period 3 at second 12. The lamps with periods 6 and 3 meet at second 6. That is 1 + 2 + 2 + 1 = 6 pairs. The lamp with period 5 meets the others at second 15 or later."
+        },
+        {
+          "input": "4 30\n6 10 15 7\n",
+          "expected": "3\n",
+          "explanation": "The periods 6, 10 and 15 meet in pairs at second 30 each time. The lamp with period 7 meets them at seconds 42, 70 and 105, which is too late."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n3\n",
+          "note": "one lamp"
+        },
+        {
+          "input": "2 1\n1 1\n",
+          "note": "two lamps that blink every second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 12\n4 6\n",
+          "note": "the first joint blink is exactly at L"
+        },
+        {
+          "input": "2 11\n4 6\n",
+          "note": "one second too early"
+        },
+        {
+          "input": "2 6\n7 7\n",
+          "note": "two equal periods, one second above L"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\n6 6 6 2\n",
+          "note": "equal lamps with a period larger than L"
+        },
+        {
+          "input": "5 3\n4 5 6 4 5\n",
+          "note": "all periods are larger than L"
+        },
+        {
+          "input": "4 35\n5 7 9 2\n",
+          "note": "coprime periods"
+        },
+        {
+          "input": "4 60\n30 60 20 12\n",
+          "note": "large common divisor"
+        },
+        {
+          "input": "6 200\n30 42 70 105 6 35\n",
+          "note": "the gcd 1 is hidden behind two shared primes"
+        },
+        {
+          "input": "5 50000\n1 50000 49999 50000 7\n",
+          "note": "one lamp with period 1 meets everyone in time"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 10\n11 13 17 19 23 29\n",
+          "note": "no pair at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          5,
+          6,
+          6
+        ],
+        [
+          2,
+          "random",
+          6,
+          12,
+          8
+        ],
+        [
+          3,
+          "random",
+          8,
+          10,
+          10
+        ],
+        [
+          4,
+          "random",
+          8,
+          30,
+          12
+        ],
+        [
+          5,
+          "random",
+          10,
+          40,
+          15
+        ],
+        [
+          6,
+          "random",
+          10,
+          7,
+          15
+        ],
+        [
+          7,
+          "random",
+          12,
+          60,
+          20
+        ],
+        [
+          8,
+          "random",
+          15,
+          100,
+          20
+        ],
+        [
+          9,
+          "random",
+          20,
+          200,
+          30
+        ],
+        [
+          10,
+          "random",
+          30,
+          60,
+          12
+        ],
+        [
+          11,
+          "same",
+          6,
+          9,
+          9
+        ],
+        [
+          12,
+          "same",
+          7,
+          8,
+          9
+        ],
+        [
+          13,
+          "two",
+          12,
+          30,
+          10,
+          15
+        ],
+        [
+          14,
+          "two",
+          12,
+          29,
+          10,
+          15
+        ],
+        [
+          15,
+          "divisors",
+          12,
+          24,
+          24
+        ],
+        [
+          16,
+          "divisors",
+          15,
+          60,
+          120
+        ],
+        [
+          17,
+          "divisors",
+          20,
+          90,
+          180
+        ],
+        [
+          18,
+          "multiples",
+          12,
+          120,
+          6,
+          60
+        ],
+        [
+          19,
+          "multiples",
+          15,
+          210,
+          7,
+          84
+        ],
+        [
+          20,
+          "multiples",
+          20,
+          1000,
+          10,
+          200
+        ],
+        [
+          21,
+          "high",
+          12,
+          400,
+          15,
+          30
+        ],
+        [
+          22,
+          "high",
+          15,
+          250,
+          20,
+          40
+        ],
+        [
+          23,
+          "high",
+          20,
+          30,
+          20,
+          40
+        ],
+        [
+          24,
+          "all",
+          30,
+          90,
+          30
+        ],
+        [
+          25,
+          "all",
+          40,
+          25,
+          20
+        ],
+        [
+          26,
+          "random",
+          40,
+          1500,
+          60
+        ],
+        [
+          27,
+          "random",
+          60,
+          5000,
+          120
+        ],
+        [
+          28,
+          "divisors",
+          60,
+          2310,
+          2310
+        ],
+        [
+          29,
+          "random",
+          80,
+          900,
+          210
+        ],
+        [
+          30,
+          "all",
+          100,
+          3000,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          100000,
+          50000,
+          50000
+        ],
+        [
+          32,
+          "random",
+          100000,
+          1000000,
+          50000
+        ],
+        [
+          33,
+          "random",
+          100000,
+          100000000,
+          50000
+        ],
+        [
+          34,
+          "random",
+          100000,
+          700000000,
+          50000
+        ],
+        [
+          35,
+          "random",
+          100000,
+          2000,
+          1000
+        ],
+        [
+          36,
+          "high",
+          100000,
+          1200000000,
+          25000,
+          50000
+        ],
+        [
+          37,
+          "random",
+          70000,
+          300000000,
+          30030
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "all",
+          100000,
+          2500000000,
+          50000
+        ],
+        [
+          42,
+          "all",
+          100000,
+          600000000,
+          50000
+        ],
+        [
+          43,
+          "all",
+          100000,
+          1250000000,
+          50000
+        ],
+        [
+          44,
+          "all",
+          100000,
+          40000,
+          50000
+        ],
+        [
+          45,
+          "multiples",
+          100000,
+          90000000,
+          30,
+          50000
+        ],
+        [
+          46,
+          "multiples",
+          100000,
+          1000000,
+          2310,
+          50000
+        ],
+        [
+          47,
+          "divisors",
+          100000,
+          45360,
+          45360
+        ],
+        [
+          48,
+          "same",
+          100000,
+          50000,
+          50000
+        ],
+        [
+          49,
+          "same",
+          100000,
+          49999,
+          50000
+        ],
+        [
+          50,
+          "two",
+          100000,
+          2499950000,
+          50000,
+          49999
+        ],
+        [
+          51,
+          "two",
+          100000,
+          2499949999,
+          50000,
+          49999
+        ],
+        [
+          52,
+          "high",
+          100000,
+          2300000000,
+          49000,
+          50000
+        ],
+        [
+          53,
+          "random",
+          100000,
+          1,
+          50000
+        ],
+        [
+          54,
+          "all",
+          99999,
+          2147483648,
+          50000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When do two lamps with periods a and b blink together for the first time? Write that second with the gcd g of a and b.",
+    "For one fixed g you need pairs of multiples of g with gcd exactly g and a · b ≤ L · g. The bound changes with g. Remove the pairs whose gcd is a larger multiple g · d with the Möbius function of d.",
+    "Put D = g · d and write a = D · u, b = D · v. The test becomes u · v ≤ L · g / D². For each D keep prefix counts of its multiples once, and use them for every g that divides D with a squarefree D / g."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · log A), A is the largest period",
+      "space": "O(n)",
+      "summary": "For every pair of lamps find the first joint blink, which is the least common multiple, and compare it with L."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + A · log² A), A is the largest period",
+      "space": "O(A · log A)",
+      "summary": "For every D, take prefix counts over the multiples of D. For every g with D / g squarefree, count the pairs of multiples whose quotients have a product at most L · g / D², with the Möbius sign of D / g."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lab-lamps-first-joint-blink-run",
+      "kind": "dry-run",
+      "alt": "The first sample, periods 4, 6, 3, 5, 4 and L = 12. For each D from 1 to 6 the run counts pairs of multiples of D with a Möbius sign. The ordered total is 17. Five self pairs go away, and half of 12 is 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "D",
+          "K",
+          "lamps",
+          "here",
+          "ordered",
+          "cnt",
+          "c"
+        ],
+        "steps": {
+          "divisor": {
+            "caption": "D = {D}: {lamps} lamps have a period that is a multiple of {D}. With all signs this adds {here} ordered pairs, and the total is {ordered}.",
+            "focus": {
+              "layer": "cnt",
+              "at": "D"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: self pairs are taken away and the rest is halved."
+        },
+        "view": [
+          {
+            "id": "cnt",
+            "layer": "array",
+            "label": "cnt[x]: number of lamps with period x",
+            "value": "cnt"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "D",
+              "lamps",
+              "here",
+              "ordered"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count pairs of array values with lcm(a, b) ≤ L when the values are at most A?",
+    "back": "lcm = a · b / g, so the bound a · b ≤ L · g depends on g. For each D and each g with D / g squarefree, count multiples D · u, D · v with u · v ≤ L · g / D², with the sign μ(D / g). About A · log² A steps."
+  },
+  "related": [
+    "powder-ratios-within-mass",
+    "laser-through-crystal-boxes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jaldi ek saath jalne wale lamps",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `L` hain: lamps ki ginti aur aakhri second jo gina jaata hai. Doosri line me `n` integers `a[1], a[2], ..., a[n]` hain, lamps ke periods.",
+      "output_format": "Ek integer print karo: in step lamps ke pairs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ L ≤ 2.5 · 10^9`\n- `1 ≤ a[i] ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "Agar second L tak koi do lamps saath blink nahi karte, ya lamp ek hi hai, to 0 print karo."
+      },
+      "hints": [
+        "Periods a aur b wale do lamps pehli baar kab saath blink karte hain? Us second ko a aur b ke gcd g ke saath likho.",
+        "Ek fixed g ke liye g ke multiples ke wo pairs chahiye jinka gcd theek g ho aur a · b ≤ L · g ho. Ye bound g ke saath badalta hai. Jin pairs ka gcd bada multiple g · d hai, unhe d ke Möbius function se hatao.",
+        "D = g · d rakho aur a = D · u, b = D · v likho. Test ban jaata hai u · v ≤ L · g / D². Har D ke liye uske multiples ke prefix counts ek baar banao, aur unhe har us g ke liye use karo jo D ko divide kare aur D / g squarefree ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lamps ke har pair ke liye pehla saath wala blink nikaalo, jo least common multiple hai, aur use L se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har D ke liye D ke multiples par prefix counts banao. Har g ke liye, jahan D / g squarefree hai, un multiples ke pairs gino jinke quotients ka product L · g / D² se zyada na ho, D / g ke Möbius sign ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Period 4 wale dono lamps second 4 par saath blink karte hain. Dono period 6 wale lamp ke saath second 12 par, aur period 3 wale lamp ke saath bhi second 12 par blink karte hain. Period 6 aur 3 wale lamps second 6 par milte hain. Yani 1 + 2 + 2 + 1 = 6 pairs. Period 5 wala lamp baaki se second 15 ya uske baad milta hai."
+            },
+            {
+              "explanation": "Periods 6, 10 aur 15 ka har pair second 30 par milta hai. Period 7 wala lamp unse seconds 42, 70 aur 105 par milta hai, jo bahut der hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lab-lamps-first-joint-blink-run",
+          "alt": "Pehla sample, periods 4, 6, 3, 5, 4 aur L = 12. 1 se 6 tak har D ke liye D ke multiples ke pairs Möbius sign ke saath gine jaate hain. Ordered total 17 hai. Paanch self pairs hatte hain, aur 12 ka aadha 6 hai.",
+          "data": {
+            "steps": {
+              "divisor": {
+                "caption": "D = {D}: {lamps} lamps ka period {D} ka multiple hai. Saare signs ke saath isse {here} ordered pairs judte hain, aur total {ordered} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: khud ke saath wale pairs hataye aur baaki ko aadha kiya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ke un pairs ko kaise ginoge jinka lcm(a, b) ≤ L ho, jab values A tak hain?",
+        "back": "lcm = a · b / g, isliye bound a · b ≤ L · g khud g par depend karta hai. Har D aur har g ke liye, jahan D / g squarefree hai, multiples D · u, D · v gino jinme u · v ≤ L · g / D², sign μ(D / g) ke saath. Lagbhag A · log² A steps."
+      }
+    }
+  }
+}

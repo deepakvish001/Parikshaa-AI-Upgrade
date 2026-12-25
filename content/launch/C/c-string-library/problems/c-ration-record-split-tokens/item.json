@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-ration-record-split-tokens",
+  "version": 1,
+  "title": "The mess ration record",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "strings",
+      "string-library",
+      "parsing"
+    ],
+    "patterns": [
+      "strtok",
+      "strchr",
+      "splitting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic idea of splitting a record into entries and fields.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines is one record. A record does not begin or end with a space.",
+  "output_format": "For every record one line with `good`, `bad`, `total` and `top`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- the records together have at most `600000` characters, each at least 1\n- a record holds small letters, digits, `;`, `,` and spaces\n- in an entry with exactly three fields, the item has 1 to 10 letters, and quantity and rate are whole numbers from `1` to `1000`\n- any other field is at most 10 characters long",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "min": 1,
+      "max": 600000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A record with no good entry prints `0`, its bad count, `0` and `-`.",
+    "ties": "When two good entries have the same largest amount, the earlier one is `top`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-nested-strtok.c"
+      },
+      "expect": "WA",
+      "why": "Uses strtok for the entries and again for the fields, so the walk over the entries is lost after the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-extra-fields-accepted.c"
+      },
+      "expect": "WA",
+      "why": "Treats an entry with more than three fields as good."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-strlen-in-loop.c"
+      },
+      "expect": "TLE",
+      "why": "Turns every space into a comma with strlen in the loop condition, which reads the whole record again for every character."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nrice,5,40\ndal 2 90 4\n",
+          "expected": "1 0 200 rice\n0 1 0 -\n",
+          "explanation": "The first record is one good entry worth `200`. The second entry has four fields, so it is bad."
+        },
+        {
+          "input": "1\noil,2,100;; , ;atta 4, 50;salt 1;tea,1,200\n",
+          "expected": "3 1 600 oil\n",
+          "explanation": "Two empty pieces are ignored and `salt 1` is bad. All three good entries are worth `200`, so the first one, `oil`, is `top`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nx\n",
+          "note": "one character"
+        },
+        {
+          "input": "3\n;\n,\n;;,;\n",
+          "note": "only separators"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nabcdefghij,1000,1000;b,1000,999\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\na,1,1\na 1 1;\n",
+          "note": "smallest numbers and a hundred records is allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n;;,rice,,  5  ,40,;;\n",
+          "note": "separators at both ends"
+        },
+        {
+          "input": "1\nrice,1,10;dal,2,20;oil,3,30;tea,1,5\n",
+          "note": "several entries"
+        },
+        {
+          "input": "1\na 1 2 3 4;b;c 2;d 3 4\n",
+          "note": "too many and too few fields"
+        },
+        {
+          "input": "1\na,1,1;b,1,2;c,2,2\n",
+          "note": "the largest comes last"
+        },
+        {
+          "input": "3\na,2,3;b,9,9\njunk\nc,1,1\n",
+          "note": "records that follow each other"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na;b 1;c 1 2 3\n, , ;;\n",
+          "note": "nothing good anywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          20,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          50,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          60,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          80,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          1,
+          120,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          90,
+          "rich"
+        ],
+        [
+          11,
+          4,
+          100,
+          "long"
+        ],
+        [
+          12,
+          2,
+          150,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          70,
+          "mix"
+        ],
+        [
+          15,
+          7,
+          55,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          200,
+          "mix"
+        ],
+        [
+          17,
+          9,
+          25,
+          "mix"
+        ],
+        [
+          18,
+          2,
+          60,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          100,
+          3000,
+          "long"
+        ],
+        [
+          24,
+          1,
+          120000,
+          "rich"
+        ],
+        [
+          25,
+          10,
+          10000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          600000,
+          "spaces"
+        ],
+        [
+          32,
+          1,
+          599000,
+          "spaces"
+        ],
+        [
+          33,
+          1,
+          590000,
+          "spaces"
+        ],
+        [
+          34,
+          1,
+          599999,
+          "long"
+        ],
+        [
+          35,
+          1,
+          600000,
+          "rich"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut the record into entries first, then cut one entry into fields.",
+    "`strtok` remembers only one string. A second `strtok` inside a loop over the first one makes it forget.",
+    "Find the end of an entry with `strchr`, put a `\\0` there, and use `strtok` only for its fields."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(total length)",
+      "summary": "Walk the record one character at a time, building the current field and closing fields and entries at the separators."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Cut the entries with `strchr`, then split each entry with `strtok`, so only one `strtok` walk is alive."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can you not run one `strtok` loop inside another?",
+    "back": "`strtok` keeps a single hidden position. A new first call replaces it, so the outer walk is lost."
+  },
+  "related": [
+    "c-badge-strncpy-and-strcat",
+    "c-email-at-sign-finder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka ration record",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein se har ek ek record hai. Record space se shuru ya khatam nahi hota.",
+      "output_format": "Har record ke liye ek line: `good`, `bad`, `total` aur `top`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- saare records milakar zyada se zyada `600000` characters, har ek mein kam se kam 1\n- record mein small letters, digits, `;`, `,` aur spaces hote hain\n- theek teen fields wali entry mein item 1 se 10 letters ka hai, aur quantity aur rate `1` se `1000` tak ke whole numbers hain\n- baaki koi bhi field zyada se zyada 10 characters ka hai",
+      "statement_rules": {
+        "output_when_empty": "Bina good entry wala record `0`, apni bad ginti, `0` aur `-` print karta hai.",
+        "ties": "Do good entries ka sabse bada amount barabar ho to pehle wali `top` hai."
+      },
+      "hints": [
+        "Pehle record ko entries mein kaato, phir ek entry ko fields mein.",
+        "`strtok` sirf ek string yaad rakhta hai. Pehle wale ke loop ke andar doosra `strtok` use sab bhula deta hai.",
+        "Entry ka ant `strchr` se dhoondho, wahan `\\0` rakho, aur `strtok` sirf uske fields ke liye lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Record par ek ek character chalo, current field banate jao aur separators par field aur entry band karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Entries `strchr` se kaato, phir har entry ko `strtok` se todo, taaki ek hi `strtok` walk chale."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle record mein `200` ki ek good entry hai. Doosre ki entry mein chaar fields hain, isliye bad hai."
+            },
+            {
+              "explanation": "Do khaali tukde chhod diye jaate hain aur `salt 1` bad hai. Teeno good entries `200` ki hain, isliye pehli, `oil`, `top` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek `strtok` loop ke andar doosra kyun nahi chala sakte?",
+        "back": "`strtok` sirf ek chhupi position rakhta hai. Nayi pehli call use badal deti hai, to bahar wali walk kho jaati hai."
+      }
+    }
+  }
+}

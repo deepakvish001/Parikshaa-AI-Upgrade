@@ -1,0 +1,899 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cable-network-around-blocked-village-pairs",
+  "version": 1,
+  "title": "Cables Around the Gorges",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "union-find",
+      "greedy"
+    ],
+    "patterns": [
+      "boruvka",
+      "complement-graph",
+      "complete-graph-mst",
+      "skip-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of village cables and gorges, with our own numbers and tests; building a spanning tree of a complete graph with missing edges round by round is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n k`. The second line has `n` integers `a`. Each of the next `k` lines has two integers `x y`, a gorge pair.",
+  "output_format": "Print one integer: the smallest total cost, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ k ≤ 40000`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ x, y ≤ n`, `x ≠ y`\n- `no unordered pair is listed twice`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one village no cable is needed, so print 0.",
+    "no_answer": "If the allowed cables cannot connect all villages, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hook-to-a-cheaper-village.py"
+      },
+      "expect": "WA",
+      "why": "Every village only connects to the cheapest allowed village before it in fee order, so it can miss a partner that comes later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-impossible-case.py"
+      },
+      "expect": "WA",
+      "why": "Prints the cost of the cables it managed to lay even when some village stays cut off."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the costs in a 32-bit integer, and the total can reach 6 * 10^13."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-jump-over-own-group.py"
+      },
+      "expect": "TLE",
+      "why": "Steps over the villages of its own group one at a time, which is quadratic when one group holds the cheap villages."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\n1 5 2 8 4\n1 2\n1 3\n1 5\n2 3\n",
+          "expected": "34\n",
+          "explanation": "Village 1 may only connect to village 4 (cost 9). The cheapest way to add the rest is 3-5 (cost 6), 2-5 (cost 9) and 3-4 (cost 10). The total is 34."
+        },
+        {
+          "input": "3 2\n4 4 4\n1 2\n3 1\n",
+          "expected": "-1\n",
+          "explanation": "Village 1 is across a gorge from both other villages, so it can never be connected."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 1\n3 4\n2 1\n",
+          "note": "two villages, one blocked pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0\n4 1 3 2\n",
+          "note": "nothing is blocked"
+        },
+        {
+          "input": "3 3\n1 2 3\n1 2\n2 3\n1 3\n",
+          "note": "every pair is blocked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 2 3 100\n1 2\n1 3\n",
+          "note": "the cheapest village is blocked from all but the dearest"
+        },
+        {
+          "input": "4 1\n1 1 9 9\n1 2\n",
+          "note": "the two cheapest cannot touch each other"
+        },
+        {
+          "input": "4 4\n1 2 3 4\n1 3\n1 4\n2 3\n2 4\n",
+          "note": "two groups with no allowed cable between them"
+        },
+        {
+          "input": "4 3\n1 2 3 4\n2 1\n3 4\n1 4\n",
+          "note": "an early hook misses a later partner"
+        },
+        {
+          "input": "5 6\n5 1 4 2 3\n1 3\n1 4\n1 5\n2 4\n2 5\n3 5\n",
+          "note": "a single allowed chain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 0\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the largest fees"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          6,
+          2,
+          "rand",
+          3
+        ],
+        [
+          101,
+          2,
+          1,
+          "same",
+          5
+        ],
+        [
+          102,
+          7,
+          22,
+          "dense",
+          20
+        ],
+        [
+          103,
+          7,
+          4,
+          "hub",
+          1000000000
+        ],
+        [
+          104,
+          7,
+          7,
+          "twohubs",
+          2000
+        ],
+        [
+          105,
+          5,
+          12,
+          "alone",
+          7
+        ],
+        [
+          106,
+          9,
+          17,
+          "halves",
+          3
+        ],
+        [
+          107,
+          9,
+          20,
+          "cheap",
+          5
+        ],
+        [
+          108,
+          9,
+          30,
+          "trap",
+          2000
+        ],
+        [
+          109,
+          7,
+          30,
+          "trapclosed",
+          1000000000
+        ],
+        [
+          110,
+          9,
+          7,
+          "rand",
+          2000
+        ],
+        [
+          111,
+          2,
+          13,
+          "same",
+          7
+        ],
+        [
+          112,
+          3,
+          16,
+          "dense",
+          3
+        ],
+        [
+          113,
+          9,
+          18,
+          "hub",
+          5
+        ],
+        [
+          114,
+          8,
+          5,
+          "twohubs",
+          20
+        ],
+        [
+          115,
+          1,
+          15,
+          "alone",
+          1000000000
+        ],
+        [
+          116,
+          6,
+          11,
+          "halves",
+          2000
+        ],
+        [
+          117,
+          8,
+          10,
+          "cheap",
+          7
+        ],
+        [
+          118,
+          9,
+          30,
+          "trap",
+          2000
+        ],
+        [
+          119,
+          9,
+          30,
+          "trapclosed",
+          1000000000
+        ],
+        [
+          120,
+          5,
+          6,
+          "rand",
+          20
+        ],
+        [
+          121,
+          2,
+          4,
+          "same",
+          1000000000
+        ],
+        [
+          122,
+          1,
+          23,
+          "dense",
+          2000
+        ],
+        [
+          123,
+          3,
+          19,
+          "hub",
+          7
+        ],
+        [
+          124,
+          1,
+          15,
+          "twohubs",
+          3
+        ],
+        [
+          125,
+          2,
+          5,
+          "alone",
+          5
+        ],
+        [
+          126,
+          4,
+          16,
+          "halves",
+          20
+        ],
+        [
+          127,
+          2,
+          3,
+          "cheap",
+          1000000000
+        ],
+        [
+          128,
+          6,
+          30,
+          "trap",
+          2000
+        ],
+        [
+          129,
+          8,
+          30,
+          "trapclosed",
+          1000000000
+        ],
+        [
+          130,
+          8,
+          7,
+          "rand",
+          3
+        ],
+        [
+          131,
+          2,
+          8,
+          "same",
+          5
+        ],
+        [
+          132,
+          9,
+          26,
+          "dense",
+          20
+        ],
+        [
+          133,
+          1,
+          11,
+          "hub",
+          1000000000
+        ],
+        [
+          134,
+          9,
+          10,
+          "twohubs",
+          2000
+        ],
+        [
+          135,
+          9,
+          9,
+          "alone",
+          7
+        ],
+        [
+          136,
+          4,
+          22,
+          "halves",
+          3
+        ],
+        [
+          137,
+          6,
+          11,
+          "cheap",
+          5
+        ],
+        [
+          138,
+          7,
+          30,
+          "trap",
+          2000
+        ],
+        [
+          139,
+          7,
+          30,
+          "trapclosed",
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          30000,
+          35000,
+          "rand",
+          1000000000
+        ],
+        [
+          201,
+          30000,
+          35000,
+          "hub",
+          1000000000
+        ],
+        [
+          202,
+          30000,
+          35000,
+          "twohubs",
+          1000000000
+        ],
+        [
+          203,
+          30000,
+          29999,
+          "alone",
+          1000000000
+        ],
+        [
+          204,
+          30000,
+          35000,
+          "cheap",
+          1000000000
+        ],
+        [
+          205,
+          30000,
+          35000,
+          "halves",
+          1000000000
+        ],
+        [
+          206,
+          20000,
+          40000,
+          "cheap",
+          100
+        ],
+        [
+          207,
+          30000,
+          35000,
+          "rand",
+          5
+        ],
+        [
+          208,
+          10001,
+          40000,
+          "twohubs",
+          1000000000
+        ],
+        [
+          209,
+          280,
+          39060,
+          "dense",
+          1000000000
+        ],
+        [
+          210,
+          283,
+          39900,
+          "dense",
+          50
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          19000,
+          39000,
+          "trap",
+          1000000000
+        ],
+        [
+          301,
+          19000,
+          39000,
+          "trapclosed",
+          1000000000
+        ],
+        [
+          302,
+          19500,
+          39000,
+          "trap",
+          1000000000
+        ],
+        [
+          303,
+          30000,
+          35000,
+          "same",
+          1000000000
+        ],
+        [
+          304,
+          30000,
+          0,
+          "rand",
+          1000000000
+        ],
+        [
+          305,
+          19000,
+          39000,
+          "trap",
+          5000000
+        ],
+        [
+          306,
+          30000,
+          29999,
+          "hub",
+          10
+        ],
+        [
+          307,
+          28000,
+          40000,
+          "cheap",
+          1000000000
+        ],
+        [
+          308,
+          30000,
+          35000,
+          "twohubs",
+          2
+        ],
+        [
+          309,
+          16000,
+          32000,
+          "trapclosed",
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are about 450 million possible cables, but only 40000 pairs are forbidden.",
+    "Work in rounds: every group picks its cheapest cable to another group. A village wants the cheapest village that is in another group and not across a gorge from it.",
+    "Walk the villages in order of fee. Skip a whole run of villages of your own group with one jump; every other skip is paid for by one gorge."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n^2)",
+      "summary": "List every allowed pair with its cost, sort the list and take a cable whenever it joins two different groups."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + k) log n)",
+      "space": "O(n + k)",
+      "summary": "Boruvka rounds over the fee order. Each village scans for its first allowed partner, jumping over runs of its own group, so a round costs about n + k steps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cable-network-around-blocked-v-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In every round each group takes its cheapest allowed cable to another group.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "g",
+          "r",
+          "s",
+          "cost",
+          "total",
+          "left",
+          "comp",
+          "parent"
+        ],
+        "steps": {
+          "join": {
+            "caption": "The cheapest cable of a group costs {cost}; it joins two groups. Total so far {total}, joins still needed before counting it: {left}.",
+            "focus": {
+              "layer": "parent",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every village is in one group."
+        },
+        "view": [
+          {
+            "id": "parent",
+            "layer": "array",
+            "label": "group link of each village (index 0 unused)",
+            "value": "parent"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cost",
+              "total",
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "MST of a complete graph minus k edges, weight a[i] + a[j]. How without listing n^2 edges?",
+    "back": "Boruvka. In fee order each vertex takes the first vertex of another component that is not forbidden; jump over runs of its own component. Each other skip uses a forbidden edge, so a round is O(n + k). No progress means -1."
+  },
+  "related": [
+    "fest-teams-from-rumours",
+    "cheapest-plan-after-every-survey"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gorge ke aas paas cable network",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n k` hain. Doosri line me `n` integers `a` hain. Agli `k` lines me do integers `x y` hain, ek gorge pair.",
+      "output_format": "Ek integer print karo: sabse kam total kharcha, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ k ≤ 40000`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ x, y ≤ n`, `x ≠ y`\n- `no unordered pair is listed twice`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi gaon ho to cable ki zaroorat nahi, to 0 print karo.",
+        "no_answer": "Agar allowed cables se saare gaon nahi jud sakte, to -1 print karo."
+      },
+      "hints": [
+        "Lagbhag 450 million cables possible hain, par sirf 40000 pairs mana hain.",
+        "Rounds me kaam karo: har group doosre group tak apni sabse sasti cable chunta hai. Gaon ko doosre group ka sabse sasta gaon chahiye jiske saath gorge na ho.",
+        "Gaon ko fee ke order me dekho. Apne group ke gaon ki poori lagataar line ek jump me skip karo; baaki har skip ek gorge ke khaate me jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har allowed pair uske kharche ke saath likho, list sort karo aur cable tab lo jab wo do alag groups jode."
+        },
+        {
+          "name": "optimal",
+          "summary": "Fee ke order par Boruvka rounds. Har gaon apna pehla allowed partner dhoondhta hai aur apne group ki lagataar line jump karta hai, to ek round lagbhag n + k steps ka hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaon 1 sirf gaon 4 se jud sakta hai (kharcha 9). Baaki ko jodne ka sabse sasta tareeka 3-5 (6), 2-5 (9) aur 3-4 (10) hai. Total 34 hai."
+            },
+            {
+              "explanation": "Gaon 1 baaki dono gaon se gorge ke paar hai, to use kabhi nahi joda ja sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cable-network-around-blocked-v-run",
+          "alt": "Pehla sample. Har round me har group doosre group tak apni sabse sasti allowed cable leta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Ek group ki sabse sasti cable {cost} ki hai; wo do groups jodti hai. Total {total}, isse pehle baaki joins: {left}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare gaon ek group me hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Complete graph minus k edges ka MST, weight a[i] + a[j]. n^2 edges likhe bina kaise?",
+        "back": "Boruvka. Fee order me har vertex doosre component ka pehla allowed vertex leta hai; apne component ki runs jump karo. Baaki har skip ek forbidden edge kharch karta hai, to round O(n + k). Progress nahi to -1."
+      }
+    }
+  }
+}

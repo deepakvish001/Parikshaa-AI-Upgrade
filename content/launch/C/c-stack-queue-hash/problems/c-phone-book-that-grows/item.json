@@ -1,0 +1,515 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-phone-book-that-grows",
+  "version": 1,
+  "title": "The phone book that grows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "hash-table",
+      "linked-lists",
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "chaining",
+      "rehashing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a chained hash table that rehashes, with our own load rule and log.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `1 id num` (store) or `2 id` (look up).",
+  "output_format": "Print `grow M` for every store that grows the table to `M` buckets. For every look-up print the number and the place, or `-1`. At the end print `ids K buckets M`.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- `0 ≤ id ≤ 1000000`\n- `1 ≤ num ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "num",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line `ids K buckets M` is always printed."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-never-grows.c"
+      },
+      "expect": "TLE",
+      "why": "The table stays at one bucket, so every operation walks one very long list."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-grows-too-early.c"
+      },
+      "expect": "WA",
+      "why": "Grows as soon as the ids reach twice the buckets, not only when they pass it."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-duplicate-on-update.c"
+      },
+      "expect": "WA",
+      "why": "Storing a known id adds a second node instead of changing the number, so the id count is wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-appends-when-growing.c"
+      },
+      "expect": "WA",
+      "why": "While growing, nodes are added at the tail of the new list, so their places come out different."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 10 555\n1 7 222\n2 10\n1 10 999\n2 10\n",
+          "expected": "555 2\n999 2\nids 2 buckets 1\n",
+          "explanation": "Both ids sit in the only bucket, 7 at the head. Two ids are not more than 2, so nothing grows. Storing 10 again only changes its number."
+        },
+        {
+          "input": "10\n1 1 10\n1 2 20\n1 3 30\n1 4 40\n1 7 70\n2 1\n2 3\n1 10 100\n1 13 130\n2 3\n",
+          "expected": "grow 3\n10 3\n30 1\ngrow 7\n30 2\nids 7 buckets 7\n",
+          "explanation": "The third id makes 3 buckets and the seventh makes 7. After the second growth, 10 is moved after 3 and lands in front of it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0\n",
+          "note": "one look-up in an empty book"
+        },
+        {
+          "input": "1\n1 0 1\n",
+          "note": "one store"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1000000 1000000\n2 1000000\n2 999999\n",
+          "note": "largest id and number"
+        },
+        {
+          "input": "2\n1 0 5\n2 0\n",
+          "note": "smallest id"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 4 1\n1 4 2\n1 4 3\n1 4 4\n2 4\n",
+          "note": "same id stored many times never grows"
+        },
+        {
+          "input": "5\n1 5 1\n1 6 2\n2 5\n1 7 3\n2 5\n",
+          "note": "exactly two ids, then the third"
+        },
+        {
+          "input": "8\n1 3 1\n1 6 2\n1 9 3\n2 3\n1 3 8\n2 3\n2 9\n2 12\n",
+          "note": "update after growth keeps the place"
+        },
+        {
+          "input": "7\n1 0 1\n1 3 2\n1 6 3\n1 9 4\n1 12 5\n2 0\n2 12\n",
+          "note": "all ids collide in three buckets"
+        },
+        {
+          "input": "9\n1 1 1\n1 2 2\n1 3 3\n1 4 4\n1 5 5\n1 6 6\n1 7 7\n2 1\n2 7\n",
+          "note": "two growths in a row"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 1\n2 2\n2 3\n",
+          "note": "nothing is found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          10,
+          "store"
+        ],
+        [
+          3,
+          12,
+          20,
+          "store"
+        ],
+        [
+          4,
+          15,
+          8,
+          "same"
+        ],
+        [
+          5,
+          15,
+          20,
+          "look"
+        ],
+        [
+          6,
+          20,
+          30,
+          "store"
+        ],
+        [
+          7,
+          20,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          25,
+          40,
+          "store"
+        ],
+        [
+          9,
+          25,
+          10,
+          "same"
+        ],
+        [
+          10,
+          30,
+          50,
+          "mix"
+        ],
+        [
+          11,
+          30,
+          100,
+          "top"
+        ],
+        [
+          12,
+          35,
+          20,
+          "look"
+        ],
+        [
+          13,
+          40,
+          60,
+          "store"
+        ],
+        [
+          14,
+          40,
+          1000,
+          "mix"
+        ],
+        [
+          15,
+          45,
+          45,
+          "store"
+        ],
+        [
+          16,
+          50,
+          25,
+          "same"
+        ],
+        [
+          17,
+          50,
+          200,
+          "store"
+        ],
+        [
+          18,
+          60,
+          30,
+          "mix"
+        ],
+        [
+          19,
+          60,
+          80,
+          "fill"
+        ],
+        [
+          20,
+          40,
+          100,
+          "fill"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          1000000,
+          "mix"
+        ],
+        [
+          32,
+          50000,
+          1000000,
+          "store"
+        ],
+        [
+          33,
+          50000,
+          2000,
+          "same"
+        ],
+        [
+          34,
+          50000,
+          60000,
+          "look"
+        ],
+        [
+          35,
+          50000,
+          1000000,
+          "top"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          1000000,
+          "fill"
+        ],
+        [
+          42,
+          50000,
+          1000000,
+          "fill"
+        ],
+        [
+          43,
+          50000,
+          60000,
+          "fill"
+        ],
+        [
+          44,
+          49999,
+          1000000,
+          "fill"
+        ],
+        [
+          45,
+          50000,
+          200000,
+          "fill"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the bucket array itself on the heap, so that you can replace it with a bigger one.",
+    "When you grow, do not make new nodes: unhook each old node and link it into the new array.",
+    "Save `node->next` before you change it, push the node at the head of bucket `id % newM`, then free the old array only."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep one list of all ids and walk it for every operation; with many ids each walk is very long."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) on average",
+      "space": "O(n)",
+      "summary": "Lists stay about two nodes long because the table doubles when it gets crowded, so each operation is cheap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a chained hash table stay fast as it fills?",
+    "back": "Count the entries; past a set load, make a bigger bucket array and relink every node by the new `id % m`."
+  },
+  "related": [
+    "c-roll-number-register-with-chains",
+    "c-last-few-shelf-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badhne wali phone book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `1 id num` (store) ya `2 id` (dhoondo) hai.",
+      "output_format": "Jo store table ko `M` buckets tak badhaye uske liye `grow M` print karo. Har look-up ke liye number aur jagah, ya `-1`. Ant mein `ids K buckets M` print karo.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- `0 ≤ id ≤ 1000000`\n- `1 ≤ num ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri line `ids K buckets M` hamesha print hoti hai."
+      },
+      "hints": [
+        "Buckets ka array heap par rakho, taaki use bade array se badal sako.",
+        "Badhate waqt naye node mat banao: har purane node ko nikaal kar naye array mein jodo.",
+        "`node->next` badalne se pehle save karo, node ko bucket `id % newM` ke head par lagao, aur sirf purana array free karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari ids ki ek hi list rakho aur har operation par poori chalo; ids zyada hon to har chakkar bahut lamba."
+        },
+        {
+          "name": "optimal",
+          "summary": "Table bhar jaane par do guni ho jaati hai, isliye lists lagbhag do node ki rehti hain aur har operation sasta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono ids ek hi bucket mein hain, 7 head par. Do ids 2 se zyada nahi, isliye table nahi badhti. 10 ko dobara store karne se sirf number badalta hai."
+            },
+            {
+              "explanation": "Teesri id par 3 buckets bante hain aur saatvi par 7. Doosri baar badhne par 10, 3 ke baad move hota hai aur uske aage lag jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chained hash table bharne par bhi tez kaise rehti hai?",
+        "back": "Entries gino; tay load ke paar bada bucket array banao aur har node ko naye `id % m` se dobara jodo."
+      }
+    }
+  }
+}

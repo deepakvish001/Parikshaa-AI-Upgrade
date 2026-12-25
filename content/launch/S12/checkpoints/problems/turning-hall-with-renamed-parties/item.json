@@ -1,0 +1,783 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "turning-hall-with-renamed-parties",
+  "version": 1,
+  "title": "Turn the hall, rename the parties",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "number-theory"
+    ],
+    "patterns": [
+      "difference-array",
+      "cyclic-period",
+      "maintain-mismatch-counts",
+      "prime-divisors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of party numbers on the seats of a round hall, with our own numbers and tests; the smallest period of a circular string is a classic idea, asked here up to a renaming of the letters and under range shifts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `q` and `c`. The second line has `n` integers: the parties of seats `1` to `n`. Each of the next `q` lines has one change `l r v`.",
+  "output_format": "For every change, print one line with `d` and `t`.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 50000`\n- `2 ≤ c ≤ 100`\n- `0 ≤ party < c`\n- `1 ≤ l, r ≤ n`, `1 ≤ v < c`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always an answer: if no smaller turn is good, print n 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-prime-once.py"
+      },
+      "expect": "WA",
+      "why": "Divides by each prime of n at most one time, so a hall that repeats every n/4 seats is reported as n/2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-neighbour-pair.py"
+      },
+      "expect": "WA",
+      "why": "After a difference changes it recounts only the pair that starts there, not the pair that ends there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-never-moves.py"
+      },
+      "expect": "WA",
+      "why": "Reads t from the first d differences but never updates that sum when a difference changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-both-ends-from-the-old.py"
+      },
+      "expect": "WA",
+      "why": "Reads both differences before writing either, so a change that covers the whole circle loses one of its two updates."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-everything-again.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every seat with the seat d ahead for every d after each change, far too slow for 100000 seats."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3 3\n0 1 1 2 2 0\n2 3 1\n2 3 2\n1 6 1\n",
+          "expected": "6 0\n2 1\n2 1\n",
+          "explanation": "At the start a turn by 2 is good with t = 1. The first change gives 0 2 2 2 2 0, where only the full turn works. The second change undoes it. The third adds 1 to every seat, which keeps the pattern."
+        },
+        {
+          "input": "5 2 5\n0 1 2 3 4\n1 5 3\n2 2 1\n",
+          "expected": "1 1\n5 0\n",
+          "explanation": "Every seat is one more than the seat before it, also from seat 5 to seat 1, so d = 1. Changing seat 2 alone breaks this."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2\n0 0\n1 2 1\n",
+          "note": "two equal seats"
+        },
+        {
+          "input": "2 2 2\n0 0\n1 1 1\n2 2 1\n",
+          "note": "two seats made different"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 4\n0 1 2 3\n4 1 2\n2 3 2\n",
+          "note": "a change that wraps past seat n"
+        },
+        {
+          "input": "4 2 100\n0 50 0 50\n1 1 99\n3 3 99\n",
+          "note": "the largest c and v"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2 2\n0 1 0 1 0 1 0 1\n1 1 1\n1 1 1\n",
+          "note": "a square length: period n/4"
+        },
+        {
+          "input": "7 2 7\n0 1 2 3 4 5 6\n3 3 1\n3 3 6\n",
+          "note": "prime length"
+        },
+        {
+          "input": "6 2 3\n0 0 1 0 0 1\n4 3 2\n2 1 1\n",
+          "note": "whole circle from the middle"
+        },
+        {
+          "input": "12 3 4\n0 2 1 1 3 2 2 0 3 3 1 0\n5 8 1\n9 12 2\n1 4 1\n",
+          "note": "length 12 with period 3 and t = 1"
+        },
+        {
+          "input": "9 2 5\n2 2 2 2 2 2 2 2 2\n5 5 3\n5 5 2\n",
+          "note": "all seats equal, one seat leaves and returns"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3 100\n0 1 3 7 15 31\n1 1 1\n2 3 1\n6 2 5\n",
+          "note": "the answer stays n with t = 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          8,
+          3,
+          "any"
+        ],
+        [
+          2,
+          8,
+          10,
+          2,
+          "power"
+        ],
+        [
+          3,
+          12,
+          10,
+          4,
+          "any"
+        ],
+        [
+          4,
+          7,
+          8,
+          7,
+          "prime"
+        ],
+        [
+          5,
+          9,
+          9,
+          3,
+          "flat"
+        ],
+        [
+          6,
+          10,
+          8,
+          5,
+          "exact"
+        ],
+        [
+          7,
+          12,
+          12,
+          2,
+          "smooth"
+        ],
+        [
+          8,
+          16,
+          12,
+          4,
+          "power"
+        ],
+        [
+          9,
+          4,
+          6,
+          2,
+          "any"
+        ],
+        [
+          10,
+          18,
+          12,
+          3,
+          "smooth"
+        ],
+        [
+          11,
+          2,
+          5,
+          2,
+          "flat"
+        ],
+        [
+          12,
+          3,
+          6,
+          3,
+          "any"
+        ],
+        [
+          13,
+          24,
+          12,
+          4,
+          "smooth"
+        ],
+        [
+          14,
+          27,
+          10,
+          3,
+          "exact"
+        ],
+        [
+          15,
+          8,
+          12,
+          8,
+          "power"
+        ],
+        [
+          16,
+          15,
+          10,
+          5,
+          "any"
+        ],
+        [
+          17,
+          20,
+          14,
+          2,
+          "exact"
+        ],
+        [
+          18,
+          36,
+          14,
+          6,
+          "smooth"
+        ],
+        [
+          19,
+          25,
+          10,
+          5,
+          "any"
+        ],
+        [
+          20,
+          30,
+          14,
+          2,
+          "flat"
+        ],
+        [
+          21,
+          16,
+          16,
+          100,
+          "power"
+        ],
+        [
+          22,
+          11,
+          10,
+          2,
+          "prime"
+        ],
+        [
+          23,
+          32,
+          14,
+          4,
+          "power"
+        ],
+        [
+          24,
+          21,
+          12,
+          7,
+          "exact"
+        ],
+        [
+          25,
+          40,
+          16,
+          6,
+          "smooth"
+        ],
+        [
+          26,
+          5,
+          8,
+          4,
+          "any"
+        ],
+        [
+          27,
+          8,
+          9,
+          4,
+          "ramp"
+        ],
+        [
+          28,
+          12,
+          11,
+          6,
+          "ramp"
+        ],
+        [
+          29,
+          16,
+          12,
+          8,
+          "ramp"
+        ],
+        [
+          30,
+          18,
+          16,
+          6,
+          "ramp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          50000,
+          100,
+          "any"
+        ],
+        [
+          32,
+          100000,
+          50000,
+          2,
+          "exact"
+        ],
+        [
+          33,
+          99999,
+          50000,
+          3,
+          "any"
+        ],
+        [
+          34,
+          65536,
+          50000,
+          4,
+          "power"
+        ],
+        [
+          35,
+          98280,
+          50000,
+          100,
+          "smooth"
+        ],
+        [
+          36,
+          100000,
+          50000,
+          10,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          50000,
+          2,
+          "smooth"
+        ],
+        [
+          42,
+          98280,
+          50000,
+          2,
+          "flat"
+        ],
+        [
+          43,
+          99991,
+          50000,
+          2,
+          "prime"
+        ],
+        [
+          44,
+          65536,
+          50000,
+          2,
+          "power"
+        ],
+        [
+          45,
+          100000,
+          50000,
+          100,
+          "exact"
+        ],
+        [
+          46,
+          98280,
+          50000,
+          6,
+          "smooth"
+        ],
+        [
+          47,
+          100000,
+          30000,
+          100,
+          "ramp"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the difference between each seat and the next one, mod `c`. What does a good turn mean for these differences, and how many of them does one change touch?",
+    "A turn is good exactly when the differences repeat after `d` places around the circle. The smallest such `d` divides `n`, and every good `d` is a multiple of it.",
+    "For each prime `p` of `n`, try `d = n/p, n/p^2, ...`. Keep, for only these few lengths, the number of places where the two differences `d` apart do not match."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n²)",
+      "space": "O(n)",
+      "summary": "After each change, try d = 1, 2, 3, ... and compare every seat with the seat d places ahead."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n·k + q·(k + log n)), k ≤ 17 is the number of prime powers in n",
+      "space": "O(n)",
+      "summary": "Work with the neighbour differences: a change touches only two of them, and a turn is good when they repeat. Only the lengths n / p^e matter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "turning-hall-with-renamed-part-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each change rewrites two neighbour differences, the mismatch counts of lengths 1, 2 and 3 are updated, and the smallest good length is read.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "diff",
+          "bad",
+          "best",
+          "j",
+          "d",
+          "n",
+          "out"
+        ],
+        "steps": {
+          "fix": {
+            "caption": "Difference {j} gets a new value. For length {d} the number of mismatches becomes {bad[d]}.",
+            "focus": {
+              "layer": "diff",
+              "at": "j"
+            }
+          },
+          "answer": {
+            "caption": "The smallest length with no mismatch is {best}.",
+            "focus": {
+              "layer": "diff",
+              "at": "best - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "After the three changes the program printed one pair d, t for each."
+        },
+        "view": [
+          {
+            "id": "diff",
+            "layer": "array",
+            "label": "difference to the next seat",
+            "value": "diff"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "best",
+              "j"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "You need the smallest rotation d with s[i+d] = s[i] + t (mod c) under range additions. What do you keep?",
+    "back": "Neighbour differences: a range add changes only two, and the condition means the differences have period d. d divides n; keep mismatch counts only for n/p^e."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hall ghumao, parties ke number badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `q` aur `c` hain. Doosri line me `n` integers hain: seat `1` se `n` tak ki parties. Agli `q` lines me se har ek me ek badlaav `l r v` hai.",
+      "output_format": "Har badlaav ke liye ek line me `d` aur `t` print karo.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 50000`\n- `2 ≤ c ≤ 100`\n- `0 ≤ party < c`\n- `1 ≤ l, r ≤ n`, `1 ≤ v < c`",
+      "statement_rules": {
+        "output_when_empty": "Jawab hamesha hota hai: koi chhota ghumana accha na ho to n 0 print karo."
+      },
+      "hints": [
+        "Har seat aur agli seat ka antar (mod `c`) dekho. Accha ghumana in antaron ke liye kya matlab rakhta hai, aur ek badlaav inme se kitne chhoota hai?",
+        "Ghumana tabhi accha hai jab antar circle me `d` jagah baad dohrate hain. Sabse chhota aisa `d`, `n` ko divide karta hai, aur har accha `d` uska multiple hota hai.",
+        "`n` ke har prime `p` ke liye `d = n/p, n/p^2, ...` try karo. Sirf in thodi si lambaiyon ke liye gino ki `d` door wale do antar kitni jagah match nahi karte."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlaav ke baad d = 1, 2, 3, ... try karo aur har seat ko d aage wali seat se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Padosi seats ke antar par kaam karo: ek badlaav sirf do antar chhoota hai, aur ghumana tab accha hai jab antar dohrate hain. Sirf n / p^e lambaiyan chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me 2 se ghumana t = 1 ke saath accha hai. Pehle badlaav se 0 2 2 2 2 0 banta hai, jahan sirf poora chakkar chalta hai. Doosra badlaav use wapas karta hai. Teesra har seat me 1 jodta hai, to pattern wahi rehta hai."
+            },
+            {
+              "explanation": "Har seat pichhli se ek zyada hai, seat 5 se seat 1 par bhi, to d = 1. Akeli seat 2 badalne se ye toot jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "turning-hall-with-renamed-part-run",
+          "alt": "Pehla sample. Har badlaav do padosi antar badalta hai, lambai 1, 2 aur 3 ke mismatch update hote hain, aur sabse chhoti acchi lambai padhi jaati hai.",
+          "data": {
+            "steps": {
+              "fix": {
+                "caption": "Antar {j} ki nayi value aati hai. Lambai {d} ke liye mismatch ki ginti {bad[d]} ho jaati hai."
+              },
+              "answer": {
+                "caption": "Bina mismatch wali sabse chhoti lambai {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Teeno badlaav ke baad program ne har ek ke liye ek pair d, t print kiya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range additions ke beech sabse chhota rotation d chahiye jisme s[i+d] = s[i] + t (mod c). Kya rakhoge?",
+        "back": "Padosi antar: range add sirf do badalta hai, aur shart ka matlab hai antar ka period d. d, n ko divide karta hai; mismatch sirf n/p^e ke liye rakho."
+      }
+    }
+  }
+}

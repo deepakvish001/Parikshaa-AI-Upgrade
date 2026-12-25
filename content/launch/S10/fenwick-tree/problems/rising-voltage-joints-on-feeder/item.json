@@ -1,0 +1,649 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rising-voltage-joints-on-feeder",
+  "version": 1,
+  "title": "Where the voltage goes up",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "fenwick-tree",
+      "arrays"
+    ],
+    "patterns": [
+      "fenwick-tree",
+      "adjacent-pair-indicator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of voltage checks on a feeder line, with our own numbers and tests; counting a property of neighbouring pairs under updates is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers, the readings of poles `1..n`. Each of the next `q` lines is one message with three integers: `1 i x` or `2 l r`.",
+  "output_format": "For every message of type 2, print the count on its own line.",
+  "constraints": "- `1 ≤ n, q ≤ 10^5`\n- `1 ≤ volt, x ≤ 10^9`\n- `1 ≤ i ≤ n`, `1 ≤ l ≤ r ≤ n`\n- There is at least one message of type 2.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "volt",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If l = r there is no span inside, so the count is 0.",
+    "ties": "Two equal readings next to each other are not a wrong span."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-the-span-after-r.cpp"
+      },
+      "expect": "WA",
+      "why": "Sums the flags up to r instead of r-1, so the span that leaves the range is counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-counts-as-rise.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats two equal neighbouring readings as a wrong span."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-span.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over all spans of the range for every question, about 10^10 steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 6\n9 7 8 5 6\n2 1 5\n1 4 10\n2 1 4\n2 4 5\n1 1 5\n2 1 5\n",
+          "expected": "2\n2\n0\n3\n",
+          "explanation": "At first the spans 2-3 and 4-5 rise. After pole 4 reads 10, spans 2-3 and 3-4 rise. After pole 1 reads 5, the readings are 5 7 8 10 6 and three spans rise."
+        },
+        {
+          "input": "1 3\n4\n2 1 1\n1 1 7\n2 1 1\n",
+          "expected": "0\n0\n",
+          "explanation": "One pole has no span, so both counts are 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n2 1 1\n",
+          "note": "one pole, one question"
+        },
+        {
+          "input": "2 1\n1 2\n2 1 2\n",
+          "note": "two poles that rise"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n5 5\n2 1 2\n1 2 6\n2 1 2\n",
+          "note": "two equal poles"
+        },
+        {
+          "input": "3 3\n1 1000000000 999999999\n2 1 3\n1 3 1000000000\n2 1 3\n",
+          "note": "the largest readings"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n5 4 3 2\n1 1 1\n2 1 4\n2 2 4\n",
+          "note": "update of the first pole"
+        },
+        {
+          "input": "4 3\n5 4 3 2\n1 4 9\n2 1 4\n2 1 3\n",
+          "note": "update of the last pole"
+        },
+        {
+          "input": "4 4\n1 2 3 4\n2 1 4\n1 2 2\n1 2 2\n2 1 4\n",
+          "note": "the same value written again"
+        },
+        {
+          "input": "5 4\n7 7 7 7 7\n2 1 5\n1 3 1\n2 1 5\n2 1 3\n",
+          "note": "all equal then one dip"
+        },
+        {
+          "input": "5 3\n1 2 3 4 5\n2 3 3\n2 2 3\n2 3 5\n",
+          "note": "a range of one pole inside a rising line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1\n1 2 3 4 5 6 7 8 9 10\n2 1 10\n",
+          "note": "every span rises"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          6,
+          "random"
+        ],
+        [
+          2,
+          3,
+          8,
+          "random"
+        ],
+        [
+          3,
+          4,
+          10,
+          "same"
+        ],
+        [
+          4,
+          5,
+          10,
+          "up"
+        ],
+        [
+          5,
+          6,
+          12,
+          "zig"
+        ],
+        [
+          6,
+          7,
+          12,
+          "random"
+        ],
+        [
+          7,
+          8,
+          14,
+          "ends"
+        ],
+        [
+          8,
+          9,
+          14,
+          "random"
+        ],
+        [
+          9,
+          10,
+          16,
+          "same"
+        ],
+        [
+          10,
+          6,
+          20,
+          "ends"
+        ],
+        [
+          11,
+          12,
+          20,
+          "random"
+        ],
+        [
+          12,
+          8,
+          20,
+          "zig"
+        ],
+        [
+          13,
+          15,
+          25,
+          "random"
+        ],
+        [
+          14,
+          2,
+          12,
+          "ends"
+        ],
+        [
+          15,
+          3,
+          12,
+          "same"
+        ],
+        [
+          16,
+          20,
+          30,
+          "random"
+        ],
+        [
+          17,
+          12,
+          30,
+          "up"
+        ],
+        [
+          18,
+          25,
+          40,
+          "random"
+        ],
+        [
+          19,
+          30,
+          40,
+          "ends"
+        ],
+        [
+          20,
+          40,
+          50,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60000,
+          30000,
+          "random"
+        ],
+        [
+          22,
+          30000,
+          20000,
+          "big"
+        ],
+        [
+          23,
+          60000,
+          30000,
+          "zig"
+        ],
+        [
+          24,
+          60000,
+          30000,
+          "up"
+        ],
+        [
+          25,
+          60000,
+          30000,
+          "ends"
+        ],
+        [
+          26,
+          60000,
+          30000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          30000,
+          "long"
+        ],
+        [
+          32,
+          60000,
+          29000,
+          "long"
+        ],
+        [
+          33,
+          59999,
+          30000,
+          "long"
+        ],
+        [
+          34,
+          60000,
+          28000,
+          "long"
+        ],
+        [
+          35,
+          58000,
+          30000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A count of wrong spans is a property of neighbouring pairs, not of single poles.",
+    "Keep a 0 or 1 for each span. A new reading at pole i can change only the two spans that touch it.",
+    "Store the 0/1 values in a structure with point update and prefix sum, and ask for the spans l to r-1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every question, walk over all spans from l to r-1 and count the rises."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "Keep a 0/1 flag per span in a binary indexed tree. An update rechecks the two spans around the pole; a question is a range sum of spans l to r-1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rising-voltage-joints-on-feede-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The flags change only next to an updated pole, and the four questions give 2, 2, 0 and 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "v",
+          "flag",
+          "out"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Spans from pole {a} to pole {b}: the flags {flag[a:b]} add up to {out[len(out) - 1]}.",
+            "focus": {
+              "layer": "array1",
+              "at": "a - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, one count for each question."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "reading of each pole",
+            "value": "v[1:]"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "1 marks a wrong span (the last cell has no span)",
+            "value": "flag[1:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count neighbouring pairs with a property in a range, while single values change. What do you store?",
+    "back": "One 0/1 flag per pair. An update changes only 2 flags. Range sum of flags from l to r-1 with a binary indexed tree."
+  },
+  "related": [
+    "fair-removal-count",
+    "min-flips-sorted-signal",
+    "stock-days-queries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Voltage kahan upar jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers hain, poles `1..n` ki readings. Agli `q` lines me har ek me ek message hai, teen integers: `1 i x` ya `2 l r`.",
+      "output_format": "Type 2 ke har message ke liye count alag line me print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 10^5`\n- `1 ≤ volt, x ≤ 10^9`\n- `1 ≤ i ≤ n`, `1 ≤ l ≤ r ≤ n`\n- Type 2 ka kam se kam ek message hota hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar l = r hai to andar koi span nahi, isliye count 0 hai.",
+        "ties": "Paas-paas do barabar readings galat span nahi hain."
+      },
+      "hints": [
+        "Galat spans ki ginti paas wale jodon ki property hai, akele poles ki nahi.",
+        "Har span ke liye 0 ya 1 rakho. Pole i ki nayi reading sirf use chhoone wale do spans badal sakti hai.",
+        "0/1 values ko point update aur prefix sum wale structure me rakho, aur spans l se r-1 tak poochho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par l se r-1 tak ke saare spans par chalo aur badhne wale gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har span ka 0/1 flag binary indexed tree me rakho. Update pole ke dono taraf ke spans dobara check karta hai; sawaal spans l se r-1 ka range sum hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me spans 2-3 aur 4-5 badhte hain. Pole 4 ke 10 hone par spans 2-3 aur 3-4 badhte hain. Pole 1 ke 5 hone par readings 5 7 8 10 6 hain aur teen spans badhte hain."
+            },
+            {
+              "explanation": "Ek pole ka koi span nahi, isliye dono counts 0 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rising-voltage-joints-on-feede-run",
+          "alt": "Pehla sample. Flags sirf update hue pole ke paas badalte hain, aur chaar sawaal 2, 2, 0 aur 3 dete hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Pole {a} se pole {b} tak ke spans: flags {flag[a:b]} ka jod {out[len(out) - 1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, har sawaal ke liye ek count."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Values badalti hain aur range me kisi property wale padosi jode ginne hain. Kya store karoge?",
+        "back": "Har jode ka ek 0/1 flag. Update sirf 2 flags badalta hai. Binary indexed tree se flags ka l se r-1 tak range sum."
+      }
+    }
+  }
+}

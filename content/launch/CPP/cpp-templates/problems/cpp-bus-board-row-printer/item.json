@@ -1,0 +1,469 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-bus-board-row-printer",
+  "version": 1,
+  "title": "Rows on the bus board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "templates",
+      "variadic-templates"
+    ],
+    "patterns": [
+      "parameter-pack",
+      "fold-expression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of printing a parameter pack with separators.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Templates",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `form sep` followed by the items of that form. `sep` is `comma`, `dash`, `arrow`, `bar` or `none`, meaning `,`, ` - `, `->`, `|` and the empty string. The forms are: `0` (no items); `1 word`; `2 number word`; `3 word number letter`; `4 number number number number`; `5 word long letter word number`.",
+  "output_format": "For row `i` (from 1) print `i`, then `:`, then the number of items returned, then a space and `[`, then exactly what `printRow` wrote, then `]` and a newline. So the `]` stands on the line after the items.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- A word has 1 to 10 small letters; a letter is one capital letter\n- A `number` fits in `int`, a `long` fits in `long long`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "form",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A row of form `0` writes only a newline, so its output is `i:0 [` and then `]` on the next line."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-separator-after-each.cpp"
+      },
+      "expect": "WA",
+      "why": "Writes the separator after every item, leaving one extra at the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-newline-when-empty.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns early for an empty pack and writes nothing at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-writes-to-cout.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints to cout and ignores the stream it was given."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 dash agra 12 B\n0 comma\n2 bar 7 depot\n",
+          "expected": "1:3 [agra - 12 - B\n]\n2:0 [\n]\n3:2 [7|depot\n]\n",
+          "explanation": "Three items get two dashes between them. The second row has no items, so only the newline is written."
+        },
+        {
+          "input": "2\n1 arrow pune\n4 none 1 0 -2 3\n",
+          "expected": "1:1 [pune\n]\n2:4 [10-23\n]\n",
+          "explanation": "One item has no separator at all. With the empty separator the numbers touch each other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 bar\n",
+          "note": "one empty row"
+        },
+        {
+          "input": "1\n1 comma a\n",
+          "note": "one word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 comma -2147483648 2147483647 0 -1\n",
+          "note": "int limits"
+        },
+        {
+          "input": "2\n5 dash abcdefghij 9223372036854775807 Z abcdefghij 2147483647\n5 arrow a -9223372036854775808 A b -2147483648\n",
+          "note": "long long limits and long words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 comma 1 a\n2 dash 1 a\n2 arrow 1 a\n2 bar 1 a\n2 none 1 a\n",
+          "note": "every separator"
+        },
+        {
+          "input": "6\n0 dash\n1 dash x\n2 dash 5 x\n3 dash x 5 Q\n4 dash 1 2 3 4\n5 dash x 5 Q y 6\n",
+          "note": "every form once"
+        },
+        {
+          "input": "2\n4 comma 7 7 7 7\n3 bar aa 0 A\n",
+          "note": "equal items"
+        },
+        {
+          "input": "4\n0 none\n1 bar q\n0 arrow\n0 dash\n",
+          "note": "empty rows between others"
+        },
+        {
+          "input": "2\n4 none 0 0 0 0\n2 comma 0 zero\n",
+          "note": "zeros"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 comma\n0 comma\n0 comma\n",
+          "note": "only empty rows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "empty"
+        ],
+        [
+          3,
+          3,
+          "single"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          "nosep"
+        ],
+        [
+          6,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          "long"
+        ],
+        [
+          8,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          "empty"
+        ],
+        [
+          10,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          "nosep"
+        ],
+        [
+          12,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          "single"
+        ],
+        [
+          14,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          10,
+          "long"
+        ],
+        [
+          16,
+          10,
+          "mix"
+        ],
+        [
+          17,
+          12,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          "nosep"
+        ],
+        [
+          19,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "long"
+        ],
+        [
+          23,
+          2000,
+          "nosep"
+        ],
+        [
+          24,
+          2000,
+          "single"
+        ],
+        [
+          25,
+          2000,
+          "empty"
+        ],
+        [
+          26,
+          1999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "empty"
+        ],
+        [
+          32,
+          500,
+          "mix"
+        ],
+        [
+          33,
+          1000,
+          "long"
+        ],
+        [
+          34,
+          1000,
+          "single"
+        ],
+        [
+          35,
+          300,
+          "nosep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The pack can hold different types, so you cannot put it in one array; expand it instead.",
+    "A fold over the comma operator does one thing for every item, in order.",
+    "Keep a `bool` that says whether an item was already written, and print `sep` only then; `sizeof...(items)` gives the count."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Write one overload for every list of types used; the separator logic is copied into each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "One variadic template that folds over the comma operator and writes the separator before every item but the first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you print a parameter pack with a separator only between items?",
+    "back": "Fold over the comma operator, and write the separator before each item except the first."
+  },
+  "related": [
+    "cpp-cricket-runs-pack",
+    "cpp-post-office-parcel-labels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus board ki rows",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `form sep` aur phir us form ke items hain. `sep` `comma`, `dash`, `arrow`, `bar` ya `none` hai, matlab `,`, ` - `, `->`, `|` aur khaali string. Forms hain: `0` (koi item nahi); `1 word`; `2 number word`; `3 word number letter`; `4 number number number number`; `5 word long letter word number`.",
+      "output_format": "Row `i` (1 se) ke liye `i`, phir `:`, phir lautayi gayi item ginti, phir ek space aur `[`, phir bilkul wahi jo `printRow` ne likha, phir `]` aur newline print karo. Isliye `]` items ke baad wali line par aata hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- Ek word mein 1 se 10 small letters; letter ek capital letter hai\n- `number` `int` mein aata hai, `long` `long long` mein",
+      "statement_rules": {
+        "output_when_empty": "Form `0` wali row sirf newline likhti hai, isliye output `i:0 [` aur agli line par `]` hai."
+      },
+      "hints": [
+        "Pack mein alag types ho sakte hain, isliye use ek array mein nahi rakh sakte; use expand karo.",
+        "Comma operator par fold har item ke liye order mein ek kaam karta hai.",
+        "Ek `bool` rakho jo bataye ki koi item likha ja chuka hai, aur tabhi `sep` print karo; `sizeof...(items)` ginti deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har use hone wali types ki list ke liye alag overload likho; separator ka logic har ek mein copy hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek variadic template jo comma operator par fold karta hai aur pehle ko chhod kar har item se pehle separator likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen items ke beech do dash aate hain. Doosri row mein koi item nahi, isliye sirf newline likhi jaati hai."
+            },
+            {
+              "explanation": "Ek item par koi separator nahi aata. Khaali separator ke saath numbers aapas mein jud jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parameter pack ko sirf items ke beech separator ke saath kaise print karte ho?",
+        "back": "Comma operator par fold karo, aur pehle ko chhod kar har item se pehle separator likho."
+      }
+    }
+  }
+}

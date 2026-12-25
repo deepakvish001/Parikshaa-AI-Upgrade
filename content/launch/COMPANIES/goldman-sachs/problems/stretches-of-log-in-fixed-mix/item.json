@@ -1,0 +1,591 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stretches-of-log-in-fixed-mix",
+  "version": 1,
+  "title": "Stretches of the log with the exact mix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "prefix-state-hashmap",
+      "ratio-invariant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an auditor reading a payment log, with our own tests; counting substrings by a repeated prefix state is classic, here with a three-way ratio rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `x`, `y` and `z`. The second line has the string `s`.",
+  "output_format": "Print one integer: the number of healthy stretches.",
+  "constraints": "- `1 ≤ length of s ≤ 2 · 10^5`\n- `s` has only the letters `B`, `S`, `R`\n- `1 ≤ x, y, z ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "z",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no stretch is healthy, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-counts-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses the plain differences B - S and S - R, which only fits the ratio 1 : 1 : 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-shortest-length.py"
+      },
+      "expect": "WA",
+      "why": "Checks only windows of length x + y + z and misses longer and reduced stretches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-seen-or-not.py"
+      },
+      "expect": "WA",
+      "why": "Remembers only that a state was seen, not how many times, so it adds 1 where it should add the whole count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in an int, which overflows on long logs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-start-and-end.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all pairs of ends, about 2 · 10^10 steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 1 1\nBSRB\n",
+          "expected": "2\n",
+          "explanation": "The stretches `BSR` (places 1 to 3) and `SRB` (places 2 to 4) have one of each letter."
+        },
+        {
+          "input": "2 1 1\nBBSR\n",
+          "expected": "1\n",
+          "explanation": "Only the whole log has 2 buys, 1 sell and 1 refund."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nB\n",
+          "note": "one letter"
+        },
+        {
+          "input": "5 1 1\nR\n",
+          "note": "one letter and uneven ratio"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 1000 999\nBSRBSRBSR\n",
+          "note": "largest weights, too short for any stretch"
+        },
+        {
+          "input": "1000 1000 1000\nSRBBRS\n",
+          "note": "weights that are a common multiple"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nBSBSBSBS\n",
+          "note": "only two kinds of letters"
+        },
+        {
+          "input": "2 1 1\nBBBBSSRR\n",
+          "note": "one stretch of twice the ratio"
+        },
+        {
+          "input": "1 1 1\nBSRBSRBSRBSR\n",
+          "note": "same state many times"
+        },
+        {
+          "input": "1 2 3\nRRRSSBBSSRRR\n",
+          "note": "order of the weights matters"
+        },
+        {
+          "input": "3 2 1\nRBBBSSRSSBBBR\n",
+          "note": "refunds first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nBBBBBBBBBB\n",
+          "note": "nothing is healthy"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix"
+        ],
+        [
+          2,
+          "mix"
+        ],
+        [
+          3,
+          "mix"
+        ],
+        [
+          4,
+          "mix"
+        ],
+        [
+          5,
+          "mix"
+        ],
+        [
+          6,
+          "mix"
+        ],
+        [
+          7,
+          "planted"
+        ],
+        [
+          8,
+          "planted"
+        ],
+        [
+          9,
+          "planted"
+        ],
+        [
+          10,
+          "planted"
+        ],
+        [
+          11,
+          "planted"
+        ],
+        [
+          12,
+          "same"
+        ],
+        [
+          13,
+          "same"
+        ],
+        [
+          14,
+          "same"
+        ],
+        [
+          15,
+          "two"
+        ],
+        [
+          16,
+          "two"
+        ],
+        [
+          17,
+          "mix"
+        ],
+        [
+          18,
+          "planted"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "large"
+        ],
+        [
+          22,
+          "large"
+        ],
+        [
+          23,
+          "large"
+        ],
+        [
+          24,
+          "blocks"
+        ],
+        [
+          25,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "cycle"
+        ],
+        [
+          32,
+          "cycle"
+        ],
+        [
+          33,
+          "ratio"
+        ],
+        [
+          34,
+          "huge"
+        ],
+        [
+          35,
+          "blocks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the rule as two equations with no division.",
+    "For a stretch, `y·B = x·S` and `z·S = y·R`. Each side is a difference of two prefix values.",
+    "For every prefix, make the pair (y·B − x·S, z·S − y·R). A stretch is healthy exactly when the pairs at its two ends are equal. Count equal pairs with a map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Try every start, extend the end one letter at a time and test the two equations."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the pair of weighted differences for each prefix; each earlier equal pair closes one healthy stretch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "stretches-of-log-in-fixed-mix-run",
+      "kind": "dry-run",
+      "alt": "The scan adds the number of earlier equal states at each letter.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "ch",
+          "buys",
+          "sells",
+          "refunds",
+          "before",
+          "total"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Letter {ch}: this state was seen {before} times before, so the total is {total}.",
+            "focus": {
+              "layer": "s",
+              "at": "buys+sells+refunds-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Every repeat of a state closed one healthy stretch."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the log",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "buys",
+              "sells",
+              "refunds",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count substrings whose letter counts are in the ratio x : y : z.",
+    "back": "Turn the ratio into y·B − x·S = 0 and z·S − y·R = 0. Equal prefix pairs mark a valid substring. Count pairs with a map, adding the earlier count. O(n)."
+  },
+  "related": [
+    "count-equal-three-letters",
+    "aligned-lamp-posts-pairs",
+    "equal-odd-even-stretches",
+    "best-pair-same-digit-sum"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Log ke tukde jinme mix bilkul sahi hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `x`, `y` aur `z`. Doosri line me string `s`.",
+      "output_format": "Ek integer print karo: healthy stretches ki ginti.",
+      "constraints": "- `1 ≤ length of s ≤ 2 · 10^5`\n- `s` has only the letters `B`, `S`, `R`\n- `1 ≤ x, y, z ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi stretch healthy nahi, to 0 print karo."
+      },
+      "hints": [
+        "Niyam ko bina division ke do equations me likho.",
+        "Stretch ke liye `y·B = x·S` aur `z·S = y·R`. Har side do prefix values ka farak hai.",
+        "Har prefix ke liye jodi (y·B − x·S, z·S − y·R) banao. Stretch tabhi healthy hai jab uske dono siron ki jodi barabar ho. Map se barabar jodiyan gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start se end ko ek ek letter badhao aur dono equations check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har prefix ki weighted farak wali jodi rakho; pehle ki har barabar jodi ek healthy stretch band karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stretch `BSR` (jagah 1 se 3) aur `SRB` (jagah 2 se 4) me har letter ek ek baar hai."
+            },
+            {
+              "explanation": "Sirf poore log me 2 buy, 1 sell aur 1 refund hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stretches-of-log-in-fixed-mix-run",
+          "alt": "Scan har letter par pehle ke barabar states ki ginti jodta hai.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Letter {ch}: ye state pehle {before} baar dikha, to total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "State ke har dohrav ne ek healthy stretch band kiya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "x : y : z ratio wale substrings kaise ginoge?",
+        "back": "Ratio ko y·B − x·S = 0 aur z·S − y·R = 0 banao. Barabar prefix jodi matlab sahi substring. Map me pehle ki ginti jodte jao. O(n)."
+      }
+    }
+  }
+}

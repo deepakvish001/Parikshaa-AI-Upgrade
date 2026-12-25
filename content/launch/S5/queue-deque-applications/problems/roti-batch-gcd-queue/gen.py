@@ -3,6 +3,8 @@
 #        drift (the common factor changes over time, so the answer changes as old batches leave),
 #        empty (the line is often empty), anti (a long line first, then many questions: kills the rescan),
 #        wave (fill, ask, drain, ask, again: many moves between the stacks).
+# More modes: slide (a long line of fixed length; moving batches both ways each time is too slow),
+# leaver (one odd batch among multiples; the gcd must jump back when it leaves).
 import random
 import sys
 
@@ -13,6 +15,29 @@ rng = random.Random(seed)
 G = rng.choice([720720, 997 * 991, 2 ** 20, 3 ** 12, 510510])
 size = 0
 cmds = []
+if mode in ("slide", "leaver"):
+    cmds = []
+    if mode == "slide":
+        # a long line that keeps its length: one leaves, one joins, one question
+        cmds = [f"+ {G * rng.randint(1, 10**9 // G)}" for _ in range(q * 2 // 5)]
+        while len(cmds) < q:
+            cmds += ["-", f"+ {G * rng.randint(1, 10**9 // G)}", "?"]
+    else:
+        # one batch breaks the common factor; the answer must jump back the moment it leaves
+        while len(cmds) < q:
+            before, after = rng.randint(0, 6), rng.randint(1, 6)
+            cmds += [f"+ {G * rng.randint(1, 10**9 // G)}" for _ in range(before)]
+            cmds.append(f"+ {rng.choice((1, 999999937, 77777))}")
+            cmds += [f"+ {G * rng.randint(1, 10**9 // G)}" for _ in range(after)]
+            cmds.append("?")
+            for _ in range(before + 1):
+                cmds += ["-", "?"]
+            for _ in range(rng.randint(0, after + 1)):
+                cmds += ["-", "?"]
+    cmds = cmds[:q]
+    print(len(cmds))
+    print("\n".join(cmds))
+    sys.exit()
 
 
 def value(i):

@@ -3,6 +3,8 @@
 #        pow2 (2^k, 2^k - 1 and 2^k + 1: one long chain of even or odd sizes),
 #        alt (numbers with alternating bits like 101010...1 in binary, plus or minus 1:
 #             the sizes switch between even and odd on every level),
+#        edgehi (2^k + d for k = 40..56 and d in -2..3: where the number of levels changes, at sizes
+#             a double cannot hold exactly),
 #        max (n close to hi), ones (about a quarter of the n are 1).
 import random
 import sys
@@ -41,6 +43,11 @@ for _ in range(t):
         n = pick_special(POW2)
     elif mode == "alt":
         n = pick_special(ALT)
+    elif mode == "edgehi":
+        while True:
+            n = 2 ** rng.randint(40, 56) + rng.choice([-2, -1, 1, 2, 3])
+            if lo <= n <= hi:
+                break
     elif mode == "max":
         n = max(lo, hi - rng.randint(0, 10 ** 6))
     elif mode == "ones" and rng.random() < 0.25:

@@ -1,0 +1,831 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cave-supply-every-first-cavern",
+  "version": 1,
+  "title": "Supplies for every cavern, from every start",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2240,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "greedy"
+    ],
+    "patterns": [
+      "rerooting",
+      "prefix-suffix-maxima",
+      "exchange-argument"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of cave rescue crews that load one sledge at a time; the tests are our own, and it joins the classic scheduling of jobs with tails to rerooting where a child cannot be taken out by a subtraction.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 402
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n - 1` lines has three integers `p_i`, `s_i` and `t_i`, for `i = 2, 3, ..., n`.",
+  "output_format": "Print `n` lines. Line `v` has one integer: the answer when cavern `v` is the start.",
+  "constraints": "- `2 ≤ n ≤ 40000`\n- `1 ≤ p_i < i`\n- `1 ≤ s_i, t_i ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 40000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 39999,
+      "note": "smaller than i"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Never empty: there are at least 2 caverns, so n lines are always printed.",
+    "ties": "Sledges may be loaded in any order; only the earliest finishing minute counts."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-later-sledges-do-not-move.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes a neighbour out but leaves the later sledges at their old minutes. They must all move earlier by the load time that is gone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quick-loads-first.py"
+      },
+      "expect": "WA",
+      "why": "Loads the sledge with the shortest load time first, so a long trip waits behind many quick ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-parent-side-last.java"
+      },
+      "expect": "WA",
+      "why": "Sorts only the children and always loads the sledge towards cavern 1 last, though that side may hold the longest work."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-again-for-each-neighbour.py"
+      },
+      "expect": "TLE",
+      "why": "Goes over all the other sledges again for each neighbour, which is d^2 steps at a cavern with d passages."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 2 1\n1 1 5\n2 3 4\n",
+          "expected": "10\n9\n16\n16\n",
+          "explanation": "From cavern 1, load for cavern 2 first (ready at 2, there at 3). Its crew loads until 6, and cavern 4 is served at 10. The sledge for cavern 3 is ready at 3 and arrives at 8. So the answer is 10. The other order ends at 11."
+        },
+        {
+          "input": "5\n1 3 1\n1 1 4\n1 2 4\n1 2 2\n",
+          "expected": "9\n11\n13\n13\n11\n",
+          "explanation": "Cavern 1 loads for 3, 4, 5 and 2 in this order: they are served at 5, 7, 7 and 9. From cavern 2, the sledge reaches cavern 1 at minute 4, and the other three need 7 more minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1\n",
+          "note": "two caverns"
+        },
+        {
+          "input": "2\n1 1000000 1000000\n",
+          "note": "two caverns with the largest values"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 1\n2 1 1\n",
+          "note": "three in a line"
+        },
+        {
+          "input": "3\n1 5 1\n1 1 5\n",
+          "note": "three around cavern 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1 3\n1 2 3\n1 3 3\n1 4 3\n",
+          "note": "all rides equal, loads differ: the order does not matter for equal rests"
+        },
+        {
+          "input": "5\n1 100 50\n1 1 40\n1 1 30\n1 1 20\n",
+          "note": "taking out the first sledge moves all later ones"
+        },
+        {
+          "input": "5\n1 1 100\n2 1 1\n2 1 2\n2 1 3\n",
+          "note": "the longest work lies towards cavern 1"
+        },
+        {
+          "input": "4\n1 50 1\n1 1 10\n1 1 20\n",
+          "note": "a slow load with a short ride should go last"
+        },
+        {
+          "input": "6\n1 1 1\n2 1 1\n3 90 90\n4 1 1\n5 1 1\n",
+          "note": "a line with one heavy passage in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1000000 1000000\n2 1000000 1000000\n3 1000000 1000000\n4 1000000 1000000\n5 1000000 1000000\n",
+          "note": "the longest time of a line of six"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "random",
+          "rand",
+          5,
+          5
+        ],
+        [
+          2,
+          4,
+          "path",
+          "rand",
+          9,
+          9
+        ],
+        [
+          3,
+          5,
+          "star",
+          "rand",
+          5,
+          9
+        ],
+        [
+          4,
+          5,
+          "random",
+          "same",
+          3,
+          2
+        ],
+        [
+          5,
+          6,
+          "random",
+          "rand",
+          3,
+          3
+        ],
+        [
+          6,
+          6,
+          "star",
+          "against",
+          9,
+          10
+        ],
+        [
+          7,
+          6,
+          "broom",
+          "rand",
+          9,
+          9
+        ],
+        [
+          8,
+          7,
+          "random",
+          "rand",
+          20,
+          5
+        ],
+        [
+          9,
+          7,
+          "random",
+          "rand",
+          5,
+          20
+        ],
+        [
+          10,
+          7,
+          "cater",
+          "rand",
+          9,
+          9
+        ],
+        [
+          11,
+          7,
+          "binary",
+          "with",
+          5,
+          9
+        ],
+        [
+          12,
+          7,
+          "star",
+          "onebig",
+          4,
+          30
+        ],
+        [
+          13,
+          7,
+          "star",
+          "rand",
+          2,
+          2
+        ],
+        [
+          14,
+          7,
+          "deep",
+          "rand",
+          9,
+          30
+        ],
+        [
+          15,
+          7,
+          "hubs",
+          "rand",
+          9,
+          9
+        ],
+        [
+          16,
+          7,
+          "path",
+          "onebig",
+          5,
+          9
+        ],
+        [
+          17,
+          8,
+          "random",
+          "rand",
+          9,
+          9
+        ],
+        [
+          18,
+          8,
+          "star",
+          "rand",
+          9,
+          40
+        ],
+        [
+          19,
+          8,
+          "random",
+          "against",
+          20,
+          21
+        ],
+        [
+          20,
+          8,
+          "cater",
+          "with",
+          9,
+          12
+        ],
+        [
+          21,
+          8,
+          "binary",
+          "rand",
+          3,
+          30
+        ],
+        [
+          22,
+          8,
+          "hubs",
+          "rand",
+          4,
+          12
+        ],
+        [
+          23,
+          8,
+          "broom",
+          "against",
+          9,
+          10
+        ],
+        [
+          24,
+          8,
+          "random",
+          "onebig",
+          6,
+          40
+        ],
+        [
+          25,
+          8,
+          "deep",
+          "rand",
+          30,
+          3
+        ],
+        [
+          26,
+          7,
+          "random",
+          "rand",
+          1,
+          9
+        ],
+        [
+          27,
+          7,
+          "star",
+          "rand",
+          9,
+          1
+        ],
+        [
+          28,
+          8,
+          "hubs",
+          "onebig",
+          3,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random",
+          "rand",
+          1000000,
+          1000000
+        ],
+        [
+          32,
+          40000,
+          "deep",
+          "rand",
+          1000000,
+          1000000
+        ],
+        [
+          33,
+          40000,
+          "binary",
+          "rand",
+          1000000,
+          1000000
+        ],
+        [
+          34,
+          40000,
+          "hubs",
+          "rand",
+          1000,
+          1000000
+        ],
+        [
+          35,
+          40000,
+          "cater",
+          "rand",
+          1000000,
+          1000
+        ],
+        [
+          36,
+          39999,
+          "broom",
+          "rand",
+          1000,
+          1000
+        ],
+        [
+          37,
+          40000,
+          "random",
+          "with",
+          1000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "star",
+          "rand",
+          1000000,
+          1000000
+        ],
+        [
+          42,
+          40000,
+          "star",
+          "against",
+          10,
+          1000000
+        ],
+        [
+          43,
+          40000,
+          "path",
+          "same",
+          1000000,
+          1000000
+        ],
+        [
+          44,
+          40000,
+          "star",
+          "same",
+          1000000,
+          1000000
+        ],
+        [
+          45,
+          40000,
+          "broom",
+          "onebig",
+          100,
+          1000000
+        ],
+        [
+          46,
+          40000,
+          "path",
+          "rand",
+          1000000,
+          1000000
+        ],
+        [
+          47,
+          40000,
+          "hubs",
+          "onebig",
+          5,
+          100000
+        ],
+        [
+          48,
+          40000,
+          "star",
+          "onebig",
+          20,
+          1000000
+        ],
+        [
+          49,
+          40000,
+          "cater",
+          "same",
+          1000000,
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the start. A crew has several sledges to load. Which one should go first: the quick one to load, or the one with the longest work after it leaves?",
+    "Load by \"ride plus all the work beyond\" from large to small. For the answers from every start, each cavern must also tell each neighbour its time without that neighbour.",
+    "Sort all the neighbours of a cavern once. Without the sledge at place i, the earlier ones do not change, and every later one is ready s_i minutes sooner. Use a prefix maximum and a suffix maximum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · Σ d!), every order of the sledges at every cavern",
+      "space": "O(n)",
+      "summary": "For every start, walk the tree, and at each cavern try every order of loading."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Load in falling order of ride plus later work. Reroot with prefix and suffix maxima over the sorted neighbours, moving the later sledges earlier by the load time of the one taken out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cave-supply-every-first-cavern-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Start 1 needs 10 minutes, start 2 needs 9, and starts 3 and 4 need 16 each.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "items",
+          "before",
+          "answer"
+        ],
+        "steps": {
+          "start": {
+            "caption": "Start {v} loads {len(items)} sledges, the longest remaining work first. The last supplies arrive at minute {answer[v]}.",
+            "focus": {
+              "layer": "answer",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer for each start."
+        },
+        "view": [
+          {
+            "id": "before",
+            "layer": "array",
+            "label": "latest finish after 0, 1, 2, ... sledges of the start",
+            "value": "before"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answer of each start (index 0 is not used)",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A node's value is the maximum of (sum of the first loads + rest) over children sorted by rest. How do you get it with one child taken out?",
+    "back": "Before the gap: the prefix maximum. After the gap: the suffix maximum minus the removed load. Take the larger. Rerooting then needs one sort at each node."
+  },
+  "related": [
+    "mine-phones-worst-cable-bill",
+    "pottery-channels-one-free-reversal",
+    "headworks-site-with-least-relining"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har cavern tak saamaan, har shuruaat se",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n - 1` lines me se har ek me teen integers `p_i`, `s_i` aur `t_i` hain, `i = 2, 3, ..., n` ke liye.",
+      "output_format": "`n` lines print karo. Line `v` me ek integer ho: jawab jab cavern `v` start hai.",
+      "constraints": "- `2 ≤ n ≤ 40000`\n- `1 ≤ p_i < i`\n- `1 ≤ s_i, t_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Khaali kabhi nahi: kam se kam 2 caverns hain, to hamesha n lines print hoti hain.",
+        "ties": "Sledges kisi bhi kram me load ho sakti hain; sirf khatam hone ka sabse pehla minute maayne rakhta hai."
+      },
+      "hints": [
+        "Start ko fix karo. Crew ko kai sledges load karni hain. Pehle kaun si jaaye: jo jaldi load hoti hai, ya jiske nikalne ke baad sabse lamba kaam bacha hai?",
+        "\"Ride plus uske aage ka saara kaam\" ke hisaab se bade se chhote kram me load karo. Har start ke jawab ke liye har cavern ko har neighbour ko us neighbour ke bina wala time bhi batana hai.",
+        "Cavern ke saare neighbours ko ek baar sort karo. Jagah i wali sledge hata do to pehle wali nahi badalti, aur baad ki har sledge s_i minute pehle taiyaar hoti hai. Prefix maximum aur suffix maximum lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start ke liye tree par chalo, aur har cavern par load karne ka har kram aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ride plus aage ke kaam ke ghatte kram me load karo. Sorted neighbours par prefix aur suffix maxima se reroot karo, aur hatayi gayi sledge ke load time jitna baad wali sledges ko pehle khiskao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cavern 1 se pehle cavern 2 ki sledge load karo (2 par taiyaar, 3 par wahan). Wahan ki crew 6 tak load karti hai, aur cavern 4 ko 10 par saamaan milta hai. Cavern 3 ki sledge 3 par taiyaar hoti hai aur 8 par pahunchti hai. To jawab 10 hai. Doosra kram 11 par khatam hota hai."
+            },
+            {
+              "explanation": "Cavern 1, 3, 4, 5 aur 2 ke liye isi kram me load karta hai: unhe 5, 7, 7 aur 9 par saamaan milta hai. Cavern 2 se sledge minute 4 par cavern 1 pahunchti hai, aur baaki teen ko 7 minute aur lagte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cave-supply-every-first-cavern-run",
+          "alt": "Pehla sample. Start 1 ko 10 minute lagte hain, start 2 ko 9, aur start 3 aur 4 me se har ek ko 16.",
+          "data": {
+            "steps": {
+              "start": {
+                "caption": "Start {v}, {len(items)} sledges load karta hai, sabse lamba bacha kaam pehle. Aakhri saamaan minute {answer[v]} par pahunchta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har start ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Node ka value rest se sorted children par (pehle loads ka sum + rest) ka maximum hai. Ek child hata kar ise kaise nikaaloge?",
+        "back": "Khaali jagah se pehle: prefix maximum. Uske baad: suffix maximum minus hataya hua load. Dono me bada lo. Tab rerooting me har node par ek sort kaafi hai."
+      }
+    }
+  }
+}

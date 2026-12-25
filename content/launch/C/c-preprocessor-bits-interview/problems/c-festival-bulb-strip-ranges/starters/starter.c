@@ -1,0 +1,34 @@
+#include <stdio.h>
+#include <stdint.h>
+
+#define WORDS 2001
+
+// apply: change bulbs l to r
+void apply(uint32_t *w, char op, int l, int r) {
+}
+int is_on(const uint32_t *w, int i) {
+    return 0;
+}
+
+static uint32_t strip[WORDS];
+
+int main(void) {
+    int n, q;
+    if (scanf("%d %d", &n, &q) != 2) return 0;
+    while (q--) {
+        char op;
+        int l, r;
+        if (scanf(" %c %d", &op, &l) != 2) break;
+        if (op == '?') {
+            printf("%d\n", is_on(strip, l));
+            continue;
+        }
+        if (scanf("%d", &r) != 1) break;
+        apply(strip, op, l, r);
+    }
+    int on = 0;
+    for (int k = 0; k < WORDS; k++)
+        for (uint32_t x = strip[k]; x; x &= x - 1) on++;
+    printf("%d\n", on);
+    return 0;
+}

@@ -1,0 +1,496 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-railway-task-scheduler",
+  "version": 1,
+  "title": "The signal cabin task list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1375,
+  "tags": {
+    "topics": [
+      "design"
+    ],
+    "patterns": [
+      "scheduler",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a task scheduler on a virtual clock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` commands follow:\n- `add id delay p` plans a task that only reports itself.\n- `add id delay p spawn c d r`: when it runs it also schedules task `c` with delay `d` and priority `r` (and `c` only reports itself).\n- `add id delay p kill c`: when it runs it also cancels `c`.\n- `cancel id` cancels from outside.\n- `run d` calls `runUntil(now() + d)`.\n\nThe last command is `run`.",
+  "output_format": "A task that runs prints `id time`. Every cancel, from outside or by a task, prints `cancel id yes` or `cancel id no`. After each `run` command a line `now T` is printed.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ delay, d ≤ 1000`\n- `0 ≤ p, r ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a final run, so the output is never empty.",
+    "ties": "Equal due times go by higher priority, then by the earlier schedule call."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-list-fixed-at-start.js"
+      },
+      "expect": "WA",
+      "why": "The due tasks are chosen and sorted once, so tasks planned or cancelled during the run are not respected."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-replacement-keeps-its-place.js"
+      },
+      "expect": "WA",
+      "why": "A replaced task keeps the old sequence number, so it wins ties as if it had been planned early."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-clock-jumps-ahead.js"
+      },
+      "expect": "WA",
+      "why": "The clock is set to t before the tasks run, so a task sees the wrong time and plans from it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd bell 5 1\nadd gate 5 3 spawn flag 0 9\nadd lamp 2 0\ncancel horn\nrun 10\n",
+          "expected": "cancel horn no\nlamp 2\ngate 5\nflag 5\nbell 5\nnow 10\n",
+          "explanation": "`lamp` is due first. At time 5 `gate` has the higher priority; it plans `flag` for the same time with priority 9, so `flag` goes before `bell`."
+        },
+        {
+          "input": "6\nadd a 4 2\nadd b 4 2\nadd a 4 2\nadd c 1 0 kill b\nrun 0\nrun 6\n",
+          "expected": "now 0\nc 1\ncancel b yes\na 4\nnow 6\n",
+          "explanation": "`a` was replaced, so it now stands behind `b`; but `c` cancels `b` at time 1, and only `a` runs at 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrun 0\n",
+          "note": "only a run"
+        },
+        {
+          "input": "2\nadd a 0 0\nrun 0\n",
+          "note": "one task at delay zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd a 1000 9\nrun 999\nrun 1\n",
+          "note": "largest delay and run"
+        },
+        {
+          "input": "2\nadd a 7 0\nrun 7\n",
+          "note": "due exactly at t"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd a 3 1\nadd b 3 1\nadd a 3 1\nrun 3\n",
+          "note": "replacement goes behind its equal"
+        },
+        {
+          "input": "2\nadd a 1 0 kill a\nrun 1\n",
+          "note": "task cancels itself"
+        },
+        {
+          "input": "2\nadd a 2 0 spawn a 0 0\nrun 5\n",
+          "note": "task plans itself again at once"
+        },
+        {
+          "input": "3\nadd a 2 0 spawn b 9 0\nrun 5\nrun 10\n",
+          "note": "spawned task due after t waits"
+        },
+        {
+          "input": "5\nadd a 2 0\ncancel a\nadd a 6 0\nrun 4\nrun 4\n",
+          "note": "cancel then add again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncancel a\nrun 0\nrun 1000\nrun 0\n",
+          "note": "nothing ever runs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          3,
+          "same"
+        ],
+        [
+          3,
+          10,
+          4,
+          "chain"
+        ],
+        [
+          4,
+          10,
+          3,
+          "kill"
+        ],
+        [
+          5,
+          12,
+          4,
+          "flat"
+        ],
+        [
+          6,
+          14,
+          5,
+          "short"
+        ],
+        [
+          7,
+          16,
+          4,
+          "same"
+        ],
+        [
+          8,
+          18,
+          5,
+          "chain"
+        ],
+        [
+          9,
+          20,
+          4,
+          "kill"
+        ],
+        [
+          10,
+          20,
+          6,
+          "far"
+        ],
+        [
+          11,
+          25,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          25,
+          6,
+          "chain"
+        ],
+        [
+          13,
+          30,
+          5,
+          "same"
+        ],
+        [
+          14,
+          30,
+          8,
+          "flat"
+        ],
+        [
+          15,
+          35,
+          4,
+          "kill"
+        ],
+        [
+          16,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          17,
+          40,
+          3,
+          "chain"
+        ],
+        [
+          18,
+          45,
+          7,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          50,
+          "kill"
+        ],
+        [
+          23,
+          2000,
+          500,
+          "chain"
+        ],
+        [
+          24,
+          2000,
+          2000,
+          "far"
+        ],
+        [
+          25,
+          2000,
+          30,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          1500,
+          "same"
+        ],
+        [
+          32,
+          2000,
+          10,
+          "same"
+        ],
+        [
+          33,
+          2000,
+          1000,
+          "chain"
+        ],
+        [
+          34,
+          2000,
+          800,
+          "kill"
+        ],
+        [
+          35,
+          2000,
+          2000,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A list sorted once at the start of `runUntil` goes stale as soon as a task plans or cancels something.",
+    "Keep the waiting tasks in a `Map` by `id`, and pick the best one afresh each time.",
+    "Give every `schedule` call a running number for the last tie; move the clock to the task's due time and delete the task **before** calling it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2 log q)",
+      "space": "O(q)",
+      "summary": "Sort all due tasks at the start of runUntil and run them in that order; tasks added or cancelled during the run are handled wrongly."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep waiting tasks in a map and pick the smallest (due, minus priority, sequence) again before every run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a scheduler have to redo after every task it runs?",
+    "back": "Choose the next task again, because the task that just ran may have planned or cancelled others."
+  },
+  "related": [
+    "js-film-set-job-runner",
+    "js-hostel-bell-debounce",
+    "js-mess-shelf-lru-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Signal cabin ki task list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` commands:\n- `add id delay p` ek task rakhta hai jo sirf apni report deta hai.\n- `add id delay p spawn c d r`: chalne par wo task `c` bhi delay `d` aur priority `r` se schedule karta hai (`c` sirf report deta hai).\n- `add id delay p kill c`: chalne par wo `c` ko cancel bhi karta hai.\n- `cancel id` bahar se cancel karta hai.\n- `run d` `runUntil(now() + d)` call karta hai.\n\nAakhri command `run` hai.",
+      "output_format": "Chalne wala task `id time` print karta hai. Har cancel, bahar se ho ya task se, `cancel id yes` ya `cancel id no` print karta hai. Har `run` command ke baad `now T` line aati hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ delay, d ≤ 1000`\n- `0 ≤ p, r ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Aakhir mein hamesha run hota hai, isliye output khaali nahi hota.",
+        "ties": "Barabar due time par zyada priority pehle, phir pehle wali schedule call."
+      },
+      "hints": [
+        "`runUntil` ke shuru mein ek baar sort ki hui list tab purani ho jaati hai jab koi task kuch plan ya cancel kare.",
+        "Waiting tasks ko `id` ke hisaab se `Map` mein rakho aur har baar sabse achha naye sire se chuno.",
+        "Aakhri tie ke liye har `schedule` call ko ek number do; task call karne se **pehle** ghadi uske due time par le jao aur task hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "runUntil ke shuru mein saare due tasks sort karke usi order mein chalao; run ke dauraan jude ya cancel hue tasks galat ho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Waiting tasks map mein rakho aur har run se pehle sabse chhota (due, minus priority, sequence) phir se chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`lamp` pehle due hai. Time 5 par `gate` ki priority zyada hai; wo usi time ke liye priority 9 ka `flag` rakhta hai, isliye `flag`, `bell` se pehle chalta hai."
+            },
+            {
+              "explanation": "`a` replace hua, to ab wo `b` ke peeche hai; par `c` time 1 par `b` cancel kar deta hai, aur 4 par sirf `a` chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har task chalane ke baad scheduler ko kya dobara karna padta hai?",
+        "back": "Agla task phir se chunna, kyunki abhi chale task ne doosre plan ya cancel kiye ho sakte hain."
+      }
+    }
+  }
+}

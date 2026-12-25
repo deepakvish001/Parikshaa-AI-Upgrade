@@ -12,6 +12,9 @@
 #   saw      - long rising and falling runs of random lengths up to n / 2
 #   zigzag   - up, down, up, down, ...
 #   plateau  - rising runs with flat steps (equal neighbours inside a slope)
+#   steps    - long falling and rising runs with equal neighbours inside them (catches carrying the
+#              count across a tie)
+#   cliff    - short rises, each followed by a long fall (the peak needs the larger of its 2 sides)
 import random
 import sys
 
@@ -65,6 +68,25 @@ elif mode == "plateau":
         if rng.random() < 0.7:
             v = min(V, v + rng.randint(1, 3))
         m.append(v)
+elif mode == "steps":
+    m = []
+    v = V // 2
+    d = rng.choice([1, -1])
+    while len(m) < n:
+        for _ in range(rng.randint(2, max(2, n // 100))):
+            if rng.random() < 0.7:
+                v = max(0, min(V, v + d))
+            m.append(v)
+        d = -d
+    m = m[:n]
+elif mode == "cliff":
+    m = []
+    while len(m) < n:
+        up = rng.randint(2, 6)
+        down = rng.randint(20, 200)
+        m.extend(range(up))
+        m.extend(range(down, 0, -1))
+    m = [min(V, x) for x in m[:n]]
 else:
     raise SystemExit("unknown mode " + mode)
 

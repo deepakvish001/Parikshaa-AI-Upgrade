@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-turn-variable-idle-partner",
+  "version": 1,
+  "title": "A turn variable and an idle partner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "critical-section",
+      "progress",
+      "strict-alternation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Two threads share `turn`, which starts at 0. Thread `i` (0 or 1) repeats this loop (assume reads and writes happen in program order):\n\n```c\nwhile (turn != i) { }   /* wait */\ncritical_section();\nturn = 1 - i;\nother_work();\n```\n\nThread 1 has a very long `other_work()` and is busy in it. Thread 0 has just left the critical section, finished its short `other_work()`, and wants to enter again. What is true?",
+  "options": [
+    "It enters at once, because nobody is inside the section",
+    "Both threads can now be inside, so mutual exclusion is broken",
+    "It waits although the section is free, so progress is broken",
+    "It waits for ever even if thread 1 returns, so this is a deadlock"
+  ],
+  "correct": 2,
+  "explanation": "On leaving, thread 0 set `turn = 1`. Only thread 1 can set it back to 0, and only after using the critical section. Thread 1 is not even trying to enter, yet thread 0 spins on `turn != 0` while the section is empty. A thread that does not want the section is blocking one that does: that breaks progress.\n\nThe code forces strict alternation 0, 1, 0, 1.\n\n\"It enters at once\" ignores that the loop tests `turn`, not whether the section is empty. Mutual exclusion holds, because `turn` has one value and only that thread passes. It is not a deadlock: once thread 1 comes back, uses the section and sets `turn = 0`, thread 0 goes on.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "judged by who is inside and ignored the value of turn"
+    },
+    {
+      "option": 1,
+      "mistake": "thought a long other_work lets turn be ignored"
+    },
+    {
+      "option": 3,
+      "mistake": "forgot that thread 1 sets turn back to 0 after its next visit"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "What does strict alternation with one `turn` variable break?",
+    "back": "Progress: a thread that does not want to enter can hold up one that does."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Turn variable aur khali baitha saathi",
+      "stem": "Do threads `turn` share karte hain, jo 0 se shuru hota hai. Thread `i` (0 ya 1) ye loop dohrata hai (maano reads aur writes program order me hote hain):\n\n```c\nwhile (turn != i) { }   /* wait */\ncritical_section();\nturn = 1 - i;\nother_work();\n```\n\nThread 1 ka `other_work()` bahut lamba hai aur wo usi me laga hai. Thread 0 abhi critical section se nikla, apna chhota `other_work()` khatam kiya, aur phir andar aana chahta hai. Kya sahi hai?",
+      "options": [
+        "Wo turant andar jata hai, kyunki section me koi nahi hai",
+        "Ab dono threads andar ho sakte hain, to mutual exclusion toot gayi",
+        "Section khali hone par bhi wo rukta hai, to progress toot gayi",
+        "Thread 1 lautne par bhi wo hamesha rukega, to ye deadlock hai"
+      ],
+      "explanation": "Nikalte waqt thread 0 ne `turn = 1` kiya. Ise wapas 0 sirf thread 1 kar sakta hai, aur wo bhi critical section use karne ke baad. Thread 1 andar aane ki koshish bhi nahi kar raha, phir bhi thread 0 khali section ke saamne `turn != 0` par ghoom raha hai. Jise section nahi chahiye wo chahne wale ko rok raha hai: progress toot gayi.\n\nYe code sakht baari 0, 1, 0, 1 thopta hai.\n\n\"It enters at once\" bhoolta hai ki loop `turn` check karta hai, section khali hai ya nahi ye nahi. Mutual exclusion theek hai, kyunki `turn` ki ek hi value hoti hai aur wahi thread aage jata hai. Ye deadlock nahi hai: thread 1 lautkar section use karke `turn = 0` karega to thread 0 chal padega.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "andar kaun hai ye dekha aur turn ki value bhool gaye"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki lamba other_work hone se turn ka asar khatam ho jata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "bhool gaye ki thread 1 apni agli visit ke baad turn ko 0 kar dega"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek `turn` variable wali strict alternation kya todti hai?",
+        "back": "Progress: jise andar nahi aana wo aane wale ko rok sakta hai."
+      }
+    }
+  }
+}

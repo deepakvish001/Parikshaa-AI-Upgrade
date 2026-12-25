@@ -1,0 +1,591 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-button-panel-of-functions",
+  "version": 1,
+  "title": "The panel of buttons",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "lambdas"
+    ],
+    "patterns": [
+      "std-function",
+      "functors",
+      "function-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a command table of callable objects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 16
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `q` and the starting value `v`. Then `q` lines follow, one command each: `add b x`, `mul b x`, `neg b`, `count b`, `clear b`, `copy a b`, `press b`, `save` or `restore`.",
+  "output_format": "For every `press` print the new `v`, or `empty`. At the end print `final` and `v`.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ v, x ≤ 1000002`\n- `1 ≤ a, b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000002
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000002
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `press` command only the `final` line is printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wraps-on-copy.cpp"
+      },
+      "expect": "TLE",
+      "why": "Copying wraps the old action in one more lambda, so the chains grow and every copy and press gets slower."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-counter-for-all.cpp"
+      },
+      "expect": "WA",
+      "why": "The counter is static, so all counting buttons and their copies share one count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-presses-empty-button.cpp"
+      },
+      "expect": "RE",
+      "why": "Calls an empty std::function, which throws bad_function_call."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-clear-does-nothing-action.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts an action that changes nothing instead of emptying the button."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-restore-merges.cpp"
+      },
+      "expect": "WA",
+      "why": "Restore only brings back buttons that were filled at the save, so newer buttons stay."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 7 5\nadd 1 4\npress 1\ncount 2\npress 2\ncopy 2 1\npress 1\npress 2\n",
+          "expected": "9\n10\n12\n14\nfinal 14\n",
+          "explanation": "Button 1 adds 4, giving 9. The counter adds 1. Its copy on button 1 already counted one press, so it adds 2; button 2 then also adds 2."
+        },
+        {
+          "input": "2 5 3\npress 1\nneg 1\npress 1\nclear 1\npress 1\n",
+          "expected": "empty\n1000000\nempty\nfinal 1000000\n",
+          "explanation": "The button is empty at first and again after `clear`. In between, `neg` turns 3 into 1000000."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\npress 1\n",
+          "note": "one press on an empty button"
+        },
+        {
+          "input": "1 1 7\nsave\n",
+          "note": "no press at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100 3 1000002\nmul 100 1000002\npress 100\npress 100\n",
+          "note": "largest value and factor"
+        },
+        {
+          "input": "1 4 1000002\nadd 1 1000002\npress 1\nneg 1\npress 1\n",
+          "note": "add wraps past the modulus"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 1\nadd 2 5\ncopy 1 2\npress 2\npress 1\n",
+          "note": "copy of an empty button empties the target"
+        },
+        {
+          "input": "1 5 0\ncount 1\npress 1\ncopy 1 1\npress 1\npress 1\n",
+          "note": "copy to itself keeps the counter"
+        },
+        {
+          "input": "2 4 9\nadd 1 1\nrestore\npress 1\npress 2\n",
+          "note": "restore before any save"
+        },
+        {
+          "input": "3 10 0\ncount 1\npress 1\nsave\npress 1\npress 1\nadd 2 7\nrestore\npress 1\npress 2\npress 3\n",
+          "note": "restore brings the counter back and empties newer buttons"
+        },
+        {
+          "input": "1 5 0\ncount 1\npress 1\npress 1\ncount 1\npress 1\n",
+          "note": "setting count again restarts it"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4 5\npress 1\npress 2\npress 3\npress 3\n",
+          "note": "only empty lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          15,
+          "counts"
+        ],
+        [
+          5,
+          3,
+          15,
+          "counts"
+        ],
+        [
+          6,
+          4,
+          20,
+          "counts"
+        ],
+        [
+          7,
+          2,
+          15,
+          "state"
+        ],
+        [
+          8,
+          3,
+          20,
+          "state"
+        ],
+        [
+          9,
+          4,
+          25,
+          "state"
+        ],
+        [
+          10,
+          2,
+          20,
+          "saves"
+        ],
+        [
+          11,
+          3,
+          30,
+          "saves"
+        ],
+        [
+          12,
+          1,
+          10,
+          "presses"
+        ],
+        [
+          13,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          40,
+          "counts"
+        ],
+        [
+          16,
+          3,
+          40,
+          "state"
+        ],
+        [
+          17,
+          2,
+          30,
+          "saves"
+        ],
+        [
+          18,
+          1,
+          20,
+          "mix"
+        ],
+        [
+          19,
+          6,
+          50,
+          "mix"
+        ],
+        [
+          20,
+          4,
+          50,
+          "counts"
+        ],
+        [
+          21,
+          4,
+          50,
+          "state"
+        ],
+        [
+          22,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          23,
+          8,
+          60,
+          "mix"
+        ],
+        [
+          24,
+          5,
+          60,
+          "saves"
+        ],
+        [
+          25,
+          3,
+          25,
+          "mix"
+        ],
+        [
+          26,
+          7,
+          70,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          60000,
+          "mix"
+        ],
+        [
+          42,
+          100,
+          60000,
+          "counts"
+        ],
+        [
+          43,
+          100,
+          60000,
+          "state"
+        ],
+        [
+          44,
+          100,
+          60000,
+          "saves"
+        ],
+        [
+          45,
+          100,
+          60000,
+          "presses"
+        ],
+        [
+          46,
+          2,
+          60000,
+          "mix"
+        ],
+        [
+          47,
+          100,
+          59999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2,
+          60000,
+          "pingpong"
+        ],
+        [
+          52,
+          2,
+          59000,
+          "pingpong"
+        ],
+        [
+          53,
+          3,
+          60000,
+          "pingpong"
+        ],
+        [
+          54,
+          2,
+          58000,
+          "pingpong"
+        ],
+        [
+          55,
+          4,
+          57000,
+          "pingpong"
+        ],
+        [
+          56,
+          2,
+          56000,
+          "pingpong"
+        ],
+        [
+          57,
+          5,
+          60000,
+          "pingpong"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All actions have the same shape: a number goes in, a number comes out. One type can hold any of them.",
+    "`std::function<long long(long long)>` holds a lambda, a function pointer or an object with `operator()`, and it can be empty.",
+    "Keep the counter inside the callable. Then assigning a button, or the whole vector, copies the counter too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Wrap the copied button in a new lambda that calls the old one; chains of copies grow longer with every copy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a vector of std::function; assignment copies the callable with its state, so copy, save and restore are plain assignments."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What can a `std::function` hold, and what happens when you copy it?",
+    "back": "A lambda, a function pointer or a functor with the right signature, or nothing. A copy copies the stored object with its captured state. Calling an empty one throws `bad_function_call`."
+  },
+  "related": [
+    "cpp-lambda-that-keeps-tally",
+    "cpp-discounts-built-on-the-fly",
+    "cpp-running-total-passbook"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Buttons wala panel",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `q` aur shuru ki value `v` hai. Phir `q` lines, har ek mein ek command: `add b x`, `mul b x`, `neg b`, `count b`, `clear b`, `copy a b`, `press b`, `save` ya `restore`.",
+      "output_format": "Har `press` par nayi `v` print karo, ya `empty`. Aakhir mein `final` aur `v` print karo.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ v, x ≤ 1000002`\n- `1 ≤ a, b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Koi `press` na ho to sirf `final` wali line print hoti hai."
+      },
+      "hints": [
+        "Saare actions ki shakal ek hai: ek number andar, ek number bahar. Ek hi type inme se koi bhi rakh sakta hai.",
+        "`std::function<long long(long long)>` lambda, function pointer ya `operator()` wala object rakhta hai, aur khali bhi ho sakta hai.",
+        "Counter ko callable ke andar rakho. Phir button assign karna, ya poora vector, counter bhi copy karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Copy kiye button ko nayi lambda mein lapeto jo purane ko call kare; copies ki chain har copy ke saath lambi hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "std::function ka vector rakho; assignment callable ko state samet copy karta hai, isliye copy, save aur restore seedhe assignment hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Button 1 4 jodta hai, 9 banta hai. Counter 1 jodta hai. Button 1 par uski copy ek press gin chuki hai, to 2 jodti hai; phir button 2 bhi 2 jodta hai."
+            },
+            {
+              "explanation": "Button pehle khali hai aur `clear` ke baad phir khali. Beech mein `neg` 3 ko 1000000 banata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`std::function` mein kya rakh sakte hain, aur use copy karne par kya hota hai?",
+        "back": "Sahi signature wali lambda, function pointer ya functor, ya kuch nahi. Copy mein andar ka object captured state samet copy hota hai. Khali wale ko call karne par `bad_function_call` throw hota hai."
+      }
+    }
+  }
+}

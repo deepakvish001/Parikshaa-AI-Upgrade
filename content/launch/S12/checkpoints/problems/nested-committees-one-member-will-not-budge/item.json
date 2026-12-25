@@ -1,0 +1,710 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "nested-committees-one-member-will-not-budge",
+  "version": 1,
+  "title": "One member will not change the vote",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "trees",
+      "dp",
+      "greedy"
+    ],
+    "patterns": [
+      "threshold-gate-tree",
+      "k-smallest-children",
+      "rerooting-function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of nested committees voting on a motion, with our own numbers and tests; the fewest changes to flip a tree of threshold votes is a classic tree DP idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `motion`, without spaces.",
+  "output_format": "On the first line print the result (`0` or `1`) and the fewest changes. On the second line print one number for every member, in the order the members are written.",
+  "constraints": "- `1 ≤ length of motion ≤ 300000`\n- at most `50000` members\n- `1 ≤ k ≤` the number of items of that committee; every committee has at least one item",
+  "constraints_structured": [
+    {
+      "name": "motion",
+      "type": "string",
+      "min": 1,
+      "max": 300000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one member, so both lines are printed.",
+    "no_answer": "Print -1 for a member whose refusal makes the opposite result impossible.",
+    "ties": "Only the number of changes is printed, so equal choices do not matter."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-items-not-cheapest.py"
+      },
+      "expect": "WA",
+      "why": "Changes the first suitable items as written instead of the cheapest ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spare-only-nearest.py"
+      },
+      "expect": "WA",
+      "why": "Uses the spare item of the nearest committee only and forgets that a committee higher up may offer something cheaper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-spare-item.py"
+      },
+      "expect": "WA",
+      "why": "Never looks for a replacement, so a refusing member who was needed is always reported as impossible."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-solve-again-per-member.py"
+      },
+      "expect": "TLE",
+      "why": "Solves the whole motion again for every refusing member, which is billions of steps for 50000 members."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2(1,0,2(0,0))\n",
+          "expected": "0 1\n1 2 1 1\n",
+          "explanation": "The result is no. Changing the second member is enough. If that member refuses, both members of the small committee must change, which is 2."
+        },
+        {
+          "input": "2(0,0)\n",
+          "expected": "0 2\n-1 -1\n",
+          "explanation": "Both members must change. If either of them refuses, the committee can never say yes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "one member alone, no committee"
+        },
+        {
+          "input": "1(1)\n",
+          "note": "one member inside a committee"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1(0,0)\n",
+          "note": "one of two is enough"
+        },
+        {
+          "input": "2(1,1)\n",
+          "note": "both yes, one change flips"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1(2(0,0,0,0),0)\n",
+          "note": "a cheaper spare higher up than nearby"
+        },
+        {
+          "input": "1(3(0,0,0),0,2(0,0))\n",
+          "note": "the first items are not the cheapest"
+        },
+        {
+          "input": "10(0,0,0,0,0,0,0,0,0,0,1)\n",
+          "note": "thresholds with two digits"
+        },
+        {
+          "input": "1(1(1(1(1(0)))))\n",
+          "note": "a deep line of single item committees"
+        },
+        {
+          "input": "1(2(0,2(0,0),1(0,0,0)),3(0,0,0))\n",
+          "note": "the spare must be compared at two levels"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3(3(0,0,0),2(0,0),0)\n",
+          "note": "every answer is minus one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "random"
+        ],
+        [
+          3,
+          4,
+          "random"
+        ],
+        [
+          4,
+          5,
+          "random"
+        ],
+        [
+          5,
+          6,
+          "random"
+        ],
+        [
+          6,
+          7,
+          "random"
+        ],
+        [
+          7,
+          8,
+          "random"
+        ],
+        [
+          8,
+          9,
+          "random"
+        ],
+        [
+          9,
+          10,
+          "random"
+        ],
+        [
+          10,
+          11,
+          "random"
+        ],
+        [
+          11,
+          8,
+          "yes"
+        ],
+        [
+          12,
+          10,
+          "yes"
+        ],
+        [
+          13,
+          8,
+          "no"
+        ],
+        [
+          14,
+          10,
+          "no"
+        ],
+        [
+          15,
+          9,
+          "major"
+        ],
+        [
+          16,
+          11,
+          "major"
+        ],
+        [
+          17,
+          7,
+          "unanimous"
+        ],
+        [
+          18,
+          10,
+          "unanimous"
+        ],
+        [
+          19,
+          7,
+          "any"
+        ],
+        [
+          20,
+          10,
+          "any"
+        ],
+        [
+          21,
+          5,
+          "wide"
+        ],
+        [
+          22,
+          9,
+          "wide"
+        ],
+        [
+          23,
+          7,
+          "chain"
+        ],
+        [
+          24,
+          10,
+          "chain"
+        ],
+        [
+          25,
+          8,
+          "chainspare"
+        ],
+        [
+          26,
+          11,
+          "chainspare"
+        ],
+        [
+          27,
+          9,
+          "comb"
+        ],
+        [
+          28,
+          11,
+          "comb"
+        ],
+        [
+          29,
+          9,
+          "twolevel"
+        ],
+        [
+          30,
+          12,
+          "twolevel"
+        ],
+        [
+          31,
+          12,
+          "random"
+        ],
+        [
+          32,
+          12,
+          "major"
+        ],
+        [
+          33,
+          11,
+          "twolevel"
+        ],
+        [
+          34,
+          12,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random"
+        ],
+        [
+          42,
+          50000,
+          "major"
+        ],
+        [
+          43,
+          30000,
+          "yes"
+        ],
+        [
+          44,
+          40000,
+          "unanimous"
+        ],
+        [
+          45,
+          40000,
+          "any"
+        ],
+        [
+          46,
+          45000,
+          "comb"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "chain"
+        ],
+        [
+          52,
+          30000,
+          "chainspare"
+        ],
+        [
+          53,
+          50000,
+          "wide"
+        ],
+        [
+          54,
+          50000,
+          "twolevel"
+        ],
+        [
+          55,
+          50000,
+          "no"
+        ],
+        [
+          56,
+          25000,
+          "comb"
+        ],
+        [
+          57,
+          50000,
+          "yes"
+        ],
+        [
+          58,
+          49999,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To change a committee's vote, only items that now vote the same way as the committee are worth changing. How many of them, and which?",
+    "The cost of a committee is the sum of the few cheapest of those items. If one item gets dearer, only the next cheapest one can replace it.",
+    "Going down the tree, keep for each item the outer answer as a function of its cost x. It always has the form min(x, T) + C."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^m · m · len), m members",
+      "space": "O(2^m)",
+      "summary": "Try every set of members to change, evaluate the whole motion again, and keep the smallest set that flips it, with and without each member."
+    },
+    {
+      "name": "optimal",
+      "time": "O(len + m log m)",
+      "space": "O(len)",
+      "summary": "Bottom up, find each item's vote and cost. Top down, carry the pair (T, C) that turns a new cost of an item into the new cost of the whole motion."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "nested-committees-one-member-w-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Items are numbered in the order written, with the outer committee as item 0. The pair for each item is passed down from its committee.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "c",
+          "cost",
+          "limit",
+          "plus",
+          "spare"
+        ],
+        "steps": {
+          "chosen": {
+            "caption": "Item {c} is one of the changes of committee {v}. If it costs x, the motion costs min(x, {limit[c]}) + {plus[c]}.",
+            "focus": {
+              "layer": "plus",
+              "at": "c"
+            }
+          },
+          "free": {
+            "caption": "Item {c} is not used by committee {v}, so locking inside it changes nothing: the answer stays {plus[c]}.",
+            "focus": {
+              "layer": "plus",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "The result, the fewest changes and the answer for every member are now known."
+        },
+        "view": [
+          {
+            "id": "cost",
+            "layer": "array",
+            "label": "changes needed to flip each item",
+            "value": "cost"
+          },
+          {
+            "id": "plus",
+            "layer": "array",
+            "label": "fixed part C of each item",
+            "value": "plus"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A tree of \"at least k of these\" votes. For each member: the cost to flip the root if that member is frozen?",
+    "back": "Cost of a node = sum of its cheapest few same-vote children. Passing down, the root cost as a function of a child's cost x is min(x,T)+C: a chosen child can be replaced by the next cheapest. O(n log n)."
+  },
+  "related": [
+    "handshakes-big",
+    "equal-sum-one-swap",
+    "chessboard-squares-big",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek member apna vote nahi badlega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `motion`, bina spaces ke.",
+      "output_format": "Pehli line me result (`0` ya `1`) aur sabse kam badlav print karo. Doosri line me har member ke liye ek number, usi kram me jisme members likhe hain.",
+      "constraints": "- `1 ≤ length of motion ≤ 300000`\n- zyada se zyada `50000` members\n- `1 ≤ k ≤` us committee ke items ki ginti; har committee me kam se kam ek item hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek member hamesha hota hai, to dono lines print hoti hain.",
+        "no_answer": "Jis member ke mana karne se ulta result namumkin ho jaaye uske liye -1 print karo.",
+        "ties": "Sirf badlav ki ginti print hoti hai, to barabar choices se fark nahi padta."
+      },
+      "hints": [
+        "Committee ka vote badalne ke liye sirf wahi items badalne layak hain jo abhi committee jaisa vote dete hain. Kitne, aur kaunse?",
+        "Committee ki cost un items me se kuch sabse saston ka jod hai. Ek item mehenga ho to sirf agla sabse sasta uski jagah le sakta hai.",
+        "Tree me neeche jaate hue har item ke liye bahari jawab ko uski cost x ka function rakho. Uska roop hamesha min(x, T) + C hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Badalne wale members ka har set try karo, poora motion dobara evaluate karo, aur har member ke saath aur bina sabse chhota set rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Neeche se upar har item ka vote aur cost nikaalo. Upar se neeche pair (T, C) le jaao jo item ki nayi cost ko poore motion ki nayi cost banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Result no hai. Doosra member badalna kaafi hai. Agar wo mana kare to chhoti committee ke dono members badalne padenge, yaani 2."
+            },
+            {
+              "explanation": "Dono members ko badalna padega. Koi bhi mana kare to committee kabhi yes nahi bol sakti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "nested-committees-one-member-w-run",
+          "alt": "Pehla sample. Items likhe gaye kram me number hote hain, bahari committee item 0 hai. Har item ka pair uski committee se neeche aata hai.",
+          "data": {
+            "steps": {
+              "chosen": {
+                "caption": "Item {c} committee {v} ke badlavon me hai. Uski cost x ho to motion ki cost min(x, {limit[c]}) + {plus[c]} hai."
+              },
+              "free": {
+                "caption": "Item {c} ko committee {v} use nahi karti, to uske andar lock se kuch nahi badalta: jawab {plus[c]} hi rehta hai."
+              }
+            },
+            "end": {
+              "caption": "Result, sabse kam badlav aur har member ka jawab ab pata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "\"In me se kam se kam k\" wale votes ka tree. Har member ke liye: wo freeze ho to root flip karne ki cost?",
+        "back": "Node ki cost = same vote wale sabse saste kuch children ka jod. Neeche jaate hue child ki cost x ka function min(x,T)+C hota hai: chosen child ki jagah agla sabse sasta aa sakta hai. O(n log n)."
+      }
+    }
+  }
+}

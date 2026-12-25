@@ -219,15 +219,22 @@ async function dsa(original: DsaItem, runner: Runner, out: GateOutcome, mode: Ga
   // The tests: literal ones as given, generated ones from their generator.
   const tests: { id: string; group: string; hidden: boolean; brute: boolean; input: string; given?: string; explanation?: string }[] = [];
   const asks: { gen: string; id: string; input: string; at: number }[] = [];
+  // A group may come in parts (one held to the brute force, one too large for it): numbered on from part to part, as an
+  // id is unique in a problem.
+  const numbered = new Map<string, number>();
+  const nextId = (group: string): string => {
+    const n = (numbered.get(group) ?? 0) + 1;
+    numbered.set(group, n);
+    return `${group}-${n}`;
+  };
   for (const g of item.test_plan) {
-    let n = 0;
     const brute = bruteHeldTo(g);
     for (const t of g.tests ?? []) {
-      tests.push({ id: `${g.group}-${++n}`, group: g.group, hidden: g.hidden, brute, input: t.input, ...(t.expected === undefined ? {} : { given: t.expected }), ...(t.explanation === undefined ? {} : { explanation: t.explanation }) });
+      tests.push({ id: nextId(g.group), group: g.group, hidden: g.hidden, brute, input: t.input, ...(t.expected === undefined ? {} : { given: t.expected }), ...(t.explanation === undefined ? {} : { explanation: t.explanation }) });
     }
     if (g.gen !== undefined) {
       for (const args of g.args ?? []) {
-        const id = `${g.group}-${++n}`;
+        const id = nextId(g.group);
         asks.push({ gen: g.gen, id, input: `${args.join(" ")}\n`, at: tests.length });
         tests.push({ id, group: g.group, hidden: g.hidden, brute, input: "" });
       }

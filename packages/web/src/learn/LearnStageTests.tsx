@@ -2,9 +2,9 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type React
 import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query";
 import { Empty, FocusBar, Meter, Ring } from "@parikshaa/brand/kit";
 import { Dialog } from "@parikshaa/brand/ui";
-import type { StageTestProblem, StageTestRepairChapter, StageTestResult, StageTestRow, StageTestStage } from "@parikshaa/core/browser";
+import type { StageTestKind, StageTestProblem, StageTestRepairChapter, StageTestResult, StageTestRow, StageTestStage } from "@parikshaa/core/browser";
 import { ApiError } from "../api.ts";
-import { attemptPath, isOff, minutesWords, plural, StageTestsApi, testPath, tookWords, useAttempt, useStageTests, type Attempt, type TestList } from "./api-stage-tests.ts";
+import { attemptPath, isOff, minutesWords, plural, rowOf, StageTestsApi, testPath, tookWords, useAttempt, useStageTests, type Attempt, type TestList } from "./api-stage-tests.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Failed, learnKey, Loading, Offline, useLearnConfig, useLearnData, useOnline, waitingForNetwork } from "./data.tsx";
 import { useDifficultyHidden } from "./hidden-tags.ts";
@@ -16,7 +16,7 @@ import { TestRow } from "./stage-test-parts.tsx";
 import { chosenCodeLang } from "./code-language.ts";
 import { codeLangOf } from "./catalog-id.ts";
 import { courseFromAddress } from "./launch.ts";
-import { keepTestLang, keptTestLang, submitKey, TestWorkScope, typedInTest, type TestWork } from "./test-work.ts";
+import { keepTestLang, keptTest, keptTestLang, submitKey, TestWorkScope, typedInTest, type TestWork } from "./test-work.ts";
 import { langOf, useTextLang } from "./text-lang.ts";
 import "./learn-stage-tests.css";
 
@@ -35,6 +35,9 @@ import "./learn-stage-tests.css";
  *
  * The clock is the server's: a page counts down to its end by its time, a reload or a closed tab changes nothing, and
  * the test is over when the server says so. The page then goes to the result by itself and says why.
+ *
+ * A practice contest (DSA-CP.md §10) has the same start, attempt and result, in a contest's words: no pass, but a mark to
+ * aim for, and no stage that waits for it. Its list is on the Contests page (PracticeContests.tsx).
  */
 
 const Workspace = fromChunk(CHUNKS.workspace, (m) => m.Workspace);
@@ -89,6 +92,11 @@ const Left = icon("chevron-left", <path d="m15 18-6-6 6-6" />);
 const Right = icon("chevron-right", <path d="m9 18 6-6-6-6" />);
 
 const TITLE = STAGE_TESTS_SCREEN.title[0];
+const CONTEST_TITLE = "Practice contest";
+/** The contests whose id says that they are for a team (the curriculum's, checkpoints.json). */
+const TEAM = /^contest-team-/;
+/** By an address alone, before or without its row. */
+const kindOf = (id: string): StageTestKind => (id.startsWith("contest-") ? "contest" : "test");
 const NOTHING = () => undefined;
 
 /** The page for an address below `stage-tests` (`sub`: what follows it). */
@@ -111,17 +119,26 @@ function Page({ title, children }: { readonly title: string; readonly children: 
   );
 }
 
-const AllTests = ({ primary = false }: { readonly primary?: boolean }) => (
-  <ScreenLink to="stage-tests" className={primary ? "ln-btn ln-btn-pri" : "ln-btn"}>
-    See every stage test
+const AllTests = ({ kind = "test", primary = false }: { readonly kind?: StageTestKind; readonly primary?: boolean }) => (
+  <ScreenLink to={kind === "contest" ? "contests" : "stage-tests"} className={primary ? "ln-btn ln-btn-pri" : "ln-btn"}>
+    {kind === "contest" ? "See every contest" : "See every stage test"}
   </ScreenLink>
 );
 
-const NotHere = () => (
-  <Page title={TITLE}>
-    <Empty icon={<Timer />} title="No stage test at this address" body="It may have been taken down, or the link has a typo. An attempt opens only for the learner who took it." action={<AllTests primary />} />
+const NotHere = ({ kind = "test" }: { readonly kind?: StageTestKind }) => (
+  <Page title={kind === "contest" ? CONTEST_TITLE : TITLE}>
+    <Empty
+      icon={<Timer />}
+      title={kind === "contest" ? "No practice contest at this address" : "No stage test at this address"}
+      body="It may have been taken down, or the link has a typo. An attempt opens only for the learner who took it."
+      action={<AllTests kind={kind} primary />}
+    />
   </Page>
 );
+
+/** "Stage S3 test", "Practice contest · Stage S3": the line above the title. */
+const kicker = (kind: StageTestKind, stage: string | null): string =>
+  kind === "contest" ? `Practice contest${stage === null ? "" : ` · Stage ${stage}`}` : stage === null ? "Stage test" : `Stage ${stage} test`;
 
 /**
  * What a read that has nothing to show yet says: waiting for the network, on its way, off, not there, or failed. `next`:
@@ -129,13 +146,15 @@ const NotHere = () => (
  */
 function Before({ query, shape = "list", next }: { readonly query: ReturnType<typeof useStageTests> | ReturnType<typeof useAttempt>; readonly shape?: "list" | "workspace" | "doc"; readonly next?: string }) {
   const { signedIn } = useLearnData();
+  const { site } = useLearn();
+  const it = keptTest(site)?.kind ?? "test";
   if (next !== undefined && !signedIn) {
     return (
       <Page title={TITLE}>
         <Empty
           icon={<Lock />}
-          title="Sign in to go on with your test"
-          body="You are signed out here. A running test's clock does not stop, and your code is safe on this device."
+          title={`Sign in to go on with your ${it}`}
+          body={`You are signed out here. A running ${it}'s clock does not stop, and your code is safe on this device.`}
           action={<SignIn next={next}>Sign in</SignIn>}
         />
       </Page>
@@ -154,7 +173,7 @@ function Before({ query, shape = "list", next }: { readonly query: ReturnType<ty
       <Page title={TITLE}>
         <Empty
           icon={<Timer />}
-          title="Stage tests are not on here"
+          title="Stage tests and practice contests are not on here"
           body="This site has them switched off for now. The course and its problems are open as always."
           action={
             <ScreenLink to="courses" className="ln-btn ln-btn-pri">
@@ -174,13 +193,13 @@ function Before({ query, shape = "list", next }: { readonly query: ReturnType<ty
 }
 
 /** The page's own name in the tab and the crumbs. */
-function useTitle(title: string | undefined): void {
+function useTitle(title: string | undefined, kind: StageTestKind = "test"): void {
   const { setTitle } = useLearn();
   useEffect(() => {
     if (title === undefined || setTitle === undefined) return;
-    setTitle(title);
+    setTitle(title, kind === "contest" ? "contests" : undefined);
     return () => setTitle(null);
-  }, [title, setTitle]);
+  }, [title, kind, setTitle]);
 }
 
 const SignIn = ({ next, children }: { readonly next: string; readonly children: ReactNode }) => (
@@ -211,7 +230,7 @@ function TestsPage() {
         </p>
       )}
       {running === null ? null : (
-        <section className="ln-card lst-now" aria-label="Your test under way">
+        <section className="ln-card lst-now" aria-label={`Your ${running.kind} under way`}>
           <p className="ln-grow">
             <b data-content>{running.title}</b> is running. Its clock does not stop.
           </p>
@@ -260,11 +279,11 @@ function Stage({ stage, running }: { readonly stage: StageTestStage; readonly ru
 /* ---------------- before the clock starts ---------------- */
 
 /** What a refused start says, in the learner's words; null for anything else. */
-function refusedStart(error: unknown): string | null {
+function refusedStart(error: unknown, it: StageTestKind): string | null {
   if (!(error instanceof ApiError)) return null;
-  if (error.code === "email_not_verified") return "Confirm your email address first: the link is in your inbox. Then start the test.";
-  if (error.status === 429) return "You have started and ended tests many times in a few minutes. Wait ten minutes, then try again.";
-  if (error.status === 404) return "This test cannot be started just now. It may have been taken down.";
+  if (error.code === "email_not_verified") return `Confirm your email address first: the link is in your inbox. Then start the ${it}.`;
+  if (error.status === 429) return "You have started and ended tests or contests many times in a few minutes. Wait ten minutes, then try again.";
+  if (error.status === 404) return `This ${it} cannot be started just now. It may have been taken down.`;
   return null;
 }
 
@@ -275,9 +294,8 @@ function StartPage({ id }: { readonly id: string }) {
   const online = useOnline();
   const queryClient = useQueryClient();
   const query = useStageTests();
-  const stage = query.data?.stages.find((s) => s.stageTests.some((row) => row.id === id));
-  const row = stage?.stageTests.find((r) => r.id === id);
-  useTitle(row?.title);
+  const found = rowOf(query.data, id);
+  useTitle(found?.row.title, found?.row.kind);
   // Opened from a course (`?course=`), its problems open in that one's code language; else in the learner's own, or the last test's.
   const [course] = useState(courseFromAddress);
   const lang = codeLangOf(course) ?? chosenCodeLang() ?? keptTestLang(site);
@@ -288,14 +306,17 @@ function StartPage({ id }: { readonly id: string }) {
       queryClient.setQueryData(learnKey(site, "stage-tests", "attempt", attempt.id, textLang, token), attempt);
       go(attemptPath(attempt.id));
       // Started elsewhere meanwhile: one test at a time, so the server answers that one.
-      if (attempt.testId !== id) notify({ tone: "info", text: "You already have a test running, so here it is. Finish it before you start another." });
+      if (attempt.testId !== id) notify({ tone: "info", text: `You already have a ${attempt.kind} running, so here it is. Finish it before you start another.` });
       await queryClient.invalidateQueries({ queryKey: learnKey(site, "stage-tests"), predicate: (q) => q.queryKey[3] !== "attempt" });
     },
   });
   if (query.data === undefined) return <Before query={query} />;
-  if (stage === undefined || row === undefined) return <NotHere />;
+  if (found === null) return <NotHere kind={kindOf(id)} />;
+  const { stage, row } = found;
+  const it = row.kind;
+  const contest = it === "contest";
   const running = query.data.running;
-  const why = refusedStart(start.error);
+  const why = refusedStart(start.error, it);
   const again = row.attempts > 0;
   // Every set has been taken, so the next one's problems are not new to them.
   const met = again && row.attempts >= row.sets;
@@ -303,31 +324,34 @@ function StartPage({ id }: { readonly id: string }) {
     <div className="ln-stack lst-page lst-start">
       {online ? null : <Offline />}
       <header className="lst-head">
-        <p className="ln-eyebrow">{stage.stage === null ? "Stage test" : `Stage ${stage.stage} test`}</p>
+        <p className="ln-eyebrow">{kicker(it, stage.stage)}</p>
         <h1 className="ln-page-h1" data-content lang={langOf(row.textLanguage)}>
           {row.title}
         </h1>
+        {contest && TEAM.test(id) ? <p className="lst-lede">Made for a team of three on one computer. You can also take it alone.</p> : null}
         {row.last === null ? null : <SoFar row={row} />}
       </header>
       <dl className="lst-facts">
         <Fact name="on one clock" value={minutesWords(row.minutes)} />
         <Fact name={`${met ? "" : "new "}${row.problems === 1 ? "problem" : "problems"}`} value={String(row.problems)} />
-        <Fact name="solved to pass" value={`${row.need} of ${row.problems}`} />
+        <Fact name={contest ? "to aim for" : "solved to pass"} value={`${row.need} of ${row.problems}`} />
       </dl>
       <ul className="lst-rules">
         <Rule icon={<Timer />}>The clock starts when you press Start and cannot be paused. Closing the page does not stop it, and an answer sent after the end does not count.</Rule>
         <Rule icon={<Send />}>Only what you submit counts. Code you typed but did not submit is not sent for you when the time is up.</Rule>
-        <Rule icon={<Lock />}>Hints, editorials, notes, discussion and Sahayak are closed until the test is over. Run and Submit work as in any problem, as often as you like.</Rule>
+        <Rule icon={<Lock />}>Hints, editorials, notes, discussion and Sahayak are closed until the {it} is over. Run and Submit work as in any problem, as often as you like.</Rule>
         <Rule icon={<Repeat />}>
           {row.sets < 2
-            ? "You may take it again after it ends, with the same problems."
+            ? again
+              ? "This try has the same problems as the one before."
+              : "You may take it again after it ends, with the same problems."
             : met
               ? "You have taken all of its problem sets, so this try has problems you have met before."
               : again
                 ? "This try has other problems than your last one."
                 : "Not passed? You may take it again, and the retake has other problems."}
         </Rule>
-        <Rule icon={<OnlyYou />}>Only you see the result. The next stage is open to read either way.</Rule>
+        <Rule icon={<OnlyYou />}>{contest ? "Only you see the result. There is no scoreboard and no rating." : "Only you see the result. The next stage is open to read either way."}</Rule>
       </ul>
       {start.isError ? (
         why === null ? (
@@ -339,10 +363,10 @@ function StartPage({ id }: { readonly id: string }) {
         )
       ) : null}
       {running !== null ? (
-        <section className="ln-card lst-now" aria-label="Your test under way">
+        <section className="ln-card lst-now" aria-label={`Your ${running.kind} under way`}>
           <p className="ln-grow">
             {running.testId === id ? (
-              "This test is running. Its clock does not stop."
+              `This ${it} is running. Its clock does not stop.`
             ) : (
               <>
                 <b data-content>{running.title}</b> is running. Finish it before you start this one.
@@ -351,7 +375,7 @@ function StartPage({ id }: { readonly id: string }) {
           </p>
           <Clock at={running} />
           <ScreenLink to={attemptPath(running.attemptId)} className="ln-btn ln-btn-pri">
-            {running.testId === id ? "Go on" : "Go to that test"}
+            {running.testId === id ? "Go on" : `Go to that ${running.kind}`}
           </ScreenLink>
         </section>
       ) : (
@@ -359,12 +383,12 @@ function StartPage({ id }: { readonly id: string }) {
           {signedIn ? (
             <button type="button" className="ln-btn ln-btn-pri ln-btn-lg" disabled={!online || start.isPending} onClick={() => start.mutate()}>
               <Timer aria-hidden="true" />
-              {start.isPending ? "Starting…" : `Start the test: ${minutesWords(row.minutes)}`}
+              {start.isPending ? "Starting…" : `Start the ${it}: ${minutesWords(row.minutes)}`}
             </button>
           ) : (
-            <SignIn next={testPath(id, course)}>Sign in to take the test</SignIn>
+            <SignIn next={testPath(id, course)}>Sign in to take the {it}</SignIn>
           )}
-          <AllTests />
+          <AllTests kind={it} />
         </div>
       )}
     </div>
@@ -375,7 +399,7 @@ function StartPage({ id }: { readonly id: string }) {
 function SoFar({ row }: { readonly row: StageTestRow }) {
   return (
     <p className="lst-lede">
-      {row.passed ? "You have passed this test" : "You have not passed this test yet"}: your best is {row.best!.solved} of {row.best!.total}, in {triesWords(row.attempts)}.{" "}
+      {row.kind === "contest" ? "Your best is" : `${row.passed ? "You have passed this test" : "You have not passed this test yet"}: your best is`} {row.best!.solved} of {row.best!.total}, in {triesWords(row.attempts)}.{" "}
       <ScreenLink to={attemptPath(row.last!.attemptId)}>See your last result</ScreenLink>
     </p>
   );
@@ -415,11 +439,11 @@ function Clock({ at }: { readonly at: Pick<Attempt, "endsAt" | "ahead"> }) {
 }
 
 /** Told politely as 10, 5 and 1 minutes are left: a screen reader is not read the clock each second. */
-function Said({ at }: { readonly at: Pick<Attempt, "endsAt" | "ahead"> }) {
+function Said({ at }: { readonly at: Pick<Attempt, "endsAt" | "ahead" | "kind"> }) {
   const said = useSaid(useLeft(at));
   return (
     <span className="ln-sr" role="status">
-      {said === "" ? "" : `${said} in the test`}
+      {said === "" ? "" : `${said} in the ${at.kind}`}
     </span>
   );
 }
@@ -475,14 +499,14 @@ function useOver(attempt: Attempt | undefined, onOver: (attempt: Attempt) => voi
   }, [attempt]);
 }
 
-const overWords = (attempt: Attempt): string => (attempt.result?.endedBy === "clock" ? "Time is up, so the test ended by itself. Here is your result." : "The test has ended. Here is your result.");
+const overWords = ({ kind, result }: Attempt): string => (result?.endedBy === "clock" ? `Time is up, so the ${kind} ended by itself. Here is your result.` : `The ${kind} has ended. Here is your result.`);
 
 function AttemptPage({ id }: { readonly id: string }) {
   const { notify } = useLearn();
   const query = useAttempt(id);
   const top = useRef<HTMLHeadingElement>(null);
   const attempt = query.data;
-  useTitle(attempt?.title);
+  useTitle(attempt?.title, attempt?.kind);
   useOver(attempt, (over) => {
     // Ended by the learner, the result speaks for itself.
     if (over.result?.endedBy === "clock") notify({ tone: "info", text: overWords(over) });
@@ -512,7 +536,7 @@ function Running({ attempt }: { readonly attempt: Attempt }) {
       {online ? null : <ClockGoesOn />}
       <header className="lst-head lst-head-row">
         <div>
-          <p className="ln-eyebrow">{attempt.stage === null ? "Stage test" : `Stage ${attempt.stage} test`} · running</p>
+          <p className="ln-eyebrow">{kicker(attempt.kind, attempt.stage)} · running</p>
           <h1 className="ln-page-h1" data-content lang={langOf(attempt.textLanguage)}>
             {attempt.title}
           </h1>
@@ -525,7 +549,7 @@ function Running({ attempt }: { readonly attempt: Attempt }) {
             {plural(total, "problem")}
           </h2>
           <span className="lst-meta">
-            {solved} solved · {attempt.need} to pass
+            {solved} solved · {attempt.need} to {attempt.kind === "contest" ? "aim for" : "pass"}
           </span>
         </div>
         <Meter label={`${solved} of ${total} solved`} value={solved} max={Math.max(1, total)} size="thin" tone={solved >= attempt.need ? "tick" : "pen"} />
@@ -548,7 +572,7 @@ function Running({ attempt }: { readonly attempt: Attempt }) {
       </section>
       <div className="lst-acts">
         <button type="button" className="ln-btn" onClick={() => setAsking(true)} aria-haspopup="dialog">
-          Finish test
+          Finish {attempt.kind}
         </button>
         <p className="lst-meta">Only what you submit counts. Your code is saved on this device as you type; leaving this page does not stop the clock.</p>
       </div>
@@ -591,8 +615,8 @@ function FinishDialog({ attempt, solved, unsent, onClose }: { readonly attempt: 
   });
   const open = attempt.problems.length - solved;
   return (
-    <Dialog label="Finish the test?" className="lst-dialog" onClose={onClose} dismissable={!finish.isPending}>
-      <h2 className="ln-h3">Finish the test?</h2>
+    <Dialog label={`Finish the ${attempt.kind}?`} className="lst-dialog" onClose={onClose} dismissable={!finish.isPending}>
+      <h2 className="ln-h3">Finish the {attempt.kind}?</h2>
       <p>
         {open === 0 ? "You have solved every problem." : `${plural(open, "problem")} ${open === 1 ? "is" : "are"} not solved yet.`} <LeftOnClock at={attempt} />
       </p>
@@ -600,7 +624,7 @@ function FinishDialog({ attempt, solved, unsent, onClose }: { readonly attempt: 
       <p>Only submitted answers count. After this nothing more can be submitted in this try, and the editorials open.</p>
       {finish.isError ? (
         <p className="ln-notice ln-notice-error" role="alert">
-          {finish.error instanceof ApiError && finish.error.status === 429 ? "Too many starts and finishes in a few minutes. The test ends by itself when its time is up." : "The test was not finished. Nothing is lost; try again."}
+          {finish.error instanceof ApiError && finish.error.status === 429 ? `Too many starts and finishes in a few minutes. The ${attempt.kind} ends by itself when its time is up.` : `The ${attempt.kind} was not finished. Nothing is lost; try again.`}
         </p>
       ) : null}
       {online ? null : <p className="ln-faint">You are offline, so it cannot be finished now. It ends by itself when its time is up.</p>}
@@ -632,16 +656,19 @@ function Result({ attempt, result, top }: { readonly attempt: Attempt; readonly 
   const level = useLevel();
   // Whether the next try has problems the learner has not met: from the list, which may still be on its way.
   const list = useStageTests().data;
-  const stage = list?.stages.find((s) => s.stageTests.some((r) => r.id === attempt.testId));
-  const row = stage?.stageTests.find((r) => r.id === attempt.testId);
+  const found = rowOf(list, attempt.testId);
+  const row = found?.row;
+  const contest = attempt.kind === "contest";
+  // A contest waits for no pass: what was not solved is gone over, its mark reached or not.
+  const goOver = contest ? result.solved < result.total : !result.passed;
   const fresh = row === undefined || row.attempts < row.sets;
-  // The stage's tests not passed yet, this one aside; unknown until the list is read.
-  const others = attempt.stage === null ? undefined : stage?.stageTests.filter((r) => r.id !== attempt.testId && !r.passed);
+  // The stage's tests not passed yet, this one aside (its contests are none of them); unknown until the list is read.
+  const others = attempt.stage === null || contest ? undefined : found?.stage.stageTests.filter((r) => r.id !== attempt.testId && !r.passed);
   // One that was taken down cannot be taken again.
   const retake = list !== undefined && row === undefined ? null : (
-    <ScreenLink to={testPath(attempt.testId)} className={result.passed ? "ln-btn" : "ln-btn ln-btn-pri"}>
+    <ScreenLink to={testPath(attempt.testId)} className={goOver ? "ln-btn ln-btn-pri" : "ln-btn"}>
       <Repeat aria-hidden="true" />
-      {fresh ? "Retake with new problems" : "Take it again"}
+      {attempt.sets < 2 ? "Try the same set again" : fresh ? "Retake with new problems" : "Take it again"}
     </ScreenLink>
   );
   return (
@@ -656,26 +683,38 @@ function Result({ attempt, result, top }: { readonly attempt: Attempt; readonly 
         </Ring>
         <div className="lst-score-text">
           <p className="ln-eyebrow">
-            {attempt.stage === null ? "Stage test" : `Stage ${attempt.stage} test`} · result · <span data-content>{attempt.title}</span>
+            {kicker(attempt.kind, attempt.stage)} · result · <span data-content>{attempt.title}</span>
           </p>
           <h1 className="ln-page-h1" id="lst-result-h" ref={top} tabIndex={-1}>
-            {result.passed ? "You passed" : "Not passed yet"}
+            {contest ? `You solved ${result.solved} of ${result.total}` : result.passed ? "You passed" : "Not passed yet"}
           </h1>
-          <p>
-            You solved {result.solved} of {result.total}; {attempt.need} {attempt.need === 1 ? "was" : "were"} needed.{" "}
-            {!result.passed
-              ? `Nothing is locked: ${result.repair.length === 0 ? "read the editorials below" : "go over the chapters below"}, then try again.`
-              : others === undefined
-                ? null
-                : others.length === 0
-                  ? "This stage is yours."
-                  : `${plural(others.length, "more test")} in this stage to pass before it is yours.`}
-          </p>
+          {contest ? (
+            <p>
+              {!goOver ? "That is every problem." : result.passed ? `The mark to aim for was ${attempt.need}, and you reached it.` : `The mark to aim for is ${attempt.need}.`}
+              {goOver ? ` ${result.repair.length === 0 ? "Read the editorials below" : "Go over the chapters below"}, then try again.` : ""}
+            </p>
+          ) : (
+            <p>
+              You solved {result.solved} of {result.total}; {attempt.need} {attempt.need === 1 ? "was" : "were"} needed.{" "}
+              {!result.passed
+                ? `Nothing is locked: ${result.repair.length === 0 ? "read the editorials below" : "go over the chapters below"}, then try again.`
+                : others === undefined
+                  ? null
+                  : others.length === 0
+                    ? "This stage is yours."
+                    : `${plural(others.length, "more test")} in this stage to pass before it is yours.`}
+            </p>
+          )}
           <p className="lst-meta">
             Time used: {tookWords(result.usedSeconds)} of {minutesWords(attempt.minutes)}
-            {result.endedBy === "clock" ? ". The test ended when its time was up." : ""}
+            {result.endedBy === "clock" ? `. The ${attempt.kind} ended when its time was up.` : ""}
           </p>
-          {result.passed ? (
+          {contest ? (
+            <div className="lst-acts">
+              <AllTests kind="contest" primary={!goOver} />
+              {goOver ? null : retake}
+            </div>
+          ) : result.passed ? (
             <div className="lst-acts">
               {others?.[0] === undefined ? (
                 <AllTests primary />
@@ -696,7 +735,7 @@ function Result({ attempt, result, top }: { readonly attempt: Attempt; readonly 
       </section>
       <LateAnswers attempt={attempt} result={result} />
 
-      {result.passed ? null : <Repair chapters={result.repair} track={attempt.track} retake={retake} />}
+      {goOver ? <Repair chapters={result.repair} track={attempt.track} it={attempt.kind} retake={retake} /> : null}
 
       <section className="ln-card lst-set" aria-labelledby="lst-each-h">
         <div className="lst-set-top">
@@ -764,12 +803,12 @@ function LateAnswers({ attempt, result }: { readonly attempt: Attempt; readonly 
       ) : lost.length > 0 ? (
         lost.map((p) => (
           <p key={p.title}>
-            Your last answer to {names([p])} {p.late ? "came after the test had ended, so it was not taken." : "did not reach us, so it is not counted."}
+            Your last answer to {names([p])} {p.late ? `came after the ${attempt.kind} had ended, so it was not taken.` : "did not reach us, so it is not counted."}
           </p>
         ))
       ) : checked ? (
         <p>
-          Your last answer is checked: you solved {result.solved} of {result.total}, {result.passed ? "and you passed." : "not enough to pass yet."}
+          Your last answer is checked: you solved {result.solved} of {result.total}{attempt.kind === "contest" ? "." : result.passed ? ", and you passed." : ", not enough to pass yet."}
         </p>
       ) : null}
     </div>
@@ -777,14 +816,14 @@ function LateAnswers({ attempt, result }: { readonly attempt: Attempt; readonly 
 }
 
 /** After a miss: the chapters its problems point back to, with the learner's own unsolved problems of each, then the retake. */
-function Repair({ chapters, track, retake }: { readonly chapters: readonly StageTestRepairChapter[]; readonly track: string; readonly retake: ReactNode }) {
+function Repair({ chapters, track, it, retake }: { readonly chapters: readonly StageTestRepairChapter[]; readonly track: string; readonly it: StageTestKind; readonly retake: ReactNode }) {
   return (
     <section className="ln-card lst-repair" aria-labelledby="lst-repair-h">
       <h2 className="ln-h3" id="lst-repair-h">
         {chapters.length === 0 ? "Before you try again" : "Go over these first"}
       </h2>
       {chapters.length === 0 ? (
-        <p className="lst-meta">Read the editorials of the problems you missed, then take the test again.</p>
+        <p className="lst-meta">Read the editorials of the problems you missed, then take the {it} again.</p>
       ) : (
         <>
           <p className="lst-meta">Picked from the problems you missed.</p>
@@ -848,8 +887,8 @@ function Bar({ attempt, slug }: { readonly attempt: Attempt; readonly slug: stri
   };
   const over = attempt.state === "over";
   return (
-    <div className="lst-bar" role="region" aria-label="Your stage test">
-      {over ? <span className="lst-clock">Test over</span> : <Clock at={attempt} />}
+    <div className="lst-bar" role="region" aria-label={attempt.kind === "contest" ? "Your contest" : "Your stage test"}>
+      {over ? <span className="lst-clock">{attempt.kind === "contest" ? "Contest over" : "Test over"}</span> : <Clock at={attempt} />}
       {over ? null : <Said at={attempt} />}
       {over ? null : <LastMinute at={attempt} />}
       <span className="lst-bar-at">
@@ -882,6 +921,7 @@ function useWork(attempt: Attempt | undefined, slug: string): TestWork | null {
         ? null
         : {
             id: attempt.id,
+            kind: attempt.kind,
             over: attempt.state === "over",
             path: attemptPath(attempt.id),
             lang: keptTestLang(site),
@@ -899,7 +939,7 @@ export function TestWorkspace({ attempt: id, slug, more }: { readonly attempt: s
   const query = useAttempt(id);
   const attempt = query.data;
   const work = useWork(attempt, slug);
-  useTitle(attempt === undefined ? undefined : inSet(attempt, slug)?.title);
+  useTitle(attempt === undefined ? undefined : inSet(attempt, slug)?.title, attempt?.kind);
   const result = useCallback(
     (over: Attempt) => {
       go(attemptPath(id), true);
@@ -929,24 +969,24 @@ export function TestWorkspace({ attempt: id, slug, more }: { readonly attempt: s
             go(back);
           },
         }}
-        title={TITLE}
+        title={attempt?.kind === "contest" ? CONTEST_TITLE : TITLE}
         titleAs="div"
         more={more}
       />
-      <div className="lst-focus-b">{attempt === undefined ? <Before query={query} shape="workspace" next={`${attemptPath(id)}/${slug}`} /> : <NotInSet id={id} />}</div>
+      <div className="lst-focus-b">{attempt === undefined ? <Before query={query} shape="workspace" next={`${attemptPath(id)}/${slug}`} /> : <NotInSet attempt={attempt} />}</div>
     </div>
   );
 }
 
-const NotInSet = ({ id }: { readonly id: string }) => (
-  <Page title={TITLE}>
+const NotInSet = ({ attempt: { id, kind: it } }: { readonly attempt: Attempt }) => (
+  <Page title={it === "contest" ? CONTEST_TITLE : TITLE}>
     <Empty
       icon={<Timer />}
-      title="That problem is not in this test"
-      body="Open the test to see the problems it gave you."
+      title={`That problem is not in this ${it}`}
+      body={`Open the ${it} to see the problems it gave you.`}
       action={
         <ScreenLink to={attemptPath(id)} className="ln-btn ln-btn-pri">
-          Open the test
+          Open the {it}
         </ScreenLink>
       }
     />
@@ -958,19 +998,19 @@ function TestEditorial({ id, slug }: { readonly id: string; readonly slug: strin
   const query = useAttempt(id);
   const attempt = query.data;
   const work = useWork(attempt, slug);
-  useTitle(attempt === undefined ? undefined : inSet(attempt, slug)?.title);
+  useTitle(attempt === undefined ? undefined : inSet(attempt, slug)?.title, attempt?.kind);
   if (attempt === undefined || work === null) return <Before query={query} next={`${attemptPath(id)}/${slug}/editorial`} />;
-  if (inSet(attempt, slug) === undefined) return <NotInSet id={id} />;
+  if (inSet(attempt, slug) === undefined) return <NotInSet attempt={attempt} />;
   if (!work.over) {
     return (
-      <Page title={TITLE}>
+      <Page title={work.kind === "contest" ? CONTEST_TITLE : TITLE}>
         <Empty
           icon={<Lock />}
-          title="Editorials open when the test is over"
-          body="Finish the test, or wait for its time to end."
+          title={`Editorials open when the ${work.kind} is over`}
+          body={`Finish the ${work.kind}, or wait for its time to end.`}
           action={
             <ScreenLink to={work.path} className="ln-btn ln-btn-pri">
-              Back to the test
+              Back to the {work.kind}
             </ScreenLink>
           }
         />

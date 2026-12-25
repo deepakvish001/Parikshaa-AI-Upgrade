@@ -1,0 +1,534 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-hostel-wise-meal-report",
+  "version": 1,
+  "title": "Which hostel ate the most",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "awk",
+      "shell"
+    ],
+    "patterns": [
+      "three-file-join",
+      "group-by",
+      "sorting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; joins two tables to a log, groups by hostel and sorts the report.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m`, `s` and `e`. Then `m` rate lines, `s` register lines and `e` swipe lines follow. Each roll appears once in the register and each meal once in the rate list. The program around your function puts them into three files.",
+  "output_format": "The hostel lines, sorted, and then the `rejected` line.",
+  "constraints": "- `0 ≤ m ≤ 10`\n- `0 ≤ s ≤ 2000`\n- `0 ≤ e ≤ 5000`\n- `0 ≤ rate ≤ 500`\n- meal and hostel names are lowercase letters; a roll is a number without a leading zero",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no good swipe, print only the `rejected` line.",
+    "ties": "Equal amounts are ordered by hostel name."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-meals-as-eaters.sh"
+      },
+      "expect": "WA",
+      "why": "Counts every swipe as a new eater instead of counting different rolls."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-sorts-as-text.sh"
+      },
+      "expect": "WA",
+      "why": "Sorts the amount as text, so 90 comes above 100."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-ties-reversed.sh"
+      },
+      "expect": "WA",
+      "why": "A global -r reverses the names too, so equal amounts come in reverse order."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unknown-meal-counted.sh"
+      },
+      "expect": "WA",
+      "why": "Checks only the roll, so a meal that is not in the rate list is counted as a free meal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 5\nlunch 60\ndinner 50\n11 ganga\n12 kaveri\n13 ganga\n11 lunch\n12 dinner\n11 dinner\n13 lunch\n14 lunch\n",
+          "expected": "ganga 2 3 170\nkaveri 1 1 50\nrejected 1\n",
+          "explanation": "Ganga has two eaters and three swipes: 60 + 50 + 60 = 170. Roll 14 is not in the register."
+        },
+        {
+          "input": "2 2 3\ntea 90\nfeast 100\n1 tapti\n2 indus\n1 feast\n2 tea\n2 idli\n",
+          "expected": "tapti 1 1 100\nindus 1 1 90\nrejected 1\n",
+          "explanation": "100 is more than 90 as a number, so tapti is first. Idli has no rate, so that swipe is rejected."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 0\n",
+          "note": "everything empty"
+        },
+        {
+          "input": "1 1 1\ntea 5\n7 ganga\n7 tea\n",
+          "note": "one good swipe"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 3\nwater 0\nfeast 500\n1 ganga\n2 indus\n1 water\n2 feast\n2 feast\n",
+          "note": "rate zero and largest rate"
+        },
+        {
+          "input": "1 1 0\ntea 5\n1 ganga\n",
+          "note": "no swipes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 2 2\n1 ganga\n2 tapti\n1 tea\n2 tea\n",
+          "note": "empty rate list"
+        },
+        {
+          "input": "1 0 2\ntea 5\n1 tea\n2 tea\n",
+          "note": "empty register"
+        },
+        {
+          "input": "1 3 3\ntea 10\n1 yamuna\n2 ganga\n3 kaveri\n1 tea\n2 tea\n3 tea\n",
+          "note": "two hostels with equal amounts"
+        },
+        {
+          "input": "1 2 5\ntea 10\n1 ganga\n2 indus\n1 tea\n1 tea\n1 tea\n1 tea\n2 tea\n",
+          "note": "one student swipes many times"
+        },
+        {
+          "input": "3 3 3\na 9\nb 80\nc 100\n1 ganga\n2 indus\n3 tapti\n1 a\n2 b\n3 c\n",
+          "note": "amounts of different lengths"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 3\ntea 5\n1 ganga\n2 tea\n1 milk\n3 milk\n",
+          "note": "only rejected swipes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          1,
+          "mix"
+        ],
+        [
+          101,
+          3,
+          "ties"
+        ],
+        [
+          102,
+          6,
+          "repeat"
+        ],
+        [
+          103,
+          10,
+          "noreg"
+        ],
+        [
+          104,
+          15,
+          "norate"
+        ],
+        [
+          105,
+          1,
+          "mix"
+        ],
+        [
+          106,
+          3,
+          "ties"
+        ],
+        [
+          107,
+          6,
+          "mix"
+        ],
+        [
+          108,
+          10,
+          "ties"
+        ],
+        [
+          109,
+          15,
+          "repeat"
+        ],
+        [
+          110,
+          1,
+          "noreg"
+        ],
+        [
+          111,
+          3,
+          "norate"
+        ],
+        [
+          112,
+          6,
+          "mix"
+        ],
+        [
+          113,
+          10,
+          "ties"
+        ],
+        [
+          114,
+          15,
+          "mix"
+        ],
+        [
+          115,
+          1,
+          "ties"
+        ],
+        [
+          116,
+          3,
+          "repeat"
+        ],
+        [
+          117,
+          6,
+          "noreg"
+        ],
+        [
+          118,
+          10,
+          "norate"
+        ],
+        [
+          119,
+          15,
+          "mix"
+        ],
+        [
+          120,
+          1,
+          "ties"
+        ],
+        [
+          121,
+          3,
+          "mix"
+        ],
+        [
+          122,
+          6,
+          "ties"
+        ],
+        [
+          123,
+          10,
+          "repeat"
+        ],
+        [
+          124,
+          15,
+          "noreg"
+        ],
+        [
+          125,
+          1,
+          "norate"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          500,
+          2000,
+          "mix"
+        ],
+        [
+          501,
+          3500,
+          "ties"
+        ],
+        [
+          502,
+          5000,
+          "repeat"
+        ],
+        [
+          503,
+          4000,
+          "noreg"
+        ],
+        [
+          504,
+          5000,
+          "norate"
+        ],
+        [
+          505,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          900,
+          2000,
+          "ties"
+        ],
+        [
+          901,
+          3500,
+          "repeat"
+        ],
+        [
+          902,
+          5000,
+          "mix"
+        ],
+        [
+          903,
+          4000,
+          "ties"
+        ],
+        [
+          904,
+          5000,
+          "noreg"
+        ],
+        [
+          905,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Load the two tables into arrays first, then walk the log once.",
+    "To count different rolls, remember which rolls you have already counted.",
+    "Print the hostel lines into `sort` with a numeric reverse key and a second key, and close the pipe before the last line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e * (m + s))",
+      "space": "O(e)",
+      "summary": "For every swipe, search the rate list and the register with `grep`, then use `sort` and `uniq` for each hostel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + s + e)",
+      "space": "O(m + s)",
+      "summary": "Two arrays join the log to both tables; a set of rolls counts eaters; `sort` orders the few hostel lines."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count different students per group and print a sorted report from awk?",
+    "back": "Mark each roll in a `seen` array before counting it. Print to `\"sort -k4,4nr -k1,1\"`, then `close` that command before printing anything that must come after."
+  },
+  "related": [
+    "sh-mess-bills-from-price-list",
+    "sh-canteen-counter-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis hostel ne sabse zyada khaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m`, `s` aur `e` hain. Phir `m` rate lines, `s` register lines aur `e` swipe lines hain. Har roll register mein ek baar aur har meal rate list mein ek baar aata hai. Function ke bahar ka program inhe teen files mein daalta hai.",
+      "output_format": "Sorted hostel lines, phir `rejected` line.",
+      "constraints": "- `0 ≤ m ≤ 10`\n- `0 ≤ s ≤ 2000`\n- `0 ≤ e ≤ 5000`\n- `0 ≤ rate ≤ 500`\n- meal aur hostel ke naam lowercase letters hain; roll ek number hai jiske aage zero nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi good swipe na ho to sirf `rejected` line print karo.",
+        "ties": "Barabar amount par hostel naam se order."
+      },
+      "hints": [
+        "Pehle dono tables arrays mein daalo, phir log ko ek baar padho.",
+        "Alag rolls ginne ke liye yaad rakho ki kaunse roll gine ja chuke hain.",
+        "Hostel lines ko numeric reverse key aur doosri key wale `sort` mein bhejo, aur aakhri line se pehle pipe close karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har swipe ke liye rate list aur register mein `grep` se dhoondo, phir har hostel par `sort` aur `uniq` chalao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do arrays log ko dono tables se jodte hain; rolls ka set eaters ginta hai; `sort` thodi si hostel lines ko order karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ganga mein do eaters aur teen swipes hain: 60 + 50 + 60 = 170. Roll 14 register mein nahi hai."
+            },
+            {
+              "explanation": "Number ki tarah 100, 90 se bada hai, isliye tapti pehle. Idli ka rate nahi, to wo swipe reject."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "awk se har group mein alag students kaise ginte hain aur sorted report kaise print karte hain?",
+        "back": "Ginne se pehle har roll ko `seen` array mein mark karo. `\"sort -k4,4nr -k1,1\"` mein print karo, phir baad wali line se pehle us command ko `close` karo."
+      }
+    }
+  }
+}

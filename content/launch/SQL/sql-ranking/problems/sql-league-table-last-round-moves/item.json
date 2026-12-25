@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-league-table-last-round-moves",
+  "version": 1,
+  "title": "Who climbed the table in the last round",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "conditional-aggregation"
+    ],
+    "patterns": [
+      "rank-change"
+    ],
+    "extra": [
+      "ties",
+      "null-handling",
+      "union-all"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "schema_sql": "CREATE TABLE teams (\n  team TEXT PRIMARY KEY\n);\nCREATE TABLE results (\n  match_id INTEGER PRIMARY KEY,\n  round_no INTEGER NOT NULL,\n  team_a TEXT NOT NULL REFERENCES teams(team),\n  team_b TEXT NOT NULL REFERENCES teams(team),\n  winner TEXT REFERENCES teams(team)\n);",
+  "stem": "A cricket league's website shows, after every round, how far each team has moved up or down the points table.\n\n**Tables**\n\n`teams`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `team` | TEXT, primary key | Every team in the league, including any that has not played yet |\n\n`results`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `match_id` | INTEGER, primary key | |\n| `round_no` | INTEGER, not null | A higher number is a later round; numbers may have gaps |\n| `team_a` | TEXT, not null | One side |\n| `team_b` | TEXT, not null | The other side |\n| `winner` | TEXT | **NULL if the match was washed out** |\n\nA team plays at most once in a round, and may sit a round out.\n\n**Points.** A win gives 2, a washed-out match gives 1 to each side, a loss gives 0.\n\n**Places.** More points is better; on equal points, more wins is better. Teams level on both **share a place**, and the places after them are skipped (1, 1, 3).\n\n**Task.** The *latest round* is the highest `round_no` in `results`. For every team, give `place_now` (all matches), `place_before` (only matches of earlier rounds) and `places_gained`, which is `place_before - place_now` (negative if the team slipped). If there are no earlier matches, every team is on 0 points and shares place 1.\n\n**Return** `team`, `place_before`, `place_now`, `places_gained`, sorted by `place_now`, then `team`, both ascending.",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO teams VALUES ('Falcons'), ('Kites'), ('Owls'), ('Swifts');\nINSERT INTO results VALUES (1, 1, 'Falcons', 'Kites', 'Falcons'), (2, 1, 'Owls', 'Swifts', 'Owls'), (3, 2, 'Falcons', 'Owls', 'Falcons'), (4, 2, 'Swifts', 'Kites', 'Swifts');",
+      "explanation": "After round 1, Falcons and Owls share place 1, Kites and Swifts share place 3. After round 2, Falcons lead on 4 points, Owls and Swifts share place 2 on 2 points, and Kites are 4th. Swifts gained 1 place; Owls and Kites each lost 1."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "washed-out",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO teams VALUES ('Ants'), ('Bees'), ('Cats'), ('Dogs');\nINSERT INTO results VALUES (1, 1, 'Ants', 'Bees', NULL), (2, 1, 'Cats', 'Dogs', 'Cats'), (3, 2, 'Ants', 'Cats', NULL), (4, 2, 'Bees', 'Dogs', NULL);"
+    },
+    {
+      "id": "level-on-points-and-wins",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO teams VALUES ('A1'), ('B1'), ('C1'), ('D1'), ('E1'), ('F1');\nINSERT INTO results VALUES (1, 1, 'A1', 'B1', 'A1'), (2, 1, 'C1', 'D1', 'C1'), (3, 1, 'E1', 'F1', NULL), (4, 2, 'A1', 'C1', NULL), (5, 2, 'E1', 'B1', 'E1'), (6, 2, 'F1', 'D1', 'F1'), (7, 3, 'A1', 'E1', 'A1'), (8, 3, 'C1', 'F1', 'C1'), (9, 3, 'B1', 'D1', NULL);"
+    },
+    {
+      "id": "same-pair-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO teams VALUES ('North'), ('South'), ('East');\nINSERT INTO results VALUES (1, 1, 'North', 'South', 'South'), (2, 2, 'South', 'North', 'North'), (3, 3, 'North', 'South', 'North');"
+    },
+    {
+      "id": "opening-round",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO teams VALUES ('Red'), ('Blue'), ('Green'), ('Gold'), ('Grey');\nINSERT INTO results VALUES (1, 1, 'Red', 'Blue', 'Blue'), (2, 1, 'Green', 'Gold', NULL);"
+    },
+    {
+      "id": "nothing-played",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO teams VALUES ('Ivy'), ('Fern'), ('Moss');"
+    },
+    {
+      "id": "sat-out-the-last-round",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO teams VALUES ('Asha'), ('Bela'), ('Chitra'), ('Devi'), ('Esha');\nINSERT INTO results VALUES (1, 1, 'Esha', 'Asha', 'Esha'), (2, 1, 'Bela', 'Chitra', 'Bela'), (3, 2, 'Devi', 'Esha', 'Esha'), (4, 2, 'Asha', 'Chitra', 'Chitra'), (5, 3, 'Asha', 'Bela', 'Asha'), (6, 3, 'Chitra', 'Devi', 'Devi');"
+    },
+    {
+      "id": "yet-to-debut",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO teams VALUES ('Lions'), ('Tigers'), ('Bears'), ('Newcomers');\nINSERT INTO results VALUES (1, 1, 'Lions', 'Tigers', 'Lions'), (2, 2, 'Tigers', 'Bears', 'Bears'), (3, 3, 'Bears', 'Lions', 'Bears');"
+    },
+    {
+      "id": "gaps-in-round-numbers",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO teams VALUES ('Ace'), ('Bat'), ('Cap'), ('Den');\nINSERT INTO results VALUES (1, 2, 'Ace', 'Bat', 'Ace'), (2, 2, 'Cap', 'Den', 'Den'), (3, 5, 'Ace', 'Cap', 'Cap'), (4, 5, 'Bat', 'Den', 'Bat'), (5, 9, 'Ace', 'Den', 'Ace'), (6, 9, 'Bat', 'Cap', 'Bat');"
+    },
+    {
+      "id": "district-league",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 24 9"
+      }
+    },
+    {
+      "id": "state-league",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "77 120 30"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-teams-above.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-teams-that-played.sql"
+      },
+      "why": "Builds the table from matches, so a team that has not played yet disappears from it."
+    },
+    {
+      "src": {
+        "$file": "wrong-each-teams-own-last-match.sql"
+      },
+      "why": "Takes away each team's own last match, which is wrong for a team that sat out the latest round."
+    },
+    {
+      "src": {
+        "$file": "wrong-previous-round-only.sql"
+      },
+      "why": "Builds the earlier table from one round alone instead of every round before the latest."
+    },
+    {
+      "src": {
+        "$file": "wrong-points-only.sql"
+      },
+      "why": "Forgets that wins separate teams with equal points."
+    }
+  ],
+  "starter": "-- team, place_before, place_now, places_gained.\n-- Order: place_now, then team.\nSELECT team, 0 AS place_before, 0 AS place_now, 0 AS places_gained\nFROM teams\nORDER BY team;",
+  "hints": [
+    "Each match has two sides. Stack them into one row per team per match, then start from `teams` so nobody is lost.",
+    "You do not need two copies of the data: one pass can add up both totals with conditional sums, one of them limited to rounds before the latest.",
+    "The latest round is one number for the whole league. Then give two places with `RANK()`, ordered by points and then wins."
+  ],
+  "approaches": [
+    {
+      "name": "Two totals, two places",
+      "summary": "Build one row per team with points and wins for both moments, then place the teams twice."
+    },
+    {
+      "name": "Count the teams above",
+      "summary": "Compute both standings as rows and give each team 1 plus the number of teams that are better."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you show the change in position between two moments in a league table?",
+    "back": "Compute both totals for every team (conditional SUM, LEFT JOIN from teams), rank each, subtract. The cut-off round is global, not per team."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pichhle round mein table par kaun chadha",
+      "stem": "Ek cricket league ki website har round ke baad dikhati hai ki har team points table par kitna upar ya neeche gayi.\n\n**Tables**\n\n`teams`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `team` | TEXT, primary key | League ki har team, woh bhi jisne abhi match nahi khela |\n\n`results`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `match_id` | INTEGER, primary key | |\n| `round_no` | INTEGER, not null | Bada number matlab baad ka round; beech mein numbers chhoot sakte hain |\n| `team_a` | TEXT, not null | Ek side |\n| `team_b` | TEXT, not null | Doosri side |\n| `winner` | TEXT | **NULL agar match baarish mein dhul gaya** |\n\nEk team ek round mein zyada se zyada ek baar khelti hai, aur koi round chhod bhi sakti hai.\n\n**Points.** Jeet ke 2, dhule match mein dono sides ko 1, haar ka 0.\n\n**Places.** Zyada points behtar; points barabar hon to zyada wins behtar. Dono mein barabar teams **ek place share karti hain**, aur unke baad ki places skip hoti hain (1, 1, 3).\n\n**Kaam.** *Latest round* matlab `results` ka sabse bada `round_no`. Har team ke liye do `place_now` (saare matches), `place_before` (sirf pehle ke rounds ke matches) aur `places_gained`, jo `place_before - place_now` hai (team phisli to negative). Pehle ka koi match na ho, to har team 0 points par hai aur place 1 share karti hai.\n\n**Return karo** `team`, `place_before`, `place_now`, `places_gained`; sort `place_now`, phir `team`, dono ascending.",
+      "hints": [
+        "Har match ki do sides hoti hain. Unhe har team per match ek row banao, phir `teams` se shuru karo taaki koi team na khoye.",
+        "Data ki do copies nahi chahiye: ek hi pass mein conditional sums se dono totals nikal sakte hain, jisme ek sirf latest se pehle ke rounds gine.",
+        "Latest round poori league ka ek hi number hai. Phir `RANK()` se do places do, pehle points aur phir wins ke order mein."
+      ],
+      "approaches": [
+        {
+          "name": "Two totals, two places",
+          "summary": "Har team ki ek row banao jisme dono waqt ke points aur wins hon, phir teams ko do baar place do."
+        },
+        {
+          "name": "Count the teams above",
+          "summary": "Dono standings rows mein banao aur har team ko 1 plus usse behtar teams ki ginti do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "League table mein do waqt ke beech place ka badlaav kaise dikhate hain?",
+        "back": "Har team ke dono totals nikalo (conditional SUM, teams se LEFT JOIN), dono ko rank karo, ghatao. Cut-off round poori league ka hota hai, har team ka alag nahi."
+      }
+    }
+  }
+}

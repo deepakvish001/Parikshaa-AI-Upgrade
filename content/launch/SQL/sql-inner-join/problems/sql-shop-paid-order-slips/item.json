@@ -1,0 +1,181 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-shop-paid-order-slips",
+  "version": 1,
+  "title": "Packing slips: which paid orders go to whom?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins"
+    ],
+    "patterns": [
+      "inner-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own online shop story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An online shop prints a packing slip for every paid order of a **registered customer**. Guest orders are handled by another team.\n\n**Tables**\n\n`customers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `customer_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Two customers can have the same name |\n| `city` | TEXT, not null | |\n\n`orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | A later order has a larger id |\n| `customer_id` | INTEGER | Who ordered; **NULL for a guest checkout** |\n| `amount` | INTEGER, not null | Order value in rupees |\n| `status` | TEXT, not null | `'paid'`, `'pending'` or `'cancelled'` |\n\n**Task:** for every order with status `'paid'` whose customer is in `customers`, return `order_id`, `name`, `city` and `amount`. Do not return guest orders (their `customer_id` is NULL). Sort by `amount` from high to low; for equal amounts, the larger `order_id` comes first. If no order qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE customers (\n  customer_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  city TEXT NOT NULL\n);\nCREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  customer_id INTEGER REFERENCES customers(customer_id),\n  amount INTEGER NOT NULL,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO customers VALUES (1, 'Asha', 'Pune'), (2, 'Ravi', 'Indore'), (3, 'Meena', 'Kochi');\nINSERT INTO orders VALUES (101, 2, 450, 'paid'), (102, 1, 900, 'paid'), (103, NULL, 700, 'paid'), (104, 3, 1200, 'cancelled'), (105, 2, 900, 'paid');",
+      "expected": "105\tRavi\tIndore\t900\n102\tAsha\tPune\t900\n101\tRavi\tIndore\t450\n",
+      "explanation": "Order 103 is a guest checkout, so no customer matches it. Order 104 is cancelled. Orders 105 and 102 both cost 900, so the newer one, 105, comes first."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "guest",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO customers VALUES (1, 'Asha', 'Pune');\nINSERT INTO orders VALUES (1, NULL, 500, 'paid'), (2, NULL, 800, 'paid'), (3, 1, 100, 'paid');"
+    },
+    {
+      "id": "equal-amounts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO customers VALUES (7, 'Zoya', 'Agra'), (8, 'Bala', 'Salem');\nINSERT INTO orders VALUES (11, 7, 300, 'paid'), (12, 8, 300, 'paid'), (13, 7, 300, 'paid'), (14, 8, 300, 'paid');"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO customers VALUES (1, 'Neha', 'Surat'), (2, 'Neha', 'Surat'), (3, 'Neha', 'Delhi');\nINSERT INTO orders VALUES (21, 1, 250, 'paid'), (22, 2, 250, 'paid'), (23, 3, 250, 'paid'), (24, 1, 250, 'paid');"
+    },
+    {
+      "id": "nothing-paid",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO customers VALUES (1, 'Om', 'Nagpur');\nINSERT INTO orders VALUES (1, 1, 600, 'pending'), (2, 1, 700, 'cancelled');"
+    },
+    {
+      "id": "unmatched",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO customers VALUES (100, 'Ila', 'Vizag'), (200, 'Jai', 'Ranchi'), (300, 'Kim', 'Shillong');\nINSERT INTO orders VALUES (100, 200, 0, 'paid'), (200, 300, 50, 'paid'), (300, 200, 999, 'pending'), (400, NULL, 0, 'paid');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "21 40 300"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "22 300 2000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-where-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-left-join.sql"
+      },
+      "why": "A LEFT JOIN keeps paid guest orders, with NULL name and city."
+    },
+    {
+      "src": {
+        "$file": "wrong-wrong-key.sql"
+      },
+      "why": "Joins the order id to the customer id, so slips carry the wrong person."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-tie-break.sql"
+      },
+      "why": "Orders with equal amounts come in whatever order the engine reads them, not newest first."
+    }
+  ],
+  "starter": "-- order_id, name, city, amount for paid orders of registered customers.\n-- Biggest amount first; for equal amounts, larger order_id first.\nSELECT order_id, amount\nFROM orders;",
+  "hints": [
+    "The name and city are not in `orders`. Which column links an order to its customer?",
+    "Think about a guest order: it has no matching customer. Which join drops it?",
+    "JOIN `customers` ON `customer_id`, filter `status = 'paid'`, then ORDER BY `amount DESC, order_id DESC`."
+  ],
+  "approaches": [
+    {
+      "name": "JOIN ... ON",
+      "summary": "Match each order to its customer with an explicit join condition, then filter and sort."
+    },
+    {
+      "name": "Comma join with WHERE",
+      "summary": "List both tables and put the matching condition in WHERE. Same rows, but easier to forget the condition."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Packing slips: kaunsa paid order kiske paas jayega?",
+      "stem": "Ek online shop har **registered customer** ke paid order ke liye packing slip print karti hai. Guest orders doosri team sambhalti hai.\n\n**Tables**\n\n`customers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `customer_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Do customers ka naam same ho sakta hai |\n| `city` | TEXT, not null | |\n\n`orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | Baad ke order ka id bada hota hai |\n| `customer_id` | INTEGER | Kisne order kiya; **guest checkout ke liye NULL** |\n| `amount` | INTEGER, not null | Order ki value rupees mein |\n| `status` | TEXT, not null | `'paid'`, `'pending'` ya `'cancelled'` |\n\n**Task:** har us order ke liye jiska status `'paid'` hai aur jiska customer `customers` mein hai, `order_id`, `name`, `city` aur `amount` return karo. Guest orders return mat karo (unka `customer_id` NULL hota hai). `amount` se high se low sort karo; amount barabar ho to bada `order_id` pehle aaye. Agar koi order qualify nahi karta, to koi row return mat karo.",
+      "hints": [
+        "Naam aur city `orders` mein nahi hain. Order ko uske customer se kaunsa column jodta hai?",
+        "Guest order ke baare mein socho: uska koi matching customer nahi hai. Kaunsa join use hata deta hai?",
+        "`customers` ko `customer_id` par JOIN karo, `status = 'paid'` filter karo, phir ORDER BY `amount DESC, order_id DESC`."
+      ],
+      "approaches": [
+        {
+          "name": "JOIN ... ON",
+          "summary": "Har order ko explicit join condition se uske customer se milao, phir filter aur sort karo."
+        },
+        {
+          "name": "Comma join with WHERE",
+          "summary": "Dono tables likho aur matching condition WHERE mein rakho. Rows same aati hain, par condition bhoolna aasan hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

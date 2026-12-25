@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-operations-ran-long",
+  "version": 1,
+  "title": "Which operations ran long for their kind?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "correlated-subquery",
+      "compare-with-group-average"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The theatre manager wants to review operations that ran long **for their own kind**. A 30 minute Cataract can be slow, while a 200 minute Bypass can be quick.\n\n**Tables**\n\n`operations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `op_id` | INTEGER, primary key |  |\n| `surgeon` | TEXT, not null | Lead surgeon |\n| `op_type` | TEXT, not null | Kind of operation, such as `'Hernia'` |\n| `status` | TEXT, not null | `'done'` or `'abandoned'` |\n| `minutes` | INTEGER | Time in the theatre; **NULL if nobody wrote it down** |\n\n**Task:** the **typical time** of an `op_type` is the average `minutes` of its operations with `status` `'done'` (NULL minutes are left out of the average, not counted as 0). Return the `'done'` operations whose `minutes` are strictly more than the typical time of their type. Columns: `op_id`, `op_type`, `surgeon`, `minutes`, `extra_minutes` (`minutes` minus the typical time, rounded to 1 decimal with `ROUND`). Sort by `extra_minutes` descending, then `op_id` ascending.",
+  "schema_sql": "CREATE TABLE operations (\n  op_id INTEGER PRIMARY KEY,\n  surgeon TEXT NOT NULL,\n  op_type TEXT NOT NULL,\n  status TEXT NOT NULL,\n  minutes INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO operations VALUES (1, 'Dr. Iyer', 'Hernia', 'done', 60), (2, 'Dr. Khan', 'Hernia', 'done', 90), (3, 'Dr. Iyer', 'Cataract', 'done', 66), (4, 'Dr. Rao', 'Cataract', 'done', 84), (5, 'Dr. Rao', 'Hernia', 'abandoned', NULL);",
+      "expected": "2\tHernia\tDr. Khan\t90\t15.0\n4\tCataract\tDr. Rao\t84\t9.0\n",
+      "explanation": "Hernia averages 75 minutes and Cataract also 75. Operation 2 is 15 minutes over, operation 4 is 9 minutes over. Operation 5 was abandoned."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "time-not-recorded",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO operations VALUES (1, 'Dr. Sen', 'Hernia', 'done', 80), (2, 'Dr. Sen', 'Hernia', 'done', 100), (3, 'Dr. Das', 'Hernia', 'done', NULL), (4, 'Dr. Das', 'Hernia', 'done', NULL), (5, 'Dr. Das', 'Skin graft', 'done', NULL);"
+    },
+    {
+      "id": "same-extra-time",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO operations VALUES (9, 'Dr. Nair', 'Hernia', 'done', 70), (2, 'Dr. Nair', 'Hernia', 'done', 50), (7, 'Dr. Paul', 'Appendix', 'done', 130), (4, 'Dr. Paul', 'Appendix', 'done', 110), (6, 'Dr. Nair', 'Hernia', 'done', 70), (5, 'Dr. Nair', 'Hernia', 'done', 50);"
+    },
+    {
+      "id": "repeated-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO operations VALUES (1, 'Dr. Roy', 'Cataract', 'done', 20), (2, 'Dr. Roy', 'Cataract', 'done', 20), (3, 'Dr. Roy', 'Cataract', 'done', 20), (4, 'Dr. Roy', 'Cataract', 'done', 41), (5, 'Dr. Roy', 'Cataract', 'done', 41);"
+    },
+    {
+      "id": "one-of-each-type",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO operations VALUES (1, 'Dr. Iyer', 'Hernia', 'done', 200), (2, 'Dr. Khan', 'Cataract', 'done', 25), (3, 'Dr. Rao', 'Appendix', 'done', 95);"
+    },
+    {
+      "id": "abandoned-midway",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO operations VALUES (1, 'Dr. Jose', 'Appendix', 'done', 90), (2, 'Dr. Jose', 'Appendix', 'done', 110), (3, 'Dr. Mani', 'Appendix', 'abandoned', 10), (4, 'Dr. Mani', 'Appendix', 'abandoned', 20), (5, 'Dr. Mani', 'Hernia', 'abandoned', 300), (6, 'Dr. Jose', 'Hernia', 'done', 60), (7, 'Dr. Jose', 'Hernia', 'done', 61);"
+    },
+    {
+      "id": "different-lengths",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO operations VALUES (1, 'Dr. Ali', 'Bypass', 'done', 300), (2, 'Dr. Ali', 'Bypass', 'done', 240), (3, 'Dr. Bose', 'Cataract', 'done', 20), (4, 'Dr. Bose', 'Cataract', 'done', 30), (5, 'Dr. Bose', 'Cataract', 'done', 25);"
+    },
+    {
+      "id": "busy-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 400"
+      }
+    },
+    {
+      "id": "busy-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-grouped-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-global-average.sql"
+      },
+      "why": "The subquery is not tied to the outer type, so every operation is compared with the average of all kinds."
+    },
+    {
+      "src": {
+        "$file": "wrong-abandoned-in-average.sql"
+      },
+      "why": "Abandoned operations pull the average of their type up or down."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-as-zero.sql"
+      },
+      "why": "Counting an unrecorded time as 0 lowers the average, so ordinary operations look long."
+    }
+  ],
+  "starter": "-- op_id, op_type, surgeon, minutes, extra_minutes\n-- Sorted by extra_minutes (high first), then op_id.\nSELECT op_id, op_type, surgeon, minutes, 0 AS extra_minutes\nFROM operations;",
+  "hints": [
+    "Each operation must be compared with a different number. What does that number depend on?",
+    "Write a subquery that averages the `minutes` of rows whose `op_type` equals the outer row's `op_type`.",
+    "Give the two tables different aliases, filter `status = 'done'` in both places, and let `AVG` skip NULL by itself."
+  ],
+  "approaches": [
+    {
+      "name": "Correlated average",
+      "summary": "For each operation, compute the average of done operations of the same type and compare."
+    },
+    {
+      "name": "Group, then join",
+      "summary": "Compute one average per type in a CTE and join every operation to its own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse operations apne type se lambe chale?",
+      "stem": "Theatre manager ko wo operations dekhne hain jo **apne hi type** ke operation se zyada lambe chale. 30 minute ka Cataract dheema ho sakta hai, jabki 200 minute ka Bypass tez.\n\n**Tables**\n\n`operations`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `op_id` | INTEGER, primary key |  |\n| `surgeon` | TEXT, not null | Lead surgeon |\n| `op_type` | TEXT, not null | Operation ka type, jaise `'Hernia'` |\n| `status` | TEXT, not null | `'done'` ya `'abandoned'` |\n| `minutes` | INTEGER | Theatre mein laga time; **kisi ne likha nahi to NULL** |\n\n**Task:** kisi `op_type` ka **typical time** us type ke un operations ke `minutes` ka average hai jinka `status` `'done'` hai (NULL minutes average mein nahi aate, 0 bhi nahi ginte). Wo `'done'` operations return karo jinke `minutes` apne type ke typical time se strictly zyada hain. Columns: `op_id`, `op_type`, `surgeon`, `minutes`, `extra_minutes` (`minutes` minus typical time, `ROUND` se 1 decimal). `extra_minutes` descending, phir `op_id` ascending sort karo.",
+      "hints": [
+        "Har operation ko alag number se compare karna hai. Wo number kis par depend karta hai?",
+        "Aisi subquery likho jo un rows ke `minutes` ka average le jinka `op_type` bahar wali row ke `op_type` ke barabar hai.",
+        "Dono jagah alag alias do, dono jagah `status = 'done'` lagao, aur NULL ko `AVG` khud chhodne do."
+      ],
+      "approaches": [
+        {
+          "name": "Correlated average",
+          "summary": "Har operation ke liye same type ke done operations ka average nikalo aur compare karo."
+        },
+        {
+          "name": "Group, then join",
+          "summary": "CTE mein har type ka ek average banao aur har operation ko apne average se join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

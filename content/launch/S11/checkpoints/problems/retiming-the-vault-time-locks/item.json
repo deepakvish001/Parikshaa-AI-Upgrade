@@ -1,0 +1,687 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "retiming-the-vault-time-locks",
+  "version": 1,
+  "title": "Retiming the vault time-locks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "dp",
+      "heaps"
+    ],
+    "patterns": [
+      "slope-trick",
+      "two-heaps-with-weights",
+      "lazy-shift"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a chain of bank vault time-locks, with our own numbers and tests; keeping a convex cost function in two heaps is a classic idea, here with weighted sides and a window for every gap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has three integers `t_i`, `p_i` and `q_i`. Then `n - 1` lines follow: line `i` of them has `a` and `b` for lock `i + 1`.",
+  "output_format": "Print one integer: the least total cost.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ t_i ≤ 1000000`\n- `0 ≤ p_i, q_i ≤ 100`\n- `0 ≤ a_i ≤ b_i ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one lock nothing has to change, so the cost is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fix-locks-left-to-right.cpp"
+      },
+      "expect": "WA",
+      "why": "Sets each lock as close to its old minute as the previous choice allows and never goes back to move earlier locks."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-windows-swapped.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves the left breakpoints by the upper end of the window and the right ones by the lower end."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-moves-the-whole-weight.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves the whole weight of a breakpoint across the minimum even when the new price is smaller than it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-tries-every-minute.cpp"
+      },
+      "expect": "TLE",
+      "why": "Fills a table over every minute for every lock, which is tens of billions of steps when the old minutes go up to a million."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n10 1 1\n6 2 2\n9 1 1\n20 1 3\n2 4\n1 2\n3 5\n",
+          "expected": "13\n",
+          "explanation": "The setting 5, 7, 9, 14 keeps the gaps 2, 2 and 5 inside their windows. It costs 5 for lock 1, 2 for lock 2, 0 for lock 3 and 6 for lock 4: 13, and no setting is cheaper."
+        },
+        {
+          "input": "3\n5 3 1\n5 3 1\n5 3 1\n2 2\n2 2\n",
+          "expected": "6\n",
+          "explanation": "The gaps are fixed at 2. Settings 5, 7, 9 cost 0 + 2 + 4 = 6, and moving all three earlier costs more because a minute earlier is 3 rupees."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 3 4\n",
+          "note": "one lock"
+        },
+        {
+          "input": "2\n5 1 1\n8 1 1\n0 9\n",
+          "note": "two locks, the window is too wide to hurt"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 100 1\n5 1 100\n3 3\n",
+          "note": "same old minute, gap forced to be positive"
+        },
+        {
+          "input": "2\n100 0 0\n0 100 100\n5 5\n",
+          "note": "a free lock takes all the change"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1 1\n100 5 5\n0 2\n",
+          "note": "the gap is too large and the earlier lock is cheaper to move"
+        },
+        {
+          "input": "4\n0 1 1\n0 1 1\n0 1 1\n30 100 100\n0 5\n0 5\n0 5\n",
+          "note": "a later lock pulls all earlier ones"
+        },
+        {
+          "input": "5\n9 2 2\n8 2 2\n7 2 2\n6 2 2\n5 2 2\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "decreasing old minutes with window zero"
+        },
+        {
+          "input": "4\n10 5 5\n10 5 5\n2 7 7\n9 2 9\n1 4\n1 4\n1 4\n",
+          "note": "weights split a breakpoint"
+        },
+        {
+          "input": "4\n8 0 9\n3 9 0\n8 0 9\n3 9 0\n1 3\n2 2\n0 4\n",
+          "note": "free on one side"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n200 100 100\n0 100 100\n200 100 100\n0 100 100\n200 100 100\n0 100 100\n0 0\n0 0\n0 0\n0 0\n0 0\n",
+          "note": "every lock is far from where the gaps allow it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "unit"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          3,
+          "small"
+        ],
+        [
+          5,
+          3,
+          "unit"
+        ],
+        [
+          6,
+          4,
+          "small"
+        ],
+        [
+          7,
+          4,
+          "small"
+        ],
+        [
+          8,
+          4,
+          "unit"
+        ],
+        [
+          9,
+          5,
+          "small"
+        ],
+        [
+          10,
+          5,
+          "small"
+        ],
+        [
+          11,
+          5,
+          "unit"
+        ],
+        [
+          12,
+          5,
+          "small"
+        ],
+        [
+          13,
+          6,
+          "small"
+        ],
+        [
+          14,
+          6,
+          "small"
+        ],
+        [
+          15,
+          6,
+          "unit"
+        ],
+        [
+          16,
+          6,
+          "small"
+        ],
+        [
+          17,
+          7,
+          "small"
+        ],
+        [
+          18,
+          7,
+          "unit"
+        ],
+        [
+          19,
+          7,
+          "small"
+        ],
+        [
+          20,
+          8,
+          "small"
+        ],
+        [
+          21,
+          8,
+          "small"
+        ],
+        [
+          22,
+          8,
+          "unit"
+        ],
+        [
+          23,
+          9,
+          "small"
+        ],
+        [
+          24,
+          9,
+          "small"
+        ],
+        [
+          25,
+          10,
+          "small"
+        ],
+        [
+          26,
+          10,
+          "unit"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "random"
+        ],
+        [
+          42,
+          30000,
+          "small"
+        ],
+        [
+          43,
+          30000,
+          "unit"
+        ],
+        [
+          44,
+          15000,
+          "random"
+        ],
+        [
+          45,
+          30000,
+          "zigzag"
+        ],
+        [
+          46,
+          30000,
+          "onesided"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "increasing"
+        ],
+        [
+          52,
+          30000,
+          "decreasing"
+        ],
+        [
+          53,
+          30000,
+          "equal"
+        ],
+        [
+          54,
+          30000,
+          "heavy"
+        ],
+        [
+          55,
+          30000,
+          "extreme"
+        ],
+        [
+          56,
+          30000,
+          "ramp"
+        ],
+        [
+          57,
+          29999,
+          "zigzag"
+        ],
+        [
+          58,
+          30000,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let f(x) be the least cost of the first i locks when lock i is set to minute x. What shape does this function have?",
+    "It is convex. A window for the next gap moves the part left of the minimum by a and the part right of it by b.",
+    "Keep the breakpoints left of the minimum in a max-heap and the others in a min-heap, each with a weight and a shared shift. Adding the cost of a lock moves some weight from one heap to the other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · R · W), R is the range of minutes and W the width of a window",
+      "space": "O(R)",
+      "summary": "Try every minute for every lock: the cost at minute x is the change of this lock plus the best cost of the previous lock over the allowed gaps."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · c · log n), c = 100 is the largest price",
+      "space": "O(n · c)",
+      "summary": "The cost function of the last lock is convex. Keep its breakpoints in two weighted heaps with a lazy shift each, and add the least value whenever weight has to cross the minimum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "retiming-the-vault-time-locks-run",
+      "kind": "dry-run",
+      "alt": "Four locks are added one by one. The two heaps hold the breakpoints of the cost, and the cost rises to 13.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "best",
+          "left",
+          "right",
+          "shift_left",
+          "shift_right"
+        ],
+        "steps": {
+          "lock": {
+            "caption": "Lock {i} with old minute {x} is added: the least cost so far is {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "left",
+            "layer": "array",
+            "label": "left heap as (negated key, weight)",
+            "value": "left"
+          },
+          {
+            "id": "right",
+            "layer": "array",
+            "label": "right heap as (key, weight)",
+            "value": "right"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "x",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Choose x_i near t_i (weighted distance) with a_i ≤ x_i − x_{i−1} ≤ b_i. Least total cost?",
+    "back": "Slope trick. f is convex: left max-heap shifts by a, right min-heap by b. Adding p and q around t moves weight across the minimum, and each crossing adds weight times distance. Lazy shifts, long long."
+  },
+  "related": [
+    "canal-bed-step-limits-plan",
+    "canal-gauge-pinned-reach",
+    "dam-gate-release-schedule",
+    "distributary-levels-must-drop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Vault ke time-locks ka naya time",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me teen integers `t_i`, `p_i` aur `q_i` hain. Phir `n - 1` lines hain: inme `i`-vi line lock `i + 1` ka `a` aur `b` deti hai.",
+      "output_format": "Ek integer print karo: sabse kam total kharcha.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ t_i ≤ 1000000`\n- `0 ≤ p_i, q_i ≤ 100`\n- `0 ≤ a_i ≤ b_i ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi lock ho to kuch badalna nahi padta, isliye kharcha 0 hai."
+      },
+      "hints": [
+        "f(x) ko pehle i locks ka sabse kam kharcha maano jab lock i minute x par ho. Is function ka shape kaisa hai?",
+        "Ye convex hai. Agle gap ki window minimum ke left wale hisse ko a se aur right wale hisse ko b se khiska deti hai.",
+        "Minimum ke left ke breakpoints max-heap me aur baaki min-heap me rakho, har ek ke saath weight aur ek common shift. Lock ka kharcha jodne par kuch weight ek heap se doosre me jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lock ke liye har minute try karo: minute x ka kharcha is lock ka badlaav plus allowed gaps par pichhle lock ka best kharcha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri lock ka cost function convex hai. Uske breakpoints do weighted heaps me lazy shift ke saath rakho, aur jab weight minimum paar kare to least value jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Setting 5, 7, 9, 14 me gaps 2, 2 aur 5 apni windows me hain. Kharcha lock 1 ka 5, lock 2 ka 2, lock 3 ka 0 aur lock 4 ka 6 hai: 13, aur isse sasti setting nahi hai."
+            },
+            {
+              "explanation": "Gap hamesha 2 hai. Setting 5, 7, 9 ka kharcha 0 + 2 + 4 = 6 hai, aur teeno ko pehle karna mehnga hai kyunki ek minute pehle 3 rupaye ka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "retiming-the-vault-time-locks-run",
+          "alt": "Chaar locks ek-ek karke judte hain. Do heaps me cost ke breakpoints hain, aur kharcha 13 tak pahunchta hai.",
+          "data": {
+            "steps": {
+              "lock": {
+                "caption": "Lock {i}, purana minute {x}, juda: ab tak ka sabse kam kharcha {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "x_i ko t_i ke paas chuno (weighted distance), a_i ≤ x_i − x_{i−1} ≤ b_i. Sabse kam kharcha?",
+        "back": "Slope trick. f convex hai: left max-heap a se khiskta hai, right min-heap b se. t ke aas paas p aur q jodne par weight minimum paar karta hai, aur har crossing weight guna distance jodti hai. Lazy shift, long long."
+      }
+    }
+  }
+}

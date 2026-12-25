@@ -5,6 +5,8 @@
 #   one    - r = 1 + k * M for k >= 0 (r is 1 mod M, so the formula's r - 1 is 0 mod M)
 #   zero   - r = k * M (r is 0 mod M, so r^(n+1) - 1 is -1 mod M), with a few n = 0
 #   mix    - each line picks random / one / zero / small r (0..3) at random
+#   period - r random, n = k * (M - 1) + d or k * M + d with small d (catches n reduced by the wrong modulus)
+#   minus  - r = M - 1 + k * M (r is -1 mod M: the sum is 1 or 0 by the parity of n)
 #   hugen  - n in the top 10^6 below maxn, r random
 import random
 import sys
@@ -36,6 +38,12 @@ for _ in range(q):
         r = zero_r()
         if rng.random() < 0.2:
             n = 0
+    elif kind == "period":
+        r = rng.randint(0, maxr)
+        base = rng.choice([M - 1, M])
+        n = base * rng.randint(1, maxn // base - 1) + rng.randint(-2, 2)
+    elif kind == "minus":
+        r = M - 1 + M * rng.randint(0, (maxr - M + 1) // M)
     elif kind == "small":
         r = rng.randint(0, min(3, maxr))
     elif kind == "hugen":

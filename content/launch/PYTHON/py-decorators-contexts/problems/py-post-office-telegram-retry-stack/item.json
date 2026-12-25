@@ -1,0 +1,573 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-post-office-telegram-retry-stack",
+  "version": 1,
+  "title": "Try the telegram again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "decorators"
+    ],
+    "patterns": [
+      "decorator-arguments",
+      "functools-wraps",
+      "stacking-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of a retry decorator with arguments, made harder by stacking.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the number of jobs `j`. Each job is:\n\n- a line with the number of layers `n`;\n- `n` lines, outermost first: `times` and a word `busy`, `down` or `line` (`line` means both `LineBusy` and `LineDown`);\n- a line with `k` and then `k` outcomes: `ok`, `busy`, `down` or `address`;\n- a line with the number of calls `m` and a town name.",
+  "output_format": "For every call one line: the job number, the function's name, then either `ok` and the result, or the error's class name and the number of the try that raised it. The line ends with the real tries made in this job so far. After a job's calls, one line with the wrapped function's docstring.",
+  "constraints": "- `1 ≤ j ≤ 200`\n- `0 ≤ n ≤ 3`\n- `1 ≤ times ≤ 5`\n- `0 ≤ k ≤ 200`\n- `1 ≤ m ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "j",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one job and one call."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-extra-try.py"
+      },
+      "expect": "WA",
+      "why": "Reads times as the number of retries after the first call, so it tries one time too many."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-budget.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of failures outside the call, so later calls start with fewer tries."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-retries-everything.py"
+      },
+      "expect": "WA",
+      "why": "Tries again after any error, also after a bad address."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-wraps.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out functools.wraps, so the name and the docstring are those of the inner function."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1\n3 busy\n3 busy busy ok\n2 Agra\n",
+          "expected": "1 send ok Agra:w1 3\n1 send ok Agra:w2 4\nSend one telegram.\n",
+          "explanation": "The first call fails twice and succeeds on the third try. The script is over, so the second call succeeds at once."
+        },
+        {
+          "input": "1\n2\n2 down\n2 busy\n4 busy down busy busy\n2 Pune\n",
+          "expected": "1 send LineBusy 4 4\n1 send ok Pune:w2 5\nSend one telegram.\n",
+          "explanation": "The inner layer tries twice: busy, then down, which it does not match. The outer layer matches down and tries the whole inner layer again, which gets busy twice and gives up."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n0\n1 Agra\n",
+          "note": "no layer, success"
+        },
+        {
+          "input": "1\n0\n1 busy\n2 Surat\n",
+          "note": "no layer, one failure then success"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1 busy\n1 busy\n2 Pune\n",
+          "note": "one try only"
+        },
+        {
+          "input": "1\n3\n5 line\n5 line\n5 line\n130 busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down busy down\n2 Kochi\n",
+          "note": "largest layers, every try fails"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n5 busy\n2 down ok\n2 Agra\n",
+          "note": "wrong kind passes at once"
+        },
+        {
+          "input": "1\n2\n5 line\n5 line\n3 busy address ok\n2 Surat\n",
+          "note": "a bad address is never retried"
+        },
+        {
+          "input": "1\n1\n3 busy\n8 busy busy ok busy busy ok busy busy\n3 Pune\n",
+          "note": "each call gets its own tries"
+        },
+        {
+          "input": "2\n2\n2 busy\n3 down\n6 down down busy down down busy\n1 Agra\n2\n3 down\n2 busy\n6 down down busy down down busy\n1 Agra\n",
+          "note": "the order of two layers matters"
+        },
+        {
+          "input": "1\n1\n3 line\n3 busy down busy\n2 Kochi\n",
+          "note": "the last failure is the one reported"
+        },
+        {
+          "input": "1\n2\n3 down\n3 busy\n3 down down ok\n1 Surat\n",
+          "note": "outer layer retries what the inner one refuses"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n2 line\n10 down down down down down down down down down down\n5 Agra\n",
+          "note": "five calls all fail"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          10,
+          "stack"
+        ],
+        [
+          8,
+          3,
+          10,
+          "stack"
+        ],
+        [
+          9,
+          3,
+          10,
+          "stack"
+        ],
+        [
+          10,
+          3,
+          10,
+          "stack"
+        ],
+        [
+          11,
+          3,
+          10,
+          "stack"
+        ],
+        [
+          12,
+          3,
+          6,
+          "one"
+        ],
+        [
+          13,
+          3,
+          6,
+          "one"
+        ],
+        [
+          14,
+          3,
+          6,
+          "one"
+        ],
+        [
+          15,
+          3,
+          6,
+          "address"
+        ],
+        [
+          16,
+          3,
+          6,
+          "address"
+        ],
+        [
+          17,
+          3,
+          6,
+          "address"
+        ],
+        [
+          18,
+          3,
+          6,
+          "once"
+        ],
+        [
+          19,
+          3,
+          6,
+          "once"
+        ],
+        [
+          20,
+          2,
+          4,
+          "bare"
+        ],
+        [
+          21,
+          2,
+          4,
+          "clear"
+        ],
+        [
+          22,
+          3,
+          12,
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          30,
+          "mix"
+        ],
+        [
+          32,
+          80,
+          40,
+          "stack"
+        ],
+        [
+          33,
+          100,
+          30,
+          "address"
+        ],
+        [
+          34,
+          100,
+          30,
+          "one"
+        ],
+        [
+          35,
+          150,
+          20,
+          "mix"
+        ],
+        [
+          36,
+          200,
+          20,
+          "stack"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          200,
+          100,
+          "max"
+        ],
+        [
+          52,
+          100,
+          200,
+          "max"
+        ],
+        [
+          53,
+          200,
+          40,
+          "stack"
+        ],
+        [
+          54,
+          200,
+          30,
+          "one"
+        ],
+        [
+          55,
+          200,
+          30,
+          "address"
+        ],
+        [
+          56,
+          200,
+          20,
+          "bare"
+        ],
+        [
+          57,
+          150,
+          150,
+          "max"
+        ],
+        [
+          58,
+          200,
+          60,
+          "mix"
+        ],
+        [
+          59,
+          200,
+          50,
+          "once"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`retry(3, on=LineBusy)` is called first and must give back something that takes the function.",
+    "So there are three levels of `def`: arguments, function, call. Where must the try counter live?",
+    "Inside the wrapper loop `times` times, `return func(...)`, `except on:` and re-raise with a bare `raise` on the last try."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total tries)",
+      "space": "O(n)",
+      "summary": "With no decorators, run the layers as a recursive function that tries the layer below until its own tries run out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total tries)",
+      "space": "O(n)",
+      "summary": "Three nested functions: the outer keeps the settings, the middle gets the function, the inner loops over the tries for one call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How is a decorator that takes arguments built?",
+    "back": "Three functions: `retry(times)` returns `decorate(func)`, which returns `wrapper(*args)`; add `functools.wraps(func)` to the wrapper."
+  },
+  "related": [
+    "py-film-set-takes-that-undo",
+    "py-records-room-two-doors-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Telegram phir bhejo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein jobs ki ginti `j` hai. Har job aisi hai:\n\n- ek line mein layers ki ginti `n`;\n- `n` lines, sabse bahar wali pehle: `times` aur ek word `busy`, `down` ya `line` (`line` matlab `LineBusy` aur `LineDown` dono);\n- ek line mein `k` aur phir `k` outcomes: `ok`, `busy`, `down` ya `address`;\n- ek line mein calls ki ginti `m` aur sheher ka naam.",
+      "output_format": "Har call ke liye ek line: job number, function ka naam, phir ya `ok` aur result, ya error ki class ka naam aur us koshish ka number jisne use raise kiya. Line ke ant mein is job ki ab tak ki asli koshishein. Job ki calls ke baad ek line mein wrapped function ka docstring.",
+      "constraints": "- `1 ≤ j ≤ 200`\n- `0 ≤ n ≤ 3`\n- `1 ≤ times ≤ 5`\n- `0 ≤ k ≤ 200`\n- `1 ≤ m ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek job aur ek call hamesha hoti hai."
+      },
+      "hints": [
+        "`retry(3, on=LineBusy)` pehle call hota hai aur use aisi cheez deni hai jo function le.",
+        "Yaani `def` ke teen level: arguments, function, call. Koshish ka counter kahan rehna chahiye?",
+        "Wrapper ke andar `times` baar loop, `return func(...)`, `except on:` aur aakhri koshish par khaali `raise` se phir raise."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina decorator ke, layers ko recursive function ki tarah chalao jo apni koshishein khatam hone tak neeche wali layer bulata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen nested functions: bahar wala settings rakhta hai, beech wala function leta hai, andar wala ek call ki koshishon par loop chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli call do baar fail hoti hai aur teesri koshish par safal hoti hai. Script khatam, isliye doosri call turant safal."
+            },
+            {
+              "explanation": "Andar wali layer do baar koshish karti hai: busy, phir down jo usse match nahi karta. Bahar wali down se match karti hai aur poori andar wali layer phir chalati hai, jise do baar busy milta hai aur wo haar maanti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Arguments lene wala decorator kaise banta hai?",
+        "back": "Teen functions: `retry(times)` deta hai `decorate(func)`, jo deta hai `wrapper(*args)`; wrapper par `functools.wraps(func)` lagao."
+      }
+    }
+  }
+}

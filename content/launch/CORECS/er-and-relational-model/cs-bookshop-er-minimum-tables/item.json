@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-bookshop-er-minimum-tables",
+  "version": 1,
+  "title": "Fewest tables for a publishing ER model",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "er-and-relational-model",
+  "tags": {
+    "topics": [
+      "er-and-relational-model"
+    ],
+    "patterns": [
+      "er-to-tables"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An ER model has:\n\n- entity sets `Author`, `Book` and `Publisher`, each with a simple key;\n- `Author` also has a multivalued attribute `email`;\n- `writes`: many-to-many between `Author` and `Book`;\n- `publishes`: one-to-many from `Publisher` to `Book`, and every book has a publisher.\n\nNULLs are not allowed and no fact may be stored twice. What is the minimum number of tables?",
+  "options": [
+    "4",
+    "5",
+    "6",
+    "3"
+  ],
+  "correct": 1,
+  "explanation": "1. One table for each strong entity set: `Author`, `Book`, `Publisher`: 3.\n2. A multivalued attribute needs its own table, `AuthorEmail(author_id, email)`: 4.\n3. A many-to-many relationship needs its own table, `Writes(author_id, book_id)`: 5.\n4. `publishes` needs none: put `publisher_id` in `Book`. Every book has a publisher, so it is never NULL.\n\n\"4\" would repeat author details for each email, or keep a list in one column. \"6\" adds a table that can be merged into `Book`. \"3\" has no correct place for the many-to-many pairs or the emails.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "put the emails inside Author and gave them no table"
+    },
+    {
+      "option": 2,
+      "mistake": "gave the one-to-many relationship its own table too"
+    },
+    {
+      "option": 3,
+      "mistake": "made tables only for the three entity sets"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, itertools\nentities = [\"Author\", \"Book\", \"Publisher\"]\nmultivalued = 1\n# relationship: side -> (at most one link per entity of that side, total participation)\nrels = [{\"Author\": (False, False), \"Book\": (False, False)}, {\"Publisher\": (False, False), \"Book\": (True, True)}]\nbest = None\nfor choice in itertools.product(*[[\"own\", *r] for r in rels]):\n    if all(c == \"own\" or all(r[c]) for r, c in zip(rels, choice)):\n        n = len(entities) + multivalued + choice.count(\"own\")\n        best = n if best is None else min(best, n)\nprint(json.dumps({\"answer\": str(best)}))\n",
+  "revision_card": {
+    "front": "Which parts of an ER model need their own table?",
+    "back": "Strong and weak entity sets, M:N relationships and multivalued attributes."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Publishing ER model ke sabse kam tables",
+      "stem": "Ek ER model me hai:\n\n- entity sets `Author`, `Book` aur `Publisher`, har ek ki simple key;\n- `Author` ka ek multivalued attribute `email` bhi hai;\n- `writes`: `Author` aur `Book` ke beech many-to-many;\n- `publishes`: `Publisher` se `Book` one-to-many, aur har book ka publisher hai.\n\nNULLs allowed nahi hain aur koi fact do baar store nahi ho sakta. Kam se kam kitne tables chahiye?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "3"
+      ],
+      "explanation": "1. Har strong entity set ka ek table: `Author`, `Book`, `Publisher`: 3.\n2. Multivalued attribute ko apna table chahiye, `AuthorEmail(author_id, email)`: 4.\n3. Many-to-many relationship ko apna table chahiye, `Writes(author_id, book_id)`: 5.\n4. `publishes` ko table nahi chahiye: `publisher_id` ko `Book` me rakho. Har book ka publisher hai, isliye wo kabhi NULL nahi hoga.\n\n\"4\" me har email ke liye author ki details dohraani padti, ya ek column me list rakhni padti. \"6\" aisa table jodta hai jo `Book` me mil sakta hai. \"3\" me many-to-many jodon aur emails ki sahi jagah nahi hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "emails ko Author ke andar rakha aur alag table nahi diya"
+        },
+        {
+          "option": 2,
+          "mistake": "one-to-many relationship ko bhi alag table diya"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf teen entity sets ke tables banaye"
+        }
+      ],
+      "revision_card": {
+        "front": "ER model ke kin hisson ko apna table chahiye?",
+        "back": "Strong aur weak entity sets, M:N relationships aur multivalued attributes."
+      }
+    }
+  }
+}

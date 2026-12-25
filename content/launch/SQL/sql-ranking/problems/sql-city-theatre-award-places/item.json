@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-city-theatre-award-places",
+  "version": 1,
+  "title": "Theatre awards, city by city",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "joins",
+      "aggregation"
+    ],
+    "patterns": [
+      "aggregate-then-rank"
+    ],
+    "extra": [
+      "ties",
+      "fan-out",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "schema_sql": "CREATE TABLE theatres (\n  theatre_id INTEGER PRIMARY KEY,\n  theatre_name TEXT NOT NULL,\n  city TEXT NOT NULL,\n  UNIQUE (city, theatre_name)\n);\nCREATE TABLE shows (\n  show_id INTEGER PRIMARY KEY,\n  theatre_id INTEGER NOT NULL REFERENCES theatres(theatre_id),\n  tickets INTEGER NOT NULL,\n  price INTEGER NOT NULL\n);\nCREATE TABLE reviews (\n  review_id INTEGER PRIMARY KEY,\n  theatre_id INTEGER NOT NULL REFERENCES theatres(theatre_id),\n  stars INTEGER\n);",
+  "stem": "A cinema owners' guild gives places to the theatres of each city, using ticket money first and audience reviews next.\n\n**Tables**\n\n`theatres`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `theatre_id` | INTEGER, primary key | |\n| `theatre_name` | TEXT, not null | Unique within its city |\n| `city` | TEXT, not null | |\n\n`shows`: `show_id` (INTEGER, primary key), `theatre_id`, `tickets` (INTEGER, tickets sold, may be 0), `price` (INTEGER, rupees per ticket, may be 0).\n\n`reviews`: `review_id` (INTEGER, primary key), `theatre_id`, `stars` (INTEGER 1 to 5, **NULL if the review has only text**).\n\n**For each theatre:**\n\n- `takings`: total of `tickets * price` over its shows, 0 if it ran none;\n- `avg_stars`: average of its non-NULL `stars`, rounded to 2 decimals; NULL if it has no rated review;\n- `shows_run`: how many shows it ran, 0 if none.\n\n**Places, inside each city.** Higher `takings` is better. On equal takings, higher `avg_stars` (the rounded value) is better, and a theatre with no rating is below every rated one. If still equal, **fewer** shows is better. Theatres equal on all three share a `place`, and the places after them are skipped (1, 1, 3).\n\n**Return** every theatre as `city`, `theatre_name`, `takings`, `avg_stars`, `shows_run`, `place`, sorted by `city`, then `place`, then `theatre_name`.",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Regal', 'Pune'), (2, 'Galaxy', 'Pune'), (3, 'Lotus', 'Pune'), (4, 'Metro', 'Nashik'), (5, 'Plaza', 'Nashik');\nINSERT INTO shows VALUES (1, 1, 100, 200), (2, 1, 50, 200), (3, 2, 150, 200), (4, 3, 90, 150), (5, 4, 80, 100), (6, 5, 200, 120);\nINSERT INTO reviews VALUES (1, 1, 3), (2, 2, 5), (3, 3, 4), (4, 4, 4), (5, 5, 2);",
+      "explanation": "In Nashik, Plaza took 24000 against 8000 for Metro. In Pune, Galaxy and Regal both took 30000; Galaxy has the better rating (5 against 3), so it is 1st and Regal 2nd. Lotus took 13500 and is 3rd."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "missing-ratings",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Aroma', 'Surat'), (2, 'Bharat', 'Surat'), (3, 'Chitra', 'Surat'), (4, 'Deep', 'Surat');\nINSERT INTO shows VALUES (1, 1, 100, 100), (2, 2, 100, 100), (3, 3, 100, 100), (4, 4, 50, 100);\nINSERT INTO reviews VALUES (1, 2, NULL), (2, 3, 2), (3, 3, NULL), (4, 4, 5);"
+    },
+    {
+      "id": "dead-heats",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'East', 'Agra'), (2, 'West', 'Agra'), (3, 'North', 'Agra'), (4, 'South', 'Agra'), (5, 'Central', 'Agra');\nINSERT INTO shows VALUES (1, 1, 100, 100), (2, 2, 100, 100), (3, 3, 100, 100), (4, 4, 80, 100), (5, 4, 20, 100), (6, 5, 10, 100);\nINSERT INTO reviews VALUES (1, 1, 4), (2, 2, 4), (3, 3, 4), (4, 4, 4), (5, 5, 5);"
+    },
+    {
+      "id": "busy-review-pages",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Adlabs', 'Indore'), (2, 'Mayur', 'Indore'), (3, 'Neelam', 'Indore');\nINSERT INTO shows VALUES (1, 1, 100, 100), (2, 1, 100, 100), (3, 2, 300, 100), (4, 3, 250, 100);\nINSERT INTO reviews VALUES (1, 1, 4), (2, 1, 4), (3, 1, 4), (4, 1, 4), (5, 2, 3), (6, 3, 5), (7, 3, 5);"
+    },
+    {
+      "id": "one-screen-towns",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Sagar', 'Wai'), (2, 'Sagar', 'Bhor'), (3, 'Vijay', 'Saswad');\nINSERT INTO shows VALUES (1, 1, 10, 100);\nINSERT INTO reviews VALUES (1, 2, 3);"
+    },
+    {
+      "id": "never-opened",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Open', 'Latur'), (2, 'Shut', 'Latur'), (3, 'Free Hall', 'Latur'), (4, 'Ruin', 'Latur');\nINSERT INTO shows VALUES (1, 1, 20, 100), (2, 3, 0, 100), (3, 3, 0, 100);\nINSERT INTO reviews VALUES (1, 2, 5), (2, 4, 1);"
+    },
+    {
+      "id": "rating-then-fewer-shows",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Anand', 'Akola'), (2, 'Basant', 'Akola'), (3, 'Capital', 'Akola'), (4, 'Darpan', 'Akola');\nINSERT INTO shows VALUES (1, 1, 100, 100), (2, 2, 50, 100), (3, 2, 50, 100), (4, 3, 40, 100), (5, 3, 30, 100), (6, 3, 30, 100), (7, 4, 100, 100);\nINSERT INTO reviews VALUES (1, 1, 4), (2, 2, 4), (3, 3, 5), (4, 4, 3);"
+    },
+    {
+      "id": "free-and-paid",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Gratis', 'Karad'), (2, 'Paid', 'Karad'), (3, 'Quiet', 'Karad');\nINSERT INTO shows VALUES (1, 1, 500, 0), (2, 2, 1, 100), (3, 3, 0, 200);\nINSERT INTO reviews VALUES (1, 1, 5), (2, 2, 1);"
+    },
+    {
+      "id": "close-ratings",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO theatres VALUES (1, 'Ganga', 'Dhule'), (2, 'Yamuna', 'Dhule'), (3, 'Kaveri', 'Dhule');\nINSERT INTO shows VALUES (1, 1, 100, 100), (2, 2, 100, 100), (3, 3, 100, 100);\nINSERT INTO reviews VALUES (1, 1, 4), (2, 1, 4), (3, 1, 5), (4, 2, 4), (5, 2, 5), (6, 3, 4), (7, 3, 5), (8, 3, 4), (9, 3, 5);"
+    },
+    {
+      "id": "regional-awards",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 200 12"
+      }
+    },
+    {
+      "id": "national-awards",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "88 800 30"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-better-theatres.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-joins-before-adding.sql"
+      },
+      "why": "Joins shows and reviews before adding, so every show is counted once per review."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-reviewed-theatres.sql"
+      },
+      "why": "Uses an inner join to the ratings, so theatres without a review vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-gap-after-a-tie.sql"
+      },
+      "why": "Does not skip places after a shared place."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-the-empty-row.sql"
+      },
+      "why": "COUNT(*) after a LEFT JOIN reports 1 show for a theatre that ran none."
+    }
+  ],
+  "starter": "-- city, theatre_name, takings, avg_stars, shows_run, place.\n-- Order: city, place, theatre_name.\nSELECT city, theatre_name, 0 AS takings, NULL AS avg_stars, 0 AS shows_run, 0 AS place\nFROM theatres\nORDER BY city, theatre_name;",
+  "hints": [
+    "`shows` and `reviews` are two separate lists about the same theatre. What happens to a sum if you join both at once?",
+    "Make one row per theatre from each list first, then attach both to `theatres` with a `LEFT JOIN`.",
+    "One `RANK()` per city with three sort keys does the rest. A descending sort in SQLite already puts NULL last."
+  ],
+  "approaches": [
+    {
+      "name": "Summarise, then join",
+      "summary": "Aggregate shows and reviews separately, left join both to the theatres, and rank with three keys."
+    },
+    {
+      "name": "Subqueries and counting",
+      "summary": "Fetch each figure with a subquery and set the place to 1 plus the number of better theatres in the city."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Ranking on figures from two child tables of the same parent. What is the order of steps?",
+    "back": "Aggregate each child table by itself, LEFT JOIN the results to the parent, then RANK with all tie keys. Joining both children first multiplies the sums."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Theatre awards, har city ke liye",
+      "stem": "Ek cinema owners' guild har city ke theatres ko places deta hai, pehle ticket ki kamaai se aur phir audience reviews se.\n\n**Tables**\n\n`theatres`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `theatre_id` | INTEGER, primary key | |\n| `theatre_name` | TEXT, not null | Apni city mein unique |\n| `city` | TEXT, not null | |\n\n`shows`: `show_id` (INTEGER, primary key), `theatre_id`, `tickets` (INTEGER, bike tickets, 0 ho sakta hai), `price` (INTEGER, rupaye per ticket, 0 ho sakta hai).\n\n`reviews`: `review_id` (INTEGER, primary key), `theatre_id`, `stars` (INTEGER 1 se 5, **NULL agar review mein sirf text hai**).\n\n**Har theatre ke liye:**\n\n- `takings`: uske shows par `tickets * price` ka total, koi show na chala ho to 0;\n- `avg_stars`: uske non-NULL `stars` ka average, 2 decimals tak round; koi rated review na ho to NULL;\n- `shows_run`: kitne shows chale, ek bhi nahi to 0.\n\n**Places, har city ke andar.** Zyada `takings` behtar. Takings barabar hon to zyada `avg_stars` (round ki hui value) behtar, aur bina rating wala theatre har rated theatre se neeche. Phir bhi barabar hon to **kam** shows behtar. Teeno mein barabar theatres ek `place` share karte hain, aur unke baad ki places skip hoti hain (1, 1, 3).\n\n**Return karo** har theatre `city`, `theatre_name`, `takings`, `avg_stars`, `shows_run`, `place` ke saath; sort `city`, phir `place`, phir `theatre_name`.",
+      "hints": [
+        "`shows` aur `reviews` ek hi theatre ki do alag lists hain. Dono ko ek saath join karoge to sum ka kya hoga?",
+        "Pehle har list se har theatre ki ek row banao, phir dono ko `theatres` se `LEFT JOIN` se jodo.",
+        "Baaki kaam har city par teen sort keys wala ek `RANK()` kar deta hai. SQLite mein descending sort NULL ko pehle hi aakhir mein rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Summarise, then join",
+          "summary": "Shows aur reviews ko alag aggregate karo, dono ko theatres se left join karo, aur teen keys se rank karo."
+        },
+        {
+          "name": "Subqueries and counting",
+          "summary": "Har figure subquery se lao aur place ko 1 plus city ke behtar theatres ki ginti rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek parent ki do child tables ke figures par ranking. Steps ka order kya hai?",
+        "back": "Har child table ko alag aggregate karo, results ko parent se LEFT JOIN karo, phir saari tie keys ke saath RANK. Dono children pehle join karne se sums multiply ho jate hain."
+      }
+    }
+  }
+}

@@ -22,6 +22,7 @@ export * from "./integrity.js";
 export * from "./learn-config.js";
 export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
+export * from "./learn-plans.js";
 export * from "./problem-extras.js";
 export * from "./learn-search.js";
 // ---- TP1 L1 ----

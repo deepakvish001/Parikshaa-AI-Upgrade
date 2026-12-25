@@ -19,6 +19,10 @@
 #   perm     - every field a different crop
 #   same     - every field the same crop
 #   wave     - 1 2 3 .. maxv 1 2 3 .. (every window of maxv fields holds maxv crops)
+#   lastfit  - crop 1 everywhere, then crops 2..maxv once each at the very end: with k = D the
+#              answer is maxv and only the window ending at the last field gives it
+#   block    - random crops 1..maxv-1, plus 1 compact block of all of 1..maxv somewhere in the
+#              second half: with k = D a short window appears late, after longer ones
 import random
 import sys
 
@@ -54,6 +58,14 @@ elif mode == "same":
     a = [rng.randint(1, maxv)] * n
 elif mode == "wave":
     a = [i % maxv + 1 for i in range(n)]
+elif mode == "lastfit":
+    m = max(2, min(maxv, n))
+    a = [1] * (n - m + 1) + rng.sample(range(2, m + 1), m - 1)
+elif mode == "block":
+    m = max(2, min(maxv, n))
+    a = [rng.randint(1, m - 1) for _ in range(n)]
+    p = rng.randint(min(n // 2, n - m), n - m)
+    a[p:p + m] = rng.sample(range(1, m + 1), m)
 else:
     raise SystemExit("unknown mode " + mode)
 

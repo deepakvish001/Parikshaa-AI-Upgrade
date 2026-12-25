@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-hostel-gate-double-count",
+  "version": 1,
+  "title": "The hostel gate counts twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "macros",
+      "storage-classes",
+      "recursion"
+    ],
+    "patterns": [
+      "macro-side-effects",
+      "static-local",
+      "output-prediction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of a macro that evaluates its argument twice and a static that is never reset.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. The second line holds `q` numbers, the `x` of each student.",
+  "output_format": "For each student one line: `shown`, `top`, `k` and the value of `halvings(x)`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one student."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-evaluates-once.c"
+      },
+      "expect": "WA",
+      "why": "It treats the macro like a function, so no argument is ever evaluated twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-steps-reset.c"
+      },
+      "expect": "WA",
+      "why": "It starts the halving count from zero for every student, but the static is never reset."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-old-k-as-top.c"
+      },
+      "expect": "WA",
+      "why": "It gives `top` the value `k` had before the first increment, not the value that the second `k++` yields."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n0 5 30\n",
+          "expected": "2 20 1 0\n5 20 6 3\n30 31 32 8\n",
+          "explanation": "For 0 the first token 1 wins, so `token()` runs again and shows 2. For 5 the token is 3 and loses. For 30 `k` is 30, wins, and is raised twice."
+        },
+        {
+          "input": "2\n21 20\n",
+          "expected": "21 22 23 5\n20 20 21 10\n",
+          "explanation": "With `k` as 21 the first side wins and `top` is 22. With 20 the test `20 > 20` fails, so `k` rises only once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one student with zero"
+        },
+        {
+          "input": "1\n1\n",
+          "note": "token equals x, so x wins"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000\n",
+          "note": "the largest x"
+        },
+        {
+          "input": "4\n1000000 1000000 1000000 1000000\n",
+          "note": "many largest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 0 0 0 0\n",
+          "note": "all zero, the token wins every time"
+        },
+        {
+          "input": "4\n2 3 4 5\n",
+          "note": "x just above the token"
+        },
+        {
+          "input": "4\n20 21 70 71\n",
+          "note": "remainders around twenty"
+        },
+        {
+          "input": "3\n49 50 99\n",
+          "note": "remainder 49 and 0"
+        },
+        {
+          "input": "6\n3 3 3 3 3 3\n",
+          "note": "token passes x in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0 0\n",
+          "note": "the steps stay zero while the token grows"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          5,
+          "small"
+        ],
+        [
+          3,
+          8,
+          "small"
+        ],
+        [
+          4,
+          6,
+          "edge"
+        ],
+        [
+          5,
+          9,
+          "edge"
+        ],
+        [
+          6,
+          12,
+          "edge"
+        ],
+        [
+          7,
+          7,
+          "rem"
+        ],
+        [
+          8,
+          10,
+          "rem"
+        ],
+        [
+          9,
+          5,
+          "zero"
+        ],
+        [
+          10,
+          8,
+          "mixed"
+        ],
+        [
+          11,
+          11,
+          "mixed"
+        ],
+        [
+          12,
+          4,
+          "small"
+        ],
+        [
+          13,
+          15,
+          "small"
+        ],
+        [
+          14,
+          10,
+          "edge"
+        ],
+        [
+          15,
+          6,
+          "rem"
+        ],
+        [
+          16,
+          9,
+          "mixed"
+        ],
+        [
+          17,
+          12,
+          "small"
+        ],
+        [
+          18,
+          14,
+          "rem"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "any"
+        ],
+        [
+          22,
+          2000,
+          "small"
+        ],
+        [
+          23,
+          2000,
+          "edge"
+        ],
+        [
+          24,
+          2000,
+          "rem"
+        ],
+        [
+          25,
+          1999,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "max"
+        ],
+        [
+          32,
+          2000,
+          "zero"
+        ],
+        [
+          33,
+          2000,
+          "edge"
+        ],
+        [
+          34,
+          2000,
+          "small"
+        ],
+        [
+          35,
+          2000,
+          "rem"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write out `BIGGER(token(), x)` as text: how many times does `token()` appear?",
+    "Only the side of `?:` that wins is evaluated, so the winner is computed a second time and the loser is not.",
+    "The two statics keep their values from one student to the next."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * log x)",
+      "space": "O(log x)",
+      "summary": "Expand both macros by hand into `if` statements and copy the two functions with their statics."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * log x)",
+      "space": "O(1)",
+      "summary": "Keep the two counters yourself; a winning argument is evaluated twice, so its side effect happens twice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to a side effect inside a macro argument?",
+    "back": "It happens every time the text is evaluated: the winner of a `?:` maximum runs twice."
+  },
+  "related": [
+    "c-bus-fare-macro-printout",
+    "c-mess-token-counter-static",
+    "c-bus-ticket-even-digit-sum"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel gate do baar ginta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Doosri line mein `q` numbers, har student ka `x`.",
+      "output_format": "Har student ke liye ek line: `shown`, `top`, `k` aur `halvings(x)` ki value.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek student hamesha hota hai."
+      },
+      "hints": [
+        "`BIGGER(token(), x)` ko text ki tarah likho: `token()` kitni baar dikhta hai?",
+        "`?:` ki sirf jeetne wali side chalti hai, isliye winner dobara compute hota hai aur haarne wala nahi.",
+        "Dono statics ek student se agle student tak apni value rakhte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono macros ko haath se `if` mein kholo aur dono functions unke statics ke saath copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono counters khud rakho; jeetne wala argument do baar chalta hai, isliye uska side effect do baar hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "0 ke liye pehla token 1 jeet-ta hai, isliye `token()` phir chalta hai aur 2 dikhta hai. 5 ke liye token 3 hai aur haarta hai. 30 ke liye `k` 30 hai, jeet-ta hai aur do baar badhta hai."
+            },
+            {
+              "explanation": "`k` 21 ho to pehli side jeet-ti hai aur `top` 22 hai. 20 par `20 > 20` fail hota hai, isliye `k` ek hi baar badhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Macro argument ke andar side effect ka kya hota hai?",
+        "back": "Jitni baar text chalta hai utni baar hota hai: `?:` wale maximum mein winner do baar chalta hai."
+      }
+    }
+  }
+}

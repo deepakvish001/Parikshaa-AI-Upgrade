@@ -1,0 +1,239 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-music-peak-concurrent-streams",
+  "version": 1,
+  "title": "The busiest second for each plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "overlapping-intervals",
+      "running-total"
+    ],
+    "extra": [
+      "sweep-line",
+      "ties",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 203
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A music streaming app sizes its servers by the busiest moment of each day, separately for each subscription plan.\n\n**Tables**\n\n`users`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `user_id` | INTEGER, primary key | |\n| `plan` | TEXT | `free`, `premium`, `family`, or **NULL for an account that never chose a plan (count it as `free`)** |\n\n`streams`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `stream_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | Refers to `users`; one user can play on several devices at once |\n| `started_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n| `ended_at` | TEXT, not null | Same format, never earlier than `started_at` |\n\nA stream is playing from `started_at` up to, but not including, `ended_at`, so a stream that ends in the same second another starts is **not** playing together with it. A row with `ended_at` equal to `started_at` is a skip and is ignored completely. The player restarts every stream at midnight, so no stream runs past midnight (`ended_at` is at most `00:00:00` of the next day); a stream belongs to the date of `started_at`.\n\n**Task:** for every plan and date that has at least one stream (skips not counted), return `plan`, `play_date` (`YYYY-MM-DD`), `peak_streams` (the largest number of streams playing at the same moment) and `first_peak_at` (the earliest `YYYY-MM-DD HH:MM:SS` at which that number was reached). Sort by `plan`, then `play_date`.",
+  "schema_sql": "CREATE TABLE users (\n  user_id INTEGER PRIMARY KEY,\n  plan TEXT\n);\nCREATE TABLE streams (\n  stream_id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL REFERENCES users(user_id),\n  started_at TEXT NOT NULL,\n  ended_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, 'free');\nINSERT INTO streams VALUES (1, 1, '2026-11-09 20:00:00', '2026-11-09 20:30:00'), (2, 2, '2026-11-09 20:10:00', '2026-11-09 20:40:00'), (3, 3, '2026-11-09 20:20:00', '2026-11-09 20:25:00'), (4, 1, '2026-11-09 21:00:00', '2026-11-09 21:10:00'), (5, 4, '2026-11-09 20:00:00', '2026-11-09 20:05:00');",
+      "expected": "free\t2026-11-09\t1\t2026-11-09 20:00:00\npremium\t2026-11-09\t3\t2026-11-09 20:20:00\n",
+      "explanation": "Premium: at 20:20 three streams are playing, the most that day. Free has a single stream, so its peak is 1."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO users VALUES (5, 'family');\nINSERT INTO streams VALUES (6, 5, '2026-11-09 07:00:00', '2026-11-09 07:10:00'), (7, 5, '2026-11-09 07:05:00', '2026-11-09 07:15:00'), (8, 5, '2026-11-10 07:00:00', '2026-11-10 07:20:00');",
+      "expected": "family\t2026-11-09\t2\t2026-11-09 07:05:00\nfamily\t2026-11-10\t1\t2026-11-10 07:00:00\n",
+      "explanation": "One account can play on two devices. On 9 November the peak is 2, first reached at 07:05; on the 10th it is 1."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-plan",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO users VALUES (4, NULL), (5, 'free'), (7, NULL), (1, 'premium');\nINSERT INTO streams VALUES (1, 4, '2026-11-09 09:00:00', '2026-11-09 09:30:00'), (2, 5, '2026-11-09 09:10:00', '2026-11-09 09:20:00'), (3, 7, '2026-11-09 09:15:00', '2026-11-09 09:25:00'), (4, 1, '2026-11-09 09:00:00', '2026-11-09 09:30:00');"
+    },
+    {
+      "id": "handover",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 1, '2026-11-09 10:00:00', '2026-11-09 10:05:00'), (2, 2, '2026-11-09 10:05:00', '2026-11-09 10:10:00'), (3, 3, '2026-11-09 10:10:00', '2026-11-09 10:15:00'), (4, 5, '2026-11-09 10:00:00', '2026-11-09 10:30:00'), (5, 5, '2026-11-09 10:05:00', '2026-11-09 10:06:00');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 1, '2026-11-09 10:00:00', '2026-11-09 10:05:00'), (2, 2, '2026-11-09 10:00:00', '2026-11-09 10:05:00'), (3, 3, '2026-11-09 10:00:00', '2026-11-09 10:05:00'), (4, 1, '2026-11-09 10:00:00', '2026-11-09 10:05:00'), (5, 6, '2026-11-09 11:00:00', '2026-11-09 11:01:00'), (6, 6, '2026-11-09 11:00:00', '2026-11-09 11:02:00');"
+    },
+    {
+      "id": "one-stream",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 6, '2026-11-09 10:00:00', '2026-11-09 10:00:01');"
+    },
+    {
+      "id": "chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 1, '2026-11-09 10:00:00', '2026-11-09 13:00:00'), (2, 2, '2026-11-09 10:10:00', '2026-11-09 10:20:00'), (3, 3, '2026-11-09 11:00:00', '2026-11-09 11:10:00'), (4, 1, '2026-11-09 12:00:00', '2026-11-09 12:10:00');"
+    },
+    {
+      "id": "two-peaks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 1, '2026-11-09 08:00:00', '2026-11-09 08:20:00'), (2, 2, '2026-11-09 08:10:00', '2026-11-09 08:30:00'), (3, 1, '2026-11-09 18:00:00', '2026-11-09 18:20:00'), (4, 3, '2026-11-09 18:10:00', '2026-11-09 18:30:00');"
+    },
+    {
+      "id": "skips",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 1, '2026-11-09 10:00:00', '2026-11-09 10:00:00'), (2, 2, '2026-11-09 10:00:00', '2026-11-09 10:00:00'), (3, 1, '2026-11-10 09:00:00', '2026-11-10 09:30:00'), (4, 2, '2026-11-10 09:10:00', '2026-11-10 09:10:00');"
+    },
+    {
+      "id": "midnight-close",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 1, '2026-12-31 23:50:00', '2027-01-01 00:00:00'), (2, 2, '2026-12-31 23:55:00', '2027-01-01 00:00:00'), (3, 1, '2027-01-01 00:00:00', '2027-01-01 00:10:00'), (4, 4, '2028-02-29 23:59:59', '2028-03-01 00:00:00');"
+    },
+    {
+      "id": "unused-users",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'premium'), (2, 'premium'), (3, 'premium'), (4, NULL), (5, 'free'), (6, 'family');\nINSERT INTO streams VALUES (1, 5, '2026-11-09 10:00:00', '2026-11-09 10:30:00'), (2, 4, '2026-11-09 10:30:00', '2026-11-09 10:40:00'), (3, 4, '2026-11-09 10:40:00', '2026-11-09 10:50:00');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 120 2000 5"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 30 900 2"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-at-each-start.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-start-before-end.sql"
+      },
+      "why": "Counts the new stream before removing the one that ends at the same second, so the peak is too high."
+    },
+    {
+      "src": {
+        "$file": "wrong-overlaps-per-stream.sql"
+      },
+      "why": "Counts how many streams overlap one stream at any time; they need not be playing together."
+    },
+    {
+      "src": {
+        "$file": "wrong-union-drops-events.sql"
+      },
+      "why": "UNION removes identical events, so streams that start in the same second are counted once."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-plan-kept.sql"
+      },
+      "why": "Leaves the NULL plan as its own group instead of counting it as free."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-peak.sql"
+      },
+      "why": "Reports the latest moment with the peak count instead of the first."
+    }
+  ],
+  "starter": "-- plan, play_date, peak_streams, first_peak_at.\nSELECT plan, NULL AS play_date, 0 AS peak_streams, NULL AS first_peak_at\nFROM users\nORDER BY plan;",
+  "hints": [
+    "The number of streams playing changes only at a start or an end. Can you write those moments as rows?",
+    "Make a +1 event for every start and a -1 event for every end (`UNION ALL`), then take a running `SUM` per plan and date ordered by time and change.",
+    "Keep, per plan and date, the row with the largest sum and the earliest time using `ROW_NUMBER()`. Drop skips and map a NULL plan to `free` first."
+  ],
+  "approaches": [
+    {
+      "name": "Sweep over start and end events",
+      "summary": "Running sum of +1 and -1 events with ends first at equal times, then the top row per plan and day."
+    },
+    {
+      "name": "Count running streams at each start",
+      "summary": "The peak is always reached at some start, so count the streams covering each start and take the maximum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Peak number of simultaneous intervals in SQL?",
+    "back": "+1 at each start, -1 at each end (UNION ALL), running SUM ordered by time then delta (ends first for half-open intervals), then MAX per group."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har plan ka sabse vyast second",
+      "stem": "Ek music streaming app apne servers ka size har din ke sabse vyast pal se tay karta hai, har subscription plan ke liye alag.\n\n**Tables**\n\n`users`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `user_id` | INTEGER, primary key | |\n| `plan` | TEXT | `free`, `premium`, `family`, ya **jis account ne kabhi plan chuna hi nahi uske liye NULL (use `free` ginein)** |\n\n`streams`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `stream_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | `users` ko refer karta hai; ek user ek saath kai devices par chala sakta hai |\n| `started_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n| `ended_at` | TEXT, not null | Wahi format, `started_at` se pehle kabhi nahi |\n\nStream `started_at` se `ended_at` tak chalti hai, par khatam hone wala pal shamil nahi, isliye jo stream usi second khatam ho jab doosri shuru ho, woh uske saath chalti **nahi** maani jaati. Jis row mein `ended_at` aur `started_at` barabar hain woh skip hai aur poori tarah ignore hoti hai. Player har stream ko midnight par dobara shuru karta hai, isliye koi stream midnight paar nahi karti (`ended_at` zyada se zyada agle din ka `00:00:00`); stream `started_at` ki date ki hoti hai.\n\n**Task:** har us plan aur date ke liye jisme kam se kam ek stream ho (skips nahi gine jaate), `plan`, `play_date` (`YYYY-MM-DD`), `peak_streams` (ek hi pal mein chal rahi streams ki sabse badi ginti) aur `first_peak_at` (sabse pehla `YYYY-MM-DD HH:MM:SS` jab woh ginti pahunchi) lautaiye. `plan`, phir `play_date` se sort kijiye.",
+      "hints": [
+        "Chal rahi streams ki ginti sirf start ya end par badalti hai. Kya aap un palon ko rows ki tarah likh sakte hain?",
+        "Har start ke liye +1 aur har end ke liye -1 event banaiye (`UNION ALL`), phir plan aur date ke andar time aur change ke order mein running `SUM` lijiye.",
+        "`ROW_NUMBER()` se har plan aur date ki sabse badi sum aur sabse pehle time wali row rakhiye. Pehle skips hataiye aur NULL plan ko `free` banaiye."
+      ],
+      "approaches": [
+        {
+          "name": "Sweep over start and end events",
+          "summary": "+1 aur -1 events ka running sum, barabar time par ends pehle, phir har plan aur din ki top row."
+        },
+        {
+          "name": "Count running streams at each start",
+          "summary": "Peak hamesha kisi start par hi banta hai, isliye har start par use cover karti streams gino aur maximum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "SQL mein ek saath chalne wale intervals ka peak kaise nikaalein?",
+        "back": "Har start par +1, har end par -1 (UNION ALL), time aur phir delta se ordered running SUM (half-open mein ends pehle), phir har group ka MAX."
+      }
+    }
+  }
+}

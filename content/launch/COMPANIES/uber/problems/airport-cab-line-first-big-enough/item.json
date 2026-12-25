@@ -1,0 +1,688 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "airport-cab-line-first-big-enough",
+  "version": 1,
+  "title": "The first cab in line that is big enough",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "queue",
+      "design"
+    ],
+    "patterns": [
+      "segment-tree-descent",
+      "append-only-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cab line at an airport pickup bay, with our own rules and tests; finding the leftmost large enough value in a max segment tree is a classic idea, changed here so that the chosen cab goes to the back and the cabs ahead are counted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers, the seats of cabs `1` to `n`. Each of the next `q` lines is one event: a letter `J`, `L` or `R`, then one integer.",
+  "output_format": "For each `R` event print one line: the cab number and the number of cabs that stood in front of it, or `-1`. If there is no `R` event, print nothing.",
+  "constraints": "- `1 ≤ n ≤ 1.5·10^5`\n- `1 ≤ q ≤ 7·10^4`\n- `1 ≤ seats, s, g ≤ 10^6`\n- `1 ≤ c ≤ 3·10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no R event the output is empty.",
+    "no_answer": "If no cab in the line has at least g seats, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-old-place-kept.cpp"
+      },
+      "expect": "WA",
+      "why": "Sends a used cab to the back but forgets to note its new place, so a later L event misses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-gone-still-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "A cab that went home can no longer be chosen but is still counted among the cabs ahead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-bigger.py"
+      },
+      "expect": "WA",
+      "why": "Asks for more seats than the group needs, so a cab with exactly g seats is passed over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-the-line.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the line from the front for every group, which is billions of steps when only a cab near the back fits."
+    },{"role":"wrong","lang":"cpp","src":{"$file":"solutions/wrong-scan-with-vectors.cpp"},"expect":"TLE","why":"Keeps the line in plain arrays and searches it eight seats at a time with vector instructions, which is still a walk along the whole line for every group."}
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 6\n4 2 6\nR 5\nR 3\nJ 7\nL 4\nR 3\nR 9\n",
+          "expected": "3 2\n1 0\n3 1\n-1\n",
+          "explanation": "The group of 5 takes cab 3, with 2 cabs ahead. Cab 1 takes the group of 3 and goes back, so the line is 2, 3, 1. Cab 4 joins and then leaves. The next group of 3 takes cab 3, with 1 cab ahead. No cab has 9 seats."
+        },
+        {
+          "input": "1 3\n4\nR 3\nJ 2\nR 5\n",
+          "expected": "1 0\n-1\n",
+          "explanation": "The cab with 4 seats takes the group of 3. A cab with 2 seats joins, and no cab has 5 seats."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\nR 1\n",
+          "note": "one cab that fits"
+        },
+        {
+          "input": "1 1\n1\nR 2\n",
+          "note": "one cab that is too small"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1000000 1000000\nR 1000000\nR 1000000\nR 1000000\n",
+          "note": "largest values"
+        },
+        {
+          "input": "2 2\n3 3\nJ 5\nL 1\n",
+          "note": "no group at all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\n2 2 2\nL 99\nL 2\nL 2\nR 2\nR 2\n",
+          "note": "leaving a cab that is not there, and leaving twice"
+        },
+        {
+          "input": "1 4\n3\nL 2\nJ 3\nL 1\nR 3\n",
+          "note": "a new cab number that is not yet used, then used"
+        },
+        {
+          "input": "2 6\n1 2\nL 1\nL 2\nR 1\nJ 4\nR 2\nR 4\n",
+          "note": "the line becomes empty and fills again"
+        },
+        {
+          "input": "4 3\n1 1 1 9\nR 5\nR 5\nR 5\n",
+          "note": "the same big cab again and again"
+        },
+        {
+          "input": "3 5\n4 4 4\nR 4\nR 4\nR 4\nR 4\nR 1\n",
+          "note": "equal cabs take turns"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 3\nR 4\nR 100\nR 1000000\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "random"
+        ],
+        [
+          2,
+          3,
+          8,
+          "random"
+        ],
+        [
+          3,
+          4,
+          10,
+          "equal"
+        ],
+        [
+          4,
+          5,
+          12,
+          "lastbig"
+        ],
+        [
+          5,
+          6,
+          14,
+          "leaving"
+        ],
+        [
+          6,
+          8,
+          20,
+          "leaves"
+        ],
+        [
+          7,
+          4,
+          20,
+          "joins"
+        ],
+        [
+          8,
+          10,
+          25,
+          "random"
+        ],
+        [
+          9,
+          2,
+          15,
+          "leaves"
+        ],
+        [
+          10,
+          7,
+          30,
+          "equal"
+        ],
+        [
+          11,
+          12,
+          30,
+          "wide"
+        ],
+        [
+          12,
+          15,
+          40,
+          "random"
+        ],
+        [
+          13,
+          6,
+          40,
+          "joins"
+        ],
+        [
+          14,
+          20,
+          40,
+          "leaving"
+        ],
+        [
+          15,
+          9,
+          50,
+          "lastbig"
+        ],
+        [
+          16,
+          3,
+          30,
+          "equal"
+        ],
+        [
+          17,
+          30,
+          60,
+          "leaves"
+        ],
+        [
+          18,
+          11,
+          30,
+          "random"
+        ],
+        [
+          19,
+          1,
+          20,
+          "joins"
+        ],
+        [
+          20,
+          25,
+          60,
+          "random"
+        ],
+        [
+          21,
+          40,
+          80,
+          "wide"
+        ],
+        [
+          22,
+          16,
+          70,
+          "leaves"
+        ],[23,5,40,"wide"],[24,8,60,"leaving"],[25,13,45,"equal"],[26,4,50,"random"]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [31,
+          150000,
+          70000,
+          "random"
+        ],
+        [32,
+          50000,
+          50000,
+          "wide"
+        ],
+        [33,
+          150000,
+          70000,
+          "leaves"
+        ],
+        [34,
+          150000,
+          70000,
+          "joins"
+        ],
+        [35,
+          1,
+          70000,
+          "joins"
+        ],
+        [36,
+          150000,
+          70000,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [41,
+          150000,
+          70000,
+          "lastbig"
+        ],
+        [43,
+          150000,
+          70000,
+          "leaving"
+        ],
+        [45,
+          149999,
+          70000,
+          "lastbig"
+        ],
+        [47,
+          130000,
+          70000,
+          "leaving"
+        ],
+        [49,
+          2,
+          70000,
+          "equal"
+        ],
+        [50,
+          150000,
+          1,
+          "lastbig"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A cab that goes to the back never needs to move the others: give it a new place after the last one.",
+    "There are at most n + q places ever. Keep the seats of each place (0 when empty) and find the leftmost place with value at least g.",
+    "A segment tree that stores the maximum seats and the number of cabs in each part finds the place and counts the cabs before it in one walk down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (n + q))",
+      "space": "O(n + q)",
+      "summary": "Keep the line as a list, scan it from the front for every group, then move the chosen cab to the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) · log(n + q))",
+      "space": "O(n + q)",
+      "summary": "Give every arrival in the line a fresh place. A segment tree over the places holds maximum seats and cab counts; walk down to the leftmost place that fits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "airport-cab-line-first-big-eno-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Cabs are taken from the front that fits and move to new places at the back.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "x",
+          "mx",
+          "size",
+          "used",
+          "ahead",
+          "cab",
+          "number",
+          "place"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Group of {x}: cab {cab} is the first that fits, with {ahead} cabs ahead. It goes to the back.",
+            "focus": {
+              "layer": "array1",
+              "at": "used - 1"
+            }
+          },
+          "leave": {
+            "caption": "Cab {x} goes home, so its place becomes empty.",
+            "focus": {
+              "layer": "array1",
+              "at": "place[x]"
+            }
+          },
+          "join": {
+            "caption": "A new cab with {x} seats, number {number}, joins at the back.",
+            "focus": {
+              "layer": "array1",
+              "at": "used - 1"
+            }
+          },
+          "none": {
+            "caption": "No cab has {x} seats, so the answer is -1.",
+            "focus": {
+              "layer": "array1",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Every group got its report and the line is finished."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "seats at each place of the line, 0 is empty",
+            "value": "mx[size:size+used]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A line where the first item that is large enough is served and moves to the back. How do you do it fast?",
+    "back": "Give each arrival a new place (n + q in all). A segment tree of maximum and count finds the leftmost fit and the items ahead in O(log)."
+  },
+  "related": [
+    "dish-counter-most-and-least",
+    "forest-guard-stretches-pieces-and-share",
+    "ride-search-three-places",
+    "retiring-room-nearest-wanted-number-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Line me pehli badi cab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers hain, cabs `1` se `n` ki seats. Agli `q` lines me har ek me ek event hai: letter `J`, `L` ya `R`, phir ek integer.",
+      "output_format": "Har `R` event ke liye ek line print karo: cab ka number aur uske aage khadi cabs ki ginti, ya `-1`. Agar koi `R` event nahi hai, to kuch print mat karo.",
+      "constraints": "- `1 ≤ n ≤ 1.5·10^5`\n- `1 ≤ q ≤ 7·10^4`\n- `1 ≤ seats, s, g ≤ 10^6`\n- `1 ≤ c ≤ 3·10^5`",
+      "statement_rules": {
+        "output_when_empty": "Koi R event na ho to output khaali hai.",
+        "no_answer": "Agar line ki kisi cab me g seats nahi hain, to -1 print karo."
+      },
+      "hints": [
+        "Jo cab peeche jaati hai uske liye baaki ko hilana zaroori nahi: use aakhri jagah ke baad ek nayi jagah do.",
+        "Kul jagah n + q se zyada kabhi nahi hoti. Har jagah ki seats rakho (khaali ho to 0) aur sabse baayi jagah dhoondo jiski value kam se kam g ho.",
+        "Ek segment tree jo har hisse me maximum seats aur cabs ki ginti rakhe, neeche ek hi walk me jagah bhi deta hai aur usse pehle ki cabs bhi ginta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line ko list me rakho, har group ke liye aage se scan karo, phir chuni hui cab ko end par le jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line me aane wali har cab ko nayi jagah do. Jagahon par segment tree maximum seats aur cab count rakhta hai; neeche chalkar sabse baayi fit jagah lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 wala group cab 3 leta hai, aage 2 cabs. Cab 1, 3 wale group ko leti hai aur peeche jaati hai, to line 2, 3, 1 hai. Cab 4 aati hai aur phir chali jaati hai. Agla 3 wala group cab 3 leta hai, aage 1 cab. 9 seats kisi me nahi."
+            },
+            {
+              "explanation": "4 seats wali cab 3 ka group leti hai. 2 seats wali cab aati hai, aur kisi cab me 5 seats nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "airport-cab-line-first-big-eno-run",
+          "alt": "Pehla sample. Aage se pehli fit cab li jaati hai aur wo peeche nayi jagah par jaati hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "{x} logon ka group: cab {cab} pehli fit cab hai, aage {ahead} cabs. Wo peeche jaati hai."
+              },
+              "leave": {
+                "caption": "Cab {x} ghar jaati hai, to uski jagah khaali ho jaati hai."
+              },
+              "join": {
+                "caption": "{x} seats wali nayi cab, number {number}, peeche lagti hai."
+              },
+              "none": {
+                "caption": "Kisi cab me {x} seats nahi, to jawab -1 hai."
+              }
+            },
+            "end": {
+              "caption": "Har group ko report mil gayi aur events khatam hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line me pehla kaafi bada item serve hota hai aur peeche jaata hai. Ye fast kaise karoge?",
+        "back": "Har aane wale ko nayi jagah do (kul n + q). Maximum aur count wala segment tree sabse baayi fit jagah aur aage ke items O(log) me deta hai."
+      }
+    }
+  }
+}

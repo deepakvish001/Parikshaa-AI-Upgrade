@@ -1,0 +1,756 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reach-levels-pumps-and-falls",
+  "version": 1,
+  "title": "Earthwork, lift pumps and drop walls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "heap",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "slope-trick",
+      "slope-clipping",
+      "double-ended-heap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a canal where level jumps between reaches must be paid for, with our own numbers and tests; the classic idea of clipping the slopes of a convex cost function is used, with a different pair of prices at every joint.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `a_1 ... a_n`. If `n > 1`, the third line has `u_1 ... u_{n-1}` and the fourth line has `d_1 ... d_{n-1}`.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ u_i, d_i ≤ 4·10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one reach, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pump-and-wall-prices-swapped.py"
+      },
+      "expect": "WA",
+      "why": "Trims the falling side with the pump price and the rising side with the wall price."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trims-the-near-points.py"
+      },
+      "expect": "WA",
+      "why": "Drops the points next to the minimum instead of the farthest ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keep-or-flatten.py"
+      },
+      "expect": "WA",
+      "why": "Compares only two plans, leaving every reach as it is or making all of them the median height."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "The total cost is kept in a 32-bit integer, which overflows on a long zigzag canal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-the-whole-list.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps each side as a plain list and searches it for the end to remove, which is quadratic when the lists grow large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 9 2\n1 9\n9 1\n",
+          "expected": "8\n",
+          "explanation": "Dig reach 2 down from 9 to 2, for 7. The pump at the first joint then lifts 1 cm for 1, and the second joint is level: 8. Keeping the bed as it is costs 8 to pump and 7 for the wall, 15."
+        },
+        {
+          "input": "3\n4 4 4\n5 5\n5 5\n",
+          "expected": "0\n",
+          "explanation": "The bed is already level, so no earth is moved and no joint costs anything."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000\n",
+          "note": "one reach"
+        },
+        {
+          "input": "2\n0 1000000\n0\n0\n",
+          "note": "two reaches with free joints"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 10\n0\n9\n",
+          "note": "a rise that is cheaper to pump than to dig"
+        },
+        {
+          "input": "2\n1000000 0\n40000\n40000\n",
+          "note": "a fall with the dearest wall"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 10 0 10 0 10\n1 1 1 1 1\n1 1 1 1 1\n",
+          "note": "equal prices on a zigzag"
+        },
+        {
+          "input": "5\n9 7 5 3 1\n0 0 0 0\n9 9 9 9\n",
+          "note": "free rises, dear falls"
+        },
+        {
+          "input": "5\n1 3 5 7 9\n9 9 9 9\n0 0 0 0\n",
+          "note": "dear rises, free falls"
+        },
+        {
+          "input": "6\n5 20 1 30 2 8\n9 0 9 0 9\n0 9 0 9 0\n",
+          "note": "a later cheap joint after dear ones"
+        },
+        {
+          "input": "8\n10 10 10 10 0 0 0 0\n9 9 9 1 9 9 9\n9 9 9 1 9 9 9\n",
+          "note": "trimming matters after many reaches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 1000000 0 1000000 0 1000000\n40000 40000 40000 40000 40000\n40000 40000 40000 40000 40000\n",
+          "note": "the largest total for six reaches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random",
+          6,
+          3
+        ],
+        [
+          2,
+          2,
+          "random",
+          8,
+          3
+        ],
+        [
+          3,
+          3,
+          "random",
+          8,
+          3
+        ],
+        [
+          4,
+          4,
+          "random",
+          8,
+          4
+        ],
+        [
+          5,
+          5,
+          "zigzag",
+          9,
+          5
+        ],
+        [
+          6,
+          6,
+          "rising",
+          9,
+          3
+        ],
+        [
+          7,
+          6,
+          "falling",
+          9,
+          3
+        ],
+        [
+          8,
+          7,
+          "equal",
+          6,
+          3
+        ],
+        [
+          9,
+          8,
+          "two",
+          9,
+          3
+        ],
+        [
+          10,
+          8,
+          "cliff",
+          9,
+          3
+        ],
+        [
+          11,
+          9,
+          "random",
+          9,
+          2
+        ],
+        [
+          12,
+          9,
+          "oneway",
+          9,
+          4
+        ],
+        [
+          13,
+          10,
+          "free",
+          9,
+          4
+        ],
+        [
+          14,
+          10,
+          "big",
+          9,
+          2
+        ],
+        [
+          15,
+          12,
+          "random",
+          9,
+          4
+        ],
+        [
+          16,
+          12,
+          "zigzag",
+          9,
+          9
+        ],
+        [
+          17,
+          15,
+          "random",
+          9,
+          2
+        ],
+        [
+          18,
+          15,
+          "free",
+          9,
+          9
+        ],
+        [
+          19,
+          20,
+          "random",
+          9,
+          6
+        ],
+        [
+          20,
+          20,
+          "oneway",
+          9,
+          1
+        ],
+        [
+          21,
+          25,
+          "random",
+          9,
+          3
+        ],
+        [
+          22,
+          30,
+          "big",
+          9,
+          4
+        ],
+        [
+          23,
+          7,
+          "random",
+          1,
+          3
+        ],
+        [
+          24,
+          14,
+          "big",
+          9,
+          1
+        ],
+        [
+          25,
+          18,
+          "free",
+          5,
+          2
+        ],
+        [
+          26,
+          11,
+          "rising",
+          9,
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random",
+          1000000,
+          40000
+        ],
+        [
+          32,
+          40000,
+          "random",
+          1000000,
+          10
+        ],
+        [
+          33,
+          40000,
+          "two",
+          1000000,
+          1000
+        ],
+        [
+          34,
+          40000,
+          "free",
+          1000000,
+          40000
+        ],
+        [
+          35,
+          40000,
+          "oneway",
+          1000000,
+          40000
+        ],
+        [
+          36,
+          40000,
+          "random",
+          100,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "big",
+          1000000,
+          40000
+        ],
+        [
+          42,
+          40000,
+          "big",
+          1000000,
+          20000
+        ],
+        [
+          43,
+          40000,
+          "zigzag",
+          1000000,
+          40000
+        ],
+        [
+          44,
+          40000,
+          "cliff",
+          1000000,
+          40000
+        ],
+        [
+          45,
+          40000,
+          "rising",
+          1000000,
+          40000
+        ],
+        [
+          46,
+          40000,
+          "big",
+          1000000,
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let F(x) be the cheapest cost so far when the last reach is at height x. What does a joint do to the slopes of F?",
+    "After a joint the function can never climb faster than u or fall faster than d, because moving the next reach only costs that much. So the slopes are clipped to [-d, u].",
+    "Keep the falling points and the rising points in two heaps. Add the new |x - a| and balance them, then drop the far points until each side holds at most d or u."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V²), V is the range of heights",
+      "space": "O(V)",
+      "summary": "For every reach and every height, try every height of the previous reach."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep the slope points of F in two heaps. Each reach adds one point to each side and fixes a crossing pair. Each joint trims the falling side to d points and the rising side to u points, removing the outermost."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "reach-levels-pumps-and-falls-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each reach adds one point to each side; when they cross, the gap is paid, and each joint trims the far points.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "u",
+          "d",
+          "total",
+          "big",
+          "small"
+        ],
+        "steps": {
+          "keep": {
+            "caption": "Reach {i + 1} is added: the flat bottom of the cost runs from {big} to {small}, total {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "cross": {
+            "caption": "The points {big} and {small} cross: pay {big - small}, total {total + big - small}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest total cost."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "current heights",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A step of +1 cm costs u and -1 cm costs d between neighbours. What does this do to a convex DP?",
+    "back": "It clips the slopes to [-d, u]: keep the two breakpoint sides and drop the farthest points until there are at most d falling and u rising ones. O(n log n)."
+  },
+  "related": [
+    "bank-flow-window-median",
+    "canal-gauge-pinned-reach",
+    "village-tanks-tanker-balance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khudai, lift pump aur drop wall",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `a_1 ... a_n`. Agar `n > 1` hai to teesri line me `u_1 ... u_{n-1}` aur chauthi line me `d_1 ... d_{n-1}`.",
+      "output_format": "Ek integer print karo: sabse kam total kharch.",
+      "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ u_i, d_i ≤ 4·10^4`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi reach ho to 0 print karo."
+      },
+      "hints": [
+        "F(x) maano ab tak ka sabse sasta kharch jab aakhri reach unchai x par ho. Joint F ke slopes ke saath kya karta hai?",
+        "Joint ke baad function u se tez chadh nahi sakta aur d se tez gir nahi sakta, kyunki agli reach hilane ka kharch bas utna hai. To slopes [-d, u] me clip ho jaate hain.",
+        "Girne wale points aur chadhne wale points do heaps me rakho. Naya |x - a| jodkar balance karo, phir door wale points hatao jab tak har taraf zyada se zyada d ya u na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har reach aur har unchai ke liye pichli reach ki har unchai try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "F ke slope points do heaps me rakho. Har reach dono taraf ek point jodti hai aur cross hua pair theek karti hai. Har joint girne wali taraf ko d points aur chadhne wali ko u points tak kaatta hai, sabse bahar wale hatakar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reach 2 ko 9 se 2 tak khodo, kharch 7. Pehle joint ka pump 1 cm uthata hai, kharch 1, aur doosra joint level hai: 8. Bed waise hi rakhne par pump 8 aur wall 7, total 15."
+            },
+            {
+              "explanation": "Bed pehle se level hai, to na mitti hilti hai aur na kisi joint ka kharch lagta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "reach-levels-pumps-and-falls-run",
+          "alt": "Pehla sample. Har reach dono taraf ek point jodti hai; cross hone par gap ka kharch lagta hai, aur har joint door ke points kaatta hai.",
+          "data": {
+            "steps": {
+              "keep": {
+                "caption": "Reach {i + 1} jud gayi: kharch ka flat bottom {big} se {small} tak, total {total}."
+              },
+              "cross": {
+                "caption": "Points {big} aur {small} cross hote hain: {big - small} do, total {total + big - small}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam total kharch."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Padosiyon ke beech +1 cm ka kharch u aur -1 cm ka d. Convex DP par iska kya asar hai?",
+        "back": "Slopes [-d, u] me clip ho jaate hain: dono breakpoint sides rakho aur door ke points hatao jab tak girne wale zyada se zyada d aur chadhne wale u na hon. O(n log n)."
+      }
+    }
+  }
+}

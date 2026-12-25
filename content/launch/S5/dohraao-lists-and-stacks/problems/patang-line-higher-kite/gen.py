@@ -1,7 +1,8 @@
 # Args: seed n hi [mode] [order]. Prints one test: n kites on one string, heights in 1..hi.
 # mode (heights along the string): random (default); falling (never higher later: a walk ahead
 #   goes to the end for every kite); rising; flat (all equal); steps (long runs of equal
-#   heights, then a jump); zigzag.
+#   heights, then a jump); zigzag; peaks (long falling runs, each ended by a kite higher than
+#   the whole run, so one kite answers many waiting ones across long gaps).
 # order: shuffle (default: kite numbers in random order along the string), inorder (1, 2, ..., n),
 #   reverse (n, ..., 1).
 import random
@@ -26,6 +27,12 @@ elif mode == "steps":
     while len(along) < n:
         along.extend([v] * rng.randint(1, 8))
         v = rng.randint(1, hi)
+    along = along[:n]
+elif mode == "peaks":
+    along = []
+    while len(along) < n:
+        run = sorted((rng.randint(1, hi) for _ in range(rng.randint(2, 2000))), reverse=True)
+        along.extend(run[1:] + [run[0]])
     along = along[:n]
 elif mode == "zigzag":
     along = [rng.randint(1, max(1, hi // 10)) if i % 2 else rng.randint(max(1, hi - hi // 10), hi) for i in range(n)]

@@ -9,6 +9,13 @@ import { turnOnTwoStep } from "./support.js";
 
 /** The stage test the seed puts at the end of S0: 45 minutes, two sets of three problems, two to pass. */
 export const TEST = { id: "checkpoint-s0-first", title: "First programs, on the clock" } as const;
+/** Practice contests the seed puts after it, by stage: one set each. */
+export const CONTESTS = [
+  { id: "contest-s3-1", stage: "S3", title: "Practice contest S3, round 1", minutes: 90 },
+  { id: "contest-s3-2", stage: "S3", title: "Practice contest S3, round 2", minutes: 90 },
+  { id: "contest-s4-1", stage: "S4", title: "Practice contest S4, round 1", minutes: 100 },
+  { id: "contest-team-s10-1", stage: "S10", title: "Team practice contest S10, round 1", minutes: 300 },
+] as const;
 export const SETS = [
   ["Add two marks", "Join two queues", "Two bills, one total"],
   ["Add two runs", "Join two rows", "Two trips, one total"],
@@ -55,7 +62,8 @@ export async function seedStageTest(request: APIRequestContext, site: string): P
       sets.push(ids);
     }
     await new LearnStageTestsStore(sql).saveTests(org, [
-      { id: TEST.id, trackId: track["id"] as string, afterModule: "Getting started", stage: "S0", position: 0, title: TEST.title, textLanguage: "en", titles: {}, minutes: 45, passPercent: 60, sets },
+      { id: TEST.id, kind: "test", trackId: track["id"] as string, afterModule: "Getting started", stage: "S0", position: 0, title: TEST.title, textLanguage: "en", titles: {}, minutes: 45, passPercent: 60, sets },
+      ...CONTESTS.map((c, i) => ({ ...c, kind: "contest" as const, trackId: track["id"] as string, afterModule: "Getting started", position: 1 + i, textLanguage: "en" as const, titles: {}, passPercent: 60, sets: [sets[0]!] })),
     ]);
   } finally {
     await sql.end();

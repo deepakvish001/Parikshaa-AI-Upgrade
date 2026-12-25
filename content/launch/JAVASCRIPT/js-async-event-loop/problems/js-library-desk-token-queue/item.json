@@ -1,0 +1,571 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-library-desk-token-queue",
+  "version": 1,
+  "title": "One desk, one task at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "event-loop",
+      "promises",
+      "async-await"
+    ],
+    "patterns": [
+      "task-queue",
+      "microtask-order",
+      "macrotask-yield"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a serial task queue, with its own rules on when a task may start.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 114
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `s`. Then `m` lines for the tasks `T1` to `Tm`: a flag (`1` urgent, `0` normal) and the task's steps, or `-` for none. Then `s` lines of the script, run top to bottom without a pause.\n\n- Steps: `m` queues a microtask that prints `micro Ti`; `t` sets a timer (0 ms) that prints `timer Ti`; `w` awaits such a timer and then prints `back Ti`; `aJ` adds task `TJ` (`J > i`); `f` (last) makes the task throw.\n- Script: `log x` prints `x` now; `micro x` and `timer x` print `x` from a microtask or a timer; `add j` adds `Tj`; `later j` sets a timer that adds `Tj`.\n- Every task is added at most once.",
+  "output_format": "The log, one event a line. A task prints `start Ti`, then `end Ti` as its last step (also before throwing). When the promise from `add` settles, the program prints `done Ti` or `fail Ti`. If two tasks run at once it prints `overlap Ti`. If an added task is never settled, the last line is `stuck`.",
+  "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ s ≤ 2000`\n- at most `8` steps in a task\n- `x` is a word of lowercase letters and digits",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the script prints nothing and adds nothing, the output is one empty line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-starts-inside-add.js"
+      },
+      "expect": "WA",
+      "why": "An idle desk calls the task inside `add`, before the rest of the script runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-rest-between-tasks.js"
+      },
+      "expect": "WA",
+      "why": "The next task starts straight away, so waiting timers never get a turn between two tasks."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-newest-urgent-first.js"
+      },
+      "expect": "WA",
+      "why": "An urgent task is put at the front of one line, so the newest urgent one runs first."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-idle-during-the-rest.js"
+      },
+      "expect": "WA",
+      "why": "The desk counts as idle while it rests, so a new add starts a second worker."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\n0 t\n1 -\nadd 1\nmicro a\nadd 2\nlog b\n",
+          "expected": "b\nstart T2\nend T2\na\ndone T2\nstart T1\nend T1\ndone T1\ntimer T1\n",
+          "explanation": "Both are added before the start microtask runs, so urgent `T2` goes first. `a` was queued after that microtask. `T1` waits for a zero timer."
+        },
+        {
+          "input": "2 3\n0 w f\n0 m\nadd 1\ntimer x\nadd 2\n",
+          "expected": "start T1\nx\nback T1\nend T1\nfail T1\nstart T2\nend T2\nmicro T2\ndone T2\n",
+          "explanation": "`T1` waits on a timer set after `x`, then throws. `T2` starts after the rest, and its microtask runs before `done T2`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 -\nlog hi\n",
+          "note": "no task added"
+        },
+        {
+          "input": "1 1\n0 -\nadd 1\n",
+          "note": "one task"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n1 m t w m t w m f\nmicro a\nadd 1\ntimer b\n",
+          "note": "eight steps, a microtask queued before the add"
+        },
+        {
+          "input": "4 2\n0 a2 t\n0 a3 m\n0 a4 w\n0 -\nadd 1\nlog z\n",
+          "note": "a chain of adds, each from the task before"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n0 w a4\n0 -\n0 -\n1 -\nadd 1\nadd 2\nadd 3\n",
+          "note": "urgent added by the running normal task overtakes waiting ones"
+        },
+        {
+          "input": "3 4\n0 t\n0 -\n1 -\nadd 1\nadd 2\ntimer x\nlater 3\n",
+          "note": "add arrives during the rest"
+        },
+        {
+          "input": "2 3\n0 -\n0 -\nadd 1\nlater 2\ntimer y\n",
+          "note": "add after the desk became idle"
+        },
+        {
+          "input": "4 4\n1 -\n1 -\n1 -\n0 -\nadd 4\nadd 1\nadd 2\nadd 3\n",
+          "note": "many urgent keep their order"
+        },
+        {
+          "input": "3 3\n0 f\n1 f\n0 w f\nadd 1\nadd 2\nadd 3\n",
+          "note": "every task fails"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 -\ntimer q\n",
+          "note": "prints nothing at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          3,
+          4
+        ],
+        [
+          2,
+          "mix",
+          5,
+          6
+        ],
+        [
+          3,
+          "mix",
+          7,
+          8
+        ],
+        [
+          4,
+          "sync",
+          6,
+          6
+        ],
+        [
+          5,
+          "wait",
+          5,
+          5
+        ],
+        [
+          6,
+          "nest",
+          8,
+          4
+        ],
+        [
+          7,
+          "deep",
+          6,
+          3
+        ],
+        [
+          8,
+          "urgent",
+          6,
+          7
+        ],
+        [
+          9,
+          "normal",
+          6,
+          7
+        ],
+        [
+          10,
+          "two",
+          8,
+          10
+        ],
+        [
+          11,
+          "fails",
+          6,
+          6
+        ],
+        [
+          12,
+          "later",
+          6,
+          8
+        ],
+        [
+          13,
+          "burst",
+          7,
+          9
+        ],
+        [
+          14,
+          "mix",
+          2,
+          3
+        ],
+        [
+          15,
+          "nest",
+          10,
+          3
+        ],
+        [
+          16,
+          "wait",
+          8,
+          3
+        ],
+        [
+          17,
+          "two",
+          4,
+          4
+        ],
+        [
+          18,
+          "sync",
+          10,
+          12
+        ],
+        [
+          19,
+          "later",
+          3,
+          5
+        ],
+        [
+          20,
+          "mix",
+          10,
+          14
+        ],
+        [
+          21,
+          "deep",
+          8,
+          2
+        ],
+        [
+          22,
+          "burst",
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          "mix",
+          1000,
+          1900
+        ],
+        [
+          24,
+          "sync",
+          1000,
+          1500
+        ],
+        [
+          25,
+          "wait",
+          1000,
+          1500
+        ],
+        [
+          26,
+          "nest",
+          1000,
+          800
+        ],
+        [
+          27,
+          "later",
+          1000,
+          1500
+        ],
+        [
+          28,
+          "two",
+          1000,
+          2000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          "burst",
+          1000,
+          1000
+        ],
+        [
+          30,
+          "deep",
+          1000,
+          5
+        ],
+        [
+          31,
+          "urgent",
+          1000,
+          1500
+        ],
+        [
+          32,
+          "normal",
+          1000,
+          1500
+        ],
+        [
+          33,
+          "fails",
+          1000,
+          1500
+        ],
+        [
+          34,
+          "later",
+          800,
+          2000
+        ],
+        [
+          35,
+          "mix",
+          500,
+          2000
+        ],
+        [
+          36,
+          "burst",
+          30,
+          40
+        ],
+        [
+          37,
+          "later",
+          30,
+          60
+        ],
+        [
+          38,
+          "two",
+          30,
+          40
+        ],
+        [
+          39,
+          "nest",
+          30,
+          20
+        ],
+        [
+          40,
+          "mix",
+          50,
+          80
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep two waiting lines and one flag that says the desk is not idle.",
+    "`add` only stores the task and, if the desk was idle, sets the flag and queues a microtask that starts the next one.",
+    "The start function takes from the urgent line first, awaits the task, and then decides at once: a timer for itself if someone waits, else idle; after that it resolves or rejects."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m + s)",
+      "space": "O(m)",
+      "summary": "Trace the script on paper with one column for microtasks and one for timers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m + s)",
+      "space": "O(m)",
+      "summary": "Two queues and a busy flag; start from a microtask when idle and from a zero timer after each task."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a serial task queue, what decides the printed order around it?",
+    "back": "When a start is scheduled (microtask or timer), when the next task is chosen, and keeping the desk busy during every gap."
+  },
+  "related": [
+    "js-festival-power-seat-pool",
+    "js-branch-library-book-retries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek desk, ek baar ek kaam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `s`. Phir tasks `T1` se `Tm` ki `m` lines: ek flag (`1` urgent, `0` normal) aur task ke steps, ya `-`. Phir script ki `s` lines, upar se neeche bina ruke chalti hain.\n\n- Steps: `m` ek microtask lagata hai jo `micro Ti` print kare; `t` timer (0 ms) lagata hai jo `timer Ti` print kare; `w` aise timer ko await karke `back Ti` print karta hai; `aJ` task `TJ` add karta hai (`J > i`); `f` (aakhri) task ko throw karata hai.\n- Script: `log x` abhi `x` print kare; `micro x` aur `timer x` microtask ya timer se `x`; `add j` `Tj` add kare; `later j` timer lagaye jo `Tj` add kare.\n- Har task zyada se zyada ek baar add hota hai.",
+      "output_format": "Log, har line ek event. Task `start Ti` print karta hai, aur aakhri step mein `end Ti` (throw se pehle bhi). `add` ka promise settle ho to program `done Ti` ya `fail Ti` print karta hai. Do tasks ek saath chalein to `overlap Ti`. Koi add hua task kabhi settle na ho to aakhri line `stuck`.",
+      "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ s ≤ 2000`\n- ek task mein zyada se zyada `8` steps\n- `x` lowercase letters aur digits ka word hai",
+      "statement_rules": {
+        "output_when_empty": "Script kuch print ya add na kare to output ek khaali line hai."
+      },
+      "hints": [
+        "Do waiting lines rakho aur ek flag jo bataye ki desk idle nahi hai.",
+        "`add` sirf task rakhta hai aur desk idle thi to flag lagakar agla shuru karne wala microtask queue karta hai.",
+        "Start function pehle urgent line se leta hai, task await karta hai, phir turant tay karta hai: koi wait mein ho to apne liye timer, warna idle; uske baad resolve ya reject."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Script ko kaagaz par chalao, ek column microtasks ka aur ek timers ka."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do queues aur ek busy flag; idle ho to microtask se aur har task ke baad zero timer se shuru karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Start microtask chalne se pehle dono add ho chuke hain, to urgent `T2` pehle. `a` us microtask ke baad queue hua tha. `T1` zero timer ka wait karta hai."
+            },
+            {
+              "explanation": "`T1` `x` ke baad lage timer par rukta hai, phir throw. `T2` aaram ke baad shuru hota hai, aur uska microtask `done T2` se pehle chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Serial task queue mein aas paas ka print order kisse tay hota hai?",
+        "back": "Start kab schedule hota hai (microtask ya timer), agla task kab chuna jaata hai, aur har gap mein desk busy rehna."
+      }
+    }
+  }
+}

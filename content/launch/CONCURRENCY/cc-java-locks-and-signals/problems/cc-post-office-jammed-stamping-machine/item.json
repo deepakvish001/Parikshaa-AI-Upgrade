@@ -1,0 +1,435 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-post-office-jammed-stamping-machine",
+  "version": 1,
+  "title": "The stamping machine that jams",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "reentrant-lock"
+    ],
+    "patterns": [
+      "reentrant-lock",
+      "unlock-in-finally",
+      "reentrancy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of releasing a reentrant lock in finally.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `L` and `q`. Each of the next `q` lines is a request: `S w` for one parcel, or `B k w1 ... wk` for a bag of `k` parcels. A request may end with `+ r`: a rival parcel of weight `r`, sent with `send`, arrives during its first stamp.",
+  "output_format": "For every request one line listing what the machine saw, in order: `t@h` for ticket `t` stamped while the lock was held `h` times, or `jam@h`.",
+  "constraints": "- `1 ≤ L ≤ 1000`\n- `1 ≤ q ≤ 40`\n- `1 ≤ k ≤ 8`\n- `1 ≤ w, r ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "ties": "A parcel of weight exactly `L` does not jam the machine."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-unlock-without-finally.java"
+      },
+      "expect": "WA",
+      "why": "The unlock is a normal line, so a jam skips it and the lock stays held."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-bag-without-lock.java"
+      },
+      "expect": "WA",
+      "why": "The bag takes no lock of its own, so another parcel can get a ticket in the middle of the bag."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ticket-taken-before-stamp.java"
+      },
+      "expect": "WA",
+      "why": "The ticket is moved forward before the stamp, so a jam wastes a number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 3\nS 4\nB 2 3 10\nS 2 + 1\n",
+          "expected": "1@1\n2@2 3@2\n4@1 5@1\n",
+          "explanation": "The bag holds the lock twice during each stamp. The rival waits until parcel 2 kg has ticket 4, then gets 5."
+        },
+        {
+          "input": "5 3\nB 3 2 9 1 + 4\nS 8\nS 5\n",
+          "expected": "1@2 jam@2 2@1\njam@1\n3@1\n",
+          "explanation": "The second parcel of the bag jams, so the third is never sent and the rival takes ticket 2. A jam uses no ticket."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nS 1\n",
+          "note": "one parcel"
+        },
+        {
+          "input": "1 1\nB 1 1\n",
+          "note": "one bag of one parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 3\nS 1000\nB 2 1000 1000\nS 999\n",
+          "note": "weight exactly at the limit and one above"
+        },
+        {
+          "input": "500 2\nB 8 500 500 500 500 500 500 500 500 + 500\nB 8 1 1 1 1 1 1 1 501\n",
+          "note": "the biggest bag"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\nS 6\nS 5\nB 2 1 2\n",
+          "note": "jam on a single parcel, then work goes on"
+        },
+        {
+          "input": "5 3\nB 3 9 1 1 + 2\nS 1\nS 1\n",
+          "note": "jam on the first parcel of a bag with a rival"
+        },
+        {
+          "input": "100 2\nB 4 1 2 3 4 + 7\nB 2 1 2 + 3\n",
+          "note": "rival arrives during a bag"
+        },
+        {
+          "input": "5 3\nS 1 + 9\nB 2 1 1 + 6\nS 2\n",
+          "note": "the rival itself jams"
+        },
+        {
+          "input": "5 2\nB 3 1 1 9\nB 2 2 2\n",
+          "note": "jam on the last parcel of a bag"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nS 2\nB 3 2 2 2\nS 1000 + 1000\nB 1 9 + 9\n",
+          "note": "every parcel jams"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "bags"
+        ],
+        [
+          3,
+          5,
+          "rival"
+        ],
+        [
+          4,
+          6,
+          "jammy"
+        ],
+        [
+          5,
+          4,
+          "edge"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          "bags"
+        ],
+        [
+          8,
+          10,
+          "rival"
+        ],
+        [
+          9,
+          5,
+          "alljam"
+        ],
+        [
+          10,
+          8,
+          "nojam"
+        ],
+        [
+          11,
+          10,
+          "jammy"
+        ],
+        [
+          12,
+          12,
+          "edge"
+        ],
+        [
+          13,
+          3,
+          "rival"
+        ],
+        [
+          14,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          40,
+          "bags"
+        ],
+        [
+          23,
+          40,
+          "jammy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          "big"
+        ],
+        [
+          32,
+          40,
+          "rival"
+        ],
+        [
+          33,
+          40,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If `stamp` throws, which lines after it in the same method never run?",
+    "Put the unlock in a `finally` block and move to the next ticket only after `stamp` has returned.",
+    "A reentrant lock lets the same thread lock it again, so `sendBag` can lock once and then call `send`, each with its own `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total parcels)",
+      "space": "O(1)",
+      "summary": "Catch the jam at every place and unlock by hand; one forgotten path leaves the lock held for ever."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total parcels)",
+      "space": "O(1)",
+      "summary": "Lock, then try with the unlock in finally; sendBag wraps its loop in the same shape and the lock counts both holds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Where do you put unlock() and why?",
+    "back": "In a finally block right after lock(), so an exception cannot leave the lock held. A ReentrantLock counts holds, so each lock() needs its own unlock()."
+  },
+  "related": [
+    "java-parcel-tally-two-sorters",
+    "cc-post-office-savings-book-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Atakne wali stamping machine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `L` aur `q` hain. Agli `q` lines mein har ek ek request hai: ek parcel ke liye `S w`, ya `k` parcels ke bag ke liye `B k w1 ... wk`. Request ke ant mein `+ r` ho sakta hai: weight `r` ka rival parcel, `send` se bheja hua, pehle stamp ke dauraan aata hai.",
+      "output_format": "Har request ke liye ek line jo machine ne dekha wo order mein batati hai: ticket `t` tab chhapa jab lock `h` baar pakda tha to `t@h`, warna `jam@h`.",
+      "constraints": "- `1 ≤ L ≤ 1000`\n- `1 ≤ q ≤ 40`\n- `1 ≤ k ≤ 8`\n- `1 ≤ w, r ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "ties": "Theek `L` weight wale parcel par machine nahi atakti."
+      },
+      "hints": [
+        "Agar `stamp` exception phenke, to usi method mein uske baad wali kaun si lines kabhi nahi chaltin?",
+        "Unlock ko `finally` block mein rakho, aur ticket tabhi badhao jab `stamp` return ho jaaye.",
+        "Reentrant lock usi thread ko dobara lock karne deta hai, isliye `sendBag` ek baar lock karke `send` call kar sakta hai, dono ke apne `finally` ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah jam ko catch karke haath se unlock karo; ek raasta bhoologe to lock hamesha ke liye pakda reh jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lock karo, phir try ke saath finally mein unlock; sendBag apne loop ko usi tarah lapetta hai aur lock dono holds ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bag ke har stamp ke waqt lock do baar pakda hai. Rival 2 kg wale parcel ko ticket 4 milne tak rukta hai, phir 5 leta hai."
+            },
+            {
+              "explanation": "Bag ka doosra parcel atak jaata hai, isliye teesra bheja hi nahi jaata aur rival ticket 2 leta hai. Jam koi ticket kharch nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "unlock() kahan likhte hain aur kyun?",
+        "back": "lock() ke turant baad wale finally block mein, taaki exception lock ko pakda na chhode. ReentrantLock holds ginta hai, isliye har lock() ko apna unlock() chahiye."
+      }
+    }
+  }
+}

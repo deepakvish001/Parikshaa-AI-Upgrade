@@ -1,0 +1,725 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "how-many-shelving-levels-to-open",
+  "version": 1,
+  "title": "How many shelving levels should open?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "long-path-decomposition",
+      "depth-indexed-merging",
+      "max-prefix-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an archive deciding how deep to open its shelving tree, with our own numbers and tests; merging depth arrays into the tallest child is a classic idea, joined with a best prefix kept from the deep end.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 708
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. If `n > 1`, the second line has `parent[2], ..., parent[n]`. The last line has `value[1], ..., value[n]`.",
+  "output_format": "Print `n` lines. Line `v` has the largest total for room `v` and the smallest number of levels that gives it.",
+  "constraints": "- `1 ≤ n ≤ 45000`\n- `1 ≤ parent[i] < i`\n- `-10^6 ≤ value[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 45000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 44999,
+      "note": "smaller than the room"
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always one line for each room, since at least one level must be opened.",
+    "ties": "When several numbers of levels give the same largest total, print the smallest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-deeper-on-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Goes deeper when the deeper part adds exactly zero, so it prints more levels than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-totals-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the totals in 32-bit numbers, which overflow when thousands of large values are added."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-repairs-only-the-last-child.cpp"
+      },
+      "expect": "WA",
+      "why": "Recomputes only as many levels as the last short child has, so a taller short child added earlier leaves old values behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-down-from-every-room.py"
+      },
+      "expect": "TLE",
+      "why": "Walks all levels below every room again, about 10^9 steps when the rooms form one long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 1 2 2 3\n-2 3 -4 5 -1 10\n",
+          "expected": "11 3\n7 2\n6 2\n5 1\n-1 1\n10 1\n",
+          "explanation": "Under room 1 the level totals are -2, -1 and 14. One level gives -2, two give -3 and three give 11. So room 1 opens three levels."
+        },
+        {
+          "input": "4\n1 2 3\n5 -2 2 -1\n",
+          "expected": "5 1\n0 2\n2 1\n-1 1\n",
+          "explanation": "Under room 1 the running totals are 5, 3, 5 and 4. The total 5 is reached first with one level."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-7\n",
+          "note": "one room with a negative value"
+        },
+        {
+          "input": "2\n1\n4 0\n",
+          "note": "two rooms, the second adds nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\n-1000000 1000000 1000000\n",
+          "note": "the extreme values"
+        },
+        {
+          "input": "4\n1 2 2\n0 0 0 0\n",
+          "note": "every value is zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 2 3\n1 -100 -100 1000\n",
+          "note": "a negative level before a large one"
+        },
+        {
+          "input": "9\n1 1 1 2 3 4 6 5\n1 -5 -5 -5 3 9 3 20 1\n",
+          "note": "the taller short child comes before a shorter one"
+        },
+        {
+          "input": "7\n1 1 2 2 3 3\n3 5 -5 4 -4 6 -6\n",
+          "note": "positive and negative rooms cancel inside a level"
+        },
+        {
+          "input": "6\n1 1 1 1 1\n-10 3 3 3 3 -1\n",
+          "note": "a star under the entrance"
+        },
+        {
+          "input": "7\n1 1 2 3 4 5\n0 -1 -1 3 3 -4 9\n",
+          "note": "two equal branches merge level by level"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 2 2 4\n-1 -2 -3 -4 -5\n",
+          "note": "all negative: every room opens one level"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random",
+          "tiny"
+        ],
+        [
+          2,
+          6,
+          "random",
+          "small"
+        ],
+        [
+          3,
+          7,
+          "path",
+          "tiny"
+        ],
+        [
+          4,
+          7,
+          "path",
+          "wave"
+        ],
+        [
+          5,
+          8,
+          "star",
+          "small"
+        ],
+        [
+          6,
+          9,
+          "binary",
+          "tiny"
+        ],
+        [
+          7,
+          10,
+          "broom",
+          "small"
+        ],
+        [
+          8,
+          11,
+          "comb",
+          "small"
+        ],
+        [
+          9,
+          12,
+          "deep",
+          "wave"
+        ],
+        [
+          10,
+          9,
+          "random",
+          "zero"
+        ],
+        [
+          11,
+          9,
+          "random",
+          "up"
+        ],
+        [
+          12,
+          9,
+          "random",
+          "down"
+        ],
+        [
+          13,
+          13,
+          "random",
+          "deepgold"
+        ],
+        [
+          14,
+          14,
+          "binary",
+          "small"
+        ],
+        [
+          15,
+          15,
+          "two",
+          "small"
+        ],
+        [
+          16,
+          16,
+          "comb",
+          "tiny"
+        ],
+        [
+          17,
+          18,
+          "random",
+          "rand"
+        ],
+        [
+          18,
+          20,
+          "deep",
+          "tiny"
+        ],
+        [
+          19,
+          22,
+          "random",
+          "small"
+        ],
+        [
+          20,
+          25,
+          "path",
+          "small"
+        ],
+        [
+          21,
+          30,
+          "random",
+          "tiny"
+        ],
+        [
+          22,
+          30,
+          "binary",
+          "wave"
+        ],
+        [
+          23,
+          40,
+          "deep",
+          "small"
+        ],
+        [
+          24,
+          2,
+          "path",
+          "tiny"
+        ],
+        [
+          25,
+          3,
+          "star",
+          "rand"
+        ],
+        [
+          26,
+          21,
+          "two",
+          "wave"
+        ],
+        [
+          27,
+          35,
+          "random",
+          "small"
+        ],
+        [
+          28,
+          50,
+          "random",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          45000,
+          "random",
+          "rand"
+        ],
+        [
+          42,
+          45000,
+          "random",
+          "small"
+        ],
+        [
+          43,
+          45000,
+          "deep",
+          "rand"
+        ],
+        [
+          44,
+          45000,
+          "binary",
+          "wave"
+        ],
+        [
+          45,
+          45000,
+          "comb",
+          "rand"
+        ],
+        [
+          46,
+          45000,
+          "two",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          45000,
+          "path",
+          "up"
+        ],
+        [
+          52,
+          45000,
+          "path",
+          "wave"
+        ],
+        [
+          53,
+          45000,
+          "broom",
+          "deepgold"
+        ],
+        [
+          54,
+          45000,
+          "comb",
+          "down"
+        ],
+        [
+          55,
+          45000,
+          "binary",
+          "up"
+        ],
+        [
+          56,
+          45000,
+          "path",
+          "rand"
+        ],
+        [
+          57,
+          45000,
+          "star",
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one room, list the total of each level below it. What are you choosing from that list?",
+    "You want the best prefix of the level totals. The list of a room is the list of its tallest child with one new entry in front and the other children added near the front.",
+    "Store for each level the best sum that starts there and goes down. After adding a short child, only the levels it touched can change."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "From every room go down level by level, keep a running total and remember the best one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Merge the level totals of shorter children into the tallest child's array and recompute the best prefix only for the levels that changed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "how-many-shelving-levels-to-op-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Rooms are processed from 6 down to 1. Short children are added into the tallest child's levels, and only those levels are recomputed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "best",
+          "levels",
+          "total",
+          "answer",
+          "i",
+          "top"
+        ],
+        "steps": {
+          "fix": {
+            "caption": "A level got rooms from a shorter child, so its best sum is now {best[i]}.",
+            "focus": {
+              "layer": "best",
+              "at": "i"
+            }
+          },
+          "open": {
+            "caption": "Room {v} is done: best total {best[top]} with {levels[top]} levels.",
+            "focus": {
+              "layer": "best",
+              "at": "top"
+            }
+          }
+        },
+        "end": {
+          "caption": "One line per room is printed from these results."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best total from each level downwards (deepest first)",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every subtree: the best prefix of its level sums. How in O(n)?",
+    "back": "Share one array with the tallest child, add shorter children into it, and keep \"best sum starting at this level and going down\". Recompute only the levels that the short children touched."
+  },
+  "related": [
+    "headworks-site-with-least-relining",
+    "whistle-relay-from-many-towers",
+    "fewest-subjects-to-fill-display-quota"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelving ke kitne levels kholein?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agar `n > 1` hai, to doosri line me `parent[2], ..., parent[n]` hain. Aakhri line me `value[1], ..., value[n]` hain.",
+      "output_format": "`n` lines print karo. Line `v` me room `v` ka sabse bada total aur use dene wale sabse kam levels likho.",
+      "constraints": "- `1 ≤ n ≤ 45000`\n- `1 ≤ parent[i] < i`\n- `-10^6 ≤ value[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Har room ki hamesha ek line hoti hai, kyunki kam se kam ek level kholna hi hai.",
+        "ties": "Jab kai level counts same sabse bada total dein, to sabse chhota print karo."
+      },
+      "hints": [
+        "Ek room ke liye uske neeche ke har level ka total likho. Us list me se tum kya chun rahe ho?",
+        "Level totals ka sabse accha prefix chahiye. Room ki list uske sabse lambe child ki list hai, jisme aage ek nayi entry aur baaki children aage ke hisson me jud jaate hain.",
+        "Har level ke liye wahan se shuru hokar neeche jaane wala best sum rakho. Chhota child jodne ke baad sirf wahi levels badal sakte hain jinhe usne chhua."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har room se level-by-level neeche jao, running total rakho aur best yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chhote children ke level totals ko sabse lambe child ke array me jodo aur best prefix sirf badle hue levels ke liye dobara nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room 1 ke neeche level totals -2, -1 aur 14 hain. Ek level se -2, do se -3 aur teen se 11 milta hai. Isliye room 1 teen levels kholta hai."
+            },
+            {
+              "explanation": "Room 1 ke neeche running totals 5, 3, 5 aur 4 hain. Total 5 sabse pehle ek hi level se milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "how-many-shelving-levels-to-op-run",
+          "alt": "Pehla sample. Rooms 6 se 1 tak process hote hain. Chhote children sabse lambe child ke levels me judte hain, aur sirf wahi levels dobara nikalte hain.",
+          "data": {
+            "steps": {
+              "fix": {
+                "caption": "Ek level me chhote child ke rooms jude, to uska best sum ab {best[i]} hai."
+              },
+              "open": {
+                "caption": "Room {v} ho gaya: best total {best[top]}, {levels[top]} levels se."
+              }
+            },
+            "end": {
+              "caption": "Inhi results se har room ki ek line print hoti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har subtree ke level sums ka best prefix O(n) me kaise?",
+        "back": "Tallest child ke saath ek array share karo, chhote children usme jodo, aur \"is level se neeche tak ka best sum\" rakho. Sirf chhue gaye levels dobara nikalo."
+      }
+    }
+  }
+}

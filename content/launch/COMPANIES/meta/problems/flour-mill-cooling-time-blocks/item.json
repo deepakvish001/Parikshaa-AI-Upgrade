@@ -1,0 +1,636 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flour-mill-cooling-time-blocks",
+  "version": 1,
+  "title": "The flour mill that needs to cool",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting"
+    ],
+    "patterns": [
+      "merge-intervals",
+      "sorting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a village flour mill with our own numbers and tests; the classic merging of intervals, where the joining reach grows with the length of the block.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. Then `n` lines follow, each with two integers `s` and `e`.",
+  "output_format": "Print two integers: the number of runs and the total busy minutes.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 10^10`\n- `0 ≤ s < e ≤ 10^10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    },
+    {
+      "name": "s",
+      "type": "int64",
+      "min": 0,
+      "max": 10000000000
+    },
+    {
+      "name": "e",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one job, so there is at least one run."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-merge.cpp"
+      },
+      "expect": "WA",
+      "why": "Merges only jobs that overlap or touch, and adds the cooling time afterwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cooling-of-last-job.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the cooling time from the length of the latest job alone, not of the whole run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-reach.py"
+      },
+      "expect": "WA",
+      "why": "A job that starts exactly when the cooling ends is put in a new run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-is-last-end.py"
+      },
+      "expect": "WA",
+      "why": "Sets the run's end to the latest job read, so a short job inside a long one moves the end backwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-minutes.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in a 32-bit integer, but the minutes go up to 20 billion."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rescan-all-jobs.py"
+      },
+      "expect": "TLE",
+      "why": "Looks through all remaining jobs again after every join, about 450 million checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n10 16\n0 6\n8 9\n30 32\n",
+          "expected": "2 23\n",
+          "explanation": "The run 0 to 6 cools 2 minutes, so the job at 8 joins. Now it is 0 to 9 with cooling 3, so the job at 10 joins: 0 to 16, cooling 5. The job at 30 is a new run. Busy: 16 + 5 + 2 + 0 = 23."
+        },
+        {
+          "input": "2 1\n6 7\n1 3\n",
+          "expected": "2 6\n",
+          "explanation": "The first run 1 to 3 cools until minute 5. The job at 6 is later, so it is a new run: (2 + 2) + (1 + 1) = 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 1\n",
+          "note": "one job"
+        },
+        {
+          "input": "1 10000000000\n0 10000000000\n",
+          "note": "one job, no cooling"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n0 4\n6 7\n",
+          "note": "starts exactly when cooling ends"
+        },
+        {
+          "input": "2 2\n0 4\n7 8\n",
+          "note": "starts one minute too late"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 10\n0 100\n5 6\n105 106\n",
+          "note": "a short job inside a long one, then a job that needs the long end"
+        },
+        {
+          "input": "3 1\n5 6\n5 20\n30 31\n",
+          "note": "same start, different ends"
+        },
+        {
+          "input": "3 2\n6 8\n0 4\n11 12\n",
+          "note": "joins only because the run grew"
+        },
+        {
+          "input": "2 3\n0 5\n7 8\n",
+          "note": "floor matters"
+        },
+        {
+          "input": "4 1\n30 31\n20 21\n10 11\n0 1\n",
+          "note": "input in reverse order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 10000000000\n",
+          "note": "the largest busy time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mixed"
+        ],
+        [
+          2,
+          6,
+          "mixed"
+        ],
+        [
+          3,
+          8,
+          "one"
+        ],
+        [
+          4,
+          7,
+          "nested"
+        ],
+        [
+          5,
+          6,
+          "same"
+        ],
+        [
+          6,
+          9,
+          "touch"
+        ],
+        [
+          7,
+          8,
+          "apart"
+        ],
+        [
+          8,
+          7,
+          "reach"
+        ],
+        [
+          9,
+          10,
+          "mixed"
+        ],
+        [
+          10,
+          12,
+          "one"
+        ],
+        [
+          11,
+          15,
+          "reach"
+        ],
+        [
+          12,
+          20,
+          "mixed"
+        ],
+        [
+          13,
+          2,
+          "mixed"
+        ],
+        [
+          14,
+          3,
+          "apart"
+        ],
+        [
+          15,
+          25,
+          "nested"
+        ],
+        [
+          16,
+          30,
+          "mixed"
+        ],
+        [
+          17,
+          5,
+          "chain"
+        ],
+        [
+          18,
+          14,
+          "touch"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          "mixed"
+        ],
+        [
+          22,
+          30000,
+          "wide"
+        ],
+        [
+          23,
+          30000,
+          "huge"
+        ],
+        [
+          24,
+          30000,
+          "far"
+        ],
+        [
+          25,
+          30000,
+          "apart"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "chain"
+        ],
+        [
+          32,
+          29999,
+          "chain"
+        ],
+        [
+          33,
+          30000,
+          "touch"
+        ],
+        [
+          34,
+          30000,
+          "huge"
+        ],
+        [
+          35,
+          30000,
+          "reach"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In what order should the jobs be read so that a later job can never start a run before an earlier one?",
+    "Sort by start time and keep the current run as `S` and `E`.",
+    "The reach of the run is `E + (E - S) // q`. Compute it again after every job that joins."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Open a run with the earliest job left, then keep taking any job within reach until none is, and start again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the jobs by start. Keep one run; a job joins if it starts within E + (E - S) // q, otherwise close the run and open a new one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "flour-mill-cooling-time-blocks-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three jobs join one run because the reach grows each time. The last job is too late and starts a second run.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "e",
+          "start",
+          "end",
+          "runs",
+          "total"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Job from {s} to {e}: the run now goes from {start} to {end}, with cooling {(end - start) // q}. Runs: {runs}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'end'"
+            }
+          },
+          "join2": {
+            "caption": "Job from {s} to {e}: the run now goes from {start} to {end}, with cooling {(end - start) // q}. Runs: {runs}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'end'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: two runs, and the busy minutes include cooling."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "jobs sorted by start",
+            "value": "order"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "end",
+              "runs",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Intervals join if the next starts within a reach that grows with the merged length. How?",
+    "back": "Sort by start, keep S and E, compare s with E + (E - S) // q and recompute after every join. The reach never shrinks, so one pass is enough. O(n log n)."
+  },
+  "related": [
+    "cricket-nets-fewest-cancels",
+    "flood-reports-live-stretches",
+    "gali-paint-cheapest-cost",
+    "hill-jeep-peak-load"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Atta chakki jise thanda hona hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Phir `n` lines hain, har line me do integers `s` aur `e`.",
+      "output_format": "Do integers print karo: runs ki ginti aur kul busy minute.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 10^10`\n- `0 ≤ s < e ≤ 10^10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek kaam hai, to kam se kam ek run hai."
+      },
+      "hints": [
+        "Kaam kis order me padhein ki baad wala kaam kabhi pehle wale se pehle run shuru na kare?",
+        "Start time se sort karo aur current run ko `S` aur `E` se rakho.",
+        "Run ki pahunch `E + (E - S) // q` hai. Har judne wale kaam ke baad dobara nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bache hue sabse pehle kaam se run kholo, phir pahunch me koi bhi kaam lete raho jab tak koi na bache, phir dobara."
+        },
+        {
+          "name": "optimal",
+          "summary": "Kaam start se sort karo. Ek run rakho; kaam E + (E - S) // q tak shuru ho to jodo, warna run band karke naya kholo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Run 0 se 6 ki cooling 2 hai, to 8 wala kaam judta hai. Ab 0 se 9, cooling 3, to 10 wala judta hai: 0 se 16, cooling 5. 30 wala naya run. Busy: 16 + 5 + 2 + 0 = 23."
+            },
+            {
+              "explanation": "Pehla run 1 se 3 minute 5 tak thanda hota hai. 6 wala kaam baad me hai, to naya run: (2 + 2) + (1 + 1) = 6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flour-mill-cooling-time-blocks-run",
+          "alt": "Pehla sample. Teen kaam ek run me judte hain kyunki pahunch har baar badhti hai. Aakhri kaam der se hai, to naya run.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Kaam {s} se {e}: run ab {start} se {end} tak, cooling {(end - start) // q}. Runs: {runs}."
+              },
+              "join2": {
+                "caption": "Kaam {s} se {e}: run ab {start} se {end} tak, cooling {(end - start) // q}. Runs: {runs}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do runs, aur busy minute me cooling shaamil."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Intervals tab judte hain jab agla us pahunch me ho jo merged length ke saath badhti hai. Kaise?",
+        "back": "Start se sort karo, S aur E rakho, s ko E + (E - S) // q se compare karo. Pahunch kabhi ghatti nahi, to ek pass kaafi. O(n log n)."
+      }
+    }
+  }
+}

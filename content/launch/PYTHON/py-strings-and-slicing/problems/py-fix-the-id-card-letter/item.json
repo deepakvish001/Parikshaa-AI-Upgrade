@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-fix-the-id-card-letter",
+  "version": 1,
+  "title": "Correcting the ID card",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "strings",
+      "slicing",
+      "immutability"
+    ],
+    "patterns": [
+      "slicing",
+      "negative-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of building a changed copy of an immutable string, with every old version kept.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Strings and slices",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the first code. The second line holds `q`. Each of the next `q` lines holds `v`, `p` and `c`.",
+  "output_format": "Print `q` lines, one new version each, and then one line with version `0`.",
+  "constraints": "- `1 ≤ length of code ≤ 300`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ v <` number of the version being made\n- `-1000 ≤ p ≤ 1000`\n- `code` and `c` use uppercase letters and digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one correction."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slices-negative-directly.py"
+      },
+      "expect": "WA",
+      "why": "With p = -1 the part after the position is code[0:], so the whole code is added again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-range-check.py"
+      },
+      "expect": "WA",
+      "why": "An invalid position still adds the new character somewhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wraps-with-modulo.py"
+      },
+      "expect": "WA",
+      "why": "Takes p modulo the length, so an invalid position changes some letter instead of nothing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "ROLL7\n3\n0 0 T\n1 4 9\n0 2 X\n",
+          "expected": "TOLL7\nTOLL9\nROXL7\nROLL7\n",
+          "explanation": "Version 1 changes the first letter of version 0, version 2 changes the last one of version 1, and version 3 starts again from version 0, which is still the same."
+        },
+        {
+          "input": "AB12\n2\n0 -1 9\n1 4 Z\n",
+          "expected": "AB19\nAB19\nAB12\n",
+          "explanation": "`-1` is the last character. Position 4 is not valid for a code of length 4, so version 2 equals version 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "A\n1\n0 0 B\n",
+          "note": "one letter code, changed"
+        },
+        {
+          "input": "A\n1\n0 -1 C\n",
+          "note": "one letter code, last by negative index"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "HOSTEL\n2\n0 -6 Z\n0 -7 Z\n",
+          "note": "the lowest valid negative position"
+        },
+        {
+          "input": "HOSTEL\n2\n0 5 Z\n0 6 Z\n",
+          "note": "the highest valid position and one past it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "CARD\n3\n0 1000 A\n0 -1000 A\n2 0 A\n",
+          "note": "very large invalid positions"
+        },
+        {
+          "input": "AAAA\n2\n0 2 A\n1 -2 A\n",
+          "note": "the same letter written again"
+        },
+        {
+          "input": "CLASS9\n4\n0 0 A\n1 1 B\n2 2 C\n3 3 D\n",
+          "note": "a chain of changes"
+        },
+        {
+          "input": "ROOM1\n4\n0 -1 2\n0 -1 3\n0 0 B\n0 4 4\n",
+          "note": "many branches from the first version"
+        },
+        {
+          "input": "BED10\n4\n0 0 A\n1 1 B\n1 2 C\n2 -1 9\n",
+          "note": "branch from a middle version"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ID55\n3\n0 4 Q\n1 -5 Q\n2 99 Q\n",
+          "note": "nothing ever changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          6,
+          "neg"
+        ],
+        [
+          3,
+          3,
+          5,
+          "out"
+        ],
+        [
+          4,
+          4,
+          6,
+          "edge"
+        ],
+        [
+          5,
+          6,
+          6,
+          "chain"
+        ],
+        [
+          6,
+          1,
+          6,
+          "edge"
+        ],
+        [
+          7,
+          2,
+          7,
+          "mix"
+        ],
+        [
+          8,
+          7,
+          8,
+          "root"
+        ],
+        [
+          9,
+          5,
+          8,
+          "pos"
+        ],
+        [
+          10,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          9,
+          "neg"
+        ],
+        [
+          12,
+          6,
+          9,
+          "edge"
+        ],
+        [
+          13,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          10,
+          "chain"
+        ],
+        [
+          15,
+          2,
+          4,
+          "out"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          1000,
+          "chain"
+        ],
+        [
+          23,
+          299,
+          1000,
+          "neg"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          1000,
+          "out"
+        ],
+        [
+          32,
+          300,
+          1000,
+          "edge"
+        ],
+        [
+          33,
+          300,
+          1000,
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A string cannot be changed in place, so you must build a new one from pieces of the old one.",
+    "The new string is the part before the position, then `c`, then the part after it.",
+    "Reject a bad position first, then add `n` to a negative one before you slice."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(q * n)",
+      "summary": "Turn the code into a list of characters, change one item and join the list again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(q * n)",
+      "summary": "Check the range, make the position non-negative, and join the two slices around the new character."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you change one character of a string in Python?",
+    "back": "You cannot; build a new one: s[:p] + c + s[p+1:], after making p non-negative and valid."
+  },
+  "related": [
+    "py-read-the-passed-chit",
+    "py-clean-the-locker-label"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "ID card ki galti theek karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein pehla code hai. Doosri line mein `q`. Agli `q` lines mein se har ek mein `v`, `p` aur `c` hain.",
+      "output_format": "`q` lines print karo, har ek mein ek naya version, phir ek line mein version `0`.",
+      "constraints": "- `1 ≤ length of code ≤ 300`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ v <` number of the version being made\n- `-1000 ≤ p ≤ 1000`\n- `code` and `c` use uppercase letters and digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek correction hamesha hota hai."
+      },
+      "hints": [
+        "String ko jagah par badal nahi sakte, isliye purani ke tukdon se nayi banani padti hai.",
+        "Nayi string hai position se pehle wala hissa, phir `c`, phir uske baad wala hissa.",
+        "Pehle galat position ko alag karo, phir negative position mein `n` jodo aur tab slice karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Code ko characters ki list banao, ek item badlo aur list ko phir join karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Range check karo, position ko non-negative banao, aur naye character ke dono taraf ki slices jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Version 1 version 0 ka pehla letter badalta hai, version 2 version 1 ka aakhri, aur version 3 phir version 0 se shuru hota hai, jo abhi bhi waisa hi hai."
+            },
+            {
+              "explanation": "`-1` aakhri character hai. Length 4 ke code ke liye position 4 valid nahi hai, to version 2, version 1 ke barabar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Python mein string ka ek character kaise badalte hain?",
+        "back": "Badal nahi sakte; nayi banao: s[:p] + c + s[p+1:], pehle p ko valid aur non-negative karke."
+      }
+    }
+  }
+}

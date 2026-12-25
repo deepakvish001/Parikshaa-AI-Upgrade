@@ -1,0 +1,769 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-time-choices-one-loudspeaker",
+  "version": 1,
+  "title": "One loudspeaker, two choices each",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "graphs",
+      "data-structures"
+    ],
+    "patterns": [
+      "two-sat",
+      "segment-tree-implications",
+      "strongly-connected-components"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of campaign announcements on a village loudspeaker, with our own tests; choosing one of two options under conflicts is classic 2-SAT, here with the conflicts given only by time intervals of different lengths, too many to write one by one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. Each of the next `n` lines has three integers `p_i q_i d_i`.",
+  "output_format": "If there is a plan, print `YES` and on the next line the string of `n` characters. Otherwise print `NO`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `0 ≤ p_i, q_i ≤ 10^6`\n- `1 ≤ d_i ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one candidate; if no plan exists, print NO.",
+    "no_answer": "Print NO when no choice of starts keeps the announcements apart.",
+    "multiple_answers": "Any correct plan is accepted. p_i and q_i may be equal."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-earliest-free-greedy.py"
+      },
+      "expect": "WA",
+      "why": "Takes the candidates in the order of their first start and gives each the first of its two times that is still free, without ever going back."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-touching-is-a-clash.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats an announcement that starts exactly when another ends as overlapping it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-way-edges.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds every implication without its reverse, so the two-choice method gives wrong components."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-near-starts.cpp"
+      },
+      "expect": "WA",
+      "why": "Forbids only the next few starts in sorted order, so a long announcement misses the ones further away."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-clashing-pair.cpp"
+      },
+      "expect": "TLE",
+      "why": "Writes one clause for every clashing pair of intervals, which can be hundreds of millions of edges."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 10 5\n3 20 4\n12 1 3\n",
+          "expected": "YES\n121\n",
+          "explanation": "The plan uses [1, 6), [20, 24) and [12, 15), which do not overlap. Other plans are accepted too."
+        },
+        {
+          "input": "2\n1 2 5\n3 4 5\n",
+          "expected": "NO\n",
+          "explanation": "Each announcement lasts 5 minutes and every two possible starts are closer than that."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 1\n",
+          "note": "one candidate"
+        },
+        {
+          "input": "2\n5 5 2\n5 5 2\n",
+          "note": "two who cannot both fit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 1000000 1000000\n0 0 1000000\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "3\n0 0 5\n5 5 5\n10 10 5\n",
+          "note": "touching ends are fine"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4 10\n",
+          "note": "own two times overlap"
+        },
+        {
+          "input": "2\n0 1 5\n6 6 2\n",
+          "note": "own times overlap and a second candidate"
+        },
+        {
+          "input": "3\n0 4 4\n0 8 4\n0 4 4\n",
+          "note": "a chain of forced choices"
+        },
+        {
+          "input": "3\n0 4 4\n0 0 4\n4 4 4\n",
+          "note": "the last forced choice breaks everything"
+        },
+        {
+          "input": "5\n0 50 40\n1 41 2\n4 44 2\n7 47 2\n10 90 2\n",
+          "note": "a long announcement covering many short ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 100 10\n0 10 10\n10 20 10\n20 30 10\n",
+          "note": "only one plan"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          2,
+          "small"
+        ],
+        [
+          101,
+          3,
+          "same"
+        ],
+        [
+          102,
+          4,
+          "small"
+        ],
+        [
+          103,
+          5,
+          "planted"
+        ],
+        [
+          104,
+          6,
+          "chain"
+        ],
+        [
+          105,
+          7,
+          "tight"
+        ],
+        [
+          106,
+          8,
+          "small"
+        ],
+        [
+          107,
+          9,
+          "same"
+        ],
+        [
+          108,
+          10,
+          "small"
+        ],
+        [
+          109,
+          11,
+          "planted"
+        ],
+        [
+          110,
+          12,
+          "chain"
+        ],
+        [
+          111,
+          2,
+          "tight"
+        ],
+        [
+          112,
+          3,
+          "small"
+        ],
+        [
+          113,
+          4,
+          "same"
+        ],
+        [
+          114,
+          5,
+          "small"
+        ],
+        [
+          115,
+          6,
+          "planted"
+        ],
+        [
+          116,
+          7,
+          "chain"
+        ],
+        [
+          117,
+          8,
+          "tight"
+        ],
+        [
+          118,
+          9,
+          "small"
+        ],
+        [
+          119,
+          10,
+          "same"
+        ],
+        [
+          120,
+          11,
+          "small"
+        ],
+        [
+          121,
+          12,
+          "planted"
+        ],
+        [
+          122,
+          2,
+          "chain"
+        ],
+        [
+          123,
+          3,
+          "tight"
+        ],
+        [
+          124,
+          4,
+          "small"
+        ],
+        [
+          125,
+          5,
+          "same"
+        ],
+        [
+          126,
+          6,
+          "small"
+        ],
+        [
+          127,
+          7,
+          "planted"
+        ],
+        [
+          128,
+          8,
+          "chain"
+        ],
+        [
+          129,
+          9,
+          "tight"
+        ],
+        [
+          130,
+          10,
+          "small"
+        ],
+        [
+          131,
+          11,
+          "same"
+        ],
+        [
+          132,
+          12,
+          "small"
+        ],
+        [
+          133,
+          2,
+          "planted"
+        ],
+        [
+          134,
+          3,
+          "chain"
+        ],
+        [
+          135,
+          4,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          20000,
+          "planted"
+        ],
+        [
+          201,
+          19999,
+          "random"
+        ],
+        [
+          202,
+          15000,
+          "tight"
+        ],
+        [
+          203,
+          20000,
+          "small"
+        ],
+        [
+          204,
+          19999,
+          "planted"
+        ],
+        [
+          205,
+          15000,
+          "random"
+        ],
+        [
+          206,
+          20000,
+          "tight"
+        ],
+        [
+          207,
+          19999,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          20000,
+          "long"
+        ],
+        [
+          301,
+          20000,
+          "long"
+        ],
+        [
+          302,
+          20000,
+          "long"
+        ],
+        [
+          303,
+          20000,
+          "long"
+        ],
+        [
+          310,
+          20000,
+          "wide"
+        ],
+        [
+          311,
+          20000,
+          "chain"
+        ],
+        [
+          312,
+          19999,
+          "chain"
+        ],
+        [
+          313,
+          20000,
+          "tight"
+        ],
+        [
+          314,
+          20000,
+          "planted"
+        ],
+        [
+          315,
+          20000,
+          "long"
+        ],
+        [
+          316,
+          20000,
+          "wide"
+        ],
+        [
+          317,
+          20000,
+          "random"
+        ],
+        [
+          318,
+          20000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each candidate is a yes/no choice, and every clash forbids two choices together. What kind of problem is that?",
+    "There can be hundreds of millions of clashing pairs. Sort all `2n` intervals by start: the ones that begin inside interval `x` form one contiguous range.",
+    "Add helper variables on a segment tree, each meaning \"nothing below this node is chosen\". Then `x` needs only `O(log n)` edges, plus their reverses for 2-SAT."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n log n)",
+      "space": "O(n)",
+      "summary": "Try all choices of starts, sort the chosen intervals and check that neighbours do not overlap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n log n)",
+      "summary": "A 2-SAT over the 2n intervals; a segment tree of helper literals turns \"nothing in this range\" into O(log n) edges. Solve with strongly connected components."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-time-choices-one-loudspeak-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each of the six options forbids the range of starts inside its own time, and the components then choose one option per candidate.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "begin",
+          "end",
+          "lo",
+          "hi",
+          "starts"
+        ],
+        "steps": {
+          "ban": {
+            "caption": "Option {x} covers [{begin[x]}, {end[x]}): it forbids the other candidates' starts at sorted places {lo} up to before {hi}.",
+            "focus": {
+              "layer": "starts",
+              "at": "lo"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: a plan with no overlap."
+        },
+        "view": [
+          {
+            "id": "starts",
+            "layer": "array",
+            "label": "all six starts in order |",
+            "value": "starts"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n items, each takes one of two time intervals, no two chosen ones may overlap, n is large. How?",
+    "back": "2-SAT. Sort all starts; an interval forbids a contiguous range of them. Segment tree of helper literals \"nothing below is chosen\" gives O(log n) edges per interval (add every reverse edge). Then SCC."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "forest-guard-stretches-pieces-and-share",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek loudspeaker, har kisi ke do time",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agli `n` lines me se har ek me teen integers `p_i q_i d_i` hain.",
+      "output_format": "Agar plan hai, to `YES` print karo aur agli line par `n` characters ki string. Warna `NO` print karo.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `0 ≤ p_i, q_i ≤ 10^6`\n- `1 ≤ d_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek candidate hamesha hota hai; plan na ho to NO print karo.",
+        "no_answer": "Jab starts ka koi bhi chunaav announcements ko alag na rakh sake, to NO print karo.",
+        "multiple_answers": "Koi bhi sahi plan chalega. p_i aur q_i barabar bhi ho sakte hain."
+      },
+      "hints": [
+        "Har candidate ek haan/na wala chunaav hai, aur har takraav do chunaav saath me rokta hai. Ye kis tarah ka problem hai?",
+        "Takraane wale pairs crore-on me ho sakte hain. Saare `2n` intervals ko start se sort karo: interval `x` ke andar shuru hone wale ek lagataar range banate hain.",
+        "Segment tree par helper variables jodo, har ek ka matlab \"is node ke neeche kuch nahi chuna\". Tab `x` ko sirf `O(log n)` edges chahiye, aur 2-SAT ke liye unke ulte."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Starts ke saare chunaav try karo, chune hue intervals sort karo aur dekho ki padosi overlap na karein."
+        },
+        {
+          "name": "optimal",
+          "summary": "2n intervals par 2-SAT; helper literals ka segment tree \"is range me kuch nahi\" ko O(log n) edges bana deta hai. Strongly connected components se solve karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plan me [1, 6), [20, 24) aur [12, 15) hain, jo overlap nahi karte. Doosre plans bhi chalenge."
+            },
+            {
+              "explanation": "Har announcement 5 minute ka hai aur koi bhi do mumkin starts isse paas hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-time-choices-one-loudspeak-run",
+          "alt": "Pehla sample. Chhe options me se har ek apne time ke andar ke starts ki range rokta hai, phir components har candidate ka ek option chunte hain.",
+          "data": {
+            "steps": {
+              "ban": {
+                "caption": "Option {x} [{begin[x]}, {end[x]}) leta hai: ye sorted places {lo} se {hi} se pehle tak ke doosre candidates ke starts ko rokta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: bina overlap wala ek plan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n items, har ek do time intervals me se ek leta hai, koi do chune hue overlap nahi kar sakte, n bada hai. Kaise?",
+        "back": "2-SAT. Saare starts sort karo; ek interval unki lagataar range rokta hai. Helper literals \"neeche kuch nahi chuna\" ka segment tree har interval par O(log n) edges deta hai (har ulta edge bhi jodo). Phir SCC."
+      }
+    }
+  }
+}

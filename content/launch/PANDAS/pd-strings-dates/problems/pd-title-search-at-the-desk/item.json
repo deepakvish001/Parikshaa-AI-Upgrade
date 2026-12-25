@@ -1,0 +1,359 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-title-search-at-the-desk",
+  "version": 1,
+  "title": "The search box at the library desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "pandas",
+      "strings"
+    ],
+    "patterns": [
+      "str-contains",
+      "str-strip"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own library story and tests; the classic idea of a plain substring search over a text column.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 303
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n` and then a line with the query. Then `n` lines follow, one title each, written between two `|` marks so that its outer spaces are visible. The marks are not part of the title.",
+  "output_format": "For each case one line: the number of matches `k`, then `|`, then the `k` titles, each followed by `|`. With no match the line is `0|`.",
+  "constraints": "- `1 ≤ t ≤ 300`\n- `0 ≤ n`, and the sum of `n` over all cases is at most `8000`\n- a title has 1 to 40 characters besides its outer spaces, and at most 4 spaces on each side\n- the query has 1 to 10 characters and does not begin or end with a space\n- titles and queries use letters, digits, spaces and `. + ( ) ? - #`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 8000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `0|` when no title matches.",
+    "case": "Capital and small letters count as the same."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-query-as-pattern.py"
+      },
+      "expect": "WA",
+      "why": "Leaves regex on, so a dot matches any character and brackets form a group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-case-matters.py"
+      },
+      "expect": "WA",
+      "why": "Compares capital and small letters as different."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-stripped.py"
+      },
+      "expect": "WA",
+      "why": "Searches correctly but returns the titles with their outer spaces."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\nmaths\n|Maths Magic|\n|The Sea|\n|Fun with maths|\n",
+          "expected": "2|Maths Magic|Fun with maths|\n",
+          "explanation": "The first and third titles contain `maths`; the capital `M` does not matter. `The Sea` does not."
+        },
+        {
+          "input": "2\n3\nc++\n|  Learn C++  |\n|Big C|\n|c++ (2)|\n1\na.i\n|AxI basics|\n",
+          "expected": "2|Learn C++|c++ (2)|\n0|\n",
+          "explanation": "`+` is an ordinary character, so `Big C` does not match, and the outer spaces are not printed. `.` matches only a real dot."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\na\n|A|\n",
+          "note": "one title, one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\nabcdefghij\n|    xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxABCDEFGHIJ    |\n|abcdefghi|\n",
+          "note": "longest title and query, most outer spaces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na.b\n|a.b|\n|axb|\n|A.B notes|\n",
+          "note": "a dot is only a dot"
+        },
+        {
+          "input": "1\n3\n(2)\n|Part 2|\n|Part (2)|\n|(2) Part|\n",
+          "note": "brackets"
+        },
+        {
+          "input": "1\n3\nwhy?\n|Wh|\n| Why? |\n|why not|\n",
+          "note": "question mark"
+        },
+        {
+          "input": "2\n3\nof  the\n|  King of  the Hill |\n|King of the Hill|\n|of  theory|\n0\nx\n",
+          "note": "inner spaces are kept and searched"
+        },
+        {
+          "input": "1\n2\nzzz\n|Zz top|\n| z z z |\n",
+          "note": "no match"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          6,
+          "marks"
+        ],
+        [
+          3,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          6,
+          "clean"
+        ],
+        [
+          5,
+          5,
+          7,
+          "marks"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          60,
+          "marks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8000,
+          "full"
+        ],
+        [
+          32,
+          300,
+          26,
+          "marks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Clean the titles before you print them, and think about what the query means as a pattern.",
+    "pandas has a method that tells, for every text, whether it holds another text. By default it reads that text as a pattern.",
+    "Strip the column, then keep the rows where `str.contains` is true with `case=False` and `regex=False`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * L * m)",
+      "space": "O(n)",
+      "summary": "Lower both texts and try every start position of the title by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(n)",
+      "summary": "Strip the column once and filter it with a literal, case-blind `str.contains`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you search a pandas text column for plain text that may hold `.` or `+`?",
+    "back": "`str.contains(q, case=False, regex=False)`; strip the column first if the data has stray spaces."
+  },
+  "related": [
+    "pd-shelf-order-of-labels",
+    "pd-take-number-from-notes",
+    "pd-props-still-out"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library desk ka search box",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti. Har case mein pehle `n` wali line, phir query wali line. Uske baad `n` lines, har ek mein ek title, do `|` marks ke beech taaki bahar ke spaces dikhein. Ye marks title ka hissa nahi hain.",
+      "output_format": "Har case ke liye ek line: matches ki ginti `k`, phir `|`, phir `k` titles, har ek ke baad `|`. Koi match na ho to line `0|` hai.",
+      "constraints": "- `1 ≤ t ≤ 300`\n- `0 ≤ n`, aur saare cases mein `n` ka sum zyada se zyada `8000`\n- bahar ke spaces chhod kar title mein 1 se 40 characters, aur har taraf zyada se zyada 4 spaces\n- query mein 1 se 10 characters hain aur wo space se shuru ya khatam nahi hoti\n- titles aur queries mein letters, digits, spaces aur `. + ( ) ? - #` hote hain",
+      "statement_rules": {
+        "output_when_empty": "Koi title match na ho to `0|` print karo.",
+        "case": "Capital aur small letters same maane jaate hain."
+      },
+      "hints": [
+        "Print karne se pehle titles saaf karo, aur socho ki query pattern ki tarah kya matlab rakhti hai.",
+        "pandas mein ek method hai jo har text ke liye batata hai ki usme doosra text hai ya nahi. Default mein wo us text ko pattern samajhta hai.",
+        "Column ko strip karo, phir wahi rows rakho jahan `case=False` aur `regex=False` ke saath `str.contains` true ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono text lower karo aur title ki har starting position haath se try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Column ko ek baar strip karo aur literal, case-blind `str.contains` se filter karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle aur teesre title mein `maths` hai; capital `M` se farak nahi padta. `The Sea` mein nahi."
+            },
+            {
+              "explanation": "`+` aam character hai, isliye `Big C` match nahi karta, aur bahar ke spaces print nahi hote. `.` sirf asli dot se match hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "pandas text column mein aisa plain text kaise dhoondoge jisme `.` ya `+` ho?",
+        "back": "`str.contains(q, case=False, regex=False)`; data mein faltu spaces hon to pehle column strip karo."
+      }
+    }
+  }
+}

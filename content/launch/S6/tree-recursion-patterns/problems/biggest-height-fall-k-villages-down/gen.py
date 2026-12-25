@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n mode [k]; mode: random, complete, left, right, zig, far (best pair much more than k apart), uphill (heights only rise), sides (high and low on different branches), near (the huge drop is closer than k)
+
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -49,6 +51,69 @@ def tree(n, kind, vals):
 def show(a):
     print(len(a))
     print(*a)
+
+def emit(root):
+    # level order of a tree given as [value, left, right] lists
+    out, queue = [], [root]
+    for node in queue:
+        out.append(-1 if node is None else node[0])
+        if node is not None:
+            queue += node[1:]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def grow(size, val):
+    # a random shape of size nodes, values from val()
+    if size == 0:
+        return None
+    nodes = [[val(), None, None]]
+    free = [(0, 1), (0, 2)]
+    for i in range(1, size):
+        p, side = free.pop(rng.randrange(len(free)))
+        nodes.append([val(), None, None])
+        nodes[p][side] = nodes[i]
+        free += [(i, 1), (i, 2)]
+    return nodes[0]
+
+
+def line(vals, side, tail=None):
+    # a line going left (1) or right (2), ending in tail
+    for v in reversed(vals):
+        node = [v, None, None]
+        node[side] = tail
+        tail = node
+    return tail
+
+
+def full(height, val):
+    if height == 0:
+        return None
+    return [val(), full(height - 1, val), full(height - 1, val)]
+
+if A[2] in ("far", "uphill", "sides", "near"):
+    n, mode, k = A[1], A[2], A[3]
+    if mode == "far":
+        vals = [rng.randint(4000, 6000) for _ in range(n)]
+        vals[0], vals[-1] = 10000, 0
+        root = line(vals, rng.choice([1, 2]))
+    elif mode == "uphill":
+        vals = sorted(rng.sample(range(10001), n))
+        root = line(vals, rng.choice([1, 2]))
+    elif mode == "sides":
+        half = (n - 1) // 2
+        high = line(sorted(rng.randint(8000, 10000) for _ in range(half)), 1)
+        low = line(sorted(rng.randint(0, 2000) for _ in range(half)), 2)
+        root = [5000, high, low]
+    else:
+        vals = [rng.randint(5000, 5100) for _ in range(n)]
+        at = n // 2
+        vals[at], vals[at + k - 1] = 10000, 0
+        root = line(vals, rng.choice([1, 2]))
+    show(emit(root))
+    print(k)
+    sys.exit()
 
 n, kind = A[1], A[2]
 vals = [rng.randint(0, 30 if n <= 20 else 10000) for _ in range(n)]

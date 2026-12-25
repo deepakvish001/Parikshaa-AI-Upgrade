@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "border-echo-motif-after-plain-gap",
+  "version": 1,
+  "title": "The motif and its imperfect echo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing"
+    ],
+    "patterns": [
+      "checkpoint-decomposition",
+      "rolling-hash",
+      "lcp-extension",
+      "harmonic-series"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a motif woven again after a fixed gap with at most one wrong knot, with our own tests; checkpoints every L places with common extensions are a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 450
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `g`. The second line has the word `s`.",
+  "output_format": "Print one integer: the number of echoes.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ g ≤ n`\n- `s` has `n` small English letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "s",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no echo, for example when n < g + 2, print 0.",
+    "ties": "Overlapping echoes are all counted. The knots in the gap are never compared."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-copies-only.py"
+      },
+      "expect": "WA",
+      "why": "Counts only echoes whose second group equals the motif, and misses those with one different knot."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-on-two-marks.py"
+      },
+      "expect": "WA",
+      "why": "Looks back a full L knots, so a window that holds two marks is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mismatch-only-ahead.py"
+      },
+      "expect": "WA",
+      "why": "Allows the single different knot only after the mark, not before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-gap.py"
+      },
+      "expect": "WA",
+      "why": "Starts the second group L knots after the first and ignores the gap between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slide-for-every-length.py"
+      },
+      "expect": "TLE",
+      "why": "Slides a window of mismatches along the border for every length, about n squared over 4 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 1\nabcxabd\n",
+          "expected": "6\n",
+          "explanation": "With `L = 1` any two knots make an echo, and there are 5 starts. With `L = 2` none works. With `L = 3`, `abc`, gap `x`, `abd` differ in one knot."
+        },
+        {
+          "input": "4 0\naaaa\n",
+          "expected": "4\n",
+          "explanation": "Length 1 starts at 3 places and length 2 at 1 place."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\na\n",
+          "note": "one knot, no echo"
+        },
+        {
+          "input": "2 0\nab\n",
+          "note": "two knots make one echo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\nabcde\n",
+          "note": "the gap leaves room for exactly one pair"
+        },
+        {
+          "input": "4 4\naaaa\n",
+          "note": "the gap is the whole border"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 1\nabcdzxbcd\n",
+          "note": "one wrong knot at the start of the copy"
+        },
+        {
+          "input": "9 1\nabcdzabcx\n",
+          "note": "one wrong knot at the end of the copy"
+        },
+        {
+          "input": "10 0\nabcdexbcdy\n",
+          "note": "two wrong knots stop it"
+        },
+        {
+          "input": "12 2\nabcabczzabqa\n",
+          "note": "the difference lies on a mark"
+        },
+        {
+          "input": "12 0\nabababababab\n",
+          "note": "many lengths on a period"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "40 0\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "note": "all one colour"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "two"
+        ],
+        [
+          2,
+          8,
+          "two"
+        ],
+        [
+          3,
+          10,
+          "two"
+        ],
+        [
+          4,
+          12,
+          "three"
+        ],
+        [
+          5,
+          14,
+          "zero"
+        ],
+        [
+          6,
+          16,
+          "zero"
+        ],
+        [
+          7,
+          18,
+          "rare"
+        ],
+        [
+          8,
+          20,
+          "rare"
+        ],
+        [
+          9,
+          22,
+          "period"
+        ],
+        [
+          10,
+          24,
+          "period"
+        ],
+        [
+          11,
+          30,
+          "planted"
+        ],
+        [
+          12,
+          33,
+          "planted"
+        ],
+        [
+          13,
+          9,
+          "wide"
+        ],
+        [
+          14,
+          25,
+          "same"
+        ],
+        [
+          15,
+          40,
+          "two"
+        ],
+        [
+          16,
+          45,
+          "three"
+        ],
+        [
+          17,
+          50,
+          "period"
+        ],
+        [
+          18,
+          60,
+          "rare"
+        ],
+        [
+          19,
+          36,
+          "zero"
+        ],
+        [
+          20,
+          28,
+          "any"
+        ],
+        [
+          21,
+          3,
+          "two"
+        ],
+        [
+          22,
+          4,
+          "two"
+        ],
+        [
+          23,
+          55,
+          "planted"
+        ],
+        [
+          24,
+          48,
+          "period"
+        ],
+        [
+          25,
+          26,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "two"
+        ],
+        [
+          32,
+          50000,
+          "three"
+        ],
+        [
+          33,
+          50000,
+          "any"
+        ],
+        [
+          34,
+          50000,
+          "planted"
+        ],
+        [
+          35,
+          49999,
+          "period"
+        ],
+        [
+          36,
+          50000,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "same"
+        ],
+        [
+          42,
+          49999,
+          "same"
+        ],
+        [
+          43,
+          50000,
+          "zero"
+        ],
+        [
+          44,
+          50000,
+          "period"
+        ],
+        [
+          45,
+          50000,
+          "rare"
+        ],
+        [
+          46,
+          50000,
+          "planted"
+        ],
+        [
+          47,
+          50000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix L. The second copy then starts exactly d = L + g knots after the first. Can you count all starts for one L in about n / L steps?",
+    "Mark every L-th knot. Each window of length L holds exactly one mark, so count each window at its mark.",
+    "From a mark p, find how far s matches s shifted by d, forwards and backwards, up to the second mismatch in each direction. Then the good windows form one or two ranges of starts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(1)",
+      "summary": "Try every start and every length and compare the two groups knot by knot."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "For each L, take marks every L knots. At each mark, extend forwards and backwards to the first and second mismatch with hashing, and count the window starts by interval arithmetic."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "border-echo-motif-after-plain-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each length has its own marks, and each mark adds the window starts that it owns.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "size",
+          "p",
+          "found",
+          "total",
+          "s"
+        ],
+        "steps": {
+          "mark": {
+            "caption": "Length {size}, mark at {p}: it counts {found} starts. Total so far {total}.",
+            "focus": {
+              "layer": "s",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: five echoes of length 1 and one of length 3."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the border",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "size",
+              "p",
+              "found",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count (start, L) where the block and the block d = L + g later differ in at most one place.",
+    "back": "For each L put marks every L; each window owns one mark. Extend both ways to two mismatches, count starts as intervals. Total marks n ln n."
+  },
+  "related": [
+    "forest-guard-stretches-pieces-and-share",
+    "when-towers-lose-control-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Motif aur uski adhoori goonj",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `g` hain. Doosri line me word `s` hai.",
+      "output_format": "Ek integer print karo: echoes ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `0 ≤ g ≤ n`\n- `s` me `n` small English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Koi echo na ho, jaise jab n < g + 2, to 0 print karo.",
+        "ties": "Overlap karne wale saare echoes gine jaate hain. Gap ke knots kabhi compare nahi hote."
+      },
+      "hints": [
+        "L tay karo. Tab doosri copy pehli ke theek d = L + g knots baad shuru hoti hai. Ek L ke saare starts lagbhag n / L steps me gin sakte ho?",
+        "Har L-ve knot par nishaan lagao. L lambai ki har window me theek ek nishaan hota hai, to window ko uske nishaan par gino.",
+        "Nishaan p se dekho ki s aur d se khiski hui s kitni door tak milti hain, aage aur peeche, dono taraf doosre mismatch tak. Phir sahi windows ke starts ek ya do ranges banate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start aur har lambai try karo aur dono groups knot knot compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har L ke liye har L knots par nishaan lo. Har nishaan se hashing se aage aur peeche pehle aur doosre mismatch tak badho, aur window starts ko interval ke hisaab se gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`L = 1` par koi bhi do knots echo hain, aur 5 starts hain. `L = 2` par koi nahi. `L = 3` par `abc`, gap `x`, `abd` sirf ek knot me alag hain."
+            },
+            {
+              "explanation": "Lambai 1 teen jagah se aur lambai 2 ek jagah se shuru hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "border-echo-motif-after-plain-run",
+          "alt": "Pehla sample. Har lambai ke apne nishaan hain, aur har nishaan apni windows ke starts jodta hai.",
+          "data": {
+            "steps": {
+              "mark": {
+                "caption": "Lambai {size}, nishaan {p} par: yahan {found} starts gine gaye. Ab total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: lambai 1 ke paanch echo aur lambai 3 ka ek."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "(start, L) gino jahan block aur d = L + g baad wala block zyada se zyada ek jagah alag ho.",
+        "back": "Har L ke liye har L par nishaan; har window ka ek nishaan. Dono taraf do mismatch tak badho, starts intervals se gino. Kul nishaan n ln n."
+      }
+    }
+  }
+}

@@ -31,6 +31,7 @@ export * from "./learn-config.js";
 export * from "./learn-notices.js";
 export * from "./learn-catalog.js";
 export * from "./learn-catalog-default.js";
+export * from "./learn-plans.js";
 export * from "./problem-extras.js";
 export * from "./learn-search.js";
 export * from "./learn-announcement.js";

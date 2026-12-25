@@ -1,0 +1,450 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-mess-token-notebook-grows",
+  "version": 1,
+  "title": "The growing token notebook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "realloc",
+      "capacity-doubling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of doubling the capacity, with a chosen first size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of days. Each of the next `t` lines holds `first`, `k` and then `k` token numbers.",
+  "output_format": "For every day one line: `size`, `cap`, the number of `resize` calls that day, the blocks held before freeing, and the sum of all tokens.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ first ≤ 16`\n- `0 ≤ k ≤ 10000`\n- `1 ≤ token ≤ 1000000000`\n- the sum of `k` over all days is at most `20000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "first",
+      "type": "int",
+      "min": 1,
+      "max": 16
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "token",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day with no tokens prints `0 0 0 0 0`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-one-more-each-time.c"
+      },
+      "expect": "WA",
+      "why": "The capacity grows by one, so resize is called for almost every token."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-grows-too-early.c"
+      },
+      "expect": "WA",
+      "why": "It grows when one place is still free."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-always-starts-at-one.c"
+      },
+      "expect": "WA",
+      "why": "It ignores the size of the first notebook."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 5 10 20 30 40 50\n4 0\n",
+          "expected": "5 8 3 1 150\n0 0 0 0 0\n",
+          "explanation": "The capacity goes 2, 4, 8, so three resizes happen for five tokens. The second day has no token and takes nothing."
+        },
+        {
+          "input": "1\n3 3 7 7 7\n",
+          "expected": "3 3 1 1 21\n",
+          "explanation": "Three tokens fill the first notebook exactly, so it never grows again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "no token"
+        },
+        {
+          "input": "1\n16 1 5\n",
+          "note": "one token"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 1000000000 1000000000 1000000000\n",
+          "note": "largest tokens"
+        },
+        {
+          "input": "1\n16 17 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "one more than first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 1 2 3 4 5\n",
+          "note": "first 1"
+        },
+        {
+          "input": "1\n2 8 1 1 1 1 1 1 1 1\n",
+          "note": "exactly full after doubling"
+        },
+        {
+          "input": "1\n2 9 2 2 2 2 2 2 2 2 2\n",
+          "note": "one past a power"
+        },
+        {
+          "input": "1\n3 7 1 2 3 4 5 6 7\n",
+          "note": "odd first size"
+        },
+        {
+          "input": "3\n5 2 1 2\n5 0\n5 1 9\n",
+          "note": "empty days between"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0\n2 0\n3 0\n",
+          "note": "all empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          9,
+          "one"
+        ],
+        [
+          4,
+          5,
+          20,
+          "edge"
+        ],
+        [
+          5,
+          6,
+          20,
+          "edge"
+        ],
+        [
+          6,
+          7,
+          20,
+          "edge"
+        ],
+        [
+          7,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          8,
+          "one"
+        ],
+        [
+          9,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          9,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          40,
+          "edge"
+        ],
+        [
+          12,
+          5,
+          2,
+          "one"
+        ],
+        [
+          13,
+          7,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          18,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          10000,
+          "big"
+        ],
+        [
+          22,
+          100,
+          200,
+          "mix"
+        ],
+        [
+          23,
+          100,
+          200,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          1000,
+          "big"
+        ],
+        [
+          32,
+          100,
+          200,
+          "one"
+        ],
+        [
+          33,
+          100,
+          100,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is there no free place in the notebook?",
+    "Grow before storing, and only when `size == cap`.",
+    "Work out the new capacity, set `b->data = resize(b->data, cap * sizeof *b->data)`, save the capacity, then write at position `size` and add one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k * k)",
+      "space": "O(k)",
+      "summary": "Make the block one place longer for every token; it works but may copy everything each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Double the capacity only when full, so the number of resizes is about log k."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does `realloc` help a list grow, and how much should it grow?",
+    "back": "`realloc` keeps the old values and may move the block; double the capacity when full, and keep the pointer it returns."
+  },
+  "related": [
+    "c-shop-unsold-items-count",
+    "c-mess-order-list-shrinks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badhti hui token notebook",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, dinon ki ginti. Agli `t` lines mein se har ek mein `first`, `k` aur phir `k` token numbers hain.",
+      "output_format": "Har din ke liye ek line: `size`, `cap`, us din ki `resize` calls, free karne se pehle ke blocks, aur saare tokens ka sum.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ first ≤ 16`\n- `0 ≤ k ≤ 10000`\n- `1 ≤ token ≤ 1000000000`\n- saare dinon mein `k` ka jod zyada se zyada `20000` hai",
+      "statement_rules": {
+        "output_when_empty": "Bina token wala din `0 0 0 0 0` print karta hai."
+      },
+      "hints": [
+        "Notebook mein khaali jagah kab nahi hoti?",
+        "Rakhne se pehle badhao, aur sirf tab jab `size == cap` ho.",
+        "Nayi capacity nikaalo, `b->data = resize(b->data, cap * sizeof *b->data)` karo, capacity save karo, phir position `size` par likho aur ek badhao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har token par block ek jagah lamba karo; chalta hai par har baar sab copy ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf bharne par capacity double karo, to resizes lagbhag log k hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Capacity 2, 4, 8 hoti hai, to paanch tokens par teen resizes. Doosre din koi token nahi, kuch nahi liya."
+            },
+            {
+              "explanation": "Teen tokens pehli notebook ko theek bhar dete hain, to wo dobara nahi badhti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`realloc` list ko badhne mein kaise madad karta hai, aur kitna badhana chahiye?",
+        "back": "`realloc` purani values rakhta hai aur block ko hila sakta hai; bharne par capacity double karo, aur jo pointer lautaye wahi rakho."
+      }
+    }
+  }
+}

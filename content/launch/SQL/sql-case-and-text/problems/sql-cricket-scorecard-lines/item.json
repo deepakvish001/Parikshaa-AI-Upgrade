@@ -1,0 +1,204 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cricket-scorecard-lines",
+  "version": 1,
+  "title": "Lines for the stadium scoreboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "build-output-string"
+    ],
+    "extra": [
+      "null",
+      "padding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cricket-ground story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The big screen at a cricket ground shows one line of text for every batter in the squad. The screen only prints what it is given, so the database must build the whole line.\n\n**Table** `batters`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `batter_id` | INTEGER, primary key |  |\n| `first_name` | TEXT, not null | Never empty |\n| `middle_name` | TEXT | NULL if the player has none |\n| `last_name` | TEXT, not null |  |\n| `shirt_no` | INTEGER, not null, unique | 0 to 999 |\n| `runs` | INTEGER | NULL if the player did not bat |\n| `balls` | INTEGER | NULL exactly when `runs` is NULL |\n| `is_out` | INTEGER, not null | 1 if dismissed, else 0 |\n\nA line has these parts, in order:\n\n1. `#` and the shirt number in **three digits** with leading zeros, then a space. Shirt 7 is `#007`.\n2. The initials: first letter of `first_name` and a dot; if there is a middle name, its first letter and a dot. No space between them.\n3. A space, `last_name`, a space.\n4. `DNB` if `runs` is NULL. Otherwise the runs, then `*` if the batter is **not** out, then a space and the balls in brackets.\n\nExamples: `#007 M.S. Rao 45* (30)`, `#018 K. Gill 0 (4)`, `#099 T. Das DNB`.\n\n**Task:** return `batter_id` and `card_line` for every batter, sorted by `shirt_no` ascending.",
+  "schema_sql": "CREATE TABLE batters (\n  batter_id INTEGER PRIMARY KEY,\n  first_name TEXT NOT NULL,\n  middle_name TEXT,\n  last_name TEXT NOT NULL,\n  shirt_no INTEGER NOT NULL UNIQUE,\n  runs INTEGER,\n  balls INTEGER,\n  is_out INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO batters VALUES (1, 'Meera', 'Sunil', 'Rao', 7, 45, 30, 0), (2, 'Kabir', 'Lal', 'Gill', 3, 12, 20, 1);",
+      "explanation": "Shirt 3 comes first. Kabir was out, so no `*`; Meera is still batting, so 45 is starred."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO batters VALUES (9, 'Dev', 'Kumar', 'Das', 5, 61, 44, 1), (4, 'Zoya', 'Devi', 'Khan', 8, 3, 9, 0);",
+      "explanation": "Both names have two initials, printed with no space between them."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-middle-names",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO batters VALUES (1, 'Tara', NULL, 'Nair', 11, 30, 22, 1), (2, 'Rohan', NULL, 'Sharma', 4, NULL, NULL, 0), (3, 'Sana', 'Prasad', 'Khan', 6, 8, 5, 0);"
+    },
+    {
+      "id": "ducks-and-bench",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO batters VALUES (1, 'Ishaan', 'Singh', 'Rao', 2, 0, 4, 1), (2, 'Aarav', NULL, 'Gill', 9, 0, 0, 0), (3, 'Nikhil', 'Lal', 'Das', 1, NULL, NULL, 0), (4, 'Dev', 'Devi', 'Nair', 5, 0, 1, 0);"
+    },
+    {
+      "id": "shirt-widths",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO batters VALUES (1, 'Meera', 'Lal', 'Rao', 0, 10, 8, 1), (2, 'Kabir', 'Lal', 'Rao', 42, 11, 9, 1), (3, 'Zoya', NULL, 'Rao', 100, 12, 7, 0), (4, 'Dev', 'Lal', 'Rao', 999, 13, 6, 0);"
+    },
+    {
+      "id": "namesakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO batters VALUES (1, 'Rohan', 'Kumar', 'Das', 21, 50, 40, 1), (2, 'Rohan', 'Kumar', 'Das', 12, 50, 40, 1), (3, 'Rohit', 'Kapil', 'Das', 8, 50, 40, 1);"
+    },
+    {
+      "id": "equal-scores",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO batters VALUES (1, 'Sana', NULL, 'Khan', 30, 25, 20, 0), (2, 'Tara', NULL, 'Khan', 20, 25, 20, 0), (3, 'Aarav', NULL, 'Khan', 10, 25, 20, 1);"
+    },
+    {
+      "id": "lone-batter",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO batters VALUES (5, 'Ishaan', NULL, 'Gill', 77, NULL, NULL, 0);"
+    },
+    {
+      "id": "league-squads",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 900"
+      }
+    },
+    {
+      "id": "club-squads",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "57 300"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-substr-padding.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-middle.sql"
+      },
+      "why": "Joining a NULL middle initial makes the whole line NULL."
+    },
+    {
+      "src": {
+        "$file": "wrong-fixed-zeros.sql"
+      },
+      "why": "Puts two zeros in front of every shirt number instead of padding to three digits."
+    },
+    {
+      "src": {
+        "$file": "wrong-duck-dnb.sql"
+      },
+      "why": "Treats a score of 0 as did not bat."
+    }
+  ],
+  "starter": "-- batter_id, card_line\nSELECT batter_id, last_name AS card_line\nFROM batters;",
+  "hints": [
+    "Build the line piece by piece and ask which pieces can be NULL.",
+    "`printf('%03d', ...)` pads a number. A NULL joined with `||` wipes out everything, so guard the middle initial together with its dot.",
+    "`printf('#%03d ', shirt_no) || ... || COALESCE(substr(middle_name, 1, 1) || '.', '') || ...` and a `CASE` on `runs IS NULL`."
+  ],
+  "approaches": [
+    {
+      "name": "printf, COALESCE and CASE",
+      "summary": "Pad the number with printf, guard the optional initial with COALESCE, and pick DNB or the score with CASE."
+    },
+    {
+      "name": "substr padding",
+      "summary": "Keep the last three characters of a zero-prefixed number and let a NULL score fall back to DNB."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "What does || return when one part is NULL, and how do you pad a number to three digits?",
+    "back": "NULL. Guard optional parts with COALESCE (letter and punctuation together). Pad with printf('%03d', n)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Stadium scoreboard ki lines",
+      "stem": "Cricket ground ki badi screen squad ke har batter ke liye text ki ek line dikhati hai. Screen sirf wahi chhapti hai jo use milta hai, isliye poori line database ko banani hai.\n\n**Table** `batters`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `batter_id` | INTEGER, primary key |  |\n| `first_name` | TEXT, not null | Kabhi khaali nahi |\n| `middle_name` | TEXT | Middle name na ho to NULL |\n| `last_name` | TEXT, not null |  |\n| `shirt_no` | INTEGER, not null, unique | 0 se 999 |\n| `runs` | INTEGER | Batting nahi aayi to NULL |\n| `balls` | INTEGER | NULL tabhi jab `runs` NULL ho |\n| `is_out` | INTEGER, not null | Out hua to 1, warna 0 |\n\nLine ke hisse, isi order mein:\n\n1. `#` aur shirt number **teen digits** mein, aage zeros ke saath, phir ek space. Shirt 7 matlab `#007`.\n2. Initials: `first_name` ka pehla letter aur dot; middle name ho to uska pehla letter aur dot. Beech mein space nahi.\n3. Ek space, `last_name`, ek space.\n4. `runs` NULL ho to `DNB`. Warna runs, phir batter out **nahi** hai to `*`, phir ek space aur brackets mein balls.\n\nExamples: `#007 M.S. Rao 45* (30)`, `#018 K. Gill 0 (4)`, `#099 T. Das DNB`.\n\n**Task:** har batter ke liye `batter_id` aur `card_line` lautao, `shirt_no` ascending sort karke.",
+      "hints": [
+        "Line ko tukda-tukda banao aur poochho kaunse tukde NULL ho sakte hain.",
+        "`printf('%03d', ...)` number pad karta hai. `||` se juda NULL sab mita deta hai, isliye middle initial ko uske dot ke saath bachao.",
+        "`printf('#%03d ', shirt_no) || ... || COALESCE(substr(middle_name, 1, 1) || '.', '') || ...` aur `runs IS NULL` par ek `CASE`."
+      ],
+      "approaches": [
+        {
+          "name": "printf, COALESCE and CASE",
+          "summary": "printf se number pad karo, optional initial ko COALESCE se bachao, aur CASE se DNB ya score chuno."
+        },
+        {
+          "name": "substr padding",
+          "summary": "Aage zeros lage number ke aakhri teen characters rakho aur NULL score ko DNB par girne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek hissa NULL ho to || kya deta hai, aur number ko teen digits tak kaise pad karoge?",
+        "back": "NULL. Optional hisson ko COALESCE se bachao (letter aur punctuation saath). printf('%03d', n) se pad karo."
+      }
+    }
+  }
+}
