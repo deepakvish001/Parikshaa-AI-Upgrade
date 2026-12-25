@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-telegrams-on-narrow-tape",
+  "version": 1,
+  "title": "Telegrams on a narrow tape",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "shell",
+      "pipes",
+      "text-tools"
+    ],
+    "patterns": [
+      "tac",
+      "fold",
+      "line-numbering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reversing, wrapping and numbering lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `w`. Then `n` lines follow, oldest first. A telegram is made of small letters, digits and `-`, or it is empty. The last line is never empty.",
+  "output_format": "The lines of the tape, each as `number:piece`.",
+  "constraints": "- `0 ≤ n ≤ 2000`\n- `1 ≤ w ≤ 80`\n- A telegram has at most 100 characters.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With `n = 0` print nothing."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-cut-before-reversing.sh"
+      },
+      "expect": "WA",
+      "why": "Reversing after the cut also turns around the pieces of one telegram."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-numbered-before-cut.sh"
+      },
+      "expect": "WA",
+      "why": "Numbering telegrams before cutting leaves the later pieces without a number and counts the number in the width."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-skips-empty.sh"
+      },
+      "expect": "WA",
+      "why": "nl on its own gives no number to an empty line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nreach-monday\nall-well\n",
+          "expected": "1:all-we\n2:ll\n3:reach-\n4:monday\n",
+          "explanation": "The newer telegram `all-well` comes first, in two pieces, and the older one follows."
+        },
+        {
+          "input": "3 5\nmoney-sent\n\nok\n",
+          "expected": "1:ok\n2:\n3:money\n4:-sent\n",
+          "explanation": "The empty telegram takes line 2, and a telegram of 10 characters fills exactly two lines."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 5\n",
+          "note": "no telegrams"
+        },
+        {
+          "input": "1 1\na\n",
+          "note": "one character"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\nab\ncd\n",
+          "note": "width 1"
+        },
+        {
+          "input": "1 80\nabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\n",
+          "note": "width 80 and a telegram of 100 characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nabcd\nwxyz\n",
+          "note": "length equal to the width"
+        },
+        {
+          "input": "2 4\nabcde\nvwxyz\n",
+          "note": "one more than the width"
+        },
+        {
+          "input": "5 3\nhello\n\n\n\nbye\n",
+          "note": "several empty telegrams"
+        },
+        {
+          "input": "2 3\n\nstop\n",
+          "note": "the oldest is empty"
+        },
+        {
+          "input": "2 2\nabc\nabc\n",
+          "note": "the same telegram twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nabcdefghijkl\n",
+          "note": "the numbers reach two digits from one telegram"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "one"
+        ],
+        [
+          3,
+          5,
+          "exact"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          "blanks"
+        ],
+        [
+          6,
+          8,
+          "wide"
+        ],
+        [
+          7,
+          9,
+          "mix"
+        ],
+        [
+          8,
+          10,
+          "exact"
+        ],
+        [
+          9,
+          2,
+          "one"
+        ],
+        [
+          10,
+          12,
+          "blanks"
+        ],
+        [
+          11,
+          13,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          "long"
+        ],
+        [
+          13,
+          15,
+          "mix"
+        ],
+        [
+          14,
+          11,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "wide"
+        ],
+        [
+          23,
+          1999,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "one"
+        ],
+        [
+          32,
+          2000,
+          "long"
+        ],
+        [
+          33,
+          2000,
+          "blanks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One command cuts long lines at a fixed width; another is `cat` spelled backwards.",
+    "Think about the order: turn the telegrams around while each is still one line, then cut, then number.",
+    "The numbering command skips empty lines unless told otherwise; also set its width and separator."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(1)",
+      "summary": "Fetch the telegrams from last to first with one sed call each, and cut every one by hand with a substring loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(total length)",
+      "summary": "Reverse the telegrams with tac, wrap each to w characters with fold, then number all lines with nl -ba."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you wrap long lines to a width in the shell?",
+    "back": "`fold -w N`; to print whole records newest first, run `tac` before fold, and number after it."
+  },
+  "related": [
+    "sh-post-bag-pin-code-tally",
+    "sh-parcels-missing-and-extra",
+    "sh-library-desk-loan-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patli tape par telegrams",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `w` hain. Phir `n` lines hain, sabse purani pehle. Telegram chhote letters, digits aur `-` se bana hai, ya khaali hai. Aakhri line kabhi khaali nahi hoti.",
+      "output_format": "Tape ki lines, har ek `number:piece` jaisi.",
+      "constraints": "- `0 ≤ n ≤ 2000`\n- `1 ≤ w ≤ 80`\n- A telegram has at most 100 characters.",
+      "statement_rules": {
+        "output_when_empty": "`n = 0` ho to kuch print mat karo."
+      },
+      "hints": [
+        "Ek command lambi lines ko fixed width par kaatti hai; doosri ka naam `cat` ulta hai.",
+        "Order socho: telegrams ko tab ulto jab har ek abhi ek hi line hai, phir kaato, phir number lagao.",
+        "Numbering command khaali lines chhod deti hai jab tak aur na kaho; uski width aur separator bhi set karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har telegram ko aakhri se pehle tak ek sed call se nikalo, aur substring loop se haath se kaato."
+        },
+        {
+          "name": "optimal",
+          "summary": "tac se telegrams ulto, fold se har ek ko w characters par lapeto, phir nl -ba se sab lines par number lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Naya telegram `all-well` pehle aata hai, do tukdon mein, aur purana uske baad."
+            },
+            {
+              "explanation": "Khaali telegram line 2 leta hai, aur 10 characters ka telegram theek do lines bharta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Shell mein lambi lines ko ek width par kaise lapette ho?",
+        "back": "`fold -w N`; poore records naye se purane print karne hon to `tac` fold se pehle, aur numbering uske baad."
+      }
+    }
+  }
+}

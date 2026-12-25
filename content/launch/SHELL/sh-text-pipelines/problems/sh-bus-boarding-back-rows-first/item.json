@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-bus-boarding-back-rows-first",
+  "version": 1,
+  "title": "Back rows board first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "sorting",
+      "text-processing"
+    ],
+    "patterns": [
+      "stable-sort",
+      "line-numbers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a stable sort followed by numbering lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each a name in small letters, one space and the row. Two passengers may have the same name.",
+  "output_format": "The line `Boarding`, then `n` lines `number name row`, then the line `Doors closed`.",
+  "constraints": "- `0 ≤ n ≤ 20000`\n- `1 ≤ row ≤ 100`\n- `1 ≤ length of a name ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "row",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nobody in the queue, print only `Boarding` and `Doors closed`.",
+    "ties": "Passengers of one row keep their queue order."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-ties-by-name.sh"
+      },
+      "expect": "WA",
+      "why": "Without `-s`, `sort` orders equal rows by the whole line, so the queue order is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-sort-then-reverse.sh"
+      },
+      "expect": "WA",
+      "why": "`tac` turns the whole list around, so people of one row also come out back to front."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-rows-as-text.sh"
+      },
+      "expect": "WA",
+      "why": "Without `n` the rows are compared as text, so row `9` boards before row `30`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nasha 12\nravi 30\nzoya 25\n",
+          "expected": "Boarding\n1 ravi 30\n2 zoya 25\n3 asha 12\nDoors closed\n",
+          "explanation": "Row 30 is the largest, then 25, then 12."
+        },
+        {
+          "input": "4\nzoya 9\nom 30\ndev 9\nanu 30\n",
+          "expected": "Boarding\n1 om 30\n2 anu 30\n3 zoya 9\n4 dev 9\nDoors closed\n",
+          "explanation": "`om` stands ahead of `anu`, and `zoya` ahead of `dev`, so they keep that order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "empty queue"
+        },
+        {
+          "input": "1\nom 1\n",
+          "note": "one passenger"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nom 1\nanu 100\n",
+          "note": "first and last row"
+        },
+        {
+          "input": "3\na 9\nb 100\nc 10\n",
+          "note": "three lengths of row numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nzoya 5\nravi 5\nom 5\nanu 5\n",
+          "note": "all in one row, names backwards"
+        },
+        {
+          "input": "4\nom 3\nom 7\nanu 7\nom 3\n",
+          "note": "the same name twice"
+        },
+        {
+          "input": "3\nc 30\nb 20\na 10\n",
+          "note": "already in boarding order"
+        },
+        {
+          "input": "4\na 1\nb 2\nc 3\nd 4\n",
+          "note": "rows rising along the queue"
+        },
+        {
+          "input": "11\nk 1\nj 1\ni 1\nh 1\ng 1\nf 1\ne 1\nd 1\nc 1\nb 1\na 2\n",
+          "note": "more than nine passengers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nom 8\nom 8\nom 8\n",
+          "note": "identical lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "one"
+        ],
+        [
+          2,
+          5,
+          "two"
+        ],
+        [
+          3,
+          6,
+          "up"
+        ],
+        [
+          4,
+          7,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          "one"
+        ],
+        [
+          6,
+          9,
+          "two"
+        ],
+        [
+          7,
+          10,
+          "up"
+        ],
+        [
+          8,
+          11,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "one"
+        ],
+        [
+          10,
+          3,
+          "two"
+        ],
+        [
+          11,
+          4,
+          "up"
+        ],
+        [
+          12,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          "one"
+        ],
+        [
+          14,
+          7,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "two"
+        ],
+        [
+          23,
+          19999,
+          "up"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "one"
+        ],
+        [
+          32,
+          20000,
+          "two"
+        ],
+        [
+          33,
+          20000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Order by the second field, largest first.",
+    "Normally `sort` compares whole lines when two keys are equal. One option switches that off.",
+    "Use `-s` with a numeric reverse key on field 2, then let `nl` number the lines with `-w1` and `-s' '`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(100 * n)",
+      "space": "O(n)",
+      "summary": "Go through the rows from 100 down to 1 and, for each, read the whole queue again and print the matches."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "A stable numeric sort on the row, largest first, keeps the queue order inside a row; nl adds the numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you sort by one field and keep the input order on ties?",
+    "back": "Add `-s` (stable), for example `sort -s -k2,2nr`; without it `sort` compares the whole lines on a tie."
+  },
+  "related": [
+    "sh-runs-board-lowest-first",
+    "sh-bus-ticket-route-stop-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Peeche wali rows pehle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein small letters ka naam, ek space aur row. Do passengers ka naam ek ho sakta hai.",
+      "output_format": "Line `Boarding`, phir `n` lines `number name row`, phir line `Doors closed`.",
+      "constraints": "- `0 ≤ n ≤ 20000`\n- `1 ≤ row ≤ 100`\n- `1 ≤ length of a name ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Line mein koi na ho to sirf `Boarding` aur `Doors closed` print karo.",
+        "ties": "Ek row ke passengers apna line wala order rakhte hain."
+      },
+      "hints": [
+        "Doosri field se order karo, sabse badi pehle.",
+        "Aam taur par keys barabar hon to `sort` poori lines compare karta hai. Ek option ise band karta hai.",
+        "Field 2 par numeric reverse key ke saath `-s` lagao, phir `nl` se `-w1` aur `-s' '` ke saath number lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows 100 se 1 tak chalo aur har row ke liye poori line dobara padh kar match hone wale print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row par stable numeric sort, badi pehle, ek row ke andar line wala order rakhta hai; nl number lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 30 sabse badi hai, phir 25, phir 12."
+            },
+            {
+              "explanation": "`om`, `anu` se aage khada hai aur `zoya`, `dev` se aage, isliye wahi order rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek field se sort karke tie par input order kaise bachate ho?",
+        "back": "`-s` (stable) lagao, jaise `sort -s -k2,2nr`; iske bina tie par `sort` poori lines compare karta hai."
+      }
+    }
+  }
+}
