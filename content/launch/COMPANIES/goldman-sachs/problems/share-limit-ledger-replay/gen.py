@@ -23,7 +23,11 @@ elif kind == "drain":
     pick = lambda: -rng.randint(9 * 10**8, 10**9)
 elif kind == "slow":
     L = 10**9
-    pick = lambda: rng.randint(-1000, 1000)
+    top = 99 if n > 30000 else 1000  # short numbers keep the biggest inputs small
+    pick = lambda: rng.randint(-top, top)
+elif kind == "tight":
+    L = 200
+    pick = lambda: rng.randint(-99, 99)
 else:
     L = rng.randint(5, 30)
     pick = lambda: rng.randint(-10, 10)
