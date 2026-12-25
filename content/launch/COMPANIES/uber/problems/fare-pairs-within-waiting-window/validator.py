@@ -34,7 +34,7 @@ def ints(count=None, lo=None, hi=None):
 
 n, m, w = line().split()
 n, m, w = int(n), int(m), int(w)
-need(1 <= n <= 70000, "n")
+need(1 <= n <= 200000, "n")
 need(1 <= m <= 100000, "m")
 need(0 <= w <= 100000, "w")
 ints(n, 0, 100000)

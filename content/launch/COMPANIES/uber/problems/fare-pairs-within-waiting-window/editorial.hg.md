@@ -15,7 +15,7 @@ Minute se sort karne ke baad fare 3 ko fare 7 milta hai, aur fare 6 ko fare 4. A
 
 - Input ka kram maayne nahi rakhta, sirf minutes rakhte hain.
 - Fare wali condition sirf har fare ke `m` se remainder par depend karti hai.
-- Answer karib 2.4 billion tak ja sakta hai, jo 32-bit integer me nahi aata.
+- Answer karib 20 billion tak ja sakta hai, jo 32-bit integer me nahi aata.
 
 > **Note:** Theek `w` minute purani booking bhi partner hai.
 
@@ -29,7 +29,7 @@ m = 6, w = 3 aur bookings (1, 2), (2, 4), (4, 10), (9, 2) lo. Pehli kuch nahi jo
 
 ### Brute force
 
-Bookings ke saare pairs check karo. 70000 bookings par ye karib 2.4 billion checks hain, jo bahut slow hai.
+Bookings ke saare pairs check karo, ya sort karke window ki har pehle wali booking dekho. 200000 bookings par ye karib 20 billion checks hain, jo bahut slow hai.
 
 ### Optimal
 

@@ -20,6 +20,12 @@ elif kind == "same":
     w = 0
     t = [7] * n
     f = [50000] * n
+elif kind == "dense":
+    # many bookings in one window: a scan of the window is quadratic
+    m = 7
+    w = 100000
+    t = arr(n, 0, 9)
+    f = arr(n, 0, 9)
 elif kind == "wide":
     m = rng.randint(1, 50)
     w = rng.randint(50000, 100000)
