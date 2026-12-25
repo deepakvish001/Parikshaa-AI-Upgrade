@@ -1,0 +1,413 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-hobby-club-token-counter",
+  "version": 1,
+  "title": "Hobby clubs and one token roll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "classes"
+    ],
+    "patterns": [
+      "class-attributes",
+      "mutable-class-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story and tests; the classic trap of a mutable class attribute and a shadowed counter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of: `N name` (open a new club; clubs are numbered `1, 2, ...` in the order they open), `J i student` (the student joins club `i`), `L i` (list club `i`), `T` (show the tokens given so far). Club `i` is always open when it is named.",
+  "output_format": "For `J` print the number returned. For `L` print the club's name, a colon, and the members with one space before each, or ` -` when there are none. For `T` print `HobbyClub.issued`. After all lines print `HobbyClub.issued` once more.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- at most `100` clubs\n- names of clubs and students are 1 to 8 lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line with the number of tokens is always printed, `0` if nobody joined."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-list-on-class.py"
+      },
+      "expect": "WA",
+      "why": "The member list is written in the class body, so all clubs share one list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counter-on-self.py"
+      },
+      "expect": "WA",
+      "why": "Raising self.issued makes a private copy on the club, and the shared counter never moves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reset-on-open.py"
+      },
+      "expect": "WA",
+      "why": "Opening a new club sets the shared counter back to zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nN art\nN chess\nJ 1 asha\nJ 2 ravi\nL 1\nL 2\n",
+          "expected": "1\n2\nart: asha\nchess: ravi\n2\n",
+          "explanation": "Each club lists only its own member, but the tokens run on from one club to the next."
+        },
+        {
+          "input": "6\nN art\nJ 1 asha\nJ 1 asha\nN chess\nJ 2 asha\nT\n",
+          "expected": "1\n0\n2\n2\n2\n",
+          "explanation": "The second try in the same club gives no token. Another club is a new membership, and opening it does not restart the roll."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nN a\nT\n",
+          "note": "only asks the count"
+        },
+        {
+          "input": "2\nN art\nL 1\n",
+          "note": "an empty club listed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nN abcdefgh\nJ 1 hgfedcba\nL 1\n",
+          "note": "longest names"
+        },
+        {
+          "input": "5\nN a\nN b\nN c\nJ 3 x\nL 1\n",
+          "note": "three clubs, third joins first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nN a\nJ 1 x\nJ 1 x\nJ 1 x\nT\n",
+          "note": "same student many times"
+        },
+        {
+          "input": "5\nN a\nJ 1 x\nN b\nJ 2 y\nL 2\n",
+          "note": "club opened after tokens"
+        },
+        {
+          "input": "6\nN art\nN art\nJ 1 x\nJ 2 x\nL 1\nL 2\n",
+          "note": "two clubs with the same name"
+        },
+        {
+          "input": "6\nN a\nJ 1 x\nJ 1 x\nJ 1 y\nL 1\nT\n",
+          "note": "refused join takes no token"
+        },
+        {
+          "input": "8\nN a\nN b\nJ 1 p\nJ 2 q\nJ 1 r\nJ 2 s\nL 1\nL 2\n",
+          "note": "join two clubs by turns"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nN a\nN b\nT\nL 2\n",
+          "note": "nobody joins at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "few"
+        ],
+        [
+          2,
+          8,
+          "few"
+        ],
+        [
+          3,
+          10,
+          "one"
+        ],
+        [
+          4,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          "few"
+        ],
+        [
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          14,
+          "clubs"
+        ],
+        [
+          8,
+          15,
+          "few"
+        ],
+        [
+          9,
+          16,
+          "mix"
+        ],
+        [
+          10,
+          18,
+          "one"
+        ],
+        [
+          11,
+          20,
+          "clubs"
+        ],
+        [
+          12,
+          22,
+          "few"
+        ],
+        [
+          13,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "clubs"
+        ],
+        [
+          23,
+          2000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "many"
+        ],
+        [
+          32,
+          2000,
+          "one"
+        ],
+        [
+          33,
+          1999,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One thing is shared by all clubs and one is private to each club. Which is which?",
+    "Make the list inside `__init__`, and the counter in the class body.",
+    "To count up the shared number, assign to `HobbyClub.issued`, not to `self.issued`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * m)",
+      "space": "O(q)",
+      "summary": "Keep a list of club names, a list of member lists and one counter variable."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * m)",
+      "space": "O(q)",
+      "summary": "The member list is made per object in `__init__`; the counter lives on the class and is raised through the class name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What goes wrong with `members = []` in a class body, and with `self.count += 1` on a class counter?",
+    "back": "The list is one for all objects; the `+=` creates an attribute on that object and leaves the class counter unchanged."
+  },
+  "related": [
+    "py-mess-card-common-rate",
+    "py-hostel-boarder-room-card"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hobby clubs aur ek token roll",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek in mein se ek hai: `N name` (naya club kholo; clubs khulne ke order mein `1, 2, ...` numbered hain), `J i student` (student club `i` join karta hai), `L i` (club `i` ki list), `T` (ab tak diye tokens dikhao). Jab club `i` ka naam aata hai tab wo khula hota hai.",
+      "output_format": "`J` ke liye returned number print karo. `L` ke liye club ka naam, ek colon, aur har member se pehle ek space ke saath members print karo, koi na ho to ` -`. `T` ke liye `HobbyClub.issued` print karo. Saari lines ke baad `HobbyClub.issued` ek baar aur print karo.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- zyada se zyada `100` clubs\n- clubs aur students ke naam 1 se 8 lowercase letters ke hote hain",
+      "statement_rules": {
+        "output_when_empty": "Tokens ki ginti wali aakhri line hamesha print hoti hai, kisi ne join nahi kiya to `0`."
+      },
+      "hints": [
+        "Ek cheez saare clubs ki saanjhi hai aur ek har club ki apni. Kaunsi kaunsi?",
+        "List `__init__` ke andar banao, aur counter class body mein.",
+        "Saanjha number badhane ke liye `HobbyClub.issued` mein assign karo, `self.issued` mein nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Club ke naamon ki list, member lists ki list aur ek counter variable rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Member list har object ke liye `__init__` mein banti hai; counter class par rehta hai aur class ke naam se badhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har club sirf apna member dikhata hai, par tokens ek club se agle club mein aage chalte hain."
+            },
+            {
+              "explanation": "Usi club mein doosri koshish par token nahi milta. Doosra club nayi membership hai, aur use kholne se roll dobara shuru nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class body mein `members = []` likhne se aur class counter par `self.count += 1` se kya bigadta hai?",
+        "back": "List saare objects ki ek hi ho jaati hai; `+=` us object par naya attribute banata hai aur class counter waisa hi rehta hai."
+      }
+    }
+  }
+}
