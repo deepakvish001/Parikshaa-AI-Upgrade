@@ -1,0 +1,836 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tent-blocks-highest-ground-mark",
+  "version": 1,
+  "title": "The highest dry mark for the tents",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "persistent-data-structures",
+      "binary-search"
+    ],
+    "patterns": [
+      "persistent-segment-tree",
+      "mergeable-run-summaries",
+      "binary-search-over-versions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a scout camp choosing high ground for tents, with our own numbers and tests; persistent segment trees over a value threshold are the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `w` and `q`. The second line has `height[1..n]`. Each of the next `q` lines has `l`, `r` and `k`.",
+  "output_format": "Print `q` lines, one answer for each question.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ w ≤ n`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ height[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `1 ≤ k ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 when k times w is more than r - l + 1.",
+    "no_answer": "-1 is the only impossible case, because with enough spots some plan always exists."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-run-cut-in-two.py"
+      },
+      "expect": "WA",
+      "why": "At the join of two halves it counts the tents of the two parts of the middle run separately."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-run-forgotten.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds a run of the question only when a low spot ends it, so the run touching r is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-windows-may-share-spots.py"
+      },
+      "expect": "WA",
+      "why": "Takes the k-th best window of w spots, although two tents may not overlap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-each-question.py"
+      },
+      "expect": "TLE",
+      "why": "Binary searches the mark and walks over the whole stretch every time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2 4\n5 6 2 7 7 1\n1 6 1\n1 6 2\n2 6 2\n2 3 2\n",
+          "expected": "7\n5\n2\n-1\n",
+          "explanation": "One tent goes on spots 4 and 5, mark 7. Two tents use spots 1-2 and 4-5, mark 5. In spots 2 to 6 two tents can do no better than mark 2. Two tents do not fit in two spots."
+        },
+        {
+          "input": "7 3 2\n4 4 4 9 8 8 3\n1 7 2\n2 7 1\n",
+          "expected": "4\n8\n",
+          "explanation": "Two tents of 3 spots can use spots 1-6, whose lowest height is 4. One tent goes on spots 4-6 with mark 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n7\n1 1 1\n",
+          "note": "one spot, one tent"
+        },
+        {
+          "input": "2 2 1\n7 5\n1 2 2\n",
+          "note": "two spots cannot hold two tents of width 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 2\n3 9 9 9\n1 4 1\n2 4 1\n",
+          "note": "a tent as long as the bank"
+        },
+        {
+          "input": "5 1 3\n4 1 5 2 3\n1 5 1\n1 5 3\n1 5 5\n",
+          "note": "tents of one spot are the k-th largest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3 2\n1 1 5 5 5 1 1 1\n1 8 1\n2 7 1\n",
+          "note": "the run crosses the middle of the tree"
+        },
+        {
+          "input": "6 2 2\n1 1 1 1 8 8\n1 6 1\n3 6 1\n",
+          "note": "run that ends at r"
+        },
+        {
+          "input": "7 4 2\n9 9 9 1 9 9 9\n1 7 1\n1 4 1\n",
+          "note": "two short runs do not make a tent"
+        },
+        {
+          "input": "6 2 3\n5 5 5 5 5 5\n1 6 3\n2 5 2\n2 4 2\n",
+          "note": "equal heights enter together"
+        },
+        {
+          "input": "11 3 3\n6 6 6 6 6 1 6 6 6 6 6\n1 11 2\n1 11 3\n2 10 2\n",
+          "note": "runs of length just under twice the width"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 2\n1000000000 1000000000 1\n1 3 2\n1 3 3\n",
+          "note": "the largest height"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          8,
+          "random"
+        ],
+        [
+          3,
+          7,
+          2,
+          10,
+          "two"
+        ],
+        [
+          4,
+          8,
+          3,
+          10,
+          "two"
+        ],
+        [
+          5,
+          9,
+          2,
+          12,
+          "dips"
+        ],
+        [
+          6,
+          10,
+          3,
+          12,
+          "runs"
+        ],
+        [
+          7,
+          11,
+          3,
+          12,
+          "rising"
+        ],
+        [
+          8,
+          12,
+          4,
+          12,
+          "falling"
+        ],
+        [
+          9,
+          12,
+          2,
+          14,
+          "distinct"
+        ],
+        [
+          10,
+          13,
+          3,
+          14,
+          "dips"
+        ],
+        [
+          11,
+          14,
+          1,
+          14,
+          "random"
+        ],
+        [
+          12,
+          15,
+          4,
+          15,
+          "two"
+        ],
+        [
+          13,
+          16,
+          5,
+          15,
+          "runs"
+        ],
+        [
+          14,
+          17,
+          2,
+          16,
+          "random"
+        ],
+        [
+          15,
+          18,
+          3,
+          16,
+          "dips"
+        ],
+        [
+          16,
+          20,
+          4,
+          20,
+          "runs"
+        ],
+        [
+          17,
+          9,
+          9,
+          8,
+          "random"
+        ],
+        [
+          18,
+          10,
+          1,
+          10,
+          "equal"
+        ],
+        [
+          19,
+          16,
+          3,
+          20,
+          "equal"
+        ],
+        [
+          20,
+          23,
+          5,
+          20,
+          "two"
+        ],
+        [
+          21,
+          25,
+          3,
+          25,
+          "random"
+        ],
+        [
+          22,
+          31,
+          4,
+          25,
+          "dips"
+        ],
+        [
+          23,
+          33,
+          2,
+          25,
+          "distinct"
+        ],
+        [
+          24,
+          40,
+          7,
+          30,
+          "runs"
+        ],
+        [
+          25,
+          5,
+          2,
+          10,
+          "random"
+        ],
+        [
+          26,
+          13,
+          2,
+          20,
+          "two"
+        ],
+        [
+          27,
+          19,
+          6,
+          20,
+          "dips"
+        ],
+        [
+          28,
+          21,
+          4,
+          20,
+          "random"
+        ],
+        [
+          29,
+          32,
+          3,
+          30,
+          "runs"
+        ],
+        [
+          30,
+          29,
+          2,
+          30,
+          "two"
+        ],
+        [
+          51,
+          8,
+          2,
+          12,
+          "runs"
+        ],
+        [
+          52,
+          9,
+          4,
+          10,
+          "two"
+        ],
+        [
+          53,
+          14,
+          5,
+          15,
+          "dips"
+        ],
+        [
+          54,
+          17,
+          3,
+          18,
+          "runs"
+        ],
+        [
+          55,
+          22,
+          2,
+          22,
+          "rising"
+        ],
+        [
+          56,
+          27,
+          5,
+          25,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          7,
+          10000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          2,
+          10000,
+          "dips"
+        ],
+        [
+          33,
+          30000,
+          50,
+          10000,
+          "runs"
+        ],
+        [
+          34,
+          29999,
+          3,
+          10000,
+          "two"
+        ],
+        [
+          35,
+          20000,
+          500,
+          10000,
+          "random"
+        ],
+        [
+          36,
+          3000,
+          4,
+          10000,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          1,
+          10000,
+          "distinct"
+        ],
+        [
+          42,
+          30000,
+          2,
+          10000,
+          "random"
+        ],
+        [
+          43,
+          30000,
+          3,
+          10000,
+          "rising"
+        ],
+        [
+          44,
+          30000,
+          3,
+          10000,
+          "falling"
+        ],
+        [
+          45,
+          30000,
+          100,
+          10000,
+          "dips"
+        ],
+        [
+          46,
+          30000,
+          2,
+          10000,
+          "two"
+        ],
+        [
+          47,
+          30000,
+          30000,
+          10000,
+          "equal"
+        ],
+        [
+          48,
+          30000,
+          1000,
+          10000,
+          "runs"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix a mark `H`. Call a spot good if its height is at least `H`. How many tents fit in a run of good spots of length `s`?",
+    "The count is the sum of `s / w`, rounded down, over the runs. A segment tree can join two halves if each keeps its front run, back run and the tents strictly inside.",
+    "You need that tree for every `H` at once: add the spots from highest to lowest, keeping every old version, and binary search on the version."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · n)",
+      "space": "O(n)",
+      "summary": "For each question try the heights from the highest down, and count the tents greedily from left to right."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q · log n) · log n)",
+      "space": "O(n log n)",
+      "summary": "A persistent segment tree adds spots from the highest down; each node keeps its front run, back run and inner tents, and each question binary searches the first version with k tents."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "tent-blocks-highest-ground-mar-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The spots are added from the highest down, one version after another, and the questions search these versions.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "height",
+          "count",
+          "levels"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Spot {i + 1} with height {height[i]} becomes good in a new version of the tree; older versions stay as they were.",
+            "focus": {
+              "layer": "height",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "height",
+            "layer": "array",
+            "label": "height of each spot",
+            "value": "height"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many questions \"largest H such that [l,r] has k disjoint blocks of w values all at least H\". What structure?",
+    "back": "Persistent segment tree, inserting positions from high to low. A node keeps front run, back run and tents inside; binary search the version."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tents ke liye sabse ooncha nishaan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `w` aur `q` hain. Doosri line me `height[1..n]` hain. Agli `q` lines me har line par `l`, `r` aur `k` hain.",
+      "output_format": "`q` lines print karo, har sawaal ka ek jawab.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ w ≤ n`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ height[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`\n- `1 ≤ k ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Jab k guna w, r - l + 1 se zyada ho, -1 print karo.",
+        "no_answer": "-1 hi akela namumkin case hai, kyunki kaafi spots hon to koi na koi plan hamesha hota hai."
+      },
+      "hints": [
+        "Ek nishaan `H` tay karo. Jis spot ki height kam se kam `H` hai wo achha hai. Lambai `s` ke achhe run me kitne tents aate hain?",
+        "Ginti saare runs par `s / w` (neeche round) ka jod hai. Segment tree do hisson ko jod sakta hai agar har hissa apna aage ka run, peeche ka run aur andar ke tents rakhe.",
+        "Ye tree har `H` ke liye ek saath chahiye: spots ko sabse oonche se sabse neeche jodo, har purana version rakho, aur version par binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye heights sabse oonchi se try karo, aur tents baayein se daayein greedy gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Persistent segment tree spots ko oonche se neeche jodta hai; har node aage ka run, peeche ka run aur andar ke tents rakhta hai, aur har sawaal k tents wala pehla version binary search se dhoondhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek tent spots 4 aur 5 par, nishaan 7. Do tents spots 1-2 aur 4-5 par, nishaan 5. Spots 2 se 6 me do tents nishaan 2 se behtar nahi kar sakte. Do spots me do tents nahi aate."
+            },
+            {
+              "explanation": "3 spots wale do tents spots 1-6 le sakte hain, jinki sabse kam height 4 hai. Ek tent spots 4-6 par nishaan 8 deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tent-blocks-highest-ground-mar-run",
+          "alt": "Pehla sample. Spots sabse oonche se neeche jodte hain, ek ke baad ek version, aur sawaal inhi versions me dhoondhte hain.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Height {height[i]} wala spot {i + 1} tree ke naye version me achha ho jaata hai; purane version waise hi rehte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut sawaal: \"sabse bada H jisme [l,r] me w lambe k alag blocks hon jinki sab values kam se kam H hon\". Kaunsa structure?",
+        "back": "Persistent segment tree, positions oonchi se neechi daalte jao. Node aage ka run, peeche ka run aur andar ke tents rakhe; version par binary search."
+      }
+    }
+  }
+}
