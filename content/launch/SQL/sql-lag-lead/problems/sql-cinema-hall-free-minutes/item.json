@@ -1,0 +1,202 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-hall-free-minutes",
+  "version": 1,
+  "title": "Free minutes before the next show",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "lead"
+    ],
+    "extra": [
+      "julianday",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The manager of Roshni Talkies plans cleaning between shows. For each show she wants to know how long the hall stays empty before the next one begins.\n\n**Table** `shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `screen_no` | INTEGER, not null | The hall |\n| `starts_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `runtime_min` | INTEGER | Minutes the show occupies the hall; **NULL when not yet confirmed** |\n| `status` | TEXT, not null | `'on'` or `'cancelled'` |\n\n**Task:** for every show with status `'on'`, return `screen_no`, `show_id`, `starts_at` and `free_minutes`: the minutes from the end of this show (`starts_at` plus `runtime_min`) to the start of the **next** `'on'` show on the same screen **on the same date**. Cancelled shows are ignored completely. The last show of a screen's day has NULL `free_minutes`, and so does a show whose `runtime_min` is NULL. An overlap gives a negative number. Shows are ordered by `starts_at`, then `show_id`. Sort by `screen_no`, `starts_at`, `show_id`. If no show is on, return no rows.",
+  "schema_sql": "CREATE TABLE shows (\n  show_id INTEGER PRIMARY KEY,\n  screen_no INTEGER NOT NULL,\n  starts_at TEXT NOT NULL,\n  runtime_min INTEGER,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO shows VALUES (1, 1, '2026-12-18 10:00', 150, 'on'), (2, 1, '2026-12-18 13:00', 130, 'on'), (3, 1, '2026-12-18 16:00', 120, 'on');",
+      "explanation": "The first show ends at 12:30 and the next starts at 13:00: 30 minutes. 13:00 plus 130 ends at 15:10, so 50. The 16:00 show is the last one, so it has NULL."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO shows VALUES (1, 2, '2026-12-19 09:00', 120, 'cancelled'), (2, 2, '2026-12-19 12:00', 120, 'on'), (3, 2, '2026-12-19 15:00', 120, 'on'), (4, 1, '2026-12-20 09:00', 120, 'on');",
+      "explanation": "The 09:00 show is cancelled, so it is not listed. On screen 2 the 12:00 show ends at 14:00 and the hall is free for 60 minutes. The other two shows are last on their screen and date."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "runtime-unknown",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO shows VALUES (1, 1, '2026-12-18 09:00', NULL, 'on'), (2, 1, '2026-12-18 12:00', 90, 'on'), (3, 1, '2026-12-18 15:00', NULL, 'on'), (4, 2, '2026-12-18 09:00', 90, 'on'), (5, 2, '2026-12-18 11:00', NULL, 'on');"
+    },
+    {
+      "id": "same-start",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO shows VALUES (8, 3, '2026-12-18 18:00', 60, 'on'), (4, 3, '2026-12-18 18:00', 90, 'on'), (6, 3, '2026-12-18 20:00', 60, 'on'), (9, 4, '2026-12-18 18:00', 60, 'on');"
+    },
+    {
+      "id": "repeat-timetable",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO shows VALUES (1, 1, '2026-12-18 10:00', 120, 'on'), (2, 2, '2026-12-18 10:00', 120, 'on'), (3, 1, '2026-12-18 13:00', 120, 'on'), (4, 2, '2026-12-18 13:00', 120, 'on'), (5, 1, '2026-12-19 10:00', 120, 'on'), (6, 2, '2026-12-19 10:00', 120, 'on'), (7, 1, '2026-12-19 13:00', 120, 'on'), (8, 2, '2026-12-19 13:00', 120, 'on');"
+    },
+    {
+      "id": "almost-nothing-on",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO shows VALUES (1, 1, '2026-12-18 10:00', 100, 'cancelled'), (2, 1, '2026-12-18 14:00', 100, 'on'), (3, 1, '2026-12-18 18:00', 100, 'cancelled'), (4, 2, '2026-12-18 10:00', 100, 'cancelled');"
+    },
+    {
+      "id": "late-night",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO shows VALUES (1, 1, '2026-12-31 21:00', 200, 'on'), (2, 1, '2026-12-31 23:30', 120, 'on'), (3, 1, '2027-01-01 00:30', 100, 'on'), (4, 2, '2028-02-28 22:00', 60, 'on'), (5, 2, '2028-02-29 00:00', 60, 'on'), (6, 2, '2028-02-29 00:30', 45, 'on'), (7, 1, '2027-01-01 02:10', 0, 'on');"
+    },
+    {
+      "id": "festival-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 8 2000"
+      }
+    },
+    {
+      "id": "two-halls",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 2 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-day.sql"
+      },
+      "why": "Partitions by screen only, so the last show of a day gets the whole night as free time."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-screen.sql"
+      },
+      "why": "Partitions by date only, so the next show may belong to another hall."
+    },
+    {
+      "src": {
+        "$file": "wrong-cancelled-counted.sql"
+      },
+      "why": "Filters after the window, so a cancelled show is still treated as the next one."
+    }
+  ],
+  "starter": "-- screen_no, show_id, starts_at, free_minutes for shows that are on.\n-- Sorted by screen_no, starts_at, show_id.\nSELECT screen_no, show_id, starts_at, runtime_min AS free_minutes\nFROM shows\nORDER BY screen_no, starts_at, show_id;",
+  "hints": [
+    "Each show needs the start time of the show after it. What makes two shows belong to the same timeline?",
+    "Remove cancelled shows first, then look one row ahead inside each `screen_no` and `date(starts_at)`.",
+    "Take `julianday(LEAD(starts_at) OVER (...)) - julianday(starts_at)`, times 1440, rounded, minus `runtime_min`."
+  ],
+  "approaches": [
+    {
+      "name": "Look one row ahead",
+      "summary": "LEAD within each screen and date, then date arithmetic. O(N log N)."
+    },
+    {
+      "name": "Number and join",
+      "summary": "Number the live shows of each screen-day and LEFT JOIN each to the next number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Gap from one event to the next, per resource per day?",
+    "back": "Filter dead rows in WHERE, LEAD(start) OVER (PARTITION BY resource, date ORDER BY start, id), subtract the end. Last row stays NULL."
+  },
+  "related": [
+    "sql-cab-running-fare"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agle show tak khali minute",
+      "stem": "Roshni Talkies ki manager shows ke beech safai plan karti hai. Har show ke liye use jaanna hai ki agla show shuru hone tak hall kitni der khali rehta hai.\n\n**Table** `shows`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `screen_no` | INTEGER, not null | Hall |\n| `starts_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `runtime_min` | INTEGER | Show kitne minute hall gherta hai; **confirm nahi hua to NULL** |\n| `status` | TEXT, not null | `'on'` ya `'cancelled'` |\n\n**Task:** status `'on'` wale har show ke liye `screen_no`, `show_id`, `starts_at` aur `free_minutes` do: is show ke khatam hone (`starts_at` plus `runtime_min`) se usi screen par **usi date** ke **agle** `'on'` show ke shuru hone tak ke minute. Cancelled shows bilkul ignore hote hain. Screen ke din ke aakhri show ka `free_minutes` NULL hai, aur jis show ka `runtime_min` NULL hai uska bhi. Overlap ho to number negative aata hai. Shows ka order `starts_at`, phir `show_id` hai. Output ko `screen_no`, `starts_at`, `show_id` se sort karo. Koi show on nahi to koi row nahi.",
+      "hints": [
+        "Har show ko apne baad wale show ka start time chahiye. Do shows ek hi timeline me kab hote hain?",
+        "Pehle cancelled shows hatao, phir har `screen_no` aur `date(starts_at)` ke andar ek row aage dekho.",
+        "`julianday(LEAD(starts_at) OVER (...)) - julianday(starts_at)` lo, 1440 se multiply karo, round karo, aur `runtime_min` ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "Look one row ahead",
+          "summary": "Har screen aur date me LEAD, phir date ka hisaab. O(N log N)."
+        },
+        {
+          "name": "Number and join",
+          "summary": "Har screen-din ke live shows ko number do aur har ek ko agle number se LEFT JOIN karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Har resource aur din me ek event se agle tak ka gap?",
+        "back": "Bekaar rows WHERE me hatao, LEAD(start) OVER (PARTITION BY resource, date ORDER BY start, id), phir end ghatao. Aakhri row NULL."
+      }
+    }
+  }
+}

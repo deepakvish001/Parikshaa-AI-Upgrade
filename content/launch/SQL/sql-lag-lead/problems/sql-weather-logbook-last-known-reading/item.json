@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-weather-logbook-last-known-reading",
+  "version": 1,
+  "title": "Fill the blanks in a weather logbook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "carry-forward",
+      "first-and-last-per-group"
+    ],
+    "extra": [
+      "null-handling",
+      "running-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own weather station logbook story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Hill weather stations write one logbook line a day. When nobody reaches the thermometer, the temperature is left blank. The climate desk wants each blank filled with the **latest earlier reading of the same station**.\n\n**Table** `logbook` (primary key `(station, day)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station` | TEXT, not null | Station name |\n| `day` | TEXT, not null | ISO date; some dates may have no line at all |\n| `temp` | INTEGER | Temperature in °C, can be 0 or negative; NULL if not read |\n\n**Task:** for every line of the logbook return `station`, `day`, `filled_temp` (the line's own `temp`, or else the latest earlier non-NULL `temp` of that station) and `taken_on` (the `day` that reading was taken). If the station has no reading on or before that day, both are NULL. Do not add lines for missing dates. Sort by `station`, then `day`.",
+  "schema_sql": "CREATE TABLE logbook (\n  station TEXT NOT NULL,\n  day TEXT NOT NULL,\n  temp INTEGER,\n  PRIMARY KEY (station, day)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO logbook VALUES ('Kufri', '2026-01-01', 2), ('Kufri', '2026-01-02', NULL), ('Kufri', '2026-01-03', 4), ('Kufri', '2026-01-04', NULL), ('Kufri', '2026-01-05', 6);",
+      "explanation": "2 January is blank and takes 2 from 1 January. 4 January takes 4 from 3 January."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO logbook VALUES ('Auli', '2026-01-01', -3), ('Auli', '2026-01-02', NULL), ('Auli', '2026-01-03', 0);",
+      "explanation": "2 January is blank and takes -3 from 1 January. 3 January has its own reading, 0."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "long-blank-runs",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO logbook VALUES ('Munnar', '2026-01-01', 9), ('Munnar', '2026-01-02', NULL), ('Munnar', '2026-01-03', NULL), ('Munnar', '2026-01-04', NULL), ('Munnar', '2026-01-05', NULL), ('Munnar', '2026-01-06', 3), ('Munnar', '2026-01-07', NULL), ('Munnar', '2026-01-08', NULL), ('Ooty', '2026-01-01', NULL), ('Ooty', '2026-01-02', NULL), ('Ooty', '2026-01-03', NULL);"
+    },
+    {
+      "id": "equal-temperatures",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO logbook VALUES ('Alpha', '2026-01-01', 5), ('Alpha', '2026-01-02', NULL), ('Alpha', '2026-01-03', 5), ('Alpha', '2026-01-04', NULL), ('Alpha', '2026-01-05', NULL), ('Beta', '2026-01-01', 5), ('Beta', '2026-01-02', 5), ('Beta', '2026-01-03', NULL), ('Beta', '2026-01-04', 5);"
+    },
+    {
+      "id": "same-days-two-stations",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO logbook VALUES ('North', '2026-01-01', 10), ('North', '2026-01-02', NULL), ('North', '2026-01-03', NULL), ('North', '2026-01-04', 1), ('South', '2026-01-01', NULL), ('South', '2026-01-02', -8), ('South', '2026-01-03', NULL), ('South', '2026-01-04', NULL), ('East', '2026-01-01', 7), ('East', '2026-01-02', 7), ('East', '2026-01-03', NULL), ('East', '2026-01-04', 0);"
+    },
+    {
+      "id": "single-line",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO logbook VALUES ('Solo', '2026-03-03', NULL);"
+    },
+    {
+      "id": "falling-readings",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO logbook VALUES ('Leh', '2026-01-01', 0), ('Leh', '2026-01-02', -5), ('Leh', '2026-01-03', NULL), ('Leh', '2026-01-04', -20), ('Leh', '2026-01-05', NULL), ('Leh', '2026-01-06', NULL), ('Leh', '2026-01-07', -25);"
+    },
+    {
+      "id": "skipped-dates",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO logbook VALUES ('Gulmarg', '2028-02-27', -1), ('Gulmarg', '2028-02-29', NULL), ('Gulmarg', '2028-03-05', NULL), ('Gulmarg', '2028-03-20', 4), ('Gulmarg', '2028-03-21', NULL), ('Mana', '2026-12-31', -9), ('Mana', '2027-01-04', NULL);"
+    },
+    {
+      "id": "interleaved-stations",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO logbook VALUES ('B-Station', '2026-01-05', NULL), ('B-Station', '2026-01-06', 8), ('B-Station', '2026-01-07', NULL), ('A-Station', '2026-01-01', 30), ('A-Station', '2026-01-02', NULL), ('A-Station', '2026-01-03', NULL), ('A-Station', '2026-01-04', NULL), ('A-Station', '2026-01-05', NULL), ('A-Station', '2026-01-06', NULL), ('A-Station', '2026-01-07', NULL), ('A-Station', '2026-01-08', 12);"
+    },
+    {
+      "id": "long-winters",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 20 150"
+      }
+    },
+    {
+      "id": "many-stations",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 250 20"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-latest-earlier-lookup.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-step-lag.sql"
+      },
+      "why": "Looks back only 1 line, so 2 blanks in a row leave the second one empty."
+    },
+    {
+      "src": {
+        "$file": "wrong-running-max.sql"
+      },
+      "why": "A running MAX gives the warmest reading so far, not the latest one."
+    },
+    {
+      "src": {
+        "$file": "wrong-run-without-station.sql"
+      },
+      "why": "Partitions the second window by the run number alone, mixing the runs of different stations."
+    },
+    {
+      "src": {
+        "$file": "wrong-nearest-either-side.sql"
+      },
+      "why": "Takes the nearest reading in either direction, so a blank can be filled from the future."
+    }
+  ],
+  "starter": "-- station, day, filled_temp, taken_on; sorted by station, day.\nSELECT station, day, temp AS filled_temp, day AS taken_on\nFROM logbook;",
+  "hints": [
+    "A reading and the blanks that follow it form one block. Can you give every line of a block the same number?",
+    "A running `COUNT(temp)` per station goes up only on lines with a reading, so it numbers the blocks.",
+    "Partition again by `station` and that number, order by `day`, and take `FIRST_VALUE` of `temp` and of `day`."
+  ],
+  "approaches": [
+    {
+      "name": "Running count, then first value",
+      "summary": "Number each block with a running count of readings, then copy the block's first row to all of it."
+    },
+    {
+      "name": "Latest earlier lookup",
+      "summary": "For every line, search the same station backwards for the newest line that has a reading."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you carry the last non-NULL value forward in SQLite?",
+    "back": "grp = COUNT(col) OVER (PARTITION BY key ORDER BY time). Then FIRST_VALUE(col) OVER (PARTITION BY key, grp ORDER BY time). Rows before any value have grp 0 and stay NULL."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Weather logbook ke khaali khaane bharo",
+      "stem": "Pahadi weather stations har din logbook mein ek line likhte hain. Jab koi thermometer tak nahi pahunchta, temperature khaali reh jaata hai. Climate desk chahta hai ki har khaali jagah **usi station ki sabse haal ki pehle wali reading** se bhari jaaye.\n\n**Table** `logbook` (primary key `(station, day)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `station` | TEXT, not null | Station ka naam |\n| `day` | TEXT, not null | ISO date; kuch dates ki koi line hi nahi bhi ho sakti |\n| `temp` | INTEGER | Temperature °C mein, 0 ya negative ho sakta hai; na padha ho to NULL |\n\n**Task:** logbook ki har line ke liye `station`, `day`, `filled_temp` (line ka apna `temp`, warna usi station ka sabse haal ka pehle wala non-NULL `temp`) aur `taken_on` (woh `day` jab reading li gayi) lautao. Station ki us din tak koi reading na ho to dono NULL. Missing dates ke liye lines mat jodo. `station`, phir `day` se sort karo.",
+      "hints": [
+        "Ek reading aur uske baad ke blanks ek block banate hain. Kya block ki har line ko ek hi number de sakte ho?",
+        "Har station par running `COUNT(temp)` sirf reading wali lines par badhta hai, isliye woh blocks ko number deta hai.",
+        "`station` aur us number par dobara partition karo, `day` par order, aur `temp` aur `day` ka `FIRST_VALUE` lo."
+      ],
+      "approaches": [
+        {
+          "name": "Running count, then first value",
+          "summary": "Readings ke running count se har block ko number do, phir block ki pehli row sab par copy karo."
+        },
+        {
+          "name": "Latest earlier lookup",
+          "summary": "Har line ke liye usi station mein peeche ki taraf sabse nayi reading wali line dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "SQLite mein aakhri non-NULL value aage kaise le jaate hain?",
+        "back": "grp = COUNT(col) OVER (PARTITION BY key ORDER BY time). Phir FIRST_VALUE(col) OVER (PARTITION BY key, grp ORDER BY time). Pehli value se pehle ki rows ka grp 0 hota hai aur woh NULL rehti hain."
+      }
+    }
+  }
+}

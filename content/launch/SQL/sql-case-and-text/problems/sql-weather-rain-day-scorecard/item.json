@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-weather-rain-day-scorecard",
+  "version": 1,
+  "title": "A rain report card for every weather station",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "aggregation",
+      "conditional-logic",
+      "joins"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": [
+      "left-join",
+      "null-handling",
+      "boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The district weather office wants one line per station summing up the monsoon readings.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station_name` | TEXT, not null, unique | |\n\n`readings` (primary key `(station_id, read_on)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, not null | A station in `stations` |\n| `read_on` | TEXT, not null | ISO date |\n| `rain_mm` | INTEGER | Rain that day in mm, 0 or more; **NULL if the gauge failed** |\n\n**Task:** return, for **every** station, `station_name` and four counts of its readings:\n\n- `dry_days`: `rain_mm` is 0;\n- `light_days`: `rain_mm` from 1 to 63;\n- `heavy_days`: `rain_mm` 64 or more;\n- `failed_days`: `rain_mm` is NULL.\n\nA station with no readings at all shows 0 in all four. Sort by `heavy_days` from highest to lowest, then `station_name` ascending.",
+  "schema_sql": "CREATE TABLE stations (\n  station_id INTEGER PRIMARY KEY,\n  station_name TEXT NOT NULL UNIQUE\n);\nCREATE TABLE readings (\n  station_id INTEGER NOT NULL,\n  read_on TEXT NOT NULL,\n  rain_mm INTEGER,\n  PRIMARY KEY (station_id, read_on)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Amboli'), (2, 'Bhor'); INSERT INTO readings VALUES (1, '2026-07-01', 0), (1, '2026-07-02', 120), (1, '2026-07-03', 85), (2, '2026-07-01', 12), (2, '2026-07-02', NULL), (2, '2026-07-03', 63);",
+      "explanation": "Amboli has one dry day and two heavy days. Bhor has two light days (12 and 63) and one failed day."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Wai'), (2, 'Karad'); INSERT INTO readings VALUES (1, '2026-08-10', 70), (2, '2026-08-10', 0), (2, '2026-08-11', 5);",
+      "explanation": "Wai is listed first because it has a heavy day."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "silent-stations",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Amboli'), (2, 'Bhor'), (3, 'Chandoli'); INSERT INTO readings VALUES (1, '2026-07-01', NULL), (1, '2026-07-02', NULL), (3, '2026-07-01', 0);"
+    },
+    {
+      "id": "no-readings-at-all",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO stations VALUES (2, 'Shirol'), (1, 'Umbraj');"
+    },
+    {
+      "id": "on-the-lines",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Amboli'); INSERT INTO readings VALUES (1, '2026-06-30', 0), (1, '2026-07-31', 1), (1, '2026-08-31', 63), (1, '2026-09-01', 64), (1, '2026-09-30', 65);"
+    },
+    {
+      "id": "equal-heavy",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Zira'), (2, 'Ajra'), (3, 'Mhaswad'); INSERT INTO readings VALUES (1, '2026-07-01', 64), (2, '2026-07-01', 200), (3, '2026-07-01', 10);"
+    },
+    {
+      "id": "same-reading-repeated",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Amboli'), (2, 'Bhor'); INSERT INTO readings VALUES (1, '2026-07-01', 64), (1, '2026-07-02', 64), (1, '2026-07-03', 64), (1, '2026-07-04', 64), (1, '2026-07-05', 64), (1, '2026-07-06', 64), (1, '2026-07-07', 64), (2, '2026-07-01', 0), (2, '2026-07-02', 0), (2, '2026-07-03', 0), (2, '2026-07-04', 0), (2, '2026-07-05', 0), (2, '2026-07-06', 0), (2, '2026-07-07', 0);"
+    },
+    {
+      "id": "one-monsoon",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 900"
+      }
+    },
+    {
+      "id": "big-district",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "77 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-summarise-first.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "An inner join drops the stations that have no readings."
+    },
+    {
+      "src": {
+        "$file": "wrong-empty-station-failed.sql"
+      },
+      "why": "The padded row of a station without readings is counted as a failed day."
+    },
+    {
+      "src": {
+        "$file": "wrong-heavy-strict.sql"
+      },
+      "why": "A day of exactly 64 mm falls into no column."
+    }
+  ],
+  "starter": "-- station_name, dry_days, light_days, heavy_days, failed_days for every station.\nSELECT station_name, 0 AS dry_days, 0 AS light_days, 0 AS heavy_days, 0 AS failed_days\nFROM stations;",
+  "hints": [
+    "Every station needs a line, even one that never sent a reading. Which table must drive the query?",
+    "After a LEFT JOIN and a GROUP BY, each column can count its own kind of day with `SUM(CASE WHEN ... THEN 1 ELSE 0 END)`.",
+    "A station with no readings gets one joined row where `rain_mm` is also NULL. For `failed_days`, also require `r.station_id IS NOT NULL`."
+  ],
+  "approaches": [
+    {
+      "name": "LEFT JOIN with one SUM per column",
+      "summary": "Keep every station, group once and let each column add 1 only for its own kind of day."
+    },
+    {
+      "name": "Summarise readings first",
+      "summary": "Count per station in a CTE, then LEFT JOIN stations to it and turn missing counts into 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you get several different counts per group in one query, keeping groups with no rows?",
+    "back": "LEFT JOIN from the group table, GROUP BY once, and SUM(CASE ...) per column. When counting NULLs, exclude the padded row by testing a column that is never NULL in a real row."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har weather station ka rain report card",
+      "stem": "District weather office ko monsoon readings ka har station ka ek line wala summary chahiye.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station_name` | TEXT, not null, unique | |\n\n`readings` (primary key `(station_id, read_on)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `station_id` | INTEGER, not null | `stations` ka ek station |\n| `read_on` | TEXT, not null | ISO date |\n| `rain_mm` | INTEGER | Us din ki baarish mm mein, 0 ya zyada; **NULL agar gauge kharab tha** |\n\n**Kaam:** **har** station ke liye `station_name` aur uski readings ki chaar ginti return karo:\n\n- `dry_days`: `rain_mm` 0 hai;\n- `light_days`: `rain_mm` 1 se 63 tak;\n- `heavy_days`: `rain_mm` 64 ya zyada;\n- `failed_days`: `rain_mm` NULL hai.\n\nJis station ki ek bhi reading nahi, uski chaaron ginti 0 dikhe. `heavy_days` se bade se chhote order mein sort karo, phir `station_name` ascending.",
+      "hints": [
+        "Har station ki line chahiye, chahe usne kabhi reading na bheji ho. Query kis table se chalni chahiye?",
+        "LEFT JOIN aur GROUP BY ke baad har column apne type ke din `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` se gin sakta hai.",
+        "Bina reading wale station ko ek joined row milti hai jisme `rain_mm` bhi NULL hota hai. `failed_days` ke liye `r.station_id IS NOT NULL` bhi zaroori rakho."
+      ],
+      "approaches": [
+        {
+          "name": "LEFT JOIN with one SUM per column",
+          "summary": "Har station rakho, ek baar group karo aur har column sirf apne type ke din par 1 jode."
+        },
+        {
+          "name": "Summarise readings first",
+          "summary": "CTE mein station wise gino, phir stations ko usse LEFT JOIN karo aur gayab ginti ko 0 banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek hi query mein har group ki kai alag ginti kaise nikalein, bina rows wale groups ko rakhte hue?",
+        "back": "Group wali table se LEFT JOIN karo, ek baar GROUP BY, aur har column mein SUM(CASE ...). NULL ginte waqt padded row ko bahar rakho, aisa column check karke jo asli row mein kabhi NULL nahi hota."
+      }
+    }
+  }
+}

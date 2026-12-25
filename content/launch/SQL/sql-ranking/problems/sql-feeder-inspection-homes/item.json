@@ -1,0 +1,198 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-feeder-inspection-homes",
+  "version": 1,
+  "title": "Which homes get a meter inspection",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "top-n-per-group"
+    ],
+    "extra": [
+      "ties",
+      "null-handling",
+      "integer-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "schema_sql": "CREATE TABLE meters (\n  meter_no TEXT PRIMARY KEY,\n  area TEXT NOT NULL,\n  units INTEGER\n);",
+  "stem": "An electricity board is planning surprise meter inspections. In each area it wants the homes that used the most power last month.\n\n**Table** `meters`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `meter_no` | TEXT, primary key | |\n| `area` | TEXT, not null | The home's area |\n| `units` | INTEGER | Units used last month; **NULL if the meter was not read** |\n\n**The rule.** Count only the homes whose meter was read. A home is inspected if the number of read homes in its area that used **strictly more** units is **less than one fifth** of the read homes in that area. So an area with 5 read homes allows nobody above, and an area with 6 allows one above (1 is less than 1.2).\n\nHomes with equal units are always treated alike. Every area with at least one read meter therefore has at least one inspection. A home with an unread meter is never listed and never counted.\n\n**Return** `area`, `meter_no`, `units`, sorted by `area` ascending, then `units` high to low, then `meter_no` ascending.",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO meters VALUES ('LV01', 'Lakeview', 310), ('LV02', 'Lakeview', 455), ('LV03', 'Lakeview', 120), ('LV04', 'Lakeview', 290), ('LV05', 'Lakeview', 205), ('OT01', 'Old Town', 150), ('OT02', 'Old Town', 620), ('OT03', 'Old Town', 180), ('OT04', 'Old Town', 575), ('OT05', 'Old Town', 90), ('OT06', 'Old Town', 240), ('OT07', 'Old Town', 330), ('OT08', 'Old Town', 410), ('OT09', 'Old Town', 265), ('OT10', 'Old Town', 305);",
+      "explanation": "Lakeview has 5 read homes, so only the home with no one above it qualifies: LV02. In Old Town, 10 homes allow fewer than 2 heavier homes, which gives OT02 (nobody above) and OT04 (one above)."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unread-meters",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO meters VALUES ('CR01', 'Canal Road', 400), ('CR02', 'Canal Road', 390), ('CR03', 'Canal Road', 200), ('CR04', 'Canal Road', 100), ('CR05', 'Canal Road', 150), ('CR06', 'Canal Road', NULL), ('CR07', 'Canal Road', NULL), ('CR08', 'Canal Road', NULL), ('CR09', 'Canal Road', NULL), ('CR10', 'Canal Road', NULL), ('DL01', 'Dark Lane', NULL), ('DL02', 'Dark Lane', NULL), ('DL03', 'Dark Lane', NULL), ('HV01', 'Hill View', 70), ('HV02', 'Hill View', NULL);"
+    },
+    {
+      "id": "equal-at-the-cut",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO meters VALUES ('MK01', 'Market', 500), ('MK02', 'Market', 500), ('MK03', 'Market', 500), ('MK04', 'Market', 100), ('MK05', 'Market', 90), ('ST01', 'Station', 800), ('ST02', 'Station', 600), ('ST03', 'Station', 600), ('ST04', 'Station', 300), ('ST05', 'Station', 200), ('ST06', 'Station', 100), ('ST07', 'Station', 90), ('ST08', 'Station', 80), ('ST09', 'Station', 70), ('ST10', 'Station', 60);"
+    },
+    {
+      "id": "same-reading-everywhere",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO meters VALUES ('CC01', 'Copy Colony', 210), ('CC02', 'Copy Colony', 210), ('CC03', 'Copy Colony', 210), ('CC04', 'Copy Colony', 210), ('CC05', 'Copy Colony', 210), ('CC06', 'Copy Colony', 210), ('CC07', 'Copy Colony', 210), ('TN01', 'Twin Nagar', 210), ('TN02', 'Twin Nagar', 210), ('TN03', 'Twin Nagar', 210), ('TN04', 'Twin Nagar', 210), ('TN05', 'Twin Nagar', 210), ('TN06', 'Twin Nagar', 215);"
+    },
+    {
+      "id": "tiny-areas",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO meters VALUES ('OH01', 'One House', 45), ('TH01', 'Two House', 90), ('TH02', 'Two House', 45), ('FH01', 'Four House', 10), ('FH02', 'Four House', 40), ('FH03', 'Four House', 30), ('FH04', 'Four House', 20);"
+    },
+    {
+      "id": "just-over-a-fifth",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO meters VALUES ('SX01', 'Six', 60), ('SX02', 'Six', 50), ('SX03', 'Six', 40), ('SX04', 'Six', 30), ('SX05', 'Six', 20), ('SX06', 'Six', 10), ('EL01', 'Eleven', 110), ('EL02', 'Eleven', 100), ('EL03', 'Eleven', 90), ('EL04', 'Eleven', 80), ('EL05', 'Eleven', 70), ('EL06', 'Eleven', 60), ('EL07', 'Eleven', 50), ('EL08', 'Eleven', 40), ('EL09', 'Eleven', 30), ('EL10', 'Eleven', 20), ('EL11', 'Eleven', 10);"
+    },
+    {
+      "id": "zero-units",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO meters VALUES ('LB01', 'Locked Block', 0), ('LB02', 'Locked Block', 0), ('LB03', 'Locked Block', 0), ('LB04', 'Locked Block', 0), ('LB05', 'Locked Block', 0), ('LB06', 'Locked Block', 0), ('MB01', 'Mixed Block', 0), ('MB02', 'Mixed Block', 5), ('MB03', 'Mixed Block', 0), ('MB04', 'Mixed Block', 0), ('MB05', 'Mixed Block', 0), ('MB06', 'Mixed Block', 0);"
+    },
+    {
+      "id": "town-feeders",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 600 25"
+      }
+    },
+    {
+      "id": "city-feeders",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "91 2500 60"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-heavier.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-five-equal-piles.sql"
+      },
+      "why": "Cuts each area into five piles by row count, so equal readings can fall on both sides of the cut."
+    },
+    {
+      "src": {
+        "$file": "wrong-whole-number-fifth.sql"
+      },
+      "why": "Integer division turns a fifth of 4 homes into 0, so small areas get no inspection at all."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-unread-meters.sql"
+      },
+      "why": "Counts unread meters in the size of the area, which makes the fifth too large."
+    }
+  ],
+  "starter": "-- area, meter_no, units for the homes to inspect.\n-- Order: area, then units high to low, then meter_no.\nSELECT area, meter_no, units\nFROM meters\nORDER BY area, meter_no;",
+  "hints": [
+    "Work area by area, and throw away unread meters before you count anything.",
+    "A home's competition place, where equal values share a place and the next ones are skipped, is 1 plus the number of homes above it.",
+    "Keep a row when `(place - 1) * 5 < homes`. Multiplying avoids a division that would drop the fraction."
+  ],
+  "approaches": [
+    {
+      "name": "Place and area size",
+      "summary": "Give each read home its place by units and the number of read homes in its area, then compare with whole numbers."
+    },
+    {
+      "name": "Count the heavier homes",
+      "summary": "For each home, count the homes in its area with more units, using a correlated subquery."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Top fifth per group, with equal values treated alike and small groups never left empty. How?",
+    "back": "Keep rows where (RANK() - 1) * 5 < group size. NTILE splits equal values; size / 5 in integers becomes 0 for small groups."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis ghar ka meter inspection hoga",
+      "stem": "Ek electricity board surprise meter inspections plan kar raha hai. Har area mein use woh ghar chahiye jinhone pichhle mahine sabse zyada bijli jalayi.\n\n**Table** `meters`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `meter_no` | TEXT, primary key | |\n| `area` | TEXT, not null | Ghar ka area |\n| `units` | INTEGER | Pichhle mahine ke units; **NULL agar meter padha nahi gaya** |\n\n**Niyam.** Sirf woh ghar gino jinka meter padha gaya. Ghar ka inspection tab hoga jab uske area ke padhe gaye gharon mein se jinhone **usse zyada** units jalaye, unki ginti area ke padhe gaye gharon ke **paanchve hisse se kam** ho. Yaani 5 padhe gaye gharon wale area mein upar koi nahi ho sakta, aur 6 wale mein ek ho sakta hai (1, 1.2 se kam hai).\n\nBarabar units wale gharon ke saath hamesha ek jaisa bartav hota hai. Isliye jis area mein kam se kam ek meter padha gaya, wahan kam se kam ek inspection hai. Na padhe gaye meter wala ghar na list hota hai, na gina jata hai.\n\n**Return karo** `area`, `meter_no`, `units`; sort `area` ascending, phir `units` zyada se kam, phir `meter_no` ascending.",
+      "hints": [
+        "Har area ko alag dekho, aur kuch bhi ginne se pehle na padhe gaye meters hata do.",
+        "Competition wali place, jahan barabar values ek place share karti hain aur agli skip hoti hain, ghar ke upar walon ki ginti plus 1 hoti hai.",
+        "Row tab rakho jab `(place - 1) * 5 < homes` ho. Multiply karne se woh division nahi karna padta jo fraction gira deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Place and area size",
+          "summary": "Har padhe gaye ghar ko units ke hisaab se place do aur area ke ghar gino, phir poore numbers se compare karo."
+        },
+        {
+          "name": "Count the heavier homes",
+          "summary": "Har ghar ke liye correlated subquery se area ke zyada units wale ghar gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Har group ka top paanchva hissa, barabar values ek saath aur chhota group khaali nahi. Kaise?",
+        "back": "(RANK() - 1) * 5 < group size wali rows rakho. NTILE barabar values ko tod deta hai; integers mein size / 5 chhote groups ke liye 0 ho jata hai."
+      }
+    }
+  }
+}

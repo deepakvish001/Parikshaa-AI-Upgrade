@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-injury-days-by-month",
+  "version": 1,
+  "title": "Matches off the field: injury days month by month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dates",
+      "ctes"
+    ],
+    "patterns": [
+      "interval-expansion",
+      "calendar-series"
+    ],
+    "extra": [
+      "recursive-cte",
+      "count-distinct",
+      "overlapping-intervals",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cricket injury story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cricket league's physio wants to see how many days each player lost in each month.\n\n**Tables**\n\n`report` (one row)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `as_of` | TEXT, not null | ISO date the report is made |\n\n`injuries`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `injury_id` | INTEGER, primary key | |\n| `player` | TEXT, not null | Player name |\n| `out_from` | TEXT, not null | ISO date of the first day missed |\n| `back_on` | TEXT | ISO date of the first day the player is fit again (always after `out_from`); NULL if still out |\n\nA player misses every date from `out_from` up to the day **before** `back_on`. If `back_on` is NULL, he or she misses every date up to `as_of`. Dates after `as_of` are never counted. A date covered by two injuries of one player is counted once.\n\n**Task:** return `player`, `month` (as `YYYY-MM`) and `days_out`, the number of missed dates of that player in that month. Include only months with at least one missed date.\n\nSort by `player`, then `month`.",
+  "schema_sql": "CREATE TABLE report (\n  as_of TEXT NOT NULL\n);\nCREATE TABLE injuries (\n  injury_id INTEGER PRIMARY KEY,\n  player TEXT NOT NULL,\n  out_from TEXT NOT NULL,\n  back_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report VALUES ('2026-12-31');\nINSERT INTO injuries VALUES (1, 'Harmeet', '2026-09-28', '2026-10-04'), (2, 'Farida', '2026-10-10', '2026-10-13'), (3, 'Farida', '2026-11-30', '2026-12-02'), (4, 'Jatin', '2026-12-20', '2026-12-22');",
+      "explanation": "Harmeet misses 28, 29 and 30 September and 1, 2 and 3 October; he is fit again on the 4th. Farida misses 10 to 12 October, then one day in November and one in December. Jatin misses 20 and 21 December.",
+      "expected": "Farida\t2026-10\t3\nFarida\t2026-11\t1\nFarida\t2026-12\t1\nHarmeet\t2026-09\t3\nHarmeet\t2026-10\t3\nJatin\t2026-12\t2\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "long-layoff",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report VALUES ('2027-03-31');\nINSERT INTO injuries VALUES (1, 'Bhavna', '2026-11-25', '2027-02-03'), (2, 'Imran', '2027-01-31', '2027-03-01');"
+    },
+    {
+      "id": "two-injuries-at-once",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO report VALUES ('2026-12-31');\nINSERT INTO injuries VALUES (1, 'Gauri', '2026-10-05', '2026-10-15'), (2, 'Gauri', '2026-10-10', '2026-10-20'), (3, 'Gauri', '2026-10-12', '2026-10-14'), (4, 'Nikhil', '2026-10-30', '2026-11-03'), (5, 'Nikhil', '2026-10-30', '2026-11-03');"
+    },
+    {
+      "id": "still-out",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO report VALUES ('2026-11-05');\nINSERT INTO injuries VALUES (1, 'Kiran', '2026-10-29', NULL), (2, 'Lalit', '2026-11-05', NULL), (3, 'Meher', '2026-11-01', '2026-11-03');"
+    },
+    {
+      "id": "beyond-report-date",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report VALUES ('2026-10-31');\nINSERT INTO injuries VALUES (1, 'Omkar', '2026-10-29', '2026-11-20'), (2, 'Priya', '2026-11-01', '2026-11-09'), (3, 'Rafiq', '2026-10-31', NULL);"
+    },
+    {
+      "id": "same-month-two-years",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report VALUES ('2028-03-31');\nINSERT INTO injuries VALUES (1, 'Sana', '2027-02-27', '2027-03-02'), (2, 'Sana', '2028-02-27', '2028-03-02');"
+    },
+    {
+      "id": "one-day-each",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO report VALUES ('2026-12-31');\nINSERT INTO injuries VALUES (1, 'Tara', '2026-12-31', NULL);"
+    },
+    {
+      "id": "report-but-no-injuries",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO report VALUES ('2026-12-31');"
+    },
+    {
+      "id": "equal-spells",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO report VALUES ('2026-12-31');\nINSERT INTO injuries VALUES (1, 'Zoya', '2026-10-31', '2026-11-02'), (2, 'Aman', '2026-10-31', '2026-11-02'), (3, 'Aman', '2026-11-02', '2026-11-04');"
+    },
+    {
+      "id": "two-seasons",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 40 150"
+      }
+    },
+    {
+      "id": "crowded-physio-room",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 8 220"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-calendar-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-first-and-last-month.sql"
+      },
+      "why": "Splits a spell into its first and last month only, so the months in between are lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-overlap-twice.sql"
+      },
+      "why": "Counts rows, so a day covered by two injuries is counted twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-drops-still-out.sql"
+      },
+      "why": "Ignores players whose back_on is NULL, although they are still missing days."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-without-year.sql"
+      },
+      "why": "Groups by the month number alone, so the same month of two years is merged."
+    }
+  ],
+  "starter": "-- player, month (YYYY-MM), days_out. Sorted by player, then month.\nSELECT player, strftime('%Y-%m', out_from) AS month, 0 AS days_out\nFROM injuries\nORDER BY player, month;",
+  "hints": [
+    "One injury row can belong to many months. What unit would let you assign each piece to its month without special cases?",
+    "Expand each injury into one row per missed date with `WITH RECURSIVE`. The last date is the smaller of `as_of` and `date(back_on, '-1 day')`; handle NULL with `COALESCE`.",
+    "Group by `player` and `strftime('%Y-%m', day)` and use `COUNT(DISTINCT day)` so overlapping injuries count once."
+  ],
+  "approaches": [
+    {
+      "name": "Expand each spell",
+      "summary": "Recursively list the missed dates of every injury, then count distinct dates per player and month."
+    },
+    {
+      "name": "Calendar and EXISTS",
+      "summary": "Build one calendar, pair it with players and keep dates covered by any injury."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you split periods that cross month boundaries, when periods may overlap?",
+    "back": "Expand to one row per day (recursive CTE, clip at the report date), then GROUP BY key and '%Y-%m' with COUNT(DISTINCT day)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Field se bahar: har mahine ke injury days",
+      "stem": "Ek cricket league ka physio dekhna chahta hai ki har player ke har mahine mein kitne din gaye.\n\n**Tables**\n\n`report` (ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `as_of` | TEXT, not null | Report banne ki ISO date |\n\n`injuries`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `injury_id` | INTEGER, primary key | |\n| `player` | TEXT, not null | Player ka naam |\n| `out_from` | TEXT, not null | Pehle missed day ki ISO date |\n| `back_on` | TEXT | Jis pehle din player phir fit hai uski ISO date (hamesha `out_from` ke baad); abhi bhi bahar ho to NULL |\n\nPlayer `out_from` se `back_on` se **pehle wale** din tak har date miss karta hai. `back_on` NULL ho to `as_of` tak har date miss karta hai. `as_of` ke baad ki dates kabhi nahi ginti. Ek player ki do injuries wali date ek hi baar ginti hai.\n\n**Task:** `player`, `month` (`YYYY-MM` format) aur `days_out` lautao, yaani us mahine mein us player ki missed dates ki ginti. Sirf woh mahine rakho jinme kam se kam ek missed date ho.\n\n`player`, phir `month` se sort karo.",
+      "hints": [
+        "Ek injury row kai mahino ki ho sakti hai. Kaunsi unit lene se har hissa bina special case ke apne mahine mein chala jayega?",
+        "`WITH RECURSIVE` se har injury ko har missed date ki ek row mein badlo. Aakhri date `as_of` aur `date(back_on, '-1 day')` mein se chhoti hai; NULL ko `COALESCE` se sambhalo.",
+        "`player` aur `strftime('%Y-%m', day)` se group karo aur `COUNT(DISTINCT day)` lagao taaki overlapping injuries ek baar ginein."
+      ],
+      "approaches": [
+        {
+          "name": "Expand each spell",
+          "summary": "Har injury ki missed dates recursively likho, phir har player aur month ki distinct dates gino."
+        },
+        {
+          "name": "Calendar and EXISTS",
+          "summary": "Ek calendar banao, use players ke saath jodo aur kisi bhi injury se cover hone wali dates rakho."
+        }
+      ],
+      "revision_card": {
+        "front": "Month boundary paar karne wale, aur overlap ho sakne wale, periods ko kaise baantoge?",
+        "back": "Har din ki ek row banao (recursive CTE, report date par rok do), phir key aur '%Y-%m' se GROUP BY karke COUNT(DISTINCT day) lo."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

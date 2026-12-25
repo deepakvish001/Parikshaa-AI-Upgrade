@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-account-anniversary-gifts",
+  "version": 1,
+  "title": "Anniversary gifts, even for 29 February",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dates",
+      "ctes"
+    ],
+    "patterns": [
+      "candidate-generation"
+    ],
+    "extra": [
+      "leap-year",
+      "julianday",
+      "strftime",
+      "year-boundary"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bank account anniversary story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 109
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A bank sends a small gift to customers around the anniversary of each account. Every morning it wants the accounts that are due soon.\n\n**Tables**\n\n`run_day` (one row)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `today` | TEXT, not null | ISO date of the run |\n\n`accounts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `account_no` | INTEGER, primary key | |\n| `holder` | TEXT, not null | Account holder (one person may hold several accounts) |\n| `opened_on` | TEXT | ISO date the account was opened; NULL if the old record is lost |\n\nAn account has its first anniversary one year after it is opened, then one every year, on the same month and day. An account opened on **29 February** has its anniversary on **28 February** in a year that is not a leap year.\n\n**Task:** list every account that has an anniversary on a date from `today` to `today` plus 30 days, both included. Return:\n\n- `account_no`, `holder`\n- `due_on`: the anniversary date (`YYYY-MM-DD`)\n- `years_done`: how many years the account completes on that date (at least 1)\n- `days_left`: days from `today` to `due_on` (0 if it is today)\n\nSkip accounts with NULL `opened_on`. Sort by `days_left`, then `account_no`.",
+  "schema_sql": "CREATE TABLE run_day (\n  today TEXT NOT NULL\n);\nCREATE TABLE accounts (\n  account_no INTEGER PRIMARY KEY,\n  holder TEXT NOT NULL,\n  opened_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO run_day VALUES ('2028-02-10');\nINSERT INTO accounts VALUES (101, 'Anita Rao', '2024-02-29'), (102, 'Bilal Khan', '2021-03-05'), (103, 'Chitra Sen', '2019-02-10'), (104, 'Devraj Pillai', '2025-07-19');",
+      "explanation": "Today is 10 February 2028, a leap year. Chitra's ninth anniversary is today (0 days left). Anita's account was opened on 29 February 2024, so her fourth anniversary is on 29 February 2028. Bilal's seventh is 24 days away. Devraj's anniversary is in July, too far off.",
+      "expected": "103\tChitra Sen\t2028-02-10\t9\t0\n101\tAnita Rao\t2028-02-29\t4\t19\n102\tBilal Khan\t2028-03-05\t7\t24\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-leap-day-this-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO run_day VALUES ('2027-02-20');\nINSERT INTO accounts VALUES (101, 'Esha', '2024-02-29'), (102, 'Farhan', '2020-02-29'), (103, 'Gita', '2023-02-28'), (104, 'Harsh', '2022-03-01'), (105, 'Ila', '2023-03-22'), (106, 'Jai', '2023-03-23');"
+    },
+    {
+      "id": "into-january",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO run_day VALUES ('2026-12-15');\nINSERT INTO accounts VALUES (101, 'Kamla', '2015-01-05'), (102, 'Lokesh', '2020-12-31'), (103, 'Mira', '2018-01-14'), (104, 'Naveen', '2018-01-15'), (105, 'Ojas', '2011-12-15'), (106, 'Pooja', '2012-12-14');"
+    },
+    {
+      "id": "opened-recently",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO run_day VALUES ('2026-11-10');\nINSERT INTO accounts VALUES (101, 'Qadir', '2026-11-10'), (102, 'Rekha', '2026-11-25'), (103, 'Sunil', '2025-11-25'), (104, 'Tanvi', '2025-12-10'), (105, 'Uday', '2025-12-11');"
+    },
+    {
+      "id": "unknown-opening-date",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO run_day VALUES ('2026-11-10');\nINSERT INTO accounts VALUES (101, 'Vani', NULL), (102, 'Waseem', '2020-11-12'), (103, 'Xavier', NULL);"
+    },
+    {
+      "id": "same-day-openings",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO run_day VALUES ('2026-11-10');\nINSERT INTO accounts VALUES (101, 'Yamini', '2019-11-20'), (102, 'Zubin', '2022-11-20'), (103, 'Aarti', '2024-11-20'), (104, 'Bharat', '2021-11-10');"
+    },
+    {
+      "id": "leap-day-just-passed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO run_day VALUES ('2027-03-01');\nINSERT INTO accounts VALUES (101, 'Charu', '2024-02-29'), (102, 'Dinesh', '2024-03-01'), (103, 'Ekta', '2020-03-31'), (104, 'Feroz', '2020-04-01');"
+    },
+    {
+      "id": "nothing-due",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO run_day VALUES ('2026-06-01');\nINSERT INTO accounts VALUES (101, 'Gopal', '2020-01-10'), (102, 'Hema', '2021-11-30');"
+    },
+    {
+      "id": "holder-with-two-accounts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO run_day VALUES ('2028-02-28');\nINSERT INTO accounts VALUES (101, 'Indu', '2024-02-29'), (102, 'Indu', '2024-02-29'), (103, 'Indu', '2025-02-28'), (104, 'Jeet', '2026-03-29');"
+    },
+    {
+      "id": "branch-february",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 900 2027-02-15"
+      }
+    },
+    {
+      "id": "branch-year-end",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 900 2027-12-20"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-thirty-one-dates.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-rolls-to-march.sql"
+      },
+      "why": "date() with '+n years' moves a 29 February anniversary to 1 March in an ordinary year."
+    },
+    {
+      "src": {
+        "$file": "wrong-this-year-only.sql"
+      },
+      "why": "Looks only at this calendar year, so January anniversaries are missed in December."
+    },
+    {
+      "src": {
+        "$file": "wrong-opening-day-counts.sql"
+      },
+      "why": "Forgets the at-least-one-year rule, so a new account appears with 0 years."
+    },
+    {
+      "src": {
+        "$file": "wrong-stops-at-29-days.sql"
+      },
+      "why": "Stops one day early, leaving out accounts due in exactly 30 days."
+    }
+  ],
+  "starter": "-- account_no, holder, due_on, years_done, days_left.\n-- Sorted by days_left, then account_no.\nSELECT account_no, holder, opened_on AS due_on, 0 AS years_done, 0 AS days_left\nFROM accounts\nORDER BY account_no;",
+  "hints": [
+    "In which calendar years can a date that is at most 30 days ahead fall?",
+    "Make one candidate for this year and one for the next: the year followed by the month and day of `opened_on`. What should `02-29` become in an ordinary year?",
+    "`strftime('%m', y || '-02-29')` is `'02'` only in a leap year. Then filter with `julianday(due_on) - julianday(today) BETWEEN 0 AND 30` and `years_done >= 1`."
+  ],
+  "approaches": [
+    {
+      "name": "Two candidate years",
+      "summary": "Build the anniversary in this year and the next, fix 29 February, and keep the ones 0 to 30 days ahead."
+    },
+    {
+      "name": "Match a list of 31 dates",
+      "summary": "Generate today and the next 30 dates and join accounts on month and day, with the leap-day case."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you find the next anniversary, including 29 February openings?",
+    "back": "Try this year and next year. For 02-29 in a non-leap year use 02-28; date(x, '+n years') would give 1 March. Test leap year with strftime('%m', y||'-02-29') = '02'."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Anniversary gift, 29 February walon ko bhi",
+      "stem": "Ek bank har account ki anniversary ke aas-paas customer ko chhota gift bhejta hai. Har subah use woh accounts chahiye jinki baari jaldi aane wali hai.\n\n**Tables**\n\n`run_day` (ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `today` | TEXT, not null | Run ki ISO date |\n\n`accounts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `account_no` | INTEGER, primary key | |\n| `holder` | TEXT, not null | Account holder (ek insaan ke kai accounts ho sakte hain) |\n| `opened_on` | TEXT | Account khulne ki ISO date; purana record kho gaya to NULL |\n\nAccount ki pehli anniversary khulne ke ek saal baad hoti hai, phir har saal usi month aur day par. **29 February** ko khule account ki anniversary non-leap year mein **28 February** ko hoti hai.\n\n**Task:** har woh account list karo jiski anniversary `today` se `today` plus 30 din tak (dono shamil) ki kisi date par ho. Lautao:\n\n- `account_no`, `holder`\n- `due_on`: anniversary ki date (`YYYY-MM-DD`)\n- `years_done`: us date par account ke kitne saal poore hote hain (kam se kam 1)\n- `days_left`: `today` se `due_on` tak ke din (aaj ho to 0)\n\nNULL `opened_on` wale accounts chhod do. `days_left`, phir `account_no` se sort karo.",
+      "hints": [
+        "Zyada se zyada 30 din aage ki date kaunse calendar years mein pad sakti hai?",
+        "Ek candidate is saal ka aur ek agle saal ka banao: saal ke baad `opened_on` ka month aur day. Ordinary year mein `02-29` ka kya banna chahiye?",
+        "`strftime('%m', y || '-02-29')` sirf leap year mein `'02'` hota hai. Phir `julianday(due_on) - julianday(today) BETWEEN 0 AND 30` aur `years_done >= 1` se filter karo."
+      ],
+      "approaches": [
+        {
+          "name": "Two candidate years",
+          "summary": "Is saal aur agle saal ki anniversary banao, 29 February theek karo, aur 0 se 30 din aage wali rakho."
+        },
+        {
+          "name": "Match a list of 31 dates",
+          "summary": "Aaj aur agli 30 dates banao aur accounts ko month aur day par join karo, leap day case ke saath."
+        }
+      ],
+      "revision_card": {
+        "front": "Agli anniversary kaise nikaloge, 29 February wale accounts samet?",
+        "back": "Is saal aur agle saal dono try karo. Non-leap year mein 02-29 ki jagah 02-28 lo; date(x, '+n years') 1 March de deta. Leap year test: strftime('%m', y||'-02-29') = '02'."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

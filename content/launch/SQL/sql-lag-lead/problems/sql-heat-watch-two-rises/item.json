@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-heat-watch-two-rises",
+  "version": 1,
+  "title": "Heat watch after two rises in a row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "lag"
+    ],
+    "extra": [
+      "offset",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A weather office issues a heat watch for a station when the day's maximum temperature has gone up two times in a row.\n\n**Table** `weather` (primary key: `station`, `reading_date`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station` | TEXT, not null | Station name |\n| `reading_date` | TEXT, not null | ISO date |\n| `max_temp` | REAL | Highest temperature of the day in °C; **NULL when the sensor failed** |\n\n**Task:** return `station`, `reading_date` and `max_temp` for every row where `max_temp` is **strictly higher** than the row before it for that station, **and** that row is strictly higher than the one before it. \"Before\" means the earlier rows of the same station in date order; a missing calendar date is not a row, so just use the rows you have. A NULL reading stays in its place: any comparison with it is unknown, so it cannot help a row qualify. Sort by `station`, then `reading_date`. If nothing qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE weather (\n  station TEXT NOT NULL,\n  reading_date TEXT NOT NULL,\n  max_temp REAL,\n  PRIMARY KEY (station, reading_date)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO weather VALUES ('Nagpur', '2026-05-01', 38.0), ('Nagpur', '2026-05-02', 39.5), ('Nagpur', '2026-05-03', 41.0), ('Nagpur', '2026-05-04', 40.0), ('Nagpur', '2026-05-05', 40.5), ('Nagpur', '2026-05-06', 42.0);",
+      "explanation": "03 May follows two rises (38.0 to 39.5 to 41.0), and so does 06 May (40.0 to 40.5 to 42.0). 05 May is not listed, because the step before it (41.0 to 40.0) was a fall."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO weather VALUES ('Pune', '2026-05-01', 34.0), ('Pune', '2026-05-02', 36.0), ('Pune', '2026-05-03', 35.0), ('Pune', '2026-05-04', 35.5), ('Pune', '2026-05-05', 33.0), ('Pune', '2026-05-06', 34.0), ('Akola', '2026-05-01', 40.0), ('Akola', '2026-05-02', 41.0), ('Akola', '2026-05-03', 42.0);",
+      "explanation": "Only Akola has two rises in a row, on 03 May. In Pune no two rises ever come one after the other."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "sensor-failures",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO weather VALUES ('Wardha', '2026-05-01', 30.0), ('Wardha', '2026-05-02', 31.0), ('Wardha', '2026-05-03', NULL), ('Wardha', '2026-05-04', 33.0), ('Wardha', '2026-05-05', 34.0), ('Wardha', '2026-05-06', 35.0), ('Beed', '2026-05-01', 30.0), ('Beed', '2026-05-02', NULL), ('Beed', '2026-05-03', 32.0), ('Beed', '2026-05-04', 33.0), ('Latur', '2026-05-01', NULL), ('Latur', '2026-05-02', NULL), ('Latur', '2026-05-03', NULL), ('Jalna', '2026-05-01', 20.0), ('Jalna', '2026-05-02', 25.0), ('Jalna', '2026-05-03', NULL), ('Jalna', '2026-05-04', 22.0), ('Jalna', '2026-05-05', 28.0);"
+    },
+    {
+      "id": "flat-days",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO weather VALUES ('Solapur', '2026-05-01', 40.0), ('Solapur', '2026-05-02', 40.0), ('Solapur', '2026-05-03', 41.0), ('Solapur', '2026-05-04', 41.0), ('Solapur', '2026-05-05', 42.0), ('Solapur', '2026-05-06', 42.0), ('Sangli', '2026-05-01', 39.0), ('Sangli', '2026-05-02', 39.0), ('Sangli', '2026-05-03', 39.0), ('Satara', '2026-05-01', 30.0), ('Satara', '2026-05-02', 31.0), ('Satara', '2026-05-03', 31.0), ('Satara', '2026-05-04', 32.0), ('Satara', '2026-05-05', 33.0);"
+    },
+    {
+      "id": "same-curve",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO weather VALUES ('Dhule', '2026-05-01', 30.0), ('Dhule', '2026-05-02', 31.0), ('Dhule', '2026-05-03', 32.0), ('Dhule', '2026-05-04', 31.0), ('Dhule', '2026-05-05', 32.0), ('Dhule', '2026-05-06', 33.0), ('Nashik', '2026-05-01', 30.0), ('Nashik', '2026-05-02', 31.0), ('Nashik', '2026-05-03', 32.0), ('Nashik', '2026-05-04', 31.0), ('Nashik', '2026-05-05', 32.0), ('Nashik', '2026-05-06', 33.0), ('Ratnagiri', '2026-05-01', 33.0), ('Ratnagiri', '2026-05-02', 32.0), ('Ratnagiri', '2026-05-03', 31.0), ('Ratnagiri', '2026-05-04', 30.0);"
+    },
+    {
+      "id": "too-short",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO weather VALUES ('Amravati', '2026-05-01', 30.0), ('Amravati', '2026-05-02', 35.0), ('Parbhani', '2026-05-01', 36.0), ('Nanded', '2026-05-01', 37.0), ('Nanded', '2026-05-02', 38.0);"
+    },
+    {
+      "id": "gaps-and-cold",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO weather VALUES ('Leh', '2027-12-30', -12.5), ('Leh', '2027-12-31', -9.0), ('Leh', '2028-01-05', 0.0), ('Leh', '2028-02-28', -3.0), ('Leh', '2028-02-29', -1.0), ('Leh', '2028-03-01', -0.5), ('Kargil', '2027-12-31', -4.0), ('Kargil', '2028-01-01', -2.0), ('Drass', '2028-01-02', -1.0), ('Drass', '2028-01-03', -30.0);"
+    },
+    {
+      "id": "summer-grid",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 25 2500"
+      }
+    },
+    {
+      "id": "long-record",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 2 1800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-above-both.sql"
+      },
+      "why": "Checks that today beats both earlier days, not that the earlier step was also a rise."
+    },
+    {
+      "src": {
+        "$file": "wrong-allows-flat.sql"
+      },
+      "why": "Counts an unchanged temperature as a rise."
+    },
+    {
+      "src": {
+        "$file": "wrong-skips-nulls.sql"
+      },
+      "why": "Removes failed readings first, so days on both sides of a failure are treated as neighbours."
+    }
+  ],
+  "starter": "-- station, reading_date, max_temp for days that complete two rises in a row.\n-- Sorted by station, reading_date.\nSELECT station, reading_date, max_temp\nFROM weather\nORDER BY station, reading_date;",
+  "hints": [
+    "Each day needs the temperatures of the two rows before it at the same station.",
+    "Fetch one row back and two rows back into columns in a CTE, ordered by `reading_date` within `station`.",
+    "Keep rows where `max_temp > t1 AND t1 > t2`, with `t1 = LAG(max_temp, 1)` and `t2 = LAG(max_temp, 2)`."
+  ],
+  "approaches": [
+    {
+      "name": "Two look-backs",
+      "summary": "LAG by 1 and by 2 in a CTE, then two strict comparisons. O(N log N)."
+    },
+    {
+      "name": "Number and self-join",
+      "summary": "Number each station's rows and join each to the two before it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Rose twice in a row: which comparisons?",
+    "back": "x > LAG(x,1) AND LAG(x,1) > LAG(x,2), partitioned by entity. Not x > both. Compute LAGs in a CTE; NULLs drop out by themselves."
+  },
+  "related": [
+    "sql-cab-running-fare"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do baar lagatar badhne par heat watch",
+      "stem": "Weather office kisi station par heat watch tab jaari karta hai jab din ka maximum temperature lagatar do baar badha ho.\n\n**Table** `weather` (primary key: `station`, `reading_date`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `station` | TEXT, not null | Station ka naam |\n| `reading_date` | TEXT, not null | ISO date |\n| `max_temp` | REAL | Din ka sabse zyada temperature °C me; **sensor fail ho to NULL** |\n\n**Task:** har us row ke liye `station`, `reading_date` aur `max_temp` do jisme `max_temp` usi station ki pichhli row se **strictly zyada** ho, **aur** wo pichhli row apne se pehle wali se strictly zyada ho. \"Pichhli\" ka matlab usi station ki date order me pehle wali rows; jo calendar date gayab hai wo row nahi hai, to jo rows hain unhi ko lo. NULL reading apni jagah par rehti hai: usse koi bhi comparison unknown hai, isliye wo kisi row ko qualify nahi kara sakti. Output ko `station`, phir `reading_date` se sort karo. Kuch qualify na ho to koi row nahi.",
+      "hints": [
+        "Har din ko usi station ki pichhli do rows ke temperature chahiye.",
+        "Ek row peeche aur do row peeche ki values CTE me columns ki tarah lao, `station` ke andar `reading_date` ke order me.",
+        "Wo rows rakho jahan `max_temp > t1 AND t1 > t2`, jahan `t1 = LAG(max_temp, 1)` aur `t2 = LAG(max_temp, 2)`."
+      ],
+      "approaches": [
+        {
+          "name": "Two look-backs",
+          "summary": "CTE me 1 aur 2 ka LAG, phir do strict comparisons. O(N log N)."
+        },
+        {
+          "name": "Number and self-join",
+          "summary": "Har station ki rows ko number do aur har ek ko pichhli do se join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Lagatar do baar badha: kaunse comparisons?",
+        "back": "x > LAG(x,1) AND LAG(x,1) > LAG(x,2), har entity me alag. 'Dono se zyada' nahi. LAG CTE me nikalo; NULL khud hat jaate hain."
+      }
+    }
+  }
+}

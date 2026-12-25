@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-station-storm-warning-gust",
+  "version": 1,
+  "title": "Where should each station's storm warning sit?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "percentile",
+      "nearest-rank"
+    ],
+    "extra": [
+      "null-handling",
+      "integer-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 303
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A weather office sets each station's storm warning at its **90th percentile** gust.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station` | TEXT, unique | Station name |\n\n`gusts` (primary key `(station_id, reading_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, not null | |\n| `reading_date` | TEXT, not null | ISO date |\n| `gust_kmph` | INTEGER | Strongest gust of the day; **NULL if the sensor failed** |\n\nUse the **nearest-rank** rule. Take a station's `n` non-NULL gusts, sorted from smallest to largest (equal values each keep their own place). The rank is the smallest whole number that is **not less than 0.9 × `n`**. The 90th percentile is the value at that place, so it is always a value that was really recorded.\n\n**Task:** return `station`, `readings` (that `n`) and `p90_gust`, only for stations with at least one non-NULL gust. Sort by `p90_gust` from highest to lowest, then `station`.",
+  "schema_sql": "CREATE TABLE stations (\n  station_id INTEGER PRIMARY KEY,\n  station TEXT NOT NULL UNIQUE\n);\nCREATE TABLE gusts (\n  station_id INTEGER NOT NULL REFERENCES stations(station_id),\n  reading_date TEXT NOT NULL,\n  gust_kmph INTEGER,\n  PRIMARY KEY (station_id, reading_date)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Kovalam'), (2, 'Ranikhet');\nINSERT INTO gusts VALUES (1, '2026-06-01', 31), (1, '2026-06-02', 18), (1, '2026-06-03', 44), (1, '2026-06-04', 27), (1, '2026-06-05', 52), (1, '2026-06-06', 39), (1, '2026-06-07', 22), (1, '2026-06-08', 48), (1, '2026-06-09', 35), (1, '2026-06-10', 61), (2, '2026-06-01', 12), (2, '2026-06-02', 15), (2, '2026-06-03', 19), (2, '2026-06-04', 21), (2, '2026-06-05', 24), (2, '2026-06-06', 28), (2, '2026-06-07', 33), (2, '2026-06-08', 37), (2, '2026-06-09', 41), (2, '2026-06-10', 46);",
+      "explanation": "Each station has 10 readings, so the rank is 9. Kovalam sorted is 18, 22, 27, 31, 35, 39, 44, 48, 52, 61; the 9th value is 52. For Ranikhet it is 41."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Bhuj');\nINSERT INTO gusts VALUES (1, '2026-06-01', 27), (1, '2026-06-02', 23), (1, '2026-06-03', 39), (1, '2026-06-04', 31), (1, '2026-06-05', 20), (1, '2026-06-06', 35), (1, '2026-06-07', 29), (1, '2026-06-08', 21), (1, '2026-06-09', 37), (1, '2026-06-10', 25), (1, '2026-06-11', 33), (1, '2026-06-12', 22), (1, '2026-06-13', 38), (1, '2026-06-14', 28), (1, '2026-06-15', 24), (1, '2026-06-16', 36), (1, '2026-06-17', 30), (1, '2026-06-18', 26), (1, '2026-06-19', 34), (1, '2026-06-20', 32);",
+      "explanation": "20 readings from 20 to 39: 90% of 20 is 18, so the 18th smallest, 37, is the answer."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "silent-sensor",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Leh'), (2, 'Puri'), (3, 'Ooty');\nINSERT INTO gusts VALUES (1, '2026-06-01', NULL), (1, '2026-06-02', NULL), (1, '2026-06-03', NULL), (1, '2026-06-04', NULL), (1, '2026-06-05', NULL), (1, '2026-06-06', 10), (1, '2026-06-07', 20), (1, '2026-06-08', 30), (1, '2026-06-09', 40), (1, '2026-06-10', 50), (2, '2026-06-01', NULL), (2, '2026-06-02', NULL), (3, '2026-06-01', 25), (3, '2026-06-02', NULL), (3, '2026-06-03', 35);"
+    },
+    {
+      "id": "equal-gusts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Zira'), (2, 'Ajmer'), (3, 'Mandi');\nINSERT INTO gusts VALUES (1, '2026-06-01', 30), (1, '2026-06-02', 30), (1, '2026-06-03', 30), (1, '2026-06-04', 30), (1, '2026-06-05', 30), (1, '2026-06-06', 30), (1, '2026-06-07', 30), (1, '2026-06-08', 30), (1, '2026-06-09', 45), (1, '2026-06-10', 50), (2, '2026-06-01', 30), (2, '2026-06-02', 30), (2, '2026-06-03', 30), (2, '2026-06-04', 30), (2, '2026-06-05', 30), (2, '2026-06-06', 30), (2, '2026-06-07', 30), (2, '2026-06-08', 30), (2, '2026-06-09', 30), (2, '2026-06-10', 99), (3, '2026-06-01', 10), (3, '2026-06-02', 20), (3, '2026-06-03', 20), (3, '2026-06-04', 20), (3, '2026-06-05', 20), (3, '2026-06-06', 20), (3, '2026-06-07', 20), (3, '2026-06-08', 20), (3, '2026-06-09', 20), (3, '2026-06-10', 45), (3, '2026-06-11', 45);"
+    },
+    {
+      "id": "same-values-repeat",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Diu');\nINSERT INTO gusts VALUES (1, '2026-06-01', 5), (1, '2026-06-02', 5), (1, '2026-06-03', 5), (1, '2026-06-04', 6), (1, '2026-06-05', 6), (1, '2026-06-06', 6), (1, '2026-06-07', 7), (1, '2026-06-08', 7), (1, '2026-06-09', 7), (1, '2026-06-10', 8), (1, '2026-06-11', 8), (1, '2026-06-12', 8), (1, '2026-06-13', 9), (1, '2026-06-14', 9), (1, '2026-06-15', 9), (1, '2026-06-16', 9), (1, '2026-06-17', 9), (1, '2026-06-18', 9), (1, '2026-06-19', 70), (1, '2026-06-20', 80);"
+    },
+    {
+      "id": "few-readings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Alpha'), (2, 'Beta'), (3, 'Gamma'), (4, 'Delta');\nINSERT INTO gusts VALUES (1, '2026-06-01', 14), (2, '2026-06-01', 9), (2, '2026-06-02', 40), (3, '2026-06-01', 3), (3, '2026-06-02', 60), (3, '2026-06-03', 30), (3, '2026-06-04', 45), (3, '2026-06-05', 15), (3, '2026-06-06', 50), (3, '2026-06-07', 10);"
+    },
+    {
+      "id": "eleven-and-thirteen",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Eleven'), (2, 'Thirteen');\nINSERT INTO gusts VALUES (1, '2026-06-01', 10), (1, '2026-06-02', 20), (1, '2026-06-03', 30), (1, '2026-06-04', 40), (1, '2026-06-05', 50), (1, '2026-06-06', 60), (1, '2026-06-07', 70), (1, '2026-06-08', 80), (1, '2026-06-09', 90), (1, '2026-06-10', 100), (1, '2026-06-11', 110), (2, '2026-06-01', 13), (2, '2026-06-02', 1), (2, '2026-06-03', 12), (2, '2026-06-04', 2), (2, '2026-06-05', 11), (2, '2026-06-06', 3), (2, '2026-06-07', 10), (2, '2026-06-08', 4), (2, '2026-06-09', 9), (2, '2026-06-10', 5), (2, '2026-06-11', 8), (2, '2026-06-12', 6), (2, '2026-06-13', 7);"
+    },
+    {
+      "id": "calm-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Still'), (2, 'Breeze');\nINSERT INTO gusts VALUES (1, '2026-06-01', 0), (1, '2026-06-02', 0), (1, '2026-06-03', 0), (1, '2026-06-04', 0), (1, '2026-06-05', 0), (1, '2026-06-06', 0), (1, '2026-06-07', 0), (1, '2026-06-08', 0), (2, '2026-06-01', 0), (2, '2026-06-02', 0), (2, '2026-06-03', 0), (2, '2026-06-04', 0), (2, '2026-06-05', 0), (2, '2026-06-06', 0), (2, '2026-06-07', 1);"
+    },
+    {
+      "id": "nine-and-twenty-five",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO stations VALUES (1, 'Nine'), (2, 'Quarter');\nINSERT INTO gusts VALUES (1, '2026-06-01', 91), (1, '2026-06-02', 82), (1, '2026-06-03', 73), (1, '2026-06-04', 64), (1, '2026-06-05', 55), (1, '2026-06-06', 46), (1, '2026-06-07', 37), (1, '2026-06-08', 28), (1, '2026-06-09', 19), (2, '2026-06-01', 100), (2, '2026-06-02', 107), (2, '2026-06-03', 114), (2, '2026-06-04', 121), (2, '2026-06-05', 103), (2, '2026-06-06', 110), (2, '2026-06-07', 117), (2, '2026-06-08', 124), (2, '2026-06-09', 106), (2, '2026-06-10', 113), (2, '2026-06-11', 120), (2, '2026-06-12', 102), (2, '2026-06-13', 109), (2, '2026-06-14', 116), (2, '2026-06-15', 123), (2, '2026-06-16', 105), (2, '2026-06-17', 112), (2, '2026-06-18', 119), (2, '2026-06-19', 101), (2, '2026-06-20', 108), (2, '2026-06-21', 115), (2, '2026-06-22', 122), (2, '2026-06-23', 104), (2, '2026-06-24', 111), (2, '2026-06-25', 118);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 40 60"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 90 250"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cumulative-count.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-rank-rounded-down.sql"
+      },
+      "why": "Rounds the rank down, so when 0.9 x n is not whole the value before is taken (or none at all)."
+    },
+    {
+      "src": {
+        "$file": "wrong-percent-rank.sql"
+      },
+      "why": "PERCENT_RANK() <= 0.9 is a different rule and stops one place early for many group sizes."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-values.sql"
+      },
+      "why": "Ranks only the different values, so repeated gusts lose their places."
+    },
+    {
+      "src": {
+        "$file": "wrong-nulls-counted.sql"
+      },
+      "why": "Counts failed readings in n; NULLs sort first and shift the position."
+    }
+  ],
+  "starter": "-- station, readings, p90_gust\n-- Highest p90 first, then station.\nSELECT station, 0 AS readings, 0 AS p90_gust\nFROM stations\nORDER BY station;",
+  "hints": [
+    "Write one station's readings in order. For 10 readings, which place do you read? For 7?",
+    "Number the non-NULL gusts per station by size and keep the group size beside each row.",
+    "The rank rounded up, in whole numbers only, is `(9 * n + 9) / 10`."
+  ],
+  "approaches": [
+    {
+      "name": "Pick the rank",
+      "summary": "Number by value and keep the row whose position is the rounded-up rank."
+    },
+    {
+      "name": "Running count",
+      "summary": "Take the smallest value with at least 90% of readings at or below it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you compute a nearest-rank 90th percentile?",
+    "back": "Sort non-NULL values, take position (9n+9)/10 in integer division."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har station ki storm warning kahan lage?",
+      "stem": "Ek weather office har station ki storm warning uske **90th percentile** gust par lagata hai.\n\n**Tables**\n\n`stations`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, primary key | |\n| `station` | TEXT, unique | Station ka naam |\n\n`gusts` (primary key `(station_id, reading_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station_id` | INTEGER, not null | |\n| `reading_date` | TEXT, not null | ISO date |\n| `gust_kmph` | INTEGER | Din ka sabse tez jhonka; **NULL matlab sensor kharab tha** |\n\n**Nearest-rank** rule lagao. Station ke `n` non-NULL gusts lo, chhote se bade sort karke (barabar values bhi apni-apni jagah rakhti hain). Rank wo sabse chhota poora number hai jo **0.9 × `n` se kam nahi**. 90th percentile us jagah ki value hai, yaani hamesha sach me record hui value.\n\n**Task:** `station`, `readings` (wahi `n`) aur `p90_gust` do, sirf un stations ke liye jinka kam se kam ek non-NULL gust hai. Sort: `p90_gust` zyada se kam, phir `station`.",
+      "hints": [
+        "Ek station ki readings order me likho. 10 readings par kaun si jagah padhoge? 7 par?",
+        "Har station ke non-NULL gusts ko size se number do aur group ka size har row ke saath rakho.",
+        "Upar round kiya rank, sirf poore numbers se, `(9 * n + 9) / 10` hai."
+      ],
+      "approaches": [
+        {
+          "name": "Pick the rank",
+          "summary": "Value se number do aur wo row rakho jiski position upar round kiya rank hai."
+        },
+        {
+          "name": "Running count",
+          "summary": "Sabse chhoti value lo jiske barabar ya neeche kam se kam 90% readings hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Nearest-rank 90th percentile kaise nikalte hain?",
+        "back": "Non-NULL values sort karo, integer division se (9n+9)/10 wali position lo."
+      }
+    }
+  }
+}

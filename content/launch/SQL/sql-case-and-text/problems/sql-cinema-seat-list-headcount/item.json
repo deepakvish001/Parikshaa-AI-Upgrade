@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-seat-list-headcount",
+  "version": 1,
+  "title": "Empty seats before the doors open",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "strings",
+      "joins"
+    ],
+    "patterns": [
+      "count-delimiters"
+    ],
+    "extra": [
+      "aggregation",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cinema story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The box office of a small cinema saves each booking as one row, with all its seats typed into a single text field. The manager wants the empty seats of every show before the doors open.\n\n**Table** `shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `film` | TEXT, not null | |\n| `capacity` | INTEGER, not null | Seats in the hall |\n\n**Table** `bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `show_id` | INTEGER, not null | From `shows` |\n| `seats` | TEXT | Seat labels separated by commas, like `'C7,C8,C9'` |\n\nA list has no spaces and no trailing comma. `seats` is NULL or `''` when a booking was started but no seat was chosen; such a booking holds **0** seats. Seat labels can be of any length (`'C7'`, `'K18'`, `'BOX12'`). No seat is booked twice, and a show is never oversold.\n\n**Task:** return `show_id`, `film`, `seats_sold` and `seats_left` for **every** show, including shows with no booking. Sort by `seats_left` ascending, then `show_id` ascending.",
+  "schema_sql": "CREATE TABLE shows (\n  show_id INTEGER PRIMARY KEY,\n  film TEXT NOT NULL,\n  capacity INTEGER NOT NULL\n);\nCREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  show_id INTEGER NOT NULL REFERENCES shows(show_id),\n  seats TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Line', 60), (2, 'Paper Kites', 40);\nINSERT INTO bookings VALUES (1, 1, 'A1,A2,A3'), (2, 1, 'B4'), (3, 2, 'C7,C8');",
+      "explanation": "Show 1 sold 3 + 1 = 4 seats and has 56 left. Show 2 sold 2 and has 38 left, so it is listed first."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO shows VALUES (5, 'Night Shift', 20), (6, 'Night Shift', 20);\nINSERT INTO bookings VALUES (1, 6, 'D1,D2'), (2, 5, 'E5'), (3, 5, 'E6');",
+      "explanation": "Both shows sold 2 seats and have 18 left, so the smaller show_id comes first."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-seats-chosen",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Paper Kites', 30), (2, 'Mango Summer', 30);\nINSERT INTO bookings VALUES (1, 1, NULL), (2, 1, ''), (3, 1, 'A1'), (4, 2, ''), (5, 2, NULL);"
+    },
+    {
+      "id": "unbooked-shows",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'The Last Ferry', 50), (2, 'Mango Summer', 25), (3, 'Night Shift', 80);\nINSERT INTO bookings VALUES (1, 2, 'F1,F2,F3');"
+    },
+    {
+      "id": "long-labels",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Line', 40), (2, 'Paper Kites', 40);\nINSERT INTO bookings VALUES (1, 1, 'K10,K11,K12,K13'), (2, 1, 'BOX12'), (3, 2, 'J18');"
+    },
+    {
+      "id": "same-seats-left",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO shows VALUES (9, 'Mango Summer', 12), (4, 'Night Shift', 11), (7, 'Paper Kites', 10);\nINSERT INTO bookings VALUES (1, 9, 'A1,A2'), (2, 4, 'A1');"
+    },
+    {
+      "id": "repeat-lists",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Line', 10), (2, 'Monsoon Line', 10);\nINSERT INTO bookings VALUES (1, 1, 'A1,A2'), (2, 2, 'A1,A2'), (3, 1, 'A3'), (4, 1, ''), (5, 1, '');"
+    },
+    {
+      "id": "single-show",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO shows VALUES (3, 'The Last Ferry', 2);\nINSERT INTO bookings VALUES (1, 3, 'A1,A2');"
+    },
+    {
+      "id": "weekend",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 40 2000"
+      }
+    },
+    {
+      "id": "festival",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 12 700"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-recursive-split.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-empty-list.sql"
+      },
+      "why": "Only NULL is skipped, so an empty string is counted as one seat."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "An inner join drops shows that have no booking."
+    },
+    {
+      "src": {
+        "$file": "wrong-fixed-label.sql"
+      },
+      "why": "Divides the text length by 3, which assumes every seat label has two characters."
+    }
+  ],
+  "starter": "-- show_id, film, seats_sold, seats_left\nSELECT show_id, film, 0 AS seats_sold, capacity AS seats_left\nFROM shows;",
+  "hints": [
+    "A booking is one row but may hold several seats. What in the text tells you how many?",
+    "Commas separate the seats. Compare the length of the list with and without commas, and treat an empty list on its own.",
+    "`LEFT JOIN` shows to bookings, sum `LENGTH(seats) - LENGTH(REPLACE(seats, ',', '')) + 1` only when `seats <> ''`, and wrap it in `COALESCE`."
+  ],
+  "approaches": [
+    {
+      "name": "Length minus REPLACE",
+      "summary": "Count commas by comparing lengths, add one per non-empty list, and sum per show with a LEFT JOIN."
+    },
+    {
+      "name": "Recursive split",
+      "summary": "Cut each list into one row per seat with a recursive CTE and count the rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you count the items in a comma-separated text value, and what breaks the formula?",
+    "back": "LENGTH(s) - LENGTH(REPLACE(s, ',', '')) + 1. An empty string gives 1 but holds 0 items, so guard it; NULL gives NULL."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Darwaze khulne se pehle khaali seats",
+      "stem": "Ek chhote cinema ka box office har booking ko ek row mein save karta hai, aur uski saari seats ek hi text field mein type hoti hain. Manager ko darwaze khulne se pehle har show ki khaali seats chahiye.\n\n**Table** `shows`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `film` | TEXT, not null | |\n| `capacity` | INTEGER, not null | Hall mein total seats |\n\n**Table** `bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `show_id` | INTEGER, not null | `shows` se |\n| `seats` | TEXT | Seat labels, commas se alag, jaise `'C7,C8,C9'` |\n\nList mein spaces nahi hote aur aakhir mein comma nahi hota. Booking shuru hui par koi seat nahi chuni, to `seats` NULL ya `''` hota hai; aisi booking **0** seats leti hai. Seat labels kisi bhi length ke ho sakte hain (`'C7'`, `'K18'`, `'BOX12'`). Koi seat do baar book nahi hoti aur show kabhi oversold nahi hota.\n\n**Task:** **har** show ke liye `show_id`, `film`, `seats_sold` aur `seats_left` lautao, bina booking wale shows bhi. `seats_left` ko ascending sort karo, phir `show_id` ascending.",
+      "hints": [
+        "Booking ek row hai par usmein kai seats ho sakti hain. Text mein kaunsi cheez batati hai kitni?",
+        "Commas seats ko alag karte hain. Commas ke saath aur bina list ki length compare karo, aur khaali list ko alag sambhalo.",
+        "Shows se bookings par `LEFT JOIN` karo, `LENGTH(seats) - LENGTH(REPLACE(seats, ',', '')) + 1` ko sirf `seats <> ''` hone par sum karo, aur `COALESCE` mein lapeto."
+      ],
+      "approaches": [
+        {
+          "name": "Length minus REPLACE",
+          "summary": "Lengths compare karke commas gino, har non-empty list par ek jodo, aur LEFT JOIN ke saath show ke hisaab se sum karo."
+        },
+        {
+          "name": "Recursive split",
+          "summary": "Recursive CTE se har list ko ek seat per row mein kaato aur rows gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Comma wali text value mein items kaise ginoge, aur formula kahan tootta hai?",
+        "back": "LENGTH(s) - LENGTH(REPLACE(s, ',', '')) + 1. Empty string par 1 aata hai jabki items 0 hain, isliye use alag sambhalo; NULL par NULL aata hai."
+      }
+    }
+  }
+}

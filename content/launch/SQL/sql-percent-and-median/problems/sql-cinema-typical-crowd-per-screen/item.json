@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-typical-crowd-per-screen",
+  "version": 1,
+  "title": "The middle crowd of every screen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "median",
+      "row-number"
+    ],
+    "extra": [
+      "null-handling",
+      "integer-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 302
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A multiplex manager is tired of averages: one blockbuster night hides a month of empty shows. She wants the **median** crowd of each screen.\n\n**Tables**\n\n`screens`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `screen_id` | INTEGER, primary key | |\n| `screen` | TEXT, unique | Screen name |\n\n`shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `screen_id` | INTEGER, not null | Screen that ran the show |\n| `show_date` | TEXT, not null | ISO date |\n| `seats_sold` | INTEGER | Tickets sold, 0 or more; **NULL if the counter was not closed** |\n\nThe median of a screen: sort its non-NULL `seats_sold`. With an odd count it is the middle value; with an even count it is the mean of the two middle values. A show with 0 tickets counts.\n\n**Task:** for **every** screen return `screen`, `shows_counted` (shows with a non-NULL `seats_sold`) and `median_seats` rounded to 1 decimal. A screen with no counted show has 0 and NULL. Sort by `screen`.",
+  "schema_sql": "CREATE TABLE screens (\n  screen_id INTEGER PRIMARY KEY,\n  screen TEXT NOT NULL UNIQUE\n);\nCREATE TABLE shows (\n  show_id INTEGER PRIMARY KEY,\n  screen_id INTEGER NOT NULL REFERENCES screens(screen_id),\n  show_date TEXT NOT NULL,\n  seats_sold INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Audi 1'), (2, 'Audi 2');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', 40), (2, 1, '2026-11-02', 55), (3, 1, '2026-11-03', 90), (4, 2, '2026-11-04', 20), (5, 2, '2026-11-05', 60), (6, 2, '2026-11-06', 60), (7, 2, '2026-11-07', 80);",
+      "explanation": "Audi 1 has three shows; the middle of 40, 55, 90 is 55. Audi 2 has four; the two middle values are 60 and 60, so its middle is 60."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Gold Lounge'), (2, 'Balcony Hall');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', 12), (2, 1, '2026-11-02', 18), (3, 1, '2026-11-03', 25), (4, 1, '2026-11-04', 31), (5, 1, '2026-11-05', 44);",
+      "explanation": "Balcony Hall has no show, so it shows 0 and NULL. Gold Lounge's third value of five is 25."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unsold-counts",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Audi 1'), (2, 'Audi 2'), (3, 'Audi 3');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', NULL), (2, 1, '2026-11-02', NULL), (3, 1, '2026-11-03', 30), (4, 1, '2026-11-04', 50), (5, 1, '2026-11-05', 90), (6, 2, '2026-11-06', NULL), (7, 2, '2026-11-07', NULL), (8, 3, '2026-11-08', 70), (9, 3, '2026-11-09', NULL), (10, 3, '2026-11-10', 71);"
+    },
+    {
+      "id": "repeated-values",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Red'), (2, 'Blue');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', 5), (2, 1, '2026-11-02', 5), (3, 1, '2026-11-03', 5), (4, 1, '2026-11-04', 100), (5, 1, '2026-11-05', 100), (6, 2, '2026-11-06', 10), (7, 2, '2026-11-07', 11), (8, 2, '2026-11-08', 11), (9, 2, '2026-11-09', 12);"
+    },
+    {
+      "id": "same-night",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Red');\nINSERT INTO shows VALUES (1, 1, '2026-11-07', 90), (2, 1, '2026-11-07', 90), (3, 1, '2026-11-07', 15), (4, 1, '2026-11-07', 40), (5, 1, '2026-11-07', 41), (6, 1, '2026-11-07', 90);"
+    },
+    {
+      "id": "one-or-two-shows",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Solo'), (2, 'Pair'), (3, 'Closed');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', 33), (2, 2, '2026-11-02', 21), (3, 2, '2026-11-03', 34);"
+    },
+    {
+      "id": "out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Late Rush');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', 200), (2, 1, '2026-11-02', 3), (3, 1, '2026-11-03', 150), (4, 1, '2026-11-04', 7), (5, 1, '2026-11-05', 9);"
+    },
+    {
+      "id": "empty-house",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Zed'), (2, 'Ace');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', 0), (2, 1, '2026-11-02', 0), (3, 1, '2026-11-03', 1), (4, 1, '2026-11-04', 0), (5, 2, '2026-11-05', 0), (6, 2, '2026-11-06', 1);"
+    },
+    {
+      "id": "lopsided",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO screens VALUES (1, 'Hall');\nINSERT INTO shows VALUES (1, 1, '2026-11-01', 1), (2, 1, '2026-11-02', 2), (3, 1, '2026-11-03', 4), (4, 1, '2026-11-04', 7), (5, 1, '2026-11-05', 400), (6, 1, '2026-11-06', 401);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 25 20"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 150 60"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cumulative-count.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-middle-row.sql"
+      },
+      "why": "Takes only one middle row, so an even count with two different middle values is wrong."
+    },
+    {
+      "src": {
+        "$file": "wrong-integer-mean.sql"
+      },
+      "why": "Divides two integers, so a median ending in .5 is cut down."
+    },
+    {
+      "src": {
+        "$file": "wrong-nulls-counted.sql"
+      },
+      "why": "Numbers the NULL rows too; they sort first and shift the middle."
+    },
+    {
+      "src": {
+        "$file": "wrong-numbered-by-date.sql"
+      },
+      "why": "Numbers the shows by date instead of by seats sold, so the middle row is not the median."
+    }
+  ],
+  "starter": "-- screen, shows_counted, median_seats\n-- Every screen, sorted by name.\nSELECT screen, 0 AS shows_counted, NULL AS median_seats\nFROM screens\nORDER BY screen;",
+  "hints": [
+    "If the values of one screen stood in a sorted line, which positions would you look at?",
+    "Give each non-NULL value a `ROW_NUMBER()` by size and put the count beside it with `COUNT(*) OVER`.",
+    "Positions `(n + 1) / 2` and `(n + 2) / 2` are the middle for both odd and even `n`; average them after a `LEFT JOIN` from `screens`."
+  ],
+  "approaches": [
+    {
+      "name": "Middle positions",
+      "summary": "Number the values, keep the one or two middle rows and average them."
+    },
+    {
+      "name": "Running counts",
+      "summary": "Find the smallest values that have at least half, and more than half, of the list at or below them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you find a median with window functions?",
+    "back": "Drop NULLs, number by value and count; average positions (n+1)/2 and (n+2)/2."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har screen ki beech wali bheed",
+      "stem": "Ek multiplex manager average se pareshaan hai: ek blockbuster raat poore mahine ke khaali shows chhupa deti hai. Usse har screen ki bheed ka **median** chahiye.\n\n**Tables**\n\n`screens`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `screen_id` | INTEGER, primary key | |\n| `screen` | TEXT, unique | Screen ka naam |\n\n`shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `screen_id` | INTEGER, not null | Show kis screen par chala |\n| `show_date` | TEXT, not null | ISO date |\n| `seats_sold` | INTEGER | Beche gaye tickets, 0 ya zyada; **NULL matlab counter band nahi hua** |\n\nScreen ka median: uske non-NULL `seats_sold` ko sort karo. Count odd ho to beech wali value; even ho to beech ki do values ka mean. 0 tickets wala show bhi gina jaata hai.\n\n**Task:** **har** screen ke liye `screen`, `shows_counted` (non-NULL `seats_sold` wale shows) aur 1 decimal tak round kiya `median_seats` do. Jis screen ka koi gina hua show nahi, uske liye 0 aur NULL. Sort `screen` se.",
+      "hints": [
+        "Agar ek screen ki values sorted line me khadi hon, to tum kaun si positions dekhoge?",
+        "Har non-NULL value ko size ke hisaab se `ROW_NUMBER()` do aur `COUNT(*) OVER` se count uske saath rakho.",
+        "Positions `(n + 1) / 2` aur `(n + 2) / 2` odd aur even dono `n` me beech hoti hain; `screens` se `LEFT JOIN` karke inka average lo."
+      ],
+      "approaches": [
+        {
+          "name": "Middle positions",
+          "summary": "Values ko number do, beech ki ek ya do rows rakho aur average lo."
+        },
+        {
+          "name": "Running counts",
+          "summary": "Sabse chhoti values dhoondho jinke barabar ya neeche list ka kam se kam aadha, aur aadhe se zyada, hissa hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Window functions se median kaise nikalte hain?",
+        "back": "NULLs hatao, value se number do aur gino; (n+1)/2 aur (n+2)/2 positions ka average lo."
+      }
+    }
+  }
+}

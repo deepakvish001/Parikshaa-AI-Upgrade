@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-bank-reference-rejects",
+  "version": 1,
+  "title": "Hold back the transfers with bad reference codes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "strings",
+      "filtering"
+    ],
+    "patterns": [
+      "pattern-validation"
+    ],
+    "extra": [
+      "case-sensitivity",
+      "null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own bank story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Before the night run, a bank must hold back every transfer whose reference code is not written in the exact official form.\n\n**Table** `transfers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `transfer_id` | INTEGER, primary key | |\n| `reference` | TEXT | The code typed by the teller; may be NULL |\n| `amount` | INTEGER, not null | Rupees |\n\nA valid reference has exactly 11 characters: the capital letters `TXN`, a hyphen, six digits, and one **capital** letter from `A` to `Z`. For example `'TXN-004512K'`. Small letters, extra spaces and any other character make it invalid.\n\n**Task:** return `transfer_id`, `amount` and `problem` for every transfer whose reference is not valid. `problem` is `'missing'` when `reference` is NULL or `''`, and `'malformed'` otherwise. Sort by `transfer_id` ascending. If all references are valid, return no rows.",
+  "schema_sql": "CREATE TABLE transfers (\n  transfer_id INTEGER PRIMARY KEY,\n  reference TEXT,\n  amount INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO transfers VALUES (101, 'TXN-004512K', 500), (102, 'TXN-12345', 700), (103, 'REF-123456B', 900), (104, 'TXN-700001Z', 300);",
+      "explanation": "102 is too short and 103 starts with the wrong letters. Both are malformed; the other two are valid."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO transfers VALUES (1, '', 1000), (2, 'TXN-12345678', 200), (3, 'TXN-000000A', 100);",
+      "explanation": "Transfer 1 has no code, so it is missing. Transfer 2 is too long and ends in a digit."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-code",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO transfers VALUES (1, NULL, 500), (2, '', 600), (3, NULL, 700), (4, 'TXN-111111A', 800);"
+    },
+    {
+      "id": "small-letters",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO transfers VALUES (1, 'txn-123456A', 100), (2, 'TXN-123456a', 200), (3, 'Txn-123456A', 300), (4, 'TXN-123456A', 400);"
+    },
+    {
+      "id": "hidden-letters",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO transfers VALUES (1, 'TXN-12O456B', 100), (2, 'TXN-1 3456B', 200), (3, 'TXN-1ABCDEB', 300), (4, 'TXN_123456B', 400), (5, 'TXN-1234567', 500), (6, ' TXN-123456B', 600), (7, 'TXN-123456B ', 700), (8, 'TXN-123456B', 800), (9, 'TXN-123456[', 900);"
+    },
+    {
+      "id": "repeated-codes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO transfers VALUES (5, 'TXN-222222Q', 100), (2, 'TXN-222222Q', 100), (8, 'TXN-222222q', 100), (3, 'TXN-222222q', 100);"
+    },
+    {
+      "id": "same-amounts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO transfers VALUES (30, 'TXN-12', 900), (10, 'TXN-12', 900), (20, NULL, 900), (40, 'TXN-555555C', 900);"
+    },
+    {
+      "id": "all-good",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO transfers VALUES (1, 'TXN-000001A', 100), (2, 'TXN-999999Z', 200);"
+    },
+    {
+      "id": "night-batch",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 2500"
+      }
+    },
+    {
+      "id": "branch-batch",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-check-pieces.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-like.sql"
+      },
+      "why": "LIKE ignores letter case and _ accepts any character, so bad codes pass."
+    },
+    {
+      "src": {
+        "$file": "wrong-star.sql"
+      },
+      "why": "* matches any characters, so only the first digit is really checked."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-dropped.sql"
+      },
+      "why": "NOT GLOB on NULL is unknown, so transfers without a code are not listed."
+    }
+  ],
+  "starter": "-- transfer_id, amount, problem\nSELECT transfer_id, amount, '' AS problem\nFROM transfers;",
+  "hints": [
+    "The rule is about each exact character, including whether a letter is capital.",
+    "`LIKE` ignores case. `GLOB` does not, and `[0-9]` means one digit. What happens to a NULL value in the test?",
+    "`WHERE reference IS NULL OR reference NOT GLOB` a pattern with `TXN-`, six `[0-9]` and one `[A-Z]`; then `CASE` for the label."
+  ],
+  "approaches": [
+    {
+      "name": "One GLOB pattern",
+      "summary": "Describe the whole code with character classes and keep the rows that do not match, NULL included."
+    },
+    {
+      "name": "Check each piece",
+      "summary": "Test length, prefix, digits and last letter separately, and treat an unknown result as invalid."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "In SQLite, which pattern operator is case-sensitive and can demand a digit?",
+    "back": "GLOB: case-sensitive, with [0-9] and [A-Z]; * is any run, ? one character. LIKE ignores case for English letters. Test NULL separately."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kharab reference code wale transfers roko",
+      "stem": "Night run se pehle bank ko har woh transfer rokna hai jiska reference code bilkul official form mein nahi likha.\n\n**Table** `transfers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `transfer_id` | INTEGER, primary key | |\n| `reference` | TEXT | Teller ka type kiya code; NULL ho sakta hai |\n| `amount` | INTEGER, not null | Rupees |\n\nValid reference mein exactly 11 characters hote hain: capital letters `TXN`, ek hyphen, chhe digits, aur `A` se `Z` tak ka ek **capital** letter. Jaise `'TXN-004512K'`. Chhote letters, extra spaces ya koi aur character use invalid banata hai.\n\n**Task:** har us transfer ke liye `transfer_id`, `amount` aur `problem` lautao jiska reference valid nahi hai. `reference` NULL ya `''` ho to `problem` `'missing'`, warna `'malformed'`. `transfer_id` ascending sort karo. Saare references valid hon to koi row nahi.",
+      "hints": [
+        "Rule har exact character ke baare mein hai, yeh bhi ki letter capital hai ya nahi.",
+        "`LIKE` case ignore karta hai. `GLOB` nahi karta, aur `[0-9]` ka matlab ek digit. Test mein NULL value ka kya hota hai?",
+        "`WHERE reference IS NULL OR reference NOT GLOB` ke saath `TXN-`, chhe `[0-9]` aur ek `[A-Z]` wala pattern; phir label ke liye `CASE`."
+      ],
+      "approaches": [
+        {
+          "name": "One GLOB pattern",
+          "summary": "Poore code ko character classes se likho aur match na karne wali rows rakho, NULL samet."
+        },
+        {
+          "name": "Check each piece",
+          "summary": "Length, prefix, digits aur aakhri letter alag-alag check karo, aur unknown result ko invalid maano."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "SQLite mein kaunsa pattern operator case-sensitive hai aur digit maang sakta hai?",
+        "back": "GLOB: case-sensitive, [0-9] aur [A-Z] ke saath; * kitne bhi characters, ? ek character. LIKE English letters ka case ignore karta hai. NULL alag check karo."
+      }
+    }
+  }
+}
