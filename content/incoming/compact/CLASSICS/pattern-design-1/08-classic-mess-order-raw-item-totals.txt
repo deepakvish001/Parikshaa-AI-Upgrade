@@ -1,0 +1,656 @@
+=== meta
+n: 8
+slug: classic-mess-order-raw-item-totals
+title: Raw items used by every hostel
+title_hg: Har hostel ka kaccha saamaan
+level: L2
+rating: 1400
+topics: matrices, hashing
+patterns: sparse-matrix-multiplication, group-by-index
+fn: multiply
+related: classic-sweet-shelf-crush-and-fall, classic-fee-sheet-live-sums
+origin: Our own story of a college mess with hostels, dishes and raw items, with our own numbers and tests; multiplying two sparse matrices is a classic idea.
+=== statement.en
+The central mess keeps two very large tables. Table `A` has `r` rows (hostels) and `m` columns (dishes): `A[i][k]` is the change in plates of dish `k` for hostel `i`. Table `B` has `m` rows (dishes) and `c` columns (raw items): `B[k][j]` is the change in stock of item `j` for one plate of dish `k`. Values can be negative (cancelled plates, returned stock).
+
+Almost every cell of both tables is `0`, so you get only the non-zero cells.
+
+**Find the table `C` with `r` rows and `c` columns, where `C[i][j]` is the sum of `A[i][k] * B[k][j]` over all `k`, and report its non-zero cells.** List them by row, and inside a row by column. A cell whose terms add up to `0` is not listed.
+
+Write the function `multiply(r, m, c, a, b)`. `a` and `b` are lists of `(row, column, value)`; return such a list for `C`.
+=== statement.hg
+Central mess do bahut badi tables rakhta hai. Table `A` me `r` rows (hostel) aur `m` columns (dish) hain: `A[i][k]` hostel `i` ke liye dish `k` ki plates ka badlav hai. Table `B` me `m` rows (dish) aur `c` columns (kaccha saamaan) hain: `B[k][j]` dish `k` ki ek plate se saamaan `j` ke stock ka badlav hai. Values negative bhi ho sakti hain (cancel plates, wapas stock).
+
+Dono tables ke lagbhag saare cells `0` hain, isliye tumhe sirf non-zero cells milte hain.
+
+**`r` rows aur `c` columns wali table `C` nikalo, jahan `C[i][j]` saare `k` par `A[i][k] * B[k][j]` ka jod hai, aur uske non-zero cells batao.** Unhe row ke kram me, aur row ke andar column ke kram me likho. Jis cell ke terms jud kar `0` ho jayein, wo list me nahi aata.
+
+Function `multiply(r, m, c, a, b)` likho. `a` aur `b` `(row, column, value)` ki lists hain; `C` ke liye aisi hi list lautao.
+=== input.en
+The first line has five integers `r m c p q`: the sizes, the number of non-zero cells of `A` and of `B`. Then `p` lines `i k v`, the cells of `A`, and `q` lines `k j v`, the cells of `B`. The cells come in any order, and no cell of a table appears twice.
+=== input.hg
+Pehli line me paanch integers `r m c p q` hain: sizes, aur `A` aur `B` ke non-zero cells ki ginti. Phir `p` lines `i k v`, yani `A` ke cells, aur `q` lines `k j v`, yani `B` ke cells. Cells kisi bhi kram me aate hain, aur ek table ka koi cell do baar nahi aata.
+=== output.en
+First print `t`, the number of non-zero cells of `C`. Then print `t` lines `i j v`, sorted by `i`, then by `j`.
+=== output.hg
+Pehle `t` print karo, `C` ke non-zero cells ki ginti. Phir `t` lines `i j v` print karo, pehle `i` se, phir `j` se sorted.
+=== constraints
+- `1 ≤ r, m, c ≤ 10^5`
+- `1 ≤ p, q ≤ 20000`
+- `-1000 ≤ v ≤ 1000`, `v ≠ 0`
+- The number of pairs (cell of `A`, cell of `B`) with the same `k` is at most `10^6`.
+- At most `40000` cells of `C` get one term or more.
+=== constraints.hg
+- `1 ≤ r, m, c ≤ 10^5`
+- `1 ≤ p, q ≤ 20000`
+- `-1000 ≤ v ≤ 1000`, `v ≠ 0`
+- Same `k` wale pairs (`A` ka cell, `B` ka cell) zyada se zyada `10^6` hain.
+- `C` ke zyada se zyada `40000` cells ko ek ya zyada term milte hain.
+=== vars
+r int 1 1e5
+m int 1 1e5
+c int 1 1e5
+p int 1 20000
+q int 1 20000
+=== rules.en
+output_when_empty: If every cell of C is 0, print only 0.
+=== rules.hg
+output_when_empty: Agar C ka har cell 0 hai, to sirf 0 print karo.
+=== hints.en
+- A cell of `A` in column `k` can only meet cells of `B` in row `k`.
+- Group the cells of `B` by their row. Then every cell of `A` visits only its partners.
+- Work one row of `A` at a time, add the products into a map or an array by column, and keep the list of columns you touched.
+=== hints.hg
+- `A` ka column `k` wala cell sirf `B` ki row `k` ke cells se mil sakta hai.
+- `B` ke cells ko row ke hisaab se group karo. Tab `A` ka har cell sirf apne partners ko dekhta hai.
+- `A` ki ek row lo, products ko column ke hisaab se map ya array me jodo, aur chhue gaye columns ki list rakho.
+=== brute
+time: O(r · m · c)
+space: O(r · m + m · c)
+en: Build both full tables and run the three usual loops. With sizes of 10^5 this cannot even be stored.
+hg: Dono poori tables banao aur teen aam loops chalao. 10^5 size par ye memory me aata hi nahi.
+code:
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    r, m, c, p, q = data[:5]
+    left = [[0] * m for _ in range(r)]
+    right = [[0] * c for _ in range(m)]
+    at = 5
+    for step in range(p + q):
+        x, y, v = data[at:at + 3]
+        at += 3
+        table = left if step < p else right
+        table[x - 1][y - 1] = v
+    lines = []
+    for i in range(r):
+        for j in range(c):
+            total = sum(left[i][k] * right[k][j] for k in range(m))
+            if total != 0:
+                lines.append(f"{i + 1} {j + 1} {total}")
+    print(len(lines))
+    for line in lines:
+        print(line)
+
+
+main()
+=== optimal
+time: O(p + q + P + t log t), P is the number of matching pairs and t the cells reached
+space: O(p + q + c)
+en: Group B by row and A by row. For each row of A, add the products with the matching row of B by column. An interviewer may then ask for compressed row storage or for splitting the rows between machines.
+hg: B ko row se aur A ko row se group karo. A ki har row ke liye B ki milti row ke products column ke hisaab se jodo. Interviewer aage compressed row storage ya rows ko machines me baantna pooch sakta hai.
+=== py
+def multiply(r, m, c, a, b):
+    # a, b: lists of (row, column, value). Return the non-zero cells of C, sorted.
+    #> # TODO: your code here ~ return []
+    b_rows = {}
+    for k, j, w in b:
+        b_rows.setdefault(k, []).append((j, w))
+    a_rows = {}
+    for i, k, v in a:
+        a_rows.setdefault(i, []).append((k, v))
+    result = []
+    for i in sorted(a_rows):
+        acc = {}
+        for k, v in a_rows[i]:
+            for j, w in b_rows.get(k, ()):
+                acc[j] = acc.get(j, 0) + v * w  # viz: add
+        for j in sorted(acc):
+            if acc[j] != 0:
+                result.append((i, j, acc[j]))
+    return result
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = list(map(int, sys.stdin.read().split()))
+    r, m, c, p, q = data[:5]
+    cells = [tuple(data[x:x + 3]) for x in range(5, 5 + 3 * (p + q), 3)]
+    result = multiply(r, m, c, cells[:p], cells[p:])
+    print(len(result))
+    for i, j, v in result:
+        print(i, j, v)
+    #<
+
+
+main()
+=== cpp
+// a, b: cells {row, column, value}. Return the non-zero cells of C, sorted.
+vector<array<long long, 3>> multiply(int r, int m, int c, const vector<array<int, 3>>& a, const vector<array<int, 3>>& b) {
+    //> // TODO: your code here ~ return {};
+    vector<vector<pair<int, int>>> bRows(m + 1), aRows(r + 1);
+    for (const auto& x : b) bRows[x[0]].push_back({x[1], x[2]});
+    for (const auto& x : a) aRows[x[0]].push_back({x[1], x[2]});
+    vector<long long> acc(c + 1, 0);
+    vector<char> seen(c + 1, 0);
+    vector<int> touched;
+    vector<array<long long, 3>> result;
+    for (int i = 1; i <= r; i++) {
+        touched.clear();
+        for (auto [k, v] : aRows[i]) {
+            for (auto [j, w] : bRows[k]) {
+                if (!seen[j]) {
+                    seen[j] = 1;
+                    touched.push_back(j);
+                }
+                acc[j] += (long long)v * w;  // viz: add
+            }
+        }
+        sort(touched.begin(), touched.end());
+        for (int j : touched) {
+            if (acc[j] != 0) result.push_back({i, j, acc[j]});
+            acc[j] = 0;
+            seen[j] = 0;
+        }
+    }
+    return result;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int r, m, c, p, q;
+    cin >> r >> m >> c >> p >> q;
+    vector<array<int, 3>> a(p), b(q);
+    for (auto& x : a) cin >> x[0] >> x[1] >> x[2];
+    for (auto& x : b) cin >> x[0] >> x[1] >> x[2];
+    auto result = multiply(r, m, c, a, b);
+    cout << result.size() << '\n';
+    for (const auto& x : result) cout << x[0] << ' ' << x[1] << ' ' << x[2] << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // a, b: cells {row, column, value}. Return the non-zero cells of C, sorted.
+    static List<long[]> multiply(int r, int m, int c, int[][] a, int[][] b) {
+        //> // TODO: your code here ~ return new ArrayList<>();
+        Map<Integer, List<int[]>> bRows = new HashMap<>();
+        for (int[] x : b) bRows.computeIfAbsent(x[0], key -> new ArrayList<>()).add(x);
+        TreeMap<Integer, List<int[]>> aRows = new TreeMap<>();
+        for (int[] x : a) aRows.computeIfAbsent(x[0], key -> new ArrayList<>()).add(x);
+        long[] acc = new long[c + 1];
+        boolean[] seen = new boolean[c + 1];
+        int[] touched = new int[c + 1];
+        List<long[]> result = new ArrayList<>();
+        for (Map.Entry<Integer, List<int[]>> row : aRows.entrySet()) {
+            int count = 0;
+            for (int[] left : row.getValue()) {
+                List<int[]> partners = bRows.get(left[1]);
+                if (partners == null) continue;
+                for (int[] right : partners) {
+                    int j = right[1];
+                    if (!seen[j]) {
+                        seen[j] = true;
+                        touched[count++] = j;
+                    }
+                    acc[j] += (long) left[2] * right[2];  // viz: add
+                }
+            }
+            Arrays.sort(touched, 0, count);
+            for (int t = 0; t < count; t++) {
+                int j = touched[t];
+                if (acc[j] != 0) result.add(new long[] {row.getKey(), j, acc[j]});
+                acc[j] = 0;
+                seen[j] = false;
+            }
+        }
+        return result;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int r = in.nextInt(), m = in.nextInt(), c = in.nextInt(), p = in.nextInt(), q = in.nextInt();
+        int[][] a = new int[p][3], b = new int[q][3];
+        for (int[] x : a) for (int t = 0; t < 3; t++) x[t] = in.nextInt();
+        for (int[] x : b) for (int t = 0; t < 3; t++) x[t] = in.nextInt();
+        List<long[]> result = multiply(r, m, c, a, b);
+        StringBuilder out = new StringBuilder();
+        out.append(result.size()).append('\n');
+        for (long[] x : result) out.append(x[0]).append(' ').append(x[1]).append(' ').append(x[2]).append('\n');
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//> 
+static int by_value(const void* x, const void* y) {
+    return *(const int*)x - *(const int*)y;
+}
+//<
+
+/* a, b: cells {row, column, value}. Writes the non-zero cells of C, sorted, into out and returns their number. */
+int multiply(int r, int m, int c, int p, int a[][3], int q, int b[][3], long long out[][3]) {
+    //> /* TODO: your code here */ ~ return 0;
+    int* a_head = (int*)malloc((r + 1) * sizeof(int));
+    int* b_head = (int*)malloc((m + 1) * sizeof(int));
+    int* a_next = (int*)malloc(p * sizeof(int));
+    int* b_next = (int*)malloc(q * sizeof(int));
+    long long* acc = (long long*)calloc(c + 1, sizeof(long long));
+    char* seen = (char*)calloc(c + 1, 1);
+    int* touched = (int*)malloc((c + 1) * sizeof(int));
+    for (int i = 0; i <= r; i++) a_head[i] = -1;
+    for (int k = 0; k <= m; k++) b_head[k] = -1;
+    for (int x = 0; x < p; x++) {
+        a_next[x] = a_head[a[x][0]];
+        a_head[a[x][0]] = x;
+    }
+    for (int y = 0; y < q; y++) {
+        b_next[y] = b_head[b[y][0]];
+        b_head[b[y][0]] = y;
+    }
+    int total = 0;
+    for (int i = 1; i <= r; i++) {
+        int count = 0;
+        for (int x = a_head[i]; x >= 0; x = a_next[x]) {
+            for (int y = b_head[a[x][1]]; y >= 0; y = b_next[y]) {
+                int j = b[y][1];
+                if (!seen[j]) {
+                    seen[j] = 1;
+                    touched[count++] = j;
+                }
+                acc[j] += (long long)a[x][2] * b[y][2];
+            }
+        }
+        qsort(touched, count, sizeof(int), by_value);
+        for (int t = 0; t < count; t++) {
+            int j = touched[t];
+            if (acc[j] != 0) {
+                out[total][0] = i;
+                out[total][1] = j;
+                out[total][2] = acc[j];
+                total++;
+            }
+            acc[j] = 0;
+            seen[j] = 0;
+        }
+    }
+    free(a_head);
+    free(b_head);
+    free(a_next);
+    free(b_next);
+    free(acc);
+    free(seen);
+    free(touched);
+    return total;
+    //<
+}
+
+int a[20000][3], b[20000][3];
+long long out[40000][3];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int r, m, c, p, q;
+    if (scanf("%d %d %d %d %d", &r, &m, &c, &p, &q) != 5) return 0;
+    for (int x = 0; x < p; x++) scanf("%d %d %d", &a[x][0], &a[x][1], &a[x][2]);
+    for (int y = 0; y < q; y++) scanf("%d %d %d", &b[y][0], &b[y][1], &b[y][2]);
+    int total = multiply(r, m, c, p, a, q, b, out);
+    printf("%d\n", total);
+    for (int t = 0; t < total; t++) printf("%lld %lld %lld\n", out[t][0], out[t][1], out[t][2]);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// a, b: cells [row, column, value]. Return the non-zero cells of C, sorted.
+function multiply(r, m, c, a, b) {
+  //> // TODO: your code here ~ return [];
+  const bRows = new Map();
+  for (const [k, j, w] of b) {
+    if (!bRows.has(k)) bRows.set(k, []);
+    bRows.get(k).push([j, w]);
+  }
+  const aRows = new Map();
+  for (const [i, k, v] of a) {
+    if (!aRows.has(i)) aRows.set(i, []);
+    aRows.get(i).push([k, v]);
+  }
+  const result = [];
+  for (const i of [...aRows.keys()].sort((x, y) => x - y)) {
+    const acc = new Map();
+    for (const [k, v] of aRows.get(i)) {
+      for (const [j, w] of bRows.get(k) || []) acc.set(j, (acc.get(j) || 0) + v * w);
+    }
+    for (const j of [...acc.keys()].sort((x, y) => x - y)) {
+      if (acc.get(j) !== 0) result.push([i, j, acc.get(j)]);
+    }
+  }
+  return result;
+  //<
+}
+
+//> // read the input, solve, print
+const [r, m, c, p, q] = data;
+const cells = [];
+for (let t = 0; t < p + q; t++) cells.push(data.slice(5 + 3 * t, 8 + 3 * t));
+const result = multiply(r, m, c, cells.slice(0, p), cells.slice(p));
+console.log([result.length, ...result.map((x) => x.join(" "))].join("\n"));
+//<
+=== wrong keeps-zero-cells py WA
+why: Lists every column that was touched, also the cells whose terms cancel to 0.
+<<<
+            if acc[j] != 0:
+---
+            if True:
+>>>
+=== wrong small-totals cpp WA
+why: Keeps the totals in int, but 20000 products of a million each pass 2^31.
+<<<
+vector<long long> acc(c + 1, 0);
+---
+vector<int> acc(c + 1, 0);
+>>>
+=== wrong last-product-wins py WA
+why: Writes each product over the cell instead of adding it.
+<<<
+                acc[j] = acc.get(j, 0) + v * w  # viz: add
+---
+                acc[j] = v * w
+>>>
+=== wrong every-pair-of-cells py TLE
+why: Compares every cell of A with every cell of B, which is 4 · 10^8 checks at the largest size.
+<<<
+    for i in sorted(a_rows):
+        acc = {}
+        for k, v in a_rows[i]:
+            for j, w in b_rows.get(k, ()):
+                acc[j] = acc.get(j, 0) + v * w  # viz: add
+---
+    for i in sorted(a_rows):
+        acc = {}
+        for k, v in a_rows[i]:
+            for k2, j, w in b:
+                if k == k2:
+                    acc[j] = acc.get(j, 0) + v * w
+>>>
+=== gen
+kind = A[1]
+if kind in ("random", "signs", "onedish", "nomatch", "diagonal"):
+    size = A[2]
+    r, m, c = rng.randint(1, size), rng.randint(1, size), rng.randint(1, size)
+    lo, hi = (1, 1) if kind == "signs" else (1, 9)
+    ak = list(range(1, m + 1))
+    bk = ak
+    if kind == "onedish":
+        ak = bk = [rng.randint(1, m)]
+    if kind == "nomatch":
+        m = max(m, 2)
+        ak = list(range(1, m // 2 + 1))
+        bk = list(range(m // 2 + 1, m + 1))
+    left = [(i, k) for i in range(1, r + 1) for k in ak]
+    right = [(k, j) for k in bk for j in range(1, c + 1)]
+    if kind == "diagonal":
+        left = [(i, i) for i in range(1, min(r, m) + 1)]
+    left = rng.sample(left, rng.randint(1, len(left)))
+    right = rng.sample(right, rng.randint(1, len(right)))
+    def value():
+        return rng.randint(lo, hi) * rng.choice((1, -1))
+    a = [(x, y, value()) for x, y in left]
+    b = [(x, y, value()) for x, y in right]
+elif kind in ("overflow", "negative"):
+    r, m, c = 1, A[2], 1
+    a = [(1, k, 1000) for k in range(1, m + 1)]
+    b = [(k, 1, 1000 if kind == "overflow" else -1000) for k in range(1, m + 1)]
+elif kind == "cancel":
+    r, m, c = 100000, 100000, 100000
+    a = [(i, k, 7) for i in rng.sample(range(1, r + 1), 100) for k in (1, 2)]
+    cols = rng.sample(range(1, c + 1), 200)
+    b = [(k, j, 9 if k == 1 else -9) for k in (1, 2) for j in cols]
+    b[0] = (b[0][0], b[0][1], 8)
+elif kind == "dense":
+    r, m, c = 100000, 100000, 100000
+    rows = rng.sample(range(1, r + 1), 40)
+    cols = rng.sample(range(1, c + 1), 40)
+    mids = rng.sample(range(1, m + 1), 500)
+    a = [(i, k, rng.choice((-1000, 1000, 999))) for i in rows for k in mids]
+    b = [(k, j, rng.choice((-1000, 1000, 999))) for k in mids for j in cols]
+else:
+    r, m, c = 100000, (100000 if kind == "apart" else 2000), 100000
+    rows = rng.sample(range(1, r + 1), 200)
+    cols = rng.sample(range(1, c + 1), 200)
+    left = set()
+    while len(left) < 20000:
+        left.add((rng.choice(rows), rng.randint(1, m // 2 if kind == "apart" else m)))
+    right = set()
+    while len(right) < 20000:
+        right.add((rng.randint(m // 2 + 1 if kind == "apart" else 1, m), rng.choice(cols)))
+    def value():
+        return rng.randint(1, 1000) * rng.choice((1, -1))
+    a = [(x, y, value()) for x, y in sorted(left)]
+    b = [(x, y, value()) for x, y in sorted(right)]
+rng.shuffle(a)
+rng.shuffle(b)
+print(r, m, c, len(a), len(b))
+for x, y, v in a + b:
+    print(x, y, v)
+=== valid
+head = ints(5, 1, 10**5)
+r, m, c, p, q = head
+need(p <= 20000 and q <= 20000, "p and q are at most 20000")
+def table(count, rows, cols):
+    cells = {}
+    for _ in range(count):
+        x, y, v = ints(3, -10**5, 10**5)
+        need(1 <= x <= rows and 1 <= y <= cols, "cell outside the table")
+        need(v != 0 and -1000 <= v <= 1000, "bad value")
+        need((x, y) not in cells, "a cell twice")
+        cells[x, y] = v
+    return cells
+a = table(p, r, m)
+b = table(q, m, c)
+by_row = {}
+for k, j in b:
+    by_row.setdefault(k, []).append(j)
+pairs = sum(len(by_row.get(k, ())) for i, k in a)
+need(pairs <= 10**6, "too many matching pairs")
+reached = set()
+for i, k in a:
+    for j in by_row.get(k, ()):
+        reached.add((i, j))
+    need(len(reached) <= 40000, "too many cells of C are reached")
+=== dry
+watch: i, k, j, v, w, acc, result
+vars: i, k, j
+map: acc | totals of the current row of C (column : total)
+step: add | vars @ 'j' | Row {i} of A has {v} at column {k}, and row {k} of B has {w} at column {j}. The total of column {j} becomes {acc[j]}. | A ki row {i} me column {k} par {v} hai, aur B ki row {k} me column {j} par {w}. Column {j} ka total {acc[j]} ho gaya.
+end_en: The run ends with three non-zero cells: 9 and -2 in row 1, and 15 in row 2.
+end_hg: Ant me teen non-zero cells hain: row 1 me 9 aur -2, aur row 2 me 15.
+alt_en: The first sample. Row 1 of A meets rows 1 and 3 of B and gets totals 9 and -2. Row 2 meets row 2 of B and gets 15.
+alt_hg: Pehla sample. A ki row 1, B ki rows 1 aur 3 se milti hai aur 9 aur -2 banata hai. Row 2, B ki row 2 se milkar 15 banati hai.
+=== sample
+2 3 2 3 4
+1 1 2
+1 3 1
+2 2 3
+1 1 4
+2 2 5
+3 1 1
+3 2 -2
+->
+3
+1 1 9
+1 2 -2
+2 2 15
+en: `C[1][1] = 2·4 + 1·1 = 9`, `C[1][2] = 1·(-2) = -2` and `C[2][2] = 3·5 = 15`. `C[2][1]` gets no term.
+hg: `C[1][1] = 2·4 + 1·1 = 9`, `C[1][2] = 1·(-2) = -2` aur `C[2][2] = 3·5 = 15`. `C[2][1]` ko koi term nahi milta.
+=== sample
+1 2 1 2 2
+1 1 1
+1 2 1
+1 1 5
+2 1 -5
+->
+0
+en: The only cell is `1·5 + 1·(-5) = 0`, so nothing is listed.
+hg: Akela cell `1·5 + 1·(-5) = 0` hai, isliye list khaali hai.
+=== tests minimal
+# one cell each
+1 1 1 1 1
+1 1 3
+1 1 4
+---
+# one cell each that never meet
+1 2 1 1 1
+1 1 3
+2 1 4
+=== tests boundary
+# largest sizes with one cell each in the far corner
+100000 100000 100000 1 1
+100000 100000 -1000
+100000 100000 1000
+---
+# largest values with both signs
+2 1 2 2 2
+1 1 1000
+2 1 -1000
+1 1 -1000
+1 2 1000
+=== tests edge
+# every term cancels in one of two cells
+1 2 2 2 4
+1 1 2
+1 2 2
+1 1 3
+2 1 -3
+1 2 4
+2 2 1
+---
+# a total passes zero and comes back
+1 3 1 3 3
+1 1 1
+1 2 1
+1 3 1
+1 1 5
+2 1 -5
+3 1 7
+---
+# cells arrive in reverse order of rows and columns
+3 1 3 3 3
+3 1 1
+2 1 1
+1 1 1
+1 3 3
+1 2 2
+1 1 1
+---
+# one row times one column
+1 4 1 4 4
+1 1 1
+1 2 2
+1 3 3
+1 4 4
+4 1 1
+3 1 1
+2 1 1
+1 1 1
+---
+# one column times one row gives a full table
+3 1 3 3 3
+1 1 2
+2 1 3
+3 1 4
+1 1 5
+1 2 6
+1 3 7
+=== tests output_edge
+# nothing meets, so the list is empty
+2 4 2 2 2
+1 1 5
+2 2 6
+3 1 7
+4 2 8
+=== args random_small
+1 random 2
+2 random 3
+3 random 4
+4 random 5
+5 random 6
+6 signs 2
+7 signs 3
+8 signs 4
+9 signs 5
+10 signs 6
+11 onedish 4
+12 onedish 6
+13 nomatch 4
+14 nomatch 6
+15 diagonal 4
+16 diagonal 6
+17 random 8
+18 signs 8
+19 random 4
+20 signs 3
+=== args random_large nobrute
+41 sparse
+42 sparse
+43 sparse
+44 sparse
+45 apart
+=== args anti nobrute
+51 overflow 20000
+52 negative 20000
+53 dense
+54 cancel
+55 apart
+56 dense
+57 sparse
+=== card.en
+front: Two huge matrices are almost all zeros. How do you multiply them?
+back: Keep only non-zero cells. Group B by row. For each row of A, add `v * w` into a column map for every partner in row k of B. Drop totals that are 0.
+=== card.hg
+front: Do badi matrices lagbhag poori zero hain. Unhe multiply kaise karoge?
+back: Sirf non-zero cells rakho. B ko row se group karo. A ki har row ke liye row k ke har partner ka `v * w` column map me jodo. 0 wale total hata do.
+=== editorial.en
+task: Multiply two tables that are given only by their non-zero cells.
+sample: Cell (1, 1) collects two terms, one through dish 1 and one through dish 3. Cells (1, 2) and (2, 2) collect one term each.
+points: - A cell of `A` is `(hostel, dish, plates)`; a cell of `B` is `(dish, item, stock)`.
+- A term exists only when both cells share the dish.
+- A total of 0 is not printed.
+note: The sizes are 10^5, but each table has at most 20000 cells.
+example: one hostel, two dishes
+walk: Let hostel 1 have 3 plates of dish 1 and 2 plates of dish 2. Dish 1 uses 5 of item 4, and dish 2 uses 1 of item 4. Item 4 gets 15, then 17.
+why: Two dishes feed the same cell, so you must add, not overwrite.
+brute: Build the full tables and run three loops over `i`, `j` and `k`. At 10^5 per side that is 10^15 steps, and the tables do not fit in memory.
+optimal: Only a column `k` of `A` and the row `k` of `B` can meet. Store `B` as a list of cells for each row. Then take the rows of `A` in order. For each cell `(k, v)` of the row, walk the list `k` of `B` and add `v * w` to the total of column `j`. Remember which columns you touched, sort them, print the non-zero ones and clear them. The work is the number of matching pairs, not the size of the tables.
+mistake: listing a cell whose terms cancel to 0, or keeping totals in 32 bits.
+last: With sparse data, walk the data you have, not the grid it lives in.
+=== editorial.hg
+task: Do tables ko multiply karo jo sirf apne non-zero cells se di gayi hain.
+sample: Cell (1, 1) ko do terms milte hain, ek dish 1 se aur ek dish 3 se. Cells (1, 2) aur (2, 2) ko ek-ek term milta hai.
+points: - `A` ka cell `(hostel, dish, plates)` hai; `B` ka cell `(dish, item, stock)` hai.
+- Term tabhi banta hai jab dono cells ki dish same ho.
+- 0 wala total print nahi hota.
+note: Sizes 10^5 hain, par har table me zyada se zyada 20000 cells hain.
+example: ek hostel, do dishes
+walk: Maano hostel 1 ki dish 1 ki 3 plates aur dish 2 ki 2 plates hain. Dish 1 me saamaan 4 ka 5 lagta hai, dish 2 me saamaan 4 ka 1. Saamaan 4 pehle 15, phir 17 hota hai.
+why: Do dishes ek hi cell me jaati hain, isliye jodna hai, overwrite nahi karna.
+brute: Poori tables banao aur `i`, `j`, `k` par teen loops chalao. Har side 10^5 ho to 10^15 steps hain, aur tables memory me nahi aati.
+optimal: Sirf `A` ka column `k` aur `B` ki row `k` mil sakte hain. `B` ko har row ki cells list ki tarah rakho. Phir `A` ki rows kram se lo. Row ke har cell `(k, v)` ke liye `B` ki list `k` par chalo aur `v * w` ko column `j` ke total me jodo. Chhue hue columns yaad rakho, unhe sort karo, non-zero wale print karo aur saaf karo. Kaam matching pairs jitna hai, tables ke size jitna nahi.
+mistake: jis cell ke terms cancel hokar 0 ho gaye use list karna, ya total 32 bit me rakhna.
+last: Sparse data me jo data hai us par chalo, poore grid par nahi.
