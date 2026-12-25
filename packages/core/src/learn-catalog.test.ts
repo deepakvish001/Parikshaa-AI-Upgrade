@@ -59,7 +59,7 @@ describe("Learn's catalog: a node's checks", () => {
     const meta = readCatalogMeta("course", { group: "dsa", codeLang: "rust", tone: "red", motif: "dots", badge: "hot", stats: { minutes: 0 }, default: "yes", faq: [{ q: "Q", a: "A" }] }, problems);
     expect(meta).toMatchObject({ group: "dsa", codeLang: null, tone: "pen", motif: "dots", badge: null, stats: { minutes: null }, default: false, faq: [{ q: "Q", a: "A" }] });
     expect(problems).toEqual([
-      "meta.codeLang: cpp, java, python, c or none",
+      "meta.codeLang: cpp, java, python, c, javascript or none",
       "meta.tone: pen, teal, coin, ai",
       "meta.badge: popular, new or none",
       "meta.stats.minutes: a whole number from 1 to 100000, or none",
@@ -156,7 +156,13 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       ["learn-cpp", "lang", "cpp", null, null],
       ["learn-java", "lang", "java", null, null],
       ["learn-python", "lang", "python", null, null],
+      ["learn-javascript", "lang", "javascript", null, null],
       ["sql", "sql", null, null, null],
+      ["maths-for-cp", "maths", null, null, null],
+      ["learn-numpy", "data", "python", null, null],
+      ["learn-pandas", "data", "python", null, null],
+      ["concurrency", "systems", null, null, null],
+      ["learn-shell", "systems", null, null, null],
     ]);
     expect(courses.filter((c) => (c.meta as { default: boolean }).default).map((c) => c.slug)).toEqual(["track-cpp"]);
     for (const c of courses) expect((c.source as { track: string }).track).toBe((c.source as { from: string | null }).from === null ? c.slug : "dsa-cp");

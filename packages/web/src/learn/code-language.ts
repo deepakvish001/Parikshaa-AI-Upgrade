@@ -6,8 +6,8 @@
  * problem workspace can use it without the courses and the curriculum.
  */
 
-export type CodeLang = "c" | "cpp" | "java" | "python";
-export const isCodeLang = (lang: unknown): lang is CodeLang => lang === "c" || lang === "cpp" || lang === "java" || lang === "python";
+export type CodeLang = "c" | "cpp" | "java" | "python" | "javascript";
+export const isCodeLang = (lang: unknown): lang is CodeLang => lang === "c" || lang === "cpp" || lang === "java" || lang === "python" || lang === "javascript";
 
 /** Where the learner's own code language is kept (Preferences, device-prefs.ts). */
 export const CODE_KEY = "parikshaa.learn.code";
@@ -44,7 +44,7 @@ const CODE_FENCES: Readonly<Record<string, string>> = { c: "c", cpp: "cpp", "c++
 /** A fence's code language, or null for anything else (`text`, `bash`, `sql`, none). */
 const codeOf = (tag: string): string | null => CODE_FENCES[tag.toLowerCase()] ?? null;
 /** A heading or a lead-in names a language: C++ by its name, C alone (not C++), Java as a word (so "JavaScript" does not). */
-const NAMES: Readonly<Record<CodeLang, RegExp>> = { c: /\bC\b(?!\+\+|#)/, cpp: /C\+\+/, java: /\bJava\b/, python: /\bPython\b/ };
+const NAMES: Readonly<Record<CodeLang, RegExp>> = { c: /\bC\b(?!\+\+|#)/, cpp: /C\+\+/, java: /\bJava\b/, python: /\bPython\b/, javascript: /\bJavaScript\b/ };
 /** The languages the lessons are written in, beside each other: what a course in `lang` leaves out. */
 const othersOf = (lang: CodeLang): readonly CodeLang[] => (["cpp", "java"] as const).filter((l) => l !== lang);
 
@@ -160,6 +160,7 @@ export function forLanguage(markdown: string, lang: CodeLang | null): string {
 const CODE_MARKS: Readonly<Record<CodeLang, RegExp>> = {
   cpp: /C\+\+|\bcout\b|\bcin\b|\bcerr\b|#include|\bstd::|\bvector\b|\bg\+\+/,
   c: /\bC\b(?!\+\+|#)|\bprintf\b|\bscanf\b|\bmalloc\b/,
+  javascript: /\bJavaScript\b|\bconsole\.log\b/,
   python: /\bPython\b|\bprint\(|\bdef \w/,
   java: /\bJava\b|\bSystem\.(?:out|err|in)\b|\bScanner\b|\bArrayList\b|\bHashMap\b|\bJVM\b/,
 };

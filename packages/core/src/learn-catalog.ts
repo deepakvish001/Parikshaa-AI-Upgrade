@@ -36,7 +36,7 @@ export const CATALOG_PARENTS: { readonly [K in CatalogKind]: readonly (CatalogKi
 export const SLUG_KINDS: readonly CatalogKind[] = ["hub", "roadmap", "course", "sheet"];
 export const CATALOG_SLUG = /^[a-z0-9][a-z0-9-]{0,40}$/;
 
-export const CODE_LANGS = ["cpp", "java", "python", "c"] as const;
+export const CODE_LANGS = ["cpp", "java", "python", "c", "javascript"] as const;
 export type CatalogCodeLang = (typeof CODE_LANGS)[number];
 /** A cover's colour: DESIGN-SYSTEM tokens only (tracks pen, language courses coin, DSA teal, CP ai). */
 export const COVER_TONES = ["pen", "teal", "coin", "ai"] as const;
@@ -813,6 +813,6 @@ export function sheetTier(item: { readonly tier: 1 | 2 | 3 | null; readonly diff
 
 /** A track-bound course's or sheet's code language from its slug, when the catalog has not loaded (launch.ts `langOfCourse`). */
 export function codeLangOfSlug(slug: string): CatalogCodeLang | null {
-  const m = /(?:^|-)(cpp|java|python)$|-(c)$/.exec(slug);
+  const m = /(?:^|-)(cpp|java|python|javascript)$|-(c)$/.exec(slug);
   return m === null ? null : ((m[1] ?? m[2]) as CatalogCodeLang);
 }

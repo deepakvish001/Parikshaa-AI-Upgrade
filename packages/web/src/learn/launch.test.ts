@@ -146,7 +146,7 @@ describe("the screens it offers", () => {
     expect(courseFromAddress("?track=dsa-cp&course=cpp")).toBe("cpp");
     expect(courseFromAddress("?course=dsa-java")).toBe("dsa-java");
     for (const bad of ["", "?course=", "?course=C%2B%2B", "?course=-cpp", `?course=${"a".repeat(42)}`]) expect(courseFromAddress(bad), bad).toBeNull();
-    expect([langOfCourse("cpp"), langOfCourse("track-java"), langOfCourse("cp-cpp"), langOfCourse("javascript"), langOfCourse("dsa"), langOfCourse(null)]).toEqual(["cpp", "java", "cpp", null, null, null]);
+    expect([langOfCourse("cpp"), langOfCourse("track-java"), langOfCourse("cp-cpp"), langOfCourse("learn-javascript"), langOfCourse("learn-c"), langOfCourse("dsa"), langOfCourse(null)]).toEqual(["cpp", "java", "cpp", "javascript", "c", null, null]);
   });
 
   it("keeps only the sheet and the course in a way back, never the staff flags the device keeps", () => {

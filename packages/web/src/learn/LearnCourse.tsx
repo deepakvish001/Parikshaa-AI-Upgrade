@@ -54,8 +54,8 @@ export const CS = {
 } as const satisfies Record<string, Tri>;
 
 /** The chips' names: the catalog's groups Learn knows, and the code languages. Any other group shows as the staff named it. */
-const GROUP_NAMES: Readonly<Record<string, Tri>> = { track: ["Full track"], lang: ["Language basics"], dsa: ["DSA"], cp: ["CP"], sql: ["SQL"], sheet: ["Sheets"] };
-const CODE_NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java: "Java", python: "Python" };
+const GROUP_NAMES: Readonly<Record<string, Tri>> = { track: ["Full track"], lang: ["Language basics"], dsa: ["DSA"], cp: ["CP"], sql: ["SQL"], maths: ["Maths"], data: ["Data with Python"], systems: ["Systems"], sheet: ["Sheets"] };
+const CODE_NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" };
 
 const COURSES_SCREEN = screenById("courses")!;
 

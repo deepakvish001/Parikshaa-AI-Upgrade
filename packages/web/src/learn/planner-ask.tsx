@@ -38,7 +38,7 @@ const DAYS = [
   [6, "Sat", "Saturday"],
   [0, "Sun", "Sunday"],
 ] as const;
-const LANG_WORD = { c: "C", cpp: "C++", java: "Java", python: "Python" } as const;
+const LANG_WORD = { c: "C", cpp: "C++", java: "Java", python: "Python", javascript: "JavaScript" } as const;
 const MINUTES = [15, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300, 360] as const;
 const LETTERS = 2_000;
 const FIRST = 6;

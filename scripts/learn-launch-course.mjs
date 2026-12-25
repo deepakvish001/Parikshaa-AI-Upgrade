@@ -55,7 +55,13 @@ const TRACK_COURSES = [
   ["learn-cpp", "lang", "cpp", "learn-cpp", "Learn C++ by solving", "Sawaal hal karke C++", "460 problems: the basics, classes, memory, templates and the whole STL.", "460 sawaal: neev, classes, memory, templates aur poora STL.", "coin", "dots", "C++ · STL"],
   ["learn-java", "lang", "java", "learn-java", "Learn Java by solving", "Sawaal hal karke Java", "470 problems: the basics, OOP, Collections, streams and threads.", "470 sawaal: neev, OOP, Collections, streams aur threads.", "coin", "waves", "Java · Collections"],
   ["learn-python", "lang", "python", "learn-python", "Learn Python by solving", "Sawaal hal karke Python", "420 problems: the basics, its data types, functions, classes and the standard library.", "420 sawaal: neev, data types, functions, classes aur standard library.", "coin", "grid", "Python"],
+  ["learn-javascript", "lang", "javascript", "learn-javascript", "Learn JavaScript by solving", "Sawaal hal karke JavaScript", "450 problems: the basics, closures, prototypes, promises and interview design.", "450 sawaal: neev, closures, prototypes, promises aur interview design.", "coin", "lines", "JavaScript"],
   ["sql", "sql", null, "sql", "SQL, from zero to the top", "SQL, zero se top tak", "220 problems: from your first SELECT to window functions and recursion.", "220 sawaal: pehle SELECT se window functions aur recursion tak.", "teal", "waves", "SQL"],
+  ["maths-for-cp", "maths", null, "maths-for-cp", "Maths for DSA and CP", "DSA aur CP ki maths", "640 problems: from digits and remainders to transforms and generating functions.", "640 sawaal: digits aur remainders se transforms aur generating functions tak.", "ai", "waves", "Maths"],
+  ["learn-numpy", "data", "python", "learn-numpy", "NumPy by solving", "Sawaal hal karke NumPy", "50 problems: arrays, masks, broadcasting, sums along an axis and linear algebra.", "50 sawaal: arrays, masks, broadcasting, axis par sums aur linear algebra.", "teal", "grid", "NumPy"],
+  ["learn-pandas", "data", "python", "learn-pandas", "Pandas by solving", "Sawaal hal karke pandas", "70 problems: tables, cleaning, groupby, merges, pivots and time series.", "70 sawaal: tables, cleaning, groupby, merges, pivots aur time series.", "teal", "dots", "Pandas"],
+  ["concurrency", "systems", null, "concurrency", "Concurrency by solving", "Sawaal hal karke concurrency", "60 problems: threads, locks, queues, pools and async code in Java, C++ and Python.", "60 sawaal: Java, C++ aur Python me threads, locks, queues, pools aur async code.", "pen", "lines", "Threads"],
+  ["learn-shell", "systems", null, "learn-shell", "Shell by solving", "Sawaal hal karke shell", "50 problems: commands, pipes, grep, sed, awk and scripts, in Bash.", "50 sawaal: commands, pipes, grep, sed, awk aur scripts, Bash me.", "pen", "dots", "Bash"],
 ];
 
 /** What Aaj and the bare /course follow while a device has opened no course (the catalog's default course). */
@@ -63,7 +69,7 @@ const DEFAULT_COURSE = "track-cpp";
 
 /** The roadmap's steps: [English title, Hinglish title, English line, Hinglish line, cards (course or sheet slugs)]. */
 const STEPS = [
-  ["Start with a language", "Ek bhasha se shuru karo", "C, C++, Java or Python from zero: programs, arrays, strings, and the language's own library.", "C, C++, Java ya Python shuru se: program, arrays, strings, aur bhasha ki apni library.", ["course:cpp", "course:java", "course:learn-c", "course:learn-cpp", "course:learn-java", "course:learn-python"]],
+  ["Start with a language", "Ek bhasha se shuru karo", "C, C++, Java, Python or JavaScript from zero: programs, arrays, strings, and the language's own library.", "C, C++, Java, Python ya JavaScript shuru se: program, arrays, strings, aur bhasha ki apni library.", ["course:cpp", "course:java", "course:learn-c", "course:learn-cpp", "course:learn-java", "course:learn-python", "course:learn-javascript"]],
   ["Learn DSA", "DSA seekho", "Array techniques to graphs and DP, then interview rounds.", "Array techniques se graphs aur DP, phir interview rounds.", ["course:dsa-cpp", "course:dsa-java", "sheet:dsa-cp"]],
   ["Compete", "Contest karo", "Codeforces 1300 to 2500, contest craft and ICPC.", "Codeforces 1300 se 2500, contest craft aur ICPC.", ["course:cp-cpp", "course:cp-java"]],
   ["Everything in one", "Sab ek saath", "All 14 stages in one course, in C++ or in Java.", "Saare 14 stage ek course me, C++ ya Java me.", ["course:track-cpp", "course:track-java"]],

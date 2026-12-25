@@ -3,7 +3,7 @@ import type { Family } from "./code-languages.ts";
 /**
  * A small highlighter for the code in learner Markdown: keywords, strings,
  * comments and numbers, in the languages Learn's content uses (C and C++,
- * Java, Python, JavaScript, SQL). Not CodeMirror (the editor's chunk is
+ * Java, Python, JavaScript, SQL, Bash). Not CodeMirror (the editor's chunk is
  * 240 KB): one pass over the text, no regular expression that can backtrack,
  * so a long or broken file costs its length. A language it does not know is
  * not highlighted at all (its family is null), rather than guessed at.
@@ -35,6 +35,9 @@ const KEYWORDS: Readonly<Record<Family, ReadonlySet<string>>> = {
   ),
   sql: words(
     "select from where and or not in is null as join inner left right outer full on group by order having limit offset distinct union all insert into values update set delete create table index primary key foreign references count sum avg min max case when then else end exists between like asc desc with over partition coalesce",
+  ),
+  sh: words(
+    "if then elif else fi for while until do done case esac in function return local declare readonly export unset shift break continue exit trap set read echo printf true false",
   ),
 };
 
@@ -80,14 +83,15 @@ export function highlight(code: string, kind: Family | null): Line[] {
   while (i < n) {
     const c = code[i]!;
     const next = code[i + 1];
-    if (kind !== "py" && kind !== "sql" && c === "/" && next === "/") take("com", lineEnd(i));
-    else if (kind !== "py" && c === "/" && next === "*") take("com", past("*/", i + 2));
-    else if ((kind === "py" && c === "#") || (kind === "sql" && c === "-" && next === "-")) take("com", lineEnd(i));
+    if (kind !== "py" && kind !== "sql" && kind !== "sh" && c === "/" && next === "/") take("com", lineEnd(i));
+    else if (kind !== "py" && kind !== "sh" && c === "/" && next === "*") take("com", past("*/", i + 2));
+    // Bash: a comment starts a word, so `$#` and `${#a}` are none.
+    else if ((kind === "py" && c === "#") || (kind === "sh" && c === "#" && (i === 0 || " \t\n;(".includes(code[i - 1]!))) || (kind === "sql" && c === "-" && next === "-")) take("com", lineEnd(i));
     else if (kind === "py" && (c === '"' || c === "'") && next === c && code[i + 2] === c) take("str", past(c.repeat(3), i + 3));
     else if (c === '"' || c === "'" || (kind === "js" && c === "`")) {
       // To the closing quote, past a backslash's character; a quote left open ends at its line (a template string may cross lines).
       let j = i + 1;
-      while (j < n && code[j] !== c && (code[j] !== "\n" || c === "`")) j += code[j] === "\\" && kind !== "sql" ? 2 : 1;
+      while (j < n && code[j] !== c && (code[j] !== "\n" || c === "`" || kind === "sh")) j += code[j] === "\\" && kind !== "sql" && !(kind === "sh" && c === "'") ? 2 : 1;
       take("str", Math.min(n, code[j] === c ? j + 1 : j));
     } else if (c >= "0" && c <= "9" && !isWord(code[i - 1])) {
       let j = i + 1;

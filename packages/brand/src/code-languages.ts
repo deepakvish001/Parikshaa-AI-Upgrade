@@ -5,7 +5,7 @@
  * chunk (code-view.tsx), loaded only where such code is drawn.
  */
 
-export type Family = "c" | "java" | "js" | "py" | "sql";
+export type Family = "c" | "java" | "js" | "py" | "sql" | "sh";
 
 const FAMILY: Readonly<Record<string, Family>> = {
   c: "c",
@@ -26,10 +26,12 @@ const FAMILY: Readonly<Record<string, Family>> = {
   mysql: "sql",
   postgresql: "sql",
   sqlite: "sql",
+  bash: "sh",
+  sh: "sh",
 };
 
 /** The language's name to show on a code tab: `cpp` is C++. */
-const NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", "c++": "C++", java: "Java", javascript: "JavaScript", js: "JavaScript", ts: "TypeScript", typescript: "TypeScript", python: "Python", py: "Python", sql: "SQL" };
+const NAMES: Readonly<Record<string, string>> = { c: "C", cpp: "C++", "c++": "C++", java: "Java", javascript: "JavaScript", js: "JavaScript", ts: "TypeScript", typescript: "TypeScript", python: "Python", py: "Python", sql: "SQL", bash: "Bash", sh: "Bash" };
 
 /** The family a fenced block's language belongs to, or null where the highlighter does not know it. */
 export function family(language: string): Family | null {
