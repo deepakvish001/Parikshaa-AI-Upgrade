@@ -2,7 +2,8 @@
 # perm:  random (default), sorted (no crossing), reversed (every pair crosses), nearly (sorted with a few
 #        random swaps), nearrev (reversed with a few random swaps).
 # qmode: random (default: |x - y| up to span), far (|x - y| close to span), same (about a third of the
-#        queries have x = y), adjacent (|x - y| = 1), mixed (x > y half of the time, a few x = y).
+#        queries have x = y), adjacent (|x - y| = 1), mixed (x > y half of the time, a few x = y),
+#        repeat (the same three pairs again and again, in both directions: each swap must really be applied).
 # The sum of |x - y| over all queries is kept at most 10^7 (span is cut down to 10^7 // q if needed).
 import random
 import sys
@@ -27,7 +28,18 @@ if perm in ("nearly", "nearrev"):
 span = max(0, min(span, n - 1, LIMIT // q))
 lines = [f"{n} {q}", " ".join(map(str, p))]
 total = 0
+repeats = []
+if qmode == "repeat":
+    for _ in range(3):
+        d = rng.randint(span - span // 10, span)
+        x = rng.randint(1, n - d)
+        repeats.append((x, x + d))
 for _ in range(q):
+    if repeats:
+        x, y = rng.choice(repeats)
+        total += y - x
+        lines.append(f"{x} {y}" if rng.random() < 0.5 else f"{y} {x}")
+        continue
     if qmode == "adjacent" and n > 1:
         d = 1
     elif qmode == "far":
