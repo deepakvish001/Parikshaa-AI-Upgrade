@@ -28,7 +28,7 @@ Patthar 5, -1, 4 lo. 1 ka jump 5 second me patthar 1 par le jata hai. Wahan se 3
 
 ### Brute force
 
-Har jump sequence try karo. Har extra patthar par sequences karib do guna ho jaati hain, to 100000 patthar ke liye ye nahi chalega.
+Har jump sequence try karo. Har extra patthar par sequences karib 1.4 guna ho jaati hain, to 100000 patthar ke liye ye nahi chalega.
 
 ### Optimal
 

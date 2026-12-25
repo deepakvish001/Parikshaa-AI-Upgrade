@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n = ints(1, 1, 6 * 10**4)[0]
+n = ints(1, 1, 9 * 10**4)[0]
 for _ in range(n):
     d, D, m = ints(3, 0, 10**9)
     need(1 <= d <= 10**4 and D >= 1 and m in (0, 1), "out of range")

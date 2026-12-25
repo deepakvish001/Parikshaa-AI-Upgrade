@@ -10,7 +10,7 @@ int plan_orders(int n, Order* a, long long* total) {
     return 0;
 }
 
-Order orders[60005];
+Order orders[90005];
 
 int main(void) {
     // read the input, solve, print

@@ -23,7 +23,7 @@ The four form a line with values 5, 5, 1, 5. Persons 1, 2 and 4 give 15. Adding 
 
 ### Example 1: a short line
 
-Take a line of three, all worth 10. Person 3 has out 0 and alone 10. Person 2 has out 10, alone 10 and pair 20. Person 1 is the head: out 20, alone 20, and pair 10 + 0 + (10 - 10) = 20. The answer is 20.
+Take a line of three, all worth 10. Person 3 has out 0 and alone 10. Person 2 has out 10, alone 10 and pair 20. Person 1 is the head: out 20, alone 10 + 10 = 20, and pair 20 + (10 - 10) = 20. The answer is 20.
 
 **Why this example?** It shows that the chain of three, worth 30, is never counted.
 

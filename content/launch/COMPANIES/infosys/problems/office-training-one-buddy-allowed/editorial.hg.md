@@ -23,7 +23,7 @@ Chaar log ek line me hain, values 5, 5, 1, 5. Person 1, 2 aur 4 se 15 milta hai.
 
 ### Example 1: ek chhoti line
 
-Teen ki line lo, sab 10 ke. Person 3: out 0, alone 10. Person 2: out 10, alone 10, pair 20. Person 1 head hai: out 20, alone 20, aur pair 10 + 0 + (10 - 10) = 20. Jawab 20 hai.
+Teen ki line lo, sab 10 ke. Person 3: out 0, alone 10. Person 2: out 10, alone 10, pair 20. Person 1 head hai: out 20, alone 10 + 10 = 20, aur pair 20 + (10 - 10) = 20. Jawab 20 hai.
 
 **Kyun ye example?** Dikhta hai ki teen ki chain, jiski value 30 hoti, kabhi nahi ginti.
 
