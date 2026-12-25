@@ -1,0 +1,738 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fair-lanes-gold-silver-turns",
+  "version": 1,
+  "title": "Gold lane, silver lane",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "dsu"
+    ],
+    "patterns": [
+      "eulerian-circuit",
+      "alternating-colours",
+      "pairing-at-vertex",
+      "merge-closed-trails"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a procession through the lanes of a jewellery fair with our own numbers and tests; closed walks that alternate between two edge colours are a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines describes one lane: two stall numbers and the letter `G` or `S`.",
+  "output_format": "Print the `m` lane numbers in walking order, separated by spaces. If there is no procession, print `-1`.",
+  "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ m ≤ 50000`\n- `1 ≤ u, v ≤ n, u ≠ v`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "at most n"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "at most n"
+    },
+    {
+      "name": "colour",
+      "type": "char",
+      "min": 71,
+      "max": 83
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A stall with no lane does not matter. If there is no procession, print -1.",
+    "no_answer": "Print -1 when no order of all the lanes obeys the three rules.",
+    "multiple_answers": "Any valid order is accepted, with any starting stall."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-merges-the-walks.py"
+      },
+      "expect": "WA",
+      "why": "Pairs the lanes at every stall but never swaps partners, so it gives up when the pairs form more than one closed walk."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-that-lanes-must-connect.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the colour counts, so with two separate groups of lanes it prints one group's walk and stops."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-swaps-inside-one-walk.cpp"
+      },
+      "expect": "WA",
+      "why": "Swaps partners at a stall even when the two ties are already in the same walk, which cuts that walk in two."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-until-stuck.py"
+      },
+      "expect": "WA",
+      "why": "Walks greedily to any unused lane of the other colour and stops when stuck, which misses lanes of side loops."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-relabel-by-walking.py"
+      },
+      "expect": "TLE",
+      "why": "After every merge it walks the whole merged walk to give its lanes one label, which is quadratic when many small walks meet at one stall."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n1 2 G\n2 3 S\n3 2 G\n2 1 S\n",
+          "expected": "1 2 3 4\n",
+          "explanation": "From stall 1 take lane 1 (gold) to 2, lane 2 (silver) to 3, lane 3 (gold) back to 2 and lane 4 (silver) home to 1."
+        },
+        {
+          "input": "3 4\n1 2 G\n2 3 S\n3 1 G\n1 3 S\n",
+          "expected": "-1\n",
+          "explanation": "Stall 1 has two gold lanes and one silver lane, so it cannot use them in turns."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 G\n",
+          "note": "one lane"
+        },
+        {
+          "input": "2 2\n1 2 G\n1 2 S\n",
+          "note": "two lanes side by side"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2 G\n1 2 G\n",
+          "note": "two gold lanes between two stalls"
+        },
+        {
+          "input": "50000 2\n49999 50000 S\n50000 49999 G\n",
+          "note": "the largest stall numbers, most stalls empty"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2 G\n1 2 S\n3 4 G\n3 4 S\n",
+          "note": "balanced colours but two separate groups"
+        },
+        {
+          "input": "3 4\n1 2 G\n2 1 S\n2 3 G\n3 2 S\n",
+          "note": "two loops meeting at one stall"
+        },
+        {
+          "input": "3 3\n1 2 G\n2 3 S\n3 1 G\n",
+          "note": "a triangle cannot alternate"
+        },
+        {
+          "input": "4 6\n1 2 G\n1 2 S\n1 3 G\n1 3 S\n1 4 G\n1 4 S\n",
+          "note": "three small loops on one hub"
+        },
+        {
+          "input": "5 6\n1 2 G\n2 3 S\n3 4 G\n4 1 S\n3 5 G\n3 5 S\n",
+          "note": "a square with a loop on the far corner"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2 G\n2 3 G\n3 4 S\n4 1 S\n",
+          "note": "an even cycle with a wrong colour order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "joined",
+          3,
+          4
+        ],
+        [
+          2,
+          "joined",
+          4,
+          6
+        ],
+        [
+          3,
+          "joined",
+          4,
+          8
+        ],
+        [
+          4,
+          "joined",
+          5,
+          8
+        ],
+        [
+          5,
+          "joined",
+          5,
+          10
+        ],
+        [
+          6,
+          "joined",
+          6,
+          10
+        ],
+        [
+          7,
+          "joined",
+          3,
+          10
+        ],
+        [
+          8,
+          "joined",
+          7,
+          12
+        ],
+        [
+          9,
+          "apart",
+          6,
+          8
+        ],
+        [
+          10,
+          "apart",
+          8,
+          8
+        ],
+        [
+          11,
+          "swap",
+          4,
+          6
+        ],
+        [
+          12,
+          "swap",
+          5,
+          8
+        ],
+        [
+          13,
+          "odd",
+          4,
+          8
+        ],
+        [
+          14,
+          "extra",
+          5,
+          6
+        ],
+        [
+          15,
+          "extra",
+          4,
+          8
+        ],
+        [
+          16,
+          "random",
+          3,
+          6
+        ],
+        [
+          17,
+          "random",
+          4,
+          8
+        ],
+        [
+          18,
+          "random",
+          3,
+          4
+        ],
+        [
+          19,
+          "flower",
+          8
+        ],
+        [
+          20,
+          "chain",
+          8
+        ],
+        [
+          21,
+          "squares",
+          8
+        ],
+        [
+          22,
+          "two",
+          6
+        ],
+        [
+          23,
+          "two",
+          7
+        ],
+        [
+          24,
+          "long",
+          8
+        ],
+        [
+          25,
+          "broken",
+          10
+        ],
+        [
+          26,
+          "joined",
+          8,
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "joined",
+          20000,
+          50000
+        ],
+        [
+          32,
+          "joined",
+          100,
+          50000
+        ],
+        [
+          33,
+          "joined",
+          50000,
+          49000
+        ],
+        [
+          34,
+          "random",
+          50000,
+          50000
+        ],
+        [
+          35,
+          "extra",
+          30000,
+          40000
+        ],
+        [
+          36,
+          "apart",
+          20000,
+          40000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "flower",
+          50000
+        ],
+        [
+          42,
+          "flower",
+          50000
+        ],
+        [
+          43,
+          "squares",
+          50000
+        ],
+        [
+          44,
+          "chain",
+          49998
+        ],
+        [
+          45,
+          "long",
+          49998
+        ],
+        [
+          46,
+          "broken",
+          49000
+        ],
+        [
+          47,
+          "two",
+          50000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every time the procession passes through a stall it uses one gold and one silver lane there. What must be true at every stall?",
+    "At each stall, tie each gold lane to a silver lane. Following the ties already gives closed walks that change colour. The trouble is only that there may be several of them.",
+    "If two different walks both pass one stall, swap the silver partners of the two ties there: the two walks become one. Track which walk a lane is in with a DSU."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m!)",
+      "space": "O(m)",
+      "summary": "Start from lane 1 and try every way to continue with an unused lane of the other colour, backtracking when stuck."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) α(m))",
+      "space": "O(n + m)",
+      "summary": "Every stall needs as many gold as silver lanes. Pair them at each stall, swap partners to merge closed walks that meet, and check that one walk is left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fair-lanes-gold-silver-turns-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Lane ends are tied at each stall and the closed walk is then read lane by lane.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "g",
+          "t",
+          "walks",
+          "order",
+          "end",
+          "leader"
+        ],
+        "steps": {
+          "tie": {
+            "caption": "At stall {s} a gold lane end and a silver lane end are tied together.",
+            "focus": {
+              "layer": "leader",
+              "at": "0"
+            }
+          },
+          "swap": {
+            "caption": "Two walks meet at stall {s}; swapping partners joins them, leaving {walks}.",
+            "focus": {
+              "layer": "leader",
+              "at": "0"
+            }
+          },
+          "step": {
+            "caption": "The lane of this end is walked next; so far {len(order)} lanes.",
+            "focus": {
+              "layer": "order",
+              "at": "len(order)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "All lanes are walked once and the carpet colour changes at every step."
+        },
+        "view": [
+          {
+            "id": "leader",
+            "layer": "array",
+            "label": "the DSU parent of each lane",
+            "value": "leader"
+          },
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "lane numbers walked so far",
+            "value": "order"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "walks"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find a closed walk over every edge that alternates between two colours?",
+    "back": "Each vertex needs equal colour counts. Pair the colours at each vertex, then swap partners to merge walks meeting at a vertex (DSU). One walk must remain."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "earliest-and-latest-gate-turn",
+    "ant-nest-least-late-room",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sona gali, chandi gali",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek ek gali batati hai: do stall numbers aur akshar `G` ya `S`.",
+      "output_format": "`m` galiyon ke numbers chalne ke kram me, space se alag karke print karo. Juloos na ho to `-1` print karo.",
+      "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ m ≤ 50000`\n- `1 ≤ u, v ≤ n, u ≠ v`",
+      "statement_rules": {
+        "output_when_empty": "Jis stall par koi gali nahi, usse fark nahi padta. Juloos na ho to -1 print karo.",
+        "no_answer": "Jab galiyon ka koi kram teeno niyam na maane, to -1 print karo.",
+        "multiple_answers": "Koi bhi sahi kram accept hota hai, kisi bhi stall se shuru."
+      },
+      "hints": [
+        "Juloos jab bhi kisi stall se guzarta hai, wahan ek sunehri aur ek chandi wali gali use karta hai. Har stall par kya sach hona chahiye?",
+        "Har stall par har sunehri gali ko ek chandi wali gali se baandho. Bandhano ko follow karne se hi rang badalne wale band raaste mil jaate hain. Dikkat bas ye hai ki wo kai ho sakte hain.",
+        "Agar do alag raaste ek hi stall se guzarte hain, to wahan ke do bandhano ke chandi saathi aapas me badlo: dono raaste ek ho jaate hain. Kaun si gali kis raaste me hai, DSU se rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gali 1 se shuru karke doosre rang ki har bachi gali try karo aur atakne par peeche lauto."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stall par sunehri aur chandi galiyan barabar chahiye. Unhe jodiyon me baandho, milne wale band raaste partner badalkar jodo, aur check karo ki ek hi raasta bacha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stall 1 se gali 1 (sunehri) se 2, gali 2 (chandi) se 3, gali 3 (sunehri) se wapas 2 aur gali 4 (chandi) se 1 par ghar."
+            },
+            {
+              "explanation": "Stall 1 par do sunehri aur ek chandi wali gali hai, to unhe baari baari use nahi kar sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fair-lanes-gold-silver-turns-run",
+          "alt": "Pehla sample. Har stall par gali ke sire baandhe jaate hain, phir band raasta gali gali padha jaata hai.",
+          "data": {
+            "steps": {
+              "tie": {
+                "caption": "Stall {s} par ek sunehra aur ek chandi wala sira baandha jaata hai."
+              },
+              "swap": {
+                "caption": "Stall {s} par do raaste milte hain; partner badalne se wo jud jaate hain, ab {walks} bache."
+              },
+              "step": {
+                "caption": "Is sire wali gali agli chali jaati hai; ab tak {len(order)} galiyan."
+              }
+            },
+            "end": {
+              "caption": "Saari galiyan ek baar chali gayin aur har kadam par kaaleen ka rang badla."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har edge par ek baar chalne wala, do rang baari baari lene wala band raasta kaise nikaalein?",
+        "back": "Har vertex par dono rang barabar chahiye. Rangon ko jodiyon me baandho, phir milne wale raaste partner badalkar jodo (DSU). Ek hi raasta bachna chahiye."
+      }
+    }
+  }
+}

@@ -1,0 +1,768 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fair-lamps-rim-through-pillar",
+  "version": 1,
+  "title": "Lamps that touch the pillar",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "geometry",
+      "data-structures"
+    ],
+    "patterns": [
+      "inversion-to-half-plane",
+      "segment-tree-on-time",
+      "convex-hull",
+      "extreme-point-query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of lamps at a jewellery fair with our own numbers and tests; turning circles through one point into straight-line conditions and keeping a changing set of points on a segment tree over time are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines is one event: `+ x y`, `- i` or `? x y`.",
+  "output_format": "For every `?` event print one line: `YES` if the point is lit and `NO` if it is dark.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `-10^5 ≤ x, y ≤ 10^5`\n- A lamp is never hung above `(0, 0)`. Several lamps may hang above the same point.\n- Every `- i` names a `+` event before it whose lamp is still hanging.\n- There is at least one `?` event.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no lamp is hanging, every point is dark, so print NO."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-every-lamp.py"
+      },
+      "expect": "TLE",
+      "why": "Tests every hanging lamp for every question, about 600 million tests when half the events hang lamps and half ask about dark points."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-upper-hull.py"
+      },
+      "expect": "WA",
+      "why": "Uses the upper side of the hull for every question, but a point below the pillar needs the lower side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rim-counted-dark.py"
+      },
+      "expect": "WA",
+      "why": "Uses a strict comparison, so a point exactly on the rim of a disc is called dark."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-takes-lamps-down.py"
+      },
+      "expect": "WA",
+      "why": "Forgets to end the interval of a lamp, so a lamp that was taken down still lights."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-bounding-box-corners.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps only the smallest and largest centre in the sorted order of each node, as if the best lamp were always one of those two."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n+ 2 0\n+ 0 -3\n? 4 0\n? 3 3\n- 1\n? 0 -6\n",
+          "expected": "YES\nNO\nYES\n",
+          "explanation": "The point (4, 0) is on the rim of the first lamp's disc. The point (3, 3) is outside both discs. After the first lamp is taken down, (0, -6) is still on the rim of the second disc."
+        },
+        {
+          "input": "5\n? 0 0\n+ -1 1\n? 0 0\n- 2\n? -1 1\n",
+          "expected": "NO\nYES\nNO\n",
+          "explanation": "Before any lamp is hung everything is dark. The pillar is on the rim of every disc. After the only lamp is gone, its own centre is dark too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n? 0 0\n",
+          "note": "one question, no lamps"
+        },
+        {
+          "input": "2\n+ 1 1\n? 1 1\n",
+          "note": "one lamp and its own centre"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n+ 50000 50000\n? 100000 100000\n? 100000 99999\n? 100000 100000\n",
+          "note": "largest coordinates, exactly on the rim"
+        },
+        {
+          "input": "4\n+ -100000 -100000\n? -100000 -100000\n? 100000 100000\n? 1 -1\n",
+          "note": "smallest coordinates and both signs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n+ 3 0\n+ 3 5\n+ -2 1\n? 6 0\n? -4 0\n? 7 0\n",
+          "note": "questions on the horizontal axis with several lamps above one x"
+        },
+        {
+          "input": "6\n+ 0 5\n+ 4 -4\n+ -4 -4\n+ 0 -1\n? 0 -2\n? 4 -9\n",
+          "note": "only a lower side lamp can light the point below"
+        },
+        {
+          "input": "6\n+ 2 2\n+ 2 2\n- 1\n? 4 4\n- 2\n? 4 4\n",
+          "note": "two lamps above one point, one is removed"
+        },
+        {
+          "input": "7\n+ 1 1\n+ 2 2\n+ 3 3\n? 6 6\n? 7 6\n- 3\n? 6 6\n",
+          "note": "lamps in one line"
+        },
+        {
+          "input": "5\n+ 5 0\n- 1\n? 5 0\n+ 0 5\n? 5 0\n",
+          "note": "a lamp hung and removed at once"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n? 1 1\n? -1 -1\n? 100000 -100000\n? 0 1\n",
+          "note": "every question is dark"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mixed",
+          3
+        ],
+        [
+          2,
+          8,
+          "mixed",
+          3
+        ],
+        [
+          3,
+          10,
+          "rim",
+          3
+        ],
+        [
+          4,
+          12,
+          "rim",
+          4
+        ],
+        [
+          5,
+          14,
+          "churn",
+          3
+        ],
+        [
+          6,
+          16,
+          "mixed",
+          4
+        ],
+        [
+          7,
+          20,
+          "rim",
+          5
+        ],
+        [
+          8,
+          24,
+          "churn",
+          5
+        ],
+        [
+          9,
+          30,
+          "mixed",
+          3
+        ],
+        [
+          10,
+          30,
+          "rim",
+          2
+        ],
+        [
+          11,
+          40,
+          "mixed",
+          6
+        ],
+        [
+          12,
+          40,
+          "rim",
+          10
+        ],
+        [
+          13,
+          40,
+          "churn",
+          2
+        ],
+        [
+          14,
+          50,
+          "gone",
+          4
+        ],
+        [
+          15,
+          50,
+          "rim",
+          1
+        ],
+        [
+          16,
+          60,
+          "mixed",
+          2
+        ],
+        [
+          17,
+          60,
+          "rim",
+          6
+        ],
+        [
+          18,
+          60,
+          "churn",
+          100000
+        ],
+        [
+          19,
+          80,
+          "mixed",
+          100000
+        ],
+        [
+          20,
+          80,
+          "rim",
+          100000
+        ],
+        [
+          21,
+          80,
+          "gone",
+          100000
+        ],
+        [
+          22,
+          100,
+          "ring",
+          1
+        ],
+        [
+          23,
+          100,
+          "lower",
+          1
+        ],
+        [
+          24,
+          100,
+          "upper",
+          1
+        ],
+        [
+          25,
+          100,
+          "far",
+          1
+        ],
+        [
+          26,
+          120,
+          "rim",
+          3
+        ],
+        [
+          27,
+          120,
+          "mixed",
+          8
+        ],
+        [
+          28,
+          150,
+          "rim",
+          7
+        ],
+        [
+          29,
+          150,
+          "gone",
+          3
+        ],
+        [
+          30,
+          200,
+          "ring",
+          1
+        ],
+        [
+          31,
+          200,
+          "lower",
+          1
+        ],
+        [
+          32,
+          200,
+          "rim",
+          20
+        ],
+        [
+          33,
+          200,
+          "mixed",
+          5
+        ],
+        [
+          34,
+          200,
+          "churn",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "mixed",
+          100000
+        ],
+        [
+          42,
+          50000,
+          "rim",
+          100000
+        ],
+        [
+          43,
+          50000,
+          "churn",
+          100000
+        ],
+        [
+          44,
+          50000,
+          "mixed",
+          20
+        ],
+        [
+          45,
+          50000,
+          "rim",
+          3
+        ],
+        [
+          46,
+          30000,
+          "gone",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "far",
+          1
+        ],
+        [
+          52,
+          50000,
+          "far",
+          1
+        ],
+        [
+          53,
+          50000,
+          "ring",
+          1
+        ],
+        [
+          54,
+          50000,
+          "lower",
+          1
+        ],
+        [
+          55,
+          50000,
+          "upper",
+          1
+        ],
+        [
+          56,
+          50000,
+          "gone",
+          100000
+        ],
+        [
+          57,
+          50000,
+          "rim",
+          100000
+        ],
+        [
+          58,
+          49999,
+          "ring",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write \"distance from `(px, py)` to the lamp's centre is at most the radius\" with squares and simplify. Which squares cancel?",
+    "What is left is `px*px + py*py ≤ 2*(px*cx + py*cy)`. So you only need the largest value of `px*cx + py*cy` over the hanging centres, and that is reached on the convex hull.",
+    "Every lamp hangs during one interval of events. Put its centre on the nodes of a segment tree over events, build a hull in every node, and for a question binary search the hulls on the path to its leaf."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Keep the set of hanging lamps and, for every question, test each of them with integer squares."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n log n)",
+      "summary": "The disc condition becomes a dot product test, so each question asks for the largest dot product over the hanging centres. A segment tree over time stores a convex hull per node, and each hull is binary searched."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fair-lamps-rim-through-pillar-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two lamps are placed on the time tree, then the three questions are answered: lit, dark, lit.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "i",
+          "end",
+          "answers",
+          "cx",
+          "cy"
+        ],
+        "steps": {
+          "lamp": {
+            "caption": "The lamp of event {i+1} hangs above ({cx}, {cy}) until event {end[i]+1}; its centre goes on the tree nodes of that time.",
+            "focus": {
+              "layer": "end",
+              "at": "i"
+            }
+          },
+          "ask": {
+            "caption": "Event {i+1} asks about a point; the hulls on its path give the answer {answers[len(answers)-1]}.",
+            "focus": {
+              "layer": "end",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Every question has its answer, using only the lamps hanging at that moment."
+        },
+        "view": [
+          {
+            "id": "end",
+            "layer": "array",
+            "label": "the event index at which each lamp comes down",
+            "value": "end"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every disc passes through one fixed point O. How does \"is P inside some disc\" become easier?",
+    "back": "Take O as origin: P is inside the disc with centre C when |P|² ≤ 2 P·C. So maximise the dot product over the centres: a convex hull query. With removals, use a segment tree over time."
+  },
+  "related": [
+    "p-pairs-closest-heights",
+    "when-towers-lose-control-room",
+    "handshakes-big",
+    "torches-for-night-patrol"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khambe ko chhoone wale lamp",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me ek event hai: `+ x y`, `- i` ya `? x y`.",
+      "output_format": "Har `?` event ke liye ek line print karo: point roshan ho to `YES`, andhera ho to `NO`.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `-10^5 ≤ x, y ≤ 10^5`\n- Koi lamp `(0, 0)` ke upar nahi latakta. Ek hi point ke upar kai lamp ho sakte hain.\n- Har `- i` apne se pehle wale aise `+` event ka naam leta hai jiska lamp abhi latka hai.\n- Kam se kam ek `?` event hai.",
+      "statement_rules": {
+        "output_when_empty": "Jab koi lamp latka na ho to har point andhera hai, to NO print karo."
+      },
+      "hints": [
+        "\"`(px, py)` se lamp ke centre ki doori radius se badi nahi\" ko squares me likho aur simplify karo. Kaun se squares cut jaate hain?",
+        "Bachta hai `px*px + py*py ≤ 2*(px*cx + py*cy)`. Yaani sirf latke centres par `px*cx + py*cy` ki sabse badi value chahiye, aur wo convex hull par milti hai.",
+        "Har lamp events ke ek interval tak latakta hai. Uska centre events par bane segment tree ke nodes me daalo, har node me hull banao, aur sawaal ke liye uske leaf tak ke raaste ke hulls par binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Latke lamps ka set rakho aur har sawaal par har lamp ko integer squares se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Disc wali shart dot product test ban jaati hai, to har sawaal latke centres par sabse bada dot product poochta hai. Time par bana segment tree har node me convex hull rakhta hai, aur har hull par binary search hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Point (4, 0) pehle lamp ki disc ke kinare par hai. Point (3, 3) dono disc ke bahar hai. Pehla lamp utarne ke baad bhi (0, -6) doosri disc ke kinare par hai."
+            },
+            {
+              "explanation": "Lamp latakne se pehle sab andhera hai. Khamba har disc ke kinare par hai. Akela lamp hatne ke baad uska apna centre bhi andhera hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fair-lamps-rim-through-pillar-run",
+          "alt": "Pehla sample. Do lamp time wale tree par rakhe jaate hain, phir teen sawaalon ke jawab: roshan, andhera, roshan.",
+          "data": {
+            "steps": {
+              "lamp": {
+                "caption": "Event {i+1} wala lamp ({cx}, {cy}) ke upar event {end[i]+1} tak latka hai; uska centre us time ke tree nodes me jaata hai."
+              },
+              "ask": {
+                "caption": "Event {i+1} ek point poochta hai; uske raaste ke hulls jawab {answers[len(answers)-1]} dete hain."
+              }
+            },
+            "end": {
+              "caption": "Har sawaal ka jawab us waqt latke lamps se mil gaya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har disc ek tay point O se guzarti hai. \"P kisi disc ke andar hai\" aasaan kaise banega?",
+        "back": "O ko origin lo: P centre C wali disc me hai jab |P|² ≤ 2 P·C. To centres par dot product maximise karo: convex hull query. Removal ho to time par segment tree."
+      }
+    }
+  }
+}

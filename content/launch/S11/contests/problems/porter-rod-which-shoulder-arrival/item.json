@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "porter-rod-which-shoulder-arrival",
+  "version": 1,
+  "title": "Which shoulder at the door",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "trees"
+    ],
+    "patterns": [
+      "biconnected-components",
+      "block-cut-tree",
+      "bipartite-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a porter in a river port with our own tests; the parity of simple paths seen through blocks of a graph is classic theory, used here for every junction at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has two integers `a` and `b`, the ends of one lane.",
+  "output_format": "Print one string of `n` letters, each `L`, `R` or `B`. Letter `i` is for junction `i`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `n - 1 ≤ m ≤ 60000`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- No two lanes join the same pair of junctions, and all junctions are connected.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one junction and no lane, print L.",
+    "ties": "There is nothing to choose between: each junction has exactly one correct letter."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-not-routes.py"
+      },
+      "expect": "WA",
+      "why": "Searches the states (junction, parity), which also allows walks that pass a junction twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-own-block.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at the last piece before a junction and forgets the free choice made in an earlier piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-odd-loop-frees-all.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives every junction except the jetty both letters as soon as any piece of the port has an odd loop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bridges-only-pieces.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the port only at bridges, so two loops that share one junction are treated as one piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-route.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every route without repeats, which grows exponentially when there are many loops."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n1 2\n2 3\n3 4\n4 2\n4 5\n",
+          "expected": "LRBBB\n",
+          "explanation": "Junction 2 has one route, of 1 lane. Junction 3 can be reached by `1-2-3` (left) or `1-2-4-3` (right). The same choice works for 4 and then for 5."
+        },
+        {
+          "input": "6 6\n1 2\n2 3\n3 4\n4 1\n1 5\n5 6\n",
+          "expected": "LRLRRL\n",
+          "explanation": "The loop `1-2-3-4` has 4 lanes, so both ways round reach each of its junctions with the same parity. Junctions 5 and 6 have one route each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "the jetty alone"
+        },
+        {
+          "input": "2 1\n2 1\n",
+          "note": "one lane"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2\n2 3\n3 1\n",
+          "note": "one triangle"
+        },
+        {
+          "input": "3 2\n1 3\n3 2\n",
+          "note": "a path of three"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 2\n2 3\n2 4\n4 5\n5 2\n",
+          "note": "an odd loop hangs at junction 2 but no route can use it for junction 3"
+        },
+        {
+          "input": "6 7\n1 2\n2 3\n3 4\n4 1\n1 5\n5 6\n6 1\n",
+          "note": "two loops share the jetty"
+        },
+        {
+          "input": "5 5\n1 2\n2 3\n3 4\n4 5\n5 3\n",
+          "note": "the odd loop is beyond the junction asked"
+        },
+        {
+          "input": "4 5\n1 2\n2 3\n3 4\n4 1\n2 4\n",
+          "note": "an even loop with a chord makes triangles"
+        },
+        {
+          "input": "6 7\n1 2\n2 3\n3 1\n3 4\n4 5\n5 6\n6 3\n",
+          "note": "a square behind a triangle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 6\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n",
+          "note": "every junction except the jetty is free"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          24,
+          8,
+          "random"
+        ],
+        [
+          1,
+          5,
+          "random"
+        ],
+        [
+          2,
+          7,
+          "random"
+        ],
+        [
+          3,
+          8,
+          "random"
+        ],
+        [
+          4,
+          9,
+          "dense"
+        ],
+        [
+          5,
+          9,
+          "tree"
+        ],
+        [
+          6,
+          9,
+          "loops"
+        ],
+        [
+          7,
+          10,
+          "loops"
+        ],
+        [
+          8,
+          10,
+          "chain"
+        ],
+        [
+          9,
+          10,
+          "petals"
+        ],
+        [
+          10,
+          9,
+          "bipartite"
+        ],
+        [
+          11,
+          8,
+          "ladder"
+        ],
+        [
+          12,
+          9,
+          "ladder"
+        ],
+        [
+          13,
+          7,
+          "cycle"
+        ],
+        [
+          14,
+          8,
+          "cycle"
+        ],
+        [
+          15,
+          9,
+          "oddfirst"
+        ],
+        [
+          16,
+          10,
+          "oddlast"
+        ],
+        [
+          17,
+          10,
+          "evenchain"
+        ],
+        [
+          18,
+          9,
+          "random"
+        ],
+        [
+          19,
+          10,
+          "loops"
+        ],
+        [
+          20,
+          10,
+          "chain"
+        ],
+        [
+          21,
+          10,
+          "petals"
+        ],
+        [
+          22,
+          6,
+          "dense"
+        ],
+        [
+          23,
+          9,
+          "loops"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          40000,
+          "loops"
+        ],
+        [
+          33,
+          50000,
+          "bipartite"
+        ],
+        [
+          34,
+          44000,
+          "chain"
+        ],
+        [
+          35,
+          30000,
+          "dense"
+        ],
+        [
+          36,
+          50000,
+          "tree"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "path"
+        ],
+        [
+          42,
+          49999,
+          "cycle"
+        ],
+        [
+          43,
+          40000,
+          "ladder"
+        ],
+        [
+          44,
+          45000,
+          "oddfirst"
+        ],
+        [
+          45,
+          45000,
+          "oddlast"
+        ],
+        [
+          46,
+          40000,
+          "petals"
+        ],
+        [
+          47,
+          45000,
+          "evenchain"
+        ],
+        [
+          48,
+          30000,
+          "dense"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A loop of odd length somewhere in the port is not enough. The porter must be able to go into it and come out without repeating a junction.",
+    "Cut the port into pieces that stay connected even if any one junction is closed. Every route to a junction goes through the same pieces in the same order.",
+    "A piece gives a free choice exactly when it cannot be coloured with two colours. A junction is `B` if any piece on its way from the jetty is like that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "O(n + m)",
+      "summary": "Try every route that does not repeat a junction, and note the parity of its length at its end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Find the biconnected components with one DFS. A component with an odd cycle gives both parities to every junction beyond its entry, so pass that flag down from the jetty."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "porter-rod-which-shoulder-arri-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Junction 2 is behind a single lane. The triangle gives junctions 3 and 4 both letters, and junction 5 behind it too.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "top",
+          "bad",
+          "free",
+          "odd"
+        ],
+        "steps": {
+          "pass": {
+            "caption": "Junction {x} is entered through a piece whose first junction is {top}. Both shoulders possible: {free[x]}.",
+            "focus": {
+              "layer": "free",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the flag spreads from the odd loop to everything behind it."
+        },
+        "view": [
+          {
+            "id": "free",
+            "layer": "array",
+            "label": "1 means both shoulders are possible (index 0 is not used)",
+            "value": "free"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "top",
+              "bad"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Between two vertices, when do simple paths of both parities exist?",
+    "back": "Cut the graph into biconnected components. Both parities exist exactly when some component on the way is not bipartite. One DFS, O(n + m)."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "headworks-site-with-least-relining",
+    "longest-test-route-one-old-cable",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Darwaze par rod kis kandhe par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me do integers `a` aur `b` hain, ek gali ke dono sire.",
+      "output_format": "`n` letters ki ek string print karo, har letter `L`, `R` ya `B`. Letter `i` junction `i` ke liye hai.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `n - 1 ≤ m ≤ 60000`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- Do galiyan ek hi jode ko nahi jodti, aur saare junctions connected hain.",
+      "statement_rules": {
+        "output_when_empty": "Ek junction ho aur koi gali na ho to L print karo.",
+        "ties": "Chunne wali koi baat nahi: har junction ka theek ek sahi letter hai."
+      },
+      "hints": [
+        "Port me kahin odd length ka loop hona kaafi nahi hai. Porter ko us me jaakar, junction dohraye bina, bahar bhi aana hoga.",
+        "Port ko aise tukdon me kaato jo koi ek junction band hone par bhi connected rahein. Kisi junction tak har route un hi tukdon se usi kram me jaata hai.",
+        "Tukda tabhi choice deta hai jab use do rangon se rang nahi sakte. Ghaat se raaste me aisa koi bhi tukda ho to junction `B` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wo route try karo jo junction nahi dohrata, aur uske ant par length ki parity note karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek DFS se biconnected components nikalo. Odd cycle wala component apne entry ke aage har junction ko dono parity deta hai, to ye flag ghaat se neeche bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junction 2 ka ek hi route hai, 1 gali ka. Junction 3 tak `1-2-3` (left) ya `1-2-4-3` (right) se ja sakte hain. Yahi choice 4 aur phir 5 par bhi chalti hai."
+            },
+            {
+              "explanation": "Loop `1-2-3-4` me 4 galiyan hain, to dono taraf se uske har junction par parity same aati hai. Junctions 5 aur 6 ka ek-ek hi route hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "porter-rod-which-shoulder-arri-run",
+          "alt": "Pehla sample. Junction 2 ek akeli gali ke peeche hai. Triangle junctions 3 aur 4 ko dono letter deta hai, aur uske peeche junction 5 ko bhi.",
+          "data": {
+            "steps": {
+              "pass": {
+                "caption": "Junction {x} tak us tukde se aate hain jiska pehla junction {top} hai. Dono kandhe possible: {free[x]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: flag odd loop se uske peeche sab par pahunch jaata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do vertices ke beech dono parity ke simple paths kab hote hain?",
+        "back": "Graph ko biconnected components me kaato. Dono parity tabhi hoti hain jab raaste ka koi component bipartite na ho. Ek DFS, O(n + m)."
+      }
+    }
+  }
+}
