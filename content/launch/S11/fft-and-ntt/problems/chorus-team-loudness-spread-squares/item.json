@@ -1,0 +1,665 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "chorus-team-loudness-spread-squares",
+  "version": 1,
+  "title": "Squared spread of every chorus size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "math",
+      "polynomials"
+    ],
+    "patterns": [
+      "convolution",
+      "ntt",
+      "cross-correlation",
+      "contribution-technique"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of picking singers for a chorus; summing the squared range over all subsets of each size by two convolutions is a classic pair of ideas, with our own question and tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the `n` values `a[i]`.",
+  "output_format": "Print `n` integers on one line: the totals for `k = 1, 2, ..., n`, each modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A chorus of one singer has spread 0, so the first total is always 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-voices-not-sorted.py"
+      },
+      "expect": "WA",
+      "why": "Treats the singer who comes first in the input as the softest of a pair, without sorting the voices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reduced-before-sorting.py"
+      },
+      "expect": "WA",
+      "why": "Reduces the voices modulo 998244353 first and sorts afterwards, which changes who is the loudest."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-residue-kept.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts the cross term and never adds the modulus back, so some totals come out negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-squares-overflow.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the squares of the voices without reducing them, and the sum passes the 64-bit range."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pair-by-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at all 3.2 billion pairs of singers to fill the sum for each distance."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 1 3 4 5\n",
+          "expected": "0 64 115 73 16\n",
+          "explanation": "For k = 5 the only chorus has spread 5 − 1 = 4, giving 16. For k = 2 the squared gaps of all ten pairs add to 64."
+        },
+        {
+          "input": "3\n4 2 1\n",
+          "expected": "0 14 9\n",
+          "explanation": "The pairs have gaps 2, 3 and 1, and their squares add to 14. All three singers give 3² = 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one singer"
+        },
+        {
+          "input": "2\n9 4\n",
+          "note": "two singers, louder first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "all equal at the largest value"
+        },
+        {
+          "input": "2\n0 1000000000\n",
+          "note": "the two ends of the value range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n998244353 1 998244354 0\n",
+          "note": "values around the modulus"
+        },
+        {
+          "input": "6\n60 50 40 30 20 10\n",
+          "note": "sorted downwards"
+        },
+        {
+          "input": "6\n5 5 5 100 5 5\n",
+          "note": "many copies and one outlier"
+        },
+        {
+          "input": "3\n0 0 0\n",
+          "note": "zeros only"
+        },
+        {
+          "input": "8\n0 0 0 0 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "a spread whose square passes 64 bits after adding"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n3 3 3 3 3 3 3\n",
+          "note": "every total zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "random"
+        ],
+        [
+          2,
+          9,
+          "tiny"
+        ],
+        [
+          3,
+          10,
+          "ends"
+        ],
+        [
+          4,
+          11,
+          "big"
+        ],
+        [
+          5,
+          7,
+          "down"
+        ],
+        [
+          6,
+          12,
+          "mod"
+        ],
+        [
+          7,
+          6,
+          "up"
+        ],
+        [
+          8,
+          10,
+          "random"
+        ],
+        [
+          9,
+          8,
+          "random"
+        ],
+        [
+          10,
+          9,
+          "tiny"
+        ],
+        [
+          11,
+          10,
+          "ends"
+        ],
+        [
+          12,
+          11,
+          "big"
+        ],
+        [
+          13,
+          7,
+          "down"
+        ],
+        [
+          14,
+          12,
+          "mod"
+        ],
+        [
+          15,
+          6,
+          "up"
+        ],
+        [
+          16,
+          10,
+          "random"
+        ],
+        [
+          17,
+          8,
+          "random"
+        ],
+        [
+          18,
+          9,
+          "tiny"
+        ],
+        [
+          19,
+          10,
+          "ends"
+        ],
+        [
+          20,
+          11,
+          "big"
+        ],
+        [
+          21,
+          7,
+          "down"
+        ],
+        [
+          22,
+          12,
+          "mod"
+        ],
+        [
+          23,
+          6,
+          "up"
+        ],
+        [
+          24,
+          10,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          80000,
+          "random"
+        ],
+        [
+          102,
+          80000,
+          "tiny"
+        ],
+        [
+          103,
+          80000,
+          "down"
+        ],
+        [
+          104,
+          70000,
+          "up"
+        ],
+        [
+          105,
+          80000,
+          "random"
+        ],
+        [
+          106,
+          65537,
+          "mod"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          80000,
+          "ends"
+        ],
+        [
+          202,
+          80000,
+          "big"
+        ],
+        [
+          203,
+          80000,
+          "random"
+        ],
+        [
+          204,
+          80000,
+          "down"
+        ],
+        [
+          205,
+          80000,
+          "mod"
+        ],
+        [
+          206,
+          80000,
+          "equal"
+        ],
+        [
+          207,
+          79999,
+          "random"
+        ],
+        [
+          208,
+          80000,
+          "ends"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the voices. A chorus is then fixed by its softest and loudest singer and by who is chosen between them.",
+    "For a pair i, j the number of choruses depends only on d = j − i. So first find, for every d, the sum of (a[i+d] − a[i])².",
+    "Open the square: the cross term is a correlation. Then the binomial C(d−1, k−2) splits into factorials, which is a second correlation."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2ⁿ · n)",
+      "space": "O(n)",
+      "summary": "Go through every subset of the singers and add the square of its spread to the total of its size."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort, sum the squared differences per index distance with one convolution, then turn the distance sums into answers per size with a second one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "chorus-team-loudness-spread-sq-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The voices are sorted to 1 1 3 4 5 and the sums for distances 1 to 4 are filled one by one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "v",
+          "d",
+          "pairs",
+          "weighted"
+        ],
+        "steps": {
+          "distance": {
+            "caption": "Distance {d}: the squared gaps of all pairs {d} places apart add to {pairs}.",
+            "focus": {
+              "layer": "weighted",
+              "at": "d"
+            }
+          }
+        },
+        "end": {
+          "caption": "The second convolution turns these distance sums into one total for each chorus size."
+        },
+        "view": [
+          {
+            "id": "v",
+            "layer": "array",
+            "label": "voices sorted",
+            "value": "v"
+          },
+          {
+            "id": "weighted",
+            "layer": "array",
+            "label": "sum for distance d, times (d−1)!",
+            "value": "weighted"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "pairs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum of (max − min)² over all subsets of size k, for every k.",
+    "back": "Sort. A pair i, j is the min and max of C(j−i−1, k−2) subsets. Sum (a[j]−a[i])² by distance with one convolution, then split the binomial into factorials for a second. O(n log n)."
+  },
+  "related": [
+    "divisor-sum-from-factorization",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har chorus size ka spread ka square",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` values `a[i]` hain.",
+      "output_format": "Ek line me `n` integers print karo: `k = 1, 2, ..., n` ke totals, har ek modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Ek singer ke chorus ka spread 0 hai, to pehla total hamesha 0 hota hai."
+      },
+      "hints": [
+        "Awaazein sort karo. Tab chorus uske sabse dheeme aur sabse tez singer se, aur beech me kaun chuna gaya, isse tay hota hai.",
+        "Jodi i, j ke liye chorus ki ginti sirf d = j − i par depend karti hai. To pehle har d ke liye (a[i+d] − a[i])² ka jod nikalo.",
+        "Square kholo: cross term ek correlation hai. Phir binomial C(d−1, k−2) factorials me toot jaata hai, jo doosra correlation hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Singers ke har subset par jao aur uske spread ka square uske size wale total me jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo, har index distance ke squared differences ka jod ek convolution se nikalo, phir doosre convolution se har size ka jawab banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "k = 5 par ek hi chorus hai jiska spread 5 − 1 = 4 hai, to 16. k = 2 par dason jodiyon ke squared gaps ka jod 64 hai."
+            },
+            {
+              "explanation": "Jodiyon ke gaps 2, 3 aur 1 hain, unke squares ka jod 14. Teeno singers se 3² = 9."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "chorus-team-loudness-spread-sq-run",
+          "alt": "Pehla sample. Awaazein 1 1 3 4 5 kram me hain aur distance 1 se 4 ke sums ek ek karke bharte hain.",
+          "data": {
+            "steps": {
+              "distance": {
+                "caption": "Distance {d}: {d} jagah door wali saari jodiyon ke squared gaps ka jod {pairs} hai."
+              }
+            },
+            "end": {
+              "caption": "Doosra convolution in distance sums se har chorus size ka total banata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har k ke liye size k ke saare subsets par (max − min)² ka jod.",
+        "back": "Sort karo. Jodi i, j, C(j−i−1, k−2) subsets ka min aur max hai. Distance ke hisaab se (a[j]−a[i])² ek convolution se jodo, phir binomial ko factorials me tod kar doosra. O(n log n)."
+      }
+    }
+  }
+}
