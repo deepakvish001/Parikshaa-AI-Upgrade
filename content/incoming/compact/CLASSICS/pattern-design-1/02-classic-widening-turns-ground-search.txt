@@ -1,0 +1,502 @@
+=== meta
+n: 2
+slug: classic-widening-turns-ground-search
+title: Searching the ground in widening turns
+title_hg: Maidan me phailte chakkaron se talaash
+level: L2
+rating: 1500
+topics: matrix, simulation
+patterns: spiral-walk, clip-segments
+fn: searchOrder
+related: classic-slanting-stripes-loom-check, classic-uneven-shelves-slant-reading
+origin: Our own story of a child searching a tiled school ground for a lost key, with our own numbers and tests; listing grid cells along an outward spiral from a given start is a classic idea.
+=== statement.en
+The school ground is paved with square tiles in `r` rows and `c` columns. Kabir lost a key and starts searching from the tile in row `sr`, column `sc`.
+
+He faces right (towards larger columns) and walks in widening turns: 1 step right, 1 step down, 2 steps left, 2 steps up, 3 steps right, 3 steps down, and so on. After every two sides, the side grows by 1 step.
+
+The walk may leave the ground and come back. Steps outside still count as steps, but there are no tiles to check there.
+
+**List all `r · c` tiles in the order Kabir first stands on them.** The start tile is the first one.
+
+Write the function `searchOrder(r, c, sr, sc)` (in Python and C: `search_order`) that returns the tiles as pairs of row and column.
+=== statement.hg
+School ka maidan square tiles se bana hai, `r` rows aur `c` columns me. Kabir ki chaabi kho gayi hai aur wo row `sr`, column `sc` wali tile se talaash shuru karta hai.
+
+Uska muh right (bade column ki taraf) hai aur wo phailte chakkaron me chalta hai: 1 step right, 1 step neeche, 2 step left, 2 step upar, 3 step right, 3 step neeche, aur aise hi aage. Har do sides ke baad side 1 step badi ho jaati hai.
+
+Chalte hue wo maidan se bahar jaa kar wapas aa sakta hai. Bahar wale steps bhi steps gine jaate hain, par wahan check karne ko koi tile nahi hai.
+
+**Saari `r · c` tiles us kram me likho jisme Kabir un par pehli baar khada hota hai.** Shuruaat wali tile sabse pehli hai.
+
+Function `searchOrder(r, c, sr, sc)` likho (Python aur C me: `search_order`) jo tiles ko row aur column ke jodon me lautaye.
+=== input.en
+One line with four integers `r`, `c`, `sr`, `sc`. Rows and columns are numbered from 1.
+=== input.hg
+Ek line me chaar integers `r`, `c`, `sr`, `sc`. Rows aur columns 1 se gine jaate hain.
+=== output.en
+Print `r · c` lines. Each line has the row and the column of one tile, in the order of the search.
+=== output.hg
+`r · c` lines print karo. Har line me ek tile ki row aur column, talaash ke kram me.
+=== constraints
+- `1 ≤ r, c`
+- `r · c ≤ 10^5`
+- `1 ≤ sr ≤ r`
+- `1 ≤ sc ≤ c`
+=== vars
+r int 1 1e5
+c int 1 1e5
+sr int 1 1e5
+sc int 1 1e5
+=== rules.en
+output_when_empty: With a single tile, print only the start tile.
+=== rules.hg
+output_when_empty: Ek hi tile ho to sirf shuruaat wali tile print karo.
+=== hints.en
+- The sides of the walk are 1, 1, 2, 2, 3, 3, ... and the directions repeat right, down, left, up.
+- On a long thin ground almost every step is outside. A whole side is a straight segment, so you need not walk it step by step.
+- For each side, work out which part of it lies on the ground, list only those tiles, then jump to the end of the side.
+=== hints.hg
+- Chakkar ki sides 1, 1, 2, 2, 3, 3, ... hain aur directions right, down, left, up dohrati hain.
+- Lambe patle maidan par lagbhag har step bahar hota hai. Poori side ek seedha segment hai, to use ek ek step chalne ki zaroorat nahi.
+- Har side ke liye nikaalo ki uska kaunsa hissa maidan par hai, sirf wahi tiles likho, phir seedha side ke end par kood jao.
+=== brute
+time: O(max(r, c)²)
+space: O(r · c)
+en: Walk one step at a time and write down the tile whenever the step lands on the ground, until all tiles are found.
+hg: Ek ek step chalo aur jab bhi step maidan par pade to tile likh lo, jab tak saari tiles na mil jaayein.
+code:
+def main():
+    r, c, sr, sc = map(int, sys.stdin.read().split())
+    i, j = sr, sc
+    di, dj = 0, 1
+    side, used, sides = 1, 0, 0
+    found = 1
+    print(i, j)
+    while found < r * c:
+        i += di
+        j += dj
+        if 1 <= i <= r and 1 <= j <= c:
+            print(i, j)
+            found += 1
+        used += 1
+        if used == side:
+            used = 0
+            di, dj = dj, -di
+            sides += 1
+            if sides % 2 == 0:
+                side += 1
+
+
+main()
+=== optimal
+time: O(r · c + max(r, c))
+space: O(r · c)
+en: Handle one whole side at a time: cut it to the part inside the ground, list those tiles, and jump to its end. An interviewer may go on: answer only the k-th tile, where counting the tiles of each side without listing them is enough.
+hg: Ek baar me poori side sambhalo: use maidan ke andar wale hisse tak kaato, wo tiles likho, aur uske end par kood jao. Interviewer aage pooch sakta hai: sirf k-th tile batao, tab har side ki tiles ginna kaafi hai, likhna nahi.
+=== py
+def search_order(r, c, sr, sc):
+    # Return a list of (row, column) pairs, rows and columns from 1.
+    #> # TODO: your code here ~ return []
+    tiles = [(sr, sc)]
+    i, j, d, length = sr, sc, 0, 1
+    while len(tiles) < r * c:
+        di, dj = ((0, 1), (1, 0), (0, -1), (-1, 0))[d % 4]  # viz: leg
+        if di == 0:
+            if 1 <= i <= r:
+                if dj == 1:
+                    cols = range(max(j + 1, 1), min(j + length, c) + 1)
+                else:
+                    cols = range(min(j - 1, c), max(j - length, 1) - 1, -1)
+                tiles.extend((i, y) for y in cols)
+        elif 1 <= j <= c:
+            if di == 1:
+                rows = range(max(i + 1, 1), min(i + length, r) + 1)
+            else:
+                rows = range(min(i - 1, r), max(i - length, 1) - 1, -1)
+            tiles.extend((x, j) for x in rows)
+        i += di * length
+        j += dj * length
+        d += 1
+        if d % 2 == 0:
+            length += 1
+    return tiles
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    r, c, sr, sc = map(int, sys.stdin.read().split())
+    for row, col in search_order(r, c, sr, sc):
+        print(row, col)
+    #<
+
+
+main()
+=== cpp
+// Return the tiles as {row, column} pairs, rows and columns from 1.
+vector<pair<int, int>> searchOrder(int r, int c, int sr, int sc) {
+    //> // TODO: your code here ~ return {};
+    vector<pair<int, int>> out = {{sr, sc}};
+    const int dr[4] = {0, 1, 0, -1};
+    const int dc[4] = {1, 0, -1, 0};
+    int i = sr, j = sc, d = 0, len = 1;
+    while ((int)out.size() < r * c) {
+        int di = dr[d % 4], dj = dc[d % 4];  // viz: leg
+        if (di == 0) {
+            if (i >= 1 && i <= r) {
+                if (dj == 1) {
+                    for (int y = max(j + 1, 1); y <= min(j + len, c); y++) out.push_back({i, y});
+                } else {
+                    for (int y = min(j - 1, c); y >= max(j - len, 1); y--) out.push_back({i, y});
+                }
+            }
+        } else if (j >= 1 && j <= c) {
+            if (di == 1) {
+                for (int x = max(i + 1, 1); x <= min(i + len, r); x++) out.push_back({x, j});
+            } else {
+                for (int x = min(i - 1, r); x >= max(i - len, 1); x--) out.push_back({x, j});
+            }
+        }
+        i += di * len;
+        j += dj * len;
+        d++;
+        if (d % 2 == 0) len++;
+    }
+    return out;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int r, c, sr, sc;
+    cin >> r >> c >> sr >> sc;
+    for (auto& [row, col] : searchOrder(r, c, sr, sc)) cout << row << ' ' << col << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return the tiles as {row, column} pairs, rows and columns from 1.
+    static int[][] searchOrder(int r, int c, int sr, int sc) {
+        //> // TODO: your code here ~ return new int[0][];
+        int total = r * c, found = 0;
+        int[][] out = new int[total][];
+        out[found++] = new int[] {sr, sc};
+        int[] dr = {0, 1, 0, -1};
+        int[] dc = {1, 0, -1, 0};
+        int i = sr, j = sc, d = 0, len = 1;
+        while (found < total) {
+            int di = dr[d % 4], dj = dc[d % 4];  // viz: leg
+            if (di == 0) {
+                if (i >= 1 && i <= r) {
+                    if (dj == 1) {
+                        for (int y = Math.max(j + 1, 1); y <= Math.min(j + len, c); y++) out[found++] = new int[] {i, y};
+                    } else {
+                        for (int y = Math.min(j - 1, c); y >= Math.max(j - len, 1); y--) out[found++] = new int[] {i, y};
+                    }
+                }
+            } else if (j >= 1 && j <= c) {
+                if (di == 1) {
+                    for (int x = Math.max(i + 1, 1); x <= Math.min(i + len, r); x++) out[found++] = new int[] {x, j};
+                } else {
+                    for (int x = Math.min(i - 1, r); x >= Math.max(i - len, 1); x--) out[found++] = new int[] {x, j};
+                }
+            }
+            i += di * len;
+            j += dj * len;
+            d++;
+            if (d % 2 == 0) len++;
+        }
+        return out;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int r = in.nextInt(), c = in.nextInt(), sr = in.nextInt(), sc = in.nextInt();
+        StringBuilder sb = new StringBuilder();
+        for (int[] tile : searchOrder(r, c, sr, sc)) sb.append(tile[0]).append(' ').append(tile[1]).append('\n');
+        System.out.print(sb);
+        //<
+    }
+}
+=== c
+/* Write the r * c tiles, in order, into rows[] and cols[] (rows and columns from 1). */
+void search_order(int r, int c, int sr, int sc, int* rows, int* cols) {
+    //> /* TODO: your code here */
+    const int dr[4] = {0, 1, 0, -1};
+    const int dc[4] = {1, 0, -1, 0};
+    int total = r * c, found = 0;
+    rows[found] = sr;
+    cols[found] = sc;
+    found++;
+    int i = sr, j = sc, d = 0, len = 1;
+    while (found < total) {
+        int di = dr[d % 4], dj = dc[d % 4];
+        if (di == 0 && i >= 1 && i <= r) {
+            int from = dj == 1 ? (j + 1 > 1 ? j + 1 : 1) : (j - 1 < c ? j - 1 : c);
+            int to = dj == 1 ? (j + len < c ? j + len : c) : (j - len > 1 ? j - len : 1);
+            for (int y = from; dj == 1 ? y <= to : y >= to; y += dj) {
+                rows[found] = i;
+                cols[found] = y;
+                found++;
+            }
+        } else if (dj == 0 && j >= 1 && j <= c) {
+            int from = di == 1 ? (i + 1 > 1 ? i + 1 : 1) : (i - 1 < r ? i - 1 : r);
+            int to = di == 1 ? (i + len < r ? i + len : r) : (i - len > 1 ? i - len : 1);
+            for (int x = from; di == 1 ? x <= to : x >= to; x += di) {
+                rows[found] = x;
+                cols[found] = j;
+                found++;
+            }
+        }
+        i += di * len;
+        j += dj * len;
+        d++;
+        if (d % 2 == 0) len++;
+    }
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int r, c, sr, sc;
+    if (scanf("%d %d %d %d", &r, &c, &sr, &sc) != 4) return 0;
+    int* rows = (int*)malloc(sizeof(int) * (size_t)r * c);
+    int* cols = (int*)malloc(sizeof(int) * (size_t)r * c);
+    search_order(r, c, sr, sc, rows, cols);
+    for (int k = 0; k < r * c; k++) printf("%d %d\n", rows[k], cols[k]);
+    free(rows);
+    free(cols);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// Return the tiles as [row, column] pairs, rows and columns from 1.
+function searchOrder(r, c, sr, sc) {
+  //> // TODO: your code here ~ return [];
+  const out = [[sr, sc]];
+  const dr = [0, 1, 0, -1];
+  const dc = [1, 0, -1, 0];
+  let i = sr, j = sc, d = 0, len = 1;
+  while (out.length < r * c) {
+    const di = dr[d % 4], dj = dc[d % 4];
+    if (di === 0) {
+      if (i >= 1 && i <= r) {
+        if (dj === 1) {
+          for (let y = Math.max(j + 1, 1); y <= Math.min(j + len, c); y++) out.push([i, y]);
+        } else {
+          for (let y = Math.min(j - 1, c); y >= Math.max(j - len, 1); y--) out.push([i, y]);
+        }
+      }
+    } else if (j >= 1 && j <= c) {
+      if (di === 1) {
+        for (let x = Math.max(i + 1, 1); x <= Math.min(i + len, r); x++) out.push([x, j]);
+      } else {
+        for (let x = Math.min(i - 1, r); x >= Math.max(i - len, 1); x--) out.push([x, j]);
+      }
+    }
+    i += di * len;
+    j += dj * len;
+    d++;
+    if (d % 2 === 0) len++;
+  }
+  return out;
+  //<
+}
+
+//> // read the input, solve, print
+const [r, c, sr, sc] = data;
+console.log(searchOrder(r, c, sr, sc).map((t) => t.join(" ")).join("\n"));
+//<
+=== wrong sides-too-short py WA
+why: Stops growing the sides at the longer side of the ground, which is not enough when the start is near an edge.
+<<<
+    while len(tiles) < r * c:
+---
+    while length <= max(r, c):
+>>>
+=== wrong rows-clipped-by-columns cpp WA
+why: Cuts the upward and downward sides at the number of columns instead of the number of rows.
+<<<
+for (int x = max(i + 1, 1); x <= min(i + len, r); x++) out.push_back({x, j});
+---
+for (int x = max(i + 1, 1); x <= min(i + len, c); x++) out.push_back({x, j});
+>>>
+<<<
+for (int x = min(i - 1, r); x >= max(i - len, 1); x--) out.push_back({x, j});
+---
+for (int x = min(i - 1, c); x >= max(i - len, 1); x--) out.push_back({x, j});
+>>>
+=== wrong ring-by-ring-from-the-east py WA
+why: Sorts tiles ring by ring and starts every ring straight to the right of the start, but the walk enters a ring one tile below its top right corner.
+def main():
+    r, c, sr, sc = map(int, sys.stdin.read().split())
+    tiles = [(x, y) for x in range(1, r + 1) for y in range(1, c + 1)]
+
+    def key(t):
+        a, b = t[0] - sr, t[1] - sc
+        angle = math.atan2(a, b) % (2 * math.pi)
+        return (max(abs(a), abs(b)), angle)
+
+    for x, y in sorted(tiles, key=key):
+        print(x, y)
+
+
+import math
+main()
+=== wrong step-by-step py TLE
+why: Walks every step, also the steps outside the ground, which is about 10 billion steps on a ground that is one tile wide.
+from: brute
+=== gen
+r, c, kind = A[1], A[2], A[3]
+if kind == "first":
+    sr, sc = 1, 1
+elif kind == "last":
+    sr, sc = r, c
+elif kind == "topright":
+    sr, sc = 1, c
+elif kind == "bottomleft":
+    sr, sc = r, 1
+elif kind == "mid":
+    sr, sc = (r + 1) // 2, (c + 1) // 2
+else:
+    sr, sc = rng.randint(1, r), rng.randint(1, c)
+print(r, c, sr, sc)
+=== valid
+r, c, sr, sc = ints(4, 1, 10**5)
+need(r * c <= 10**5, "r * c must be at most 100000")
+need(sr <= r and sc <= c, "the start must be on the ground")
+=== dry
+watch: i, j, d, length, tiles
+vars: i, j, length
+array: tiles | tiles found so far
+step: leg | tiles @ len(tiles) - 1 | A side of length {length} starts at ({i}, {j}). Tiles found before it: {len(tiles)}. | Length {length} ki side ({i}, {j}) se shuru hoti hai. Isse pehle mili tiles: {len(tiles)}.
+end_en: All 9 tiles are found, so the walk stops.
+end_hg: Saari 9 tiles mil gayi, to chalna ruk jaata hai.
+alt_en: The first sample. From the middle of a 3 by 3 ground the sides 1, 1, 2, 2 and 3 cover all the tiles, and parts of some sides lie outside.
+alt_hg: Pehla sample. 3 by 3 maidan ke beech se 1, 1, 2, 2 aur 3 ki sides saari tiles cover karti hain, aur kuch sides ka hissa bahar hai.
+=== sample
+3 3 2 2
+->
+2 2
+2 3
+3 3
+3 2
+3 1
+2 1
+1 1
+1 2
+1 3
+en: From the middle, Kabir goes right, down, left two, up two and right again, which covers the whole ground.
+hg: Beech se Kabir right, neeche, do left, do upar aur phir right jaata hai, jisse poora maidan cover ho jaata hai.
+=== sample
+2 2 1 1
+->
+1 1
+1 2
+2 2
+2 1
+en: One step right and one down find two more tiles. The side of length 2 to the left finds the last one and then leaves the ground.
+hg: Ek step right aur ek neeche se do aur tiles milti hain. Left wali 2 ki side aakhri tile dhoondh kar maidan se bahar nikal jaati hai.
+=== tests minimal
+# one tile
+1 1 1 1
+---
+# one row of two, start on the right
+1 2 1 2
+=== tests boundary
+# one row, start in the middle
+1 7 1 4
+---
+# one column, start at the bottom
+7 1 7 1
+=== tests edge
+# start in the far corner of a square
+4 4 4 4
+---
+# start in the top right corner
+3 5 1 5
+---
+# start in the bottom left corner
+5 3 5 1
+---
+# wide ground, start at the left end
+2 8 2 1
+---
+# tall ground, start near the top
+8 2 1 1
+=== tests output_edge
+# start in the middle of an even square
+6 6 3 3
+=== args random_small
+1 3 4 any
+2 4 3 any
+3 5 5 first
+4 5 5 last
+5 2 9 first
+6 9 2 last
+7 1 9 any
+8 9 1 any
+9 6 7 topright
+10 7 6 bottomleft
+11 8 8 mid
+12 3 10 mid
+13 10 3 mid
+14 2 2 last
+15 7 7 any
+16 4 8 any
+17 8 4 any
+18 9 9 any
+=== args random_large nobrute
+21 316 316 any
+22 100 1000 any
+23 1000 100 any
+24 10 10000 any
+25 10000 10 any
+=== args anti nobrute
+31 1 100000 first
+32 1 100000 mid
+33 100000 1 last
+34 2 50000 mid
+35 316 316 last
+=== card.en
+front: List all cells of a board along an outward spiral from a start cell, when the spiral leaves the board. How do you avoid wasted steps?
+back: Sides are 1, 1, 2, 2, 3, 3, ... turning right, down, left, up. For each side, cut it to the part inside the board, list those cells, jump to its end. O(cells + longer side).
+=== card.hg
+front: Start cell se bahar ki taraf spiral me board ki saari cells likhni hain, aur spiral board se bahar jaata hai. Bekaar steps kaise bachaoge?
+back: Sides 1, 1, 2, 2, 3, 3, ... hain, mod right, down, left, up. Har side ko board ke andar wale hisse tak kaato, wo cells likho, end par kood jao. O(cells + lambi side).
+=== editorial.en
+task: List every tile in the order an outward turning walk first reaches it.
+sample: The sides have lengths 1, 1, 2, 2 and 3. The first four go once around the middle tile, and the last one collects the top row.
+points: - The walk turns right, down, left, up, and then repeats.
+- The side length grows by 1 after every second side.
+- Tiles outside the ground are not printed, but the walk goes through those places.
+note: A side never visits a tile that an earlier side has visited, so nothing needs to be marked.
+example: one row only
+walk: Take 1 row of 3 tiles and start at column 2. Right 1 finds column 3. Down 1 and left 2 are outside row 1. Up 2 passes through column 1, finding it on the second of its two steps. The order is columns 2, 3, 1.
+why: Most of the walk is outside, which is where time is lost on a long thin ground.
+brute: Walk one step at a time and print a tile when you stand on it. On a ground of 1 by 100000 the walk needs about 10 billion steps, far too slow.
+optimal: Each side is a straight segment. If its row (or column) is off the ground, it gives nothing. Otherwise the tiles it covers form one range, found with `max` and `min` against the edges. List the range in the direction of travel, then move to the end of the side. There are only about four sides for each unit of the longer dimension.
+mistake: stopping the walk when the side reaches the longer side of the ground. A start near an edge needs sides almost twice as long.
+last: When a walk mostly leaves the board, handle whole segments, not single steps.
+=== editorial.hg
+task: Har tile us kram me likho jisme bahar ki taraf ghoomta walk us tak pehli baar pahunchta hai.
+sample: Sides ki length 1, 1, 2, 2 aur 3 hai. Pehli chaar beech wali tile ke chaaron taraf ek chakkar lagati hain, aur aakhri top row utha leti hai.
+points: - Walk right, down, left, up mudta hai, phir wahi dohraata hai.
+- Har doosri side ke baad side ki length 1 badhti hai.
+- Maidan ke bahar wali jagah print nahi hoti, par walk wahan se guzarta hai.
+note: Koi side kisi pehle visit ki hui tile par dobara nahi aati, to kuch mark karne ki zaroorat nahi.
+example: sirf ek row
+walk: 3 tiles ki 1 row lo aur column 2 se shuru karo. Right 1 se column 3 milta hai. Down 1 aur left 2 row 1 ke bahar hain. Up 2 column 1 se guzarta hai aur apne doosre step par use paata hai. Kram hai columns 2, 3, 1.
+why: Zyaadatar walk bahar hai, aur lambe patle maidan par time yahin barbaad hota hai.
+brute: Ek ek step chalo aur tile par khade ho to print karo. 1 by 100000 ke maidan par lagbhag 10 billion steps lagte hain, bahut slow.
+optimal: Har side ek seedha segment hai. Agar uski row (ya column) maidan ke bahar hai to kuch nahi milta. Warna uski tiles ek range banati hain, jo kinaron ke saath `max` aur `min` se nikalti hai. Range ko chalne ki direction me likho, phir side ke end par chale jao. Lambi taraf ki har unit par lagbhag chaar hi sides hoti hain.
+mistake: side ki length maidan ki lambi side tak pahunchte hi walk rok dena. Kinare ke paas se shuru karne par lagbhag dugni lambi sides chahiye.
+last: Jab walk zyaadatar board ke bahar ho, to ek ek step nahi, poore segment sambhalo.
