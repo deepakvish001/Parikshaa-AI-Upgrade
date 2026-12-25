@@ -1,3 +1,8 @@
+# Args: seed n kind. kind: random, left, right, complete, comb, or one of these hard shapes:
+#   even   : after the temple every row has an even number of lamps
+#   odd    : every row has an odd number of lamps, at least 3
+#   mixed  : row widths 1 to 40 at random
+#   blocks : long runs of even rows with a single odd row between them
 import random
 import sys
 
@@ -47,7 +52,67 @@ def path(kind, vals):
     return out
 
 
+def emit(val, kids):
+    # level order of the tree given as values and {(parent, side): child}
+    out, queue = [], [0]
+    for u in queue:
+        out.append(-1 if u is None else val[u])
+        if u is not None:
+            queue += [kids.get((u, 0)), kids.get((u, 1))]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def chain(val, kids, at, moves, value=1):
+    # hang a path under node `at`, one node per letter L or R; returns the new nodes
+    made = []
+    for m in moves:
+        val.append(value)
+        kids[(at, "LR".index(m))] = len(val) - 1
+        at = len(val) - 1
+        made.append(at)
+    return made
+
+
+def rows(widths):
+    # a tree with exactly these row widths, children hung at random places of the row above
+    val, kids, prev = [1], {}, [0]
+    for w in widths:
+        slots = sorted(rng.sample([(u, s) for u in prev for s in (0, 1)], w))
+        prev = []
+        for slot in slots:
+            val.append(1)
+            kids[slot] = len(val) - 1
+            prev.append(len(val) - 1)
+    return val, kids
+
+
+def special(n, kind):
+    widths, left, prev = [], n - 1, 1
+    while left:
+        if kind == "even":
+            w = 2 * rng.randint(1, 20)
+        elif kind == "odd":
+            w = 3 if not widths else 2 * rng.randint(1, 20) + 1
+        elif kind == "mixed":
+            w = rng.randint(1, 40)
+        else:
+            w = 3 if len(widths) % 50 == 49 else 2 * rng.randint(1, 8)
+        w = min(w, 2 * prev, left)
+        widths.append(w)
+        left, prev = left - w, w
+    val, kids = rows(widths)
+    val = [rng.randint(1, 10000) for _ in val]
+    return emit(val, kids)
+
+
 n, kind = A[1], A[2]
+if kind in ["even", "odd", "mixed", "blocks"]:
+    a = special(n, kind)
+    print(len(a))
+    print(*a)
+    sys.exit()
 vals = [rng.randint(1, 10000 if n > 12 else 20) for _ in range(n)]
 if kind in ("left", "right", "comb"):
     a = path(kind, vals)

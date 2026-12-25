@@ -1,3 +1,8 @@
+# Args: seed n kind. kind: random, left, right, complete, comb, or one of these hard shapes:
+#   falling: a full tree where deeper joints carry larger numbers
+#   ties   : a full tree where numbers fall along each row, so the last joint of a row wins
+#   weave  : a line that returns to the same spots lower down (R L L), beside a short right arm
+#   wide   : a short left arm and a very long right arm (spots up to about 2n)
 import random
 import sys
 
@@ -47,7 +52,54 @@ def path(kind, vals):
     return out
 
 
+def emit(val, kids):
+    # level order of the tree given as values and {(parent, side): child}
+    out, queue = [], [0]
+    for u in queue:
+        out.append(-1 if u is None else val[u])
+        if u is not None:
+            queue += [kids.get((u, 0)), kids.get((u, 1))]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def chain(val, kids, at, moves, value=1):
+    # hang a path under node `at`, one node per letter L or R; returns the new nodes
+    made = []
+    for m in moves:
+        val.append(value)
+        kids[(at, "LR".index(m))] = len(val) - 1
+        at = len(val) - 1
+        made.append(at)
+    return made
+
+
+def special(n, kind):
+    val, kids = [1], {}
+    if kind in ("falling", "ties"):
+        kids = {((i - 1) // 2, (i - 1) % 2): i for i in range(1, n)}
+        if kind == "falling":
+            val = [500 * (i + 1).bit_length() + rng.randint(0, 99) for i in range(n)]
+        else:
+            val = [10000 - (i + 1 - 2 ** ((i + 1).bit_length() - 1)) // 4 for i in range(n)]
+        return emit(val, kids)
+    if kind == "weave":
+        chain(val, kids, 0, "L" + ("RLL" * n)[:n - n // 5 - 2])
+        chain(val, kids, 0, "R" * (n // 5))
+    else:
+        chain(val, kids, 0, "L" * 100)
+        chain(val, kids, 0, "R" * (n - 101))
+    val = [rng.randint(1, 10000) for _ in val]
+    return emit(val, kids)
+
+
 n, kind = A[1], A[2]
+if kind in ["falling", "ties", "weave", "wide"]:
+    a = special(n, kind)
+    print(len(a))
+    print(*a)
+    sys.exit()
 vals = [rng.randint(1, 10000 if n > 12 else 20) for _ in range(n)]
 if kind in ("left", "right", "comb"):
     a = path(kind, vals)
