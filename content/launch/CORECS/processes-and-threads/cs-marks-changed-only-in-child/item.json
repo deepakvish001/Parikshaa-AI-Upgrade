@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-marks-changed-only-in-child",
+  "version": 1,
+  "title": "Two copies of one variable",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "processes-and-threads",
+  "tags": {
+    "topics": [
+      "processes-and-threads"
+    ],
+    "patterns": [
+      "fork-memory"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "This C program runs on a POSIX system and `fork()` succeeds. What does it print?\n\n```c\n#include <stdio.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint marks = 40;\nint main(void) {\n    if (fork() == 0) {\n        marks += 25;\n        printf(\"%d\\n\", marks);\n        return 0;\n    }\n    wait(NULL);\n    printf(\"%d\\n\", marks);\n    return 0;\n}\n```",
+  "options": [
+    "65, then 65",
+    "40, then 65",
+    "65, then 40",
+    "40, then 40"
+  ],
+  "correct": 2,
+  "explanation": "`fork()` gives the child its **own copy** of the parent's memory, global variables included. Linux delays the real copying until one side writes (copy-on-write), but the program behaves as if there are two copies.\n\n1. The parent calls `wait(NULL)`, so it cannot print until the child ends.\n2. The child adds 25 to its copy and prints 65.\n3. The parent's copy was never changed, so it prints 40.\n\n\"65, then 65\" would need shared memory or threads. \"40, then 65\" breaks the order forced by `wait` and also gives the change to the parent. \"40, then 40\" forgets that the child can write to its own copy.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a global variable is shared after fork"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the parent prints before the child despite wait"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the child cannot change its copy"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import copy, json\nparent = {\"marks\": 40}\nchild = copy.deepcopy(parent)\nchild[\"marks\"] += 25\nout = [child[\"marks\"], parent[\"marks\"]]\nprint(json.dumps({\"answer\": f\"{out[0]}, then {out[1]}\"}))\n",
+  "revision_card": {
+    "front": "Does a child's change to a global variable reach the parent after fork()?",
+    "back": "No. Each process has its own copy (copy-on-write)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek variable ki do copy",
+      "stem": "Ye C program POSIX system par chalta hai aur `fork()` safal hota hai. Ye kya print karta hai?\n\n```c\n#include <stdio.h>\n#include <sys/wait.h>\n#include <unistd.h>\nint marks = 40;\nint main(void) {\n    if (fork() == 0) {\n        marks += 25;\n        printf(\"%d\\n\", marks);\n        return 0;\n    }\n    wait(NULL);\n    printf(\"%d\\n\", marks);\n    return 0;\n}\n```",
+      "options": [
+        "65, phir 65",
+        "40, phir 65",
+        "65, phir 40",
+        "40, phir 40"
+      ],
+      "explanation": "`fork()` child ko parent ki memory ki **apni copy** deta hai, global variables bhi. Linux asli copy tab tak taalta hai jab tak koi likhe nahi (copy-on-write), par program aise chalta hai jaise do copy hain.\n\n1. Parent `wait(NULL)` call karta hai, isliye child ke khatam hone tak print nahi kar sakta.\n2. Child apni copy me 25 jodta hai aur 65 print karta hai.\n3. Parent ki copy kabhi badli hi nahi, to wo 40 print karta hai.\n\n\"65, phir 65\" ke liye shared memory ya threads chahiye. \"40, phir 65\" `wait` wala order todta hai aur badlaav bhi parent ko de deta hai. \"40, phir 40\" bhool jata hai ki child apni copy me likh sakta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki global variable fork ke baad shared hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki wait ke baad bhi parent pehle print karta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki child apni copy badal nahi sakta"
+        }
+      ],
+      "revision_card": {
+        "front": "fork() ke baad child ka global variable badalna parent tak pahunchta hai?",
+        "back": "Nahi. Har process ki apni copy hai (copy-on-write)."
+      }
+    }
+  }
+}
