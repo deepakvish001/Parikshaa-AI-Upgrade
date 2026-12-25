@@ -22,9 +22,9 @@ Buying on day 2 for 2 and selling on day 6 for 11 costs 4 days of rent, so the p
 
 ### Example 1: an old cheap day and a newer one
 
-Take prices 1, 100, 90, 95, 130 with d = 1 and rent 10. Buying for 1 on day 1 and selling on day 5 gives 130 - 1 - 40 = 89. Selling on day 2 instead gives 100 - 1 - 10 = 89. Buying later for 90 gives only 30.
+Take prices 10, 40, 30, 90 with d = 1 and rent 15. Buying for 10 on day 1 and selling on day 4 gives 90 - 10 - 45 = 35. Buying for 30 on day 3 and selling on day 4 gives 90 - 30 - 15 = 45, which is the answer.
 
-**Why this example?** It shows that the rent must be part of the choice of the buying day.
+**Why this example?** The dearer buy wins, so the rent must be part of the choice of the buying day.
 
 ### Brute force
 

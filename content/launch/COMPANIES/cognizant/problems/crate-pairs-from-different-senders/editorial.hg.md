@@ -15,7 +15,7 @@ k = 10 me remainder 3, remainder 7 ke saath jodi banata hai. Ek hi sender wale p
 
 - Pair do positions se banta hai, to barabar weights bhi alag pairs dete hain.
 - Ek parcel kai pairs me aa sakta hai.
-- Jawab 3 billion ke paas ja sakta hai, isliye 64 bit chahiye.
+- Jawab 20 billion ke paas ja sakta hai, isliye 64 bit chahiye.
 
 > **Note:** Remainder pata chalne ke baad asli weight ki zaroorat nahi rehti.
 
@@ -29,7 +29,7 @@ k = 5 lo, weights 1, 4, 6, 9 aur senders 1, 2, 2, 1. Remainders 1, 4, 1, 4 hain.
 
 ### Brute force
 
-Har pair par dono conditions check karo. Ye sahi hai, par 80000 parcels par karib 3 billion checks lagte hain.
+Har pair par dono conditions check karo. Ye sahi hai, par 200000 parcels par karib 20 billion checks lagte hain.
 
 ### Optimal
 
