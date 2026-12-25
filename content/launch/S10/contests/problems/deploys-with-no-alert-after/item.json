@@ -1,0 +1,608 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "deploys-with-no-alert-after",
+  "version": 1,
+  "title": "Deploys that stayed quiet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "two-pointers",
+      "sorting"
+    ],
+    "patterns": [
+      "two-pointers",
+      "merge-of-sorted-lists"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of deploys and crash alerts in a software office, with our own numbers and tests; it walks two sorted lists together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `w`. The second line has `n` integers, the deploy times. The third line has `m` integers, the alert times. If `m = 0`, the third line is missing.",
+  "output_format": "Print one integer, the number of quiet deploys.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `0 ≤ w ≤ 10^9`\n- `0 ≤ time ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no alerts every deploy is quiet, so print n.",
+    "ties": "An alert at the same minute as a deploy belongs to that new deploy."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-next-deploy-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Blames a deploy for any alert within w minutes, even one that a newer deploy has taken over."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-window.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses < for the window, so an alert exactly w minutes later is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-minute-goes-to-the-old-one.py"
+      },
+      "expect": "WA",
+      "why": "Skips alerts at the same minute as the deploy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-alert-one-step.py"
+      },
+      "expect": "WA",
+      "why": "Moves the alert pointer by at most one for each deploy, so it lags behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-alerts.py"
+      },
+      "expect": "TLE",
+      "why": "Scans every alert for every deploy, which is 1.6 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 5\n10 20 23 40\n3 18 24 46\n",
+          "expected": "3\n",
+          "explanation": "Minute 3 is before any deploy. Minute 18 is 8 minutes after the deploy at 10, too late. Minute 24 is blamed on the deploy at 23. Minute 46 is 6 minutes after 40. Only the deploy at 23 is loud."
+        },
+        {
+          "input": "3 2 4\n5 8 30\n8 34\n",
+          "expected": "1\n",
+          "explanation": "The alert at 8 belongs to the deploy at 8. The alert at 34 is exactly 4 minutes after 30. Only the deploy at 5 is quiet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 5\n7\n",
+          "note": "one deploy and no alert"
+        },
+        {
+          "input": "1 1 100\n50\n49\n",
+          "note": "one alert before the only deploy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 10\n100 200\n110 211\n",
+          "note": "exactly w minutes and one more"
+        },
+        {
+          "input": "3 3 0\n1 2 3\n1 3 4\n",
+          "note": "w is zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 100\n10 12\n15\n",
+          "note": "the alert belongs to the newer deploy"
+        },
+        {
+          "input": "3 5 3\n10 20 30\n10 11 12 13 13\n",
+          "note": "many alerts on one deploy"
+        },
+        {
+          "input": "3 5 2\n50 60 70\n1 2 3 4 71\n",
+          "note": "many alerts before the first deploy"
+        },
+        {
+          "input": "5 2 1\n1 2 3 4 100\n4 101\n",
+          "note": "a long wait between alerts"
+        },
+        {
+          "input": "4 4 0\n2 4 6 8\n2 4 6 8\n",
+          "note": "alerts only at deploy minutes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 1\n10 20 30\n11 21 31\n",
+          "note": "every deploy is loud"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "any",
+          5,
+          6
+        ],
+        [
+          2,
+          "any",
+          10,
+          10
+        ],
+        [
+          3,
+          "dense",
+          10,
+          10
+        ],
+        [
+          4,
+          "dense",
+          12,
+          20
+        ],
+        [
+          5,
+          "zero",
+          10,
+          15
+        ],
+        [
+          6,
+          "zero",
+          15,
+          8
+        ],
+        [
+          7,
+          "exact",
+          10,
+          6
+        ],
+        [
+          8,
+          "late",
+          8,
+          6
+        ],
+        [
+          9,
+          "early",
+          8,
+          6
+        ],
+        [
+          10,
+          "edge",
+          10,
+          8
+        ],
+        [
+          11,
+          "edge",
+          12,
+          12
+        ],
+        [
+          12,
+          "any",
+          20,
+          5
+        ],
+        [
+          13,
+          "dense",
+          20,
+          30
+        ],
+        [
+          14,
+          "any",
+          1,
+          8
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "big",
+          40000,
+          40000
+        ],
+        [
+          22,
+          "any",
+          40000,
+          40000
+        ],
+        [
+          23,
+          "dense",
+          40000,
+          40000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "early",
+          40000,
+          40000
+        ],
+        [
+          32,
+          "late",
+          40000,
+          40000
+        ],
+        [
+          33,
+          "edge",
+          40000,
+          40000
+        ],
+        [
+          34,
+          "huge",
+          40000,
+          40000
+        ],
+        [
+          35,
+          "exact",
+          40000,
+          40000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each alert can be blamed on at most one deploy: which one?",
+    "The alerts are sorted, so the deploy for the next alert is never earlier than for this one. Move one pointer forward.",
+    "For each deploy, find the first alert at or after it. The deploy is loud only if that alert is within `w` minutes and before the next deploy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "For every deploy, look through all alerts for one that lands in its window and before the next deploy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(1) extra",
+      "summary": "Walk the two sorted lists together; for each deploy only the first alert at or after it matters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "deploys-with-no-alert-after-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk visits each deploy and counts the quiet ones; the answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "deploys",
+          "i",
+          "d",
+          "j",
+          "quiet"
+        ],
+        "steps": {
+          "quiet": {
+            "caption": "Look at the deploy at minute {d}. Quiet deploys counted before it: {quiet}.",
+            "focus": {
+              "layer": "deploys",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of quiet deploys."
+        },
+        "view": [
+          {
+            "id": "deploys",
+            "layer": "array",
+            "label": "deploy times",
+            "value": "deploys"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "quiet"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two sorted lists: each event belongs to the latest start at or before it, within w. How do you count the starts with no event?",
+    "back": "One pointer j at the first event not before the current start. The start is used only if that event is within w and before the next start. O(n + m)."
+  },
+  "related": [
+    "p-pairs-closest-heights",
+    "boats-of-two",
+    "torches-for-night-patrol",
+    "budget-pair-count-sorted"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaant rehne wale deploys",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `w` hain. Doosri line me `n` integers hain, deploy times. Teesri line me `m` integers hain, alert times. Agar `m = 0` ho to teesri line nahi hoti.",
+      "output_format": "Ek integer print karo, shaant deploys ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `0 ≤ w ≤ 10^9`\n- `0 ≤ time ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi alert na ho to har deploy shaant hai, to n print karo.",
+        "ties": "Deploy wale minute par aaya alert usi naye deploy ka hai."
+      },
+      "hints": [
+        "Har alert ka blame zyada se zyada ek deploy par jaata hai: kaunse par?",
+        "Alerts sorted hain, to agle alert ka deploy is wale se pehle ka kabhi nahi hota. Ek pointer ko aage badhao.",
+        "Har deploy ke liye uske time par ya baad ka pehla alert dhoondo. Deploy shor wala tab hai jab wo alert `w` minute ke andar ho aur agle deploy se pehle ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har deploy ke liye saare alerts me dekho ki koi uski window me aur agle deploy se pehle aata hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono sorted lists par saath chalo; har deploy ke liye sirf uske time par ya baad ka pehla alert matter karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 3 kisi bhi deploy se pehle hai. Minute 18, 10 wale deploy ke 8 minute baad hai, bahut der. Minute 24 ka blame 23 wale deploy par hai. Minute 46, 40 ke 6 minute baad hai. Sirf 23 wala deploy shor wala hai."
+            },
+            {
+              "explanation": "8 wala alert 8 wale deploy ka hai. 34 wala alert 30 ke exactly 4 minute baad hai. Sirf 5 wala deploy shaant hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "deploys-with-no-alert-after-run",
+          "alt": "Pehla sample. Walk har deploy par jaata hai aur shaant walon ko ginta hai; jawab 2 hai.",
+          "data": {
+            "steps": {
+              "quiet": {
+                "caption": "Minute {d} wala deploy dekho. Isse pehle gine gaye shaant deploys: {quiet}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: shaant deploys ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do sorted lists: har event apne se pehle ke sabse aakhri start ka hai, w ke andar. Bina event wale starts kaise gino?",
+        "back": "Ek pointer j: current start par ya baad ka pehla event. Start used tab hai jab wo event w ke andar aur agle start se pehle ho. O(n + m)."
+      }
+    }
+  }
+}

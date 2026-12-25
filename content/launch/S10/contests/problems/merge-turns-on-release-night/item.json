@@ -1,0 +1,608 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "merge-turns-on-release-night",
+  "version": 1,
+  "title": "Release night merge game",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "game-theory",
+      "math"
+    ],
+    "patterns": [
+      "sprague-grundy",
+      "subtraction-game",
+      "nim"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two engineers merging commits on release night, with our own numbers and tests; it builds on the classic capped subtraction game added up by xor, and asks to count the winning first moves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `a[1..n]`. The third line has `n` integers `b[1..n]`.",
+  "output_format": "Print one integer, the number of winning first moves.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ b[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If Asha loses however she starts, print 0.",
+    "ties": "Moves in different branches, or with different numbers of commits, are different moves."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-smaller-values.py"
+      },
+      "expect": "WA",
+      "why": "Treats it as plain Nim and only lowers the value of a branch, missing the moves that wrap past a multiple of b+1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wraps-even-in-a-small-branch.cpp"
+      },
+      "expect": "WA",
+      "why": "Allows the value to go up even in a branch with no more than b commits, where nothing can wrap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-xor-of-the-raw-counts.py"
+      },
+      "expect": "WA",
+      "why": "Takes the xor of the commit counts themselves and ignores the caps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-modulus-is-the-cap.py"
+      },
+      "expect": "WA",
+      "why": "Uses a mod b as the value of a branch instead of a mod (b+1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-amount.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every possible number of commits in every branch, up to 10^9 each."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n7 9 8 2\n2 4 3 5\n",
+          "expected": "1\n",
+          "explanation": "The values `a % (b+1)` are 1, 4, 0, 2 and their xor is 7. The targets are 6, 3, 7, 5. Branch 2 goes down from 4 to 3. Branch 1 cannot reach 6 (cap 2) and branch 4 cannot reach 5 (it has only 2 commits). Branch 3 cannot reach 7 (cap 3). So there is 1 winning move."
+        },
+        {
+          "input": "2\n5 2\n3 3\n",
+          "expected": "2\n",
+          "explanation": "The values are 1 and 2. In branch 1, merging 3 commits leaves 2, which has value 2. In branch 2, merging 1 commit leaves 1, which has value 1. Both make the xor 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1\n",
+          "note": "one branch with one commit"
+        },
+        {
+          "input": "1\n6\n2\n",
+          "note": "one branch that is already lost"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n3\n",
+          "note": "one branch just above the cap"
+        },
+        {
+          "input": "2\n7 7\n3 3\n",
+          "note": "two equal branches"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 3\n3 5\n",
+          "note": "the winning move goes past a multiple of b+1"
+        },
+        {
+          "input": "2\n2 3\n5 5\n",
+          "note": "a small branch cannot wrap"
+        },
+        {
+          "input": "3\n3 5 6\n9 9 9\n",
+          "note": "three branches with a winning move in each"
+        },
+        {
+          "input": "5\n4 5 6 7 8\n1 1 1 1 1\n",
+          "note": "caps of one"
+        },
+        {
+          "input": "3\n9 8 4\n2 7 6\n",
+          "note": "the target is above the cap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2 3\n9 9 9\n",
+          "note": "zero winning moves with different branches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "wrap"
+        ],
+        [
+          9,
+          "wrap"
+        ],
+        [
+          10,
+          "wrap"
+        ],
+        [
+          11,
+          "wrap"
+        ],
+        [
+          12,
+          "wrap"
+        ],
+        [
+          13,
+          "wrap"
+        ],
+        [
+          14,
+          "same"
+        ],
+        [
+          15,
+          "same"
+        ],
+        [
+          16,
+          "same"
+        ],
+        [
+          17,
+          "small"
+        ],
+        [
+          18,
+          "wrap"
+        ],
+        [
+          19,
+          "small"
+        ],
+        [
+          20,
+          "wrap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "big",
+          40000
+        ],
+        [
+          22,
+          "tiny",
+          40000
+        ],
+        [
+          23,
+          "top",
+          40000
+        ],
+        [
+          24,
+          "nocap",
+          40000
+        ],
+        [
+          25,
+          "tiny",
+          39999
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "top",
+          40000
+        ],
+        [
+          32,
+          "top",
+          39999
+        ],
+        [
+          33,
+          "zero",
+          40000
+        ],
+        [
+          34,
+          "flat",
+          40000
+        ],
+        [
+          35,
+          "flat",
+          39999
+        ],
+        [
+          36,
+          "tiny",
+          1001
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one branch alone with cap `b`. Which amounts are losing for the player to move? Write them for small cases.",
+    "One branch behaves like the number `a % (b + 1)`, and the whole game like the xor of these numbers. A winning move makes the xor zero.",
+    "In each branch the target value `t = g ^ X` is fixed. It can be below `g`, or above `g` by merging past a multiple of `b + 1`, if the branch is big enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(product of (a[i] + 1) · sum of b[i])",
+      "space": "O(product of (a[i] + 1))",
+      "summary": "Search every position of the game and remember which positions are winning, then try every first move."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1) extra",
+      "summary": "Each branch has value a mod (b+1); in each branch at most one move reaches the value that makes the total xor zero."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "merge-turns-on-release-night-run",
+      "kind": "dry-run",
+      "alt": "The first sample, four branches. The xor of the values is found first, then each branch is checked for a move that makes it zero.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "i",
+          "g",
+          "t",
+          "total",
+          "count"
+        ],
+        "steps": {
+          "branch": {
+            "caption": "Branch value is {g} and it must become {t}. Winning moves counted before this branch: {count}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of winning first moves."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "commits in each branch",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Several piles, pile i allows taking 1..b[i]. How do you find the winning first moves?",
+    "back": "Value g = a mod (b+1), total X = xor. Target t = g ^ X. A move exists if t < g, or t ≤ b and a > b (wrap past a multiple). At most one per pile."
+  },
+  "related": [
+    "vegetable-truck-one-long-drive",
+    "harvester-rentals-with-idle-days",
+    "flooded-field-stone-hops",
+    "shortest-stretch-or-at-least-k"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Release night ka merge game",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `a[1..n]` hain. Teesri line me `n` integers `b[1..n]` hain.",
+      "output_format": "Ek integer print karo, winning pehli chaalon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ a[i] ≤ 10^9`\n- `1 ≤ b[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Asha kisi bhi shuruaat se haare to 0 print karo.",
+        "ties": "Alag branch ki ya alag commits wali chaalein alag chaalein hain."
+      },
+      "hints": [
+        "Ek akeli branch dekho jiski cap `b` hai. Chalne wale ke liye kaunsi ginti haarne wali hai? Chhote cases likho.",
+        "Ek branch number `a % (b + 1)` jaisi hai, aur poora game in numbers ke xor jaisa. Winning chaal xor ko zero karti hai.",
+        "Har branch me target `t = g ^ X` fixed hai. Wo `g` se chhota ho sakta hai, ya `g` se bada bhi, `b + 1` ke multiple ko paar karke, agar branch kaafi badi ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Game ki har position search karo, yaad rakho kaunsi winning hai, phir har pehli chaal try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har branch ki value a mod (b+1) hai; har branch me zyada se zyada ek chaal wo value deti hai jisse total xor zero ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Values `a % (b+1)` 1, 4, 0, 2 hain aur xor 7 hai. Targets 6, 3, 7, 5 hain. Branch 2, 4 se 3 par jaati hai. Branch 1, 6 tak nahi ja sakti (cap 2), aur branch 4, 5 tak nahi (usme sirf 2 commits hain). Branch 3, 7 tak nahi (cap 3). To 1 hi winning chaal hai."
+            },
+            {
+              "explanation": "Values 1 aur 2 hain. Branch 1 me 3 commits merge karne par 2 bachte hain, jinki value 2 hai. Branch 2 me 1 commit merge karne par 1 bachta hai, jiski value 1 hai. Dono se xor 0 ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "merge-turns-on-release-night-run",
+          "alt": "Pehla sample, chaar branches. Pehle values ka xor nikalta hai, phir har branch me use zero karne wali chaal dekhi jaati hai.",
+          "data": {
+            "steps": {
+              "branch": {
+                "caption": "Branch ki value {g} hai aur use {t} banna hai. Is branch se pehle gini gayi winning chaalein: {count}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: winning pehli chaalon ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai piles, pile i se 1..b[i] utha sakte ho. Winning pehli chaalein kaise gino?",
+        "back": "Value g = a mod (b+1), total X = xor. Target t = g ^ X. Chaal hai agar t < g, ya t ≤ b aur a > b (multiple paar karke). Har pile me zyada se zyada ek."
+      }
+    }
+  }
+}

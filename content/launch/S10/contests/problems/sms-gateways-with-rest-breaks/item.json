@@ -1,0 +1,611 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sms-gateways-with-rest-breaks",
+  "version": 1,
+  "title": "Gateways that need a breather",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "binary-search"
+    ],
+    "patterns": [
+      "binary-search-on-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an SMS gateway pool with forced pauses; the classic idea is binary search on the time with a counting check.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. Each of the next `n` lines has three integers `a c r` for one gateway.",
+  "output_format": "Print one integer: the smallest time `T` in seconds.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ k ≤ 10^12`\n- `1 ≤ a, c ≤ 10^6`\n- `0 ≤ r ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always an answer, because k is at least 1 and there is at least one gateway."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rest-counted-as-work.cpp"
+      },
+      "expect": "WA",
+      "why": "Divides the leftover time by a without capping it at c, so SMS are counted while the gateway is resting."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-early-stop.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the counts of all gateways without stopping at k, so the sum overflows 64 bits for a large time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-full-bursts.py"
+      },
+      "expect": "WA",
+      "why": "Counts only complete cycles and ignores the SMS finished in the burst that is still running."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-sms-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Takes the SMS out of a heap one by one, which is hopeless when k is 10^12."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 7\n2 2 3\n3 5 0\n",
+          "expected": "11\n",
+          "explanation": "By second 11 gateway 1 has finished SMS at 2, 4, 9, 11 (4 SMS) and gateway 2 at 3, 6, 9 (3 SMS), total 7. By second 10 the total is only 3 + 3 = 6."
+        },
+        {
+          "input": "1 5\n3 2 4\n",
+          "expected": "23\n",
+          "explanation": "The SMS finish at 3, 6, then after a rest of 4 at 13, 16, then after another rest at 23."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1 0\n",
+          "note": "one SMS, one gateway"
+        },
+        {
+          "input": "1 1\n1000000 1 1000000\n",
+          "note": "one SMS, the slowest gateway"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000000000000\n1000000 1 1000000\n",
+          "note": "largest k on one slowest gateway: the answer is near 2e18"
+        },
+        {
+          "input": "1 1000000000000\n1000000 1000000 0\n",
+          "note": "largest values but no rest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\n2 3 100\n",
+          "note": "the k-th SMS ends a burst, so the last rest is not needed"
+        },
+        {
+          "input": "1 4\n2 3 100\n",
+          "note": "the k-th SMS is the first one after a rest"
+        },
+        {
+          "input": "2 20\n1 2 1000000\n50 1000000 0\n",
+          "note": "one fast gateway with a very long rest against a slow steady one"
+        },
+        {
+          "input": "4 9\n5 2 7\n5 2 7\n5 2 7\n5 2 7\n",
+          "note": "many equal gateways"
+        },
+        {
+          "input": "3 1000\n1000000 1 1000000\n1000000 1 1000000\n1 1000000 0\n",
+          "note": "the useful gateway is the last one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 1 5\n1 1 5\n1 1 5\n",
+          "note": "the answer is just 1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          3,
+          20
+        ],
+        [
+          2,
+          "small",
+          4,
+          40
+        ],
+        [
+          3,
+          "small",
+          1,
+          30
+        ],
+        [
+          4,
+          "small",
+          5,
+          100
+        ],
+        [
+          5,
+          "small",
+          6,
+          15
+        ],
+        [
+          6,
+          "small",
+          2,
+          200
+        ],
+        [
+          7,
+          "norest"
+        ],
+        [
+          8,
+          "norest"
+        ],
+        [
+          9,
+          "same"
+        ],
+        [
+          10,
+          "same"
+        ],
+        [
+          11,
+          "longrest"
+        ],
+        [
+          12,
+          "longrest"
+        ],
+        [
+          13,
+          "small",
+          8,
+          60
+        ],
+        [
+          14,
+          "small",
+          2,
+          7
+        ],
+        [
+          15,
+          "small",
+          3,
+          500
+        ],
+        [
+          16,
+          "longrest"
+        ],
+        [
+          17,
+          "same"
+        ],
+        [
+          18,
+          "small",
+          7,
+          90
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "random",
+          50000
+        ],
+        [
+          22,
+          "random",
+          1000
+        ],
+        [
+          23,
+          "random",
+          3
+        ],
+        [
+          24,
+          "smallk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "fast"
+        ],
+        [
+          32,
+          "slow",
+          50000
+        ],
+        [
+          33,
+          "slow",
+          1
+        ],
+        [
+          34,
+          "one",
+          1
+        ],
+        [
+          35,
+          "one",
+          1000000
+        ],
+        [
+          36,
+          "mixed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you are given a time `T`, can you count how many SMS one gateway finishes by then?",
+    "One burst plus its rest takes `c·a + r` seconds. More time never means fewer SMS, so search for `T`.",
+    "Count full cycles, then add `min(c, left // a)` from the unfinished cycle. Stop adding once the total reaches `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + k) · log n)",
+      "space": "O(n)",
+      "summary": "Keep the gateways in a heap ordered by the finishing time of their next SMS, and take out the SMS one at a time until the k-th."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log V), V is about 2·10^18",
+      "space": "O(n)",
+      "summary": "Binary search the time. For a given time, each gateway has some full cycles and one partial burst, so it is counted in one step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "sms-gateways-with-rest-breaks-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The range of times is halved again and again until only the first good second is left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "gates",
+          "low",
+          "high",
+          "mid",
+          "got",
+          "k"
+        ],
+        "steps": {
+          "try": {
+            "caption": "Try {mid} seconds: the gateways finish {got} SMS (counting stops at {k}). We need {k}.",
+            "focus": {
+              "layer": "gates",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: it is the first second at which 7 SMS are done."
+        },
+        "view": [
+          {
+            "id": "gates",
+            "layer": "array",
+            "label": "gateways (a, c, r)",
+            "value": "gates"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid",
+              "got"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many workers with bursts and forced rests must make k items. How do you find the earliest time?",
+    "back": "Binary search T. For each worker: full = T // (c·a + r), add full·c + min(c, leftover // a). Stop adding at k to avoid overflow. O(n log V)."
+  },
+  "related": [
+    "p-pairs-closest-heights",
+    "torches-for-night-patrol",
+    "letters-erased-still-hidden",
+    "three-shops-closest-prices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gateway jinhe saans lena padta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Agli `n` lines me har ek me ek gateway ke teen integers `a c r` hain.",
+      "output_format": "Ek integer print karo: sabse chhota time `T` seconds me.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ k ≤ 10^12`\n- `1 ≤ a, c ≤ 10^6`\n- `0 ≤ r ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jawab hamesha hota hai, kyunki k kam se kam 1 hai aur kam se kam ek gateway hai."
+      },
+      "hints": [
+        "Agar tumhe time `T` diya ho, to kya gin sakte ho ki ek gateway tab tak kitne SMS bhej dega?",
+        "Ek burst aur uska rest `c·a + r` second leta hai. Zyada time me SMS kabhi kam nahi hote, isliye `T` par search karo.",
+        "Poore cycles gino, phir adhoore cycle se `min(c, left // a)` jodo. Total `k` tak pahunchte hi jodna band karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gateways ko agle SMS ke khatam hone ke time se heap me rakho, aur k-ve SMS tak ek ek SMS nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Time par binary search karo. Diye hue time me har gateway ke kuch poore cycle aur ek adhoora burst hota hai, to use ek hi step me gin lete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 11 tak gateway 1 ne 2, 4, 9, 11 par SMS poore kiye (4 SMS) aur gateway 2 ne 3, 6, 9 par (3 SMS), total 7. Second 10 tak total sirf 3 + 3 = 6 hai."
+            },
+            {
+              "explanation": "SMS 3, 6 par khatam hote hain, phir 4 second rest ke baad 13, 16 par, phir ek aur rest ke baad 23 par."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sms-gateways-with-rest-breaks-run",
+          "alt": "Pehla sample. Time ki range baar baar aadhi hoti hai jab tak sirf pehla sahi second bache.",
+          "data": {
+            "steps": {
+              "try": {
+                "caption": "{mid} second try karo: gateway {got} SMS poore karte hain (ginti {k} par rukti hai). Chahiye {k}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: yahi pehla second hai jab 7 SMS ho chuke hote hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai workers burst aur zaroori rest ke saath k cheezein banate hain. Sabse pehla time kaise nikaaloge?",
+        "back": "T par binary search. Har worker: full = T // (c·a + r), jodo full·c + min(c, bacha time // a). Overflow se bachne ko k par rukko. O(n log V)."
+      }
+    }
+  }
+}

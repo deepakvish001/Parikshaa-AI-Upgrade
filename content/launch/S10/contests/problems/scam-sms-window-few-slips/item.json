@@ -1,0 +1,639 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "scam-sms-window-few-slips",
+  "version": 1,
+  "title": "The scam that keeps changing letters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "bitmask",
+      "strings"
+    ],
+    "patterns": [
+      "bit-parallel-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an SMS filter with letter choices per position and a few allowed slips; the classic idea is bit-parallel pattern matching.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `m` and `k`. Each of the next `m` lines has the expected letters of one position: different lowercase letters written together. The last line has the text `s`.",
+  "output_format": "Print two integers: the number of suspicious windows and the start of the first one.",
+  "constraints": "- `1 ≤ m ≤ 5000`\n- `0 ≤ k ≤ 3`\n- `1 ≤ |s| ≤ 2·10^5`\n- each position lists `1` to `26` different letters",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    {
+      "name": "rule",
+      "type": "string",
+      "min": 1,
+      "max": 26
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no suspicious window, for example when the text is shorter than the rule, print 0 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-slip-used-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "Hands the already updated set to the next one, so a slip is added on top of a set that has read the current letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exactly-k-slips.py"
+      },
+      "expect": "WA",
+      "why": "Counts only windows with exactly k slips instead of at most k."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-letter-no-slip.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets that a window can start with a slip, because the fresh start bit is not passed to the next set."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-slip-only.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the sets for zero and one slip, whatever k is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-window.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every window with the rule, which is 10^9 steps when most windows nearly match."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 1\nab\nc\nd\nacdbce\n",
+          "expected": "2 1\n",
+          "explanation": "The window `acd` (start 1) has 0 slips. `bce` (start 4) has 1 slip, at its last letter. The windows starting at 2 and 3 have 3 slips each."
+        },
+        {
+          "input": "2 0\nx\nyz\nxyxzxx\n",
+          "expected": "2 1\n",
+          "explanation": "With no slip allowed, `xy` (start 1) and `xz` (start 3) fit the rule. `xx` does not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\na\na\n",
+          "note": "one letter that fits"
+        },
+        {
+          "input": "1 0\na\nb\n",
+          "note": "one letter that does not fit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\nzzzzz\n",
+          "note": "every window of one letter is fine with one slip"
+        },
+        {
+          "input": "4 3\na\na\na\na\naaa\n",
+          "note": "text shorter than the rule, even with 3 slips"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\na\na\na\nbbbbb\n",
+          "note": "the whole window is slips and k is exactly m"
+        },
+        {
+          "input": "3 0\nq\nr\ns\nqqqqqrs\n",
+          "note": "the only good window is the last one"
+        },
+        {
+          "input": "4 1\na\nb\nc\nd\nzbcdabcz\n",
+          "note": "a slip on the first position"
+        },
+        {
+          "input": "3 2\nm\nn\no\nmnomxxmno\n",
+          "note": "windows with fewer slips than k also count"
+        },
+        {
+          "input": "2 0\nabcdefghijklmnopqrstuvwxyz\nabcdefghijklmnopqrstuvwxyz\nhello\n",
+          "note": "every letter is expected"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\na\na\na\nbbbbbbbb\n",
+          "note": "no suspicious window"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "small"
+        ],
+        [
+          9,
+          "zero"
+        ],
+        [
+          10,
+          "zero"
+        ],
+        [
+          11,
+          "zero"
+        ],
+        [
+          12,
+          "few"
+        ],
+        [
+          13,
+          "few"
+        ],
+        [
+          14,
+          "few"
+        ],
+        [
+          15,
+          "few"
+        ],
+        [
+          16,
+          "short"
+        ],
+        [
+          17,
+          "short"
+        ],
+        [
+          18,
+          "small"
+        ],
+        [
+          19,
+          "few"
+        ],
+        [
+          20,
+          "words"
+        ],
+        [
+          21,
+          "words"
+        ],
+        [
+          22,
+          "words"
+        ],
+        [
+          23,
+          "words"
+        ],
+        [
+          24,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "random",
+          5000
+        ],
+        [
+          42,
+          "random",
+          4999
+        ],
+        [
+          43,
+          "random",
+          64
+        ],
+        [
+          44,
+          "random",
+          3
+        ],
+        [
+          45,
+          "random",
+          1000
+        ],
+        [
+          46,
+          "random",
+          4097
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "solid",
+          3
+        ],
+        [
+          52,
+          "solid",
+          0
+        ],
+        [
+          53,
+          "sparse",
+          3
+        ],
+        [
+          54,
+          "sparse",
+          1
+        ],
+        [
+          55,
+          "slips"
+        ],
+        [
+          56,
+          "tail"
+        ],
+        [
+          57,
+          "one",
+          0
+        ],
+        [
+          58,
+          "one",
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Checking every window position by position costs `n·m`. Can one step of the text update all rule prefixes together?",
+    "Keep a set of bits: bit `i` says that the first `i + 1` positions match the text ending here. A new letter shifts the set and keeps the positions that accept it.",
+    "Keep `k + 1` sets, for at most 0, 1, …, k slips. Set `j` also gets the shifted set `j − 1`, which spends one slip on this letter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n·m)",
+      "space": "O(m)",
+      "summary": "For every window, walk over the rule and count the slips."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · (k+1) · m / w), w bits per machine word",
+      "space": "O((26 + k) · m / w)",
+      "summary": "One bitset per letter marks the rule positions that accept it. Keep k + 1 bitsets of matched prefixes and update them with a shift for every text letter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scam-sms-window-few-slips-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every text letter updates the set with no slip and then the set with one slip.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "t",
+          "ch",
+          "j",
+          "state",
+          "spent",
+          "count"
+        ],
+        "steps": {
+          "update": {
+            "caption": "Letter {ch}: the set for at most {j} slips becomes the number {state[j]} (bit i = prefix of length i+1).",
+            "focus": {
+              "layer": "s",
+              "at": "t"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the count of suspicious windows and the first start."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the text",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pattern with a set of letters per position, text long, at most k mismatches (k small). How fast?",
+    "back": "B[c] = bitset of positions accepting c. D0 = (D0<<1|1) & B[c]; Dj = ((Dj<<1|1) & B[c]) | (old Dj-1 <<1|1). Match if bit m-1 of Dk. O(n·k·m/64)."
+  },
+  "related": [
+    "three-mela-handcarts-fairest-loads",
+    "farm-pump-skip-neighbour-fields",
+    "laddoo-boxes-fewest-packets-leftover",
+    "two-corridor-runs-before-the-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scam jo letters badalta rehta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `m` aur `k` hain. Agli `m` lines me har ek me ek position ke expected letters hain: alag alag lowercase letters ek saath likhe hue. Aakhri line me text `s` hai.",
+      "output_format": "Do integers print karo: suspicious windows ki ginti aur pehli window ka start.",
+      "constraints": "- `1 ≤ m ≤ 5000`\n- `0 ≤ k ≤ 3`\n- `1 ≤ |s| ≤ 2·10^5`\n- har position par `1` se `26` alag letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi suspicious window nahi hai, jaise text rule se chhota ho, to 0 0 print karo."
+      },
+      "hints": [
+        "Har window ko position se position check karna `n·m` kaam hai. Kya text ka ek step rule ke saare prefixes ek saath update kar sakta hai?",
+        "Bits ka set rakho: bit `i` batata hai ki pehli `i + 1` positions yahan khatam hone wale text se match karti hain. Naya letter set ko shift karta hai aur wahi positions bachti hain jo use accept karti hain.",
+        "At most 0, 1, …, k slips ke liye `k + 1` sets rakho. Set `j` ko shifted set `j − 1` bhi milta hai, jo is letter par ek slip kharch karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har window ke liye rule par chalo aur slips gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har letter ke liye ek bitset un positions ko mark karta hai jo use accept karti hain. Matched prefixes ke k + 1 bitsets rakho aur har text letter par shift se update karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Window `acd` (start 1) me 0 slips hain. `bce` (start 4) me 1 slip hai, aakhri letter par. Start 2 aur 3 wali windows me 3-3 slips hain."
+            },
+            {
+              "explanation": "Koi slip allowed nahi, to `xy` (start 1) aur `xz` (start 3) rule me fit hain. `xx` nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scam-sms-window-few-slips-run",
+          "alt": "Pehla sample. Har text letter pehle bina slip wala set aur phir ek slip wala set update karta hai.",
+          "data": {
+            "steps": {
+              "update": {
+                "caption": "Letter {ch}: at most {j} slips wala set ab number {state[j]} hai (bit i = i+1 lambai ka prefix)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: suspicious windows ki ginti aur pehla start."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har position par letters ka set wala pattern, lamba text, at most k mismatch (k chhota). Kitna fast?",
+        "back": "B[c] = c accept karne wali positions ka bitset. D0 = (D0<<1|1) & B[c]; Dj = ((Dj<<1|1) & B[c]) | (purana Dj-1 <<1|1). Dk ka bit m-1 matlab match. O(n·k·m/64)."
+      }
+    }
+  }
+}

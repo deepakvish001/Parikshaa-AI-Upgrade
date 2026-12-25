@@ -1,0 +1,614 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "towers-sharing-one-controller",
+  "version": 1,
+  "title": "One controller for a stretch of towers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "arrays",
+      "math"
+    ],
+    "patterns": [
+      "sparse-table",
+      "range-gcd",
+      "two-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of towers sharing a controller, with our own rule and tests; it uses the classic range gcd with a window that only moves forward.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `a_1, a_2, ..., a_n`.",
+  "output_format": "Print two integers: the length of the longest good stretch and the number of good stretches.",
+  "constraints": "- `1 ≤ n ≤ 70000`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "packets of each tower"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is no empty case: a stretch of one tower is always good, so both values are at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-instead-of-gcd.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest value of the stretch as the bundle size, although it need not divide the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-restart-at-right.cpp"
+      },
+      "expect": "WA",
+      "why": "When a stretch turns bad it throws away everything and restarts at the newest tower."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stale-gcd.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps one running gcd and does not work it out again after towers leave the window from the left."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the good stretches in a 32-bit int, which overflows when almost every stretch is good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Extends a stretch from every start, which is about 2.4 billion steps when nearly all stretches are good."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n3 6 9 1 8\n",
+          "expected": "3 8\n",
+          "explanation": "The stretch 3 6 9 has 3 towers and bundle size 3, so it is good. Also good: the 5 single towers, 3 6 and 6 9. That is 8 in all. Any longer stretch contains 1."
+        },
+        {
+          "input": "4\n4 4 4 4\n",
+          "expected": "4 10\n",
+          "explanation": "Bundle size 4 works for every stretch, and no stretch has more than 4 towers. So all 10 stretches are good."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one tower with one packet"
+        },
+        {
+          "input": "2\n3 5\n",
+          "note": "two towers that share nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000\n",
+          "note": "one tower with the largest value"
+        },
+        {
+          "input": "2\n2 4\n",
+          "note": "two towers with bundle size exactly 2"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1 1 1 1 1\n",
+          "note": "all ones: only single towers are good"
+        },
+        {
+          "input": "7\n5 5 5 5 5 5 5\n",
+          "note": "length exactly equal to the gcd, then one too many"
+        },
+        {
+          "input": "5\n6 7 8 9 10\n",
+          "note": "the smallest value is large but the gcd is 1"
+        },
+        {
+          "input": "8\n4 8 12 6 3 9 12 1\n",
+          "note": "good stretches overlap"
+        },
+        {
+          "input": "7\n2 6 6 6 6 6 6\n",
+          "note": "the gcd recovers after a small tower leaves"
+        },
+        {
+          "input": "4\n999999937 999999929 999999893 999999937\n",
+          "note": "coprime neighbours of large values"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n10 20 30 40 50 60 70 80 90 100\n",
+          "note": "every stretch is good"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "multiples",
+          8
+        ],
+        [
+          2,
+          "multiples",
+          12
+        ],
+        [
+          3,
+          "multiples",
+          20
+        ],
+        [
+          4,
+          "tiny",
+          10
+        ],
+        [
+          5,
+          "tiny",
+          15
+        ],
+        [
+          6,
+          "equal",
+          9
+        ],
+        [
+          7,
+          "equal",
+          14
+        ],
+        [
+          8,
+          "two",
+          12
+        ],
+        [
+          9,
+          "two",
+          25
+        ],
+        [
+          10,
+          "blocks",
+          15
+        ],
+        [
+          11,
+          "blocks",
+          30
+        ],
+        [
+          12,
+          "multiples",
+          40
+        ],
+        [
+          13,
+          "tiny",
+          30
+        ],
+        [
+          14,
+          "blocks",
+          40
+        ],
+        [
+          15,
+          "powers",
+          8
+        ],
+        [
+          16,
+          "edgelen",
+          12
+        ],
+        [
+          17,
+          "edgelen",
+          20
+        ],
+        [
+          18,
+          "multiples",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "random",
+          70000
+        ],
+        [
+          22,
+          "bigblocks",
+          70000
+        ],
+        [
+          23,
+          "powers",
+          70000
+        ],
+        [
+          24,
+          "multiples",
+          70000
+        ],
+        [
+          25,
+          "blocks",
+          70000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "allgood",
+          70000
+        ],
+        [
+          32,
+          "allgood",
+          69999
+        ],
+        [
+          33,
+          "breaks",
+          70000
+        ],
+        [
+          34,
+          "edgelen",
+          70000
+        ],
+        [
+          35,
+          "bigblocks",
+          70000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the largest bundle size that works for a given stretch?",
+    "If a stretch is good, every smaller stretch inside it is good too. So for each right end you only need the farthest left end.",
+    "The farthest left end never moves back. To get the gcd of any stretch fast, prepare gcds of all blocks whose length is a power of two."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log A)",
+      "space": "O(1)",
+      "summary": "Start at every tower, extend the stretch one tower at a time, keep the gcd and test it against the length."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n · log A)",
+      "space": "O(n log n)",
+      "summary": "A stretch is good when its gcd is at least its length. Move a window forward and read its gcd from a sparse table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "towers-sharing-one-controller-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The window grows over 3, 6, 9, then shrinks to single towers at 1 and 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "right",
+          "left",
+          "size",
+          "common",
+          "total",
+          "longest"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "The longest good stretch ending at tower {right + 1} has {size} towers (gcd {common}), so {size} stretches end here.",
+            "focus": {
+              "layer": "a",
+              "at": "right"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the longest length and the total count."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "packets of each tower",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "left",
+              "right",
+              "common",
+              "size",
+              "total",
+              "longest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the subarrays whose gcd is at least their length. How?",
+    "back": "The property stays true for every smaller subarray, so the left end only moves forward. Read the window gcd from a sparse table; add right - left + 1 each step. O(n log n)."
+  },
+  "related": [
+    "best-and-pair",
+    "set-bits-up-to-n",
+    "range-and-of-days",
+    "equal-sum-one-swap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Towers ke ek hisse ke liye ek controller",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `a_1, a_2, ..., a_n` hain.",
+      "output_format": "Do integers print karo: sabse lambe good hisse ki length aur good hisson ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 70000`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi khaali case nahi: ek tower wala hissa hamesha good hai, isliye dono values kam se kam 1 hain."
+      },
+      "hints": [
+        "Kisi hisse ke liye sabse bada chalne wala bundle size kya hai?",
+        "Agar hissa good hai, to uske andar ka har chhota hissa bhi good hai. Isliye har right end ke liye sirf sabse door wala left end chahiye.",
+        "Sabse door wala left end kabhi peeche nahi jaata. Kisi bhi hisse ka gcd jaldi paane ke liye power of two length wale saare blocks ke gcd pehle se bana lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tower se shuru karke hissa ek ek tower badhao, gcd rakho aur use length se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hissa tab good hai jab uska gcd uski length se kam na ho. Window ko aage badhao aur uska gcd sparse table se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hissa 3 6 9 me 3 towers hain aur bundle size 3, to wo good hai. Ye bhi good hain: 5 akele towers, 3 6 aur 6 9. Kul 8. Isse lambe har hisse me 1 aata hai."
+            },
+            {
+              "explanation": "Bundle size 4 har hisse par chalta hai, aur kisi hisse me 4 se zyada towers nahi. To saare 10 hisse good hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "towers-sharing-one-controller-run",
+          "alt": "Pehla sample. Window 3, 6, 9 par badhti hai, phir 1 aur 8 par sikudkar ek tower ki reh jaati hai.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "Tower {right + 1} par khatam hone wala sabse lamba good hissa {size} towers ka hai (gcd {common}), to yahan {size} hisse khatam hote hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse badi length aur kul ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo subarrays gino jinka gcd unki length se kam na ho. Kaise?",
+        "back": "Property har chhote subarray me bhi rehti hai, isliye left end sirf aage jaata hai. Window ka gcd sparse table se lo; har step par right - left + 1 jodo. O(n log n)."
+      }
+    }
+  }
+}
