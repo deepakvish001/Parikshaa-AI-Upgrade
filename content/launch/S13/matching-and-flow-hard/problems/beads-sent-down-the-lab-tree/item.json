@@ -1,0 +1,890 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "beads-sent-down-the-lab-tree",
+  "version": 1,
+  "title": "Beads sent down the lab tree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow",
+      "dynamic-programming",
+      "trees"
+    ],
+    "patterns": [
+      "min-cut",
+      "tree-knapsack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of laboratories that send beads down a tree, with our own numbers and tests; computing a minimum cut by dynamic programming instead of a flow is the classic idea, here on a tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 307
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. If `n > 1`, the next line has `n - 1` integers `boss_2, ..., boss_n`. Then come three lines with `n` integers each: the values `make`, the values `need` and the values `lane`, for the laboratories `1` to `n`.",
+  "output_format": "Print one integer: the largest total number of beads that can be used.",
+  "constraints": "- `1 ≤ n ≤ 3000`\n- `1 ≤ boss_i < i`\n- `0 ≤ make_v, need_v, lane_v ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "boss",
+      "type": "int",
+      "min": 1,
+      "max": 2999,
+      "note": "smaller than the laboratory's own number"
+    },
+    {
+      "name": "make",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "lane",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "for every laboratory below, separately"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no bead can be used, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keep-one-best-per-subtree.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the cheapest cut of every subtree and its count, but a dearer cut with fewer laboratories on the second side can be better for the lanes from above."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-subtree-on-one-side.py"
+      },
+      "expect": "WA",
+      "why": "Believes that once a laboratory is on the second side, everything below it is on the second side too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies the lane by the count in 32 bits, so the product overflows for large lanes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-full-length-knapsack.cpp"
+      },
+      "expect": "TLE",
+      "why": "Joins every child with loops over all n counts, not over the real sizes, which costs n^3."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-push-flow-on-all-lanes.py"
+      },
+      "expect": "TLE",
+      "why": "Builds millions of lanes and pushes flow on them path by path."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 1 2\n10 0 0 0\n1 3 4 3\n2 1 0 0\n",
+          "expected": "7\n",
+          "explanation": "Laboratory 1 uses 1 bead and sends 2 to each of 2, 3 and 4. That is 1 + 2 + 2 + 2 = 7. No lane from 1 can take more."
+        },
+        {
+          "input": "3\n1 2\n9 0 1\n0 1 8\n3 4 0\n",
+          "expected": "7\n",
+          "explanation": "Laboratory 1 sends 3 beads to 2 and 3 beads to 3. Laboratory 2 uses 1 of them and sends 2 on to 3. Laboratory 3 uses 3 + 2 + its own 1 = 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n3\n7\n",
+          "note": "one laboratory with more beads than it can use"
+        },
+        {
+          "input": "2\n1\n4 0\n1 9\n2 0\n",
+          "note": "two laboratories and one lane"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\n0 0 0\n5 5 5\n5 5 5\n",
+          "note": "nothing is made"
+        },
+        {
+          "input": "3\n1 2\n4 2 6\n1 5 3\n0 0 0\n",
+          "note": "all lanes are closed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2\n0 0 9\n5 5 5\n9 9 9\n",
+          "note": "the lower laboratory has beads that cannot go up"
+        },
+        {
+          "input": "4\n1 2 2\n6 2 0 0\n0 0 2 2\n3 1 0 0\n",
+          "note": "a dearer cut below helps the lanes from above"
+        },
+        {
+          "input": "4\n1 2 3\n20 0 0 0\n0 0 0 20\n2 3 4 0\n",
+          "note": "a received bead passes through two laboratories"
+        },
+        {
+          "input": "5\n1 2 3 4\n7 0 5 0 1\n0 6 0 4 9\n1 9 1 9 0\n",
+          "note": "one side holds a laboratory between two of the other side"
+        },
+        {
+          "input": "6\n1 1 1 1 1\n8 1 1 1 1 1\n2 3 0 4 3 1\n2 0 0 0 0 0\n",
+          "note": "a wide star"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\n1000000000 1000000000 1000000000\n0 0 0\n1000000000 1000000000 1000000000\n",
+          "note": "no bead can be used although many are made"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "random",
+          6,
+          3,
+          "plain"
+        ],
+        [
+          2,
+          5,
+          "random",
+          9,
+          3,
+          "plain"
+        ],
+        [
+          3,
+          6,
+          "path",
+          9,
+          3,
+          "plain"
+        ],
+        [
+          4,
+          7,
+          "star",
+          9,
+          3,
+          "plain"
+        ],
+        [
+          5,
+          8,
+          "binary",
+          9,
+          2,
+          "plain"
+        ],
+        [
+          6,
+          9,
+          "deep",
+          9,
+          2,
+          "plain"
+        ],
+        [
+          7,
+          10,
+          "random",
+          12,
+          3,
+          "plain"
+        ],
+        [
+          8,
+          12,
+          "random",
+          20,
+          3,
+          "plain"
+        ],
+        [
+          9,
+          6,
+          "path",
+          12,
+          3,
+          "head"
+        ],
+        [
+          10,
+          8,
+          "random",
+          20,
+          4,
+          "head"
+        ],
+        [
+          11,
+          10,
+          "path",
+          25,
+          3,
+          "head"
+        ],
+        [
+          12,
+          12,
+          "binary",
+          25,
+          3,
+          "head"
+        ],
+        [
+          13,
+          8,
+          "path",
+          10,
+          3,
+          "alternate"
+        ],
+        [
+          14,
+          10,
+          "deep",
+          12,
+          3,
+          "alternate"
+        ],
+        [
+          15,
+          12,
+          "random",
+          12,
+          2,
+          "alternate"
+        ],
+        [
+          16,
+          14,
+          "path",
+          20,
+          3,
+          "alternate"
+        ],
+        [
+          17,
+          9,
+          "random",
+          9,
+          5,
+          "zero"
+        ],
+        [
+          18,
+          12,
+          "deep",
+          14,
+          4,
+          "zero"
+        ],
+        [
+          19,
+          14,
+          "random",
+          14,
+          6,
+          "zero"
+        ],
+        [
+          20,
+          8,
+          "binary",
+          5,
+          5,
+          "full"
+        ],
+        [
+          21,
+          9,
+          "path",
+          9,
+          2,
+          "far"
+        ],
+        [
+          22,
+          12,
+          "random",
+          14,
+          2,
+          "far"
+        ],
+        [
+          23,
+          12,
+          "deep",
+          14,
+          3,
+          "far"
+        ],
+        [
+          24,
+          14,
+          "path",
+          30,
+          3,
+          "spread"
+        ],
+        [
+          25,
+          14,
+          "random",
+          30,
+          3,
+          "spread"
+        ],
+        [
+          26,
+          12,
+          "binary",
+          40,
+          4,
+          "spread"
+        ],
+        [
+          27,
+          16,
+          "deep",
+          25,
+          2,
+          "plain"
+        ],
+        [
+          28,
+          16,
+          "random",
+          25,
+          2,
+          "spread"
+        ],
+        [
+          29,
+          7,
+          "path",
+          15,
+          4,
+          "alternate"
+        ],
+        [
+          30,
+          10,
+          "star",
+          40,
+          5,
+          "head"
+        ],
+        [
+          131,
+          13,
+          "random",
+          18,
+          3,
+          "far"
+        ],
+        [
+          132,
+          11,
+          "path",
+          16,
+          5,
+          "zero"
+        ],
+        [
+          133,
+          15,
+          "deep",
+          22,
+          4,
+          "alternate"
+        ],
+        [
+          134,
+          13,
+          "path",
+          13,
+          1,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "random",
+          1000000000,
+          1000000,
+          "plain"
+        ],
+        [
+          32,
+          3000,
+          "deep",
+          1000000000,
+          1000000,
+          "alternate"
+        ],
+        [
+          33,
+          3000,
+          "binary",
+          1000000000,
+          100000000,
+          "head"
+        ],
+        [
+          34,
+          2999,
+          "random",
+          1000000000,
+          5000000,
+          "spread"
+        ],
+        [
+          35,
+          3000,
+          "random",
+          1000000,
+          300,
+          "zero"
+        ],
+        [
+          36,
+          3000,
+          "deep",
+          1000000000,
+          400000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          3000,
+          "path",
+          1000000000,
+          1000000000,
+          "alternate"
+        ],
+        [
+          42,
+          3000,
+          "path",
+          1000000000,
+          300000,
+          "far"
+        ],
+        [
+          43,
+          3000,
+          "path",
+          1000000000,
+          1000000,
+          "plain"
+        ],
+        [
+          44,
+          3000,
+          "star",
+          1000000000,
+          200000,
+          "head"
+        ],
+        [
+          45,
+          3000,
+          "star",
+          1000000000,
+          1000000000,
+          "full"
+        ],
+        [
+          46,
+          3000,
+          "path",
+          1000000000,
+          1000000000,
+          "full"
+        ],
+        [
+          47,
+          3000,
+          "binary",
+          1000000000,
+          1000000000,
+          "spread"
+        ],
+        [
+          48,
+          3000,
+          "deep",
+          1000000000,
+          700000,
+          "spread"
+        ],
+        [
+          49,
+          3000,
+          "binary",
+          1000000000,
+          3000000,
+          "alternate"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The lanes make a flow network with up to n · n / 2 edges. What does a cut of this network look like?",
+    "Put every laboratory on one of two sides. A laboratory v on the first side pays need_v, and lane_v for each laboratory below it that is on the second side. A laboratory on the second side pays make_v.",
+    "For a subtree, the laboratories above only care about how many of its members are on the second side. Keep the best cost for each such number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(flow · n^2)",
+      "space": "O(n^2)",
+      "summary": "Build the whole network with a lane from every laboratory to each one below it, and push flow along any path that still has room."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "The answer is the minimum cut. For every subtree keep the smallest cost for each number of members on the second side, and join the children like in a knapsack."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "beads-sent-down-the-lab-tree-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The laboratories 4, 3, 2 and 1 are done in this order. The list of laboratory 1 is 11, 9, 8, 7, 10, and its smallest value 7 is the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "f",
+          "make",
+          "stay",
+          "away",
+          "c"
+        ],
+        "steps": {
+          "lab": {
+            "caption": "Laboratory {v}: on the first side it pays {stay} and {c} for each one below on the second side, else it pays {away}. The costs by count are {join(f)}.",
+            "focus": {
+              "layer": "make",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "The smallest cost of the last list is {join($out)}, so this many beads can be used."
+        },
+        "view": [
+          {
+            "id": "make",
+            "layer": "array",
+            "label": "beads that each laboratory makes (index 0 is not used)",
+            "value": "make"
+          },
+          {
+            "id": "f",
+            "layer": "array",
+            "label": "cost by count, for the subtree of v",
+            "value": "f"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "stay",
+              "away",
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node of a tree may send up to lane_v to EACH node below it. How do you get the maximum flow without the edges?",
+    "back": "Take the minimum cut. f[v][k] = cheapest cost of the subtree with k nodes on the sink side: v on the source side pays need_v + lane_v · k, else make_v. Join children like a knapsack: O(n^2)."
+  },
+  "related": [
+    "jars-on-the-way-to-the-gate",
+    "cheapest-beakers-for-the-key-holders",
+    "test-hours-with-few-sockets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab tree me neeche jaate beads",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agar `n > 1` hai, to agli line me `n - 1` integers `boss_2, ..., boss_n` hain. Phir teen lines aati hain, har ek me `n` integers: laboratories `1` se `n` ke liye `make`, `need` aur `lane` ki values.",
+      "output_format": "Ek integer print karo: zyada se zyada kitne beads use ho sakte hain.",
+      "constraints": "- `1 ≤ n ≤ 3000`\n- `1 ≤ boss_i < i`\n- `0 ≤ make_v, need_v, lane_v ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bead use nahi ho sakta, to 0 print karo."
+      },
+      "hints": [
+        "Lanes se ek flow network banta hai jisme n · n / 2 tak edges hain. Is network ka cut kaisa dikhta hai?",
+        "Har laboratory ko do sides me se ek par rakho. Pehli side ki laboratory v need_v deti hai, aur apne neeche ki har doosri side wali laboratory ke liye lane_v. Doosri side ki laboratory make_v deti hai.",
+        "Ek subtree ke baare me upar wali laboratories ko sirf itna chahiye ki uske kitne members doosri side par hain. Har aisi ginti ke liye best cost rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora network banao, har laboratory se uske neeche ki har laboratory tak ek lane, aur jis raste me jagah bachi ho us par flow bhejte raho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jawab minimum cut hai. Har subtree ke liye, doosri side ke members ki har ginti par sabse kam cost rakho, aur bachchon ko knapsack ki tarah jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Laboratory 1 ek bead use karti hai aur 2, 3 aur 4 ko 2-2 bhejti hai. Ye 1 + 2 + 2 + 2 = 7 hai. 1 se kisi lane me aur nahi ja sakta."
+            },
+            {
+              "explanation": "Laboratory 1, 2 ko 3 beads aur 3 ko 3 beads bhejti hai. Laboratory 2 unme se 1 use karti hai aur 2 aage 3 ko bhejti hai. Laboratory 3 kul 3 + 2 + apna 1 = 6 use karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "beads-sent-down-the-lab-tree-run",
+          "alt": "Pehla sample. Laboratories 4, 3, 2 aur 1 is kram me hoti hain. Laboratory 1 ki list 11, 9, 8, 7, 10 hai, aur uski sabse chhoti value 7 jawab hai.",
+          "data": {
+            "steps": {
+              "lab": {
+                "caption": "Laboratory {v}: pehli side par ye {stay} deti hai aur neeche ki har doosri side wali ke liye {c}, warna {away} deti hai. Ginti ke hisaab se costs {join(f)} hain."
+              }
+            },
+            "end": {
+              "caption": "Aakhri list ki sabse kam cost {join($out)} hai, to itne beads use ho sakte hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ka har node apne neeche ke HAR node ko lane_v tak bhej sakta hai. Edges banaye bina maximum flow kaise nikaaloge?",
+        "back": "Minimum cut lo. f[v][k] = subtree ki sabse kam cost jab k nodes sink side par hain: v source side par ho to need_v + lane_v · k, warna make_v. Bachchon ko knapsack ki tarah jodo: O(n^2)."
+      }
+    }
+  }
+}
