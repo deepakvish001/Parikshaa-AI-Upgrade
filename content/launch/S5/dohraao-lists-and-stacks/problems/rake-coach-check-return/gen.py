@@ -4,7 +4,10 @@
 #        deep (long runs of D, sometimes emptying the rake, then long runs of R),
 #        ends (D and Q mostly on the first and last coaches of the rake, where a neighbour is 0),
 #        anti (the rake stays long; D hits coaches near the front and Q coaches near the back, so a
-#              plain array has to shift and search about n cells on every command).
+#              plain array has to shift and search about n cells on every command),
+#        adjacent (coaches side by side go to the pit one after another, come back, and Q asks
+#              about the coaches around the gap: a link fixed on one side only shows),
+#        emptyr (many R commands while the pit line is empty, between single D and R pairs).
 import random
 import sys
 
@@ -43,7 +46,24 @@ def near(from_front, k):
     return x
 
 
+spot = 1  # a coach in the rake near the latest gap (mode "adjacent")
+
+
 def pick(kind):
+    global spot
+    if mode == "adjacent":
+        if spot not in where:
+            spot = rng.choice(present)
+        x = spot
+        for _ in range(rng.randint(0, 1 if kind == "D" else 2)):
+            y = nxt[x] if rng.random() < 0.5 else prv[x]
+            if y not in (0, n + 1):
+                x = y
+        if kind == "D":
+            y = nxt[x] if nxt[x] <= n else prv[x]
+            if y >= 1:
+                spot = y
+        return x
     if mode in ("ends", "anti"):
         if mode == "anti":
             front = kind == "D"
@@ -62,6 +82,10 @@ for i in range(q):
     if mode == "deep":
         phase = (i * 6) // q % 2
         op = ("D" if r < 0.75 else "Q") if phase == 0 else ("R" if r < 0.6 else "Q")
+    elif mode == "adjacent":
+        op = "D" if r < 0.35 else ("R" if r < 0.55 else "Q")
+    elif mode == "emptyr":
+        op = "D" if r < 0.15 else ("R" if r < 0.6 else "Q")
     elif mode == "anti":
         op = "D" if r < 0.15 else ("R" if r < 0.3 else "Q")
     else:

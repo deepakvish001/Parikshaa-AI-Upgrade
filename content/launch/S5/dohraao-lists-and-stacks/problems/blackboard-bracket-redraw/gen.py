@@ -5,7 +5,10 @@
 #   deep (the first test is "(((...)))" of length maxlen with a few brackets turned, so
 #         removing "()" pairs again and again needs about maxlen / 2 rounds; the rest are small);
 #   lonely (")))...(((" with random counts on each side);
-#   nearly (a balanced string with a few brackets turned).
+#   nearly (a balanced string with a few brackets turned);
+#   bothodd (after matching, an odd number of ')' and an odd number of '(' are left, so each
+#         side must be rounded up on its own);
+#   skew (one cost is 1..10 and the other is near hi, so swapping a and b shows).
 import random
 import sys
 
@@ -48,7 +51,14 @@ for q in range(t):
         n = min(rng.randint(1, maxlen if mode != "deep" else 8), room)
         if mode in ("even", "nearly", "lonely") and n % 2 == 1:
             n = n - 1 if n > 1 else 2
-        if mode == "lonely":
+        if mode in ("bothodd", "skew"):
+            n = max(2, n - n % 2)
+            # ")" * left + balanced + "(" * right, with left and right both odd
+            left = rng.randrange(1, n, 2)
+            right = rng.randrange(1, n - left + 1, 2)
+            mid = n - left - right
+            s = [")"] * left + balanced(mid - mid % 2) + ["("] * right
+        elif mode == "lonely":
             c = rng.randint(0, n)
             s = [")"] * c + ["("] * (n - c)
         elif mode == "nearly":
@@ -56,6 +66,11 @@ for q in range(t):
         else:
             s = [rng.choice("()") for _ in range(n)]
     total += len(s)
-    tests.append(f"{rng.randint(lo, hi)} {rng.randint(lo, hi)}\n{''.join(s)}")
+    a, b = rng.randint(lo, hi), rng.randint(lo, hi)
+    if mode == "skew":
+        a, b = rng.randint(1, 10), rng.randint(max(1, hi - 1000), hi)
+        if rng.random() < 0.5:
+            a, b = b, a
+    tests.append(f"{a} {b}\n{''.join(s)}")
 print(t)
 print("\n".join(tests))
