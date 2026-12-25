@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-hostel-room-register",
+  "version": 1,
+  "title": "The hostel room register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "collections",
+      "dictionaries"
+    ],
+    "patterns": [
+      "defaultdict",
+      "grouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic idea of grouping records by a key, with a lookup that must not add keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines hold a room number and a name. Then `q` lines hold a room number to ask about.",
+  "output_format": "For every question one line with the names separated by spaces, or `empty`. The last line is `rooms:` and the number of rooms in the register.",
+  "constraints": "- `0 ≤ n ≤ 10000`\n- `0 ≤ q ≤ 10000`\n- `1 ≤ room ≤ 10^6`\n- a name has `1` to `8` lowercase letters; two students may share a name\n- all answers together hold at most `10^5` names",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty room prints `empty`; with no records the last line is `rooms: 0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lookup-adds-room.py"
+      },
+      "expect": "WA",
+      "why": "Reads a missing room with [] on a defaultdict, which adds an empty room to the register."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-name-a-room.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the last name of a room, because each new record replaces the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-names-sorted.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the names of a room, but they must stay in arrival order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n12 aman\n7 neha\n12 ravi\n12\n7\n12\n",
+          "expected": "aman ravi\nneha\naman ravi\nrooms: 2\n",
+          "explanation": "Aman came to room 12 before Ravi. Asking about room 12 twice gives the same list."
+        },
+        {
+          "input": "2 2\n101 zoya\n101 isha\n101\n102\n",
+          "expected": "zoya isha\nempty\nrooms: 1\n",
+          "explanation": "Both students are in room 101, in arrival order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1 1\n1 om\n1\n",
+          "note": "one record one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 3\n1\n1000000\n5\n",
+          "note": "questions only"
+        },
+        {
+          "input": "2 2\n1000000 a\n999999 b\n1000000\n999998\n",
+          "note": "largest room number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n4 tara\n9\n9\n4\n",
+          "note": "same missing room asked twice"
+        },
+        {
+          "input": "4 1\n3 zed\n3 amy\n3 mo\n3 amy\n3\n",
+          "note": "names not in alphabet order"
+        },
+        {
+          "input": "3 0\n1 a\n2 b\n1 c\n",
+          "note": "records and no questions"
+        },
+        {
+          "input": "5 2\n2 a\n1 b\n2 c\n1 d\n3 e\n1\n2\n",
+          "note": "rooms mixed"
+        },
+        {
+          "input": "2 3\n10 x\n20 y\n11\n19\n21\n",
+          "note": "every question misses"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n5 a\n6\n7\n",
+          "note": "all empty answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          6,
+          2,
+          "miss"
+        ],
+        [
+          5,
+          7,
+          5,
+          3,
+          "miss"
+        ],
+        [
+          6,
+          8,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          8,
+          9,
+          9,
+          9,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          6,
+          4,
+          "huge"
+        ],
+        [
+          10,
+          5,
+          7,
+          3,
+          "huge"
+        ],
+        [
+          11,
+          0,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          0,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          10,
+          3,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4000,
+          3000,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          5000,
+          5000,
+          2000,
+          "huge"
+        ],
+        [
+          23,
+          8000,
+          4000,
+          1000,
+          "crowd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          10000,
+          9000,
+          "huge"
+        ],
+        [
+          32,
+          10000,
+          10000,
+          3000,
+          "miss"
+        ],
+        [
+          33,
+          10000,
+          10000,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every room needs its own list, made the first time the room is seen.",
+    "`defaultdict(list)` makes the list for you when you append. But reading a missing key with `[]` also makes one.",
+    "In `people_in`, use `register.get(room, [])`, which never adds a key."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "For every question, walk all records and collect the names of that room."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q + output)",
+      "space": "O(n)",
+      "summary": "Append every name to its room's list in a defaultdict; look rooms up with get so nothing is added."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens when you read a missing key of a `defaultdict` with `d[key]`?",
+    "back": "The key is added with a new default value. Use `d.get(key, ...)` or `key in d` to look without adding."
+  },
+  "related": [
+    "py-sports-day-house-scoreboard",
+    "py-hostel-laundry-missing-clothes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ka room register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines mein room number aur naam hain. Phir `q` lines mein poochne wala room number hai.",
+      "output_format": "Har sawaal ke liye ek line mein names spaces se alag, ya `empty`. Aakhri line `rooms:` aur register mein rooms ki ginti.",
+      "constraints": "- `0 ≤ n ≤ 10000`\n- `0 ≤ q ≤ 10000`\n- `1 ≤ room ≤ 10^6`\n- naam mein `1` se `8` lowercase letters; do students ka naam ek ho sakta hai\n- saare jawabon mein milakar zyada se zyada `10^5` names",
+      "statement_rules": {
+        "output_when_empty": "Khali room par `empty` print hota hai; koi record na ho to aakhri line `rooms: 0` hai."
+      },
+      "hints": [
+        "Har room ko apni list chahiye, jo room pehli baar dikhne par bane.",
+        "`defaultdict(list)` append par list khud bana deta hai. Par missing key ko `[]` se padhna bhi list bana deta hai.",
+        "`people_in` mein `register.get(room, [])` use karo, jo kabhi key nahi jodta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye saare records par chalo aur us room ke names jama karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har naam ko defaultdict mein uske room ki list mein append karo; lookup get se karo taaki kuch na jude."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room 12 mein Aman Ravi se pehle aaya. Room 12 ke baare mein do baar poochne par wahi list milti hai."
+            },
+            {
+              "explanation": "Dono students room 101 mein hain, aane ke order mein."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`defaultdict` ki missing key ko `d[key]` se padhne par kya hota hai?",
+        "back": "Key nayi default value ke saath jud jaati hai. Bina jode dekhne ke liye `d.get(key, ...)` ya `key in d` use karo."
+      }
+    }
+  }
+}

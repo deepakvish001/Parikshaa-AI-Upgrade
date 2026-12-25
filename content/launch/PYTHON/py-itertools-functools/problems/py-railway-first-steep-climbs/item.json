@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-railway-first-steep-climbs",
+  "version": 1,
+  "title": "The first steep climbs on the line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "itertools",
+      "generators"
+    ],
+    "patterns": [
+      "pairwise",
+      "islice",
+      "lazy-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of looking at neighbours in a stream, with a limit on how much of the stream may be read.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `limit` and `k`. The second line holds the `n` readings (it is empty when `n = 0`).",
+  "output_format": "First line: the number of climbs returned and the number of readings taken. Then one line `a b` for each climb.",
+  "constraints": "- `0 ≤ n ≤ 100000`\n- `-10^9 ≤ reading ≤ 10^9`\n- `0 ≤ limit ≤ 2 * 10^9`\n- `0 ≤ k ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 2000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "reading",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no climbs, only the first line is printed, with `0` and the readings taken."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-everything.py"
+      },
+      "expect": "WA",
+      "why": "Copies the whole stream into a list first, so every reading is taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Checks the count only when the next pair has already been made, so one extra reading is taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-stream.py"
+      },
+      "expect": "RE",
+      "why": "Calls next on an empty stream inside a generator, which becomes a RuntimeError."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-counts.py"
+      },
+      "expect": "WA",
+      "why": "Counts a rise that equals the limit as steep."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2 2\n1 5 6 10 20 30\n",
+          "expected": "2 4\n1 5\n6 10\n",
+          "explanation": "1 to 5 climbs by 4, 5 to 6 by only 1, and 6 to 10 by 4. That is the second climb, found with the fourth reading."
+        },
+        {
+          "input": "4 3 5\n10 2 9 12\n",
+          "expected": "1 4\n2 9\n",
+          "explanation": "Only 2 to 9 rises by more than 3; 9 to 12 rises by exactly 3. Five climbs were wanted, so all four readings are taken."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0\n5\n",
+          "note": "one reading, nothing wanted"
+        },
+        {
+          "input": "1 0 1\n7\n",
+          "note": "one reading, no pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0 0\n1 2 3 4 5\n",
+          "note": "nothing wanted"
+        },
+        {
+          "input": "2 2000000000 1\n-1000000000 1000000000\n",
+          "note": "the largest rise against the largest limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 1\n1 2\n",
+          "note": "one pair that climbs"
+        },
+        {
+          "input": "5 1 1\n3 3 3 3 9\n",
+          "note": "the climb is the last pair"
+        },
+        {
+          "input": "6 0 3\n1 2 3 4 5 6\n",
+          "note": "every pair climbs, k in the middle"
+        },
+        {
+          "input": "4 0 2\n9 7 5 3\n",
+          "note": "only falls"
+        },
+        {
+          "input": "4 2 2\n0 2 4 6\n",
+          "note": "rise equal to the limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 9 2\n1 10 19\n",
+          "note": "a rise equal to the limit is not a climb"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "flat"
+        ],
+        [
+          4,
+          5,
+          "up"
+        ],
+        [
+          5,
+          6,
+          "early"
+        ],
+        [
+          6,
+          5,
+          "none"
+        ],
+        [
+          7,
+          6,
+          "zero"
+        ],
+        [
+          8,
+          7,
+          "all"
+        ],
+        [
+          9,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          "up"
+        ],
+        [
+          12,
+          1,
+          "mix"
+        ],
+        [
+          13,
+          0,
+          "all"
+        ],
+        [
+          14,
+          8,
+          "late"
+        ],
+        [
+          15,
+          7,
+          "early"
+        ],
+        [
+          16,
+          12,
+          "mix"
+        ],
+        [
+          17,
+          11,
+          "flat"
+        ],
+        [
+          18,
+          9,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          100000,
+          "all"
+        ],
+        [
+          23,
+          99999,
+          "up"
+        ],
+        [
+          24,
+          100000,
+          "flat"
+        ],
+        [
+          25,
+          70000,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "early"
+        ],
+        [
+          32,
+          100000,
+          "zero"
+        ],
+        [
+          33,
+          100000,
+          "late"
+        ],
+        [
+          34,
+          100000,
+          "none"
+        ],
+        [
+          35,
+          0,
+          "all"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To form a pair you only need the reading before and the reading now.",
+    "Make `pairs` a generator that remembers the previous value, so that it takes one new reading for each pair.",
+    "Filter the pairs with a generator expression and cut it with `islice(..., k)`; `islice` stops by itself without asking for more."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Put all readings in a list, find the climbs by index, and work out from the last index how many readings a lazy walk would have taken."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(k)",
+      "summary": "A generator keeps only the previous reading; a filter over it cut by islice pulls nothing past the k-th climb."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you walk neighbouring pairs of a stream and take no more of it than needed?",
+    "back": "A generator that keeps the previous value yields the pairs; filter them lazily and stop with islice."
+  },
+  "related": [
+    "py-post-office-tray-turns",
+    "py-library-store-room-clearing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Line ki pehli tez chadhaiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `limit` aur `k` hain. Doosri line mein `n` readings hain (`n = 0` ho to line khaali hai).",
+      "output_format": "Pehli line: return hui chadhaiyon ki ginti aur li gayi readings ki ginti. Phir har chadhai ki ek line `a b`.",
+      "constraints": "- `0 ≤ n ≤ 100000`\n- `-10^9 ≤ reading ≤ 10^9`\n- `0 ≤ limit ≤ 2 * 10^9`\n- `0 ≤ k ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi chadhai na ho to sirf pehli line print hoti hai, `0` aur li gayi readings ke saath."
+      },
+      "hints": [
+        "Pair banane ke liye sirf pichli reading aur abhi wali reading chahiye.",
+        "`pairs` ko aisa generator banao jo pichli value yaad rakhe, taaki har pair ke liye ek hi nayi reading le.",
+        "Pairs ko generator expression se filter karo aur `islice(..., k)` se kaato; `islice` aur maange bina khud ruk jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari readings list mein rakho, index se chadhaiyan dhundo, aur aakhri index se nikalo ki lazy walk ne kitni readings li hoti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Generator sirf pichli reading rakhta hai; uske upar filter aur islice k-vi chadhai ke baad kuch nahi kheenchte."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 se 5 par chadhai 4 hai, 5 se 6 par sirf 1, aur 6 se 10 par 4. Ye doosri chadhai hai, jo chauthi reading par mili."
+            },
+            {
+              "explanation": "Sirf 2 se 9 par chadhai 3 se zyada hai; 9 se 12 par theek 3 hai. Paanch chadhaiyan chahiye thi, isliye chaaron readings li jaati hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Stream ke padosi pairs par kaise chalte ho ki zaroorat se zyada na padho?",
+        "back": "Pichli value rakhne wala generator pairs yield karta hai; unhe lazy filter karo aur islice se roko."
+      }
+    }
+  }
+}
