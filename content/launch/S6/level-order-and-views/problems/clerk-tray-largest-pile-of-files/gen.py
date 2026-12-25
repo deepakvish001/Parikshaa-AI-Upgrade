@@ -1,3 +1,8 @@
+# Args: seed n kind. kind: random, left, right, complete, comb, or one of these hard shapes:
+#   tie    : the same peak twice; the first one lies deeper in the tree than the second
+#   later  : the higher peak is in the right half, after the tray was emptied
+#   stairs : one zigzag line, so the peak is about half of the height
+#   tall   : the tallest branch goes only right, the peak is in a short left branch
 import random
 import sys
 
@@ -47,7 +52,53 @@ def path(kind, vals):
     return out
 
 
+def emit(val, kids):
+    # level order of the tree given as values and {(parent, side): child}
+    out, queue = [], [0]
+    for u in queue:
+        out.append(-1 if u is None else val[u])
+        if u is not None:
+            queue += [kids.get((u, 0)), kids.get((u, 1))]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def chain(val, kids, at, moves, value=1):
+    # hang a path under node `at`, one node per letter L or R; returns the new nodes
+    made = []
+    for m in moves:
+        val.append(value)
+        kids[(at, "LR".index(m))] = len(val) - 1
+        at = len(val) - 1
+        made.append(at)
+    return made
+
+
+def special(n, kind):
+    val, kids = [1], {}
+    k = (n - 10) // 5
+    if kind == "stairs":
+        chain(val, kids, 0, ("LR" * n)[:n - 1])
+    elif kind == "tall":
+        chain(val, kids, 0, "R" * (n - 1 - k))
+        chain(val, kids, 0, "L" * k)
+    else:
+        a = chain(val, kids, 0, "L")[0]
+        b = chain(val, kids, a, "R" * (2 * k))[-1]
+        chain(val, kids, b, "L" * (k - 1))
+        c = chain(val, kids, 0, "R")[0]
+        chain(val, kids, c, "L" * (k if kind == "tie" else k + 7))
+    val = rng.sample(range(1, 100001), len(val))
+    return emit(val, kids)
+
+
 n, kind = A[1], A[2]
+if kind in ["tie", "later", "stairs", "tall"]:
+    a = special(n, kind)
+    print(len(a))
+    print(*a)
+    sys.exit()
 vals = [rng.randint(1, 100000 if n > 12 else 20) for _ in range(n)]
 if kind in ("left", "right", "comb"):
     a = path(kind, vals)
