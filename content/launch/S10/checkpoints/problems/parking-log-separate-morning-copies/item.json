@@ -1,0 +1,658 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "parking-log-separate-morning-copies",
+  "version": 1,
+  "title": "Separate copies of the morning",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "z-function",
+      "harmonic-sum",
+      "next-alive-pointer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a parking gate log with our own tests; prefix matching lengths and skipping removed positions with disjoint sets are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s`.",
+  "output_format": "Print `n` integers in one line: the answers for `k = 1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `s` has only the letters `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every answer is at least 1, because the pattern itself is at the start of the log."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-overlapping.py"
+      },
+      "expect": "WA",
+      "why": "Counts every place where the pattern appears, even when two copies share letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-capped-overlapping.py"
+      },
+      "expect": "WA",
+      "why": "Counts every appearance and only caps the result at n // k, which is not the number of separate copies."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-gap-between-copies.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks for the next copy from at + k + 1, so two copies that only touch are not both counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-gap.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only the copies that follow each other from the start without a gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-positions.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every position again for every k, which is 10^10 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "ababaa\n",
+          "expected": "4 2 1 1 1 1\n",
+          "explanation": "For k = 3 the pattern `aba` appears at the 1st and the 3rd letter, but these two share a letter, so only 1 copy. For k = 2 the copies of `ab` are the 1st to 2nd and the 3rd to 4th letters."
+        },
+        {
+          "input": "aabaaab\n",
+          "expected": "5 2 2 1 1 1 1\n",
+          "explanation": "The letter `a` appears 5 times. The pattern `aa` can be marked at the start and once inside `aaa`, so 2 copies."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "ab\n",
+          "note": "two different letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aa\n",
+          "note": "two equal letters"
+        },
+        {
+          "input": "abcdefghij\n",
+          "note": "all letters different"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abababab\n",
+          "note": "copies that only touch"
+        },
+        {
+          "input": "aaaaaaa\n",
+          "note": "overlapping copies everywhere"
+        },
+        {
+          "input": "aabaabaabaa\n",
+          "note": "the leftmost choice against overlaps"
+        },
+        {
+          "input": "abcabcabdabcabcab\n",
+          "note": "a long border"
+        },
+        {
+          "input": "abxxxxabyabzab\n",
+          "note": "the pattern comes back after a gap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaa\n",
+          "note": "every answer is as large as it can be"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "same"
+        ],
+        [
+          2,
+          6,
+          "two"
+        ],
+        [
+          3,
+          8,
+          "two"
+        ],
+        [
+          4,
+          10,
+          "two"
+        ],
+        [
+          5,
+          14,
+          "two"
+        ],
+        [
+          6,
+          20,
+          "two"
+        ],
+        [
+          7,
+          30,
+          "two"
+        ],
+        [
+          8,
+          12,
+          "few"
+        ],
+        [
+          9,
+          25,
+          "few"
+        ],
+        [
+          10,
+          15,
+          "period"
+        ],
+        [
+          11,
+          24,
+          "period"
+        ],
+        [
+          12,
+          35,
+          "period"
+        ],
+        [
+          13,
+          20,
+          "noisy"
+        ],
+        [
+          14,
+          30,
+          "noisy"
+        ],
+        [
+          15,
+          25,
+          "blocks"
+        ],
+        [
+          16,
+          40,
+          "blocks"
+        ],
+        [
+          17,
+          21,
+          "fib"
+        ],
+        [
+          18,
+          34,
+          "fib"
+        ],
+        [
+          19,
+          9,
+          "lonely"
+        ],
+        [
+          20,
+          26,
+          "rand"
+        ],
+        [
+          21,
+          12,
+          "same"
+        ],
+        [
+          22,
+          40,
+          "two"
+        ],
+        [
+          23,
+          40,
+          "few"
+        ],
+        [
+          24,
+          40,
+          "blocks"
+        ],
+        [
+          25,
+          7,
+          "two"
+        ],
+        [
+          26,
+          16,
+          "period"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "two"
+        ],
+        [
+          32,
+          100000,
+          "rand"
+        ],
+        [
+          33,
+          100000,
+          "noisy"
+        ],
+        [
+          34,
+          100000,
+          "blocks"
+        ],
+        [
+          35,
+          100000,
+          "period"
+        ],
+        [
+          36,
+          100000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "lonely"
+        ],
+        [
+          42,
+          100000,
+          "same"
+        ],
+        [
+          43,
+          100000,
+          "fib"
+        ],
+        [
+          44,
+          100000,
+          "period"
+        ],
+        [
+          45,
+          100000,
+          "noisy"
+        ],
+        [
+          46,
+          100000,
+          "rand"
+        ],
+        [
+          47,
+          99999,
+          "lonely"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed k, which copy should you mark first, and which next?",
+    "Find once, for every position, how far the log from there matches its own start. A copy of length k begins exactly where that number is at least k.",
+    "Take k in increasing order, delete positions that no longer match, and jump from a marked copy straight to the next surviving position at least k further. Count how many jumps all k make together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³)",
+      "space": "O(n)",
+      "summary": "For every k, compare the pattern at every position and choose by a table from the end: skip the position, or mark a copy and jump k letters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Compute the Z-array. For each k, mark greedily the leftmost free copy, and find the next one with a disjoint-set pointer that skips positions whose Z value is below k. There are at most n / k copies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "parking-log-separate-morning-c-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For every length k the leftmost free copy is marked, then the next one after it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "k",
+          "at",
+          "count",
+          "z"
+        ],
+        "steps": {
+          "mark": {
+            "caption": "For k = {k}, copy {count} is marked; the search goes on at position {min(at, len(s) - 1)}.",
+            "focus": {
+              "layer": "z",
+              "at": "min(at, len(s) - 1)"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the log",
+            "value": "list(s)"
+          },
+          {
+            "id": "z",
+            "layer": "array",
+            "label": "how far each position matches the start",
+            "value": "z"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every prefix of a string, how many copies of it fit without overlap?",
+    "back": "Z-array, then for each k jump greedily from copy to copy. A disjoint-set pointer skips positions with z < k. At most n / k jumps each, so O(n log n) in total."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "window-distinct-anti-hash",
+    "pair-sum-count-anti-hash",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Subah ke pattern ki alag alag copies",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s` hai.",
+      "output_format": "Ek line me `n` integers print karo: `k = 1, 2, ..., n` ke jawab.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `s` me sirf `a` se `z` tak ke letters hain",
+      "statement_rules": {
+        "output_when_empty": "Har jawab kam se kam 1 hai, kyunki pattern khud log ke shuru me hai."
+      },
+      "hints": [
+        "Ek fixed k ke liye sabse pehle kaunsi copy mark karni chahiye, aur uske baad kaunsi?",
+        "Ek hi baar har position ke liye nikalo ki wahan se log apne shuru se kitni door tak match karta hai. Length k ki copy wahi shuru hoti hai jahan ye number kam se kam k ho.",
+        "k ko badhte kram me lo, jo positions ab match nahi karti unhe hata do, aur ek marked copy se seedhe agli bachi position par jao jo kam se kam k aage ho. Gino ki saare k milakar kitne jumps lagte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har k ke liye pattern ko har position par milao aur peeche se ek table banao: position chhodo, ya copy mark karke k letters aage jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Z-array nikalo. Har k ke liye sabse left wali free copy greedy mark karo, aur agli copy disjoint-set pointer se dhundho jo k se chhoti Z value wali positions skip karta hai. Copies zyada se zyada n / k hoti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "k = 3 par pattern `aba` 1st aur 3rd letter par aata hai, par dono ka ek letter common hai, to sirf 1 copy. k = 2 par `ab` ki copies 1st se 2nd aur 3rd se 4th letters hain."
+            },
+            {
+              "explanation": "Letter `a` 5 baar aata hai. Pattern `aa` shuru me aur ek baar `aaa` ke andar mark ho sakta hai, to 2 copies."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "parking-log-separate-morning-c-run",
+          "alt": "Pehla sample. Har length k ke liye sabse left wali free copy mark hoti hai, phir uske baad wali.",
+          "data": {
+            "steps": {
+              "mark": {
+                "caption": "k = {k} ke liye copy {count} mark hui; search position {min(at, len(s) - 1)} par aage badhti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "String ke har prefix ki kitni copies bina overlap ke aa sakti hain?",
+        "back": "Z-array, phir har k ke liye copy se copy greedy jump. Disjoint-set pointer z < k wali positions skip karta hai. Har k ke liye zyada se zyada n / k jumps, total O(n log n)."
+      }
+    }
+  }
+}

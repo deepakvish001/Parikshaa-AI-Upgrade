@@ -1,0 +1,701 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hangar-access-panels-stay-open",
+  "version": 1,
+  "title": "Panels left hanging open",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "bitmask-dp",
+      "dp"
+    ],
+    "patterns": [
+      "subset-dp",
+      "sum-over-subsets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of access panels in a maintenance hangar, with our own numbers and tests; DP over the set of finished jobs with sums over subsets is a classic technique.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has `n` integers `d[1..n]`. Each of the next `m` lines describes one panel: its `weight`, a count `k`, and then `k` different check numbers.",
+  "output_format": "Print one integer, the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 18`\n- `1 ≤ m ≤ 10^4`\n- `1 ≤ d[i] ≤ 10^4`\n- `1 ≤ weight ≤ 10^4`\n- `1 ≤ k ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 18
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 18
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every panel is needed by at least one check, so the answer is always positive.",
+    "multiple_answers": "Several orders may give the same smallest cost; only the cost is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-next-check.py"
+      },
+      "expect": "WA",
+      "why": "Always does next the check that costs least right now, which can leave a heavy panel open for a long time later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swap-neighbours-until-stuck.py"
+      },
+      "expect": "WA",
+      "why": "Starts from the order 1, 2, 3 and swaps neighbouring checks while that helps, which stops at an order that is only locally good."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the costs in 32-bit ints, which overflow when many heavy panels stay open for long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-order.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all orders of the checks, which is about 6 · 10^15 orders for 18 checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n2 1 2\n5 2 1 3\n1 1 1\n2 1 1\n",
+          "expected": "26\n",
+          "explanation": "Do check 1, then check 3, then check 2. The first panel is open 4 minutes (cost 20), the second and third 2 minutes each (cost 2 and 4)."
+        },
+        {
+          "input": "3 3\n1 2 3\n4 1 3\n1 1 3\n5 2 1 3\n",
+          "expected": "35\n",
+          "explanation": "With the order 1, 3, 2 the panels of check 3 are open 3 minutes (cost 12 and 3), and the shared panel 4 minutes (cost 20)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n3 1 1\n",
+          "note": "one check, one panel"
+        },
+        {
+          "input": "1 2\n1\n1 1 1\n1 1 1\n",
+          "note": "one check, two panels"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n10000\n10000 1 1\n",
+          "note": "the largest values on one check"
+        },
+        {
+          "input": "2 3\n3 4\n5 2 1 2\n1 1 1\n2 1 2\n",
+          "note": "two checks that share a panel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n5 2 8 1\n3 1 1\n4 1 2\n5 1 3\n6 1 4\n",
+          "note": "every panel needs one check only, so the order does not matter"
+        },
+        {
+          "input": "3 2\n2 3 4\n7 3 1 2 3\n1 3 3 2 1\n",
+          "note": "every panel needs every check"
+        },
+        {
+          "input": "5 4\n1 1 1 1 1\n9 2 1 4\n9 2 4 2\n9 2 2 5\n9 2 5 3\n",
+          "note": "a chain of panels that is not in numbering order"
+        },
+        {
+          "input": "3 2\n1 1000 1\n50 2 1 3\n1 1 2\n",
+          "note": "a long check should not sit inside an open panel"
+        },
+        {
+          "input": "3 4\n4 4 4\n2 2 1 3\n3 2 1 3\n4 2 1 3\n8 1 2\n",
+          "note": "the same set of checks on several panels"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1 1\n",
+          "note": "the smallest possible cost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "mixed"
+        ],
+        [
+          2,
+          3,
+          3,
+          "mixed"
+        ],
+        [
+          3,
+          3,
+          5,
+          "pairs"
+        ],
+        [
+          4,
+          4,
+          4,
+          "pairs"
+        ],
+        [
+          5,
+          4,
+          6,
+          "mixed"
+        ],
+        [
+          6,
+          5,
+          5,
+          "chain"
+        ],
+        [
+          7,
+          5,
+          7,
+          "chain"
+        ],
+        [
+          8,
+          5,
+          6,
+          "pairs"
+        ],
+        [
+          9,
+          6,
+          6,
+          "mixed"
+        ],
+        [
+          10,
+          6,
+          8,
+          "pairs"
+        ],
+        [
+          11,
+          6,
+          5,
+          "chain"
+        ],
+        [
+          12,
+          6,
+          10,
+          "mixed"
+        ],
+        [
+          13,
+          7,
+          6,
+          "pairs"
+        ],
+        [
+          14,
+          7,
+          9,
+          "mixed"
+        ],
+        [
+          15,
+          4,
+          3,
+          "single"
+        ],
+        [
+          16,
+          5,
+          5,
+          "full"
+        ],
+        [
+          17,
+          6,
+          4,
+          "full"
+        ],
+        [
+          18,
+          3,
+          2,
+          "heavy"
+        ],
+        [
+          19,
+          5,
+          6,
+          "equal"
+        ],
+        [
+          20,
+          6,
+          7,
+          "equal"
+        ],
+        [
+          21,
+          7,
+          5,
+          "full"
+        ],
+        [
+          22,
+          6,
+          12,
+          "pairs"
+        ],
+        [
+          23,
+          4,
+          8,
+          "mixed"
+        ],
+        [
+          24,
+          7,
+          8,
+          "chain"
+        ],
+        [
+          25,
+          5,
+          4,
+          "mixed"
+        ],
+        [
+          26,
+          7,
+          7,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          18,
+          30,
+          "pairs"
+        ],
+        [
+          42,
+          18,
+          100,
+          "mixed"
+        ],
+        [
+          43,
+          18,
+          10000,
+          "mixed"
+        ],
+        [
+          44,
+          17,
+          25,
+          "chain"
+        ],
+        [
+          45,
+          18,
+          10000,
+          "full"
+        ],
+        [
+          46,
+          16,
+          40,
+          "pairs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          18,
+          10000,
+          "heavy"
+        ],
+        [
+          52,
+          18,
+          10000,
+          "heavy"
+        ],
+        [
+          53,
+          18,
+          10000,
+          "pairs"
+        ],
+        [
+          54,
+          18,
+          36,
+          "pairs"
+        ],
+        [
+          55,
+          18,
+          24,
+          "mixed"
+        ],
+        [
+          56,
+          18,
+          10000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you know only which checks are already done, can you tell which panels stay open during the next check?",
+    "A panel is open during check x if at least one of its checks is x or earlier and at least one is x or later. So the set of done checks is enough for a DP.",
+    "A panel is closed during x exactly when all its checks are already done, or all of them come after x. Precompute for every set the total weight of panels whose checks lie inside it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · m · n)",
+      "space": "O(n)",
+      "summary": "Try every order of the checks and add up, for every panel, the time from its first check to its last."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^n · n + m · n)",
+      "space": "O(2^n)",
+      "summary": "DP over the set of finished checks; the weight of panels open during the next check comes from sums over subsets."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "hangar-access-panels-stay-open-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The best cost is filled in for the seven non-empty sets of checks, ending with 26 for all three.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "mask",
+          "best",
+          "outside",
+          "low"
+        ],
+        "steps": {
+          "set": {
+            "caption": "Set {mask} (bit 1 = check 1, 2 = check 2, 4 = check 3): the best way to finish exactly these checks costs {low}.",
+            "focus": {
+              "layer": "array1",
+              "at": "mask - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best cost for the set of all three checks."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "smallest cost for the set of done checks 1 to 7",
+            "value": "best[1:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "mask",
+              "outside",
+              "low"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Order n ≤ 18 jobs; a thing stays open from the first job that needs it to the last. Minimise weighted open time.",
+    "back": "dp over the set of done jobs. During job j after set S a panel is closed only if its jobs are all in S, or all outside S and j. Sum over subsets gives both weights. O(2^n n)."
+  },
+  "related": [
+    "wedding-cards-two-cousins",
+    "exam-days-hall-rent-longest",
+    "fishing-boats-in-queue-crates",
+    "farm-machines-and-their-attachments"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khule pade access panels",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` integers `d[1..n]` hain. Agli `m` lines me har ek panel hai: uska `weight`, ek ginti `k`, aur phir `k` alag check numbers.",
+      "output_format": "Ek integer print karo, sabse kam total nuksaan.",
+      "constraints": "- `1 ≤ n ≤ 18`\n- `1 ≤ m ≤ 10^4`\n- `1 ≤ d[i] ≤ 10^4`\n- `1 ≤ weight ≤ 10^4`\n- `1 ≤ k ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har panel kam se kam ek check ko chahiye, isliye jawab hamesha positive hai.",
+        "multiple_answers": "Kai orders se same sabse kam nuksaan aa sakta hai; sirf nuksaan print hota hai."
+      },
+      "hints": [
+        "Agar tumhe sirf pata ho ki kaun se checks ho chuke hain, to kya bata sakte ho ki agle check ke dauraan kaun se panels khule honge?",
+        "Panel check x ke dauraan khula hai agar uska koi check x ya usse pehle ho aur koi x ya uske baad. Isliye ho chuke checks ka set DP ke liye kaafi hai.",
+        "Panel x ke dauraan band tabhi hai jab uske saare checks ho chuke hon, ya saare x ke baad aate hon. Har set ke liye un panels ka total weight pehle se nikaalo jinke checks us set ke andar hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Checks ka har order try karo aur har panel ka pehle se aakhri check tak ka time jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ho chuke checks ke set par DP; agle check ke dauraan khule panels ka weight sum over subsets se milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle check 1, phir check 3, phir check 2 karo. Pehla panel 4 minute khula rehta hai (cost 20), doosra aur teesra 2-2 minute (cost 2 aur 4)."
+            },
+            {
+              "explanation": "Order 1, 3, 2 me check 3 wale panels 3 minute khule rehte hain (cost 12 aur 3), aur shared panel 4 minute (cost 20)."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hangar-access-panels-stay-open-run",
+          "alt": "Pehla sample. Checks ke saaton non-empty sets ke liye sabse kam cost bharti hai, aakhir me teeno ke liye 26.",
+          "data": {
+            "steps": {
+              "set": {
+                "caption": "Set {mask} (bit 1 = check 1, 2 = check 2, 4 = check 3): theek in checks ko poora karne ka sabse sasta tareeka {low} ka hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teeno checks wale set ka sabse kam nuksaan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 18 kaam ka order chuno; har cheez pehle zarurat wale kaam se aakhri tak khuli rehti hai. Weighted time sabse kam karo.",
+        "back": "Ho chuke kaamon ke set par dp. Set S ke baad kaam j me panel band tabhi hai jab uske saare kaam S me hon, ya saare S aur j ke bahar. Sum over subsets dono weights deta hai. O(2^n n)."
+      }
+    }
+  }
+}

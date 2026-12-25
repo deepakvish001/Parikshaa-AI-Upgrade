@@ -1,0 +1,711 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "roster-window-shape-count",
+  "version": 1,
+  "title": "Roster shapes in a window",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing",
+      "sliding-window"
+    ],
+    "patterns": [
+      "rolling-hash",
+      "renaming-invariant-encoding",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of comparing weekly rosters while pilot names are swapped, with our own numbers and tests; the classic idea used is matching strings up to renaming by distances to the previous occurrence.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S10 ladder",
+      "position": 33
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. The second line has `n` integers `p_1 … p_n`.",
+  "output_format": "Print two integers: the number of different shapes and the number of windows of the most common shape.",
+  "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `1 ≤ p_i ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "window length, at most n"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "pilot badges"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one window, since m is at most n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-of-badges.py"
+      },
+      "expect": "WA",
+      "why": "Compares only how often each badge appears in a window, not where it appears."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-old-distance.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not reset the next flight of the pilot who left the window, so it still points outside."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hash-not-shifted.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares raw sums, so the same shape at two different places gets two different keys."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rewrite-every-window.py"
+      },
+      "expect": "TLE",
+      "why": "Rewrites each window from the start, about 2.5·10^9 steps when m is half of n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 3\n5 8 5 2 9 2 7\n",
+          "expected": "2 3\n",
+          "explanation": "The windows are `5 8 5`, `8 5 2`, `5 2 9`, `2 9 2` and `9 2 7`. The first and fourth repeat a badge at both ends. The other three have three different badges."
+        },
+        {
+          "input": "5 2\n1 1 2 2 3\n",
+          "expected": "2 2\n",
+          "explanation": "Two windows repeat one badge and two have two different badges."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n",
+          "note": "one flight"
+        },
+        {
+          "input": "4 1\n9 9 8 7\n",
+          "note": "windows of length 1"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 2 1 2 1\n",
+          "note": "the window is the whole log"
+        },
+        {
+          "input": "3 2\n100000 100000 1\n",
+          "note": "the largest badge"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 4\n1 2 1 3 1 2 1 3\n",
+          "note": "the pilot who leaves comes back inside the window"
+        },
+        {
+          "input": "9 3\n1 2 3 1 2 3 1 2 3\n",
+          "note": "the pilot who leaves comes back exactly after the window"
+        },
+        {
+          "input": "6 3\n1 1 2 1 2 2\n",
+          "note": "same counts, different order"
+        },
+        {
+          "input": "7 3\n4 4 4 4 4 4 4\n",
+          "note": "all one pilot"
+        },
+        {
+          "input": "9 3\n7 3 7 5 5 2 9 2 6\n",
+          "note": "renamed copies far apart"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 4\n1 2 3 4 5 6 7 8 9 10\n",
+          "note": "every window has one shape"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          "two"
+        ],
+        [
+          3,
+          9,
+          3,
+          "periodic"
+        ],
+        [
+          4,
+          12,
+          1,
+          "renamed"
+        ],
+        [
+          5,
+          3,
+          2,
+          "nearly"
+        ],
+        [
+          6,
+          6,
+          3,
+          "distinct"
+        ],
+        [
+          7,
+          9,
+          1,
+          "same"
+        ],
+        [
+          8,
+          12,
+          2,
+          "random"
+        ],
+        [
+          9,
+          3,
+          3,
+          "random"
+        ],
+        [
+          10,
+          6,
+          1,
+          "two"
+        ],
+        [
+          11,
+          9,
+          3,
+          "periodic"
+        ],
+        [
+          12,
+          12,
+          3,
+          "renamed"
+        ],
+        [
+          13,
+          3,
+          1,
+          "nearly"
+        ],
+        [
+          14,
+          6,
+          2,
+          "distinct"
+        ],
+        [
+          15,
+          9,
+          3,
+          "same"
+        ],
+        [
+          16,
+          12,
+          3,
+          "random"
+        ],
+        [
+          17,
+          3,
+          2,
+          "random"
+        ],
+        [
+          18,
+          6,
+          3,
+          "two"
+        ],
+        [
+          19,
+          9,
+          1,
+          "periodic"
+        ],
+        [
+          20,
+          12,
+          2,
+          "renamed"
+        ],
+        [
+          21,
+          3,
+          3,
+          "nearly"
+        ],
+        [
+          22,
+          6,
+          1,
+          "distinct"
+        ],
+        [
+          23,
+          9,
+          2,
+          "same"
+        ],
+        [
+          24,
+          12,
+          3,
+          "random"
+        ],
+        [
+          25,
+          3,
+          1,
+          "random"
+        ],
+        [
+          26,
+          6,
+          3,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          3,
+          "random"
+        ],
+        [
+          102,
+          100000,
+          20,
+          "nearly"
+        ],
+        [
+          103,
+          100000,
+          500,
+          "periodic"
+        ],
+        [
+          104,
+          100000,
+          7,
+          "two"
+        ],
+        [
+          105,
+          100000,
+          100,
+          "renamed"
+        ],
+        [
+          106,
+          100000,
+          2,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          50000,
+          "random"
+        ],
+        [
+          202,
+          100000,
+          50000,
+          "renamed"
+        ],
+        [
+          203,
+          100000,
+          40000,
+          "nearly"
+        ],
+        [
+          204,
+          100000,
+          50000,
+          "two"
+        ],
+        [
+          205,
+          100000,
+          60000,
+          "periodic"
+        ],
+        [
+          206,
+          100000,
+          30000,
+          "distinct"
+        ],
+        [
+          207,
+          100000,
+          50000,
+          "same"
+        ],
+        [
+          208,
+          100000,
+          10,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Badge values do not matter. What does a window remember about them?",
+    "Write at each position the distance back to the previous flight of the same pilot inside the window, or 0 if there is none. Two windows match exactly when these lists match.",
+    "When the window slides, only two entries change: the next flight of the pilot who left becomes 0, and the new flight gets its distance. Keep a polynomial hash and update it in O(1)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Rewrite every window by numbering badges in order of first appearance, and count equal rewritings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Encode each window by distances to the previous same badge, hash it with two moduli, and update the hash when the window slides. Shift every hash to a common power before comparing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "roster-window-shape-count-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Five windows of length 3 are counted under two different shape keys.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "l",
+          "key",
+          "total",
+          "seen"
+        ],
+        "steps": {
+          "window": {
+            "caption": "The window starting at position {l+1} has been counted under its shape key.",
+            "focus": {
+              "layer": "seen",
+              "at": "key"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: two shapes, the more common one in three windows."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "badges of the flights",
+            "value": "p"
+          },
+          {
+            "id": "seen",
+            "layer": "map",
+            "label": "shape keys and how many windows have each",
+            "value": "seen"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Group all windows of length m that are equal after renaming values.",
+    "back": "Encode by distance to the previous equal value inside the window. On a slide only the next copy of the leaving value and the new element change. Rolling hash, shifted to a common power."
+  },
+  "related": [
+    "longest-mirror-handover-segment",
+    "standby-hub-meeting-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Window me roster ke shapes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Doosri line me `n` integers `p_1 … p_n` hain.",
+      "output_format": "Do integers print karo: alag shapes ki ginti aur sabse common shape wali windows ki ginti.",
+      "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `1 ≤ p_i ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek window hamesha hoti hai, kyunki m, n se bada nahi."
+      },
+      "hints": [
+        "Badge ki value maayne nahi rakhti. Window unke baare me kya yaad rakhti hai?",
+        "Har position par window ke andar usi pilot ki pichhli flight tak ki doori likho, na ho to 0. Do windows tabhi match karti hain jab ye lists match karein.",
+        "Window khisakne par sirf do entries badalti hain: nikalne wale pilot ki agli flight 0 ho jaati hai, aur nayi flight ko uski doori milti hai. Polynomial hash rakho aur use O(1) me update karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har window ko badges ke pehli baar aane ke order se number dekar dobara likho, aur barabar likhawat gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har window ko pichhle same badge tak ki dooriyon se likho, do moduli se hash karo, aur window khisakne par hash update karo. Compare karne se pehle har hash ko ek common power par lao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Windows `5 8 5`, `8 5 2`, `5 2 9`, `2 9 2` aur `9 2 7` hain. Pehli aur chauthi me dono siron par same badge hai. Baaki teen me teen alag badges hain."
+            },
+            {
+              "explanation": "Do windows me ek hi badge do baar hai aur do me alag badges hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "roster-window-shape-count-run",
+          "alt": "Pehla sample. Length 3 ki paanch windows do alag shape keys ke neeche ginti hain.",
+          "data": {
+            "steps": {
+              "window": {
+                "caption": "Position {l+1} se shuru window apni shape key ke neeche gin li gayi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do shapes, zyada common wala teen windows me."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Length m ki un windows ko group karo jo values rename karne par barabar ho jaati hain.",
+        "back": "Window ke andar pichhli barabar value tak ki doori se likho. Slide par sirf nikalne wali value ki agli copy aur naya element badalta hai. Rolling hash, common power par shift."
+      }
+    }
+  }
+}

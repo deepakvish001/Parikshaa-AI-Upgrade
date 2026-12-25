@@ -1,0 +1,665 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bag-tracker-certain-zone-seconds",
+  "version": 1,
+  "title": "Gaps in the bag tracker",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "arrays",
+      "greedy"
+    ],
+    "patterns": [
+      "two-passes",
+      "interval-bounds",
+      "feasibility-check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a bag tracker that misses seconds, with our own numbers and tests; bounding each value from both sides in two passes is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has `n` integers, the log. Each is a zone from `1` to `m`, or `0` for a missed second.",
+  "output_format": "Print one integer: the number of certain seconds, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ m ≤ 10^9`\n- `0 ≤ log[i] ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "log",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "0 or a zone up to m"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every second was missed, the answer is n when m is 1, and 0 otherwise.",
+    "no_answer": "-1 means that two written zones are too far apart for the seconds between them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-direction-only.py"
+      },
+      "expect": "WA",
+      "why": "Lets the limits spread only from the left, so a later written zone never narrows an earlier second."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-walls.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives a missed second no walls of its own, so a hall with one zone is not certain."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-the-log.py"
+      },
+      "expect": "WA",
+      "why": "Never checks whether the written zones can be reached from each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-look-at-every-written-zone.py"
+      },
+      "expect": "TLE",
+      "why": "Computes the limits of each second from every written second, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 4\n0 2 0 4 0 0 4\n",
+          "expected": "4\n",
+          "explanation": "Seconds 2, 4 and 7 are written. Second 3 lies between zones 2 and 4, so it must be zone 3. Seconds 1, 5 and 6 each have more than one choice."
+        },
+        {
+          "input": "4 9\n3 0 0 7\n",
+          "expected": "-1\n",
+          "explanation": "From zone 3 the bag reaches zone 6 at most in three seconds, never zone 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n",
+          "note": "one second, missed, one zone"
+        },
+        {
+          "input": "1 2\n0\n",
+          "note": "one second, missed, two zones"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 0 0 0 5\n",
+          "note": "a jump of exactly one zone per second"
+        },
+        {
+          "input": "4 1000000000\n0 0 0 1000000000\n",
+          "note": "the largest zone at the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\n1 3 0\n",
+          "note": "two adjacent seconds too far apart"
+        },
+        {
+          "input": "6 3\n0 0 0 0 0 0\n",
+          "note": "every second missed in a wide hall"
+        },
+        {
+          "input": "3 2\n1 0 1\n",
+          "note": "the wall does not make a second certain"
+        },
+        {
+          "input": "5 2\n0 0 0 2 0\n",
+          "note": "only a later zone limits the start"
+        },
+        {
+          "input": "6 9\n0 4 0 4 0 9\n",
+          "note": "the last written pair is broken"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n1 2 3 4 5 6\n",
+          "note": "every second certain"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "mixed",
+          1
+        ],
+        [
+          101,
+          "one",
+          2
+        ],
+        [
+          102,
+          "two",
+          3
+        ],
+        [
+          103,
+          "three",
+          4
+        ],
+        [
+          104,
+          "blank",
+          5
+        ],
+        [
+          105,
+          "ends",
+          6
+        ],
+        [
+          106,
+          "tight",
+          7
+        ],
+        [
+          107,
+          "broken",
+          8
+        ],
+        [
+          108,
+          "climb",
+          2
+        ],
+        [
+          109,
+          "full",
+          3
+        ],
+        [
+          110,
+          "mixed",
+          4
+        ],
+        [
+          111,
+          "one",
+          5
+        ],
+        [
+          112,
+          "two",
+          6
+        ],
+        [
+          113,
+          "three",
+          7
+        ],
+        [
+          114,
+          "blank",
+          8
+        ],
+        [
+          115,
+          "ends",
+          1
+        ],
+        [
+          116,
+          "tight",
+          3
+        ],
+        [
+          117,
+          "broken",
+          4
+        ],
+        [
+          118,
+          "climb",
+          5
+        ],
+        [
+          119,
+          "full",
+          6
+        ],
+        [
+          120,
+          "mixed",
+          7
+        ],
+        [
+          121,
+          "one",
+          8
+        ],
+        [
+          122,
+          "two",
+          1
+        ],
+        [
+          123,
+          "three",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "mixed",
+          60000
+        ],
+        [
+          301,
+          "climb",
+          50000
+        ],
+        [
+          302,
+          "wide",
+          59999
+        ],
+        [
+          303,
+          "half",
+          50000
+        ],
+        [
+          304,
+          "tight",
+          59999
+        ],
+        [
+          305,
+          "ends",
+          60000
+        ],
+        [
+          306,
+          "broken",
+          59999
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          "half",
+          60000
+        ],
+        [
+          402,
+          "climb",
+          60000
+        ],
+        [
+          403,
+          "blank",
+          60000
+        ],
+        [
+          404,
+          "late",
+          60000
+        ],
+        [
+          405,
+          "wide",
+          60000
+        ],
+        [
+          406,
+          "tight",
+          60000
+        ],
+        [
+          407,
+          "ends",
+          60000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A written zone at second j limits every other second i. How far from it can the bag be?",
+    "Each second gets a lowest and a highest possible zone. It is certain when the two meet.",
+    "One pass from the left and one from the right tighten both limits: each limit can change by 1 per step, and the walls 1 and m hold too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Keep the set of zones that can be reached from the start at each second, and the set from which the end can still be reached; a second is certain when their overlap has one zone."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep a lowest and a highest zone per second. A left-to-right pass and a right-to-left pass let each limit spread by one zone per second; count the seconds where they are equal."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "bag-tracker-certain-zone-secon-run",
+      "kind": "dry-run",
+      "alt": "The first sample, read from the right. A second counts when its lowest and highest zone are equal.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "log",
+          "low",
+          "high",
+          "i",
+          "certain"
+        ],
+        "steps": {
+          "back": {
+            "caption": "Second {i} (from 0): the zone is from {low[i]} to {high[i]}. Certain seconds so far: {certain}.",
+            "focus": {
+              "layer": "low",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: four seconds have one possible zone."
+        },
+        "view": [
+          {
+            "id": "log",
+            "layer": "array",
+            "label": "the log",
+            "value": "log"
+          },
+          {
+            "id": "low",
+            "layer": "array",
+            "label": "lowest possible zone",
+            "value": "low"
+          },
+          {
+            "id": "high",
+            "layer": "array",
+            "label": "highest possible zone",
+            "value": "high"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "certain"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A value changes by at most 1 per step; some values are known. What can each position be?",
+    "back": "An interval. Start with [1, m] or the known value, spread both limits left to right and right to left, one per step. Empty interval: impossible. O(n)."
+  },
+  "related": [
+    "fest-props-k-cards",
+    "exactly-k-prime-factors",
+    "onion-mandi-daily-caps",
+    "square-product-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bag tracker ke khaali seconds",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` integers hain, yaani log. Har ek `1` se `m` tak ka zone hai, ya miss hue second ke liye `0`.",
+      "output_format": "Ek integer print karo: pakke seconds ki ginti, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ m ≤ 10^9`\n- `0 ≤ log[i] ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "Agar har second miss hua ho, to jawab m = 1 par n hai, warna 0.",
+        "no_answer": "-1 ka matlab hai ki do likhe hue zones beech ke seconds ke liye bahut door hain."
+      },
+      "hints": [
+        "Second j par likha zone har doosre second i par had lagata hai. Bag us se kitna door ho sakta hai?",
+        "Har second ka ek sabse chhota aur ek sabse bada possible zone hota hai. Dono milein to wo second pakka hai.",
+        "Left se ek pass aur right se ek pass dono hadein kas dete hain: har kadam par had 1 hi badal sakti hai, aur deewarein 1 aur m bhi lagti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har second par wo zones rakho jahan shuruaat se pahuncha ja sakta hai, aur wo jahan se ant tak ja sakte hain; dono ke common hisse me ek hi zone ho to second pakka hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har second ka sabse chhota aur bada zone rakho. Left se right aur right se left pass me har had ek second me ek zone failti hai; jahan dono barabar hon wo seconds gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seconds 2, 4 aur 7 likhe hain. Second 3 zones 2 aur 4 ke beech hai, to wo zone 3 hi hoga. Seconds 1, 5 aur 6 ke paas ek se zyada choice hain."
+            },
+            {
+              "explanation": "Zone 3 se teen seconds me bag zyada se zyada zone 6 tak pahunchta hai, zone 7 tak nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bag-tracker-certain-zone-secon-run",
+          "alt": "Pehla sample, right se. Second tab gina jaata hai jab sabse chhota aur bada zone barabar ho.",
+          "data": {
+            "steps": {
+              "back": {
+                "caption": "Second {i} (0 se): zone {low[i]} se {high[i]} tak. Ab tak pakke seconds: {certain}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: chaar seconds ka ek hi possible zone hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Value har step me zyada se zyada 1 badalti hai; kuch values pata hain. Har position kya ho sakti hai?",
+        "back": "Ek interval. [1, m] ya known value se shuru karo, dono hadein left se right aur right se left failao, har step ek. Khaali interval: impossible. O(n)."
+      }
+    }
+  }
+}

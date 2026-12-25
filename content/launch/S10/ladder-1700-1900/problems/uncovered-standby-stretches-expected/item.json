@@ -1,0 +1,723 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "uncovered-standby-stretches-expected",
+  "version": 1,
+  "title": "Gaps in the standby roster",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "math",
+      "probability",
+      "intervals"
+    ],
+    "patterns": [
+      "linearity-of-expectation",
+      "coordinate-compression",
+      "events-sweep",
+      "modular-inverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of standby pilots who may call in sick, with our own numbers and tests; the classic idea used is linearity of expectation over the starts of blocks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S10 ladder",
+      "position": 30
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `D` and `n`. Each of the next `n` lines has `l_i`, `r_i` and `p_i`.",
+  "output_format": "Print one integer, the expected number of gaps modulo `998244353`.",
+  "constraints": "- `1 ≤ D ≤ 10^9`\n- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ l_i ≤ r_i ≤ D`\n- `0 ≤ p_i ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "D",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "first day of a booking"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "last day of a booking"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 100,
+      "note": "percent sick"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every day is surely covered, the expected number of gaps is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-zero-factor-lost.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies and divides by zero directly, so after a pilot who is never sick leaves, the product stays 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-never-sick-start-ignored.cpp"
+      },
+      "expect": "WA",
+      "why": "Leaves a pilot with p = 0 out of the product of the new bookings, so yesterday and today look uncovered together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-start-per-day.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps only the last booking that starts on a day in the joint chance of the two days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-by-day.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over every one of the D days, which is too slow when D is 10^9."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n1 2 50\n4 5 20\n2 4 50\n",
+          "expected": "549034395\n",
+          "explanation": "The chances to be uncovered on days 1 to 5 are 1/2, 1/4, 1/2, 1/10 and 1/5. A gap starts on day 1, day 2, day 3, day 4 or day 5 with chances 1/2, 0, 1/4, 0 and 1/10. The sum is 17/20."
+        },
+        {
+          "input": "10 1\n3 6 50\n",
+          "expected": "499122178\n",
+          "explanation": "Days 1 and 2 always form a gap. Days 7 to 10 are always uncovered. When the pilot is well there are 2 gaps, and when sick all 10 days are one gap. The average is 3/2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1 0\n",
+          "note": "one day, the pilot is surely there"
+        },
+        {
+          "input": "1 1\n1 1 100\n",
+          "note": "one day, the pilot is surely sick"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000 1\n500000000 500000000 0\n",
+          "note": "the largest D with one short booking"
+        },
+        {
+          "input": "1000000000 1\n999999999 1000000000 30\n",
+          "note": "a booking that ends on the last day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3\n1 3 0\n2 7 40\n5 6 0\n",
+          "note": "a sure pilot leaves and others remain"
+        },
+        {
+          "input": "6 3\n3 4 50\n3 5 25\n3 6 10\n",
+          "note": "many bookings start on one day"
+        },
+        {
+          "input": "9 3\n2 3 70\n4 5 70\n6 7 70\n",
+          "note": "one booking ends where the next starts"
+        },
+        {
+          "input": "7 2\n2 5 0\n2 5 0\n",
+          "note": "two equal sure bookings"
+        },
+        {
+          "input": "10 3\n1 10 50\n4 4 0\n6 8 0\n",
+          "note": "sure starts on top of an uncertain stretch"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12 1\n1 12 0\n",
+          "note": "everything covered for sure"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          "short"
+        ],
+        [
+          3,
+          11,
+          3,
+          "sure"
+        ],
+        [
+          4,
+          4,
+          4,
+          "sick"
+        ],
+        [
+          5,
+          9,
+          5,
+          "same"
+        ],
+        [
+          6,
+          2,
+          6,
+          "chain"
+        ],
+        [
+          7,
+          7,
+          7,
+          "full"
+        ],
+        [
+          8,
+          12,
+          8,
+          "sure"
+        ],
+        [
+          9,
+          5,
+          1,
+          "random"
+        ],
+        [
+          10,
+          10,
+          2,
+          "short"
+        ],
+        [
+          11,
+          3,
+          3,
+          "sure"
+        ],
+        [
+          12,
+          8,
+          4,
+          "sick"
+        ],
+        [
+          13,
+          1,
+          5,
+          "same"
+        ],
+        [
+          14,
+          6,
+          6,
+          "chain"
+        ],
+        [
+          15,
+          11,
+          7,
+          "full"
+        ],
+        [
+          16,
+          4,
+          8,
+          "sure"
+        ],
+        [
+          17,
+          9,
+          1,
+          "random"
+        ],
+        [
+          18,
+          2,
+          2,
+          "short"
+        ],
+        [
+          19,
+          7,
+          3,
+          "sure"
+        ],
+        [
+          20,
+          12,
+          4,
+          "sick"
+        ],
+        [
+          21,
+          5,
+          5,
+          "same"
+        ],
+        [
+          22,
+          10,
+          6,
+          "chain"
+        ],
+        [
+          23,
+          3,
+          7,
+          "full"
+        ],
+        [
+          24,
+          8,
+          8,
+          "sure"
+        ],
+        [
+          25,
+          1,
+          1,
+          "random"
+        ],
+        [
+          26,
+          6,
+          2,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          1000000000,
+          30000,
+          "random"
+        ],
+        [
+          102,
+          1000000000,
+          30000,
+          "short"
+        ],
+        [
+          103,
+          1000000000,
+          30000,
+          "sure"
+        ],
+        [
+          104,
+          1000000000,
+          30000,
+          "sick"
+        ],
+        [
+          105,
+          1000000000,
+          30000,
+          "same"
+        ],
+        [
+          106,
+          1000000000,
+          30000,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1000000000,
+          30000,
+          "sure"
+        ],
+        [
+          202,
+          1000000000,
+          30000,
+          "chain"
+        ],
+        [
+          203,
+          1000000000,
+          30000,
+          "random"
+        ],
+        [
+          204,
+          1000000000,
+          30000,
+          "full"
+        ],
+        [
+          205,
+          1000000000,
+          30000,
+          "same"
+        ],
+        [
+          206,
+          1000000000,
+          30000,
+          "short"
+        ],
+        [
+          207,
+          1000000000,
+          30000,
+          "sick"
+        ],
+        [
+          208,
+          200000,
+          30000,
+          "sure"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not count gaps as a whole. Every gap has exactly one first day. What is the chance that day `d` is a first day?",
+    "That chance is P(day `d` uncovered) minus P(days `d-1` and `d` both uncovered). Inside a stretch of days with the same pilots the two are equal.",
+    "Only the days `1`, `l_i` and `r_i + 1` matter. Both days are uncovered when day `d-1` is and every pilot starting on `d` is sick. A pilot with `p = 0` makes a factor 0, so count zeros apart from the product."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · (n · D))",
+      "space": "O(D)",
+      "summary": "Try every set of sick pilots, mark the covered days, count the gaps and weigh the count by the chance of that set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the booking starts and ends. Walk over the days where the set of pilots changes, keep the product of the sick chances and the number of zero factors, and add P(uncovered) minus P(previous and this both uncovered)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "uncovered-standby-stretches-ex-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The days 1 to 5 are visited one by one because the set of pilots changes on each.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "day",
+          "now",
+          "previous",
+          "started",
+          "total"
+        ],
+        "steps": {
+          "day": {
+            "caption": "From day {day} the chance to be uncovered is {now}, and the day before had {previous}. The total is now {total}, all modulo the prime.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, which stands for 17/20."
+        },
+        "view": [
+          {
+            "id": "events",
+            "layer": "array",
+            "label": "booking starts and ends",
+            "value": "events"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "day",
+              "now",
+              "previous",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Bookings fail at random. What is the expected number of uncovered gaps over 10^9 days?",
+    "back": "Count gap starts: P(d uncovered) - P(d-1 and d uncovered). Only booking starts and ends change anything. Keep product plus a zero counter."
+  },
+  "related": [
+    "expected-checks-on-the-rating-ladder",
+    "standby-hub-meeting-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Standby roster ke khaali hisse",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `D` aur `n` hain. Agli `n` lines me se har ek me `l_i`, `r_i` aur `p_i` hain.",
+      "output_format": "Ek integer print karo: gaps ki expected ginti modulo `998244353`.",
+      "constraints": "- `1 ≤ D ≤ 10^9`\n- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ l_i ≤ r_i ≤ D`\n- `0 ≤ p_i ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Agar har din pakka covered hai to gaps ki expected ginti 0 hai."
+      },
+      "hints": [
+        "Gaps ko ek saath mat gino. Har gap ka theek ek pehla din hota hai. Din `d` pehla din ho, iska chance kya hai?",
+        "Wo chance hai P(din `d` uncovered) minus P(din `d-1` aur `d` dono uncovered). Jin lagataar dinon par pilots same hain, wahan dono barabar hain.",
+        "Sirf din `1`, `l_i` aur `r_i + 1` maayne rakhte hain. Dono din tab uncovered hain jab din `d-1` uncovered ho aur `d` par shuru hone wale saare pilots bimaar hon. `p = 0` wala pilot factor 0 deta hai, to zeros ko product se alag gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bimaar pilots ka har set aazmao, covered din mark karo, gaps gino aur ginti ko us set ke chance se weight do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Booking ke start aur end sort karo. Jin dinon par pilots ka set badalta hai un par chalo, sick chances ka product aur zero factors ki ginti rakho, aur P(uncovered) minus P(pichhla aur ye dono uncovered) jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 se 5 par uncovered hone ke chance 1/2, 1/4, 1/2, 1/10 aur 1/5 hain. Gap din 1, 2, 3, 4 ya 5 par in chances se shuru hota hai: 1/2, 0, 1/4, 0 aur 1/10. Sum 17/20 hai."
+            },
+            {
+              "explanation": "Din 1 aur 2 hamesha ek gap banate hain. Din 7 se 10 hamesha uncovered hain. Pilot theek ho to 2 gaps, aur bimaar ho to poore 10 din ek hi gap. Average 3/2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "uncovered-standby-stretches-ex-run",
+          "alt": "Pehla sample. Din 1 se 5 ek-ek karke dekhe jaate hain kyunki har din pilots ka set badalta hai.",
+          "data": {
+            "steps": {
+              "day": {
+                "caption": "Din {day} se uncovered hone ka chance {now} hai, aur pichhle din ka {previous} tha. Total ab {total} hai, sab prime ke modulo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, jo 17/20 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bookings random fail hoti hain. 10^9 dinon me uncovered gaps ki expected ginti kya hai?",
+        "back": "Gap ke start gino: P(d uncovered) - P(d-1 aur d uncovered). Sirf booking ke start aur end par kuch badalta hai. Product ke saath zero counter rakho."
+      }
+    }
+  }
+}

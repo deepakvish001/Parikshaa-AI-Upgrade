@@ -1,0 +1,739 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "find-the-lost-bag-belt-tree",
+  "version": 1,
+  "title": "Where could my bag be",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "trees",
+      "greedy",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "tree-dp",
+      "exchange-argument",
+      "ratio-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a tracer searching a tree of luggage belts, with our own numbers and tests; ordering jobs by time over weight is a classic exchange argument, here inside a tree with walking and checking times.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `weight[1..n]` and the third line has `check[1..n]`. If `n > 1`, the fourth line has `p[2..n]` and the fifth line has `len[2..n]`.",
+  "output_format": "Print one integer, the smallest sum.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ weight[i] ≤ 100`\n- `0 ≤ check[i] ≤ 100`\n- `1 ≤ p[i] < i`, `1 ≤ len[i] ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "check",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 39999,
+      "note": "smaller than the junction"
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The office alone gives weight[1] × check[1]; all weights 0 gives 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-likeliest-branch-first.py"
+      },
+      "expect": "WA",
+      "why": "Goes to the branch with the largest weight first and ignores how long that branch takes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-quickest-branch-first.py"
+      },
+      "expect": "WA",
+      "why": "Goes to the quickest branch first and ignores how likely the bag is to be there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-walk-back.py"
+      },
+      "expect": "WA",
+      "why": "Uses the one-way walk in the ratio, although the walk back also delays every later branch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-junction-weight-only.py"
+      },
+      "expect": "WA",
+      "why": "Ranks a branch by the weight of its first junction instead of the weight of the whole branch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pick-the-next-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Searches all remaining branches again for every step, which is quadratic when one junction has very many belts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n0 3 5\n0 1 1\n1 1\n1 5\n",
+          "expected": "51\n",
+          "explanation": "Junction 2 first: it is found at second 2, and junction 3 at second 9, giving 3 × 2 + 5 × 9 = 51. The other order gives 5 × 6 + 3 × 13 = 69, although junction 3 is more likely."
+        },
+        {
+          "input": "4\n2 0 4 1\n3 1 2 4\n1 2 1\n2 1 1\n",
+          "expected": "59\n",
+          "explanation": "She checks 1 (second 3), goes down to 2, checks 3 (second 9), comes back and checks 4 (second 17). The sum is 2 × 3 + 4 × 9 + 1 × 17 = 59."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n9\n",
+          "note": "only the office"
+        },
+        {
+          "input": "2\n0 5\n4 3\n1\n6\n",
+          "note": "one belt"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0 0\n5 5 5\n1 1\n2 2\n",
+          "note": "nothing weighs anything"
+        },
+        {
+          "input": "2\n100 100\n100 100\n1\n100\n",
+          "note": "largest single values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0 1\n0 0 0\n1 1\n1 100\n",
+          "note": "a branch with weight zero and a quick one"
+        },
+        {
+          "input": "3\n0 2 4\n0 2 6\n1 1\n1 2\n",
+          "note": "equal ratios"
+        },
+        {
+          "input": "5\n0 0 0 9 4\n1 1 1 1 1\n1 2 3 1\n1 1 1 3\n",
+          "note": "the weight is hidden deep in a long branch"
+        },
+        {
+          "input": "5\n1 2 3 4 5\n1 1 1 1 1\n1 2 3 4\n1 2 3 4\n",
+          "note": "a chain has no choice"
+        },
+        {
+          "input": "5\n0 1 2 3 4\n0 0 0 0 0\n1 1 1 1\n4 3 2 1\n",
+          "note": "checking is free"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n100 100 100 100 100\n100 100 100 100 100\n1 1 1 1\n100 100 100 100\n",
+          "note": "four equal branches at the largest values"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "random",
+          2
+        ],
+        [
+          101,
+          "star",
+          3
+        ],
+        [
+          102,
+          "tiny",
+          4
+        ],
+        [
+          103,
+          "zero",
+          5
+        ],
+        [
+          104,
+          "binary",
+          6
+        ],
+        [
+          105,
+          "broom",
+          7
+        ],
+        [
+          106,
+          "deep",
+          8
+        ],
+        [
+          107,
+          "arms",
+          3
+        ],
+        [
+          108,
+          "random",
+          4
+        ],
+        [
+          109,
+          "star",
+          5
+        ],
+        [
+          110,
+          "tiny",
+          6
+        ],
+        [
+          111,
+          "zero",
+          7
+        ],
+        [
+          112,
+          "binary",
+          8
+        ],
+        [
+          113,
+          "broom",
+          2
+        ],
+        [
+          114,
+          "deep",
+          4
+        ],
+        [
+          115,
+          "arms",
+          5
+        ],
+        [
+          116,
+          "random",
+          6
+        ],
+        [
+          117,
+          "star",
+          7
+        ],
+        [
+          118,
+          "tiny",
+          8
+        ],
+        [
+          119,
+          "zero",
+          2
+        ],
+        [
+          120,
+          "binary",
+          3
+        ],
+        [
+          121,
+          "broom",
+          5
+        ],
+        [
+          122,
+          "deep",
+          6
+        ],
+        [
+          123,
+          "arms",
+          7
+        ],
+        [
+          124,
+          "random",
+          8
+        ],
+        [
+          125,
+          "star",
+          2
+        ],
+        [
+          126,
+          "tiny",
+          3
+        ],
+        [
+          127,
+          "zero",
+          4
+        ],
+        [
+          128,
+          "binary",
+          6
+        ],
+        [
+          129,
+          "broom",
+          7
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "random",
+          40000
+        ],
+        [
+          301,
+          "binary",
+          30000
+        ],
+        [
+          302,
+          "deep",
+          39999
+        ],
+        [
+          303,
+          "arms",
+          30000
+        ],
+        [
+          304,
+          "zero",
+          39999
+        ],
+        [
+          305,
+          "tiny",
+          40000
+        ],
+        [
+          306,
+          "broom",
+          39999
+        ],
+        [
+          307,
+          "star",
+          40000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          401,
+          "bigstar",
+          40000
+        ],
+        [
+          402,
+          "star",
+          40000
+        ],
+        [
+          403,
+          "path",
+          40000
+        ],
+        [
+          404,
+          "max",
+          40000
+        ],
+        [
+          405,
+          "bigstar",
+          39999
+        ],
+        [
+          406,
+          "broom",
+          40000
+        ],
+        [
+          407,
+          "arms",
+          40000
+        ],
+        [
+          408,
+          "binary",
+          40000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The belts behind one child are walked as one block. What is the only thing left to decide at a junction?",
+    "For two child blocks next to each other, compare both orders. Only the time of one block and the weight of the other appear in the difference.",
+    "Each block has a round-trip time T and a total weight W. Put smaller T / W first, and compute the blocks from the leaves up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the number of children",
+      "space": "O(n)",
+      "summary": "At every junction try all orders of its children and keep the cheapest one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "From the leaves up, keep for each branch its weight, full duration and best cost. At a junction visit the children in increasing order of (round trip time) / (weight)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "find-the-lost-bag-belt-tree-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Both leaves are finished first. Junction 1 then takes branch 2 before branch 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "c",
+          "now",
+          "total",
+          "mass",
+          "spent",
+          "cost",
+          "heavy"
+        ],
+        "steps": {
+          "child": {
+            "caption": "At junction {v} the next branch is {c}: its weight {mass[c]} is reached {now + length[c]} seconds after the check of {v} began, so the sum is {total}.",
+            "focus": {
+              "layer": "mass",
+              "at": "c"
+            }
+          },
+          "up": {
+            "caption": "Branch {v} is done: weight {mass[v]}, duration {spent[v]}, sum {cost[v]}. It waits at junction {parent[v]}.",
+            "focus": {
+              "layer": "cost",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the near branch goes first although the bag is less likely there."
+        },
+        "view": [
+          {
+            "id": "mass",
+            "layer": "array",
+            "label": "weight of the branch at each junction",
+            "value": "mass"
+          },
+          {
+            "id": "spent",
+            "layer": "array",
+            "label": "full duration of each branch",
+            "value": "spent"
+          },
+          {
+            "id": "cost",
+            "layer": "array",
+            "label": "best sum inside each branch",
+            "value": "cost"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "now",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A tree search finishes each branch before leaving it. In which order should the branches go?",
+    "back": "By duration / weight, smallest first, where duration includes the walk both ways. Swapping two neighbours shows it. Work from the leaves up, O(n log n)."
+  },
+  "related": [
+    "pottery-channels-one-free-reversal",
+    "fest-props-k-cards",
+    "theatre-aisle-guards-marked-spots",
+    "onion-mandi-daily-caps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mera bag kahan ho sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `weight[1..n]` aur teesri me `check[1..n]` hain. Agar `n > 1` hai, to chauthi line me `p[2..n]` aur paanchvi me `len[2..n]` hain.",
+      "output_format": "Ek integer print karo, sabse chhota sum.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ weight[i] ≤ 100`\n- `0 ≤ check[i] ≤ 100`\n- `1 ≤ p[i] < i`, `1 ≤ len[i] ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Sirf office ho to jawab weight[1] × check[1] hai; saare weights 0 hon to 0."
+      },
+      "hints": [
+        "Ek child ke peeche ke belts ek block ki tarah chale jaate hain. Junction par tay karne ko bas kya bachta hai?",
+        "Do bagal wale child blocks ke liye dono kram compare karo. Fark me sirf ek block ka time aur doosre ka weight aata hai.",
+        "Har block ka round-trip time T aur total weight W hota hai. Chhote T / W wale pehle rakho, aur blocks leaves se upar banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har junction par children ke saare kram aazmao aur sabse sasta rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Leaves se upar, har branch ka weight, poora duration aur best cost rakho. Junction par children ko (round trip time) / (weight) ke badhte kram me lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle junction 2: wo second 2 par milta hai aur junction 3 second 9 par, yani 3 × 2 + 5 × 9 = 51. Doosra kram 5 × 6 + 3 × 13 = 69 deta hai, chahe junction 3 zyada likely hai."
+            },
+            {
+              "explanation": "Wo 1 check karti hai (second 3), 2 ki taraf utarti hai, 3 check karti hai (second 9), lautkar 4 check karti hai (second 17). Sum 2 × 3 + 4 × 9 + 1 × 17 = 59 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "find-the-lost-bag-belt-tree-run",
+          "alt": "Pehla sample. Pehle dono leaves poore hote hain. Phir junction 1 branch 2 ko branch 3 se pehle leta hai.",
+          "data": {
+            "steps": {
+              "child": {
+                "caption": "Junction {v} par agli branch {c} hai: uska weight {mass[c]} junction {v} ka check shuru hone ke {now + length[c]} seconds baad pahunchta hai, to sum {total} hai."
+              },
+              "up": {
+                "caption": "Branch {v} poori: weight {mass[v]}, duration {spent[v]}, sum {cost[v]}. Ye junction {parent[v]} par rukti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: paas wali branch pehle jaati hai, chahe wahan bag hone ke chance kam hon."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree search har branch poori karke lautti hai. Branches kis kram me jayein?",
+        "back": "duration / weight ke badhte kram me; duration me aana jaana dono. Do padosi swap karke dikhta hai. Leaves se upar kaam karo, O(n log n)."
+      }
+    }
+  }
+}

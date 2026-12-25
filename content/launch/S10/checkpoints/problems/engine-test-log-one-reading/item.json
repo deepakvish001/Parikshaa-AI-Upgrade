@@ -1,0 +1,708 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "engine-test-log-one-reading",
+  "version": 1,
+  "title": "One bad reading in the engine test",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "string-hashing",
+      "strings"
+    ],
+    "patterns": [
+      "hashing",
+      "binary-search-lcp",
+      "mismatch-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an engine test log in a maintenance hangar, with our own numbers and tests; finding the next mismatch of two substrings with hashes is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has the string `log` of `n` lowercase letters. Each of the next `q` lines has three integers `l r p`.",
+  "output_format": "For each question print `YES` or `NO` on its own line.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ l ≤ r ≤ n`\n- `1 ≤ p ≤ n`\n- `log` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "log",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at least l"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When p is at least the length of the part, no two seconds are p apart, so the answer is YES."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-single-bad-second.py"
+      },
+      "expect": "WA",
+      "why": "Says yes for every part with one bad second, even when both ends of that pair have another partner that would break."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-outer-letters.cpp"
+      },
+      "expect": "WA",
+      "why": "With two bad seconds p apart it does not check that the letters on both sides of the middle one agree."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-bad-is-always-fine.py"
+      },
+      "expect": "WA",
+      "why": "Counts bad seconds and accepts any two of them, though one change only repairs two that share a letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-each-question.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole part for every question, about 4 billion comparisons at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9 3\nabcabcabd\n1 8 3\n1 9 3\n1 9 2\n",
+          "expected": "YES\nYES\nNO\n",
+          "explanation": "The first part already repeats. In the second only the pair of seconds 6 and 9 differs, and changing the last letter to `c` fixes it. With period 2 far too many pairs differ."
+        },
+        {
+          "input": "6 3\nxyzzyx\n1 6 1\n1 2 1\n3 4 5\n",
+          "expected": "NO\nYES\nYES\n",
+          "explanation": "The whole log has four unequal neighbours. The part `xy` needs one change. In the last question p is larger than the part."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\n1 1 1\n",
+          "note": "one reading"
+        },
+        {
+          "input": "2 1\nab\n1 2 1\n",
+          "note": "two different readings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\naabaa\n1 5 1\n2 4 1\n1 5 2\n",
+          "note": "one bad letter in the middle of a flat part"
+        },
+        {
+          "input": "4 2\nabcd\n1 4 4\n1 4 3\n",
+          "note": "p as large as n and one smaller"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\naaabbb\n1 6 1\n2 5 1\n3 4 1\n",
+          "note": "one bad pair in the middle of a chain, not repairable"
+        },
+        {
+          "input": "3 2\nabc\n1 3 1\n2 3 1\n",
+          "note": "two bad pairs p apart but the outer letters differ"
+        },
+        {
+          "input": "8 2\nabbaabba\n1 4 1\n1 8 4\n",
+          "note": "two bad pairs that share no letter"
+        },
+        {
+          "input": "9 3\nabcabzabc\n1 9 3\n4 9 3\n1 6 3\n",
+          "note": "two bad pairs p apart and repairable with a long period"
+        },
+        {
+          "input": "7 4\nbaaaaac\n1 6 1\n2 7 1\n1 7 1\n3 5 1\n",
+          "note": "one bad pair at the start and at the end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 5\nababababab\n1 10 2\n2 9 2\n1 10 4\n1 1 1\n3 10 10\n",
+          "note": "every answer is yes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "random"
+        ],
+        [
+          2,
+          5,
+          8,
+          "random"
+        ],
+        [
+          3,
+          6,
+          10,
+          "flat"
+        ],
+        [
+          4,
+          7,
+          10,
+          "flat"
+        ],
+        [
+          5,
+          8,
+          10,
+          "one"
+        ],
+        [
+          6,
+          9,
+          12,
+          "one"
+        ],
+        [
+          7,
+          10,
+          12,
+          "noisy"
+        ],
+        [
+          8,
+          12,
+          12,
+          "noisy"
+        ],
+        [
+          9,
+          14,
+          12,
+          "clean"
+        ],
+        [
+          10,
+          16,
+          12,
+          "long"
+        ],
+        [
+          11,
+          9,
+          12,
+          "many"
+        ],
+        [
+          12,
+          4,
+          8,
+          "flat"
+        ],
+        [
+          13,
+          5,
+          10,
+          "one"
+        ],
+        [
+          14,
+          20,
+          15,
+          "one"
+        ],
+        [
+          15,
+          25,
+          15,
+          "flat"
+        ],
+        [
+          16,
+          12,
+          15,
+          "long"
+        ],
+        [
+          17,
+          15,
+          15,
+          "random"
+        ],
+        [
+          18,
+          11,
+          15,
+          "one"
+        ],
+        [
+          19,
+          7,
+          15,
+          "random"
+        ],
+        [
+          20,
+          30,
+          20,
+          "noisy"
+        ],
+        [
+          21,
+          18,
+          20,
+          "one"
+        ],
+        [
+          22,
+          13,
+          20,
+          "flat"
+        ],
+        [
+          23,
+          6,
+          20,
+          "random"
+        ],
+        [
+          24,
+          2,
+          6,
+          "random"
+        ],
+        [
+          25,
+          24,
+          20,
+          "long"
+        ],
+        [
+          26,
+          16,
+          20,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          40000,
+          "flat"
+        ],
+        [
+          42,
+          100000,
+          40000,
+          "one"
+        ],
+        [
+          43,
+          100000,
+          40000,
+          "noisy"
+        ],
+        [
+          44,
+          100000,
+          40000,
+          "random"
+        ],
+        [
+          45,
+          100000,
+          40000,
+          "many"
+        ],
+        [
+          46,
+          100000,
+          40000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          40000,
+          "clean"
+        ],
+        [
+          52,
+          100000,
+          40000,
+          "clean"
+        ],
+        [
+          53,
+          100000,
+          40000,
+          "clean"
+        ],
+        [
+          54,
+          99999,
+          40000,
+          "clean"
+        ],
+        [
+          55,
+          100000,
+          40000,
+          "one"
+        ],
+        [
+          56,
+          100000,
+          40000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Call second i bad when i and i + p are both inside the part and their letters differ. How many bad seconds can one change repair?",
+    "Changing one letter touches at most two pairs, so three bad seconds already mean NO. Find the first three bad seconds quickly by comparing the part with itself shifted by p.",
+    "With one bad second i, one end of its pair must have no other partner inside the part. With two, they must be i and i + p, and the letters at i and i + 2p must agree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(1)",
+      "summary": "For every question, walk the part once and collect the first three seconds whose letter differs from the one p later."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "With prefix hashes, binary search for the next second where the part and its shift by p differ, at most three times, then check the few possible single changes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "engine-test-log-one-reading-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first part has no bad second, the second has one near its end, and the third has at least three.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "log",
+          "at",
+          "end",
+          "p",
+          "bad"
+        ],
+        "steps": {
+          "seek": {
+            "caption": "Period {p}: the search returns {at}; {end} means no bad second is left. Bad seconds found before this: {bad}.",
+            "focus": {
+              "layer": "array1",
+              "at": "min(at, len(log) - 1)"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: clean part, one bad second at the edge, many bad seconds."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the readings (index from 0)",
+            "value": "list(log)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "at",
+              "end",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Can one changed letter give a substring period p?",
+    "back": "Bad positions are i with s[i] != s[i+p]. Find up to 3 by hashing and binary search. 0: yes. 1: an end of the pair has no other partner. 2: they are i and i+p with s[i] = s[i+2p]. 3: no."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "window-distinct-anti-hash",
+    "pair-sum-count-anti-hash",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Engine test me ek galat reading",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` lowercase letters ki string `log` hai. Agli `q` lines me har ek me teen integers `l r p` hain.",
+      "output_format": "Har sawaal ke liye `YES` ya `NO` alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ l ≤ r ≤ n`\n- `1 ≤ p ≤ n`\n- `log` has only lowercase English letters",
+      "statement_rules": {
+        "output_when_empty": "Jab p hisse ki length se kam nahi, to koi do second p doori par nahi hote, isliye jawab YES hai."
+      },
+      "hints": [
+        "Second i ko kharab kaho jab i aur i + p dono hisse me hon aur unke letters alag hon. Ek badlaav kitne kharab seconds theek kar sakta hai?",
+        "Ek letter badalne se zyada se zyada do jode chhute hain, to teen kharab seconds matlab NO. Pehle teen kharab seconds jaldi dhundho, hisse ko khud ke p se khiske roop se milakar.",
+        "Ek hi kharab second i ho to uske jode ke ek sire ka hisse me koi doosra saathi nahi hona chahiye. Do hon to wo i aur i + p hone chahiye, aur i aur i + 2p ke letters barabar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal me hisse par ek baar chalo aur pehle teen aise second jodo jinka letter p baad wale se alag hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix hashes se binary search karke agla wo second dhundho jahan hissa aur p se khiska hissa alag hain, zyada se zyada teen baar, phir gine-chune badlaav jaancho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla hissa pehle se dohrata hai. Doosre me sirf second 6 aur 9 ka joda alag hai, aur aakhri letter ko `c` karne se theek ho jaata hai. Period 2 me bahut zyada jode alag hain."
+            },
+            {
+              "explanation": "Poore log me chaar padosi jode alag hain. Hisse `xy` ko ek badlaav chahiye. Aakhri sawaal me p hisse se bada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "engine-test-log-one-reading-run",
+          "alt": "Pehla sample. Pehle hisse me koi kharab second nahi, doosre me ek ant ke paas, aur teesre me kam se kam teen.",
+          "data": {
+            "steps": {
+              "seek": {
+                "caption": "Period {p}: search ne {at} lautaya; {end} ka matlab koi kharab second nahi bacha. Isse pehle mile kharab seconds: {bad}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saaf hissa, kinare par ek kharab second, bahut saare kharab seconds."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kya ek letter badalne se substring ka period p ban sakta hai?",
+        "back": "Kharab position i wo jahan s[i] != s[i+p]. Hashing aur binary search se 3 tak dhundho. 0: haan. 1: jode ke ek sire ka doosra saathi na ho. 2: wo i aur i+p hon aur s[i] = s[i+2p]. 3: nahi."
+      }
+    }
+  }
+}

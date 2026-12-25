@@ -1,0 +1,675 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "coach-parking-squared-bonus",
+  "version": 1,
+  "title": "The attendant's square bonus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "probability",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "expected-square",
+      "renewal-recurrence",
+      "sliding-product"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of coaches in an airport parking row with our own numbers and tests; linearity of expectation for a square and a sliding product are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. The second line has the `n` integers `a[1], ..., a[n]`.",
+  "output_format": "Print one integer: the expected bonus modulo `998244353`.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 100000`\n- `0 ≤ a[i] ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most n"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no coach can ever fit, the expected bonus is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-square-of-the-expectation.py"
+      },
+      "expect": "WA",
+      "why": "Squares the expected number of coaches, which is not the expected square."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-earlier-rows.cpp"
+      },
+      "expect": "WA",
+      "why": "Leaves out the coaches parked before a taken bay, so two separate empty stretches do not add up in the square."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-window-counts.py"
+      },
+      "expect": "WA",
+      "why": "Treats every block of k empty bays as a coach, although coaches may not share bays."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-bay-stays-in-product.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one running product and multiplies by 0 for a surely taken bay, so it never recovers."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-state-per-run-length.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps a chance for every possible length of the current empty stretch, which is n times k steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n100 100 50 100 100 100\n",
+          "expected": "499122183\n",
+          "explanation": "Only bay 3 is uncertain. If it is taken, the empty stretches hold 1 coach each, so X = 2. If it is empty, all 6 bays hold 3 coaches. The bonus is (4 + 9) / 2 = 13 / 2."
+        },
+        {
+          "input": "3 2\n50 50 50\n",
+          "expected": "623902721\n",
+          "explanation": "A coach fits when bays 1 and 2 or bays 2 and 3 are empty. That has chance 3 / 8, and then X = 1. So the bonus is 3 / 8 on average."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n100\n",
+          "note": "one bay, surely empty"
+        },
+        {
+          "input": "1 1\n0\n",
+          "note": "one bay, surely taken"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n50 50 50 50 50 50\n",
+          "note": "the coach needs the whole row"
+        },
+        {
+          "input": "8 1\n1 99 50 100 0 33 67 10\n",
+          "note": "coaches of one bay"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 2\n100 100 100 100 100 100 100 100 100\n",
+          "note": "all empty, the count is certain"
+        },
+        {
+          "input": "9 3\n100 100 100 0 100 100 100 100 100\n",
+          "note": "a surely taken bay cuts the row and then the window recovers"
+        },
+        {
+          "input": "8 4\n0 0 100 0 100 100 100 100\n",
+          "note": "several surely taken bays inside one window"
+        },
+        {
+          "input": "7 3\n30 30 30 0 70 70 70\n",
+          "note": "two stretches that are independent"
+        },
+        {
+          "input": "6 3\n90 90 90 90 90 90\n",
+          "note": "a run long enough for two coaches or only one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2\n100 0 100 0 100 0 100\n",
+          "note": "no coach can ever fit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mixed"
+        ],
+        [
+          2,
+          2,
+          "mixed"
+        ],
+        [
+          3,
+          4,
+          "mixed"
+        ],
+        [
+          4,
+          6,
+          "mixed"
+        ],
+        [
+          5,
+          8,
+          "mixed"
+        ],
+        [
+          6,
+          10,
+          "mixed"
+        ],
+        [
+          7,
+          12,
+          "mixed"
+        ],
+        [
+          8,
+          8,
+          "bits"
+        ],
+        [
+          9,
+          10,
+          "bits"
+        ],
+        [
+          10,
+          12,
+          "bits"
+        ],
+        [
+          11,
+          9,
+          "full"
+        ],
+        [
+          12,
+          12,
+          "full"
+        ],
+        [
+          13,
+          7,
+          "none"
+        ],
+        [
+          14,
+          8,
+          "one"
+        ],
+        [
+          15,
+          11,
+          "one"
+        ],
+        [
+          16,
+          6,
+          "whole"
+        ],
+        [
+          17,
+          10,
+          "whole"
+        ],
+        [
+          18,
+          10,
+          "high"
+        ],
+        [
+          19,
+          12,
+          "high"
+        ],
+        [
+          20,
+          10,
+          "two"
+        ],
+        [
+          21,
+          12,
+          "two"
+        ],
+        [
+          22,
+          9,
+          "any"
+        ],
+        [
+          23,
+          11,
+          "any"
+        ],
+        [
+          24,
+          12,
+          "any"
+        ],
+        [
+          25,
+          12,
+          "high"
+        ],
+        [
+          26,
+          11,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "any"
+        ],
+        [
+          32,
+          100000,
+          "mixed"
+        ],
+        [
+          33,
+          100000,
+          "high"
+        ],
+        [
+          34,
+          100000,
+          "two"
+        ],
+        [
+          35,
+          100000,
+          "one"
+        ],
+        [
+          36,
+          100000,
+          "bits"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "half"
+        ],
+        [
+          42,
+          100000,
+          "half"
+        ],
+        [
+          43,
+          100000,
+          "half"
+        ],
+        [
+          44,
+          100000,
+          "root"
+        ],
+        [
+          45,
+          100000,
+          "full"
+        ],
+        [
+          46,
+          99999,
+          "half"
+        ],
+        [
+          47,
+          100000,
+          "whole"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write X as a sum of yes or no events: does a coach end exactly at bay i? When is that true?",
+    "A coach ends at bay i when the k bays up to i are empty, and either bay i - k is taken or a coach ends at bay i - k. This gives the chance of each event from an earlier one.",
+    "For the square, keep for each i the expected number of earlier coaches in the cases where a coach ends at i. It follows the same recurrence."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2ⁿ · n)",
+      "space": "O(1)",
+      "summary": "Try every pattern of empty and taken bays, count the coaches in it, and add the square weighted by the chance of the pattern."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Let f[i] be the chance that a coach ends at bay i and g[i] the expected number of earlier coaches counted only in those cases. Both follow from i - k, and the answer is the sum of f + 2g."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "coach-parking-squared-bonus-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each bay where a coach can end, its chance is built from the case of a taken bay before the block and the case of a coach ending there.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "k",
+          "i",
+          "j",
+          "window",
+          "taken",
+          "f",
+          "g",
+          "answer"
+        ],
+        "steps": {
+          "ends": {
+            "caption": "All {k} bays ending at bay {i} can be empty; bay {j} decides how a coach ends here.",
+            "focus": {
+              "layer": "f",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, the expected bonus modulo 998244353."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "percent chance that each bay is empty",
+            "value": "a"
+          },
+          {
+            "id": "f",
+            "layer": "array",
+            "label": "chance (mod 998244353) that a coach ends at bay 1, 2, ... (index 0 is not used)",
+            "value": "f"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get the expected square of a count of non-overlapping blocks in random data?",
+    "back": "X is a sum of events \"a block ends at i\". E[X²] = sum of P(event i) + 2 · (expected earlier events together with i). Both follow from position i - k."
+  },
+  "related": [
+    "theatre-show-jobs-no-chain-skips",
+    "binding-volumes-never-thinner",
+    "bridge-walk-no-two-steep-legs",
+    "two-processions-separate-roads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Attendant ka square wala bonus",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Doosri line me `n` integers `a[1], ..., a[n]` hain.",
+      "output_format": "Ek integer print karo: expected bonus modulo `998244353`.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 100000`\n- `0 ≤ a[i] ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi coach kabhi fit nahi ho sakti, to expected bonus 0 hai."
+      },
+      "hints": [
+        "X ko haan ya naa wale events ke sum ki tarah likho: kya bay i par theek ek coach khatam hoti hai? Ye kab sach hai?",
+        "Bay i par coach tab khatam hoti hai jab i tak ke k bays khali hon, aur ya to bay i - k bhara ho ya bay i - k par ek coach khatam ho. Isse har event ka chance pehle wale se milta hai.",
+        "Square ke liye har i ke liye un cases me pehle wali coaches ki expected ginti rakho jahan i par coach khatam hoti hai. Uska recurrence bhi waisa hi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khali aur bhare bays ka har pattern try karo, usme coaches gino, aur square ko us pattern ke chance se guna karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "f[i] bay i par coach khatam hone ka chance hai aur g[i] unhi cases me gini pehle wali coaches ki expected ginti. Dono i - k se milte hain, aur jawab f + 2g ka sum hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf bay 3 pakka nahi hai. Wo bhara ho to har khali hisse me 1 coach aati hai, to X = 2. Khali ho to poore 6 bays me 3 coaches. Bonus (4 + 9) / 2 = 13 / 2."
+            },
+            {
+              "explanation": "Coach tab fit hoti hai jab bays 1 aur 2 ya bays 2 aur 3 khali hon. Iska chance 3 / 8 hai, aur tab X = 1. To bonus average 3 / 8 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "coach-parking-squared-bonus-run",
+          "alt": "Pehla sample. Har bay jahan coach khatam ho sakti hai, uska chance block se pehle bhare bay wale case aur wahan khatam hoti coach wale case se banta hai.",
+          "data": {
+            "steps": {
+              "ends": {
+                "caption": "Bay {i} par khatam hone wale {k} bays khali ho sakte hain; bay {j} tay karta hai ki yahan coach kaise khatam hoti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, expected bonus modulo 998244353."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Random data me non-overlapping blocks ki ginti ka expected square kaise nikalein?",
+        "back": "X events \"i par block khatam\" ka sum hai. E[X²] = P(event i) ka sum + 2 · (i ke saath pehle wale events ki expected ginti). Dono position i - k se milte hain."
+      }
+    }
+  }
+}

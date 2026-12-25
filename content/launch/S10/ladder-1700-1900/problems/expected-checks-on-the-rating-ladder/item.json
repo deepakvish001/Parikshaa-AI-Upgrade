@@ -1,0 +1,735 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "expected-checks-on-the-rating-ladder",
+  "version": 1,
+  "title": "Checks on the rating ladder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "math",
+      "probability",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "expected-value",
+      "prefix-sums",
+      "modular-inverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pilot's simulator rating levels, with our own numbers and tests; the classic idea used is expected time to step one level up in a random walk.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S10 ladder",
+      "position": 29
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Line `i` of the next `n` lines has `a_i b_i c_i`, for `i` from `0` to `n - 1`. Each of the next `q` lines has `s` and `t`.",
+  "output_format": "Print `q` lines, the value for each query.",
+  "constraints": "- `1 ≤ n, q ≤ 4·10^4`\n- `1 ≤ a_i ≤ 100`, `0 ≤ b_i, c_i`, `a_i + b_i + c_i ≤ 100`\n- `b_0 = 0`\n- `0 ≤ s < t ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "percent up"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 99,
+      "note": "percent down"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 99,
+      "note": "percent reset"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 39999
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "larger than s"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every query has s < t, so the answer is never an empty walk."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fall-is-one-step.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats a fall to level 0 like a step down, so only one level has to be climbed again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stays-not-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses only the checks that move the pilot, so the checks where the level stays are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-climb-back-costs-the-level.cpp"
+      },
+      "expect": "WA",
+      "why": "Says that after a fall the way back to level i costs i checks, as if every earlier level were passed at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-each-query.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the prefix sums again for every query, which is about 1.6·10^9 steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n100 0 0\n50 0 50\n50 50 0\n20 80 0\n0 4\n1 3\n2 4\n",
+          "expected": "34\n8\n30\n",
+          "explanation": "Getting one level up costs 1, then 3, then 5, then 25 checks. So level 0 to 4 costs 34, level 1 to 3 costs 3 + 5 = 8 and level 2 to 4 costs 30."
+        },
+        {
+          "input": "2 2\n100 0 0\n20 30 50\n0 2\n1 2\n",
+          "expected": "10\n9\n",
+          "explanation": "Level 1 costs E = 100/20 + (30 + 50)/20 · 1 = 9, because every fall needs 1 check to come back. From 0 one more check is needed first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n100 0 0\n0 1\n",
+          "note": "one sure step"
+        },
+        {
+          "input": "1 1\n1 0 0\n0 1\n",
+          "note": "one unlikely step"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n30 0 70\n0 1\n",
+          "note": "reset and stay at level 0"
+        },
+        {
+          "input": "2 3\n1 0 0\n1 99 0\n0 1\n1 2\n0 2\n",
+          "note": "two levels with the smallest chance up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n50 0 50\n50 0 50\n50 0 50\n0 3\n2 3\n",
+          "note": "only resets"
+        },
+        {
+          "input": "3 2\n50 0 0\n50 50 0\n50 50 0\n0 3\n1 3\n",
+          "note": "only steps down"
+        },
+        {
+          "input": "3 2\n10 0 0\n10 0 0\n10 0 0\n0 3\n1 2\n",
+          "note": "only stays"
+        },
+        {
+          "input": "4 1\n100 0 0\n100 0 0\n100 0 0\n1 0 99\n3 4\n",
+          "note": "reset at the top level only"
+        },
+        {
+          "input": "4 4\n40 0 10\n30 20 10\n20 30 20\n10 40 30\n0 1\n1 2\n2 3\n3 4\n",
+          "note": "queries of one step each"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1\n1 0 0\n1 99 0\n1 99 0\n1 99 0\n1 99 0\n1 99 0\n1 99 0\n1 99 0\n1 99 0\n1 99 0\n0 10\n",
+          "note": "a huge value wraps the modulus"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          2,
+          4,
+          "climb"
+        ],
+        [
+          3,
+          3,
+          5,
+          "hard"
+        ],
+        [
+          4,
+          4,
+          6,
+          "stay"
+        ],
+        [
+          5,
+          5,
+          3,
+          "reset"
+        ],
+        [
+          6,
+          6,
+          4,
+          "down"
+        ],
+        [
+          7,
+          7,
+          5,
+          "random"
+        ],
+        [
+          8,
+          1,
+          6,
+          "random"
+        ],
+        [
+          9,
+          2,
+          3,
+          "random"
+        ],
+        [
+          10,
+          3,
+          4,
+          "climb"
+        ],
+        [
+          11,
+          4,
+          5,
+          "hard"
+        ],
+        [
+          12,
+          5,
+          6,
+          "stay"
+        ],
+        [
+          13,
+          6,
+          3,
+          "reset"
+        ],
+        [
+          14,
+          7,
+          4,
+          "down"
+        ],
+        [
+          15,
+          1,
+          5,
+          "random"
+        ],
+        [
+          16,
+          2,
+          6,
+          "random"
+        ],
+        [
+          17,
+          3,
+          3,
+          "random"
+        ],
+        [
+          18,
+          4,
+          4,
+          "climb"
+        ],
+        [
+          19,
+          5,
+          5,
+          "hard"
+        ],
+        [
+          20,
+          6,
+          6,
+          "stay"
+        ],
+        [
+          21,
+          7,
+          3,
+          "reset"
+        ],
+        [
+          22,
+          1,
+          4,
+          "down"
+        ],
+        [
+          23,
+          2,
+          5,
+          "random"
+        ],
+        [
+          24,
+          3,
+          6,
+          "random"
+        ],
+        [
+          25,
+          4,
+          3,
+          "random"
+        ],
+        [
+          26,
+          5,
+          4,
+          "climb"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          40000,
+          40000,
+          "random"
+        ],
+        [
+          102,
+          40000,
+          40000,
+          "random"
+        ],
+        [
+          103,
+          40000,
+          40000,
+          "hard"
+        ],
+        [
+          104,
+          40000,
+          40000,
+          "stay"
+        ],
+        [
+          105,
+          40000,
+          40000,
+          "reset"
+        ],
+        [
+          106,
+          40000,
+          40000,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40000,
+          40000,
+          "random"
+        ],
+        [
+          202,
+          40000,
+          40000,
+          "hard"
+        ],
+        [
+          203,
+          40000,
+          40000,
+          "reset"
+        ],
+        [
+          204,
+          40000,
+          40000,
+          "down"
+        ],
+        [
+          205,
+          40000,
+          40000,
+          "stay"
+        ],
+        [
+          206,
+          40000,
+          40000,
+          "climb"
+        ],
+        [
+          207,
+          40000,
+          40000,
+          "hard"
+        ],
+        [
+          208,
+          40000,
+          40000,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To go from `s` to `t` the pilot must first reach `s+1`, then `s+2`, and so on. Can the parts be added?",
+    "Let `E_i` be the expected checks to get from level `i` to level `i + 1` for the first time. After a fall you must climb back to `i` through earlier `E` values.",
+    "`a_i E_i = 100 + b_i E_(i-1) + c_i (E_0 + … + E_(i-1))`, all in percent. Keep prefix sums of `E`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · t^3)",
+      "space": "O(t^2)",
+      "summary": "For every query write one linear equation per level below t and solve the system by Gaussian elimination modulo the prime."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Compute E_i level by level from the earlier E values, keep the prefix sums S, and answer each query as S_t - S_s."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "expected-checks-on-the-rating-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The level costs are 1, 3, 5 and 25, so the totals are 0, 1, 4, 9 and 34.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "total",
+          "last",
+          "a",
+          "b",
+          "c"
+        ],
+        "steps": {
+          "step": {
+            "caption": "With a={a}, b={b}, c={c} this level needs {last} checks, so the next total is {total[-1]}.",
+            "focus": {
+              "layer": "total",
+              "at": "len(total)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "expected checks from level 0 to each level",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "last",
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Levels go up, down, reset or stay at random. How to answer many \"from s to t\" expected-time queries?",
+    "back": "E_i = time from i to i+1: a E_i = 100 + b E_{i-1} + c (E_0+...+E_{i-1}). Answer S_t - S_s by prefix sums."
+  },
+  "related": [
+    "badge-prime-strike-duel",
+    "night-duty-totals-across-all-rosters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rating ladder par kitne check",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli `n` lines me se `i` wali line me `a_i b_i c_i` hain, `i` `0` se `n - 1` tak. Agli `q` lines me se har ek me `s` aur `t` hain.",
+      "output_format": "`q` lines print karo, har query ki value.",
+      "constraints": "- `1 ≤ n, q ≤ 4·10^4`\n- `1 ≤ a_i ≤ 100`, `0 ≤ b_i, c_i`, `a_i + b_i + c_i ≤ 100`\n- `b_0 = 0`\n- `0 ≤ s < t ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har query me s < t hai, to khaali walk ka case nahi aata."
+      },
+      "hints": [
+        "`s` se `t` jaane ke liye pilot ko pehle `s+1`, phir `s+2` pahunchna hi hoga. Kya ye hisse jode ja sakte hain?",
+        "`E_i` = level `i` se pehli baar level `i + 1` pahunchne ke expected checks. Girne ke baad `i` tak wapas pehle wale `E` se hi chadhna padta hai.",
+        "`a_i E_i = 100 + b_i E_(i-1) + c_i (E_0 + … + E_(i-1))`, sab percent me. `E` ke prefix sums rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query ke liye t se neeche ke har level ki ek linear equation likho aur system ko prime ke modulo Gaussian elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "E_i ko pichhli E values se level dar level nikaalo, prefix sums S rakho, aur har query ka jawab S_t - S_s do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek level upar jaane me 1, phir 3, phir 5, phir 25 checks lagte hain. To level 0 se 4 tak 34, level 1 se 3 tak 3 + 5 = 8 aur level 2 se 4 tak 30."
+            },
+            {
+              "explanation": "Level 1 ka cost E = 100/20 + (30 + 50)/20 · 1 = 9 hai, kyunki har girne ke baad wapas aane me 1 check lagta hai. 0 se pehle ek check aur lagta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "expected-checks-on-the-rating-run",
+          "alt": "Pehla sample. Level costs 1, 3, 5 aur 25 hain, to totals 0, 1, 4, 9 aur 34 hain.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "a={a}, b={b}, c={c} ke saath is level ko {last} checks lagte hain, to agla total {total[-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Level random tareeke se upar, neeche, reset ya wahi rehta hai. \"s se t\" expected time ki bahut queries kaise solve karein?",
+        "back": "E_i = i se i+1 ka time: a E_i = 100 + b E_{i-1} + c (E_0+...+E_{i-1}). Jawab prefix sums se S_t - S_s."
+      }
+    }
+  }
+}

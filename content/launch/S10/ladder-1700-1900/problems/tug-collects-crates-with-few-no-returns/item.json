@@ -1,0 +1,678 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tug-collects-crates-with-few-no-returns",
+  "version": 1,
+  "title": "The tug and the taxiways of no return",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "scc",
+      "condensation",
+      "layered-dag-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a luggage tug on one-way taxiways, with our own numbers and tests; condensing strongly connected parts and doing DP on them is a classic idea, changed by the limit on one-way drops.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S10 ladder",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m`, `k` and `r`. The second line has `crates[1..n]`. The third line has the `r` junctions that have a runway. Each of the next `m` lines has `u v`, a taxiway from `u` to `v`.",
+  "output_format": "Print one integer: the largest number of crates, or -1.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`, `0 ≤ m ≤ 6·10^4`\n- `0 ≤ k ≤ 10`, `1 ≤ r ≤ n`\n- `0 ≤ crates[i] ≤ 10^9`\n- `u ≠ v`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "crates",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no allowed trip ends at a runway, print -1.",
+    "no_answer": "-1 means no runway junction can be reached with at most k points of no return. A trip with no taxiway is allowed if junction 1 has a runway."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-drop-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Does not count the points of no return at all and just takes the best trip on the blocks."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-drop-too-many.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets the first drop out of a block be free, so it can use one more than allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-anywhere.py"
+      },
+      "expect": "WA",
+      "why": "Lets the trip end in any block, with or without a runway."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-crates.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the crates in a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-for-each-taxiway.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a separate search for every taxiway to see whether the tug can drive back, which is far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6 1 2\n1 2 3 4 9 20\n4 5\n1 2\n2 1\n2 3\n3 4\n1 5\n4 6\n",
+          "expected": "12\n",
+          "explanation": "Junctions 1 and 2 form one block with 3 crates. Only one drop is allowed, so the tug goes to the runway at junction 5 and ends with 3 + 9 = 12. Junction 4 needs 2 drops."
+        },
+        {
+          "input": "3 2 0 1\n5 6 7\n3\n1 2\n2 3\n",
+          "expected": "-1\n",
+          "explanation": "The only runway is at junction 3, and every taxiway on the way is a point of no return. With `k = 0` the tug cannot use any."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0 1\n7\n1\n",
+          "note": "one junction with a runway"
+        },
+        {
+          "input": "2 1 0 1\n4 5\n2\n1 2\n",
+          "note": "one taxiway, no drop allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11 10 10 1\n1 1 1 1 1 1 1 1 1 1 1\n11\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n",
+          "note": "exactly ten drops needed"
+        },
+        {
+          "input": "3 2 1 1\n2 2 2\n3\n1 2\n2 3\n",
+          "note": "one more drop needed than allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 0 1\n1 10 100 1000\n1\n1 2\n2 3\n3 4\n4 1\n",
+          "note": "a loop collects everything for free"
+        },
+        {
+          "input": "4 3 3 1\n1 2 100 100\n2\n1 2\n1 3\n3 4\n",
+          "note": "the rich side has no runway"
+        },
+        {
+          "input": "6 6 2 1\n0 1 1 1 50 0\n6\n1 2\n2 3\n3 4\n4 6\n1 5\n5 6\n",
+          "note": "fewer drops and more crates on another way"
+        },
+        {
+          "input": "4 3 1 1\n1 1 9 9\n2\n1 2\n2 1\n2 3\n",
+          "note": "the runway is inside the first block, a side trip is lost"
+        },
+        {
+          "input": "3 2 2 1\n0 0 0\n3\n1 2\n2 3\n",
+          "note": "zero crates and a runway"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 0 1\n1000000000 1000000000 1000000000\n1\n1 2\n2 3\n3 1\n",
+          "note": "the largest total"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "random",
+          2
+        ],
+        [
+          101,
+          "random",
+          3
+        ],
+        [
+          102,
+          "loops",
+          4
+        ],
+        [
+          103,
+          "ring",
+          5
+        ],
+        [
+          104,
+          "path",
+          6
+        ],
+        [
+          105,
+          "back",
+          7
+        ],
+        [
+          106,
+          "ladder",
+          8
+        ],
+        [
+          107,
+          "random",
+          3
+        ],
+        [
+          108,
+          "random",
+          4
+        ],
+        [
+          109,
+          "loops",
+          5
+        ],
+        [
+          110,
+          "ring",
+          6
+        ],
+        [
+          111,
+          "path",
+          7
+        ],
+        [
+          112,
+          "back",
+          8
+        ],
+        [
+          113,
+          "ladder",
+          2
+        ],
+        [
+          114,
+          "random",
+          4
+        ],
+        [
+          115,
+          "random",
+          5
+        ],
+        [
+          116,
+          "loops",
+          6
+        ],
+        [
+          117,
+          "ring",
+          7
+        ],
+        [
+          118,
+          "path",
+          8
+        ],
+        [
+          119,
+          "back",
+          2
+        ],
+        [
+          120,
+          "ladder",
+          3
+        ],
+        [
+          121,
+          "random",
+          5
+        ],
+        [
+          122,
+          "random",
+          6
+        ],
+        [
+          123,
+          "loops",
+          7
+        ],
+        [
+          124,
+          "ring",
+          8
+        ],
+        [
+          125,
+          "path",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "random",
+          30000
+        ],
+        [
+          301,
+          "loops",
+          30000
+        ],
+        [
+          302,
+          "path",
+          30000
+        ],
+        [
+          303,
+          "ring",
+          30000
+        ],
+        [
+          304,
+          "ladder",
+          30000
+        ],
+        [
+          305,
+          "back",
+          30000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          400,
+          "ladder",
+          30000
+        ],
+        [
+          401,
+          "ladder",
+          30000
+        ],
+        [
+          402,
+          "loops",
+          30000
+        ],
+        [
+          403,
+          "path",
+          30000
+        ],
+        [
+          404,
+          "ring",
+          30000
+        ],
+        [
+          405,
+          "random",
+          30000
+        ],
+        [
+          406,
+          "back",
+          30000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which junctions can the tug visit all of, in any order, without spending anything?",
+    "Junctions that can reach each other form one block. Between blocks every taxiway is a point of no return, and blocks never form a loop.",
+    "Keep for each block the best total using at most j drops. Process blocks so that every block you can drive to is finished first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n · k)",
+      "space": "O(2^n · n · k)",
+      "summary": "Find which junction reaches which, then search all states of junction, set of visited junctions and drops used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · (n + m))",
+      "space": "O(k · n + m)",
+      "summary": "Group junctions that reach each other into blocks, then run a DP over the block graph with the number of drops used as a second index."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "tug-collects-crates-with-few-n-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The blocks are finished from the far ends back to the start. Each one adds its crates to the best block it can drop into.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "members",
+          "gain",
+          "row",
+          "best",
+          "k"
+        ],
+        "steps": {
+          "block": {
+            "caption": "The block with junction {u} holds {gain} crates. With at most {k} drops the best from here is {row[k]}.",
+            "focus": {
+              "layer": "row",
+              "at": "k"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the value of the block that holds junction 1."
+        },
+        "view": [
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "best crates from this block with at most 0, 1, ... drops",
+            "value": "row"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "gain"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Directed graph, one-way drops between parts cost one permit each, at most k. Best total?",
+    "back": "Condense into strongly connected blocks; each block edge costs one permit. dp[block][j] = gain + max(end if allowed, dp[next][j-1]). Tarjan gives blocks sinks first. O(k(n+m))."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "earliest-and-latest-gate-turn",
+    "ant-nest-least-late-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tug aur wapas na aane wali taxiways",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m`, `k` aur `r`. Doosri line me `crates[1..n]`. Teesri line me `r` runway wale junctions. Agli `m` lines me har ek me `u v`, `u` se `v` ki taxiway.",
+      "output_format": "Ek integer print karo: sabse zyada crates, ya -1.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`, `0 ≤ m ≤ 6·10^4`\n- `0 ≤ k ≤ 10`, `1 ≤ r ≤ n`\n- `0 ≤ crates[i] ≤ 10^9`\n- `u ≠ v`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi allowed trip runway par khatam nahi hoti, to -1 print karo.",
+        "no_answer": "-1 ka matlab hai ki k points of no return ke andar koi runway junction nahi milta. Agar junction 1 par runway hai to bina taxiway wali trip bhi chalegi."
+      },
+      "hints": [
+        "Tug kin junctions ko bina kuch kharch kiye, kisi bhi kram me, ghoom sakta hai?",
+        "Jo junctions ek doosre tak pahunch sakte hain wo ek block hain. Blocks ke beech har taxiway point of no return hai, aur blocks kabhi loop nahi banate.",
+        "Har block ke liye at most j drops ke saath best total rakho. Blocks ko aise kram me lo ki jahan tum ja sakte ho wo pehle ban chuka ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle nikaalo kaun sa junction kahan pahunchta hai, phir junction, visited set aur use hue drops ke saare states search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek doosre tak pahunchne wale junctions ke blocks banao, phir block graph par DP chalao jisme use hue drops doosra index ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junctions 1 aur 2 ek block hain jisme 3 crates hain. Sirf ek drop allowed hai, to tug junction 5 ke runway par jaata hai aur 3 + 9 = 12 leta hai. Junction 4 ke liye 2 drops chahiye."
+            },
+            {
+              "explanation": "Akela runway junction 3 par hai, aur raaste ki har taxiway point of no return hai. `k = 0` me tug ek bhi use nahi kar sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tug-collects-crates-with-few-n-run",
+          "alt": "Pehla sample. Blocks door ke siron se start ki taraf bante hain. Har block apne crates ko sabse acche agle block me jodta hai.",
+          "data": {
+            "steps": {
+              "block": {
+                "caption": "Junction {u} wale block me {gain} crates hain. At most {k} drops ke saath yahan se best {row[k]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: junction 1 wale block ki value."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Directed graph, parts ke beech ki har one-way drop ek permit leti hai, at most k. Best total?",
+        "back": "Strongly connected blocks banao; har block edge ek permit. dp[block][j] = gain + max(end agar allowed, dp[next][j-1]). Tarjan sinks pehle deta hai. O(k(n+m))."
+      }
+    }
+  }
+}
