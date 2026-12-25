@@ -1,0 +1,690 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "turned-strip-quotation-marks-repair",
+  "version": 1,
+  "title": "Repair the quotation marks on a restitched scroll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2220,
+  "tags": {
+    "topics": [
+      "treap",
+      "implicit-treap",
+      "strings",
+      "brackets"
+    ],
+    "patterns": [
+      "implicit-treap",
+      "lazy-reverse-invert",
+      "prefix-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of opening and closing marks on a scroll that is cut and rejoined, with our own numbers and tests; the fewest changes to balance a bracket string and lazy reversal in a treap are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has a string of `n` marks, each `(` or `)`. Each of the next `q` lines is one event: `1 l r`, `2 l r p`, `3 l r` or `4 l r`.",
+  "output_format": "For every event of kind `4`, print its answer on its own line.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ q ≤ 20000`\n- the string has only `(` and `)`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ p ≤ n - (r - l + 1)`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "a",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Cannot happen: there is at least one event of kind 4.",
+    "no_answer": "A passage with an odd number of marks can never be paired: print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-flip-keeps-min-and-max.cpp"
+      },
+      "expect": "WA",
+      "why": "Negates the smallest and largest sums without swapping them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reverse-keeps-beginnings.cpp"
+      },
+      "expect": "WA",
+      "why": "Reverses a piece but does not exchange the sums of beginnings with those of endings."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-half-of-both-together.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the unpaired marks of both kinds first and halves once, though each kind needs its own rounding."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-matches-with-a-loop.py"
+      },
+      "expect": "TLE",
+      "why": "Walks through the passage for every event, about 10^9 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 8\n(()))(\n4 1 6\n1 4 6\n4 1 6\n3 6 6\n4 1 6\n2 1 1 5\n4 1 6\n4 2 4\n",
+          "expected": "2\n1\n0\n2\n-1\n",
+          "explanation": "At first one `)` and one `(` stay unpaired, so 2 changes. Turning marks 4 to 6 gives (())(( with 1 change. Redrawing mark 6 gives (())() with 0. Moving the first mark to the end gives ())()( with 2. Marks 2 to 4 are 3 marks, an odd number."
+        },
+        {
+          "input": "2 3\n)(\n4 1 2\n3 1 2\n4 1 2\n",
+          "expected": "2\n0\n",
+          "explanation": "`)(` needs both marks changed. After redrawing it is `()`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n(\n4 1 1\n",
+          "note": "one mark can never be paired"
+        },
+        {
+          "input": "2 1\n()\n4 1 2\n",
+          "note": "one good pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n()\n1 1 2\n4 1 2\n",
+          "note": "a turned pair looks the same"
+        },
+        {
+          "input": "4 2\n((((\n4 1 4\n4 2 4\n",
+          "note": "all opening"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n))((\n4 1 4\n",
+          "note": "closing before opening needs two changes"
+        },
+        {
+          "input": "6 3\n((()()\n1 1 6\n3 1 6\n4 1 4\n",
+          "note": "turn then redraw cancels the flip but keeps the reversal"
+        },
+        {
+          "input": "8 5\n(()((())\n1 1 8\n1 3 6\n4 1 8\n4 3 8\n4 1 4\n",
+          "note": "a turn inside a turned strip"
+        },
+        {
+          "input": "6 4\n()()()\n2 1 1 5\n4 1 6\n2 6 6 0\n4 1 6\n",
+          "note": "a moved strip breaks and then repairs"
+        },
+        {
+          "input": "8 3\n((((((((\n3 5 8\n4 1 8\n4 3 6\n",
+          "note": "redrawn half"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 2\n))))))))))\n4 1 10\n4 1 9\n",
+          "note": "the most changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          10,
+          "turns"
+        ],
+        [
+          4,
+          5,
+          12,
+          "moves"
+        ],
+        [
+          5,
+          6,
+          12,
+          "nest"
+        ],
+        [
+          6,
+          7,
+          15,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          15,
+          "wrongway"
+        ],
+        [
+          8,
+          8,
+          20,
+          "turns"
+        ],
+        [
+          9,
+          9,
+          20,
+          "pairs"
+        ],
+        [
+          10,
+          10,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          25,
+          "full"
+        ],
+        [
+          12,
+          12,
+          25,
+          "moves"
+        ],
+        [
+          13,
+          12,
+          30,
+          "turns"
+        ],
+        [
+          14,
+          15,
+          30,
+          "open"
+        ],
+        [
+          15,
+          15,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          4,
+          40,
+          "turns"
+        ],
+        [
+          17,
+          5,
+          40,
+          "nest"
+        ],
+        [
+          18,
+          20,
+          40,
+          "mix"
+        ],
+        [
+          19,
+          20,
+          40,
+          "full"
+        ],
+        [
+          20,
+          25,
+          60,
+          "mix"
+        ],
+        [
+          21,
+          30,
+          60,
+          "turns"
+        ],
+        [
+          22,
+          30,
+          60,
+          "wrongway"
+        ],
+        [
+          23,
+          6,
+          30,
+          "pairs"
+        ],
+        [
+          24,
+          7,
+          30,
+          "turns"
+        ],
+        [
+          25,
+          40,
+          80,
+          "mix"
+        ],
+        [
+          26,
+          50,
+          80,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          20000,
+          "mix"
+        ],
+        [
+          32,
+          40000,
+          20000,
+          "turns"
+        ],
+        [
+          33,
+          40000,
+          20000,
+          "moves"
+        ],
+        [
+          34,
+          40000,
+          20000,
+          "nest"
+        ],
+        [
+          35,
+          39999,
+          20000,
+          "wrongway"
+        ],
+        [
+          36,
+          40000,
+          20000,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          20000,
+          "full"
+        ],
+        [
+          42,
+          39998,
+          20000,
+          "full"
+        ],
+        [
+          43,
+          40000,
+          20000,
+          "full"
+        ],
+        [
+          44,
+          39999,
+          20000,
+          "full"
+        ],
+        [
+          45,
+          40000,
+          20000,
+          "full"
+        ],
+        [
+          46,
+          40000,
+          20000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count `(` as +1 and `)` as -1. Which two numbers of a passage tell you how many marks stay unpaired on each side?",
+    "The smallest running sum gives the unpaired `)`, and the total gives the unpaired `(`. Keep sums of beginnings for every piece of a treap.",
+    "Stitching from the other side turns beginnings into endings and changes all signs. So each node also needs the endings, and the largest as well as the smallest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the marks in a list, rebuild it for each change and match the passage with a counter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "An implicit treap stores the sum and the smallest and largest sums of beginnings and endings, with separate lazy flags for reversing and for flipping signs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "turned-strip-quotation-marks-r-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the answers for the passages that are read between the changes to the scroll.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "answers"
+        ],
+        "steps": {
+          "answer": {
+            "caption": "Event {i + 1} reads a passage. It needs {answers[len(answers) - 1]} changes.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A bracket string is cut, moved, mirrored and flipped. How do you answer the fewest changes to balance a part?",
+    "back": "Treap with sum, min and max of prefixes and suffixes. Reverse swaps prefix and suffix; flip negates and swaps min with max. Answer: ceil(c/2) + ceil(o/2), c = -minPrefix, o = sum + c."
+  },
+  "related": [
+    "forest-guard-stretches-pieces-and-share",
+    "honey-bonus-total-of-top-third"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dobara sile scroll ke quotation marks theek karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` marks ki string hai, har ek `(` ya `)`. Agli `q` lines me ek-ek event hai: `1 l r`, `2 l r p`, `3 l r` ya `4 l r`.",
+      "output_format": "Kind `4` ke har event ka jawab alag line par print karo.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ q ≤ 20000`\n- string me sirf `(` aur `)` hain\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ p ≤ n - (r - l + 1)`",
+      "statement_rules": {
+        "output_when_empty": "Aisa nahi hota: kind 4 ka kam se kam ek event hota hai.",
+        "no_answer": "Odd marks wala passage kabhi pair nahi ho sakta: -1 print karo."
+      },
+      "hints": [
+        "`(` ko +1 aur `)` ko -1 gino. Passage ke kaunse do numbers batate hain ki har taraf kitne marks bina jodi ke bachte hain?",
+        "Sabse chhota running sum bina jodi ke `)` deta hai, aur total bina jodi ke `(`. Treap ke har tukde ke shuruaati hisson ke sums rakho.",
+        "Doosri taraf se silne par shuruaat ant ban jaati hai aur saare signs badalte hain. To node ko ant wale sums bhi chahiye, aur sabse chhote ke saath sabse bade bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Marks ko list me rakho, har badlav par dobara banao aur passage ko counter se match karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Implicit treap me sum aur shuruaat va ant ke sabse chhote-bade sums rakho, reverse aur sign palatne ke alag lazy flags ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me ek `)` aur ek `(` bina jodi ke hain, to 2 badlav. Marks 4 se 6 palatne par (())(( banta hai, 1 badlav. Mark 6 dobara bharne par (())() me 0. Pehla mark end me le jaane par ())()( me 2. Marks 2 se 4 teen marks hain, yaani odd."
+            },
+            {
+              "explanation": "`)(` me dono marks badalne padte hain. Dobara bharne ke baad ye `()` hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "turned-strip-quotation-marks-r-run",
+          "alt": "Pehla sample: scroll ke badlavon ke beech padhe gaye passages ke jawab.",
+          "data": {
+            "steps": {
+              "answer": {
+                "caption": "Event {i + 1} passage padhta hai. Use {answers[len(answers) - 1]} badlav chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hue jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bracket string katti, khisakti, mirror aur flip hoti hai. Kisi hisse ko balance karne ke kam se kam badlav kaise?",
+        "back": "Prefix aur suffix ke sum, min, max wala treap. Reverse prefix-suffix badalta hai; flip negate karke min-max swap karta hai. Jawab: ceil(c/2) + ceil(o/2), c = -minPrefix, o = sum + c."
+      }
+    }
+  }
+}

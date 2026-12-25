@@ -1,0 +1,689 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "palm-leaf-plus-minus-tally",
+  "version": 1,
+  "title": "The plus and minus tally of a moved bundle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "treap",
+      "implicit-treap",
+      "arrays"
+    ],
+    "patterns": [
+      "implicit-treap",
+      "lazy-reversal",
+      "parity-aggregate"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a manuscript conservation room, with our own numbers and tests; cutting, pasting and reversing blocks of a sequence is a classic idea, asked here with a tally whose signs alternate.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `a_1, ..., a_n`. Each of the next `q` lines is one work: `1 l r p`, `2 l r` or `3 l r`.",
+  "output_format": "For every work of kind `3`, print its tally on its own line.",
+  "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ q ≤ 30000`\n- `0 ≤ a_i ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ p ≤ n - (r - l + 1)`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Cannot happen: there is at least one work of kind 3."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-turn-keeps-sign.cpp"
+      },
+      "expect": "WA",
+      "why": "Turns a block over lazily but never changes the sign of the tally of an even-length piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-tally.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the tally in 32-bit integers, which overflows on long blocks of large values."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-parity.py"
+      },
+      "expect": "WA",
+      "why": "Adds the middle folio and the right part with the same signs whatever the size of the left part is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-the-row.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps a plain list and walks through it for every work, about 10^9 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 6\n8 3 5 2 7\n3 1 5\n2 1 4\n3 1 5\n3 2 3\n1 1 2 3\n3 1 4\n",
+          "expected": "15\n-1\n2\n0\n",
+          "explanation": "The first tally is 8 - 3 + 5 - 2 + 7 = 15. Turning places 1 to 4 gives 2 5 3 8 7, with tally 2 - 5 + 3 - 8 + 7 = -1. Places 2 to 3 give 5 - 3 = 2. Moving 2 5 after the first 3 of 3 8 7 gives 3 8 7 2 5, and the last check of places 1 to 4 is 3 - 8 + 7 - 2 = 0."
+        },
+        {
+          "input": "3 3\n4 9 1\n3 2 3\n1 3 3 0\n3 1 3\n",
+          "expected": "8\n6\n",
+          "explanation": "First 9 - 1 = 8. Then folio 1 goes to the front, giving 1 4 9, and 1 - 4 + 9 = 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n3 1 1\n",
+          "note": "one folio, one check"
+        },
+        {
+          "input": "1 3\n0\n2 1 1\n1 1 1 0\n3 1 1\n",
+          "note": "one folio of zero lines, turned and moved"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n3 10\n3 1 2\n2 1 2\n3 1 2\n",
+          "note": "two folios turned over: the tally changes sign"
+        },
+        {
+          "input": "3 2\n1 2 4\n1 1 3 0\n3 1 3\n",
+          "note": "moving the whole row changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n9 1 2 3 4\n2 1 5\n3 1 5\n",
+          "note": "odd block turned keeps its tally"
+        },
+        {
+          "input": "6 3\n1 2 3 4 5 6\n1 1 3 3\n3 1 6\n3 2 5\n",
+          "note": "a block moved to the very end"
+        },
+        {
+          "input": "7 5\n1 4 9 16 25 36 49\n2 1 7\n2 2 5\n2 4 7\n3 1 7\n3 3 6\n",
+          "note": "turns inside turns"
+        },
+        {
+          "input": "6 3\n5 5 5 5 5 5\n3 1 6\n2 2 4\n3 2 5\n",
+          "note": "equal values: even blocks give zero"
+        },
+        {
+          "input": "8 3\n10 20 30 40 50 60 70 80\n1 5 7 1\n3 3 6\n3 1 2\n",
+          "note": "the check starts in the middle of a moved block"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n0 1000000 0 1000000\n3 1 4\n3 2 2\n",
+          "note": "a negative tally of large values"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          8,
+          "turns"
+        ],
+        [
+          4,
+          4,
+          8,
+          "moves"
+        ],
+        [
+          5,
+          5,
+          10,
+          "checks"
+        ],
+        [
+          6,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          12,
+          "equal"
+        ],
+        [
+          8,
+          8,
+          12,
+          "zeros"
+        ],
+        [
+          9,
+          9,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          10,
+          15,
+          "turns"
+        ],
+        [
+          11,
+          11,
+          20,
+          "moves"
+        ],
+        [
+          12,
+          12,
+          20,
+          "checks"
+        ],
+        [
+          13,
+          13,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          14,
+          25,
+          "turns"
+        ],
+        [
+          15,
+          15,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          8,
+          40,
+          "turns"
+        ],
+        [
+          17,
+          9,
+          40,
+          "moves"
+        ],
+        [
+          18,
+          16,
+          40,
+          "mix"
+        ],
+        [
+          19,
+          17,
+          40,
+          "zeros"
+        ],
+        [
+          20,
+          25,
+          60,
+          "mix"
+        ],
+        [
+          21,
+          31,
+          60,
+          "checks"
+        ],
+        [
+          22,
+          32,
+          60,
+          "mix"
+        ],
+        [
+          23,
+          5,
+          30,
+          "turns"
+        ],
+        [
+          24,
+          6,
+          30,
+          "moves"
+        ],
+        [
+          25,
+          40,
+          80,
+          "mix"
+        ],
+        [
+          26,
+          50,
+          80,
+          "turns"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          30000,
+          "mix"
+        ],
+        [
+          32,
+          60000,
+          30000,
+          "moves"
+        ],
+        [
+          33,
+          60000,
+          30000,
+          "turns"
+        ],
+        [
+          34,
+          59999,
+          30000,
+          "checks"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          "mix"
+        ],
+        [
+          36,
+          60000,
+          30000,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          30000,
+          "big"
+        ],
+        [
+          42,
+          59998,
+          30000,
+          "big"
+        ],
+        [
+          43,
+          60000,
+          30000,
+          "full"
+        ],
+        [
+          44,
+          59999,
+          30000,
+          "full"
+        ],
+        [
+          45,
+          60000,
+          30000,
+          "equal"
+        ],
+        [
+          46,
+          2,
+          30000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Moving a block shifts many places at once. You need a way to hold the row that can cut it anywhere and join pieces cheaply.",
+    "Keep the tally of each piece. When you join a left piece and a right piece, the signs of the right piece depend only on whether the left piece has an even or odd number of folios.",
+    "When a piece is turned over, its old last folio gets the plus sign. So its tally stays the same if its length is odd, and only changes sign if its length is even."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the row as a plain list, rebuild it for every move and add the signed values one by one for every check."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "Hold the row in a treap ordered by place. Each node stores the tally of its subtree; the parity of the left size fixes the signs of the rest, and reversal flips the sign only for even sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "palm-leaf-plus-minus-tally-run",
+      "kind": "dry-run",
+      "alt": "The first sample: each check adds one tally to the list, after the moves and turns before it have changed the row.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "answers"
+        ],
+        "steps": {
+          "answer": {
+            "caption": "Work {i + 1} is a check. Its tally is {answers[len(answers) - 1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The tallies printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "tallies printed so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A row supports cutting a block, pasting it elsewhere and reversing it. How do you keep its alternating sum?",
+    "back": "Implicit treap. tally(node) = tally(left) + sign * (value - tally(right)), sign = -1 if the left size is odd. On reversal, negate only when the size is even. O(log n) per operation."
+  },
+  "related": [
+    "forest-guard-stretches-pieces-and-share",
+    "honey-bonus-total-of-top-third"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khiske hue bundle ka jod-ghatao hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `a_1, ..., a_n` hain. Agli `q` lines me ek-ek kaam hai: `1 l r p`, `2 l r` ya `3 l r`.",
+      "output_format": "Kind `3` ke har kaam ka hisaab alag line par print karo.",
+      "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ q ≤ 30000`\n- `0 ≤ a_i ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ p ≤ n - (r - l + 1)`",
+      "statement_rules": {
+        "output_when_empty": "Aisa nahi hota: kind 3 ka kam se kam ek kaam hota hai."
+      },
+      "hints": [
+        "Block ko khiskane se bahut saari jagah ek saath badalti hain. Row ko aise rakhna padega ki use kahin se bhi kaat sako aur tukde sasta jod sako.",
+        "Har tukde ka hisaab rakho. Left aur right tukda jodte waqt right tukde ke signs sirf is par tike hain ki left tukde me folios even hain ya odd.",
+        "Tukda palatne par uske purane aakhri folio ko plus milta hai. To length odd ho to hisaab wahi rehta hai, aur even ho to sirf sign badalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row ko seedhi list me rakho, har move par use dobara banao aur har check par sign ke saath values ek-ek karke jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row ko jagah ke order wale treap me rakho. Har node apne subtree ka hisaab rakhta hai; left size even hai ya odd, isse baaki ke signs tay hote hain, aur ulta karne par sign sirf even size me badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla hisaab 8 - 3 + 5 - 2 + 7 = 15 hai. Jagah 1 se 4 palatne par 2 5 3 8 7 milta hai, hisaab 2 - 5 + 3 - 8 + 7 = -1. Jagah 2 se 3 par 5 - 3 = 2. 2 5 ko 3 8 7 ke pehle 3 ke baad rakhne par 3 8 7 2 5 banta hai, aur jagah 1 se 4 ka aakhri check 3 - 8 + 7 - 2 = 0 hai."
+            },
+            {
+              "explanation": "Pehle 9 - 1 = 8. Phir 1 wala folio aage jaata hai, row 1 4 9 banti hai, aur 1 - 4 + 9 = 6."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "palm-leaf-plus-minus-tally-run",
+          "alt": "Pehla sample: har check list me ek hisaab jodta hai, us se pehle ke move aur palatne row badal chuke hote hain.",
+          "data": {
+            "steps": {
+              "answer": {
+                "caption": "Kaam {i + 1} ek check hai. Uska hisaab {answers[len(answers) - 1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hue hisaab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek row me block kaatna, kahin aur chipkana aur ulta karna hota hai. Uska alternating sum kaise rakhoge?",
+        "back": "Implicit treap. tally(node) = tally(left) + sign * (value - tally(right)), left size odd ho to sign = -1. Ulta karne par sirf even size me negate karo. Har operation O(log n)."
+      }
+    }
+  }
+}
