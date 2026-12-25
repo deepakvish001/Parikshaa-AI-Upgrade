@@ -2,7 +2,9 @@
 # Modes: random, ties (many orders with the same ratio t / w), trap (long orders with big fines
 #        mixed with short orders with tiny fines: shortest-first and heaviest-first both go wrong),
 #        equalw (all fines equal: shortest-first is right here), equalt (all times equal:
-#        heaviest-first is right here), big (values near maxv: the largest totals).
+#        heaviest-first is right here), big (values near maxv: the largest totals),
+#        close (every ratio t / w is in [1, 2): a whole-number division sees them all as equal),
+#        diff (t and w differ by at most 3: sorting by t - w instead of t / w goes wrong).
 import random
 import sys
 
@@ -12,7 +14,15 @@ mode = args[3] if len(args) > 3 else "random"
 rng = random.Random(seed)
 t, w = [], []
 for _ in range(n):
-    if mode == "ties":
+    if mode == "close":
+        a = rng.randint(1, maxv)
+        t.append(a)
+        w.append(rng.randint(a // 2 + 1, a))
+    elif mode == "diff":
+        a = rng.randint(1, maxv)
+        t.append(a)
+        w.append(max(1, min(maxv, a + rng.randint(-3, 3))))
+    elif mode == "ties":
         a, b = rng.choice([(1, 2), (2, 1), (3, 3), (1, 1)])
         k = rng.randint(1, max(1, maxv // 3))
         t.append(min(maxv, a * k))
