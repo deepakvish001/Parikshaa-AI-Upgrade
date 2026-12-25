@@ -277,7 +277,8 @@ describe("an editorial's shape", () => {
     expect(count).toBe(2510);
     // Brute force → Optimal everywhere but an L0 written with one "Direct approach" (EDITORIAL-STYLE §2a): no links there.
     expect(jumps).toBeGreaterThanOrEqual(1670);
-  });
+    // Thousands of files: more than the default 5 s on a busy machine.
+  }, 60_000);
 });
 
 describe("the editorial's page", () => {

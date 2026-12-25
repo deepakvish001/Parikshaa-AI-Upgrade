@@ -280,7 +280,7 @@ describe("content batch: plan", () => {
 
   it("reads the chapter cards for P6b and turns a checked P6b plan into one P6 request per problem", async () => {
     const cards = batch.chapterCards(readFileSync(new URL("../../../docs/content/briefs/CHAPTER-CARDS-S6-S12.md", import.meta.url), "utf8"));
-    expect(cards.size).toBe(164);
+    expect(cards.size).toBe(185);
     const card = cards.get("tree-basics-traversals")!;
     expect(card.stage).toBe("S6");
     const facts = batch.cardFacts(card.text);
@@ -1108,7 +1108,7 @@ describe("content batch: problems only, editorials owed (owner, 8 Dec 2026)", ()
       relatedPool(opts: { launch: unknown; cardsText: string }): Map<string, Candidate[]>;
       pickRelated(candidates: Candidate[], level: string, n: number): Candidate[];
     };
-    const { launchIndex } = (await import(new URL("../../../scripts/content-prompt-inputs.mjs", import.meta.url).href)) as { launchIndex(root?: string): { problems: Map<string, { stage: string; chapter: string }> } };
+    const { launchIndex } = (await import(new URL("../../../scripts/content-prompt-inputs.mjs", import.meta.url).href)) as { launchIndex(root?: string, stages?: readonly string[]): { problems: Map<string, { stage: string; chapter: string }> } };
     const curriculum = inputs.readCurriculum();
     const chapters = new Map(curriculum.levels.flatMap((l) => l.modules.flatMap((m) => m.chapters.map((c) => [c.slug, c] as const))));
     // NOT_CODABLE names the curriculum's objectives word for word, so a change there shows here.
@@ -1129,7 +1129,8 @@ describe("content batch: problems only, editorials owed (owner, 8 Dec 2026)", ()
     expect(cards.find((c) => c.key === "chk-s2-f02")!.text).toMatch(/^this problem's main skill: chapter arrays-intro \(S2\): "Array ko loop se bharna aur ulta chhapna"/m);
 
     // Every box names 2 to 4 problems that exist, easier to harder; a card's are of its own chapter.
-    const launch = launchIndex();
+    // The cards of S6 on name the problems written up to S8 (content-chapter-cards.mjs WRITTEN).
+    const launch = launchIndex(undefined, ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"]);
     const rank = (s: string) => Number(s.slice(1));
     const boxes = [...cards.map((c) => ({ key: c.key, chapter: c.chapter as string | null, text: c.text })), ...inputs.contestBoxes(curriculum).map((b) => ({ key: b.key, chapter: null, text: b.text }))];
     expect(boxes).toHaveLength(98);
