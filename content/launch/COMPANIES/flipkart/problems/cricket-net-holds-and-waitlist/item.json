@@ -1,0 +1,764 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cricket-net-holds-and-waitlist",
+  "version": 1,
+  "title": "Practice nets with holds and a waitlist",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "design",
+      "simulation",
+      "queue",
+      "stack"
+    ],
+    "patterns": [
+      "state-machine",
+      "queue-and-stack-per-priority",
+      "lazy-deletion",
+      "event-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cricket academy lending practice nets, with our own rules, numbers and tests; queues and stacks for each priority with skipped dead entries are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `c`, `h` and `q`: the number of nets, the length of a hold and the number of commands. Each of the next `q` lines has one command, in the form shown in the table.",
+  "output_format": "Print `q` lines: the reply to every command, in order.",
+  "constraints": "- `1 ≤ c ≤ 10^5`\n- `1 ≤ h ≤ 10^9`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ t ≤ 10^9`, and `t` never goes down from one command to the next\n- `1 ≤ id ≤ 10^5`, `1 ≤ pr ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "never goes down"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "pr",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints exactly one line, also when it fails. A report with no bookings prints 0 0 0 0 0.",
+    "ties": "The bumped hold is the lowest priority, then the one that began last; the next from the waitlist is the highest priority, then the one booked first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-promoted_from_now.py"
+      },
+      "expect": "WA",
+      "why": "A booking taken from the waitlist after an expiry starts its hold at the command's time, not at the expiry."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-expires_one_late.py"
+      },
+      "expect": "WA",
+      "why": "A hold is treated as alive at the minute at which it expires."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bumps_the_oldest.py"
+      },
+      "expect": "WA",
+      "why": "The oldest hold of the lowest priority is bumped instead of the newest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bumps_equal_priority.py"
+      },
+      "expect": "WA",
+      "why": "A booking may also bump a hold of its own priority."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no_second_expiry.cpp"
+      },
+      "expect": "WA",
+      "why": "Only the holds that existed before the command are checked, so a promoted hold cannot expire in the same command."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scans_every_booking.py"
+      },
+      "expect": "TLE",
+      "why": "Every command searches the whole list of bookings for the hold that expires next."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 10 8\nBOOK 1 11 1\nBOOK 2 12 2\nBOOK 3 13 1\nSTATUS 4 11\nPAY 5 11\nREPORT 12\nPAY 21 13\nCANCEL 30 13\n",
+          "expected": "HELD\nHELD BUMPED 11\nWAITING\nBUMPED\nERR NOT_HELD\n1 0 0 1 1\nOK\nOK\n",
+          "explanation": "Booking 12 has a higher priority and bumps 11. The hold of 12 began at minute 2, so at minute 12 it expires and 13 is held from that moment. Its hold lasts until minute 22, so paying at 21 works."
+        },
+        {
+          "input": "1 5 6\nBOOK 1 1 3\nBOOK 2 2 1\nBOOK 3 3 2\nSTATUS 11 3\nSTATUS 11 2\nREPORT 16\n",
+          "expected": "HELD\nWAITING\nWAITING\nEXPIRED\nHELD\n0 0 0 3 0\n",
+          "explanation": "Booking 1 expires at minute 6 and booking 3 (priority 2) is held from 6. It expires at minute 11, before the command at 11, and booking 2 is held from 11. That hold ends at 16."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nREPORT 1\n",
+          "note": "only a report"
+        },
+        {
+          "input": "1 1 1\nPAY 1 100000\n",
+          "note": "a command on a booking that does not exist"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100000 1000000000 4\nBOOK 1 100000 3\nSTATUS 1000000000 100000\nPAY 1000000000 100000\nREPORT 1000000000\n",
+          "note": "largest times and the longest hold"
+        },
+        {
+          "input": "1 1 6\nBOOK 1 1 1\nBOOK 1 2 1\nSTATUS 1 2\nSTATUS 2 1\nSTATUS 2 2\nSTATUS 3 2\n",
+          "note": "the shortest hold, one net"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5 6\nBOOK 1 1 1\nBOOK 1 2 1\nPAY 5 1\nPAY 6 2\nSTATUS 6 2\nREPORT 6\n",
+          "note": "paying at the last minute and one minute late"
+        },
+        {
+          "input": "3 100 8\nBOOK 1 1 1\nBOOK 1 2 1\nBOOK 1 3 1\nPAY 1 3\nBOOK 2 4 3\nBOOK 2 5 2\nBOOK 2 6 2\nREPORT 2\n",
+          "note": "a paid booking is never bumped and the newest of the lowest is"
+        },
+        {
+          "input": "1 100 11\nBOOK 1 1 3\nBOOK 1 2 1\nBOOK 1 3 2\nBOOK 1 4 2\nCANCEL 2 1\nSTATUS 2 3\nCANCEL 3 3\nSTATUS 3 4\nCANCEL 4 4\nSTATUS 4 2\nREPORT 4\n",
+          "note": "the waitlist goes by priority and then by booking order"
+        },
+        {
+          "input": "1 100 9\nBOOK 1 1 2\nBOOK 1 2 2\nBOOK 1 3 2\nCANCEL 1 2\nCANCEL 1 2\nCANCEL 2 1\nSTATUS 2 3\nPAY 2 2\nBOOK 2 2 3\n",
+          "note": "cancelling a waiting booking frees no net"
+        },
+        {
+          "input": "1 3 7\nBOOK 1 1 1\nBOOK 1 2 1\nBOOK 1 3 1\nBOOK 1 4 1\nSTATUS 10 4\nREPORT 12\nREPORT 13\n",
+          "note": "several holds expire in one jump, each promoting the next"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 10 11\nBOOK 1 1 1\nBOOK 1 2 1\nPAY 1 1\nBOOK 2 3 2\nBOOK 3 4 1\nBOOK 3 5 1\nCANCEL 4 5\nREPORT 11\nREPORT 12\nREPORT 22\nSTATUS 22 5\n",
+          "note": "every state in one report"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          16,
+          2,
+          4,
+          "wait"
+        ],
+        [
+          3,
+          20,
+          1,
+          5,
+          "bump"
+        ],
+        [
+          4,
+          25,
+          2,
+          3,
+          "edge"
+        ],
+        [
+          5,
+          30,
+          3,
+          6,
+          "paid"
+        ],
+        [
+          6,
+          18,
+          1,
+          2,
+          "wait"
+        ],
+        [
+          7,
+          40,
+          2,
+          5,
+          "random"
+        ],
+        [
+          8,
+          30,
+          3,
+          8,
+          "bump"
+        ],
+        [
+          9,
+          30,
+          1,
+          4,
+          "edge"
+        ],
+        [
+          10,
+          35,
+          2,
+          10,
+          "paid"
+        ],
+        [
+          11,
+          25,
+          1,
+          1,
+          "wait"
+        ],
+        [
+          12,
+          40,
+          3,
+          3,
+          "edge"
+        ],
+        [
+          13,
+          40,
+          2,
+          20,
+          "bump"
+        ],
+        [
+          14,
+          30,
+          1,
+          6,
+          "random"
+        ],
+        [
+          15,
+          20,
+          4,
+          5,
+          "wait"
+        ],
+        [
+          16,
+          40,
+          2,
+          2,
+          "edge"
+        ],
+        [
+          17,
+          30,
+          1,
+          30,
+          "bump"
+        ],
+        [
+          18,
+          40,
+          5,
+          4,
+          "random"
+        ],
+        [
+          19,
+          40,
+          1,
+          3,
+          "wait"
+        ],
+        [
+          20,
+          30,
+          2,
+          7,
+          "edge"
+        ],
+        [
+          21,
+          35,
+          1,
+          8,
+          "paid"
+        ],
+        [
+          22,
+          40,
+          3,
+          5,
+          "wait"
+        ],
+        [
+          23,
+          40,
+          2,
+          3,
+          "bump"
+        ],
+        [
+          24,
+          35,
+          1,
+          4,
+          "wait"
+        ],
+        [
+          25,
+          40,
+          3,
+          7,
+          "paid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          100,
+          1000,
+          "random"
+        ],
+        [
+          42,
+          30000,
+          1,
+          7,
+          "wait"
+        ],
+        [
+          43,
+          30000,
+          500,
+          1000000000,
+          "bump"
+        ],
+        [
+          44,
+          30000,
+          20,
+          50,
+          "edge"
+        ],
+        [
+          45,
+          30000,
+          1000,
+          5000,
+          "paid"
+        ],
+        [
+          46,
+          30000,
+          3,
+          10,
+          "wait"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          100000,
+          1000000000,
+          "scan"
+        ],
+        [
+          52,
+          30000,
+          100000,
+          1000000000,
+          "scan"
+        ],
+        [
+          53,
+          30000,
+          1,
+          1000000000,
+          "flood"
+        ],
+        [
+          54,
+          30000,
+          1,
+          2,
+          "cascade"
+        ],
+        [
+          55,
+          30000,
+          7,
+          1000,
+          "cascade"
+        ],
+        [
+          56,
+          30000,
+          50000,
+          1000000000,
+          "scan"
+        ],
+        [
+          57,
+          29999,
+          5000,
+          1000000000,
+          "flood"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are only three priorities. What is the best container for the holds of one priority, and for the waiting bookings of one priority?",
+    "Every hold lasts `h` minutes and new holds never begin earlier than old ones, so holds expire in the order they began.",
+    "Keep one queue of holds for expiry, a stack of holds and a queue of waiting bookings for each priority, and skip dead entries when you meet them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep a list of all bookings and search the whole list for the next hold to expire, the hold to bump and the next one waiting."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Holds expire in the order they began, so one queue serves expiry; a stack and a queue for each of the three priorities give the hold to bump and the next one waiting."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cricket-net-holds-and-waitlist-run",
+      "kind": "dry-run",
+      "alt": "The first sample with one net. Booking 12 bumps booking 11, booking 13 waits, gets the net at minute 12 and pays for it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "answers",
+          "parts"
+        ],
+        "steps": {
+          "run": {
+            "caption": "Command {len(answers)}, {join(parts)}, gets the reply \"{answers[len(answers)-1]}\".",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "All replies are printed. The report shows one hold, no paid, no waiting, one expired and one bumped."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "list",
+            "label": "replies so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "parts"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "All holds last the same time h and start in time order. Do you need a heap to expire them?",
+    "back": "No. They expire in the order they began, so a queue is enough. With three priorities, a stack per priority gives the newest hold and a queue per priority gives the next one waiting. Skip dead entries lazily."
+  },
+  "related": [
+    "pharmacy-stock-register-with-trial-changes",
+    "carrom-turn-queue",
+    "library-reading-points-bonus-for-all",
+    "mess-line-about-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Practice nets, holds aur waitlist",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `c`, `h` aur `q` hain: nets ki ginti, hold ki lambai aur commands ki ginti. Agli `q` lines me ek-ek command hai, table wale roop me.",
+      "output_format": "`q` lines print karo: har command ka jawab, usi kram me.",
+      "constraints": "- `1 ≤ c ≤ 10^5`\n- `1 ≤ h ≤ 10^9`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ t ≤ 10^9`, aur `t` ek command se agli tak kabhi ghatta nahi\n- `1 ≤ id ≤ 10^5`, `1 ≤ pr ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Har command theek ek line print karta hai, fail hone par bhi. Bina booking wala report 0 0 0 0 0 print karta hai.",
+        "ties": "Bump wahi hold hota hai jiski priority sabse kam ho, phir jo aakhir me shuru hua; waitlist se sabse unchi priority, phir jo pehle book hui."
+      },
+      "hints": [
+        "Priority sirf teen hain. Ek priority ke holds ke liye, aur ek priority ki waiting bookings ke liye, sabse sahi container kya hai?",
+        "Har hold `h` minute chalta hai aur naya hold kabhi purane se pehle shuru nahi hota, to holds usi kram me expire hote hain jisme shuru hue.",
+        "Expiry ke liye holds ki ek queue rakho, har priority ke liye holds ka ek stack aur waiting bookings ki ek queue, aur mari hui entries milte hi chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari bookings ki ek list rakho aur agla expire hone wala hold, bump hone wala hold aur agli waiting booking poori list me dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Holds usi kram me expire hote hain jisme shuru hue, to expiry ke liye ek queue kaafi hai; teeno priority ke liye ek stack aur ek queue bump wala hold aur agli waiting booking dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Booking 12 ki priority unchi hai, to wo 11 ko bump karti hai. 12 ka hold minute 2 par shuru hua, to minute 12 par expire hota hai aur 13 usi pal se held hai. Uska hold minute 22 tak hai, isliye 21 par pay ho jaata hai."
+            },
+            {
+              "explanation": "Booking 1 minute 6 par expire hoti hai aur booking 3 (priority 2) 6 se held hoti hai. Wo minute 11 par, 11 wali command se pehle, expire ho jaati hai aur booking 2 ko 11 se hold milta hai. Wo hold 16 par khatam hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cricket-net-holds-and-waitlist-run",
+          "alt": "Pehla sample, ek net. Booking 12, booking 11 ko bump karti hai, booking 13 wait karti hai, minute 12 par net paati hai aur pay karti hai.",
+          "data": {
+            "steps": {
+              "run": {
+                "caption": "Command {len(answers)}, {join(parts)}, ka jawab \"{answers[len(answers)-1]}\" hai."
+              }
+            },
+            "end": {
+              "caption": "Saare jawab print ho gaye. Report me ek hold, koi paid nahi, koi waiting nahi, ek expired aur ek bumped hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare holds h minute chalte hain aur time ke kram me shuru hote hain. Expire karne ke liye heap chahiye?",
+        "back": "Nahi. Wo shuru hone ke kram me expire hote hain, to queue kaafi hai. Teen priority ke liye har ek ka stack sabse naya hold deta hai aur queue agli waiting booking. Mari entries baad me chhodo."
+      }
+    }
+  }
+}
