@@ -1,0 +1,667 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "operation-start-with-full-team",
+  "version": 1,
+  "title": "When can the long operation begin?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "intervals",
+      "sorting"
+    ],
+    "patterns": [
+      "sweep-line",
+      "events"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a hospital that needs enough doctors for a whole operation, with our own numbers and tests; sweeping over start and end times of intervals is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `p`, `q` and `d`. Each of the next `n` lines has a letter `S` or `A` and two integers `l` and `r`.",
+  "output_format": "Print one integer: the earliest start, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ p, q ≤ n`\n- `1 ≤ d ≤ 10^9`\n- `0 ≤ l < r ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "surgeons needed"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "anaesthetists needed"
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "minutes of the operation"
+    },
+    {
+      "name": "role",
+      "type": "char",
+      "note": "S or A"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "larger than l"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the team is never complete for d minutes in a row, print -1.",
+    "ties": "Only the earliest start is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-before-arrives.py"
+      },
+      "expect": "WA",
+      "why": "Looks at the counters after every single event, so a handover at one minute seems to break the stretch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-restarts-at-each-change.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new stretch at every minute where the team is complete, so it needs d minutes with no arrival or leaving at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-the-total.py"
+      },
+      "expect": "WA",
+      "why": "Checks that enough people are present in total and ignores how many of each role there are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-each-start.py"
+      },
+      "expect": "TLE",
+      "why": "Takes every arrival as a start and scans all events for it, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 1 1 8\nS 2 7\nA 4 20\nS 7 15\n",
+          "expected": "4\n",
+          "explanation": "From minute 4 there is one anaesthetist and one surgeon. At minute 7 one surgeon leaves and another arrives, so the team stays complete until minute 15. That is 11 minutes, enough for 8."
+        },
+        {
+          "input": "3 2 1 5\nS 0 10\nA 0 10\nS 6 10\n",
+          "expected": "-1\n",
+          "explanation": "Two surgeons are present only from minute 6 to minute 10, which is 4 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 1\nS 0 5\n",
+          "note": "one doctor only, the other role is missing"
+        },
+        {
+          "input": "2 1 1 1\nS 0 1\nA 0 1\n",
+          "note": "the smallest working team"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1 1000000000\nS 0 1000000000\nA 0 1000000000\n",
+          "note": "the stretch is exactly d long at the largest times"
+        },
+        {
+          "input": "2 1 1 10\nS 0 10\nA 1 10\n",
+          "note": "one minute short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 1 10\nS 0 5\nA 0 5\nS 5 10\nA 5 10\n",
+          "note": "handover of both roles at the same minute"
+        },
+        {
+          "input": "4 1 1 6\nS 0 5\nA 0 20\nS 6 12\nA 30 40\n",
+          "note": "a real gap of one minute"
+        },
+        {
+          "input": "4 1 1 5\nS 0 3\nA 0 100\nS 10 20\nS 50 60\n",
+          "note": "the first good stretch is too short, a later one works"
+        },
+        {
+          "input": "3 2 2 2\nS 0 9\nS 0 9\nS 0 9\n",
+          "note": "enough people but the wrong roles"
+        },
+        {
+          "input": "6 1 2 9\nS 1 20\nA 1 4\nA 1 6\nA 4 9\nA 6 12\nA 9 12\n",
+          "note": "the team changes often but stays complete"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1 1\nS 999999999 1000000000\nA 0 1000000000\n",
+          "note": "the latest possible start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          10,
+          "random"
+        ],
+        [
+          2,
+          3,
+          8,
+          "random"
+        ],
+        [
+          3,
+          4,
+          10,
+          "random"
+        ],
+        [
+          4,
+          5,
+          12,
+          "random"
+        ],
+        [
+          5,
+          6,
+          12,
+          "random"
+        ],
+        [
+          6,
+          7,
+          15,
+          "random"
+        ],
+        [
+          7,
+          8,
+          20,
+          "random"
+        ],
+        [
+          8,
+          9,
+          20,
+          "random"
+        ],
+        [
+          9,
+          10,
+          30,
+          "random"
+        ],
+        [
+          10,
+          12,
+          30,
+          "random"
+        ],
+        [
+          11,
+          6,
+          9,
+          "relay"
+        ],
+        [
+          12,
+          8,
+          20,
+          "relay"
+        ],
+        [
+          13,
+          8,
+          20,
+          "gap"
+        ],
+        [
+          14,
+          10,
+          40,
+          "gap"
+        ],
+        [
+          15,
+          5,
+          10,
+          "never"
+        ],
+        [
+          16,
+          8,
+          30,
+          "late"
+        ],
+        [
+          17,
+          10,
+          30,
+          "stairs"
+        ],
+        [
+          18,
+          12,
+          24,
+          "stairs"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          1000000000,
+          "random"
+        ],
+        [
+          22,
+          30000,
+          100000,
+          "random"
+        ],
+        [
+          23,
+          30000,
+          1000,
+          "random"
+        ],
+        [
+          24,
+          20000,
+          1000000000,
+          "random"
+        ],
+        [
+          25,
+          30000,
+          50,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          1000000000,
+          "relay"
+        ],
+        [
+          32,
+          30000,
+          900000000,
+          "gap"
+        ],
+        [
+          33,
+          30000,
+          100000,
+          "never"
+        ],
+        [
+          34,
+          30000,
+          1000000000,
+          "late"
+        ],
+        [
+          35,
+          30000,
+          1000000000,
+          "stairs"
+        ],
+        [
+          36,
+          30000,
+          15000,
+          "relay"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The number of doctors present changes only at a few special minutes. Which ones?",
+    "Turn every slot into two events: one more doctor at l, one less at r. Visit the minutes in order and keep two counters.",
+    "Apply all events of one minute before you look at the counters. Remember when the current good stretch began, and stop at the first stretch of length d or more."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³)",
+      "space": "O(n)",
+      "summary": "Try every arrival time as a start and count the doctors at every change point inside the next d minutes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the arrival and leaving events, apply all events of one minute together, and track when the current complete-team stretch began."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "operation-start-with-full-team-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The counters change at each special minute, and the team stays complete across a handover.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "now",
+          "surgeons",
+          "others",
+          "since",
+          "ok",
+          "events",
+          "i"
+        ],
+        "steps": {
+          "look": {
+            "caption": "At minute {now} there are {surgeons} surgeons and {others} anaesthetists.",
+            "focus": {
+              "layer": "events",
+              "at": "i - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "events",
+            "layer": "array",
+            "label": "events as minute, change in surgeons, change in anaesthetists",
+            "value": "events"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "now",
+              "surgeons",
+              "others",
+              "since",
+              "ok"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Intervals come and go. How do you find the first stretch of length d where the counts are high enough?",
+    "back": "Make +1 and -1 events, sort by time, apply all events of one time together, then check. Remember when the good stretch began. O(n log n)."
+  },
+  "related": [
+    "paint-then-rectangle-sums",
+    "arithmetic-progression-add",
+    "remove-one-booking-max-free",
+    "k-nearest-after-updates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lamba operation kab shuru ho sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `p`, `q` aur `d` hain. Agli `n` lines me har ek me ek letter `S` ya `A` aur do integers `l` aur `r` hain.",
+      "output_format": "Ek integer print karo: sabse pehla start, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ p, q ≤ n`\n- `1 ≤ d ≤ 10^9`\n- `0 ≤ l < r ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar team lagataar d minute tak kabhi poori nahi rehti, to -1 print karo.",
+        "ties": "Sirf sabse pehla start print hota hai."
+      },
+      "hints": [
+        "Maujood doctors ki ginti sirf kuch khaas minutes par badalti hai. Kaunse?",
+        "Har slot ko do events banao: l par ek doctor zyada, r par ek kam. Minutes ko kram se dekho aur do counters rakho.",
+        "Ek minute ke saare events lagane ke baad hi counters dekho. Yaad rakho ki abhi wala accha stretch kab shuru hua, aur d ya usse lambe pehle stretch par ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har arrival time ko start maan kar try karo aur agle d minute ke har badlav wale point par doctors gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aane aur jaane ke events sort karo, ek minute ke saare events saath lagao, aur yaad rakho ki poori team wala stretch kab shuru hua."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 4 se ek anaesthetist aur ek surgeon hain. Minute 7 par ek surgeon jaata hai aur doosra aata hai, to team minute 15 tak poori rehti hai. Ye 11 minute hain, 8 ke liye kaafi."
+            },
+            {
+              "explanation": "Do surgeons sirf minute 6 se minute 10 tak hain, yaani 4 minute."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "operation-start-with-full-team-run",
+          "alt": "Pehla sample. Har khaas minute par counters badalte hain, aur handover ke dauran team poori rehti hai.",
+          "data": {
+            "steps": {
+              "look": {
+                "caption": "Minute {now} par {surgeons} surgeons aur {others} anaesthetists hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Intervals aate-jaate hain. d lamba pehla stretch kaise nikaaloge jahan ginti kaafi ho?",
+        "back": "+1 aur -1 events banao, time se sort karo, ek time ke saare events saath lagao, phir check karo. Accha stretch kab shuru hua yaad rakho. O(n log n)."
+      }
+    }
+  }
+}

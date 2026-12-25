@@ -1,0 +1,661 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "courier-batches-with-strongest-seal",
+  "version": 1,
+  "title": "The strongest seal for the courier batches",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "greedy",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "prefix-xor",
+      "bit-by-bit-answer",
+      "greedy-boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of blood samples sent in courier batches, with our own numbers and tests; building an AND answer bit by bit over prefix XOR values is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The rating plan and the S9 ladder",
+      "position": 134
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `a`.",
+  "output_format": "Print one integer: the largest seal.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 8 · 10^4`\n- `0 ≤ a[i] < 2^30`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "at most n"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every way to cut gives seal 0, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-line-not-checked.py"
+      },
+      "expect": "WA",
+      "why": "Finds enough cuts but never checks that the last batch also has the wanted bits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-bit-alone.py"
+      },
+      "expect": "WA",
+      "why": "Tests every bit on its own and joins the bits that work, although different bits may need different cuts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-extra-batches-join.py"
+      },
+      "expect": "WA",
+      "why": "Cuts as soon as the running XOR holds the wanted bits and believes any larger number of batches can be joined into k."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-of-cuts.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps a table over positions and number of batches for every bit, which is about n·k steps and far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n1 11 11 6 8\n",
+          "expected": "10\n",
+          "explanation": "Cut into (1, 11), (11) and (6, 8). The check codes are 10, 11 and 14, and their AND is 10. No other way to cut into three batches gives as much."
+        },
+        {
+          "input": "3 2\n4 4 4\n",
+          "expected": "0\n",
+          "explanation": "The two batches have check codes 4 and 0 in either way to cut, so the seal is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n9\n",
+          "note": "one tube"
+        },
+        {
+          "input": "2 2\n6 3\n",
+          "note": "two tubes, two batches"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1073741823 1073741823 1073741823\n",
+          "note": "largest codes, one batch each"
+        },
+        {
+          "input": "4 1\n1073741823 0 0 0\n",
+          "note": "one batch takes all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n5 5 5 5\n",
+          "note": "the parity of k forbids the bit"
+        },
+        {
+          "input": "5 3\n4 4 4 1 1\n",
+          "note": "the last batch spoils the bit"
+        },
+        {
+          "input": "4 2\n3 1 2 0\n",
+          "note": "different bits need different cuts"
+        },
+        {
+          "input": "5 3\n2 0 2 0 2\n",
+          "note": "three batches needed from five"
+        },
+        {
+          "input": "6 3\n0 8 0 8 0 8\n",
+          "note": "zeros stay with a neighbour"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 4\n",
+          "note": "the seal is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          3,
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          "tiny"
+        ],
+        [
+          4,
+          6,
+          "tiny"
+        ],
+        [
+          5,
+          7,
+          "tiny"
+        ],
+        [
+          6,
+          8,
+          "tiny"
+        ],
+        [
+          7,
+          9,
+          "tiny"
+        ],
+        [
+          8,
+          10,
+          "tiny"
+        ],
+        [
+          9,
+          6,
+          "dense"
+        ],
+        [
+          10,
+          8,
+          "dense"
+        ],
+        [
+          11,
+          10,
+          "dense"
+        ],
+        [
+          12,
+          12,
+          "dense"
+        ],
+        [
+          13,
+          8,
+          "one"
+        ],
+        [
+          14,
+          9,
+          "all"
+        ],
+        [
+          15,
+          10,
+          "same"
+        ],
+        [
+          16,
+          11,
+          "same"
+        ],
+        [
+          17,
+          10,
+          "few"
+        ],
+        [
+          18,
+          12,
+          "few"
+        ],
+        [
+          19,
+          9,
+          "odd"
+        ],
+        [
+          20,
+          11,
+          "odd"
+        ],
+        [
+          21,
+          13,
+          "odd"
+        ],
+        [
+          22,
+          4,
+          "tiny"
+        ],
+        [
+          23,
+          5,
+          "dense"
+        ],
+        [
+          24,
+          14,
+          "tiny"
+        ],
+        [
+          25,
+          14,
+          "dense"
+        ],
+        [
+          26,
+          12,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "random"
+        ],
+        [
+          42,
+          80000,
+          "mid"
+        ],
+        [
+          43,
+          80000,
+          "few"
+        ],
+        [
+          44,
+          80000,
+          "odd"
+        ],
+        [
+          45,
+          80000,
+          "dense"
+        ],
+        [
+          46,
+          80000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "full",
+          "n"
+        ],
+        [
+          32,
+          80000,
+          "full",
+          "half"
+        ],
+        [
+          33,
+          80000,
+          "alt"
+        ],
+        [
+          34,
+          80000,
+          "mid"
+        ],
+        [
+          35,
+          80000,
+          "long"
+        ],
+        [
+          36,
+          79999,
+          "alt"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build the answer from the highest bit down: can the seal contain all the bits of a given number T?",
+    "A batch check code is the XOR of two prefix values. So the cuts must make the prefix values, looked at only in the bits of T, switch between T and 0.",
+    "Walk once and take a cut as soon as the next needed value shows up. You need k − 1 cuts, and the value of the whole line must match the parity of k."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(n−1, k−1) · n)",
+      "space": "O(n)",
+      "summary": "Try every way to place the k − 1 cuts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(30 · n)",
+      "space": "O(n)",
+      "summary": "Fix the answer bit by bit and check each trial with one greedy pass over the prefix values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "courier-batches-with-strongest-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each step tries one more bit and keeps it only if the cuts can be made. Trials where the whole line does not fit are skipped.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "bit",
+          "want",
+          "cuts",
+          "k",
+          "best"
+        ],
+        "steps": {
+          "check": {
+            "caption": "Trial seal {want}: the line can give {cuts} of the needed cuts. The seal before this trial is {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'want'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest seal."
+        },
+        "view": [
+          {
+            "id": "prefix",
+            "layer": "array",
+            "label": "XOR of the first tubes",
+            "value": "prefix"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "bit",
+              "want",
+              "cuts",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split into exactly k parts to make the AND of the part XORs as large as possible.",
+    "back": "Build the answer bit by bit. For a mask T, prefix & T at the cuts must go T, 0, T, ..., and the whole prefix must be T for odd k, 0 for even k. Greedy takes k − 1 cuts."
+  },
+  "related": [
+    "longest-test-route-one-old-cable",
+    "equal-sum-one-swap",
+    "days-between-far-dates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Courier batches ki sabse badi seal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `a` hain.",
+      "output_format": "Ek integer print karo: sabse badi seal.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 8 · 10^4`\n- `0 ≤ a[i] < 2^30`",
+      "statement_rules": {
+        "output_when_empty": "Agar har cut ki seal 0 hai, to 0 print karo."
+      },
+      "hints": [
+        "Jawab sabse upar ke bit se banao: kya seal me diye gaye number T ke saare bits ho sakte hain?",
+        "Batch ka check code do prefix values ka XOR hai. To cuts par prefix values, sirf T ke bits me, T aur 0 ke beech badalti rehni chahiye.",
+        "Ek baar chalo aur jaise hi agli zaroori value dikhe, cut le lo. k − 1 cuts chahiye, aur poori line ki value k ki parity se match honi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k − 1 cuts lagane ka har tareeka try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jawab ek ek bit fix karo aur har trial ko prefix values par ek greedy pass se check karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(1, 11), (11) aur (6, 8) me kaato. Check codes 10, 11 aur 14 hain, aur unka AND 10 hai. Teen batches me kaatne ka koi aur tareeka itna nahi deta."
+            },
+            {
+              "explanation": "Dono tareekon se check codes 4 aur 0 bante hain, to seal 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "courier-batches-with-strongest-run",
+          "alt": "Pehla sample. Har step ek aur bit try karta hai aur cuts ban sakein tabhi use rakhta hai. Jin trials me poori line fit nahi hoti wo chhoot jaate hain.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Trial seal {want}: line me zaroori cuts me se {cuts} milte hain. Is trial se pehle seal {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse badi seal."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Theek k hisson me kaato ki hisson ke XOR ka AND sabse bada ho.",
+        "back": "Jawab bit by bit banao. Mask T ke liye cuts par prefix & T ko T, 0, T, ... hona chahiye, aur poora prefix odd k me T, even k me 0. Greedy k − 1 cuts leta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,658 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-phone-number-to-correct",
+  "version": 1,
+  "title": "One number to change before the night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "graphs",
+      "simulation"
+    ],
+    "patterns": [
+      "functional-graph",
+      "path-lengths-memo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an emergency phone chain among nurses where one number may be changed, with our own numbers and tests; walking a graph with one edge out of every node is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `f_1, f_2, ..., f_n`.",
+  "output_format": "Print one integer: the largest number of nurses who can know.",
+  "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ f_i ≤ n`, `f_i ≠ i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "f_i is never i"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The answer is at least 2, since nurse 1 always calls someone else.",
+    "ties": "The matron may also change nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-separate-rings.py"
+      },
+      "expect": "WA",
+      "why": "Counts only walks that end in a ring of their own, and ignores nurses whose chain runs into the current one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-feeding-chains.py"
+      },
+      "expect": "WA",
+      "why": "Counts only chains that run into the current one, and ignores separate groups that never touch it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-marked-again.py"
+      },
+      "expect": "WA",
+      "why": "Adds the whole walk of the new nurse to the current chain, so marked nurses are counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-again-each-nurse.py"
+      },
+      "expect": "TLE",
+      "why": "Walks from every outside nurse from the start again, which is about 5 · 10^9 steps on one long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n2 3 2 5 1 7 6 6\n",
+          "expected": "6\n",
+          "explanation": "Today nurses `1`, `2`, `3` know. Change the number of nurse `3` to `8`: then `8`, `6` and `7` hear it too, `6` nurses in all."
+        },
+        {
+          "input": "4\n2 1 1 3\n",
+          "expected": "4\n",
+          "explanation": "Change the number of nurse `2` to `4`. The chain is then `1, 2, 4, 3`, all four nurses."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1\n",
+          "note": "two nurses"
+        },
+        {
+          "input": "3\n2 1 1\n",
+          "note": "three nurses, one outside"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 3 1\n",
+          "note": "already everyone knows"
+        },
+        {
+          "input": "4\n2 1 1 1\n",
+          "note": "a star around nurse 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n2 1 1 3 4 5 1\n",
+          "note": "the best new chain runs into the current one"
+        },
+        {
+          "input": "7\n2 1 1 5 6 7 4\n",
+          "note": "a separate ring is better than a short branch"
+        },
+        {
+          "input": "6\n2 3 4 3 6 5\n",
+          "note": "nurse 1 is not in the final ring"
+        },
+        {
+          "input": "8\n2 1 4 3 3 5 6 7\n",
+          "note": "a branch feeding a separate ring"
+        },
+        {
+          "input": "7\n2 1 1 3 4 4 6\n",
+          "note": "two branches that join before the chain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n2 1 4 5 6 3\n",
+          "note": "everyone can be reached"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "random"
+        ],
+        [
+          3,
+          4,
+          "random"
+        ],
+        [
+          4,
+          5,
+          "random"
+        ],
+        [
+          5,
+          6,
+          "random"
+        ],
+        [
+          6,
+          7,
+          "random"
+        ],
+        [
+          7,
+          8,
+          "random"
+        ],
+        [
+          8,
+          9,
+          "random"
+        ],
+        [
+          9,
+          10,
+          "random"
+        ],
+        [
+          10,
+          7,
+          "pairs"
+        ],
+        [
+          11,
+          8,
+          "pairs"
+        ],
+        [
+          12,
+          6,
+          "star"
+        ],
+        [
+          13,
+          6,
+          "ring"
+        ],
+        [
+          14,
+          8,
+          "tail"
+        ],
+        [
+          15,
+          9,
+          "far"
+        ],
+        [
+          16,
+          10,
+          "trees"
+        ],
+        [
+          17,
+          9,
+          "trees"
+        ],
+        [
+          18,
+          8,
+          "deep"
+        ],
+        [
+          19,
+          10,
+          "deep"
+        ],
+        [
+          20,
+          5,
+          "far"
+        ],
+        [
+          21,
+          10,
+          "random"
+        ],
+        [
+          22,
+          7,
+          "trees"
+        ],
+        [
+          23,
+          9,
+          "random"
+        ],
+        [
+          24,
+          10,
+          "tail"
+        ],
+        [
+          25,
+          8,
+          "random"
+        ],
+        [
+          26,
+          6,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "random"
+        ],
+        [
+          42,
+          100000,
+          "trees"
+        ],
+        [
+          43,
+          100000,
+          "deep"
+        ],
+        [
+          44,
+          100000,
+          "pairs"
+        ],
+        [
+          45,
+          100000,
+          "far"
+        ],
+        [
+          46,
+          99999,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "tail"
+        ],
+        [
+          52,
+          100000,
+          "star"
+        ],
+        [
+          53,
+          100000,
+          "ring"
+        ],
+        [
+          54,
+          100000,
+          "far"
+        ],
+        [
+          55,
+          100000,
+          "deep"
+        ],
+        [
+          56,
+          99999,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First mark the nurses who know now. Whose number is it best to change?",
+    "Change the number of the last nurse in the current chain: then nobody is lost. Now pick the nurse she should call.",
+    "For every nurse outside the chain, count how many new nurses her own chain reaches before it repeats or hits a marked one. Remember these counts and reuse them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³)",
+      "space": "O(n)",
+      "summary": "Try every nurse and every new number for her, and walk the chain from nurse 1 each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the current chain, redirect its last nurse, and add the longest unused walk, computed once for every nurse with memory."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-phone-number-to-correct-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three nurses are marked from nurse 1, then each other nurse gets the number of new nurses her chain reaches; the largest is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "f",
+          "extra",
+          "known",
+          "at",
+          "u",
+          "more",
+          "start"
+        ],
+        "steps": {
+          "known": {
+            "caption": "Nurse {at} hears the alert in the chain of today; {known} nurses are marked.",
+            "focus": {
+              "layer": "extra",
+              "at": "at"
+            }
+          },
+          "chain": {
+            "caption": "A chain from nurse {u} reaches {more} new nurses.",
+            "focus": {
+              "layer": "extra",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: three marked nurses and three new ones."
+        },
+        "view": [
+          {
+            "id": "extra",
+            "layer": "array",
+            "label": "new nurses reached from each nurse (-1 not known yet, index 0 is not used)",
+            "value": "extra"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "known",
+              "at"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node points to one node. You may repoint one. How far can a walk from node 1 go?",
+    "back": "Repoint the last node of the walk. Add the longest walk among unmarked nodes before it hits a marked one or repeats; memorise lengths, O(n)."
+  },
+  "related": [
+    "two-corridor-runs-before-the-bell",
+    "pattern-proof-tiles",
+    "shutters-that-leave-one-way-out",
+    "triple-under-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat se pehle ek number badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `f_1, f_2, ..., f_n` hain.",
+      "output_format": "Ek integer print karo: zyada se zyada kitni nurses ko pata chal sakta hai.",
+      "constraints": "- `2 ≤ n ≤ 10^5`\n- `1 ≤ f_i ≤ n`, `f_i ≠ i`",
+      "statement_rules": {
+        "output_when_empty": "Jawab kam se kam 2 hai, kyunki nurse 1 hamesha kisi aur ko call karti hai.",
+        "ties": "Matron chahe to kuch bhi na badle."
+      },
+      "hints": [
+        "Pehle un nurses ko mark karo jinhe abhi pata chalta hai. Kiska number badalna sabse achha hai?",
+        "Abhi ki chain ki aakhri nurse ka number badlo: tab koi nahi chhootta. Ab chuno ki wo kise call kare.",
+        "Chain ke bahar ki har nurse ke liye gino ki uski chain repeat hone ya marked nurse tak pahunchne se pehle kitni nayi nurses tak jaati hai. Ye counts yaad rakho aur dobara use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nurse aur uske har naye number ko try karo, aur har baar nurse 1 se chain chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Abhi ki chain rakho, aakhri nurse ko mod do, aur sabse lambi unused walk jodo, jo har nurse ke liye ek hi baar yaad karke nikalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Abhi nurses `1`, `2`, `3` ko pata chalta hai. Nurse `3` ka number `8` kar do: tab `8`, `6` aur `7` ko bhi pata chalta hai, kul `6` nurses."
+            },
+            {
+              "explanation": "Nurse `2` ka number `4` kar do. Chain `1, 2, 4, 3` ho jaati hai, chaaron nurses."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-phone-number-to-correct-run",
+          "alt": "Pehla sample. Nurse 1 se teen nurses mark hoti hain, phir har baaki nurse ko uski chain ki nayi nurses ki ginti milti hai; sabse badi 3 hai.",
+          "data": {
+            "steps": {
+              "known": {
+                "caption": "Aaj ki chain me nurse {at} ko alert milta hai; {known} nurses mark hui hain."
+              },
+              "chain": {
+                "caption": "Nurse {u} se chain {more} nayi nurses tak jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teen marked nurses aur teen nayi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node ek node ko point karta hai. Ek badal sakte ho. Node 1 se walk kitni door ja sakti hai?",
+        "back": "Walk ke aakhri node ko modo. Unmarked nodes me sabse lambi walk jodo (marked tak ya repeat tak); lengths yaad rakho, O(n)."
+      }
+    }
+  }
+}

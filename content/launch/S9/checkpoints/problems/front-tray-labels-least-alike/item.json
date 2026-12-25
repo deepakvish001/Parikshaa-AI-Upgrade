@@ -1,0 +1,717 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "front-tray-labels-least-alike",
+  "version": 1,
+  "title": "Labels for the front tray",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "trie",
+      "greedy",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "trie",
+      "convex-merge",
+      "marginal-costs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own pharmacy story and tests; it combines a letter trie with the classic merging of convex cost lists to choose words with the least shared prefixes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The next `n` lines have one label each.",
+  "output_format": "Print `n` integers in one line: the smallest risk for `m = 1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ length of w[i]`\n- `total length of all labels ≤ 2·10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "w",
+      "type": "string",
+      "min": 1,
+      "max": 200000,
+      "note": "total length at most 2e5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tray with one box has no pairs, so the first number is always 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-take-turns-between-branches.py"
+      },
+      "expect": "WA",
+      "why": "Takes one label from each next letter in turn, which spreads at the first difference but ignores how deep each branch is shared."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-label-once.py"
+      },
+      "expect": "WA",
+      "why": "Treats boxes with the same label as one box."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running risk in a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-boxes-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Adds the cheapest box one at a time by walking every remaining label again, which is far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nab\nac\nad\nb\n",
+          "expected": "0 0 1 3\n",
+          "explanation": "With two boxes take one label with a and the label b: risk 0. With three boxes, two labels must start with a: risk 1. All four give 3 pairs of risk 1."
+        },
+        {
+          "input": "3\ntab\ntap\nto\n",
+          "expected": "0 1 4\n",
+          "explanation": "The best pair uses to with one of the others: risk 1. All three give 2 + 1 + 1 = 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one box"
+        },
+        {
+          "input": "2\nzz\nzz\n",
+          "note": "two equal labels"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na\nb\n",
+          "note": "two labels with nothing in common"
+        },
+        {
+          "input": "2\nmed\nmedicine\n",
+          "note": "one label is the start of another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npan\npan\npan\npan\n",
+          "note": "all labels equal"
+        },
+        {
+          "input": "6\naaaa\naaab\naaac\nb\nba\nbb\n",
+          "note": "a deep branch and a shallow one"
+        },
+        {
+          "input": "4\na\naa\naaa\naaaa\n",
+          "note": "nested labels"
+        },
+        {
+          "input": "5\na\nb\nc\nd\ne\n",
+          "note": "every first letter differs"
+        },
+        {
+          "input": "6\ndolo\ndolo\ndox\ncal\ncap\nzinc\n",
+          "note": "equal labels beside different ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nkkkkkkkk\nkkkkkkkk\nkkkkkkkk\nkkkkkkkk\nkkkkkkkk\nkkkkkkkk\nkkkkkkkk\nkkkkkkkk\n",
+          "note": "the largest risk for short input"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random",
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          "random",
+          2,
+          3
+        ],
+        [
+          3,
+          4,
+          "random",
+          2,
+          4
+        ],
+        [
+          4,
+          5,
+          "random",
+          3,
+          3
+        ],
+        [
+          5,
+          6,
+          "random",
+          2,
+          3
+        ],
+        [
+          6,
+          7,
+          "random",
+          2,
+          5
+        ],
+        [
+          7,
+          8,
+          "random",
+          3,
+          4
+        ],
+        [
+          8,
+          9,
+          "random",
+          2,
+          4
+        ],
+        [
+          9,
+          10,
+          "random",
+          2,
+          6
+        ],
+        [
+          10,
+          11,
+          "random",
+          3,
+          3
+        ],
+        [
+          11,
+          12,
+          "random",
+          2,
+          5
+        ],
+        [
+          12,
+          10,
+          "random",
+          4,
+          2
+        ],
+        [
+          13,
+          9,
+          "same",
+          4
+        ],
+        [
+          14,
+          10,
+          "chain",
+          6
+        ],
+        [
+          15,
+          11,
+          "heavy",
+          4
+        ],
+        [
+          16,
+          12,
+          "heavy",
+          5
+        ],
+        [
+          17,
+          10,
+          "groups",
+          4
+        ],
+        [
+          18,
+          12,
+          "groups",
+          5
+        ],
+        [
+          19,
+          8,
+          "random",
+          26,
+          2
+        ],
+        [
+          20,
+          12,
+          "random",
+          3,
+          6
+        ],
+        [
+          21,
+          11,
+          "heavy",
+          3
+        ],
+        [
+          22,
+          12,
+          "chain",
+          3
+        ],
+        [
+          23,
+          7,
+          "groups",
+          6
+        ],
+        [
+          24,
+          12,
+          "random",
+          1,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random",
+          26,
+          6
+        ],
+        [
+          42,
+          50000,
+          "random",
+          2,
+          6
+        ],
+        [
+          43,
+          20000,
+          "groups",
+          9
+        ],
+        [
+          44,
+          30000,
+          "chain",
+          6
+        ],
+        [
+          45,
+          40000,
+          "heavy",
+          5
+        ],
+        [
+          46,
+          1000,
+          "long",
+          0
+        ],
+        [
+          47,
+          10000,
+          "random",
+          3,
+          30
+        ],
+        [
+          48,
+          50000,
+          "random",
+          4,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "same",
+          4
+        ],
+        [
+          52,
+          400,
+          "same",
+          500
+        ],
+        [
+          53,
+          30000,
+          "chain",
+          6
+        ],
+        [
+          54,
+          40000,
+          "heavy",
+          5
+        ],
+        [
+          55,
+          200,
+          "long",
+          0
+        ],
+        [
+          56,
+          50000,
+          "random",
+          1,
+          6
+        ],
+        [
+          57,
+          50000,
+          "random",
+          26,
+          4
+        ],
+        [
+          58,
+          2000,
+          "same",
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count a pair once for every starting part that the two labels share. Arrange all labels in a tree of letters.",
+    "A tree node with x chosen labels below it adds x(x-1)/2. Each extra label through a node costs more than the one before.",
+    "So each node can keep the sorted list of the costs of its 1st, 2nd, ... chosen label. Merge the children's lists, sort, and add 0, 1, 2, ... to them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n^2 · L)",
+      "space": "O(n)",
+      "summary": "Try every set of boxes and add the shared starting letters of all its pairs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L log L), L is the total length",
+      "space": "O(L)",
+      "summary": "In a trie, the extra cost of each next label through a node only grows, so merge the children's cost lists and add 0, 1, 2, ... ."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "front-tray-labels-least-alike-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Nodes are visited from the deepest one up. Each merges its children and adds 0, 1, 2, and the root's running sums are 0, 0, 1, 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "node",
+          "merged",
+          "child",
+          "ends",
+          "total",
+          "answer"
+        ],
+        "steps": {
+          "node": {
+            "caption": "Node {node} now holds the costs {merged}.",
+            "focus": {
+              "layer": "merged",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the running sums of the root's costs."
+        },
+        "view": [
+          {
+            "id": "merged",
+            "layer": "array",
+            "label": "cost of the 1st, 2nd, ... label through this node",
+            "value": "merged"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Choose m words so that the sum of common prefix lengths over all pairs is smallest, for every m.",
+    "back": "Trie: a node with x chosen words costs x(x-1)/2 (root free). Convex, so merge children's marginal costs, sort, add 0,1,2,... ; answers are prefix sums at the root."
+  },
+  "related": [
+    "fest-props-k-cards",
+    "bus-crews-driver-two-conductors",
+    "onion-mandi-daily-caps",
+    "village-name-one-smudged-letter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saamne wale tray ke labels",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me ek-ek label hai.",
+      "output_format": "Ek line me `n` integers print karo: `m = 1, 2, ..., n` ke liye sabse kam risk.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ length of w[i]`\n- `total length of all labels ≤ 2·10^5`",
+      "statement_rules": {
+        "output_when_empty": "Ek box wale tray me koi jodaa nahi, to pehla number hamesha 0 hota hai."
+      },
+      "hints": [
+        "Ek jode ko har us shuruaati hisse ke liye ek baar gino jo dono labels me same hai. Saare labels letters ke tree me rakho.",
+        "Jis node ke neeche x chune labels hain wo x(x-1)/2 jodta hai. Node se guzarne wala har naya label pichhle se mehenga hota hai.",
+        "To har node 1st, 2nd, ... chune label ki cost ki sorted list rakh sakta hai. Children ki lists milao, sort karo, aur unme 0, 1, 2, ... jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Boxes ka har set try karo aur uske saare jodon ke same shuruaati letters jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trie me node se guzarne wale har agle label ki extra cost sirf badhti hai, to children ki cost lists milao aur 0, 1, 2, ... jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do boxes me a wala ek label aur b lo: risk 0. Teen boxes me do labels a se honge: risk 1. Chaaron me risk 1 wale 3 jode hain."
+            },
+            {
+              "explanation": "Sabse achha jodaa to aur baaki me se ek hai: risk 1. Teeno ka risk 2 + 1 + 1 = 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "front-tray-labels-least-alike-run",
+          "alt": "Pehla sample. Nodes neeche se upar dekhe jaate hain. Har ek children ko milakar 0, 1, 2 jodta hai, aur root ke running sums 0, 0, 1, 3 hain.",
+          "data": {
+            "steps": {
+              "node": {
+                "caption": "Node {node} ke paas ab costs {merged} hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: root ki costs ke running sums."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "m words aise chuno ki saare jodon ke common prefix ka jod sabse kam ho, har m ke liye.",
+        "back": "Trie: x chune words wala node x(x-1)/2 (root free). Convex hai, to children ki marginal costs milao, sort, 0,1,2,... jodo; jawab root par prefix sums."
+      }
+    }
+  }
+}
