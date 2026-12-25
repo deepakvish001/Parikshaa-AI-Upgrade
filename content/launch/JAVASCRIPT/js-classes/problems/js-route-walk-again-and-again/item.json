@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-route-walk-again-and-again",
+  "version": 1,
+  "title": "The ring route",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "classes",
+      "iterators"
+    ],
+    "patterns": [
+      "symbol-iterator",
+      "generator-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of making a class iterable.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines, each one of: `add name`, `move k`, `drop`, `list` (all stops of one walk), `head` (the first two stops, by destructuring), `pairs` (a walk inside a walk: counts pairs where the outer name is shorter than the inner one), `ahead k` (two walks side by side, the second already `k` stops further).",
+  "output_format": "`list` prints the names with spaces. `head` prints two words, with `-` for a missing stop. `pairs` prints a number. `ahead` prints items `a>b` with spaces, as long as both walks have a stop. A line with nothing to show is `-`. The others print nothing.",
+  "constraints": "- `1 ≤ q ≤ 400`\n- at most 100 `add` operations\n- a `name` is 1 to 6 small letters; names may repeat\n- `0 ≤ k ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty route prints `-` for `list` and `ahead`, `- -` for `head` and `0` for `pairs`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shared-cursor.js"
+      },
+      "expect": "WA",
+      "why": "The route is its own iterator with one position, so two walks disturb each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-never-restarts.js"
+      },
+      "expect": "WA",
+      "why": "The position is reset only when a walk ends, so a walk stopped early is resumed by the next one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-ring.js"
+      },
+      "expect": "WA",
+      "why": "Moving keeps only a start index, so the walk ends at the last added stop instead of going round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd depot\nadd mill\nadd tank\nmove 1\nlist\nhead\nahead 1\n",
+          "expected": "mill tank depot\nmill tank\nmill>tank tank>depot\n",
+          "explanation": "After `move 1` the walk begins at `mill` and goes round to `depot`. The second walk of `ahead 1` is one stop further."
+        },
+        {
+          "input": "5\nadd a\nadd bus\nhead\npairs\nlist\n",
+          "expected": "a bus\n1\na bus\n",
+          "explanation": "Only the pair `a`, `bus` has the shorter name outside. The walk after `head` starts at the first stop again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlist\n",
+          "note": "empty route, list"
+        },
+        {
+          "input": "6\nmove 5\ndrop\nhead\npairs\nahead 0\nlist\n",
+          "note": "empty route, everything"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd x\nmove 1000\nhead\nahead 0\nahead 1000\n",
+          "note": "one stop, largest move"
+        },
+        {
+          "input": "6\nadd a\ndrop\nlist\nadd b\nhead\nlist\n",
+          "note": "drop the last stop, then add"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd a\nadd b\nadd c\nhead\nhead\nlist\n",
+          "note": "head twice in a row"
+        },
+        {
+          "input": "6\nadd aa\nadd aa\nadd b\npairs\nlist\nahead 1\n",
+          "note": "repeated names"
+        },
+        {
+          "input": "5\nadd a\nadd b\nadd c\nmove 3\nlist\n",
+          "note": "move by the size"
+        },
+        {
+          "input": "7\nadd a\nadd b\nadd c\nmove 2\ndrop\nlist\nahead 1\n",
+          "note": "drop after a move"
+        },
+        {
+          "input": "6\nadd a\nadd b\nmove 1\nadd c\nlist\nhead\n",
+          "note": "add after a move goes to the end of the walk"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd a\nmove 1\ndrop\nlist\n",
+          "note": "nothing is printed but one dash"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "walk"
+        ],
+        [
+          4,
+          12,
+          "turn"
+        ],
+        [
+          5,
+          14,
+          "shrink"
+        ],
+        [
+          6,
+          15,
+          "same"
+        ],
+        [
+          7,
+          15,
+          "empty"
+        ],
+        [
+          8,
+          18,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "walk"
+        ],
+        [
+          10,
+          20,
+          "turn"
+        ],
+        [
+          11,
+          20,
+          "shrink"
+        ],
+        [
+          12,
+          25,
+          "same"
+        ],
+        [
+          13,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          "full"
+        ],
+        [
+          15,
+          30,
+          "walk"
+        ],
+        [
+          16,
+          30,
+          "shrink"
+        ],
+        [
+          17,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          35,
+          "turn"
+        ],
+        [
+          19,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          "walk"
+        ],
+        [
+          23,
+          400,
+          "turn"
+        ],
+        [
+          24,
+          400,
+          "full"
+        ],
+        [
+          25,
+          400,
+          "shrink"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          400,
+          "full"
+        ],
+        [
+          32,
+          400,
+          "walk"
+        ],
+        [
+          33,
+          300,
+          "same"
+        ],
+        [
+          34,
+          400,
+          "turn"
+        ],
+        [
+          35,
+          400,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`for...of` asks the object for an iterator each time a loop starts.",
+    "Give the class a method named `[Symbol.iterator]`; a generator method `*[Symbol.iterator]()` is the shortest way.",
+    "Never keep the walking position in a field of the route: keep it inside each iterator."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n^2)",
+      "space": "O(n)",
+      "summary": "Copy all stops into a new array for every walk and hand out that array's iterator."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n^2)",
+      "space": "O(n)",
+      "summary": "A generator method makes a new iterator with its own position on every call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What makes a class work with `for...of`, and why must each call give a new iterator?",
+    "back": "A `[Symbol.iterator]()` method. If the position lives in the object, two walks spoil each other."
+  },
+  "related": [
+    "js-bus-ticket-many-faces",
+    "js-station-vehicle-mixins"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gol ghoomne wala route",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` lines, har ek in mein se: `add name`, `move k`, `drop`, `list` (ek walk ke saare stops), `head` (pehle do stops, destructuring se), `pairs` (walk ke andar walk: aise pairs ginta hai jahan bahar wala naam andar wale se chhota ho), `ahead k` (do walks saath saath, doosri pehle se `k` stops aage).",
+      "output_format": "`list` naam space se print karta hai. `head` do shabd print karta hai, jo stop na ho uski jagah `-`. `pairs` ek number. `ahead` `a>b` wale items space se, jab tak dono walks mein stop ho. Jis line mein dikhane ko kuch nahi wo `-` hai. Baaki kuch print nahi karte.",
+      "constraints": "- `1 ≤ q ≤ 400`\n- `add` operation zyada se zyada 100\n- `name` 1 se 6 small letters ka hai; naam repeat ho sakte hain\n- `0 ≤ k ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali route par `list` aur `ahead` `-`, `head` `- -` aur `pairs` `0` print karta hai."
+      },
+      "hints": [
+        "`for...of` har loop ke shuru mein object se iterator maangta hai.",
+        "Class ko `[Symbol.iterator]` naam ka method do; generator method `*[Symbol.iterator]()` sabse chhota tareeka hai.",
+        "Chalne ki position route ke field mein kabhi mat rakho: har iterator ke andar rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har walk ke liye saare stops naye array mein copy karo aur us array ka iterator do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Generator method har call par apni position wala naya iterator banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`move 1` ke baad walk `mill` se shuru hoti hai aur ghoom kar `depot` tak jaati hai. `ahead 1` ki doosri walk ek stop aage hai."
+            },
+            {
+              "explanation": "Sirf `a`, `bus` wale pair mein bahar wala naam chhota hai. `head` ke baad ki walk phir pehle stop se shuru hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class par `for...of` kaise chalta hai, aur har call par naya iterator kyun chahiye?",
+        "back": "`[Symbol.iterator]()` method se. Position object mein rahe to do walks ek doosre ko bigaadti hain."
+      }
+    }
+  }
+}
