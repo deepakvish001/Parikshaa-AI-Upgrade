@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-warehouse-crate-serials",
+  "version": 1,
+  "title": "Serial numbers on warehouse crates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "aptitude-logical",
+  "topic": "number-series",
+  "tags": {
+    "topics": [
+      "number-series"
+    ],
+    "patterns": [
+      "number-series-cubes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Crates in a warehouse carry the serial numbers 2, 10, 30, 68, 130, ... in order. What serial number does the next crate carry?",
+  "options": [
+    "216",
+    "221",
+    "222",
+    "192"
+  ],
+  "correct": 2,
+  "explanation": "### Understand\nThe numbers grow fast and lie just above the cubes 1, 8, 27, 64, 125.\n\n### Plan\nSubtract the matching cube from each number and study what is left.\n\n### Solve\n1. 2 − 1 = 1, 10 − 8 = 2, 30 − 27 = 3.\n2. 68 − 64 = 4, 130 − 125 = 5.\n3. So each term is n³ + n.\n4. Next: 6³ + 6 = **222**.\n\n### Check\n216 drops the offset. 221 keeps the offset at 5, but it rises by 1 each step. 192 takes the gap as fixed, while the gaps are 8, 20, 38, 62.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "wrote only the cube of 6 and dropped the + 6"
+    },
+    {
+      "option": 1,
+      "mistake": "added 5 to 216, repeating the last offset"
+    },
+    {
+      "option": 3,
+      "mistake": "added the gap 62 once more"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nfrom fractions import Fraction as F\na = [2, 10, 30, 68, 130]\ndef diffs(s): return [y - x for x, y in zip(s, s[1:])]\nfound = set()\n# k-th differences constant (k = 1..3), seen at least twice\nfor k in (1, 2, 3):\n    rows = [a]\n    for _ in range(k): rows.append(diffs(rows[-1]))\n    if len(rows[k]) > 1 and len(set(rows[k])) == 1:\n        v = rows[k][-1]\n        for row in reversed(rows[:-1]): v = row[-1] + v\n        found.add(F(v))\n# ratios that stay equal or grow by a fixed step\nq = [F(y, x) for x, y in zip(a, a[1:])]\nif len(set(diffs(q))) == 1:\n    found.add(a[-1] * (q[-1] + q[1] - q[0]))\n# n**p plus or minus a fixed offset, sign fixed or alternating\nfor p in (2, 3):\n    for s in range(1, 30):\n        for flip in (1, -1):\n            c = a[0] - s ** p\n            if all(a[i] == (s + i) ** p + c * flip ** i for i in range(len(a))):\n                found.add(F((s + len(a)) ** p + c * flip ** len(a)))\nassert len(found) == 1, found\nv = found.pop()\nassert v.denominator == 1\nprint(json.dumps({\"answer\": str(int(v))}))\n",
+  "revision_card": {
+    "front": "Fast growth near 8, 27, 64, 125?",
+    "back": "Subtract the cubes and read the offsets."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Godown ki petiyon ke serial number",
+      "stem": "Godown ki petiyon par kram se serial number hain: 2, 10, 30, 68, 130, ... Agli peti par kaunsa number hoga?",
+      "options": [
+        "216",
+        "221",
+        "222",
+        "192"
+      ],
+      "explanation": "### Samjho\nNumbers tezi se badhte hain aur cubes 1, 8, 27, 64, 125 se thoda upar hain.\n\n### Plan\nHar number me se uska cube ghatao aur bachi hui cheez dekho.\n\n### Hal\n1. 2 − 1 = 1, 10 − 8 = 2, 30 − 27 = 3.\n2. 68 − 64 = 4, 130 − 125 = 5.\n3. Yaani har term n³ + n hai.\n4. Agla: 6³ + 6 = **222**.\n\n### Jaancho\n216 offset chhod deta hai. 221 offset ko 5 par rakhta hai, jabki woh har step 1 badhta hai. 192 gap ko fixed maanta hai, jabki gaps 8, 20, 38, 62 hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf 6 ka cube likha, + 6 chhod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "pichhla offset 5 dohrakar 216 me joda"
+        },
+        {
+          "option": 3,
+          "mistake": "gap 62 dobara jod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "8, 27, 64, 125 ke paas tez badhat?",
+        "back": "Cubes ghatao aur offsets padho."
+      }
+    }
+  }
+}

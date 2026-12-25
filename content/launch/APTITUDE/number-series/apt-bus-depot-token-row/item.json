@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-bus-depot-token-row",
+  "version": 1,
+  "title": "The token numbers at the bus depot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "aptitude-logical",
+  "topic": "number-series",
+  "tags": {
+    "topics": [
+      "number-series"
+    ],
+    "patterns": [
+      "number-series-differences"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A bus depot hands out morning tokens with these numbers, in order: 7, 12, 19, 28, 39, ... Which number comes next?",
+  "options": [
+    "52",
+    "50",
+    "51",
+    "54"
+  ],
+  "correct": 0,
+  "explanation": "### Understand\nThe numbers rise, and each rise is bigger than the one before.\n\n### Plan\nWrite the gaps between neighbours and look for a rule in the gaps.\n\n### Solve\n1. Gaps: 5, 7, 9, 11.\n2. The gaps go up by 2, so the next gap is 13.\n3. Next number: 39 + 13 = **52**.\n\n### Check\n50 repeats the gap 11, but the gap never stays the same. 51 raises it by only 1, while every earlier step was 2. 54 uses 15, which would be the gap after the next one.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "added 11 again, the last gap"
+    },
+    {
+      "option": 2,
+      "mistake": "added 12, raising the gap by 1 instead of 2"
+    },
+    {
+      "option": 3,
+      "mistake": "added 15, skipping one step of the gaps"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json\nfrom fractions import Fraction as F\na = [7, 12, 19, 28, 39]\ndef diffs(s): return [y - x for x, y in zip(s, s[1:])]\nfound = set()\n# k-th differences constant (k = 1..3), seen at least twice\nfor k in (1, 2, 3):\n    rows = [a]\n    for _ in range(k): rows.append(diffs(rows[-1]))\n    if len(rows[k]) > 1 and len(set(rows[k])) == 1:\n        v = rows[k][-1]\n        for row in reversed(rows[:-1]): v = row[-1] + v\n        found.add(F(v))\n# ratios that stay equal or grow by a fixed step\nq = [F(y, x) for x, y in zip(a, a[1:])]\nif len(set(diffs(q))) == 1:\n    found.add(a[-1] * (q[-1] + q[1] - q[0]))\n# n**p plus or minus a fixed offset, sign fixed or alternating\nfor p in (2, 3):\n    for s in range(1, 30):\n        for flip in (1, -1):\n            c = a[0] - s ** p\n            if all(a[i] == (s + i) ** p + c * flip ** i for i in range(len(a))):\n                found.add(F((s + len(a)) ** p + c * flip ** len(a)))\nassert len(found) == 1, found\nv = found.pop()\nassert v.denominator == 1\nprint(json.dumps({\"answer\": str(int(v))}))\n",
+  "revision_card": {
+    "front": "Gaps not equal in a series?",
+    "back": "Look at how the gaps change; the gaps often form their own simple series."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus depot ke token number",
+      "stem": "Ek bus depot subah is kram me token number deta hai: 7, 12, 19, 28, 39, ... Agla number kaunsa hai?",
+      "options": [
+        "52",
+        "50",
+        "51",
+        "54"
+      ],
+      "explanation": "### Samjho\nNumbers badh rahe hain, aur har badhat pichhli se badi hai.\n\n### Plan\nPadosi numbers ke beech ke gaps likho aur gaps me rule dhoondo.\n\n### Hal\n1. Gaps: 5, 7, 9, 11.\n2. Gaps 2 se badhte hain, to agla gap 13 hai.\n3. Agla number: 39 + 13 = **52**.\n\n### Jaancho\n50 me gap 11 dohraya gaya, jabki gap kabhi same nahi rehta. 51 me gap sirf 1 badha, jabki har pichhla step 2 ka tha. 54 me 15 liya, jo agle ke baad wala gap hota.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "aakhri gap 11 hi dobara jod diya"
+        },
+        {
+          "option": 2,
+          "mistake": "gap ko 2 ke bajay 1 badhakar 12 joda"
+        },
+        {
+          "option": 3,
+          "mistake": "gaps ka ek step chhodkar 15 joda"
+        }
+      ],
+      "revision_card": {
+        "front": "Series me gaps barabar nahi?",
+        "back": "Dekho gaps kaise badalte hain; gaps aksar apni ek seedhi series banate hain."
+      }
+    }
+  }
+}
