@@ -36,7 +36,7 @@ Pehle `x + y` se total nikaalo. Phir line 1 output format ke kram me print karo:
 
 ## Code likho
 
-Input padho, `main` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

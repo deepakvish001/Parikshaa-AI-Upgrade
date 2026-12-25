@@ -36,7 +36,7 @@ Line 1 me teeno values dash aur slash ke saath bina space ke print karo. Line 2 
 
 ## Code likho
 
-Input padho, `print` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

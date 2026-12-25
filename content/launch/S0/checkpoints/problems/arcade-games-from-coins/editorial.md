@@ -36,7 +36,7 @@ The number of full games is the whole-number division of coins by price. In Pyth
 
 ## Writing The Solution
 
-Read the input, call `main`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

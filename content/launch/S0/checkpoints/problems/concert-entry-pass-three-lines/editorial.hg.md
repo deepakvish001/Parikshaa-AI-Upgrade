@@ -37,7 +37,7 @@ Har line ke liye ek print lagao. Fixed words quotes ke andar rahte hain. Variabl
 
 ## Code likho
 
-Input padho, `main` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

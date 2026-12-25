@@ -37,7 +37,7 @@ Har notebook ke liye daam ek baar jod sakte ho. Total sahi aata hai, par ek mult
 
 ## Code likho
 
-Input padho, `print` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

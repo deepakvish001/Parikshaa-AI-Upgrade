@@ -37,7 +37,7 @@ Multiply `p` by `q` and keep it in `total`. The change is `m - total`. Then prin
 
 ## Writing The Solution
 
-Read the input, call `print`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

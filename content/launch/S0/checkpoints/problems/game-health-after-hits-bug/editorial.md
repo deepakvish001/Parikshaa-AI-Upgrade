@@ -35,7 +35,7 @@ The total damage is `hits * damage`, and the health left is `health - hits * dam
 
 ## Writing The Solution
 
-Read the input, call `main`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

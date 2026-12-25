@@ -37,7 +37,7 @@ Read the output and the format side by side. First delete the line that prints D
 
 ## Writing The Solution
 
-Read the input, call `main`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

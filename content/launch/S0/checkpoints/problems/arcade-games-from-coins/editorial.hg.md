@@ -36,7 +36,7 @@ Poore games coins ka price se whole-number division hai. Python me `//` lagao. C
 
 ## Code likho
 
-Input padho, `main` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

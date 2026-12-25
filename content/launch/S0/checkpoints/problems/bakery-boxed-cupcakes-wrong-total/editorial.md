@@ -35,7 +35,7 @@ The starter multiplies before it adds, so only `b` is taken `n` times. Put brack
 
 ## Writing The Solution
 
-Read the input, call `print`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

@@ -35,7 +35,7 @@ Har absent student ko ek baar hatana hai. To `total` me se `boys` aur phir `girl
 
 ## Code likho
 
-Input padho, `print` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

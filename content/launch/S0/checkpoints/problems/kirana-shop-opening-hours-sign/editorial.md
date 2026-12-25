@@ -36,7 +36,7 @@ Print the first line with each time followed at once by `:00`. Then take the ope
 
 ## Writing The Solution
 
-Read the input, call `print`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

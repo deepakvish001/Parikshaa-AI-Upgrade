@@ -37,7 +37,7 @@ Look at the sample and mark what never changes. Type that text exactly. Put `cit
 
 ## Writing The Solution
 
-Read the input, call `print`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

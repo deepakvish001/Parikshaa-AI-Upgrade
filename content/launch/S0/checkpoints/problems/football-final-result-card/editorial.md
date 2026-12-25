@@ -36,7 +36,7 @@ First find the total with `x + y`. Then print line 1 in the order of the output 
 
 ## Writing The Solution
 
-Read the input, call `main`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

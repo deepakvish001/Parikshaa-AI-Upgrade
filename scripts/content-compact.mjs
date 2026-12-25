@@ -265,11 +265,13 @@ const list = (text) => (text ?? "").split(",").map((x) => x.trim()).filter(Boole
 const number = (text, where) => (/^-?\d+$/.test(text) ? Number(text) : /^-?\d+(\.\d+)?e\d+$/i.test(text) ? Number(text) : bad(`${where}: ${text} is not a number (write 100000 or 1e5)`));
 
 const EDITORIAL = {
-  en: { h: ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"], why: "**Why this example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Make one \`${fn}\`, run the operations of the input on it in order, and print each answer.` : `Read the input, call \`${fn}\`, and print what it returns.`), cost: (t, s) => `The time complexity is ${t} and the extra space is ${s}.`, slow: "Common mistake:" },
-  hg: { h: ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"], why: "**Kyun ye example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Ek \`${fn}\` banao, input ke operations kram se us par chalao, aur har jawab print karo.` : `Input padho, \`${fn}\` ko call karo, aur jo wo lautaye use print karo.`), cost: (t, s) => `Time complexity ${t} hai aur extra space ${s} hai.`, slow: "Aam galti:" },
+  en: { h: ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"], why: "**Why this example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Make one \`${fn}\`, run the operations of the input on it in order, and print each answer.` : `Read the input, call \`${fn}\`, and print what it returns.`), cost: (t, s) => `The time complexity is ${t} and the extra space is ${s}.`, slow: "Common mistake:", read: "The input is already read for you. Write the rest in place of the comment.", unread: "Read the input, work out the answer, and print it." },
+  hg: { h: ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"], why: "**Kyun ye example?**", write: (fn) => (/^[A-Z]/.test(fn) ? `Ek \`${fn}\` banao, input ke operations kram se us par chalao, aur har jawab print karo.` : `Input padho, \`${fn}\` ko call karo, aur jo wo lautaye use print karo.`), cost: (t, s) => `Time complexity ${t} hai aur extra space ${s} hai.`, slow: "Aam galti:", read: "Input pehle se padha hua hai. Baaki program comment ki jagah likho.", unread: "Input padho, jawab nikalo, aur print karo." },
 };
 
-function editorial(lang, e, { fn, sample, cost, visual }) {
+function editorial(lang, e, { fn, starter, sample, cost, visual }) {
+  // A program with no function of its own (stage S0 and the like): there is nothing to call.
+  const plain = fn === "main" || fn === "print" ? (/\binput\(|sys\.stdin/.test(starter) ? "read" : "unread") : null;
   const w = EDITORIAL[lang];
   const need = (k) => e[k] ?? bad(`editorial.${lang}: no "${k}:"`);
   const inn = lines(sample.input);
@@ -310,7 +312,7 @@ ${need("optimal")}
 
 ## ${w.h[3]}
 
-${w.write(fn)}
+${(plain === null ? w.write(fn) : w[plain])}
 
 [[code-tabs]]
 
@@ -571,8 +573,8 @@ export function make(text, place, { runSamples = true } = {}) {
   const cost = { time: optimal.time, space: optimal.space };
   files["statement.md"] = block(one("statement.en"));
   files["statement.hg.md"] = block(one("statement.hg"));
-  files["editorial.md"] = editorial("en", keyed(one("editorial.en"), "editorial.en"), { fn: meta.fn, sample: samples[0], cost, visual: visual.id });
-  files["editorial.hg.md"] = editorial("hg", keyed(one("editorial.hg"), "editorial.hg"), { fn: meta.fn, sample: samples[0], cost, visual: visual.id });
+  files["editorial.md"] = editorial("en", keyed(one("editorial.en"), "editorial.en"), { fn: meta.fn, starter: files["starters/starter.py"], sample: samples[0], cost, visual: visual.id });
+  files["editorial.hg.md"] = editorial("hg", keyed(one("editorial.hg"), "editorial.hg"), { fn: meta.fn, starter: files["starters/starter.py"], sample: samples[0], cost, visual: visual.id });
 
   const times = Object.fromEntries(LANGS.map((l) => [l, Math.min(10_000, Math.round(LIMITS[l] * Number(meta.time ?? 1)))]));
   const constraints = one("constraints");

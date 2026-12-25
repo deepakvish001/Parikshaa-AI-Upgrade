@@ -35,7 +35,7 @@ A minute always has 60 seconds. So compute `m * 60 + s` and keep it in a variabl
 
 ## Writing The Solution
 
-Read the input, call `main`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

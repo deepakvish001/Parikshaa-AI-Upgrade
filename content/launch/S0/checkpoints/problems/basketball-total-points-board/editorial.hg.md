@@ -35,7 +35,7 @@ Ek tarah ka har basket hamesha utne hi points deta hai. To us tarah ke points gi
 
 ## Code likho
 
-Input padho, `main` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

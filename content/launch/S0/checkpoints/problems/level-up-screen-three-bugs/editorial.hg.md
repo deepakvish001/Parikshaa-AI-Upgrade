@@ -37,7 +37,7 @@ Output aur format ko saath saath padho. Pehle DEBUG print karne wali line hatao,
 
 ## Code likho
 
-Input padho, `main` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 

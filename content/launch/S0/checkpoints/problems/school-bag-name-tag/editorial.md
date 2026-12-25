@@ -36,7 +36,7 @@ Print line 1 by placing the three values with a dash and a slash between them an
 
 ## Writing The Solution
 
-Read the input, call `print`, and print what it returns.
+The input is already read for you. Write the rest in place of the comment.
 
 [[code-tabs]]
 

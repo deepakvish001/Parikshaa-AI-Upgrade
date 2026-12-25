@@ -36,7 +36,7 @@ Har output line ek print hai. Variables bina quotes ke lo aur separators quoted 
 
 ## Code likho
 
-Input padho, `main` ko call karo, aur jo wo lautaye use print karo.
+Input pehle se padha hua hai. Baaki program comment ki jagah likho.
 
 [[code-tabs]]
 
