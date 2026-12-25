@@ -1,0 +1,23 @@
+import sys
+
+
+def coach_count(L, R, c):
+    # c is 'R', 'G' or 'B'. Return how many of coaches L..R have colour c.
+    want = "RGB".index(c)
+
+    def upto(m):
+        total = m // 3
+        for p in range(m - m % 3, m):
+            total += p % 3 == want
+        return total
+
+    return upto(R) - upto(L - 1)
+
+
+def main():
+    data = sys.stdin.read().split()
+    for k in range(int(data[0])):
+        print(coach_count(int(data[1 + 3 * k]), int(data[2 + 3 * k]), data[3 + 3 * k]))
+
+
+main()
