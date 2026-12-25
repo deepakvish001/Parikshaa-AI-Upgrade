@@ -1,0 +1,3 @@
+A film set has a scene board, a table of scenes. Every scene is a tuple `(number, place, cast, minutes)`. When the director taps a column header, the whole board is sorted by that column, **up** (smallest first) or **down** (largest first). Scenes that are equal in that column **keep the order they had just before the tap**, in both directions.
+
+**Write the function `click_sort(scenes, clicks)`.** `scenes` is the board at the start and `clicks` is a list of pairs `(column, direction)` in the order they were tapped. Return a list of the scene numbers in the final order. The column is `place`, `cast` or `minutes`, the direction is `up` or `down`.
