@@ -1,0 +1,643 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mess-queue-tables-without-wing-repeats",
+  "version": 1,
+  "title": "Seating the mess queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "dp",
+      "two-pointers",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "prefix-sum-dp",
+      "sliding-left-bound"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess seating story with our own numbers and tests; counting the ways to cut a line into blocks, with a rule of distinct values and a least block length, uses classic prefix-sum counting.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `w[1], ..., w[n]`, the wings in queue order.",
+  "output_format": "Print one integer: the number of seating plans modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ w[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no allowed plan exists, for example with one student, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-can-go-back.py"
+      },
+      "expect": "WA",
+      "why": "Moves the left end to the last place of the newest wing only, so an older repeat inside the table is forgotten."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-difference.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts two sums taken modulo and does not add the modulus back, so the count can turn negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lone-diner.py"
+      },
+      "expect": "WA",
+      "why": "Lets a table hold one student."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-add-the-range-slowly.py"
+      },
+      "expect": "TLE",
+      "why": "Adds the whole range of starting places one by one, which is about 5 billion steps when all wings differ."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 2 3 4 1\n",
+          "expected": "2\n",
+          "explanation": "The plans are (1 2)(3 4 1) and (1 2 3)(4 1). One table with all five is not allowed, because wing 1 appears twice."
+        },
+        {
+          "input": "2\n5 5\n",
+          "expected": "0\n",
+          "explanation": "The two students share a wing, so they cannot sit together, and nobody may sit alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n",
+          "note": "one student"
+        },
+        {
+          "input": "2\n1 2\n",
+          "note": "two students from two wings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2 3\n",
+          "note": "three students: only one table of three"
+        },
+        {
+          "input": "4\n4 3 2 1\n",
+          "note": "four different wings"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 1 3 4 2\n",
+          "note": "the repeat of an older wing limits a later table"
+        },
+        {
+          "input": "6\n1 2 3 3 1 4\n",
+          "note": "the newest wing was seen before the current left end"
+        },
+        {
+          "input": "6\n9 9 9 9 9 9\n",
+          "note": "same wing everywhere"
+        },
+        {
+          "input": "8\n1 2 1 2 1 2 1 2\n",
+          "note": "alternating two wings"
+        },
+        {
+          "input": "5\n1000000000 999999999 1000000000 999999999 1\n",
+          "note": "the largest wing numbers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "24\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24\n",
+          "note": "all wings different: the most plans for this length"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "random"
+        ],
+        [
+          2,
+          5,
+          3,
+          "random"
+        ],
+        [
+          3,
+          6,
+          4,
+          "random"
+        ],
+        [
+          4,
+          7,
+          5,
+          "random"
+        ],
+        [
+          5,
+          8,
+          8,
+          "distinct"
+        ],
+        [
+          6,
+          9,
+          4,
+          "cycle"
+        ],
+        [
+          7,
+          10,
+          6,
+          "random"
+        ],
+        [
+          8,
+          11,
+          3,
+          "cycle"
+        ],
+        [
+          9,
+          12,
+          9,
+          "random"
+        ],
+        [
+          10,
+          12,
+          3,
+          "latetwin"
+        ],
+        [
+          11,
+          13,
+          13,
+          "distinct"
+        ],
+        [
+          12,
+          14,
+          6,
+          "latetwin"
+        ],
+        [
+          13,
+          14,
+          10,
+          "random"
+        ],
+        [
+          14,
+          15,
+          5,
+          "huge"
+        ],
+        [
+          15,
+          16,
+          16,
+          "distinct"
+        ],
+        [
+          16,
+          16,
+          7,
+          "cycle"
+        ],
+        [
+          17,
+          10,
+          1,
+          "same"
+        ],
+        [
+          18,
+          14,
+          7,
+          "pairs"
+        ],
+        [
+          19,
+          16,
+          40,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          300,
+          "random"
+        ],
+        [
+          22,
+          100000,
+          1000000000,
+          "random"
+        ],
+        [
+          23,
+          100000,
+          1000,
+          "latetwin"
+        ],
+        [
+          24,
+          100000,
+          5,
+          "cycle"
+        ],
+        [
+          25,
+          100000,
+          100000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          1,
+          "distinct"
+        ],
+        [
+          32,
+          99999,
+          1,
+          "distinct"
+        ],
+        [
+          33,
+          100000,
+          50000,
+          "cycle"
+        ],
+        [
+          34,
+          100000,
+          2,
+          "cycle"
+        ],
+        [
+          35,
+          100000,
+          30000,
+          "huge"
+        ],
+        [
+          36,
+          100000,
+          1,
+          "pairs"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the last table. Which places in the queue can it start from?",
+    "Those starting places form one unbroken range, and its left end only moves forward as the queue grows.",
+    "Keep the left end with the last seen place of every wing, and keep running sums of your table so that a whole range is added in one step."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every length for the first table, check that its wings differ, and do the same for the rest of the queue."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "plans[i] adds plans[j] over one range of j, whose left end comes from the last place of each wing; prefix sums add the range at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mess-queue-tables-without-wing-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each prefix the program finds the range of places where the last table may start and adds their plans, ending with 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "wing",
+          "left",
+          "plans",
+          "w",
+          "before"
+        ],
+        "steps": {
+          "seat": {
+            "caption": "First {i} students: the last table may start after place {left} at the earliest and needs 2 students, so there are {plans} plans.",
+            "focus": {
+              "layer": "before",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "wings in queue order",
+            "value": "w"
+          },
+          {
+            "id": "before",
+            "layer": "array",
+            "label": "before[k] = plans for the first 0..k-1 students, added up",
+            "value": "before"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "wing",
+              "left",
+              "plans"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the ways to cut a line into blocks of distinct values, each at least 2 long.",
+    "back": "left = max over values of the previous place (never moves back). plans[i] = plans[left] + ... + plans[i-2], taken from prefix sums. O(n). Add the modulus after subtracting."
+  },
+  "related": [
+    "bangle-string-two-run-limits",
+    "container-max-water",
+    "dosa-tawa-batches-gas",
+    "count-triplets-below"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ki line ko tables par bithana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `w[1], ..., w[n]` hain: line ke order me wings.",
+      "output_format": "Ek integer print karo: seating plans ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ w[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi allowed plan nahi hai, jaise ek hi student ho, to 0 print karo."
+      },
+      "hints": [
+        "Aakhri table ko dekho. Wo line me kin jagahon se shuru ho sakti hai?",
+        "Wo shuru wali jagahein ek lagataar range banati hain, aur line badhne par uska left end sirf aage jaata hai.",
+        "Har wing ki aakhri jagah se left end sambhalo, aur apni table ke running sums rakho taaki poori range ek step me jud jaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehli table ki har length try karo, check karo ki uski wings alag hain, aur baaki line ke saath bhi yahi karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "plans[i] j ki ek range par plans[j] jodta hai, jiska left end har wing ki aakhri jagah se aata hai; prefix sums se range ek baar me judti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plans hain (1 2)(3 4 1) aur (1 2 3)(4 1). Paanchon ki ek table allowed nahi, kyunki wing 1 do baar hai."
+            },
+            {
+              "explanation": "Dono students ek hi wing ke hain, to saath nahi baith sakte, aur koi akela nahi baith sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mess-queue-tables-without-wing-run",
+          "alt": "Pehla sample. Har prefix ke liye program aakhri table ke shuru hone ki range nikaalta hai aur unke plans jodta hai, ant me 2 aata hai.",
+          "data": {
+            "steps": {
+              "seat": {
+                "caption": "Pehle {i} students: aakhri table jagah {left} ke baad se hi shuru ho sakti hai aur 2 students chahiye, to {plans} plans hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line ko alag values wale blocks me kaatne ke tareeke gino, har block kam se kam 2 lamba.",
+        "back": "left = values ki pichhli jagah ka max (peeche nahi jaata). plans[i] = plans[left] + ... + plans[i-2], prefix sums se. O(n). Ghatane ke baad modulus jodo."
+      }
+    }
+  }
+}
