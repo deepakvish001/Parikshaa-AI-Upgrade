@@ -4,8 +4,31 @@ import sys
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
+# Args: seed r c p kind. p is the share of buildings for rand, and the block size for blocks.
+#   spiral  one long inward corridor, so the path is very long
+#   blocks  square city blocks with one-wide streets: a left turn costs a loop round a block
+#   zigzag  a snake corridor whose bends go both ways, so it needs a left turn
+#   ring    only the border road and a few cross streets
 r, c, p, kind = A[1], A[2], A[3], A[4]
-if kind == "spiral":
+if kind in ("blocks", "zigzag", "ring"):
+    if kind == "blocks":
+        g = [["." if i % (p + 1) == 0 or j % (p + 1) == 0 else "#" for j in range(c)] for i in range(r)]
+    elif kind == "zigzag":
+        g = [["." if i % 2 == 0 or j == (c - 1 if i % 4 == 1 else 0) else "#" for j in range(c)]
+             for i in range(r)]
+    else:
+        cross = set(rng.sample(range(2, c - 2), 4))
+        g = [["." if i in (0, r - 1) or j in (0, c - 1) or j in cross else "#" for j in range(c)]
+             for i in range(r)]
+    road = [(i, j) for i in range(r) for j in range(c) if g[i][j] == "."]
+    if kind == "zigzag":
+        start, door = road[0], road[-1]
+    else:
+        start = rng.choice(road[len(road) // 2:])
+        door = rng.choice(road[:len(road) // 4])
+    g[start[0]][start[1]] = "S"
+    g[door[0]][door[1]] = "D"
+elif kind == "spiral":
     g = [["#"] * c for _ in range(r)]
     move = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     i, j, d = 0, 0, 1
