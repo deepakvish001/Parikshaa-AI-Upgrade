@@ -1,0 +1,379 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-village-tank-best-line",
+  "version": 1,
+  "title": "The best line through the tank readings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "numpy",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "least-squares",
+      "line-fitting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own village water tank story and tests; the classic idea of fitting a straight line by least squares.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `m`, then `m` lines with `h` and `y`.",
+  "output_format": "One line for every case: slope, start and total, each with 8 digits after the point. Small rounding differences are accepted.",
+  "constraints": "- `1 ≤ t ≤ 30`\n- `2 ≤ m ≤ 500`, the sum of `m` is at most `5000`\n- `0 ≤ h ≤ 100`\n- `0 ≤ y ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least two readings at different hours.",
+    "floating": "An answer is right if it is within 0.000001 of the true value."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-through-zero.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the column of ones, so the line is forced to start at 0 litres."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-and-last.py"
+      },
+      "expect": "WA",
+      "why": "Joins only the earliest and the latest reading and ignores all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swapped-fit.py"
+      },
+      "expect": "WA",
+      "why": "Fits hours from litres and turns that line around, which is a different line when the points scatter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n0 0\n1 3\n2 6\n",
+          "expected": "3.00000000 0.00000000 0.00000000\n",
+          "explanation": "All three readings lie on the line with slope 3 starting at 0, so the total is 0."
+        },
+        {
+          "input": "1\n3\n0 0\n1 3\n2 0\n",
+          "expected": "0.00000000 1.00000000 6.00000000\n",
+          "explanation": "The best line is flat at 1 litre. The differences are -1, 2 and -1, and their squares add to 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n1 5\n3 9\n",
+          "note": "two readings, the line passes through both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 1000\n100 0\n0 1000\n100 0\n",
+          "note": "the far ends of hours and litres"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1 7\n2 7\n3 7\n9 7\n",
+          "note": "every level is the same"
+        },
+        {
+          "input": "1\n4\n5 10\n5 20\n5 30\n6 50\n",
+          "note": "many readings at one hour"
+        },
+        {
+          "input": "1\n5\n0 100\n10 80\n20 65\n30 30\n40 5\n",
+          "note": "the level falls"
+        },
+        {
+          "input": "1\n5\n0 10\n1 90\n2 95\n3 80\n4 10\n",
+          "note": "first and last agree but the middle does not"
+        },
+        {
+          "input": "3\n2\n0 0\n100 1000\n3\n2 1\n4 2\n6 5\n3\n0 50\n50 0\n100 50\n",
+          "note": "several cases"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          6,
+          "noisy"
+        ],
+        [
+          2,
+          5,
+          3,
+          8,
+          "wild"
+        ],
+        [
+          3,
+          5,
+          2,
+          6,
+          "two"
+        ],
+        [
+          4,
+          5,
+          2,
+          5,
+          "exact"
+        ],
+        [
+          5,
+          5,
+          4,
+          10,
+          "wild"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          500,
+          500,
+          "noisy"
+        ],
+        [
+          12,
+          30,
+          100,
+          160,
+          "wild"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          500,
+          500,
+          "wild"
+        ],
+        [
+          22,
+          30,
+          3,
+          100,
+          "noisy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "There are more readings than unknowns, so no line passes through all of them.",
+    "Put the unknowns in a matrix form: one column of hours and one column of ones.",
+    "`np.linalg.lstsq(X, y, rcond=None)` gives the two numbers; compute the total from them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m) per case",
+      "space": "O(m)",
+      "summary": "Use the school formulas for slope and start with exact fractions, then add the squared errors."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per case",
+      "space": "O(m)",
+      "summary": "Build a matrix with the hours and a column of ones, call np.linalg.lstsq, then sum the squared residuals."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you fit a line when there are more points than unknowns?",
+    "back": "np.linalg.lstsq on a matrix whose columns are x and ones; it minimises the sum of squared errors."
+  },
+  "related": [
+    "np-stock-bottles-for-orders",
+    "np-stage-light-preset-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tank readings ki sabse achhi line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti. Har case mein `m` ki line, phir `m` lines `h` aur `y` ke saath.",
+      "output_format": "Har case ke liye ek line: slope, start aur total, har ek point ke baad 8 digits ke saath. Chhota rounding antar chalta hai.",
+      "constraints": "- `1 ≤ t ≤ 30`\n- `2 ≤ m ≤ 500`, the sum of `m` is at most `5000`\n- `0 ≤ h ≤ 100`\n- `0 ≤ y ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Alag hours par kam se kam do readings hamesha hoti hain.",
+        "floating": "Answer sahi maana jaata hai agar true value se 0.000001 ke andar ho."
+      },
+      "hints": [
+        "Unknowns se readings zyada hain, isliye koi line sabse hokar nahi jaati.",
+        "Unknowns ko matrix form mein rakho: ek column hours ka aur ek column ones ka.",
+        "`np.linalg.lstsq(X, y, rcond=None)` dono numbers deta hai; total unse nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Exact fractions ke saath slope aur start ke school formulas lagao, phir squared errors jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hours aur ones ke column wali matrix banao, np.linalg.lstsq chalao, phir squared residuals jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno readings slope 3 wali line par hain jo 0 se shuru hoti hai, isliye total 0."
+            },
+            {
+              "explanation": "Best line 1 litre par flat hai. Farak -1, 2 aur -1 hain, unke squares ka jod 6."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Unknowns se zyada points hon to line kaise fit karte ho?",
+        "back": "x aur ones ke columns wali matrix par np.linalg.lstsq; ye squared errors ka jod sabse chhota karta hai."
+      }
+    }
+  }
+}
