@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-hospital-form-empty-fields",
+  "version": 1,
+  "title": "The form with blank boxes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "c-strings",
+      "parsing"
+    ],
+    "patterns": [
+      "split-in-place",
+      "strchr"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of splitting a record while keeping empty fields.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds one form between `<` and `>`. `main` removes these two marks before it calls you.",
+  "output_format": "For every form one line: the number of fields, a space, then every field between `[` and `]`, with nothing between them.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- all lines together hold at most `200000` characters between the marks\n- a form holds letters, digits, spaces and `|`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one form, and every form has at least one field."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-uses-strtok.c"
+      },
+      "expect": "WA",
+      "why": "strtok treats bars side by side as one, so blank boxes disappear."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-drops-blank-last.c"
+      },
+      "expect": "WA",
+      "why": "Stores the last field only when it is not empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-walks-from-the-start.c"
+      },
+      "expect": "TLE",
+      "why": "Looks for every field again from the start of the line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n<Ravi|34|Ward B>\n",
+          "expected": "3 [Ravi][34][Ward B]\n",
+          "explanation": "Two bars, three fields."
+        },
+        {
+          "input": "2\n<Meena||Ward A|>\n<|>\n",
+          "expected": "4 [Meena][][Ward A][]\n2 [][]\n",
+          "explanation": "In the first form the second and the last box are blank. A single bar has a blank field on both sides."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n<>\n",
+          "note": "empty form"
+        },
+        {
+          "input": "1\n<a>\n",
+          "note": "one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n<||||||||||>\n",
+          "note": "the largest number of forms is not needed, only bars"
+        },
+        {
+          "input": "1\n<abcdefghijklmnopqrstuvwxyz0123456789>\n",
+          "note": "one long field and no bar"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n<|x|y>\n",
+          "note": "blank first box"
+        },
+        {
+          "input": "1\n<x|y|>\n",
+          "note": "blank last box"
+        },
+        {
+          "input": "1\n<a||||b>\n",
+          "note": "many blanks in the middle"
+        },
+        {
+          "input": "1\n< | |  >\n",
+          "note": "spaces are not blank"
+        },
+        {
+          "input": "3\n<a|b>\n<>\n<|c>\n",
+          "note": "several forms, with an empty one between"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n<|>\n<||>\n<|||>\n",
+          "note": "every field empty on every line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          16,
+          "mix"
+        ],
+        [
+          5,
+          1,
+          1,
+          "bars"
+        ],
+        [
+          6,
+          2,
+          6,
+          "bars"
+        ],
+        [
+          7,
+          3,
+          9,
+          "ends"
+        ],
+        [
+          8,
+          2,
+          12,
+          "full"
+        ],
+        [
+          9,
+          2,
+          9,
+          "one"
+        ],
+        [
+          10,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          18,
+          "mix"
+        ],
+        [
+          12,
+          1,
+          12,
+          "ends"
+        ],
+        [
+          13,
+          3,
+          15,
+          "full"
+        ],
+        [
+          14,
+          4,
+          4,
+          "bars"
+        ],
+        [
+          15,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          7,
+          35,
+          "mix"
+        ],
+        [
+          17,
+          8,
+          24,
+          "ends"
+        ],
+        [
+          18,
+          5,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          200000,
+          "mix"
+        ],
+        [
+          23,
+          500,
+          200000,
+          "full"
+        ],
+        [
+          24,
+          1000,
+          100000,
+          "ends"
+        ],
+        [
+          25,
+          10,
+          200000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          200000,
+          "bars"
+        ],
+        [
+          32,
+          1,
+          199999,
+          "bars"
+        ],
+        [
+          33,
+          2,
+          200000,
+          "bars"
+        ],
+        [
+          34,
+          1,
+          200000,
+          "ends"
+        ],
+        [
+          35,
+          1,
+          200000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two bars side by side mean a field of length zero between them. Does your tool report it?",
+    "Find the next bar with `strchr`, starting from where the current field starts.",
+    "Write `'\\0'` on the bar, store the start, move the start one past the bar; after the loop one last field is still left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length * fields)",
+      "space": "O(1)",
+      "summary": "For each field number, walk from the start of the line and count bars until that field begins."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length)",
+      "space": "O(1)",
+      "summary": "One pass: each search for a bar starts where the last one ended, so every character is looked at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is strtok the wrong tool when a record may have empty fields?",
+    "back": "It treats separators side by side as one and skips them at the ends; find each separator with `strchr` instead."
+  },
+  "related": [
+    "c-ration-record-split-tokens",
+    "c-post-office-command-parser",
+    "c-email-at-sign-finder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khaali dabbon wala form",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek mein `<` aur `>` ke beech ek form hai. `main` tumhe call karne se pehle ye do nishaan hata deta hai.",
+      "output_format": "Har form ke liye ek line: fields ki ginti, ek space, phir har field `[` aur `]` ke beech, unke beech mein kuch nahi.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- saari lines mein marks ke beech kul `200000` tak characters hain\n- form mein letters, digits, spaces aur `|` hote hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek form hamesha hota hai, aur har form mein kam se kam ek field hota hai."
+      },
+      "hints": [
+        "Do bars saath saath hon to unke beech zero length ka field hai. Kya tumhara tool use batata hai?",
+        "Jahan current field shuru hota hai wahan se `strchr` se agla bar dhoondo.",
+        "Bar par `'\\0'` likho, start store karo, start ko bar ke ek aage le jao; loop ke baad ek aakhri field abhi bacha hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field number ke liye line ke shuru se chalo aur us field ke shuru hone tak bars gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi pass: bar ki har search wahan se shuru hoti hai jahan pichhli khatam hui, isliye har character ek baar dekha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do bars, teen fields."
+            },
+            {
+              "explanation": "Pehle form mein doosra aur aakhri box khaali hai. Akele bar ke dono taraf khaali field hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Record mein khaali fields ho sakte hon to strtok galat tool kyun hai?",
+        "back": "Wo saath saath wale separators ko ek maanta hai aur kinaron wale chhod deta hai; har separator `strchr` se dhoondo."
+      }
+    }
+  }
+}
