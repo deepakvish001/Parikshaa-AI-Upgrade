@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-attendance-append-ordered-crash",
+  "version": 1,
+  "title": "A crash after an append in ext4",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "file-systems-and-disks",
+  "tags": {
+    "topics": [
+      "file-systems-and-disks"
+    ],
+    "patterns": [
+      "journaling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "On ext4 mounted with `data=ordered`, a program appends 1 MiB to a file, needing newly allocated blocks. It does not call `fsync`, and the power fails a little later. The disk honours cache flushes. After journal recovery, which result should **not** be seen?",
+  "options": [
+    "The old size, with the whole appended data missing",
+    "The new size, with all the appended data correct",
+    "Only part of the appended data, with a size that matches it",
+    "The new size, with another file's old data in the added part"
+  ],
+  "correct": 3,
+  "explanation": "In `data=ordered` mode only **metadata** goes into the journal, but the data blocks are written to their place **before** the metadata that points to them is committed. So a recovered inode should not expose newly allocated blocks whose contents were never written, which could hold another file's old data. That can happen with `data=writeback`.\n\nWithout `fsync` nothing is promised about how much of the append survived. It may all be lost, it may all be there because writeback had already run, or the end of it may be missing. Journaling keeps the file system consistent; it does not make your last writes durable.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a successful write call already makes the data durable"
+    },
+    {
+      "option": 1,
+      "mistake": "thought nothing can reach the disk without fsync"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the journal makes a program's whole append atomic"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "What does ext4 data=ordered promise?",
+    "back": "Data is written before the metadata commit; it is not a substitute for fsync."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "ext4 me append ke baad crash",
+      "stem": "`data=ordered` se mount hue ext4 par ek program file me 1 MiB append karta hai, jiske liye naye blocks allocate hote hain. Wo `fsync` call nahi karta, aur thodi der baad bijli chali jaati hai. Disk cache flushes ko maanti hai. Journal recovery ke baad kaunsa nateeja **nahi** dikhna chahiye?",
+      "options": [
+        "Purana size, aur append kiya poora data gayab",
+        "Naya size, aur append kiya poora data sahi",
+        "Append kiye data ka sirf ek hissa, aur size usi ke barabar",
+        "Naya size, aur jode gaye hisse me kisi aur file ka purana data"
+      ],
+      "explanation": "`data=ordered` mode me journal me sirf **metadata** jaata hai, par data blocks apni jagah par us metadata ke commit se **pehle** likhe jaate hain jo unhe point karta hai. Isliye recover hua inode aise naye blocks nahi dikhana chahiye jinme kuch likha hi nahi gaya, jinme kisi aur file ka purana data ho sakta hai. Ye `data=writeback` me ho sakta hai.\n\n`fsync` ke bina ye koi vaada nahi ki append ka kitna hissa bacha. Poora kho sakta hai, writeback pehle chal chuka ho to poora mil sakta hai, ya uska aakhri hissa gayab ho sakta hai. Journaling file system ko consistent rakhta hai; aapke aakhri writes ko durable nahi banata.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki safal write call se data durable ho jaata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki fsync ke bina kuch disk tak nahi pahunchta"
+        },
+        {
+          "option": 2,
+          "mistake": "socha journal program ka poora append atomic bana deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "ext4 data=ordered kya vaada karta hai?",
+        "back": "Data metadata commit se pehle likha jaata hai; ye fsync ki jagah nahi leta."
+      }
+    }
+  }
+}
