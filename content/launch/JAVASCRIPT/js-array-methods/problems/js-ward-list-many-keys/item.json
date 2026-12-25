@@ -1,0 +1,497 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-ward-list-many-keys",
+  "version": 1,
+  "title": "The ward call list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "array-methods",
+      "sorting"
+    ],
+    "patterns": [
+      "stable-sort",
+      "comparator",
+      "multi-key-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a stable sort by several keys that leaves the input alone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each `name ward urgency age`. The next line holds `q`. Then `q` lines follow, each starting with `k`, the number of pairs, followed by `k` times a field and a direction.",
+  "output_format": "For every query one line with the names in the returned order. After them one more line with the names in the array `patients` as it is at the end.",
+  "constraints": "- `1 ≤ n ≤ 200`\n- `1 ≤ q ≤ 200`\n- `0 ≤ k ≤ 4`, the fields of one query are different\n- `1 ≤ urgency ≤ 100`, `0 ≤ age ≤ 120`\n- all names are different, `1` to `8` characters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one patient and one query, so no line is empty.",
+    "ties": "Patients equal in every given field keep their arrival order."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-input.js"
+      },
+      "expect": "WA",
+      "why": "sort is called on the caller's array, so later queries and the last line see a changed array."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-reverse-for-desc.js"
+      },
+      "expect": "WA",
+      "why": "sorting ascending and reversing for desc turns the arrival order of equal patients around."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-numbers-as-text.js"
+      },
+      "expect": "WA",
+      "why": "every value is turned into a string, so the number 9 comes after the number 10."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nravi eye 2 40\nmeena ent 9 9\nasha eye 9 70\n2\n1 urgency desc\n2 ward asc age asc\n",
+          "expected": "meena asha ravi\nmeena ravi asha\nravi meena asha\n",
+          "explanation": "Query 1: `meena` and `asha` both have urgency 9, so they stay in arrival order before `ravi`. Query 2: `ent` comes before `eye`; inside `eye` the age 40 comes before 70. The last line is the arrival order."
+        },
+        {
+          "input": "3\nom bone 10 10\nira bone 9 8\njai bone 10 9\n2\n0\n2 urgency asc age desc\n",
+          "expected": "om ira jai\nira om jai\nom ira jai\n",
+          "explanation": "With no pairs the arrival order comes back. Then 9 is less than 10 as a number, and among urgency 10 the older `om` comes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na eye 1 0\n1\n0\n",
+          "note": "one patient, no pairs"
+        },
+        {
+          "input": "1\nzed ent 100 120\n1\n4 name asc ward desc urgency asc age desc\n",
+          "note": "one patient, four pairs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na eye 100 9\nb eye 1 100\nc eye 9 120\nd eye 10 0\n2\n1 urgency asc\n1 age desc\n",
+          "note": "urgency and age at their limits, 9 against 100"
+        },
+        {
+          "input": "4\naaa eye 5 5\na eye 5 5\naa eye 5 5\nb eye 5 5\n2\n1 name asc\n1 name desc\n",
+          "note": "names that are prefixes of each other"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\np eye 3 3\nq eye 3 3\nr eye 3 3\ns eye 3 3\n2\n1 urgency desc\n3 ward desc urgency desc age desc\n",
+          "note": "everyone equal in desc order"
+        },
+        {
+          "input": "3\nc eye 2 2\na eye 3 3\nb eye 1 1\n3\n1 name asc\n0\n1 name asc\n",
+          "note": "same query twice after a different one"
+        },
+        {
+          "input": "4\na skin 2 50\nb eye 1 10\nc skin 1 20\nd eye 2 60\n2\n2 ward asc urgency desc\n2 urgency desc ward asc\n",
+          "note": "second key decides only inside ties"
+        },
+        {
+          "input": "3\na eye 5 30\nb eye 5 20\nc eye 5 25\n1\n3 ward asc urgency asc age asc\n",
+          "note": "third key needed"
+        },
+        {
+          "input": "5\ne ent 4 1\nd ent 7 2\nc ent 4 3\nb ent 7 4\na ent 4 5\n2\n1 urgency desc\n1 urgency asc\n",
+          "note": "descending keeps arrival order of ties"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na eye 3 1\nb eye 2 2\nc eye 1 3\n2\n1 urgency desc\n1 name asc\n",
+          "note": "the input is already in the wanted order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          6,
+          "desc"
+        ],
+        [
+          5,
+          5,
+          4,
+          "desc"
+        ],
+        [
+          6,
+          7,
+          5,
+          "same"
+        ],
+        [
+          7,
+          8,
+          5,
+          "same"
+        ],
+        [
+          8,
+          6,
+          4,
+          "wide"
+        ],
+        [
+          9,
+          8,
+          6,
+          "wide"
+        ],
+        [
+          10,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          5,
+          "desc"
+        ],
+        [
+          13,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          7,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          4,
+          "same"
+        ],
+        [
+          16,
+          6,
+          6,
+          "wide"
+        ],
+        [
+          17,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          9,
+          9,
+          "desc"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          200,
+          "wide"
+        ],
+        [
+          23,
+          200,
+          200,
+          "desc"
+        ],
+        [
+          24,
+          199,
+          200,
+          "mix"
+        ],
+        [
+          25,
+          200,
+          150,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          200,
+          "desc"
+        ],
+        [
+          32,
+          200,
+          200,
+          "same"
+        ],
+        [
+          33,
+          200,
+          200,
+          "same"
+        ],
+        [
+          34,
+          100,
+          200,
+          "desc"
+        ],
+        [
+          35,
+          200,
+          200,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The built-in `sort` changes the array it is called on. What can you call it on instead?",
+    "Copy first, then give `sort` one comparator that walks through the pairs until one of them differs.",
+    "For a pair, compare with `<` and `>`, flip the sign for `desc`, and return `0` only when no pair differs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n * k)",
+      "space": "O(n)",
+      "summary": "Build the answer by putting each patient, in arrival order, before the first one that must come after it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n * k)",
+      "space": "O(n)",
+      "summary": "Sort a copy with a comparator that returns the first non-zero difference; the built-in sort is stable, so full ties keep their order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you sort by several keys without changing the array you were given?",
+    "back": "Copy it, then sort with one comparator that returns at the first key that differs and `0` when none does."
+  },
+  "related": [
+    "js-film-set-own-array-methods",
+    "js-train-board-chain-steps",
+    "js-library-boxes-own-flat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward ki call list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek `name ward urgency age`. Agli line mein `q` hai. Phir `q` lines hain, har ek `k` (pairs ki ginti) se shuru hoti hai, uske baad `k` baar ek field aur ek direction.",
+      "output_format": "Har query ke liye ek line, jisme returned order mein saare names hain. Unke baad ek aur line: ant mein `patients` array ke names.",
+      "constraints": "- `1 ≤ n ≤ 200`\n- `1 ≤ q ≤ 200`\n- `0 ≤ k ≤ 4`, the fields of one query are different\n- `1 ≤ urgency ≤ 100`, `0 ≤ age ≤ 120`\n- all names are different, `1` to `8` characters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patient aur ek query hai, isliye koi line khaali nahi.",
+        "ties": "Har diye gaye field mein barabar patients apna arrival order rakhte hain."
+      },
+      "hints": [
+        "Built-in `sort` usi array ko badalta hai jis par call ho. Iske badle kis par call kar sakte ho?",
+        "Pehle copy karo, phir `sort` ko ek comparator do jo pairs par tab tak chale jab tak koi alag na mile.",
+        "Ek pair ke liye `<` aur `>` se compare karo, `desc` mein sign ulta karo, aur `0` tabhi return karo jab koi pair alag na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har patient ko arrival order mein lekar use pehle aise patient se aage rakho jise uske baad aana hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Copy ko aise comparator se sort karo jo pehla non-zero fark return kare; built-in sort stable hai, isliye poori tie ka order wahi rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Query 1: `meena` aur `asha` dono ki urgency 9 hai, isliye wo arrival order mein `ravi` se pehle aate hain. Query 2: `ent` pehle aata hai `eye` se; `eye` ke andar age 40 pehle, phir 70. Aakhri line arrival order hai."
+            },
+            {
+              "explanation": "Koi pair nahi to arrival order wapas aata hai. Phir number ki tarah 9 chhota hai 10 se, aur urgency 10 walon mein bada `om` pehle."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai keys se sort karna ho aur diya gaya array badalna na ho, to kaise?",
+        "back": "Copy banao, phir ek comparator se sort karo jo pehle alag key par return kare aur koi alag na ho to `0`."
+      }
+    }
+  }
+}

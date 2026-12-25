@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-film-set-own-array-methods",
+  "version": 1,
+  "title": "Own tools on the film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "array-methods",
+      "callbacks"
+    ],
+    "patterns": [
+      "polyfill",
+      "sparse-arrays",
+      "higher-order-functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic interview idea of writing map, filter and reduce yourself.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one call: `map`, `filter`, `first` (reduce with two arguments) or `undef` (reduce with `undefined` as third argument), then the length `L` and `L` items. A fifth kind, `reduce x L ...`, passes the number `x` as third argument. An item is a number or `_` for a hole.",
+  "output_format": "One line for each call: the result, then `calls=` and the number of times your function called `fn`. An array is printed as `[1,_,3]` with `_` for a hole. A call that threw prints the name of the error and `calls=`.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `0 ≤ L ≤ 100`\n- `0 ≤` every number `≤ 1000`\n- the sum of all `L` is at most `20000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty array is printed as `[]`; a reduce that returns `undefined` prints `undefined`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-holes-not-skipped.js"
+      },
+      "expect": "WA",
+      "why": "the loop of map calls fn for every index, so holes are filled with NaN and counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-undefined-means-missing.js"
+      },
+      "expect": "WA",
+      "why": "an init that was passed as undefined is treated as if no init was passed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-first-index-not-first-value.js"
+      },
+      "expect": "WA",
+      "why": "reduce without init starts with arr[0] even when index 0 is a hole or the array is empty."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nmap 3 4 _ 9\nreduce 10 2 1 2\nfirst 3 _ 5 7\n",
+          "expected": "[3040,_,3092] calls=2\n97 calls=2\n28 calls=1\n",
+          "explanation": "`map`: 4*10+0+3000 and 9*10+2+3000, the hole stays. `reduce`: 10*3+1+0 = 31, then 31*3+2+1*2 = 97. `first`: acc is 5, then 5*3+7+2*3 = 28."
+        },
+        {
+          "input": "3\nfilter 4 3 _ 8 1\nfirst 2 _ _\nundef 0\n",
+          "expected": "[8,1] calls=3\nTypeError calls=0\nundefined calls=0\n",
+          "explanation": "Length 4: 3 at index 0 gives an odd sum and is not above 4; 8 at index 2 and 1 at index 3 give even sums, so both stay. The other calls have no filled value."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmap 0\nfilter 0\nfirst 0\nundef 0\n",
+          "note": "every call on an empty array"
+        },
+        {
+          "input": "3\nfirst 1 7\nreduce 0 1 7\nundef 1 7\n",
+          "note": "one value"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nreduce 1000 4 1000 1000 1000 1000\nreduce 0 3 0 0 0\nmap 3 0 1000 0\n",
+          "note": "largest values and an init of zero"
+        },
+        {
+          "input": "4\nfilter 4 0 0 0 0\nfirst 3 0 0 5\nmap 2 0 0\nreduce 5 2 0 0\n",
+          "note": "zeros are values, not holes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmap 3 _ _ _\nfilter 3 _ _ _\nreduce 9 3 _ _ _\nfirst 3 _ _ _\n",
+          "note": "only holes"
+        },
+        {
+          "input": "3\nfirst 5 _ _ 4 6 _\nmap 5 _ 2 _ 3 _\nfilter 5 _ 2 _ 3 _\n",
+          "note": "holes at the start and at the end"
+        },
+        {
+          "input": "3\nundef 3 1 2 3\nundef 3 _ 2 _\nundef 2 _ _\n",
+          "note": "undefined given as the third argument"
+        },
+        {
+          "input": "2\nfirst 4 _ _ _ 8\nfirst 4 8 _ _ _\n",
+          "note": "one filled value after holes, no init"
+        },
+        {
+          "input": "2\nfirst 3 _ 1 2\nfirst 2 _ 0\n",
+          "note": "hole at index 0 without init"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nfilter 3 1 0 1\nfilter 1 _\n",
+          "note": "filter keeps nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          6,
+          "map"
+        ],
+        [
+          5,
+          5,
+          6,
+          "filter"
+        ],
+        [
+          6,
+          6,
+          5,
+          "first"
+        ],
+        [
+          7,
+          6,
+          5,
+          "undef"
+        ],
+        [
+          8,
+          8,
+          2,
+          "first"
+        ],
+        [
+          9,
+          8,
+          2,
+          "undef"
+        ],
+        [
+          10,
+          7,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          8,
+          "full"
+        ],
+        [
+          13,
+          6,
+          1,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          0,
+          "mix"
+        ],
+        [
+          15,
+          10,
+          7,
+          "mix"
+        ],
+        [
+          16,
+          8,
+          5,
+          "first"
+        ],
+        [
+          17,
+          6,
+          7,
+          "map"
+        ],
+        [
+          18,
+          7,
+          7,
+          "filter"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          66,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          100,
+          "full"
+        ],
+        [
+          23,
+          300,
+          66,
+          "mix"
+        ],
+        [
+          24,
+          200,
+          100,
+          "mix"
+        ],
+        [
+          25,
+          300,
+          66,
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          100,
+          "map"
+        ],
+        [
+          32,
+          200,
+          100,
+          "first"
+        ],
+        [
+          33,
+          200,
+          100,
+          "undef"
+        ],
+        [
+          34,
+          200,
+          100,
+          "filter"
+        ],
+        [
+          35,
+          300,
+          3,
+          "first"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A hole is not the same as a stored `undefined` or `0`. Which operator asks whether an index is filled?",
+    "Loop with an index and skip when `i in arr` is false. For `myMap`, make the result with the right length first.",
+    "A default value cannot tell \"not given\" from \"given as `undefined`\"; `arguments.length` can."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(L)",
+      "summary": "First collect the filled indexes in a list, then do each of the three jobs over that list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(L)",
+      "summary": "One loop over the indexes, skipping holes with `in`; reduce decides its start by counting the arguments."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do the built-in array methods do with holes and with a missing first value?",
+    "back": "They skip holes (`i in arr` is false); `map` keeps them as holes; `reduce` without a third argument starts at the first filled value and throws `TypeError` when there is none."
+  },
+  "related": [
+    "js-ward-list-many-keys",
+    "js-train-board-chain-steps",
+    "js-library-boxes-own-flat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set par apne tools",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek ek call hai: `map`, `filter`, `first` (do arguments wala reduce) ya `undef` (teesra argument `undefined` wala reduce), phir length `L` aur `L` items. Paanchvi kind `reduce x L ...` number `x` ko teesra argument banati hai. Item ek number hai ya hole ke liye `_`.",
+      "output_format": "Har call ke liye ek line: result, phir `calls=` aur tumhare function ne `fn` kitni baar call kiya. Array `[1,_,3]` ki tarah print hota hai, hole ke liye `_`. Jisne error throw ki uske liye error ka naam aur `calls=`.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `0 ≤ L ≤ 100`\n- `0 ≤` every number `≤ 1000`\n- the sum of all `L` is at most `20000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali array `[]` print hota hai; jo reduce `undefined` return kare wo `undefined` print karta hai."
+      },
+      "hints": [
+        "Hole aur rakha hua `undefined` ya `0` ek nahi hain. Kaunsa operator poochta hai ki index bhara hai ya nahi?",
+        "Index se loop chalao aur `i in arr` false ho to skip karo. `myMap` mein result pehle sahi length ka banao.",
+        "Default value \"diya hi nahi\" aur \"`undefined` diya\" mein fark nahi kar sakti; `arguments.length` kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle bhare indexes ek list mein jama karo, phir teeno kaam us list par karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Indexes par ek loop, `in` se holes chhodo; reduce arguments gin kar shuruaat tay karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`map`: 4*10+0+3000 aur 9*10+2+3000, hole rehta hai. `reduce`: 10*3+1+0 = 31, phir 31*3+2+1*2 = 97. `first`: acc 5 hai, phir 5*3+7+2*3 = 28."
+            },
+            {
+              "explanation": "Length 4: 3 at index 0 ka sum odd hai aur wo 4 se bada nahi; 8 at index 2 aur 1 at index 3 ke sum even hain, isliye dono rehte hain. Baaki calls mein koi bhari value nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Built-in array methods holes aur missing first value ke saath kya karte hain?",
+        "back": "Holes chhod dete hain (`i in arr` false); `map` unhe hole hi rakhta hai; teesre argument ke bina `reduce` pehli bhari value se shuru hota hai aur koi na ho to `TypeError` deta hai."
+      }
+    }
+  }
+}
