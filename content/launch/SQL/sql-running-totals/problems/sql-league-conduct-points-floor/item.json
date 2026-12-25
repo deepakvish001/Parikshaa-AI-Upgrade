@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-league-conduct-points-floor",
+  "version": 1,
+  "title": "Conduct points that never drop below zero",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "running-total",
+      "running-minimum"
+    ],
+    "extra": [
+      "floor-at-zero",
+      "rows-frame",
+      "recursive-cte"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 207
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A local cricket league keeps **conduct points** for its players. An offence adds points and a clean match takes some away, but a player's points **never go below 0**.\n\n**Table** `conduct_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | Order of entries made on the same day |\n| `player` | TEXT, not null | |\n| `season` | INTEGER, not null | Year of the season |\n| `match_day` | TEXT, not null | ISO date |\n| `change_pts` | INTEGER | Positive for an offence, negative for good conduct; **NULL while the umpire's report is pending** |\n\n**Rules**\n\n- Every player starts every season at 0 points.\n- Entries are applied in the order `match_day`, then `entry_id`.\n- After each entry, points are the old points plus `change_pts`; if that is below 0, they become 0. Extra good conduct is not saved for later.\n- A NULL `change_pts` leaves the points as they are.\n\n**Task:** for every entry return `player`, `season`, `entry_id`, `match_day`, `change_pts` (as stored) and `points` (after this entry). Sort by `player`, `season`, `match_day`, `entry_id`.",
+  "schema_sql": "CREATE TABLE conduct_log (\n  entry_id INTEGER PRIMARY KEY,\n  player TEXT NOT NULL,\n  season INTEGER NOT NULL,\n  match_day TEXT NOT NULL,\n  change_pts INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'Arjun', 2027, '2027-02-01', NULL), (2, 'Arjun', 2027, '2027-02-08', 3), (3, 'Arjun', 2027, '2027-02-15', -2), (4, 'Arjun', 2027, '2027-02-22', 4), (5, 'Arjun', 2027, '2027-03-01', -7);",
+      "explanation": "The first report is pending, so Arjun stays on 0. Then he has 3, 1 and 5. The last entry would give 5 - 7, which is below 0, so he has 0 points."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'Meher', 2026, '2026-12-06', NULL), (2, 'Meher', 2026, '2026-12-13', 5), (3, 'Meher', 2026, '2026-12-20', -6), (4, 'Meher', 2027, '2027-01-10', NULL), (5, 'Meher', 2027, '2027-01-17', 2);",
+      "explanation": "Meher's 2026 ends at 0, not below. The 2027 season starts at 0 again: the pending report keeps 0 and the offence gives 2."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "pending",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'A', 2027, '2027-03-01', NULL), (2, 'A', 2027, '2027-03-02', -2), (3, 'A', 2027, '2027-03-03', NULL), (4, 'A', 2027, '2027-03-04', 5), (5, 'B', 2027, '2027-03-01', NULL);"
+    },
+    {
+      "id": "double-header",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'A', 2027, '2027-03-01', -4), (2, 'A', 2027, '2027-03-01', 5), (3, 'A', 2027, '2027-03-02', 2), (4, 'A', 2027, '2027-03-02', -6), (5, 'A', 2027, '2027-03-02', 1);"
+    },
+    {
+      "id": "repeated",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'A', 2027, '2027-03-01', 2), (2, 'A', 2027, '2027-03-01', 2), (3, 'A', 2027, '2027-03-01', 2), (4, 'A', 2027, '2027-03-08', -3), (5, 'A', 2027, '2027-03-08', -3), (6, 'A', 2027, '2027-03-08', -3), (7, 'A', 2027, '2027-03-15', 2), (8, 'A', 2027, '2027-03-15', 2);"
+    },
+    {
+      "id": "first-entry",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'Solo', 2027, '2027-03-01', -7);"
+    },
+    {
+      "id": "only-good",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'A', 2027, '2027-03-01', -1), (2, 'A', 2027, '2027-03-08', -1), (3, 'B', 2027, '2027-03-01', 0), (4, 'B', 2027, '2027-03-08', 4), (5, 'B', 2027, '2027-03-15', -4), (6, 'B', 2027, '2027-03-22', 1);"
+    },
+    {
+      "id": "season-change",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'A', 2025, '2025-05-01', 6), (2, 'A', 2026, '2026-05-01', -3), (3, 'A', 2026, '2026-05-08', 1), (4, 'A', 2027, '2027-05-01', 1), (5, 'B', 2025, '2025-05-01', 2), (6, 'B', 2026, '2026-05-01', 2);"
+    },
+    {
+      "id": "late-entry",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO conduct_log VALUES (1, 'A', 2027, '2027-04-10', -5), (2, 'A', 2027, '2027-04-01', 4), (3, 'A', 2027, '2027-04-20', 3), (4, 'A', 2027, '2027-04-05', -1);"
+    },
+    {
+      "id": "league",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 40 14"
+      }
+    },
+    {
+      "id": "long-careers",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 8 70"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-step-by-step.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-clamp-at-end.sql"
+      },
+      "why": "Only clamps the printed total; the hidden sum stays negative and swallows later offences."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-season.sql"
+      },
+      "why": "Carries points into the next season."
+    },
+    {
+      "src": {
+        "$file": "wrong-minus-lowest.sql"
+      },
+      "why": "Subtracts the lowest total even when it is above 0, so a first offence shows 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-default-frame.sql"
+      },
+      "why": "Orders by the day only, so 2 entries of one day are applied together."
+    }
+  ],
+  "starter": "-- player, season, entry_id, match_day, change_pts, points.\nSELECT player, season, entry_id, match_day, change_pts, 0 AS points\nFROM conduct_log\nORDER BY player, season, match_day, entry_id;",
+  "hints": [
+    "Clamping only the number you print is not enough: the floor changes what comes after it.",
+    "Take the plain running total of each player and season. How far below 0 has it ever been? That much was thrown away.",
+    "`points` is the running total minus `MIN(0, lowest running total so far)`, both ordered by `match_day, entry_id` with a `ROWS` frame."
+  ],
+  "approaches": [
+    {
+      "name": "Running total minus its lowest dip",
+      "summary": "Two windows: the plain running total, then the smallest value it has had, capped at 0. O(N log N)."
+    },
+    {
+      "name": "Walk the entries",
+      "summary": "A recursive CTE applies 1 entry at a time and clamps at 0 after each step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Running total that must never go below 0?",
+    "back": "t = running SUM; answer = t - MIN(0, running MIN of t). Clamping only the output with MAX(0, t) is wrong."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Conduct points jo zero se neeche nahi jate",
+      "stem": "Ek local cricket league apne players ke **conduct points** rakhti hai. Offence se points badhte hain aur saaf match se ghatte hain, lekin player ke points **kabhi 0 se neeche nahi jate**.\n\n**Table** `conduct_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | Ek hi din ki entries ka order |\n| `player` | TEXT, not null | |\n| `season` | INTEGER, not null | Season ka saal |\n| `match_day` | TEXT, not null | ISO date |\n| `change_pts` | INTEGER | Offence par positive, achhe conduct par negative; **umpire ki report pending ho to NULL** |\n\n**Rules**\n\n- Har player har season 0 points se shuru karta hai.\n- Entries `match_day`, phir `entry_id` ke order me lagti hain.\n- Har entry ke baad points purane points plus `change_pts` hote hain; agar ye 0 se neeche ho to 0 ho jate hain. Extra achha conduct aage ke liye jama nahi hota.\n- NULL `change_pts` se points waise hi rehte hain.\n\n**Task:** har entry ke liye `player`, `season`, `entry_id`, `match_day`, `change_pts` (jaisa stored hai) aur `points` (is entry ke baad) do. `player`, `season`, `match_day`, `entry_id` se sort karo.",
+      "hints": [
+        "Sirf print hone wale number ko clamp karna kaafi nahi: floor aage ke number bhi badal deta hai.",
+        "Har player aur season ka seedha running total lo. Wo 0 se kitna neeche tak gaya hai? Utna hi phenka gaya tha.",
+        "`points` running total me se `MIN(0, lowest running total so far)` ghatane par milta hai, dono `match_day, entry_id` se ordered aur `ROWS` frame ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "Running total minus its lowest dip",
+          "summary": "Do windows: seedha running total, phir uski ab tak ki sabse chhoti value, 0 par capped. O(N log N)."
+        },
+        {
+          "name": "Walk the entries",
+          "summary": "Recursive CTE ek baar me 1 entry lagata hai aur har step ke baad 0 par clamp karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Running total jo 0 se neeche nahi jana chahiye?",
+        "back": "t = running SUM; jawab = t - MIN(0, t ka running MIN). Sirf output par MAX(0, t) lagana galat hai."
+      }
+    }
+  }
+}

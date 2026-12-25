@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-weather-last-three-readings-average",
+  "version": 1,
+  "title": "The average of the last three readings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "moving-average",
+      "window-frame"
+    ],
+    "extra": [
+      "null-handling",
+      "dates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 203
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A weather office smooths the daily highest temperature of each station, so that one odd day does not look like a trend.\n\n**Table** `readings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `station` | TEXT, not null | |\n| `read_on` | TEXT, not null | ISO date |\n| `max_temp` | INTEGER | Degrees Celsius; **NULL when the sensor failed** |\n\n`(station, read_on)` is the primary key. A station can also miss whole days, with no row at all.\n\n**Task:** for every row that has a temperature, return `station`, `read_on`, `max_temp` and `avg_last_3`: the average temperature of this reading and the two readings **before it** at the same station, rounded to 2 decimals.\n\n- \"Before it\" means the previous rows with a temperature, however many days ago they were. A failed reading is not a reading.\n- With fewer than three readings so far, average the ones there are.\n\nSort by `station`, then `read_on`.",
+  "schema_sql": "CREATE TABLE readings (\n  station TEXT NOT NULL,\n  read_on TEXT NOT NULL,\n  max_temp INTEGER,\n  PRIMARY KEY (station, read_on)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES ('Ajmer', '2026-12-01', 24), ('Ajmer', '2026-12-02', 27), ('Ajmer', '2026-12-03', 21), ('Ajmer', '2026-12-04', NULL);",
+      "explanation": "The averages are 24, then (24 + 27) / 2 = 25.5, then (24 + 27 + 21) / 3 = 24. The sensor failed on 4 December, so that day has no row."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES ('Kota', '2026-12-09', 20), ('Kota', '2026-12-01', 11), ('Kota', '2026-12-20', 22);",
+      "explanation": "The rows are taken in date order: 11, 20, 22. Gaps of many days do not matter. The last average is (11 + 20 + 22) / 3 = 17.67."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "many-failures",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO readings VALUES ('Sikar', '2026-12-01', NULL), ('Sikar', '2026-12-02', 18), ('Sikar', '2026-12-03', NULL), ('Sikar', '2026-12-04', NULL), ('Sikar', '2026-12-05', 21), ('Sikar', '2026-12-06', 23), ('Sikar', '2026-12-07', NULL), ('Sikar', '2026-12-08', 30), ('Pali', '2026-12-01', NULL);"
+    },
+    {
+      "id": "equal-temps",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO readings VALUES ('Alwar', '2026-12-01', 19), ('Alwar', '2026-12-02', 19), ('Alwar', '2026-12-03', 19), ('Alwar', '2026-12-04', 22), ('Alwar', '2026-12-05', 19);"
+    },
+    {
+      "id": "twin-stations",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO readings VALUES ('Nagaur', '2026-12-01', 10), ('Nagaur', '2026-12-02', 14), ('Nagaur', '2026-12-03', 19), ('Nagaur', '2026-12-04', 25), ('Tonk', '2026-12-01', 10), ('Tonk', '2026-12-02', 14), ('Tonk', '2026-12-03', 19), ('Tonk', '2026-12-04', 25);"
+    },
+    {
+      "id": "two-readings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO readings VALUES ('Bundi', '2026-12-11', 17), ('Bundi', '2026-12-12', 20), ('Jalore', '2026-12-12', 33);"
+    },
+    {
+      "id": "cold-and-year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO readings VALUES ('Leh', '2026-12-30', -8), ('Leh', '2026-12-31', 0), ('Leh', '2027-01-01', -11), ('Leh', '2027-01-02', -3), ('Leh', '2028-02-28', 1), ('Leh', '2028-02-29', 2), ('Leh', '2028-03-01', 2), ('Kargil', '2027-01-01', -20), ('Kargil', '2027-01-02', -21), ('Kargil', '2027-01-03', -21), ('Kargil', '2027-01-04', NULL);"
+    },
+    {
+      "id": "interleaved",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO readings VALUES ('B', '2026-12-01', 40), ('A', '2026-12-02', 10), ('B', '2026-12-03', 44), ('A', '2026-12-04', 13), ('B', '2026-12-05', 39), ('A', '2026-12-06', 17), ('B', '2026-12-07', 45), ('A', '2026-12-08', 12);"
+    },
+    {
+      "id": "winter-network",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 25 2000"
+      }
+    },
+    {
+      "id": "patchy-sensors",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 6 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-nulls-in-frame.sql"
+      },
+      "why": "Failed readings still occupy places in the three-row frame, so fewer than three temperatures are averaged."
+    },
+    {
+      "src": {
+        "$file": "wrong-four-rows.sql"
+      },
+      "why": "3 PRECEDING plus the current row is four readings."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-partition.sql"
+      },
+      "why": "Without PARTITION BY station the three readings can come from different stations."
+    }
+  ],
+  "starter": "-- station, read_on, max_temp, avg_last_3\n-- Sorted by station, read_on.\nSELECT station, read_on, max_temp, max_temp AS avg_last_3\nFROM readings;",
+  "hints": [
+    "Which rows should not exist at all for this question? Remove them before counting three.",
+    "After filtering, each average looks at a small sliding set of rows: the current one and two before it, per station.",
+    "`WHERE max_temp IS NOT NULL`, then `AVG(max_temp) OVER (PARTITION BY station ORDER BY read_on ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`, rounded with `ROUND(..., 2)`."
+  ],
+  "approaches": [
+    {
+      "name": "Sliding frame",
+      "summary": "Drop failed readings, then average a frame of two rows before and the current row."
+    },
+    {
+      "name": "Self-join with a count",
+      "summary": "Keep an earlier reading only if fewer than three readings lie from just after it to now."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Average of the last 3 valid readings. What must happen before the frame counts rows?",
+    "back": "Remove NULL readings in WHERE, then ROWS BETWEEN 2 PRECEDING AND CURRENT ROW. AVG alone would skip NULL but the frame would still count that row."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri teen readings ka average",
+      "stem": "Ek weather office har station ke daily sabse zyada temperature ko smooth karta hai, taaki ek ajeeb din trend jaisa na lage.\n\n**Table** `readings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `station` | TEXT, not null | |\n| `read_on` | TEXT, not null | ISO date |\n| `max_temp` | INTEGER | Degree Celsius; **sensor fail ho to NULL** |\n\n`(station, read_on)` primary key hai. Station ke poore din bhi missing ho sakte hain, bina kisi row ke.\n\n**Task:** jis row me temperature hai, uske liye `station`, `read_on`, `max_temp` aur `avg_last_3` return karo: is reading aur usi station ki **usse pehle** ki do readings ka average temperature, 2 decimal tak round.\n\n- \"Usse pehle\" matlab temperature wali pichhli rows, chahe wo kitne bhi din purani hon. Failed reading koi reading nahi hai.\n- Ab tak teen se kam readings hon to jitni hain unka average lo.\n\nSort: `station`, phir `read_on`.",
+      "hints": [
+        "Is sawaal ke liye kaunsi rows honi hi nahi chahiye? Teen ginne se pehle unhe hatao.",
+        "Filter ke baad har average rows ke ek chhote sliding set ko dekhta hai: current aur usse pehle ki do, har station ke liye.",
+        "`WHERE max_temp IS NOT NULL`, phir `AVG(max_temp) OVER (PARTITION BY station ORDER BY read_on ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`, aur `ROUND(..., 2)`."
+      ],
+      "approaches": [
+        {
+          "name": "Sliding frame",
+          "summary": "Failed readings hatao, phir do pichhli aur current row ke frame ka average lo."
+        },
+        {
+          "name": "Self-join with a count",
+          "summary": "Purani reading tabhi rakho jab uske turant baad se ab tak teen se kam readings hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Aakhri 3 valid readings ka average. Frame ke rows ginne se pehle kya hona chahiye?",
+        "back": "WHERE me NULL readings hatao, phir ROWS BETWEEN 2 PRECEDING AND CURRENT ROW. AVG NULL ko chhodta hai, par frame us row ko phir bhi ginta hai."
+      }
+    }
+  }
+}

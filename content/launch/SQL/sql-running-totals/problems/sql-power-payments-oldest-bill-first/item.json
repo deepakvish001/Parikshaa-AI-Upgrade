@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-power-payments-oldest-bill-first",
+  "version": 1,
+  "title": "Which electricity bills are really paid?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "joins"
+    ],
+    "patterns": [
+      "running-total",
+      "fifo-allocation"
+    ],
+    "extra": [
+      "left-join",
+      "pre-aggregation",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 209
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An electricity office receives money without a bill number. Its rule: every rupee paid for a meter goes to that meter's **oldest unpaid bill first**.\n\n**Tables**\n\n`bills` (one bill per meter per month)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | Numbers follow data entry, not the month |\n| `meter_no` | TEXT, not null | |\n| `bill_month` | TEXT, not null | `'YYYY-MM'`; an earlier month is an older bill |\n| `amount` | INTEGER, not null | Rupees, more than 0 |\n\n`payments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `pay_id` | INTEGER, primary key | Order of payments made on the same day |\n| `meter_no` | TEXT, not null | |\n| `paid_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees, more than 0 |\n\nMoney paid early or in excess stays with the meter and goes to its next bill in the table, whatever the dates.\n\n**Task:** for every bill return `meter_no`, `bill_month`, `amount`, `paid` (rupees of this bill that are covered), `due` (rupees still unpaid) and `cleared_on`: the `paid_on` of the payment that covered the bill's last rupee, or NULL if `due` is more than 0. Payments are used in the order `paid_on`, then `pay_id`. Payments of a meter with no bills are ignored. Sort by `meter_no`, then `bill_month`.",
+  "schema_sql": "CREATE TABLE bills (\n  bill_id INTEGER PRIMARY KEY,\n  meter_no TEXT NOT NULL,\n  bill_month TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  UNIQUE (meter_no, bill_month)\n);\nCREATE TABLE payments (\n  pay_id INTEGER PRIMARY KEY,\n  meter_no TEXT NOT NULL,\n  paid_on TEXT NOT NULL,\n  amount INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'M-1', '2027-01', 500), (2, 'M-1', '2027-02', 700);\nINSERT INTO payments VALUES (1, 'M-1', '2027-02-05', 800);",
+      "explanation": "The 800 first clears January (500), on 5 February. The other 300 goes to February, which still owes 400."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'M-7', '2027-04', 300), (2, 'M-7', '2027-03', 300), (3, 'M-9', '2027-03', 250);\nINSERT INTO payments VALUES (1, 'M-7', '2027-03-20', 700), (2, 'M-5', '2027-03-21', 100);",
+      "explanation": "One payment of 700 clears both bills of M-7, and 100 stays with the meter. M-9 paid nothing. M-5 has no bill, so its money is ignored."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-money",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'A', '2027-01', 100), (2, 'A', '2027-02', 100), (3, 'B', '2027-01', 300);"
+    },
+    {
+      "id": "same-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'A', '2027-01', 100), (2, 'A', '2027-02', 100), (3, 'A', '2027-03', 100);\nINSERT INTO payments VALUES (1, 'A', '2027-02-10', 60), (2, 'A', '2027-02-10', 60), (3, 'A', '2027-02-10', 80), (4, 'A', '2027-02-01', 40);"
+    },
+    {
+      "id": "same-amounts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'A', '2027-01', 200), (2, 'A', '2027-02', 200), (3, 'A', '2027-03', 200), (4, 'B', '2027-01', 200);\nINSERT INTO payments VALUES (1, 'A', '2027-01-15', 200), (2, 'A', '2027-02-15', 200), (3, 'B', '2027-01-15', 200), (4, 'B', '2027-01-15', 200);"
+    },
+    {
+      "id": "payments-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'A', '2027-01', 900);\nINSERT INTO payments VALUES (1, 'B', '2027-01-02', 900), (2, 'C', '2027-01-03', 100);"
+    },
+    {
+      "id": "exact-and-short",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'A', '2027-01', 1000), (2, 'A', '2027-02', 1), (3, 'B', '2027-01', 1000);\nINSERT INTO payments VALUES (1, 'A', '2027-01-31', 999), (2, 'A', '2027-02-28', 1), (3, 'B', '2027-01-31', 999);"
+    },
+    {
+      "id": "paid-in-advance",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'A', '2027-12', 400), (2, 'A', '2028-01', 400), (3, 'A', '2028-02', 400);\nINSERT INTO payments VALUES (1, 'A', '2027-11-01', 1500);"
+    },
+    {
+      "id": "entered-out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bills VALUES (1, 'A', '2027-03', 500), (2, 'A', '2027-01', 200), (3, 'A', '2027-02', 300), (4, 'B', '2027-02', 100), (5, 'B', '2026-12', 100);\nINSERT INTO payments VALUES (1, 'A', '2027-04-01', 250), (2, 'B', '2027-04-02', 100), (3, 'A', '2027-04-03', 250);"
+    },
+    {
+      "id": "division",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 250 8"
+      }
+    },
+    {
+      "id": "old-accounts",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 12 48"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-overlap-of-ranges.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-floor.sql"
+      },
+      "why": "Without the floor of 0, a later bill gets a negative paid amount."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-payment-date.sql"
+      },
+      "why": "Reports the meter's latest payment as the clearing date of every paid bill."
+    },
+    {
+      "src": {
+        "$file": "wrong-entry-order.sql"
+      },
+      "why": "Treats the bill entered first as the oldest."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-clear.sql"
+      },
+      "why": "Uses > for cleared_on, so a payment that lands exactly on the bill total does not clear it."
+    }
+  ],
+  "starter": "-- meter_no, bill_month, amount, paid, due, cleared_on.\nSELECT meter_no, bill_month, amount, 0 AS paid, amount AS due, NULL AS cleared_on\nFROM bills\nORDER BY meter_no, bill_month;",
+  "hints": [
+    "Line up a meter's bills from oldest to newest and pour the money into them one after another.",
+    "With a running total of bills, a bill owns the rupees from `owed_upto - amount` to `owed_upto`. How much of that stretch has the meter's total payment reached?",
+    "`paid = MAX(0, MIN(amount, total_paid - (owed_upto - amount)))`, with `total_paid` 0 if there is no payment; `cleared_on` is the first payment whose running total reaches `owed_upto`."
+  ],
+  "approaches": [
+    {
+      "name": "Compare running totals",
+      "summary": "Clip total payments to each bill's stretch of the running bill total, then find the first payment that reaches its end."
+    },
+    {
+      "name": "Overlap of two ladders",
+      "summary": "Give bills and payments each a stretch of rupees and add up where the stretches overlap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Apply payments to the oldest bill first, without a loop?",
+    "back": "owed_upto = running SUM of bills; paid = MAX(0, MIN(amount, total_paid - (owed_upto - amount))). The clearing payment is the first whose running total >= owed_upto."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse bijli bill sach me paid hain?",
+      "stem": "Ek bijli office ko paisa bina bill number ke milta hai. Uska rule: meter ke liye diya har rupaya us meter ke **sabse purane unpaid bill par pehle** lagta hai.\n\n**Tables**\n\n`bills` (har meter ka har mahine ek bill)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | Number data entry ke order me hain, mahine ke nahi |\n| `meter_no` | TEXT, not null | |\n| `bill_month` | TEXT, not null | `'YYYY-MM'`; pehle ka mahina yaani purana bill |\n| `amount` | INTEGER, not null | Rupaye, 0 se zyada |\n\n`payments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `pay_id` | INTEGER, primary key | Ek hi din ke payments ka order |\n| `meter_no` | TEXT, not null | |\n| `paid_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupaye, 0 se zyada |\n\nPehle se diya ya extra paisa meter ke paas rehta hai aur table ke agle bill par lagta hai, dates chahe jo hon.\n\n**Task:** har bill ke liye `meter_no`, `bill_month`, `amount`, `paid` (is bill ke kitne rupaye cover hue), `due` (kitne rupaye abhi baaki) aur `cleared_on` do: us payment ka `paid_on` jisne bill ka aakhri rupaya cover kiya, ya `due` 0 se zyada ho to NULL. Payments `paid_on`, phir `pay_id` ke order me lagte hain. Jis meter ka koi bill nahi uske payments ignore hote hain. `meter_no`, phir `bill_month` se sort karo.",
+      "hints": [
+        "Meter ke bills ko purane se naye tak line me lagao aur paisa ek ke baad ek unme daalo.",
+        "Bills ke running total se har bill `owed_upto - amount` se `owed_upto` tak ke rupayon ka maalik hai. Meter ka kul payment us hisse me kahan tak pahuncha?",
+        "`paid = MAX(0, MIN(amount, total_paid - (owed_upto - amount)))`, payment na ho to `total_paid` 0; `cleared_on` pehla payment hai jiska running total `owed_upto` tak pahunche."
+      ],
+      "approaches": [
+        {
+          "name": "Compare running totals",
+          "summary": "Kul payment ko running bill total ke har bill wale hisse par clip karo, phir uske end tak pahunchne wala pehla payment dhoondho."
+        },
+        {
+          "name": "Overlap of two ladders",
+          "summary": "Bills aur payments dono ko rupayon ka hissa do aur jahan hisse overlap karein use jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Bina loop ke payments ko sabse purane bill par pehle kaise lagayein?",
+        "back": "owed_upto = bills ka running SUM; paid = MAX(0, MIN(amount, total_paid - (owed_upto - amount))). Clear karne wala payment pehla hai jiska running total >= owed_upto."
+      }
+    }
+  }
+}
