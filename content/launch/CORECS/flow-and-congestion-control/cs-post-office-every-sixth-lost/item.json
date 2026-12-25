@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-post-office-every-sixth-lost",
+  "version": 1,
+  "title": "Every sixth frame is lost at the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "go-back-n",
+      "retransmissions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A post office sends 10 frames, numbered 1 to 10, using Go-Back-N with window 4. On this link every 6th transmission is lost (the 6th, 12th, 18th and so on, counting repeats). ACKs are never lost and return in time to slide the window. After a lost frame, the sender sends only what its window still allows, then times out and resends from the lost frame onwards. How many transmissions happen in total?",
+  "options": [
+    "11",
+    "17",
+    "14",
+    "13"
+  ],
+  "correct": 1,
+  "explanation": "Count every copy.\nTransmissions 1 to 5 carry frames 1 to 5. The 6th carries frame 6 and is lost. The window still allows 7, 8, 9 (transmissions 7 to 9), which the receiver discards.\nGo back: frames 6, 7, 8 are transmissions 10, 11, 12. The 12th, frame 8, is lost. Frames 9, 10 go as 13, 14 and are discarded (only 10 frames exist).\nGo back: frames 8, 9, 10 are transmissions 15, 16, 17. All arrive.\nTotal 17.\n\n\"11\" resends only the one lost frame, which Go-Back-N cannot do. \"14\" handles only the first loss and forgets that repeats can be lost too. \"13\" adds just the three frames discarded after the first loss, and misses the resend of the lost frame and the second loss.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "resent only the lost frames, as in Selective Repeat"
+    },
+    {
+      "option": 2,
+      "mistake": "added one full window of 4 for a single loss and stopped"
+    },
+    {
+      "option": 3,
+      "mistake": "added only the three discarded frames after one loss"
+    }
+  ],
+  "time_target_sec": 180,
+  "solver": "import json\nN, W, sent = 10, 4, 0\nbase = 1\nexpected = 1\nwhile base <= N:\n    nxt = base\n    lost = False\n    while nxt <= N and nxt < base + W:\n        sent += 1\n        f = nxt\n        nxt += 1\n        if sent % 6 == 0:\n            lost = True\n        elif f == expected:\n            expected += 1\n            if not lost:\n                base = expected\n    if not lost:\n        base = expected\nprint(json.dumps({\"answer\": str(sent)}))\n",
+  "revision_card": {
+    "front": "Counting Go-Back-N transmissions with losses?",
+    "back": "After a loss, the frames sent behind it are wasted too; count every copy."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office me har chhatha frame khota hai",
+      "stem": "Ek post office 1 se 10 number ke 10 frames window 4 wale Go-Back-N se bhejta hai. Is link par har 6th transmission kho jata hai (6th, 12th, 18th wagairah, dobara bheje hue bhi gin kar). ACK kabhi nahi khote aur window khiskane ke liye samay par aate hain. Frame khone ke baad sender sirf wahi bhejta hai jo window abhi allow karta hai, phir timeout hota hai aur khoye frame se aage dobara bhejta hai. Kul kitne transmissions honge?",
+      "options": [
+        "11",
+        "17",
+        "14",
+        "13"
+      ],
+      "explanation": "Har copy gino.\nTransmission 1 se 5 me frames 1 se 5 jate hain. 6th me frame 6 jata hai aur kho jata hai. Window abhi 7, 8, 9 allow karta hai (transmission 7 se 9), jinhe receiver phenk deta hai.\nWapas jao: frames 6, 7, 8 transmission 10, 11, 12 hain. 12th, yani frame 8, kho jata hai. Frames 9, 10 transmission 13, 14 me jate hain aur phenk diye jate hain (frames sirf 10 hain).\nWapas jao: frames 8, 9, 10 transmission 15, 16, 17 hain. Sab pahunchte hain.\nKul 17.\n\n\"11\" sirf ek khoya frame dobara bhejta hai, jo Go-Back-N nahi kar sakta. \"14\" sirf pehla loss sambhalta hai aur bhool jata hai ki dobara bheje frames bhi kho sakte hain. \"13\" sirf pehle loss ke baad phenke teen frames jodta hai, aur khoye frame ka resend aur doosra loss chhod deta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Selective Repeat ki tarah sirf khoye frames dobara bheje"
+        },
+        {
+          "option": 2,
+          "mistake": "ek hi loss ke liye 4 ka window joda aur ruk gaye"
+        },
+        {
+          "option": 3,
+          "mistake": "ek loss ke baad sirf teen phenke gaye frames jode"
+        }
+      ],
+      "revision_card": {
+        "front": "Loss ke saath Go-Back-N transmissions kaise ginein?",
+        "back": "Khoye frame ke peeche bheje frames bhi bekaar; har copy gino."
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-library-scan-room-left",
+  "version": 1,
+  "title": "How much more may the scanner send",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "advertised-window",
+      "usable-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A library scanner sends a file over TCP. The last ACK it received has acknowledgment number 30001 and advertises a receive window of 9,000 bytes. The scanner's cwnd is 12,000 bytes, and it has already sent every byte up to and including byte 35000. How many more new bytes may it send now?",
+  "options": [
+    "4,000 bytes",
+    "9,000 bytes",
+    "7,000 bytes",
+    "5,000 bytes"
+  ],
+  "correct": 0,
+  "explanation": "The acknowledgment number 30001 means every byte up to 30000 has arrived. The scanner has sent up to 35000, so bytes 30001 to 35000 are still in flight: 5,000 bytes.\n\nThe limit on unacknowledged data is min(rwnd, cwnd) = min(9000, 12000) = 9,000. Room left = 9000 − 5000 = 4,000 bytes, that is, bytes 35001 to 39000.\n\n\"9,000 bytes\" treats the whole window as free and forgets the data already in flight. \"7,000 bytes\" is 12000 − 5000, which uses cwnd although the receiver allows less. \"5,000 bytes\" is the amount already in flight, not the amount still allowed.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "ignored the bytes already sent but not acknowledged"
+    },
+    {
+      "option": 2,
+      "mistake": "subtracted the bytes in flight from cwnd instead of the smaller window"
+    },
+    {
+      "option": 3,
+      "mistake": "gave the bytes in flight instead of the room left"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nack, rwnd, cwnd, last = 30001, 9000, 12000, 35000\nmore, nxt = 0, last + 1\nwhile (nxt - ack + 1) <= rwnd and (nxt - ack + 1) <= cwnd:\n    more += 1\n    nxt += 1\nprint(json.dumps({\"answer\": f\"{more:,} bytes\"}))\n",
+  "revision_card": {
+    "front": "Bytes a TCP sender may still send?",
+    "back": "min(rwnd, cwnd) minus the bytes sent but not yet acknowledged."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scanner aur kitna bhej sakta hai",
+      "stem": "Ek library scanner TCP par file bhejta hai. Usko mile aakhri ACK me acknowledgment number 30001 hai aur 9,000 bytes ka receive window likha hai. Scanner ka cwnd 12,000 bytes hai, aur wo byte 35000 tak (ise milakar) sab bhej chuka hai. Ab wo aur kitne naye bytes bhej sakta hai?",
+      "options": [
+        "4,000 bytes",
+        "9,000 bytes",
+        "7,000 bytes",
+        "5,000 bytes"
+      ],
+      "explanation": "Acknowledgment number 30001 ka matlab hai 30000 tak har byte pahunch gaya. Scanner 35000 tak bhej chuka hai, isliye 30001 se 35000 tak ke bytes abhi in flight hain: 5,000 bytes.\n\nUnacknowledged data ki limit min(rwnd, cwnd) = min(9000, 12000) = 9,000 hai. Bachi jagah = 9000 − 5000 = 4,000 bytes, yani byte 35001 se 39000.\n\n\"9,000 bytes\" poore window ko khaali maanta hai aur in-flight data bhool jata hai. \"7,000 bytes\" 12000 − 5000 hai, jo cwnd use karta hai jabki receiver kam allow karta hai. \"5,000 bytes\" wo hai jo pehle se in flight hai, jitna aur bhejna allowed hai wo nahi.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "bheje hue par unacknowledged bytes ignore kiye"
+        },
+        {
+          "option": 2,
+          "mistake": "in-flight bytes chhote window ke bajaye cwnd se ghataye"
+        },
+        {
+          "option": 3,
+          "mistake": "bachi jagah ke bajaye in-flight bytes bataye"
+        }
+      ],
+      "revision_card": {
+        "front": "TCP sender abhi kitne bytes bhej sakta hai?",
+        "back": "min(rwnd, cwnd) minus bheje hue par unacknowledged bytes."
+      }
+    }
+  }
+}

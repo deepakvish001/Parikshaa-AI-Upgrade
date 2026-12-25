@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-mine-telemetry-repeated-number",
+  "version": 1,
+  "title": "An old frame passes as new in a mine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "selective-repeat",
+      "sequence-numbers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A mine's sensor link uses Selective Repeat with 2-bit sequence numbers (0 to 3) and, by mistake, sender and receiver windows of 3. The sender sends frames 0, 1, 2. All three arrive and are delivered, but all three ACKs are lost. The timer for frame 0 expires and the sender resends it. What does the receiver do with this copy?",
+  "options": [
+    "Discards it as a duplicate and sends the ACK for 0 again",
+    "Accepts it as a new frame, because 0 is inside its new window",
+    "Discards it silently, because 0 is older than the expected 3",
+    "Delivers it at once, ahead of the frame numbered 3 it awaits"
+  ],
+  "correct": 1,
+  "explanation": "After delivering 0, 1, 2, the receiver slides its window of 3 to the next numbers: 3, 0, 1. Numbers wrap after 3, so this 0 means the fifth frame to the receiver, while the sender means the first one. The old copy is inside the window, so it is accepted and buffered, and later delivered as new data after frame 3. The data is silently corrupted.\n\nSelective Repeat needs window ≤ half the number space: here 2.\n\n\"Discards it as a duplicate and sends the ACK for 0 again\" is what happens with a window of 2. \"Discards it silently, because 0 is older than the expected 3\" assumes the receiver can tell age, but it sees only the number. \"Delivers it at once, ahead of the frame numbered 3 it awaits\" breaks in-order delivery; it waits in the buffer.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed the protocol stays safe even with a window of 3"
+    },
+    {
+      "option": 2,
+      "mistake": "assumed old numbers can always be recognised"
+    },
+    {
+      "option": 3,
+      "mistake": "took it as new but forgot that delivery is in order"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nM, W = 4, 3\nbase, delivered, buf = 0, [], {}\ndef receive(seq, data):\n    global base\n    window = [(base + i) % M for i in range(W)]\n    if seq in window:\n        buf[seq] = data\n        kept = True\n        while base in buf:\n            delivered.append(buf.pop(base))\n            base = (base + 1) % M\n        return kept\n    return False\nfor i in range(3):\n    receive(i % M, f\"frame{i}\")\nn = len(delivered)\naccepted = receive(0, \"frame0\")\nassert accepted\nif len(delivered) == n:\n    ans = \"Accepts it as a new frame, because 0 is inside its new window\"\nelse:\n    ans = \"Delivers it at once, ahead of the frame numbered 3 it awaits\"\nprint(json.dumps({\"answer\": ans}))\n",
+  "revision_card": {
+    "front": "Largest Selective Repeat window with m bits?",
+    "back": "2^(m−1), or an old retransmission can look like a new frame."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mine me purana frame naya ban gaya",
+      "stem": "Ek mine ka sensor link 2-bit sequence numbers (0 se 3) wala Selective Repeat use karta hai, aur galti se sender aur receiver windows 3 ke hain. Sender frames 0, 1, 2 bhejta hai. Teeno pahunchte hain aur deliver ho jate hain, par teeno ACK kho jate hain. Frame 0 ka timer expire hota hai aur sender use dobara bhejta hai. Receiver is copy ka kya karta hai?",
+      "options": [
+        "Ise duplicate maan kar phenkta hai aur 0 ka ACK dobara bhejta hai",
+        "Ise naya frame maan kar accept karta hai, kyunki 0 naye window ke andar hai",
+        "Ise chupchaap phenkta hai, kyunki 0 expected 3 se purana hai",
+        "Ise turant deliver karta hai, jis 3 number wale frame ka wait hai usse pehle"
+      ],
+      "explanation": "0, 1, 2 deliver karne ke baad receiver apna 3 ka window agle numbers par le jata hai: 3, 0, 1. Numbers 3 ke baad ghoom jate hain, isliye receiver ke liye ye 0 paanchva frame hai, jabki sender ka matlab pehle wale se hai. Purani copy window ke andar hai, isliye accept hoke buffer hoti hai, aur baad me frame 3 ke peeche naye data ki tarah deliver hoti hai. Data chupchaap kharab ho jata hai.\n\nSelective Repeat me window ≤ number space ka aadha chahiye: yahan 2.\n\n\"Ise duplicate maan kar phenkta hai aur 0 ka ACK dobara bhejta hai\" window 2 par hota. \"Ise chupchaap phenkta hai, kyunki 0 expected 3 se purana hai\" maanta hai ki receiver umar pehchan sakta hai, par use sirf number dikhta hai. \"Ise turant deliver karta hai, jis 3 number wale frame ka wait hai usse pehle\" in-order delivery todta hai; wo buffer me rukta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki window 3 par bhi protocol safe hai"
+        },
+        {
+          "option": 2,
+          "mistake": "maana ki purane number hamesha pehchane ja sakte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "naya maana par bhool gaye ki delivery order me hoti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "m bits me Selective Repeat ka sabse bada window?",
+        "back": "2^(m−1), warna purana retransmission naya frame lag sakta hai."
+      }
+    }
+  }
+}
