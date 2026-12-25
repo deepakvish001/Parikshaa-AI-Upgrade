@@ -15,7 +15,7 @@ After sorting by minute, fare 3 finds fare 7, and fare 6 finds fare 4. The last 
 
 - The order of the input does not matter, only the minutes do.
 - The fare condition depends only on each fare modulo `m`.
-- The answer can reach about 2.4 billion, more than a 32-bit integer holds.
+- The answer can reach about 20 billion, more than a 32-bit integer holds.
 
 > **Note:** A booking exactly `w` minutes older is still a partner.
 
@@ -29,7 +29,7 @@ Take m = 6, w = 3 and bookings (1, 2), (2, 4), (4, 10), (9, 2). The first adds n
 
 ### Brute force
 
-Check all pairs of bookings. With 70000 bookings that is about 2.4 billion checks, which is far too slow.
+Check all pairs of bookings, or after sorting scan every earlier booking in the window. With 200000 bookings that is about 20 billion checks, which is far too slow.
 
 ### Optimal
 

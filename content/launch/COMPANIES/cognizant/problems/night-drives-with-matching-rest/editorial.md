@@ -16,7 +16,7 @@ Taking the first two nights earns 10 and forces two free nights. Night 5 is then
 - The free nights depend on the run that has just ended.
 - Refusing trips is always allowed, so the answer is at least 0.
 
-> **Note:** The totals reach about 6 times 10 to the 10, so 64 bits are needed.
+> **Note:** The totals reach about 5 times 10 to the 10, so 64 bits are needed.
 
 ## Coming Up With The Solution
 

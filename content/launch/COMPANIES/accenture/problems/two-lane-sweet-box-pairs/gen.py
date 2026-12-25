@@ -11,8 +11,11 @@ if kind in ("small", "onelane", "zero"):
     lanes = 1 if kind == "onelane" else 3
     rows = [(k * rng.randint(1, 3) if kind == "zero" else rng.randint(1, 15), rng.randint(1, lanes)) for _ in range(n)]
 else:
-    n = 7 * 10**4
-    if kind == "two":
+    n = 9 * 10**4
+    if kind == "onelanebig":
+        k = 7
+        rows = [(rng.randint(1, 10**5), 5) for i in range(n)]
+    elif kind == "two":
         k = 7
         rows = [(7 * rng.randint(1, 14000), 1 + i % 2) for i in range(n)]
     elif kind == "distinct":

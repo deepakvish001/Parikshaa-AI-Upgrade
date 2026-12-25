@@ -24,7 +24,7 @@ Aage wali row ke dono logon ko dikhta hai. Row 2 me 5 aur 4 height wale aage ki 
 
 ### Example 1: do row aage ek lamba insaan
 
-Rows `9 1`, phir `1 1`, phir `8 10` lo. Row 1 se 2 log. Row 2 me dono ruke hain. Row 3 me 8 ko 9 rokta hai, aur 10, 9 se lamba hai to use dikhta hai. Kul 3.
+Rows `9 1`, phir `1 1`, phir `10 8` lo. Row 1 se 2 log. Row 2 me dono ruke hain. Row 3 me 10, 9 se lamba hai to use dikhta hai, aur 8 ko 9 rokta hai. Kul 3.
 
 **Kyun ye example?** Rokne wala door aage hai aur bagal ke column me hai.
 

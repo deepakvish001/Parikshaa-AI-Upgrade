@@ -36,7 +36,7 @@ Account 1 ko 8 rupaye milte hain aur wo 8 account 2 ko bhejta hai. Mark lagao, p
 
 ### Brute force
 
-Har RICH par saare accounts dekho, ya har MARK par saare balances copy karo. 100000 accounts aur 50000 commands par ye arbon steps hai.
+Har RICH par saare accounts dekho, ya har MARK par saare balances copy karo. Das lakh accounts aur 80000 commands par ye tens of billions steps hai.
 
 ### Optimal
 

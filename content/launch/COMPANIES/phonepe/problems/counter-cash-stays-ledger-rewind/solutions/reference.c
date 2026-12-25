@@ -2,14 +2,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-long long bal[100005];
+long long bal[1000005];
 int size = 1;
-int tree[1 << 19];
-int send_from[50005], send_to[50005], send_done[50005], send_count = 0;
-long long send_x[50005];
-int log_kind[100005], log_id[100005], log_length = 0;
-char mark_name[50005][8];
-int mark_length[50005], mark_count = 0;
+int tree[1 << 21];
+int send_from[80005], send_to[80005], send_done[80005], send_count = 0;
+long long send_x[80005];
+int log_kind[80005], log_id[80005], log_length = 0;
+char mark_name[80005][8];
+int mark_length[80005], mark_count = 0;
 
 void change(int a, long long by) {
     bal[a] += by;
@@ -19,8 +19,8 @@ void change(int a, long long by) {
     }
 }
 
-/* Marks are at most 50000 and lookups scan from the newest, through a small hash chain. */
-int head[65536], older[50005];
+/* Marks are at most 80000 and lookups scan from the newest, through a small hash chain. */
+int head[65536], older[80005];
 
 unsigned slot_of(const char* s) {
     unsigned h = 0;

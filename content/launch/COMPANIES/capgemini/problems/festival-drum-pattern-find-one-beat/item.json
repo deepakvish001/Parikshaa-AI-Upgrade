@@ -20,7 +20,7 @@
   "authoring": {
     "author": "Parikshaa content team",
     "generated_with": "ai+human",
-    "originality": "Our own story of a drum troupe whose pattern is built level by level; finding one item of a self-similar sequence is a classic idea, here the repeated copy drops its first beat.",
+    "originality": "Our own story of a drum troupe whose pattern is built level by level: one copy is played backwards and the other loses its first beat, so the level changes the answer; finding one item of a recursive sequence is a classic idea.",
     "review": {
       "state": "self-checked"
     }
@@ -138,7 +138,7 @@
         "$file": "solutions/wrong-mirrored-copy.py"
       },
       "expect": "WA",
-      "why": "Reads the second half as a mirror image of the first half."
+      "why": "Treats the whole pattern as a mirror image, so the second copy is read backwards too."
     },
     {
       "role": "wrong",
@@ -157,6 +157,24 @@
       },
       "expect": "WA",
       "why": "Puts the new drum at position half instead of position half + 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forward-first-copy.py"
+      },
+      "expect": "WA",
+      "why": "Plays the first copy forwards, the usual self-similar pattern."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-level.py"
+      },
+      "expect": "WA",
+      "why": "One line from the position alone (trailing zeros of m - 1), ignoring the level."
     }
   ],
   "generators": [
@@ -181,13 +199,13 @@
       "tests": [
         {
           "input": "1\n5 14\n",
-          "expected": "2\n",
-          "explanation": "Level 5 has 16 beats and beat 14 is after the middle, so it is beat 6 of level 4. That is beat 2 of level 3, which is beat 2 of level 2, on drum 2."
+          "expected": "1\n",
+          "explanation": "Level 5 has 16 beats and beat 14 is after the middle beat 9, so it is beat 6 of level 4. That is beat 2 of level 3. It is in the backwards half, so it is beat 1 of level 2, on drum 1."
         },
         {
-          "input": "3\n1 1\n4 5\n4 4\n",
+          "input": "3\n1 1\n4 5\n4 1\n",
           "expected": "1\n4\n2\n",
-          "explanation": "Level 1 is just drum 1. Level 4 is 1 2 3 2 4 2 3 2, so its beat 5 is drum 4 and its beat 4 is drum 2."
+          "explanation": "Level 1 is just drum 1. Level 4 is 2 3 1 2 4 1 3 2, so its beat 5 is drum 4 and its beat 1 is drum 2."
         }
       ]
     },
@@ -426,8 +444,8 @@
   },
   "hints": [
     "A pattern of level 50 is far too long to build. In which part does beat `m` lie?",
-    "The first half is level `k - 1`, the middle beat is at position `2^(k-2) + 1`, and the rest is a copy.",
-    "A beat after the middle at position `m` is beat `m - 2^(k-2)` of level `k - 1`, because the copy starts from its second beat."
+    "The middle beat is at position `2^(k-2) + 1`. The part before it is level `k - 1` backwards, the part after it is level `k - 1` from its second beat.",
+    "In the first half, beat `m` is beat `half + 1 - m` of level `k - 1`. After the middle it is beat `m - half`, where `half = 2^(k-2)`."
   ],
   "approaches": [
     {
@@ -440,7 +458,7 @@
       "name": "optimal",
       "time": "O(t · k)",
       "space": "O(k)",
-      "summary": "Ask only about the half that holds beat m, and lower k by 1 each time."
+      "summary": "Ask only about the half that holds beat m, turning the position around for the backwards half, and lower k by 1 each time."
     }
   ],
   "editorial": {
@@ -454,7 +472,7 @@
     {
       "id": "festival-drum-pattern-find-one-run",
       "kind": "dry-run",
-      "alt": "The first sample. Level 5, beat 14 goes down level by level until it is the middle beat of level 2.",
+      "alt": "The first sample. Level 5, beat 14 goes down level by level, with the position turned around in backwards halves, to drum 1.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -467,7 +485,7 @@
         ],
         "steps": {
           "left": {
-            "caption": "Beat {m} is in the first half ({half} beats), so ask level {k - 1}.",
+            "caption": "Beat {m} is in the backwards half ({half} beats), so ask beat {half + 1 - m} of level {k - 1}.",
             "focus": {
               "layer": "vars",
               "at": "'m'"
@@ -489,7 +507,7 @@
           }
         },
         "end": {
-          "caption": "Printed {join($out)}: beat 14 of level 5 is on drum 2."
+          "caption": "Printed {join($out)}: beat 14 of level 5 is on drum 1."
         },
         "view": [
           {
@@ -526,8 +544,8 @@
     }
   ],
   "revision_card": {
-    "front": "A sequence is built as S(k) = S(k-1), k, then S(k-1) without its first item. How do you find item m without building it?",
-    "back": "half = 2^(k-2). If m <= half go to (k-1, m); if m = half + 1 answer k; else go to (k-1, m - half). O(k)."
+    "front": "S(k) is S(k-1) reversed, then k, then S(k-1) without its first item. How do you find item m without building it?",
+    "back": "half = 2^(k-2). If m <= half go to (k-1, half+1-m); if m = half + 1 answer k; else go to (k-1, m - half). O(k)."
   },
   "related": [
     "halves-and-thirds-leaves",
@@ -549,8 +567,8 @@
       },
       "hints": [
         "Level 50 ka pattern banane ke liye bahut lamba hai. Beat `m` kis hisse me hai?",
-        "Pehla aadha level `k - 1` hai, beech ki beat position `2^(k-2) + 1` par hai, aur baaki ek copy hai.",
-        "Beech ke baad position `m` wali beat level `k - 1` ki beat `m - 2^(k-2)` hai, kyunki copy doosri beat se shuru hoti hai."
+        "Beech ki beat position `2^(k-2) + 1` par hai. Usse pehle wala hissa level `k - 1` ulta hai, baad wala level `k - 1` doosri beat se.",
+        "Pehle aadhe me beat `m` level `k - 1` ki beat `half + 1 - m` hai. Beech ke baad wo beat `m - half` hai, jahan `half = 2^(k-2)`."
       ],
       "approaches": [
         {
@@ -559,7 +577,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Sirf us aadhe hisse se poochho jisme beat m hai, aur har baar k ko 1 ghatao."
+          "summary": "Sirf us aadhe hisse se poochho jisme beat m hai, ulte aadhe ke liye position palto, aur har baar k ko 1 ghatao."
         }
       ],
       "editorial": {
@@ -570,10 +588,10 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "Level 5 me 16 beats hain aur beat 14 beech ke baad hai, to ye level 4 ki beat 6 hai. Ye level 3 ki beat 2 hai, jo level 2 ki beat 2 hai, dhol 2 par."
+              "explanation": "Level 5 me 16 beats hain aur beat 14 beech wali beat 9 ke baad hai, to ye level 4 ki beat 6 hai. Ye level 3 ki beat 2 hai. Ye ulte aadhe me hai, to level 2 ki beat 1, dhol 1 par."
             },
             {
-              "explanation": "Level 1 sirf dhol 1 hai. Level 4 hai 1 2 3 2 4 2 3 2, to uski beat 5 dhol 4 aur beat 4 dhol 2 hai."
+              "explanation": "Level 1 sirf dhol 1 hai. Level 4 hai 2 3 1 2 4 1 3 2, to uski beat 5 dhol 4 aur beat 1 dhol 2 hai."
             }
           ]
         }
@@ -581,11 +599,11 @@
       "visuals": [
         {
           "id": "festival-drum-pattern-find-one-run",
-          "alt": "Pehla sample. Level 5, beat 14 ek-ek level neeche jaati hai jab tak wo level 2 ki beech wali beat na ban jaye.",
+          "alt": "Pehla sample. Level 5, beat 14 ek-ek level neeche jaati hai, ulte aadhe me position palatti hai, aur dhol 1 milta hai.",
           "data": {
             "steps": {
               "left": {
-                "caption": "Beat {m} pehle aadhe ({half} beats) me hai, to level {k - 1} se poochho."
+                "caption": "Beat {m} ulte aadhe ({half} beats) me hai, to level {k - 1} ki beat {half + 1 - m} poochho."
               },
               "right": {
                 "caption": "Beat {m} beech ke baad hai, to ye level {k - 1} ki beat {m - half} hai."
@@ -595,14 +613,14 @@
               }
             },
             "end": {
-              "caption": "Print hua {join($out)}: level 5 ki beat 14 dhol 2 par hai."
+              "caption": "Print hua {join($out)}: level 5 ki beat 14 dhol 1 par hai."
             }
           }
         }
       ],
       "revision_card": {
-        "front": "Sequence S(k) = S(k-1), k, phir pehle item ke bina S(k-1) hai. Bina banaye item m kaise nikaaloge?",
-        "back": "half = 2^(k-2). m <= half ho to (k-1, m); m = half + 1 ho to jawab k; warna (k-1, m - half). O(k)."
+        "front": "S(k) hai S(k-1) ulta, phir k, phir pehle item ke bina S(k-1). Bina banaye item m kaise nikaaloge?",
+        "back": "half = 2^(k-2). m <= half ho to (k-1, half+1-m); m = half + 1 ho to jawab k; warna (k-1, m - half). O(k)."
       }
     }
   }

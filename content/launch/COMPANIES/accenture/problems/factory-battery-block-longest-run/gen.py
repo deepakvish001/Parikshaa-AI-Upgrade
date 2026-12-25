@@ -24,6 +24,10 @@ else:
     elif kind == "falling":
         use = [10**6 - 7 * i for i in range(n)]
         budget = sum(use) // 3
+    elif kind == "slide":
+        # block sums only fall, and the run is about half the plan: every move of the left end loses the best block
+        use = [10**6 - i for i in range(n)]
+        budget = sum(use[n // 2:])
     elif kind == "spikes":
         use = [10**6 if i < n // 10 else rng.randint(1, 10) for i in range(n)]
         budget = 3 * n

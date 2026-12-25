@@ -5,7 +5,7 @@ public class Main {
     static int beat(int k, long m) {
         if (k == 1) return 1;
         long half = 1L << (k - 2);
-        if (m < half) return beat(k - 1, m);  // viz: left
+        if (m < half) return beat(k - 1, half + 1 - m);  // viz: left
         if (m == half) return k;  // viz: middle
         return beat(k - 1, m - half);  // viz: right
     }

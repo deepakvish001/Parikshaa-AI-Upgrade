@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, k = ints(2, 1, 10**9)
-need(n <= 7 * 10**4, "n out of range")
+need(n <= 9 * 10**4, "n out of range")
 for _ in range(n):
     q, g = ints(2, 1, 10**5)
     need(g <= 1000, "lane out of range")

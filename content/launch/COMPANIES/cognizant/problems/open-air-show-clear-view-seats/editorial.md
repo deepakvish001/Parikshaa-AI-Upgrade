@@ -24,7 +24,7 @@ Both people in the front row see. In row 2 the people of height 5 and 4 beat the
 
 ### Example 1: a tall person two rows ahead
 
-Take rows `9 1`, then `1 1`, then `8 10`. Row 1 gives 2 people. In row 2 both are blocked. In row 3, 8 is blocked by the 9, and 10 is taller than 9, so it sees. The total is 3.
+Take rows `9 1`, then `1 1`, then `10 8`. Row 1 gives 2 people. In row 2 both are blocked. In row 3, 10 is taller than 9, so it sees, and 8 is blocked by the 9. The total is 3.
 
 **Why this example?** The blocker is far ahead and stands in the next column.
 

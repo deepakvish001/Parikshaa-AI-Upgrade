@@ -21,7 +21,7 @@
   "authoring": {
     "author": "Parikshaa content team",
     "generated_with": "ai+human",
-    "originality": "Our own story of hostel boxes, a cart and a helper, with our own numbers and tests; binary search on the answer is a classic idea, used here with a free heaviest box in every trip.",
+    "originality": "Our own story of hostel boxes, a cart and a helper with a lifting limit, with our own numbers and tests; binary search on the answer is a classic idea, here the free box of a trip is the heaviest one the helper can lift.",
     "review": {
       "state": "self-checked"
     }
@@ -30,9 +30,9 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers, the weights of the boxes in line order.",
+  "input_format": "The first line has three integers `n`, `k` and `h`. The second line has `n` integers, the weights of the boxes in line order.",
   "output_format": "Print one integer: the smallest weight limit of the cart.",
-  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ w[i] ≤ 10^7`",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ w[i] ≤ 10^7`\n- `1 ≤ h ≤ 10^7`",
   "constraints_structured": [
     {
       "name": "n",
@@ -46,6 +46,12 @@
       "min": 1,
       "max": 100000,
       "note": "at most n"
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 10000000
     },
     {
       "name": "w",
@@ -140,7 +146,7 @@
         "$file": "solutions/wrong-starts-at-heaviest.py"
       },
       "expect": "WA",
-      "why": "Starts the search at the heaviest box, as in the usual problem, though the helper carries it."
+      "why": "Starts the search at the heaviest box, though the helper may carry it."
     },
     {
       "role": "wrong",
@@ -149,7 +155,7 @@
         "$file": "solutions/wrong-first-box-free.py"
       },
       "expect": "WA",
-      "why": "Lets the helper carry the first box of the trip instead of the heaviest one."
+      "why": "Lets the helper carry only the first box of the trip."
     },
     {
       "role": "wrong",
@@ -168,6 +174,33 @@
       },
       "expect": "TLE",
       "why": "Tries the limits one by one from 0, which is far too many when the weights are large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-hand-limit.py"
+      },
+      "expect": "WA",
+      "why": "Solves the older version where the helper can lift any box."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-caps-free-at-limit.py"
+      },
+      "expect": "WA",
+      "why": "Takes min(heaviest, h) off the load, though only a real box can be carried."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-lone-heavy.py"
+      },
+      "expect": "WA",
+      "why": "Never checks that a box over h fits the limit by itself."
     }
   ],
   "generators": [
@@ -191,14 +224,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "5 2\n4 2 7 3 5\n",
-          "expected": "6\n",
-          "explanation": "Take 4, 2, 7 first: the helper carries 7, so the load is 6. Then take 3, 5: the load is 3. No other cut does better than 6."
+          "input": "5 2 5\n4 2 7 3 5\n",
+          "expected": "9\n",
+          "explanation": "Box 7 is too heavy for the helper. Take 4, 2, 7: he carries 4, so the load is 9. Then take 3, 5: he carries 5, so the load is 3. No other cut does better than 9."
         },
         {
-          "input": "3 3\n8 1 9\n",
-          "expected": "0\n",
-          "explanation": "Three trips are allowed, so each box goes alone. The helper carries it and the cart stays empty."
+          "input": "3 3 8\n8 1 9\n",
+          "expected": "9\n",
+          "explanation": "Each box can go alone. The boxes 8 and 1 are carried by hand, but 9 is over 8 and must ride, so the limit is 9."
         }
       ]
     },
@@ -207,11 +240,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1 1\n5\n",
-          "note": "one box"
+          "input": "1 1 4\n5\n",
+          "note": "one box, too heavy for the helper"
         },
         {
-          "input": "2 1\n9 4\n",
+          "input": "2 1 9\n9 4\n",
           "note": "two boxes, one trip: the lighter one rides"
         }
       ]
@@ -221,12 +254,12 @@
       "hidden": true,
       "tests": [
         {
-          "input": "2 1\n7 7\n",
-          "note": "two equal boxes, one trip"
+          "input": "2 1 7\n7 7\n",
+          "note": "two equal boxes of weight exactly h"
         },
         {
-          "input": "4 4\n10000000 1 10000000 1\n",
-          "note": "as many trips as boxes"
+          "input": "4 4 9999999\n10000000 1 10000000 1\n",
+          "note": "as many trips as boxes, the heavy ones just over h"
         }
       ]
     },
@@ -235,24 +268,24 @@
       "hidden": true,
       "tests": [
         {
-          "input": "5 1\n6 6 6 6 6\n",
-          "note": "one trip for all: only one maximum is free"
+          "input": "5 1 6\n6 6 6 6 6\n",
+          "note": "one trip for all: only one box is free"
         },
         {
-          "input": "6 2\n1 1 1 1 1 100\n",
-          "note": "the heaviest box is last"
+          "input": "6 2 99\n1 1 1 1 1 100\n",
+          "note": "the heaviest box is just over h"
         },
         {
-          "input": "8 3\n50 1 50 1 50 1 50 1\n",
-          "note": "heavy boxes alternate with light ones"
+          "input": "8 3 49\n50 1 50 1 50 1 50 1\n",
+          "note": "every heavy box must ride"
         },
         {
-          "input": "7 2\n9 9 1 1 1 9 9\n",
-          "note": "the best cut is not the balanced one"
+          "input": "7 2 1\n9 9 1 1 1 9 9\n",
+          "note": "the helper can lift only the light boxes"
         },
         {
-          "input": "6 5\n3 8 2 9 4 7\n",
-          "note": "one trip fewer than the boxes"
+          "input": "6 5 5\n3 8 2 9 4 7\n",
+          "note": "one trip fewer than the boxes, some over h"
         }
       ]
     },
@@ -261,8 +294,8 @@
       "hidden": true,
       "tests": [
         {
-          "input": "10 1\n10000000 10000000 10000000 10000000 10000000 10000000 10000000 10000000 10000000 10000000\n",
-          "note": "a single trip with equal largest weights"
+          "input": "10 1 1\n10000000 10000000 10000000 10000000 10000000 10000000 10000000 10000000 10000000 10000000\n",
+          "note": "a single trip and no box the helper can lift"
         }
       ]
     },
@@ -450,8 +483,8 @@
   },
   "hints": [
     "Suppose the limit is already fixed. Can you find the fewest trips needed?",
-    "With a fixed limit, keep adding boxes to the current trip while its total minus its maximum stays within the limit. A bigger limit never needs more trips.",
-    "Binary search the limit from 0 to the total weight, and check each value with one pass."
+    "A box heavier than `h` always rides, so the limit is at least its weight. Then keep adding boxes while the sum minus the heaviest box of weight up to `h` fits.",
+    "Binary search the limit from the heaviest box over `h` (or 0) to the total weight, and check each value with one pass."
   ],
   "approaches": [
     {
@@ -464,7 +497,7 @@
       "name": "optimal",
       "time": "O(n · log S), S is the total weight",
       "space": "O(1)",
-      "summary": "Binary search the limit; for one limit, fill each trip as far as total minus maximum allows and count the trips."
+      "summary": "Binary search the limit; for one limit, fill each trip as far as the load allows and count the trips."
     }
   ],
   "editorial": {
@@ -478,7 +511,7 @@
     {
       "id": "helper-carries-heaviest-box-ca-run",
       "kind": "dry-run",
-      "alt": "The first sample. The search tries limits between 0 and 21, and each try counts the trips. It ends at 6.",
+      "alt": "The first sample. The search tries limits between 7 and 21, and each try counts the trips. It ends at 9.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -487,6 +520,7 @@
         "watch": [
           "w",
           "k",
+          "h",
           "low",
           "high",
           "mid",
@@ -547,8 +581,8 @@
     }
   ],
   "revision_card": {
-    "front": "Boxes go in order in at most k trips, and each trip's heaviest box is free. How do you find the smallest limit?",
-    "back": "Binary search the limit from 0. For one limit, extend the trip while total - max stays within it. That value never falls when a box is added, so greedy is right."
+    "front": "Boxes go in order in at most k trips; each trip's heaviest box of weight up to h is free. How do you find the smallest limit?",
+    "back": "Binary search from the heaviest box over h (or 0). Extend a trip while total minus free box stays within the limit. That load never falls when a box is added, so greedy is right."
   },
   "related": [
     "chapter-split-for-k-readers",
@@ -562,16 +596,16 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers hain, dabbon ke weights line ke order me.",
+      "input_format": "Pehli line me teen integers `n`, `k` aur `h` hain. Doosri line me `n` integers hain, dabbon ke weights line ke order me.",
       "output_format": "Ek integer print karo: thele ki sabse chhoti weight limit.",
-      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ w[i] ≤ 10^7`",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ n`\n- `1 ≤ w[i] ≤ 10^7`\n- `1 ≤ h ≤ 10^7`",
       "statement_rules": {
         "output_when_empty": "Agar har trip me thela khaali reh sakta hai, to 0 print karo."
       },
       "hints": [
         "Maan lo limit pehle se tay hai. Kya tum kam se kam trips nikaal sakte ho?",
-        "Tay limit par current trip me dabbe jodte raho jab tak total minus maximum limit ke andar rahe. Badi limit par trips kabhi zyada nahi lagti.",
-        "Limit ko 0 se total weight tak binary search karo, aur har value ek pass me check karo."
+        "`h` se bhaari dabba hamesha thele par jaata hai, to limit kam se kam uska weight hai. Phir dabbe jodte raho jab tak sum minus `h` tak ka sabse bhaari dabba limit me rahe.",
+        "Limit ko `h` se bhaari sabse bade dabbe (ya 0) se total weight tak binary search karo, aur har value ek pass me check karo."
       ],
       "approaches": [
         {
@@ -580,7 +614,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Limit par binary search karo; ek limit ke liye har trip ko total minus maximum ki had tak bharo aur trips gino."
+          "summary": "Limit par binary search karo; ek limit ke liye har trip ko load ki had tak bharo aur trips gino."
         }
       ],
       "editorial": {
@@ -591,10 +625,10 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "Pehle 4, 2, 7 lo: helper 7 uthata hai, to load 6 hai. Phir 3, 5 lo: load 3 hai. Koi aur cut 6 se behtar nahi."
+              "explanation": "7 wala dabba helper ke liye bhaari hai. 4, 2, 7 lo: wo 4 uthata hai, to load 9 hai. Phir 3, 5 lo: wo 5 uthata hai, load 3 hai. Koi aur cut 9 se behtar nahi."
             },
             {
-              "explanation": "Teen trips mil sakti hain, to har dabba akela jaata hai. Helper use uthata hai aur thela khaali rehta hai."
+              "explanation": "Har dabba akela ja sakta hai. 8 aur 1 haath me jaate hain, par 9, 8 se bada hai aur thele par hi jaata hai, to limit 9 hai."
             }
           ]
         }
@@ -602,7 +636,7 @@
       "visuals": [
         {
           "id": "helper-carries-heaviest-box-ca-run",
-          "alt": "Pehla sample. Search 0 se 21 ke beech limits try karti hai, aur har try trips ginti hai. Ant me 6 milta hai.",
+          "alt": "Pehla sample. Search 7 se 21 ke beech limits try karti hai, aur har try trips ginti hai. Ant me 9 milta hai.",
           "data": {
             "steps": {
               "fits": {
@@ -619,8 +653,8 @@
         }
       ],
       "revision_card": {
-        "front": "Dabbe order me k trips tak jaate hain, aur har trip ka sabse bhaari dabba free hai. Sabse chhoti limit kaise nikaaloge?",
-        "back": "Limit par 0 se binary search. Ek limit ke liye trip ko tab tak badhao jab tak total - max uske andar rahe. Dabba jodne par ye value kabhi ghatti nahi, isliye greedy sahi hai."
+        "front": "Dabbe order me k trips tak jaate hain, aur har trip ka h tak ka sabse bhaari dabba free hai. Sabse chhoti limit kaise nikaaloge?",
+        "back": "h se bhaari sabse bade dabbe (ya 0) se binary search. Trip ko tab tak badhao jab tak load limit me rahe. Dabba jodne par load kabhi ghatta nahi, isliye greedy sahi hai."
       }
     }
   }
