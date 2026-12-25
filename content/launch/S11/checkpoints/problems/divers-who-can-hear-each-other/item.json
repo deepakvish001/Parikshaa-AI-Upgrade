@@ -1,0 +1,694 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "divers-who-can-hear-each-other",
+  "version": 1,
+  "title": "Partners within earshot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "centroid-decomposition",
+      "offline-dominance",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of divers with short-range radios in an aquarium's tunnel tree; counting pairs on a tree by centroid is a classic idea, and the two-sided radio reach per diver is our own condition.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the `n` reaches `r`. Each of the next `n - 1` lines has two integers `a` and `b`, the chambers joined by one tunnel.",
+  "output_format": "Print `n` integers on one line: the number of partners of each diver.",
+  "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ r[i] ≤ n`\n- the tunnels form a tree",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one chamber, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-radio-only.py"
+      },
+      "expect": "WA",
+      "why": "Counts every diver it can hear and forgets that the other diver must hear it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-branch-not-removed.py"
+      },
+      "expect": "WA",
+      "why": "Counts pairs from the same branch at the centroid as if their way went through it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-itself.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets that the centroid counts itself as its own partner."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-search-from-everyone.cpp"
+      },
+      "expect": "TLE",
+      "why": "Searches the whole tree from every chamber, which is 1.6 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 2 1 4 4\n1 2\n2 3\n3 4\n4 5\n",
+          "expected": "1 3 2 3 1\n",
+          "explanation": "The chambers form a line. The partner pairs are 1-2, 2-3, 3-4, 4-5 and also 2-4, because their distance 2 is within reaches 2 and 4. Chambers 3 and 5 are 2 apart, but diver 3 only reaches 1."
+        },
+        {
+          "input": "4\n3 0 3 3\n1 2\n1 3\n1 4\n",
+          "expected": "2 0 2 2\n",
+          "explanation": "Diver 2 has reach 0 and hears nobody. The other three are at most 2 tunnels apart, so each has 2 partners."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one chamber"
+        },
+        {
+          "input": "2\n0 0\n1 2\n",
+          "note": "two chambers with no reach"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 0 2\n1 2\n2 3\n",
+          "note": "reach exactly the distance"
+        },
+        {
+          "input": "3\n2 2 1\n1 2\n2 3\n",
+          "note": "one radio is one short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n4 0 4 0\n1 2\n2 3\n3 4\n",
+          "note": "only one side can hear"
+        },
+        {
+          "input": "6\n6 6 6 6 6 6\n1 2\n1 3\n3 4\n3 5\n5 6\n",
+          "note": "everyone hears everyone"
+        },
+        {
+          "input": "6\n1 1 1 1 1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n",
+          "note": "star with reach one"
+        },
+        {
+          "input": "5\n4 4 0 4 4\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "the middle chamber is silent but the way goes through it"
+        },
+        {
+          "input": "7\n3 2 3 1 4 2 7\n4 2\n2 1\n1 3\n3 5\n5 6\n3 7\n",
+          "note": "two heavy branches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1\n2 1\n",
+          "note": "two chambers that hear each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random",
+          "one"
+        ],
+        [
+          2,
+          3,
+          "path",
+          "small"
+        ],
+        [
+          3,
+          4,
+          "star",
+          "small"
+        ],
+        [
+          4,
+          5,
+          "path",
+          "random"
+        ],
+        [
+          5,
+          6,
+          "random",
+          "small"
+        ],
+        [
+          6,
+          7,
+          "deep",
+          "random"
+        ],
+        [
+          7,
+          8,
+          "binary",
+          "small"
+        ],
+        [
+          8,
+          9,
+          "star",
+          "random"
+        ],
+        [
+          9,
+          10,
+          "path",
+          "two"
+        ],
+        [
+          10,
+          10,
+          "broom",
+          "small"
+        ],
+        [
+          11,
+          12,
+          "random",
+          "random"
+        ],
+        [
+          12,
+          12,
+          "random",
+          "full"
+        ],
+        [
+          13,
+          13,
+          "binary",
+          "two"
+        ],
+        [
+          14,
+          15,
+          "deep",
+          "small"
+        ],
+        [
+          15,
+          16,
+          "broom",
+          "random"
+        ],
+        [
+          16,
+          18,
+          "random",
+          "one"
+        ],
+        [
+          17,
+          20,
+          "path",
+          "half"
+        ],
+        [
+          18,
+          25,
+          "random",
+          "small"
+        ],
+        [
+          19,
+          30,
+          "deep",
+          "two"
+        ],
+        [
+          20,
+          30,
+          "star",
+          "two"
+        ],
+        [
+          21,
+          7,
+          "random",
+          "zero"
+        ],
+        [
+          22,
+          40,
+          "binary",
+          "random"
+        ],
+        [
+          23,
+          16,
+          "random",
+          "small"
+        ],
+        [
+          24,
+          50,
+          "random",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "random",
+          "random"
+        ],
+        [
+          42,
+          40000,
+          "binary",
+          "random"
+        ],
+        [
+          43,
+          40000,
+          "deep",
+          "random"
+        ],
+        [
+          44,
+          40000,
+          "random",
+          "small"
+        ],
+        [
+          45,
+          40000,
+          "broom",
+          "random"
+        ],
+        [
+          46,
+          40000,
+          "random",
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          "path",
+          "full"
+        ],
+        [
+          52,
+          40000,
+          "star",
+          "full"
+        ],
+        [
+          53,
+          40000,
+          "path",
+          "half"
+        ],
+        [
+          54,
+          40000,
+          "broom",
+          "full"
+        ],
+        [
+          55,
+          40000,
+          "arms",
+          "full"
+        ],
+        [
+          56,
+          40000,
+          "binary",
+          "full"
+        ],
+        [
+          57,
+          40000,
+          "star",
+          "one"
+        ],
+        [
+          58,
+          39999,
+          "path",
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two divers are partners when the distance is at most the smaller reach. Checking all pairs is too slow, so count many pairs at one time.",
+    "Pick a middle chamber that splits the tree into small parts. A way through it has length d(i) + d(j). Then repeat in each part.",
+    "With s = r - d, a pair through the middle is good when d(j) ≤ s(i) and d(i) ≤ s(j). Sort by these values and count with a Fenwick tree, then take away the pairs that came from the same part."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "From every chamber search the tree and count the chambers whose distance is within both reaches."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "Split the tree at centroids. At each centroid count, for every chamber of its part, the chambers that fit both reaches, and remove those from its own branch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "divers-who-can-hear-each-other-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The centroids are taken one by one and add the partners of each diver.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "middle",
+          "start",
+          "total",
+          "result"
+        ],
+        "steps": {
+          "centre": {
+            "caption": "Chamber {middle} is the centroid of a part with {total} chambers. All its pairs are counted now.",
+            "focus": {
+              "layer": "result",
+              "at": "middle"
+            }
+          }
+        },
+        "end": {
+          "caption": "The partners of chambers 1 to 5 are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "result",
+            "layer": "array",
+            "label": "partners counted so far (index 0 is not used)",
+            "value": "result"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "total",
+              "middle"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs on a tree with dist(i, j) ≤ min(r[i], r[j]).",
+    "back": "Centroid decomposition. Through the centroid: d(j) ≤ r[i] - d(i) and d(i) ≤ r[j] - d(j). Sort by d and by r - d, count with a Fenwick tree, and subtract each branch on its own."
+  },
+  "related": [
+    "pottery-channels-one-free-reversal",
+    "theatre-aisle-guards-marked-spots",
+    "single-summit-trek-most-camps",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aawaz ki pahunch wale saathi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` pahunch `r` hain. Agli `n - 1` lines me har ek me do integers `a` aur `b` hain, ek tunnel se jude chambers.",
+      "output_format": "Ek line me `n` integers print karo: har diver ke partners ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ r[i] ≤ n`\n- the tunnels form a tree",
+      "statement_rules": {
+        "output_when_empty": "Ek hi chamber ho to 0 print karo."
+      },
+      "hints": [
+        "Do divers partners tab hain jab doori chhoti pahunch se zyada na ho. Saare pairs check karna slow hai, to ek saath bahut pairs gino.",
+        "Aisa beech wala chamber chuno jo tree ko chhote hisson me baant de. Uske through raaste ki lambai d(i) + d(j) hai. Phir har hisse me yahi dohrao.",
+        "s = r - d lekar, beech se jaane wala pair tab achha hai jab d(j) ≤ s(i) aur d(i) ≤ s(j). In values se sort karke Fenwick tree se gino, phir ek hi hisse se aaye pairs ghata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har chamber se tree search karo aur wo chambers gino jinki doori dono pahunch ke andar ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tree ko centroids par todo. Har centroid par uske hisse ke har chamber ke liye dono pahunch me fit hone wale chambers gino, aur apni hi branch wale ghata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chambers ek line me hain. Partner pairs 1-2, 2-3, 3-4, 4-5 aur 2-4 bhi hain, kyunki unki doori 2, pahunch 2 aur 4 ke andar hai. Chambers 3 aur 5 ki doori 2 hai, par diver 3 sirf 1 tak pahunchta hai."
+            },
+            {
+              "explanation": "Diver 2 ki pahunch 0 hai aur wo kisi ko nahi sunta. Baaki teen zyada se zyada 2 tunnels door hain, to har ek ke 2 partners hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "divers-who-can-hear-each-other-run",
+          "alt": "Pehla sample. Centroids ek-ek karke liye jaate hain aur har diver ke partners jodte hain.",
+          "data": {
+            "steps": {
+              "centre": {
+                "caption": "Chamber {middle}, {total} chambers wale hisse ka centroid hai. Uske saare pairs ab gine gaye."
+              }
+            },
+            "end": {
+              "caption": "Chambers 1 se 5 ke partners {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree par dist(i, j) ≤ min(r[i], r[j]) wale pairs gino.",
+        "back": "Centroid decomposition. Centroid se: d(j) ≤ r[i] - d(i) aur d(i) ≤ r[j] - d(j). d aur r - d se sort karo, Fenwick tree se gino, aur har branch ko alag se ghatao."
+      }
+    }
+  }
+}

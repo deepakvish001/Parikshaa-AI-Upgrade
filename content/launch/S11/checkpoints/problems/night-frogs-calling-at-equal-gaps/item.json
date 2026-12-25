@@ -1,0 +1,710 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "night-frogs-calling-at-equal-gaps",
+  "version": 1,
+  "title": "Frogs that call on a steady beat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "offline-queries"
+    ],
+    "patterns": [
+      "offline-sweep",
+      "fenwick-tree",
+      "last-occurrence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of frog calls in a night zoo, with our own numbers and tests; offline range counting with a Fenwick tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `a[1..n]`. Each of the next `q` lines has two integers `l` and `r`.",
+  "output_format": "Print `q` lines: the count for each question, in the given order.",
+  "constraints": "- `1 ≤ n, q ≤ 4·10^4`\n- `1 ≤ a[i] ≤ n`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every question covers at least one hour, so there is at least one kind; the count can still be 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-block-starts-at-last-call.cpp"
+      },
+      "expect": "WA",
+      "why": "When the gap changes it starts the block after the previous call, so it forgets that two calls are always steady."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-broken-once-broken-forever.py"
+      },
+      "expect": "WA",
+      "why": "Once a kind breaks its beat it is never counted again, although a later left end can leave the break outside."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compares-with-whole-history.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares every new gap with the first gap of the kind, not with the latest gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-read-each-range.py"
+      },
+      "expect": "TLE",
+      "why": "Reads all hours of every question, over a billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n1 2 1 2 1 1\n1 5\n1 6\n4 6\n",
+          "expected": "2\n1\n2\n",
+          "explanation": "In hours 1 to 5 kind 1 calls at 1, 3, 5 and kind 2 at 2, 4: both are steady. Hour 6 breaks the beat of kind 1. In hours 4 to 6 kind 1 has only the calls 5 and 6, so it is steady again."
+        },
+        {
+          "input": "5 2\n3 3 1 3 3\n1 5\n1 4\n",
+          "expected": "1\n1\n",
+          "explanation": "Kind 3 calls at 1, 2, 4, 5 with gaps 1, 2, 1, so it is not steady; only kind 1 is. In hours 1 to 4 kind 3 has gaps 1, 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1\n",
+          "note": "one hour"
+        },
+        {
+          "input": "2 3\n1 1\n1 1\n1 2\n2 2\n",
+          "note": "two hours, same kind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n2 2 2\n1 3\n",
+          "note": "three calls, equal gaps"
+        },
+        {
+          "input": "4 3\n2 2 1 2\n1 4\n2 4\n1 3\n",
+          "note": "three calls, unequal gaps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 5\n1 1 2 2 1 2 1 2 1\n1 9\n4 9\n5 9\n6 9\n3 8\n",
+          "note": "the beat breaks and a new beat starts"
+        },
+        {
+          "input": "11 4\n1 1 2 1 2 2 1 2 2 2 1\n1 11\n3 11\n5 11\n7 11\n",
+          "note": "gap changes at every call"
+        },
+        {
+          "input": "6 3\n1 2 3 4 5 6\n1 6\n2 5\n3 3\n",
+          "note": "every kind differs"
+        },
+        {
+          "input": "10 4\n1 2 1 2 2 1 2 1 2 1\n1 10\n2 8\n4 10\n5 10\n",
+          "note": "the same gap returns after a different one"
+        },
+        {
+          "input": "8 3\n2 2 1 2 1 2 1 2\n1 8\n2 8\n1 4\n",
+          "note": "long steady run after an early break"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2\n1 1 2 1 1 2 2\n1 7\n1 6\n",
+          "note": "every answer is zero"
+        },
+        {
+          "input": "8 2\n1 2 3 4 1 2 3 4\n1 8\n2 7\n",
+          "note": "every kind steady"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          6,
+          "few"
+        ],
+        [
+          2,
+          8,
+          8,
+          "few"
+        ],
+        [
+          3,
+          10,
+          10,
+          "broken"
+        ],
+        [
+          4,
+          12,
+          10,
+          "broken"
+        ],
+        [
+          5,
+          15,
+          12,
+          "beat"
+        ],
+        [
+          6,
+          9,
+          9,
+          "same"
+        ],
+        [
+          7,
+          7,
+          7,
+          "distinct"
+        ],
+        [
+          8,
+          20,
+          20,
+          "few"
+        ],
+        [
+          9,
+          20,
+          20,
+          "broken"
+        ],
+        [
+          10,
+          25,
+          25,
+          "many"
+        ],
+        [
+          11,
+          30,
+          30,
+          "broken"
+        ],
+        [
+          12,
+          30,
+          30,
+          "few"
+        ],
+        [
+          13,
+          40,
+          30,
+          "many"
+        ],
+        [
+          14,
+          14,
+          20,
+          "broken"
+        ],
+        [
+          15,
+          16,
+          20,
+          "few"
+        ],
+        [
+          16,
+          18,
+          20,
+          "broken"
+        ],
+        [
+          17,
+          22,
+          20,
+          "beat"
+        ],
+        [
+          18,
+          24,
+          20,
+          "few"
+        ],
+        [
+          19,
+          26,
+          20,
+          "broken"
+        ],
+        [
+          20,
+          28,
+          20,
+          "many"
+        ],
+        [
+          21,
+          32,
+          20,
+          "few"
+        ],
+        [
+          22,
+          36,
+          20,
+          "broken"
+        ],
+        [
+          23,
+          40,
+          40,
+          "few"
+        ],
+        [
+          24,
+          5,
+          15,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          40000,
+          "few"
+        ],
+        [
+          32,
+          40000,
+          40000,
+          "broken"
+        ],
+        [
+          33,
+          40000,
+          40000,
+          "many"
+        ],
+        [
+          34,
+          40000,
+          40000,
+          "distinct"
+        ],
+        [
+          35,
+          30000,
+          40000,
+          "broken"
+        ],
+        [
+          36,
+          40000,
+          30000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          40000,
+          "same"
+        ],
+        [
+          42,
+          40000,
+          40000,
+          "beat"
+        ],
+        [
+          43,
+          39999,
+          40000,
+          "same"
+        ],
+        [
+          44,
+          40000,
+          40000,
+          "beat"
+        ],
+        [
+          45,
+          40000,
+          39999,
+          "same"
+        ],
+        [
+          46,
+          40000,
+          40000,
+          "broken"
+        ],
+        [
+          47,
+          39000,
+          40000,
+          "beat"
+        ],
+        [
+          48,
+          40000,
+          40000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Answer the questions in the order of their right end `r`. For one kind and a fixed `r`, which left ends `l` keep it steady?",
+    "Those left ends form one block: after some earlier call, up to the last call of the kind. A new call changes only the block of its own kind.",
+    "Keep a difference array in a Fenwick tree over `l`. When a kind calls, remove its old block and add its new one. If the new gap differs from the old one, the block now starts right after the second latest call before this one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every question, read the hours from l to r and check the gaps of each kind."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Sweep the right end. Each kind marks the block of left ends for which it is steady, and a Fenwick tree adds up the blocks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "night-frogs-calling-at-equal-g-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Kind 1 keeps a gap of 2 until hour 6, where the gap becomes 1, so its block then starts after hour 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "c",
+          "p",
+          "low",
+          "last"
+        ],
+        "steps": {
+          "call": {
+            "caption": "Hour {r}: kind {c} calls. It is now steady for every left end from {low[c] + 1} to {r}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'r'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, one count for each question."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the block of kind 1, 2, 3 starts after this hour",
+            "value": "low[1:4]"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "Fenwick tree over the left ends",
+            "value": "tree[1:len(a)+1]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count values in [l, r] whose positions form an equal-gap list. What do you keep while r moves?",
+    "back": "For each value, the valid l form one block that ends at its last position. A new position changes only that block: add and remove blocks in a Fenwick tree and read point l. O((n + q) log n)."
+  },
+  "related": [
+    "anagram-window-count",
+    "kth-call-in-tree",
+    "two-pair-sum-exists",
+    "boss-chain-depths"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar gap par bolne wale mendhak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `a[1..n]` hain. Agli `q` lines me se har ek me do integers `l` aur `r` hain.",
+      "output_format": "`q` lines print karo: har sawaal ka count, diye gaye kram me.",
+      "constraints": "- `1 ≤ n, q ≤ 4·10^4`\n- `1 ≤ a[i] ≤ n`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har sawaal me kam se kam ek ghanta hai, to kam se kam ek kism hai; phir bhi count 0 ho sakta hai."
+      },
+      "hints": [
+        "Sawaalon ko unke right end `r` ke kram me solve karo. Ek kism aur fixed `r` ke liye kaun se left ends `l` use steady rakhte hain?",
+        "Wo left ends ek hi block banate hain: kisi purani call ke baad se us kism ki aakhri call tak. Nayi call sirf apni kism ka block badalti hai.",
+        "`l` par Fenwick tree me difference array rakho. Kism bole to uska purana block hatao aur naya jodo. Agar naya gap purane se alag hai, to block ab is call se pehle wali do calls me se purani ke theek baad shuru hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye ghante l se r tak padho aur har kism ke gaps check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Right end ko aage badhao. Har kism un left ends ka block mark karti hai jinke liye wo steady hai, aur Fenwick tree blocks jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ghante 1 se 5 me kism 1, ghante 1, 3, 5 par aur kism 2, ghante 2, 4 par bolti hai: dono steady. Ghanta 6 kism 1 ki beat tod deta hai. Ghante 4 se 6 me kism 1 ki sirf 5 aur 6 wali calls hain, to wo phir steady hai."
+            },
+            {
+              "explanation": "Kism 3, ghante 1, 2, 4, 5 par bolti hai, gaps 1, 2, 1, to wo steady nahi; sirf kism 1 hai. Ghante 1 se 4 me kism 3 ke gaps 1, 2 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "night-frogs-calling-at-equal-g-run",
+          "alt": "Pehla sample. Kism 1 ka gap hour 6 tak 2 rehta hai, wahan gap 1 ho jata hai, to uska block hour 3 ke baad shuru hota hai.",
+          "data": {
+            "steps": {
+              "call": {
+                "caption": "Ghanta {r}: kism {c} bolti hai. Ab wo left end {low[c] + 1} se {r} tak har jagah steady hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, har sawaal ka ek count."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "[l, r] me aisi values gino jinki positions barabar gap par hain. r badhte waqt kya rakhoge?",
+        "back": "Har value ke valid l ek block banate hain jo uski aakhri position par khatam hota hai. Nayi position sirf wahi block badalti hai: Fenwick tree me block jodo-hatao aur point l padho. O((n + q) log n)."
+      }
+    }
+  }
+}
