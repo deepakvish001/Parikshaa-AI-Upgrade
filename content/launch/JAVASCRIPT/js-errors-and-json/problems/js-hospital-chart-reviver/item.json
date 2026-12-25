@@ -1,0 +1,493 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hospital-chart-reviver",
+  "version": 1,
+  "title": "Reading the ward chart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "json",
+      "javascript"
+    ],
+    "patterns": [
+      "reviver"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of converting values while parsing JSON.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines is one JSON text without spaces inside its strings.",
+  "output_format": "One line for each chart: the value you returned, written by the program. A `Bed` shows as `Bed(ward,bed)`, a hole in an array as `hole`, and `undefined` as `nothing`.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- each line has at most `1500` characters\n- nesting is at most `6` deep\n- numbers are whole, keys are letters only",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An object or array that loses everything is still printed as `{}` or `[]`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-leaves-holes.js"
+      },
+      "expect": "WA",
+      "why": "Returning undefined inside an array leaves a hole, and nothing closes it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-drops-falsy.js"
+      },
+      "expect": "WA",
+      "why": "It treats 0, false, the empty string and null as missing too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-any-time-string.js"
+      },
+      "expect": "WA",
+      "why": "It converts every string that looks like a time, whatever its key."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n{\"name\":\"ravi\",\"seenAt\":\"09:30\",\"temp\":\"NA\",\"pulses\":[72,\"NA\",0]}\n{\"at\":{\"ward\":\"B\",\"bed\":4},\"note\":\"10:15\"}\n",
+          "expected": "{name:\"ravi\",seenAt:570,pulses:[72,0]}\n{at:Bed(\"B\",4),note:\"10:15\"}\n",
+          "explanation": "`09:30` is 570 minutes; the key `note` does not end with `At`, so its time string stays."
+        },
+        {
+          "input": "2\n\"NA\"\n{\"ward\":\"NA\",\"bed\":2,\"givenAt\":\"00:05\",\"ok\":false}\n",
+          "expected": "nothing\n{bed:2,givenAt:5,ok:false}\n",
+          "explanation": "Without `ward` left, the object is not a `Bed`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{}\n",
+          "note": "empty object"
+        },
+        {
+          "input": "1\n[]\n",
+          "note": "empty array"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"inAt\":\"00:00\",\"outAt\":\"23:59\",\"At\":\"12:00\"}\n",
+          "note": "midnight and last minute"
+        },
+        {
+          "input": "1\n[[[[[[\"NA\",{\"xAt\":\"01:01\"}]]]]]]\n",
+          "note": "deepest nesting"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"a\":[\"NA\",\"NA\",\"NA\"],\"b\":{\"c\":\"NA\"}}\n",
+          "note": "all items missing"
+        },
+        {
+          "input": "1\n{\"a\":0,\"b\":false,\"c\":\"\",\"d\":null,\"e\":[0,false,\"\",null,\"NA\"]}\n",
+          "note": "falsy values stay"
+        },
+        {
+          "input": "1\n{\"seenAt\":\"9:30\",\"lastat\":\"09:30\",\"doneAt\":930,\"Atul\":\"09:30\"}\n",
+          "note": "not quite a time"
+        },
+        {
+          "input": "1\n[{\"ward\":\"A\",\"bed\":0},{\"ward\":{\"ward\":\"x\",\"bed\":1},\"bed\":null},\"NA\",{\"bed\":3}]\n",
+          "note": "bed inside arrays and beds"
+        },
+        {
+          "input": "4\n\"NA\"\n0\nnull\n\"na\"\n",
+          "note": "whole text is NA or plain values"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n\"NA\"\n[\"NA\"]\n{\"a\":\"NA\"}\n",
+          "note": "nothing is left anywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          12,
+          "na"
+        ],
+        [
+          4,
+          4,
+          12,
+          "falsy"
+        ],
+        [
+          5,
+          4,
+          12,
+          "bed"
+        ],
+        [
+          6,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          6,
+          "na"
+        ],
+        [
+          8,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          15,
+          "bed"
+        ],
+        [
+          10,
+          6,
+          10,
+          "falsy"
+        ],
+        [
+          11,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          40,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          25,
+          "na"
+        ],
+        [
+          14,
+          4,
+          25,
+          "bed"
+        ],
+        [
+          15,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          14,
+          "falsy"
+        ],
+        [
+          17,
+          2,
+          50,
+          "mix"
+        ],
+        [
+          18,
+          7,
+          18,
+          "mix"
+        ],
+        [
+          19,
+          9,
+          9,
+          "bed"
+        ],
+        [
+          20,
+          5,
+          5,
+          "na"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          30,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          40,
+          "na"
+        ],
+        [
+          23,
+          450,
+          60,
+          "mix"
+        ],
+        [
+          24,
+          500,
+          30,
+          "bed"
+        ],
+        [
+          25,
+          500,
+          30,
+          "falsy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          50,
+          "na"
+        ],
+        [
+          32,
+          500,
+          50,
+          "falsy"
+        ],
+        [
+          33,
+          500,
+          50,
+          "bed"
+        ],
+        [
+          34,
+          500,
+          80,
+          "mix"
+        ],
+        [
+          35,
+          500,
+          12,
+          "na"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`JSON.parse` takes a second argument that is called for every key and value, innermost first.",
+    "Returning `undefined` removes a property, but in an array it only leaves a hole.",
+    "When the value is an array, return `value.filter(...)` to close the holes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size)",
+      "space": "O(size)",
+      "summary": "Parse first, then walk the tree yourself with recursion and rebuild every object and array."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size)",
+      "space": "O(size)",
+      "summary": "One reviver sees children before parents, so it can drop, filter, convert and build as parsing goes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What can a `JSON.parse` reviver do, and in which order is it called?",
+    "back": "It runs for every value, children first; returning `undefined` deletes a property (a hole in arrays), anything else replaces it."
+  },
+  "related": [
+    "js-mess-bill-json-report",
+    "js-hostel-wiring-safe-print"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward ka chart padhna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein har ek ek JSON text hai jiski strings ke andar spaces nahi hain.",
+      "output_format": "Har chart ke liye ek line: tumhari returned value, program ke likhe roop mein. `Bed` `Bed(ward,bed)` dikhta hai, array ka hole `hole`, aur `undefined` `nothing`.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- har line mein zyada se zyada `1500` characters\n- nesting zyada se zyada `6` gehri\n- numbers poore hain, keys sirf letters",
+      "statement_rules": {
+        "output_when_empty": "Jis object ya array se sab hat jaaye wo bhi `{}` ya `[]` print hota hai."
+      },
+      "hints": [
+        "`JSON.parse` doosra argument leta hai jo har key aur value par chalta hai, sabse andar wale pehle.",
+        "`undefined` return karne se property hat jaati hai, par array mein sirf hole bachta hai.",
+        "Jab value array ho to holes band karne ke liye `value.filter(...)` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle parse karo, phir recursion se poora tree chalo aur har object aur array dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek reviver bachchon ko parents se pehle dekhta hai, isliye parse ke saath hi hataana, filter, convert aur banana ho jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`09:30` 570 minutes hai; key `note` `At` par khatam nahi hoti, isliye uska time string waisa hi rehta hai."
+            },
+            {
+              "explanation": "`ward` hat gaya to object `Bed` nahi banta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`JSON.parse` reviver kya kar sakta hai aur kis order mein chalta hai?",
+        "back": "Har value par chalta hai, pehle bachche; `undefined` property delete karta hai (array mein hole), baaki value replace karta hai."
+      }
+    }
+  }
+}

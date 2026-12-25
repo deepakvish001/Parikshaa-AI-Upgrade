@@ -1,0 +1,419 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-film-set-lights-go-off",
+  "version": 1,
+  "title": "Lights off after every take",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "error-handling"
+    ],
+    "patterns": [
+      "finally",
+      "return-value"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a finally block that always runs and may replace the result.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and `limit`. Then `q` lines follow, each with the minutes of a take and how its roll ends: `ok`, `blur` or `power`. A take is overtime when its minutes are more than `limit`.",
+  "output_format": "One line for every take: the calls made on the set (`on`, `roll`, `off`, in the order made), then ` -> `, then the result. If an error comes out of `shoot`, the result is `shut: ` followed by its message. A roll that works returns `print take T`, a blur throws the message `blur on take T`, a power cut throws `power cut at take T`; `T` is the number of the take.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ minutes ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one take."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-off-only-after-success.js"
+      },
+      "expect": "WA",
+      "why": "The lights are switched off in try and catch by hand, so a power cut leaves them on."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-swallows-the-power-cut.js"
+      },
+      "expect": "WA",
+      "why": "The catch treats a power cut like a blur."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-overtime-only-on-success.js"
+      },
+      "expect": "WA",
+      "why": "Overtime is checked only for a good take, so a blurred long take is still a retake."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 10\n5 ok\n8 blur\n12 ok\n",
+          "expected": "on roll off -> print take 1\non roll off -> retake: blur on take 2\non roll off -> pack up\n",
+          "explanation": "The first two takes are within 10 minutes: one is good, one is blurred. The third is good but too long, so the result is replaced."
+        },
+        {
+          "input": "2 20\n4 power\n30 power\n",
+          "expected": "on roll off -> shut: power cut at take 1\non roll off -> pack up\n",
+          "explanation": "The first power cut reaches the caller after the lights are off. The second take is overtime, so even the power cut is replaced."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 ok\n",
+          "note": "one good take"
+        },
+        {
+          "input": "1 1\n1 blur\n",
+          "note": "one blurred take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100\n100 ok\n100 blur\n100 power\n",
+          "note": "exactly at the limit is not overtime"
+        },
+        {
+          "input": "3 1\n2 ok\n2 blur\n2 power\n",
+          "note": "one minute over"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 50\n1 power\n50 power\n49 power\n10 power\n",
+          "note": "only power cuts"
+        },
+        {
+          "input": "1 7\n7 power\n",
+          "note": "power cut at the limit"
+        },
+        {
+          "input": "1 7\n8 power\n",
+          "note": "power cut over the limit"
+        },
+        {
+          "input": "2 30\n31 blur\n30 blur\n",
+          "note": "blur over the limit"
+        },
+        {
+          "input": "4 10\n99 ok\n2 ok\n99 blur\n3 power\n",
+          "note": "overtime then normal again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n2 ok\n3 blur\n100 power\n5 ok\n",
+          "note": "every take packs up"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "edge"
+        ],
+        [
+          3,
+          7,
+          "long"
+        ],
+        [
+          4,
+          6,
+          "short"
+        ],
+        [
+          5,
+          8,
+          "power"
+        ],
+        [
+          6,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          9,
+          "edge"
+        ],
+        [
+          8,
+          3,
+          "long"
+        ],
+        [
+          9,
+          8,
+          "short"
+        ],
+        [
+          10,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          "power"
+        ],
+        [
+          12,
+          12,
+          "edge"
+        ],
+        [
+          13,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "short"
+        ],
+        [
+          23,
+          2000,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "long"
+        ],
+        [
+          32,
+          2000,
+          "power"
+        ],
+        [
+          33,
+          1999,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which block runs after `try` and `catch`, even when they return or throw?",
+    "A `catch` can pass an error on by throwing it again.",
+    "A `return` inside `finally` replaces whatever `try` or `catch` had decided, so return there only when it is overtime."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Store the result and the error in variables, switch the lights off after the try by hand, then decide what to return or throw."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Return from try and catch, rethrow the power cut, and let finally switch off and override only on overtime."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a `return` inside `finally` do?",
+    "back": "It replaces the value returned or the error thrown by `try` or `catch`. Without it, `finally` runs and the earlier result goes on."
+  },
+  "related": [
+    "js-library-slip-stops-at-first-problem",
+    "js-railway-seat-shortage-error"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har take ke baad lights off",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur `limit` hain. Phir `q` lines, har ek mein take ke minutes aur uska roll kaise khatam hota hai: `ok`, `blur` ya `power`. Jis take ke minutes `limit` se zyada hon wo overtime hai.",
+      "output_format": "Har take ke liye ek line: set par hui calls (`on`, `roll`, `off`, jis order mein hui), phir ` -> `, phir result. Agar `shoot` se error bahar aaye to result `shut: ` aur uska message hai. Chala hua roll `print take T` return karta hai, blur `blur on take T` message throw karta hai, power cut `power cut at take T` throw karta hai; `T` take ka number hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ limit ≤ 100`\n- `1 ≤ minutes ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek take hamesha hota hai."
+      },
+      "hints": [
+        "`try` aur `catch` return ya throw karein tab bhi kaunsa block chalta hai?",
+        "`catch` error ko dobara throw karke aage bhej sakta hai.",
+        "`finally` ke andar ka `return` `try` ya `catch` ka faisla badal deta hai, isliye wahan sirf overtime mein return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Result aur error variables mein rakho, try ke baad haath se lights off karo, phir tay karo kya return ya throw karna hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "try aur catch se return karo, power cut dobara throw karo, aur finally lights off kare aur sirf overtime mein override kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle do take 10 minute ke andar hain: ek achha, ek blur. Teesra achha hai par lamba, isliye result badal jaata hai."
+            },
+            {
+              "explanation": "Pehla power cut lights off hone ke baad caller tak jaata hai. Doosra take overtime hai, isliye power cut bhi replace ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`finally` ke andar `return` kya karta hai?",
+        "back": "`try` ya `catch` ki returned value ya thrown error ko replace kar deta hai. Iske bina `finally` chalta hai aur pehle wala result aage jaata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-post-office-parcel-error-trail",
+  "version": 1,
+  "title": "The parcel that kept its story",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "error-handling",
+      "javascript"
+    ],
+    "patterns": [
+      "error-cause",
+      "rethrow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of wrapping an error and keeping its cause.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of parcels. Each parcel line holds `k d kind word code`, then `k` counter names. `kind` is `ok`, `route` or `bug`; `word` is the value or the message; `code` is the cause given to the `RouteError`: `-` for no cause, `e` for an empty string, or a whole number.",
+  "output_format": "One line for each parcel: `ok <value>`, or `bug <message>`, or `lost ` followed by the chain joined with ` <- `.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ d ≤ k ≤ 8`\n- names and words are lowercase letters, at most `8` long\n- `0 ≤ code ≤ 999`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one parcel."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-wraps-bugs-too.js"
+      },
+      "expect": "WA",
+      "why": "It wraps every error, so a bug is no longer the same object and loses its type."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-falsy-cause.js"
+      },
+      "expect": "WA",
+      "why": "It stops the walk at a cause that is 0 or an empty string."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-one-step.js"
+      },
+      "expect": "WA",
+      "why": "It reads only the error and its first cause, not the whole chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 2 ok done - sort ship\n3 2 route flood - sort load ship\n1 1 bug oops - scan\n",
+          "expected": "ok done\nlost sort failed <- load failed <- flood\nbug oops\n",
+          "explanation": "The second parcel fails at counter 2, so counters 2 and 1 wrap it; the bug passes as it is."
+        },
+        {
+          "input": "2\n1 1 route strike 0 weigh\n2 1 route nostamp e stamp post\n",
+          "expected": "lost weigh failed <- strike <- 0\nlost stamp failed <- nostamp <-\n",
+          "explanation": "The causes `0` and empty string are still the last link of the chain."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 ok a - b\n",
+          "note": "one parcel, success"
+        },
+        {
+          "input": "1\n1 1 route a - b\n",
+          "note": "one parcel, route failure without cause"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 8 route jam 999 a b c d e f g h\n",
+          "note": "eight counters, fail at the last"
+        },
+        {
+          "input": "1\n8 1 route jam - a b c d e f g h\n",
+          "note": "eight counters, fail at the first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 route wet 0 a b c\n",
+          "note": "cause zero at depth"
+        },
+        {
+          "input": "1\n3 2 route wet e a b c\n",
+          "note": "empty string cause"
+        },
+        {
+          "input": "1\n8 8 bug nul 0 a b c d e f g h\n",
+          "note": "bug deep inside"
+        },
+        {
+          "input": "2\n3 3 route a - a a a\n3 3 bug a - a a a\n",
+          "note": "same names on every counter"
+        },
+        {
+          "input": "2\n4 1 ok v - a b c d\n4 4 ok v - a b c d\n",
+          "note": "success after the failing level is not the last"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 bug x - y\n2 1 bug z 7 y w\n5 5 bug q e a b c d e\n",
+          "note": "only bugs, no chain printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          5,
+          "bugs"
+        ],
+        [
+          8,
+          5,
+          3,
+          "falsy"
+        ],
+        [
+          9,
+          7,
+          7,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          6,
+          "deep"
+        ],
+        [
+          12,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          6,
+          "falsy"
+        ],
+        [
+          15,
+          10,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          8,
+          "bugs"
+        ],
+        [
+          17,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          18,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          19,
+          9,
+          3,
+          "mix"
+        ],
+        [
+          20,
+          6,
+          2,
+          "falsy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          6,
+          "mix"
+        ],
+        [
+          23,
+          1999,
+          8,
+          "mix"
+        ],
+        [
+          24,
+          1500,
+          8,
+          "bugs"
+        ],
+        [
+          25,
+          2000,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          8,
+          "falsy"
+        ],
+        [
+          32,
+          2000,
+          8,
+          "deep"
+        ],
+        [
+          33,
+          2000,
+          8,
+          "long"
+        ],
+        [
+          34,
+          2000,
+          8,
+          "bugs"
+        ],
+        [
+          35,
+          2000,
+          1,
+          "falsy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Catch the error, look at what it is, and decide: wrap it, or let it pass.",
+    "Only a `TypeError` passes untouched; `throw e` keeps the same object.",
+    "Walk with `e = e.cause` while `e` is an `Error`; afterwards check `e !== undefined`, not whether `e` is true."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k * k)",
+      "space": "O(k)",
+      "summary": "Keep a list of messages by hand at every counter and pass it along with the error; it is easy to lose one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Each counter wraps the expected error with cause, so the chain is built by the throws themselves and read by one loop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you add context to an error without losing the original?",
+    "back": "`new Error(\"what I was doing\", { cause: e })`; rethrow with `throw e` what you do not handle."
+  },
+  "related": [
+    "js-mess-bill-json-report",
+    "js-hospital-chart-reviver"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel ki poori kahani",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, parcels ki ginti. Har parcel line mein `k d kind word code` aur phir `k` counter names hain. `kind` `ok`, `route` ya `bug` hai; `word` value ya message hai; `code` wo cause hai jo `RouteError` ko diya jaata hai: `-` matlab koi cause nahi, `e` matlab empty string, ya ek whole number.",
+      "output_format": "Har parcel ke liye ek line: `ok <value>`, ya `bug <message>`, ya `lost ` ke baad chain jo ` <- ` se judi ho.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ d ≤ k ≤ 8`\n- names and words are lowercase letters, at most `8` long\n- `0 ≤ code ≤ 999`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek parcel hamesha hota hai."
+      },
+      "hints": [
+        "Error ko catch karo, dekho wo kya hai, aur tay karo: wrap karna hai ya jaane dena hai.",
+        "Sirf `TypeError` bina badle jaata hai; `throw e` wahi object rakhta hai.",
+        "Jab tak `e` ek `Error` hai, `e = e.cause` se chalo; baad mein `e !== undefined` check karo, ye nahi ki `e` truthy hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har counter par haath se messages ki list rakho aur error ke saath aage do; ek chhootna aasaan hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har counter expected error ko cause ke saath wrap karta hai, to chain throws se hi banti hai aur ek loop se padhi jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra parcel counter 2 par fail hota hai, isliye counter 2 aur 1 use wrap karte hain; bug waise hi nikal jaata hai."
+            },
+            {
+              "explanation": "`0` aur empty string wale causes bhi chain ki aakhri kadi hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Original error khoye bina usme context kaise jodte hain?",
+        "back": "`new Error(\"what I was doing\", { cause: e })`; jo handle nahi karte use `throw e` se wapas phenko."
+      }
+    }
+  }
+}
