@@ -1,0 +1,533 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-festival-stall-day-board",
+  "version": 1,
+  "title": "The festival stall board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "sum-min-max",
+      "lambda"
+    ],
+    "patterns": [
+      "key-function",
+      "default-value",
+      "tie-breaking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of min and max with a key, with our own tie rules.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Lists, tuples, dicts and sets",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `d`, the number of days. Each day starts with a line holding `k`, then `k` lines, each with a name, coupons and complaints.",
+  "output_format": "For each day one line: total, busiest name, calmest name.",
+  "constraints": "- `1 ≤ d ≤ 5000`\n- `0 ≤ k`, and all `k` together are at most `40000`\n- `name` has `1` to `8` small letters; two stalls may share a name\n- `0 ≤ coupons ≤ 1000000000`\n- `0 ≤ complaints ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 40000,
+      "note": "all days together at most 40000"
+    },
+    {
+      "name": "coupons",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "complaints",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day with no stalls prints `0 NONE NONE`.",
+    "ties": "Busiest: coupons, then fewer complaints, then first. Calmest: complaints, then more coupons, then last."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-name-decides-ties.py"
+      },
+      "expect": "WA",
+      "why": "Comparing whole tuples lets the name settle ties instead of complaints and position."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-calm-takes-first.py"
+      },
+      "expect": "WA",
+      "why": "`min` keeps the first of equal stalls, but the calmest tie goes to the last one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-default.py"
+      },
+      "expect": "RE",
+      "why": "Without `default`, `max` of an empty day raises `ValueError`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\nchaat 50 2\ntoys 80 5\nbooks 30 1\n",
+          "expected": "160 toys books\n",
+          "explanation": "The total is 50 + 80 + 30. Toys has the most coupons and books the fewest complaints."
+        },
+        {
+          "input": "2\n3\njalebi 40 3\nkulfi 40 1\npaan 40 1\n2\nride 9 0\ngame 9 0\n",
+          "expected": "120 kulfi paan\n18 ride game\n",
+          "explanation": "Day 1: all have 40 coupons; kulfi and paan have fewer complaints, so kulfi (first) is busiest and paan (last) calmest. Day 2 is a full tie: first is busiest, last is calmest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one empty day"
+        },
+        {
+          "input": "1\n1\na 0 0\n",
+          "note": "one stall with zeros"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na 1000000000 1000000000\nb 1000000000 1000000000\nc 1000000000 0\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1\n2\nabcdefgh 1 0\nzzzzzzzz 0 1\n",
+          "note": "long names"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1\na 5 5\n0\n1\nb 4 4\n",
+          "note": "empty day between full days"
+        },
+        {
+          "input": "1\n3\nzeta 10 2\nmid 10 2\nalpha 10 2\n",
+          "note": "name order is opposite to list order"
+        },
+        {
+          "input": "1\n3\na 7 9\nb 7 3\nc 7 5\n",
+          "note": "coupons tie, complaints decide"
+        },
+        {
+          "input": "1\n3\na 4 1\nb 9 1\nc 2 1\n",
+          "note": "complaints tie, coupons decide"
+        },
+        {
+          "input": "1\n2\ndosa 3 4\ndosa 8 4\n",
+          "note": "same name twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0\n0\n0\n0\n",
+          "note": "every day is empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          5,
+          1,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          6,
+          2,
+          "full"
+        ],
+        [
+          6,
+          6,
+          6,
+          1,
+          "full"
+        ],
+        [
+          7,
+          3,
+          7,
+          0,
+          "full"
+        ],
+        [
+          8,
+          4,
+          5,
+          5,
+          "same"
+        ],
+        [
+          9,
+          4,
+          0,
+          3,
+          "empty"
+        ],
+        [
+          10,
+          7,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          8,
+          3,
+          "full"
+        ],
+        [
+          12,
+          9,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          9,
+          9,
+          "full"
+        ],
+        [
+          14,
+          5,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          15,
+          6,
+          8,
+          1,
+          "mix"
+        ],
+        [
+          16,
+          8,
+          4,
+          4,
+          "full"
+        ],
+        [
+          17,
+          1,
+          10,
+          2,
+          "full"
+        ],
+        [
+          18,
+          10,
+          3,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          8,
+          1000000000,
+          "full"
+        ],
+        [
+          22,
+          10,
+          0,
+          1000000000,
+          "long"
+        ],
+        [
+          23,
+          200,
+          300,
+          3,
+          "mix"
+        ],
+        [
+          24,
+          5000,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          25,
+          1,
+          0,
+          1000000000,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          0,
+          1000000000,
+          "long"
+        ],
+        [
+          32,
+          1,
+          0,
+          1,
+          "long"
+        ],
+        [
+          33,
+          100,
+          400,
+          0,
+          "full"
+        ],
+        [
+          34,
+          5000,
+          0,
+          3,
+          "empty"
+        ],
+        [
+          35,
+          4,
+          0,
+          1000000000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`max` and `min` accept `key=` to say what to compare, and `default=` for an empty list.",
+    "A key can be a tuple; put a minus sign on the part that should work the other way.",
+    "`max` and `min` keep the first of equal items, so give the one that wants the last an input read backwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total)",
+      "space": "O(1)",
+      "summary": "Walk the stalls and replace the current winner by hand when the new one is better under the tie rule."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total)",
+      "space": "O(1)",
+      "summary": "`sum`, `max` and `min` with a tuple key and `default=None`, reading the list backwards for the calmest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do `max` and `min` handle ties and empty lists?",
+    "back": "They keep the first of equal items; `default=` is returned for an empty iterable. For \"last wins\", pass `reversed(items)`."
+  },
+  "related": [
+    "py-shop-order-packing-checks",
+    "py-farm-tank-watering-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mela stall ka board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `d`, dinon ki ginti. Har din ek line se shuru hota hai jisme `k` hai, phir `k` lines, har ek mein naam, coupons aur complaints.",
+      "output_format": "Har din ke liye ek line: total, sabse busy naam, sabse shaant naam.",
+      "constraints": "- `1 ≤ d ≤ 5000`\n- `0 ≤ k`, aur saare `k` milakar `40000` se zyada nahi\n- `name` mein `1` se `8` tak chhote letters hain; do stalls ka naam ek ho sakta hai\n- `0 ≤ coupons ≤ 1000000000`\n- `0 ≤ complaints ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina stall wala din `0 NONE NONE` print karta hai.",
+        "ties": "Busy: coupons, phir kam complaints, phir pehla. Shaant: complaints, phir zyada coupons, phir aakhri."
+      },
+      "hints": [
+        "`max` aur `min` mein `key=` batata hai kya compare karna hai, aur `default=` khali list ke liye hai.",
+        "Key tuple ho sakti hai; jis hisse ko ulta chalana ho uspar minus lagao.",
+        "`max` aur `min` barabar mein pehla rakhte hain, isliye jahan aakhri chahiye wahan list ulti padho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stalls par chalo aur tie rule ke hisaab se naya behtar ho to winner haath se badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`sum`, tuple key aur `default=None` wale `max` aur `min`, aur shaant ke liye list ulti padhna."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total 50 + 80 + 30 hai. Toys ke coupons sabse zyada hain aur books ki complaints sabse kam."
+            },
+            {
+              "explanation": "Din 1: sab ke 40 coupons; kulfi aur paan ki complaints kam hain, to kulfi (pehla) busy aur paan (aakhri) shaant. Din 2 poora tie hai: pehla busy, aakhri shaant."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`max` aur `min` tie aur khali list ko kaise sambhalte hain?",
+        "back": "Barabar mein pehla rakhte hain; khali iterable par `default=` wali value dete hain. \"Aakhri jeete\" ke liye `reversed(items)` do."
+      }
+    }
+  }
+}

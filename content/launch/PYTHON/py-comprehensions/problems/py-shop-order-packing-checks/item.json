@@ -1,0 +1,530 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-shop-order-packing-checks",
+  "version": 1,
+  "title": "Two quick checks on a shop order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "any-all",
+      "generator-expressions"
+    ],
+    "patterns": [
+      "short-circuit",
+      "any-all"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of any and all stopping early, with our own rule for an empty order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Lists, tuples, dicts and sets",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. The second line holds `m` flags: item `i` is in stock if flag `i` is `1`. The third line holds `m` flags: item `i` is loose if flag `i` is `1`. Then `q` lines follow, each with `k` and then `k` item codes.",
+  "output_format": "For each order one line: `YES` or `NO` for `can_pack`, its number of calls, `YES` or `NO` for `needs_bag`, its number of calls.",
+  "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ k`, and all `k` together are at most `100000`\n- `1 ≤ code ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "all orders together at most 100000"
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order. An empty order prints `NO 0 NO 0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-builds-whole-list.py"
+      },
+      "expect": "WA",
+      "why": "The square brackets ask about every item before `all` and `any` can look."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-is-ready.py"
+      },
+      "expect": "WA",
+      "why": "`all` of an empty order is `True`, but an empty order cannot be packed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-each-code-once.py"
+      },
+      "expect": "WA",
+      "why": "Removing repeated codes changes how many walks are made."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n1 0 1\n0 0 1\n3 1 2 3\n2 3 1\n",
+          "expected": "NO 2 YES 3\nYES 2 YES 1\n",
+          "explanation": "In order 1 item 2 is missing, so packing stops after 2 calls; the only loose item is third. In order 2 both items are in stock, and the first is already loose."
+        },
+        {
+          "input": "2 3\n1 1\n1 0\n0\n2 2 2\n3 1 1 2\n",
+          "expected": "NO 0 NO 0\nYES 2 NO 2\nYES 3 YES 1\n",
+          "explanation": "The empty order cannot be packed and needs no walk. A repeated code is asked every time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1\n0\n",
+          "note": "one empty order"
+        },
+        {
+          "input": "1 1\n0\n0\n1 1\n",
+          "note": "one item, not in stock"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 1 1 0\n0 0 0 1\n4 1 2 3 4\n",
+          "note": "missing item is last"
+        },
+        {
+          "input": "4 1\n0 1 1 1\n1 0 0 0\n4 1 2 3 4\n",
+          "note": "missing item is first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 0\n1 1\n0\n0\n0\n",
+          "note": "several empty orders"
+        },
+        {
+          "input": "1 1\n1\n0\n6 1 1 1 1 1 1\n",
+          "note": "same code many times, in stock"
+        },
+        {
+          "input": "2 1\n0 1\n0 1\n5 1 1 1 1 1\n",
+          "note": "same code many times, missing"
+        },
+        {
+          "input": "3 1\n1 1 1\n0 0 1\n5 1 2 1 3 3\n",
+          "note": "loose item repeated at the end"
+        },
+        {
+          "input": "2 3\n1 1\n0 0\n2 1 2\n0\n2 2 1\n",
+          "note": "empty order between full ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n1 1\n1 1\n1 1\n1 2\n1 2\n1 1\n",
+          "note": "every line the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "mix",
+          4
+        ],
+        [
+          2,
+          4,
+          5,
+          "mix",
+          5
+        ],
+        [
+          3,
+          5,
+          6,
+          "rare",
+          6
+        ],
+        [
+          4,
+          2,
+          6,
+          "mix",
+          3
+        ],
+        [
+          5,
+          6,
+          6,
+          "allstock",
+          5
+        ],
+        [
+          6,
+          6,
+          6,
+          "nostock",
+          5
+        ],
+        [
+          7,
+          3,
+          6,
+          "allloose",
+          4
+        ],
+        [
+          8,
+          3,
+          6,
+          "noloose",
+          4
+        ],
+        [
+          9,
+          1,
+          7,
+          "mix",
+          5
+        ],
+        [
+          10,
+          2,
+          8,
+          "repeat",
+          7
+        ],
+        [
+          11,
+          3,
+          8,
+          "repeat",
+          8
+        ],
+        [
+          12,
+          8,
+          8,
+          "mix",
+          8
+        ],
+        [
+          13,
+          9,
+          3,
+          "rare",
+          9
+        ],
+        [
+          14,
+          5,
+          9,
+          "mix",
+          2
+        ],
+        [
+          15,
+          4,
+          9,
+          "mix",
+          1
+        ],
+        [
+          16,
+          7,
+          5,
+          "mix",
+          0
+        ],
+        [
+          17,
+          7,
+          7,
+          "mix",
+          6
+        ],
+        [
+          18,
+          10,
+          9,
+          "rare",
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          20000,
+          "mix",
+          10
+        ],
+        [
+          22,
+          1000,
+          100,
+          "long",
+          0
+        ],
+        [
+          23,
+          500,
+          5000,
+          "rare",
+          40
+        ],
+        [
+          24,
+          3,
+          20000,
+          "repeat",
+          10
+        ],
+        [
+          25,
+          1000,
+          1,
+          "long",
+          0
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          20000,
+          "nostock",
+          10
+        ],
+        [
+          32,
+          1000,
+          20000,
+          "noloose",
+          10
+        ],
+        [
+          33,
+          1000,
+          10,
+          "long",
+          0
+        ],
+        [
+          34,
+          2,
+          1000,
+          "repeat",
+          100
+        ],
+        [
+          35,
+          100,
+          20000,
+          "allstock",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Python has two built-ins that answer \"every one?\" and \"at least one?\".",
+    "Feed them values one at a time, so they can stop. A list in square brackets is built completely first.",
+    "Use a generator expression inside `all` and `any`, and handle the empty order yourself, because `all` of nothing is `True`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total)",
+      "space": "O(1)",
+      "summary": "Loop over the order, count each call and break at the first item that settles the answer."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total)",
+      "space": "O(1)",
+      "summary": "`all` and `any` over a generator expression stop at the first value that decides."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between `any([f(x) for x in a])` and `any(f(x) for x in a)`?",
+    "back": "The list calls `f` for every element first; the generator calls it one at a time and stops at the first true value. `all([])` is `True`, `any([])` is `False`."
+  },
+  "related": [
+    "py-festival-stall-day-board",
+    "py-farm-harvest-register-by-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shop order par do jhatpat checks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q`. Doosri line mein `m` flags: item `i` stock mein hai agar flag `i` `1` hai. Teesri line mein `m` flags: item `i` khula hai agar flag `i` `1` hai. Phir `q` lines, har ek mein `k` aur phir `k` item codes.",
+      "output_format": "Har order ke liye ek line: `can_pack` ka `YES` ya `NO`, uski calls ki ginti, `needs_bag` ka `YES` ya `NO`, uski calls ki ginti.",
+      "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ k`, and all `k` together are at most `100000`\n- `1 ≤ code ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai. Khali order `NO 0 NO 0` print karta hai."
+      },
+      "hints": [
+        "Python mein do built-ins hain jo \"sab?\" aur \"koi ek?\" ka jawab dete hain.",
+        "Unhe values ek ek karke do, taaki wo ruk sakein. Square brackets wali list pehle poori banti hai.",
+        "`all` aur `any` ke andar generator expression do, aur khali order khud sambhalo, kyunki khaali cheezon ka `all` `True` hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order par loop chalao, har call gino aur jis item se answer tay ho wahin break karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Generator expression par `all` aur `any` pehli faisla karne wali value par ruk jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 1 mein item 2 nahi hai, isliye 2 calls par ruk jaate hain; khula item teesra hai. Order 2 mein dono items stock mein hain, aur pehla hi khula hai."
+            },
+            {
+              "explanation": "Khali order pack nahi ho sakta aur koi chakkar nahi lagta. Dohraya code har baar poocha jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`any([f(x) for x in a])` aur `any(f(x) for x in a)` mein kya fark hai?",
+        "back": "List pehle har element par `f` chalati hai; generator ek ek karke chalata hai aur pehli true value par ruk jaata hai. `all([])` `True` hai, `any([])` `False`."
+      }
+    }
+  }
+}
