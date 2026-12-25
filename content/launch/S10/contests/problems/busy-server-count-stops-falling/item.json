@@ -1,0 +1,637 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "busy-server-count-stops-falling",
+  "version": 1,
+  "title": "When the dashboard goes steady",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "functional-graphs",
+      "graphs"
+    ],
+    "patterns": [
+      "peel-indegree-zero"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of job queues moving between servers, with our own tests; peeling nodes that nothing points to is a classic idea on graphs with one edge out of each node.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `to[1], ..., to[n]`.",
+  "output_format": "Print two integers: the second `t` and the number of busy servers from then on.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ to[i] ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "to",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one server, so the count is never 0.",
+    "ties": "If the number is the same from the start, t is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-round-only.py"
+      },
+      "expect": "WA",
+      "why": "Thinks every server that will ever be empty is already empty after the first second."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removed-as-time.py"
+      },
+      "expect": "WA",
+      "why": "Takes the number of removed servers as the time, though many are removed in the same second."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-child-decides.py"
+      },
+      "expect": "WA",
+      "why": "Gives a server the depth of the child that happened to be handled last, not of the deepest child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-simulate-the-seconds.py"
+      },
+      "expect": "TLE",
+      "why": "Simulates second by second, which is quadratic when one chain is long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n2 3 1 3 4 6\n",
+          "expected": "2 4\n",
+          "explanation": "Busy servers: 6 at second 0, then `1 2 3 4 6` at second 1, then `1 2 3 6` from second 2 on."
+        },
+        {
+          "input": "3\n2 3 1\n",
+          "expected": "0 3\n",
+          "explanation": "The three queues only swap places, so all servers are busy from the start."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one server"
+        },
+        {
+          "input": "2\n2 2\n",
+          "note": "two servers, one feeds the other"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1\n",
+          "note": "two servers in a loop"
+        },
+        {
+          "input": "2\n1 2\n",
+          "note": "two servers that keep their own queue"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1 2 3 4 5\n",
+          "note": "long chain into a self loop"
+        },
+        {
+          "input": "7\n1 1 2 3 1 5 1\n",
+          "note": "two branches of different length"
+        },
+        {
+          "input": "8\n8 8 2 3 4 1 6 7\n",
+          "note": "branches that meet, the short one handled last"
+        },
+        {
+          "input": "6\n2 3 1 3 4 5\n",
+          "note": "chain into a loop of three"
+        },
+        {
+          "input": "5\n2 3 3 2 2\n",
+          "note": "everyone points at one server that points out"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n1 1 2 3 4 5 6 7 8 9\n",
+          "note": "longest possible wait"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random"
+        ],
+        [
+          2,
+          6,
+          "random"
+        ],
+        [
+          3,
+          8,
+          "random"
+        ],
+        [
+          4,
+          10,
+          "random"
+        ],
+        [
+          5,
+          12,
+          "rho"
+        ],
+        [
+          6,
+          9,
+          "rho"
+        ],
+        [
+          7,
+          15,
+          "branches"
+        ],
+        [
+          8,
+          20,
+          "branches"
+        ],
+        [
+          9,
+          7,
+          "star"
+        ],
+        [
+          10,
+          6,
+          "self"
+        ],
+        [
+          11,
+          9,
+          "cycle"
+        ],
+        [
+          12,
+          10,
+          "path"
+        ],
+        [
+          13,
+          11,
+          "two"
+        ],
+        [
+          14,
+          14,
+          "two"
+        ],
+        [
+          15,
+          20,
+          "random"
+        ],
+        [
+          16,
+          25,
+          "branches"
+        ],
+        [
+          17,
+          30,
+          "rho"
+        ],
+        [
+          18,
+          40,
+          "random"
+        ],
+        [
+          19,
+          4,
+          "random"
+        ],
+        [
+          20,
+          3,
+          "random"
+        ],
+        [
+          21,
+          18,
+          "branches"
+        ],
+        [
+          22,
+          22,
+          "branches"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          "branches"
+        ],
+        [
+          33,
+          100000,
+          "rho"
+        ],
+        [
+          34,
+          100000,
+          "two"
+        ],
+        [
+          35,
+          100000,
+          "cycle"
+        ],
+        [
+          36,
+          99999,
+          "branches"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "path"
+        ],
+        [
+          42,
+          99999,
+          "path"
+        ],
+        [
+          43,
+          100000,
+          "rho"
+        ],
+        [
+          44,
+          100000,
+          "star"
+        ],
+        [
+          45,
+          100000,
+          "two"
+        ],
+        [
+          46,
+          100000,
+          "self"
+        ],
+        [
+          47,
+          100000,
+          "branches"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which servers are empty after one second? Those that are nobody's next server.",
+    "After a server leaves the busy set for good, think of the graph without it. Again look for servers that nobody left points to.",
+    "Remove such servers round by round. The number of rounds is t, and the servers never removed are the ones on loops."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · t)",
+      "space": "O(n)",
+      "summary": "Keep the set of busy servers and move it one second at a time until its size stops falling."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Remove all servers with no incoming arrow, round by round. The rounds give t and the rest are the busy ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "busy-server-count-stops-fallin-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Server 5 is removed in round 1 and server 4 in round 2. Four servers stay.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "to",
+          "pointed",
+          "layer",
+          "t",
+          "left",
+          "v",
+          "u"
+        ],
+        "steps": {
+          "drop": {
+            "caption": "Server {v} is gone after second {t-1}, so server {u} loses one arrow.",
+            "focus": {
+              "layer": "pointed",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "to",
+            "layer": "array",
+            "label": "next server (index 0 unused)",
+            "value": "to"
+          },
+          {
+            "id": "pointed",
+            "layer": "array",
+            "label": "arrows into each server",
+            "value": "pointed"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node has one outgoing edge and all start occupied. When does the occupied set stop shrinking?",
+    "back": "After as many seconds as the longest tail before a cycle. Peel indegree-0 nodes layer by layer; layers = time, rest = cycle nodes. O(n)."
+  },
+  "related": [
+    "two-corridor-runs-before-the-bell",
+    "longest-rule-list-that-works",
+    "shutters-that-leave-one-way-out",
+    "earliest-and-latest-gate-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dashboard kab ruk jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `to[1], ..., to[n]` hain.",
+      "output_format": "Do integers print karo: second `t` aur uske baad busy servers ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ to[i] ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek server hota hai, to ginti kabhi 0 nahi.",
+        "ties": "Agar number shuru se hi wahi hai, to t 0 hai."
+      },
+      "hints": [
+        "Ek second ke baad kaunse servers khaali hain? Jo kisi ka agla server nahi.",
+        "Jo server hamesha ke liye busy set se nikal gaya, use graph se hata do. Phir wo servers dhoondo jinki taraf ab koi ishaara nahi karta.",
+        "Aise servers round-dar-round hatao. Rounds ki ginti t hai, aur jo kabhi nahi hate wo loops par hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Busy servers ka set rakho aur ek-ek second aage badhao jab tak uska size girna band na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jin servers par koi arrow nahi aata unhe round-dar-round hatao. Rounds se t milta hai aur bache hue busy hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Busy servers: second 0 par 6, second 1 par `1 2 3 4 6`, aur second 2 se hamesha `1 2 3 6`."
+            },
+            {
+              "explanation": "Teeno queues sirf jagah badalti hain, to saare servers shuru se busy hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "busy-server-count-stops-fallin-run",
+          "alt": "Pehla sample. Server 5 round 1 me aur server 4 round 2 me hat-ta hai. Chaar servers bachte hain.",
+          "data": {
+            "steps": {
+              "drop": {
+                "caption": "Server {v} second {t-1} ke baad khaali hai, to server {u} ka ek arrow kam."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node se ek edge hai aur shuru me sab bhare hain. Bhara set kab chhota hona band karta hai?",
+        "back": "Cycle tak ki sabse lambi tail jitne second baad. Indegree-0 nodes layer-dar-layer hatao; layers = time, bache = cycle nodes. O(n)."
+      }
+    }
+  }
+}

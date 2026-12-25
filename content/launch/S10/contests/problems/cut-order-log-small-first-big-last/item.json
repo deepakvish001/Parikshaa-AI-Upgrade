@@ -1,0 +1,647 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cut-order-log-small-first-big-last",
+  "version": 1,
+  "title": "Cutting the order log into shifts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "stack"
+    ],
+    "patterns": [
+      "dp-over-cuts",
+      "monotonic-stack",
+      "prefix-sums",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a control room cutting its order log into shifts, with our own rule, numbers and tests; counting splits with a monotonic stack is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers, the bills in order.",
+  "output_format": "Print one integer: the number of ways modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ bill[i] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "bill",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one way (every order alone), so the count before the modulo is never 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-small-pops-start.py"
+      },
+      "expect": "WA",
+      "why": "Pops starts whose bill equals the new bill, although the first order only has to be not larger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-bill-blocks.py"
+      },
+      "expect": "WA",
+      "why": "Treats an earlier bill equal to the last one as too large, although the last order only has to be not smaller."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-compares-ends-only.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the largest bill in the middle of a shift and only cuts off starts by the smallest rule."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-start-backwards.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the start backwards for every end, which is quadratic when bills keep rising."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 3 2 4\n",
+          "expected": "5\n",
+          "explanation": "The clean shifts with two or more orders are `1 3`, `2 4` and `1 3 2 4`. So the 5 ways are: all alone; `1 3` first; `2 4` last; both of these; or one shift of four."
+        },
+        {
+          "input": "3\n7 7 7\n",
+          "expected": "4\n",
+          "explanation": "All bills are equal, so every shift is clean. Each of the 2 gaps can be cut or not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one order"
+        },
+        {
+          "input": "2\n9 3\n",
+          "note": "two falling orders"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n999999 1000000\n",
+          "note": "two rising orders, largest bills"
+        },
+        {
+          "input": "2\n4 4\n",
+          "note": "two equal orders"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 2 5 2 5\n",
+          "note": "equal smallest inside"
+        },
+        {
+          "input": "5\n1 6 3 6 6\n",
+          "note": "equal largest before the end"
+        },
+        {
+          "input": "3\n1 9 5\n",
+          "note": "larger bill in the middle blocks"
+        },
+        {
+          "input": "6\n6 5 4 3 2 1\n",
+          "note": "falling run"
+        },
+        {
+          "input": "6\n1 2 3 4 5 6\n",
+          "note": "rising run"
+        },
+        {
+          "input": "4\n5 6 1 7\n",
+          "note": "small bill in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "40\n7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7\n",
+          "note": "the count wraps the modulo"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          6,
+          3
+        ],
+        [
+          2,
+          "random",
+          8,
+          2
+        ],
+        [
+          3,
+          "random",
+          10,
+          4
+        ],
+        [
+          4,
+          "random",
+          12,
+          100
+        ],
+        [
+          5,
+          "random",
+          15,
+          3
+        ],
+        [
+          6,
+          "up",
+          10,
+          5
+        ],
+        [
+          7,
+          "up",
+          30,
+          100
+        ],
+        [
+          8,
+          "down",
+          10,
+          5
+        ],
+        [
+          9,
+          "same",
+          8,
+          3
+        ],
+        [
+          10,
+          "same",
+          35,
+          1
+        ],
+        [
+          11,
+          "saw",
+          20,
+          3
+        ],
+        [
+          12,
+          "saw",
+          25,
+          5
+        ],
+        [
+          13,
+          "drift",
+          20,
+          20
+        ],
+        [
+          14,
+          "drift",
+          30,
+          40
+        ],
+        [
+          15,
+          "valley",
+          16,
+          0
+        ],
+        [
+          16,
+          "bigends",
+          15,
+          8
+        ],
+        [
+          17,
+          "runs",
+          30,
+          6
+        ],
+        [
+          18,
+          "random",
+          40,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "random",
+          100000,
+          1000000
+        ],
+        [
+          22,
+          "random",
+          100000,
+          3
+        ],
+        [
+          23,
+          "drift",
+          100000,
+          100
+        ],
+        [
+          24,
+          "runs",
+          100000,
+          50
+        ],
+        [
+          25,
+          "bigends",
+          100000,
+          999999
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "up",
+          100000,
+          1000000
+        ],
+        [
+          32,
+          "same",
+          100000,
+          1000000
+        ],
+        [
+          33,
+          "saw",
+          100000,
+          1000
+        ],
+        [
+          34,
+          "valley",
+          100000,
+          0
+        ],
+        [
+          35,
+          "runs",
+          100000,
+          5000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `ways[i]` be the count for the first `i` orders. Which starting places can the last shift have?",
+    "The start must have no smaller bill between it and `i`, and no bill after it may be larger than `bill[i]`.",
+    "Keep a stack of the starts that still pass the first rule, with running sums of `ways`. The second rule cuts off a bottom part of the stack: find it by binary search."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every end, walk the start backwards, keeping the smallest and largest bill of the shift."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Two stacks: one finds the nearest larger bill, the other holds the valid starts with running sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cut-order-log-small-first-big-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each order the stack of possible starts is updated and their counts are added.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "starts",
+          "sums",
+          "wall",
+          "cut",
+          "ways",
+          "bill"
+        ],
+        "steps": {
+          "open": {
+            "caption": "Bill {x} joins the possible starts; starts with larger bills have left.",
+            "focus": {
+              "layer": "bill",
+              "at": "i"
+            }
+          },
+          "count": {
+            "caption": "The last larger bill is at index {wall}, so only starts after it count: ways = {ways}.",
+            "focus": {
+              "layer": "bill",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "bill",
+            "layer": "array",
+            "label": "bills",
+            "value": "bill"
+          },
+          {
+            "id": "starts",
+            "layer": "stack",
+            "label": "possible starts",
+            "value": "starts"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "wall",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count splits where each part starts with its minimum and ends with its maximum. How?",
+    "back": "ways[i] = sum of ways before every valid start. Keep a min stack of starts with prefix sums; binary search past the last larger value. O(n log n)."
+  },
+  "related": [
+    "longest-shelf-of-pots-with-least-glaze",
+    "raise-the-railing-keeping-fixed-posts",
+    "campsite-hops-within-a-gain-range",
+    "flattest-fest-stage-plot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Order log ko shifts me kaatna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers hain, bills kram se.",
+      "output_format": "Ek integer print karo: tareekon ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ bill[i] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tareeka hamesha hota hai (har order akela), to modulo se pehle ginti kabhi 0 nahi hoti."
+      },
+      "hints": [
+        "`ways[i]` pehle `i` orders ki ginti hai. Aakhri shift kahan-kahan se shuru ho sakti hai?",
+        "Start aur `i` ke beech koi chhota bill na ho, aur koi bill `bill[i]` se bada na ho.",
+        "Jo starts pehla niyam abhi bhi paas karte hain unka stack rakho, `ways` ke running sums ke saath. Doosra niyam stack ka neeche wala hissa kaat deta hai: use binary search se dhoondho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har end ke liye start ko peeche chalao, shift ka sabse chhota aur bada bill yaad rakhte hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do stacks: ek sabse kareebi bada bill dhoondhta hai, doosra valid starts aur unke running sums rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do ya zyada orders wali clean shifts `1 3`, `2 4` aur `1 3 2 4` hain. To 5 tareeke: sab akele; pehle `1 3`; aakhir me `2 4`; ye dono; ya chaaron ek shift."
+            },
+            {
+              "explanation": "Saare bills barabar hain, to har shift clean hai. 2 gaps me se har ek par cut ya no cut."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cut-order-log-small-first-big-run",
+          "alt": "Pehla sample. Har order par possible starts ka stack badalta hai aur unki ginti judti hai.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "Bill {x} possible starts me judta hai; bade bill wale starts nikal gaye."
+              },
+              "count": {
+                "caption": "Aakhri bada bill index {wall} par hai, to sirf uske baad wale starts: ways = {ways}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise splits gino jahan har part minimum se shuru aur maximum par khatam ho. Kaise?",
+        "back": "ways[i] = har valid start ke pehle wale ways ka sum. Starts ka min stack prefix sums ke saath rakho; aakhri badi value ke baad binary search karo. O(n log n)."
+      }
+    }
+  }
+}

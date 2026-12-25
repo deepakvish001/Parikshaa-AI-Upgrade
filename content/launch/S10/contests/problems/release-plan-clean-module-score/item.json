@@ -1,0 +1,891 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "release-plan-clean-module-score",
+  "version": 1,
+  "title": "Cut the commit queue into releases",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "dp",
+      "segment-tree"
+    ],
+    "patterns": [
+      "dp-over-cuts",
+      "range-add-range-max",
+      "last-two-occurrences"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an office that ships a queue of commits in releases, with our own tests; cutting an array into parts with range updates on the cut point is a classic idea, here the gain counts modules that occur exactly once and each release has a price and a size limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `k` and `p`. The second line has `n` integers `a_1, ..., a_n`.",
+  "output_format": "Print one integer: the largest score.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 4·10^4`\n- `0 ≤ p ≤ 10^9`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "at most n"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a valid plan. Print its score even if it is negative."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-different-modules.py"
+      },
+      "expect": "WA",
+      "why": "Gives a point for every different module of a release, also for one that occurs twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-from-all-earlier-cuts.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the point for every cut before the previous use, so a third use subtracts the same module again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-when-repeated.py"
+      },
+      "expect": "WA",
+      "why": "Greedy: closes a release only when the next module is already in it or the release is full."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-score-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps each score in an int, so a large price overflows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-last-release.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every length of the last release for every end, which is about 800 million steps when k is n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3 1\n1 2 1 3 2\n",
+          "expected": "3\n",
+          "explanation": "Release `1 2` earns 2 and release `1 3 2` earns 3. Two releases cost 2, so the score is 3."
+        },
+        {
+          "input": "3 2 10\n4 4 5\n",
+          "expected": "-17\n",
+          "explanation": "At least two releases are needed. `4` and `4 5` earn 1 + 2 and cost 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n7\n",
+          "note": "one commit, free release"
+        },
+        {
+          "input": "1 1 1000000000\n1000000000\n",
+          "note": "one commit, the dearest release"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 3\n2 2 2 2 2\n",
+          "note": "releases of one commit only"
+        },
+        {
+          "input": "6 6 100\n1 2 3 1 2 3\n",
+          "note": "one release may hold everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 2\n9 9 9 1 2 3\n",
+          "note": "a module used three times"
+        },
+        {
+          "input": "7 4 0\n1 1 1 2 2 2 1\n",
+          "note": "free releases: cut everywhere"
+        },
+        {
+          "input": "7 7 3\n1 2 3 4 4 5 6\n",
+          "note": "the greedy cut at the first repeat is not best"
+        },
+        {
+          "input": "8 8 5\n1 2 3 1 4 5 6 7\n",
+          "note": "the repeat is better kept inside the release"
+        },
+        {
+          "input": "9 9 4\n8 1 8 2 8 3 8 4 5\n",
+          "note": "a fourth use of the same module"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1 1000000000\n1 2 3 4 5 6 7 8\n",
+          "note": "the most negative score"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          1,
+          "random"
+        ],
+        [
+          2,
+          9,
+          4,
+          2,
+          "random"
+        ],
+        [
+          3,
+          12,
+          12,
+          3,
+          "random"
+        ],
+        [
+          4,
+          10,
+          3,
+          0,
+          "few"
+        ],
+        [
+          5,
+          15,
+          7,
+          1,
+          "cycle"
+        ],
+        [
+          6,
+          7,
+          7,
+          2,
+          "same"
+        ],
+        [
+          7,
+          20,
+          5,
+          4,
+          "triples"
+        ],
+        [
+          8,
+          14,
+          14,
+          1,
+          "mirror"
+        ],
+        [
+          9,
+          30,
+          10,
+          2,
+          "random"
+        ],
+        [
+          10,
+          25,
+          25,
+          5,
+          "triples"
+        ],
+        [
+          11,
+          16,
+          2,
+          1,
+          "few"
+        ],
+        [
+          12,
+          18,
+          6,
+          7,
+          "distinct"
+        ],
+        [
+          13,
+          22,
+          9,
+          3,
+          "pairs"
+        ],
+        [
+          14,
+          11,
+          11,
+          1,
+          "few"
+        ],
+        [
+          15,
+          13,
+          4,
+          20,
+          "random"
+        ],
+        [
+          16,
+          40,
+          15,
+          2,
+          "cycle"
+        ],
+        [
+          17,
+          35,
+          35,
+          4,
+          "mirror"
+        ],
+        [
+          18,
+          24,
+          8,
+          1,
+          "mixed"
+        ],
+        [
+          19,
+          8,
+          8,
+          3,
+          "triples"
+        ],
+        [
+          20,
+          28,
+          3,
+          2,
+          "pairs"
+        ],
+        [
+          21,
+          32,
+          16,
+          6,
+          "random"
+        ],
+        [
+          22,
+          19,
+          19,
+          0,
+          "same"
+        ],
+        [
+          23,
+          26,
+          13,
+          2,
+          "triples"
+        ],
+        [
+          24,
+          30,
+          30,
+          8,
+          "cycle"
+        ],
+        [
+          25,
+          17,
+          5,
+          1,
+          "random"
+        ],
+        [
+          26,
+          40,
+          20,
+          3,
+          "mirror"
+        ],
+        [
+          101,
+          27,
+          3,
+          2,
+          "cycle"
+        ],
+        [
+          102,
+          25,
+          16,
+          5,
+          "cycle"
+        ],
+        [
+          103,
+          17,
+          16,
+          3,
+          "pairs"
+        ],
+        [
+          104,
+          17,
+          2,
+          2,
+          "random"
+        ],
+        [
+          105,
+          28,
+          28,
+          3,
+          "random"
+        ],
+        [
+          106,
+          41,
+          27,
+          2,
+          "triples"
+        ],
+        [
+          107,
+          43,
+          1,
+          3,
+          "random"
+        ],
+        [
+          108,
+          17,
+          7,
+          0,
+          "mixed"
+        ],
+        [
+          109,
+          21,
+          15,
+          2,
+          "mirror"
+        ],
+        [
+          110,
+          28,
+          17,
+          2,
+          "mixed"
+        ],
+        [
+          111,
+          35,
+          7,
+          4,
+          "pairs"
+        ],
+        [
+          112,
+          29,
+          28,
+          2,
+          "random"
+        ],
+        [
+          113,
+          33,
+          6,
+          1,
+          "cycle"
+        ],
+        [
+          114,
+          38,
+          24,
+          1,
+          "cycle"
+        ],
+        [
+          115,
+          23,
+          23,
+          4,
+          "random"
+        ],
+        [
+          116,
+          25,
+          22,
+          2,
+          "cycle"
+        ],
+        [
+          117,
+          17,
+          3,
+          5,
+          "few"
+        ],
+        [
+          118,
+          25,
+          16,
+          1,
+          "pairs"
+        ],
+        [
+          119,
+          9,
+          2,
+          4,
+          "mirror"
+        ],
+        [
+          120,
+          31,
+          2,
+          1,
+          "pairs"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          40000,
+          1,
+          "random"
+        ],
+        [
+          32,
+          40000,
+          200,
+          5,
+          "mixed"
+        ],
+        [
+          33,
+          40000,
+          40000,
+          50,
+          "triples"
+        ],
+        [
+          34,
+          39999,
+          7,
+          2,
+          "few"
+        ],
+        [
+          35,
+          40000,
+          1000,
+          300,
+          "mirror"
+        ],
+        [
+          36,
+          40000,
+          5000,
+          1000000000,
+          "cycle"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          40000,
+          1000000000,
+          "distinct"
+        ],
+        [
+          42,
+          40000,
+          1,
+          1000000000,
+          "distinct"
+        ],
+        [
+          43,
+          40000,
+          40000,
+          200,
+          "cycle"
+        ],
+        [
+          44,
+          40000,
+          40000,
+          100,
+          "pairs"
+        ],
+        [
+          45,
+          40000,
+          20000,
+          3000,
+          "triples"
+        ],
+        [
+          46,
+          40000,
+          40000,
+          0,
+          "same"
+        ],
+        [
+          47,
+          40000,
+          40000,
+          1000,
+          "mirror"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let best[i] be the answer for the first i commits. The last release is (j, i] for some j from i-k to i-1.",
+    "Keep for every j the value best[j] plus the number of clean modules in (j, i]. When commit i arrives, only the modules it touches change.",
+    "If the last two earlier uses of this module are at q < r, add 1 for j in [r, i) and subtract 1 for j in [q, r). Then take the maximum over the window of j."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "For every end i, extend the last release backwards up to k commits while counting how often each module occurs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "A segment tree over the cut point j holds best[j] plus the clean count of (j, i]; each commit does two range additions and one range maximum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "release-plan-clean-module-scor-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The best score of each prefix grows as commits arrive and ends at 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "i",
+          "v",
+          "score",
+          "r",
+          "q"
+        ],
+        "steps": {
+          "best": {
+            "caption": "Commit {i} touches module {v}. The best score for the first {i} commits is {score}.",
+            "focus": {
+              "layer": "a",
+              "at": "i - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best plan for all commits."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "module of each commit",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "v",
+              "score"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cut an array into parts; each part is worth its number of values that occur exactly once. How to do the DP fast?",
+    "back": "A segment tree over the cut j holds dp[j] + value of (j, i]. A new value with previous uses q < r adds +1 on [r, i) and -1 on [q, r). Take the range maximum. O(n log n)."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "longest-shelf-of-pots-with-least-glaze",
+    "boss-chain-depths",
+    "raise-the-railing-keeping-fixed-posts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Commit ki line ko releases me kaato",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `k` aur `p` hain. Doosri line me `n` integers `a_1, ..., a_n` hain.",
+      "output_format": "Ek integer print karo: sabse bada score.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 4·10^4`\n- `0 ≤ p ≤ 10^9`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Ek valid plan hamesha hota hai. Score negative ho to bhi wahi print karo."
+      },
+      "hints": [
+        "best[i] ko pehle i commits ka jawab maano. Aakhri release (j, i] hai, jahan j, i-k se i-1 tak koi bhi ho.",
+        "Har j ke liye best[j] plus (j, i] ke clean modules ki ginti rakho. Commit i aane par sirf usi module ka hisaab badalta hai.",
+        "Agar is module ke pichle do uses q < r par hain, to j in [r, i) par 1 jodo aur j in [q, r) par 1 ghatao. Phir j ki window par maximum lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har end i ke liye aakhri release ko k commits tak peeche badhao aur har module ki ginti rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cut point j par segment tree best[j] plus (j, i] ki clean ginti rakhta hai; har commit par do range add aur ek range maximum hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Release `1 2` se 2 aur release `1 3 2` se 3 points milte hain. Do releases ka kharch 2 hai, to score 3 hai."
+            },
+            {
+              "explanation": "Kam se kam do releases chahiye. `4` aur `4 5` se 1 + 2 points milte hain aur kharch 20 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "release-plan-clean-module-scor-run",
+          "alt": "Pehla sample. Har prefix ka best score commits ke saath badhta hai aur 3 par khatam hota hai.",
+          "data": {
+            "steps": {
+              "best": {
+                "caption": "Commit {i} module {v} ko chhoota hai. Pehle {i} commits ka best score {score} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare commits ka sabse accha plan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko parts me kaato; har part ki value uske theek ek baar aane wale values ki ginti hai. DP tez kaise karoge?",
+        "back": "Cut j par segment tree dp[j] + (j, i] ki value rakhta hai. Naya value jiske pichle uses q < r hain, [r, i) par +1 aur [q, r) par -1 karta hai. Range maximum lo. O(n log n)."
+      }
+    }
+  }
+}

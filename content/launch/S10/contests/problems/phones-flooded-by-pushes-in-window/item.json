@@ -1,0 +1,819 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "phones-flooded-by-pushes-in-window",
+  "version": 1,
+  "title": "Too Many Pings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "queries"
+    ],
+    "patterns": [
+      "offline-sweep",
+      "fenwick-tree",
+      "latest-group-start"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a startup checking its push notification log, with our own numbers and tests; answering range queries offline with a Fenwick tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `q`, `k`, `d`. Each of the next `n` lines has two integers: the minute and the phone of one log entry, in log order. Each of the next `q` lines has two integers `l` and `r`.",
+  "output_format": "Print `q` lines: the answer to each question.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ k ≤ n`\n- `0 ≤ d ≤ 10^6`\n- `0 ≤ times[i] ≤ 10^6`, never decreasing\n- `1 ≤ phones[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "times",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "phones",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "queries",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "pairs l r"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no phone is flooded in a part, the answer to that question is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newest-group-only.py"
+      },
+      "expect": "WA",
+      "why": "Drops a phone when its newest k pushes are far apart, although an older group inside the part was close enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-group-end-inside.py"
+      },
+      "expect": "WA",
+      "why": "Puts the mark on the last push of the group, so a group that begins before l is counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-group-stays.py"
+      },
+      "expect": "WA",
+      "why": "Marks only the first good group of a phone, so later parts of the log miss it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-every-question.py"
+      },
+      "expect": "TLE",
+      "why": "Reads the whole part again for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3 2 5\n1 7\n2 9\n4 7\n20 9\n30 7\n33 7\n1 6\n4 5\n2 2\n",
+          "expected": "1\n0\n0\n",
+          "explanation": "In entries 1..6, phone 7 got pushes at minutes 1 and 4, only 3 apart, so it is flooded. Phone 9 got pushes 18 minutes apart. Entries 4..5 and 2..2 hold one push per phone, so nothing is flooded there."
+        },
+        {
+          "input": "4 2 3 10\n0 5\n5 5\n10 5\n11 5\n1 3\n3 4\n",
+          "expected": "1\n0\n",
+          "explanation": "Entries 1..3 are three pushes to phone 5 from minute 0 to minute 10, exactly 10 apart. Entries 3..4 are only two pushes, fewer than 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 0\n0 1\n1 1\n",
+          "note": "one push, k is one"
+        },
+        {
+          "input": "2 3 2 0\n5 3\n5 3\n1 2\n1 1\n2 2\n",
+          "note": "two pushes in the same minute"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 2 7\n0 1\n7 1\n100 2\n108 2\n1 2\n3 4\n",
+          "note": "gap equal to d and one more than d"
+        },
+        {
+          "input": "3 2 3 1000000\n0 1000000\n500000 1000000\n1000000 1000000\n1 3\n2 3\n",
+          "note": "largest minute and phone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4 3 4\n1 2\n2 2\n3 2\n40 2\n41 2\n2 4\n1 3\n2 5\n1 5\n",
+          "note": "the group starts before l"
+        },
+        {
+          "input": "6 4 2 1\n1 4\n2 4\n50 4\n90 4\n130 4\n170 4\n1 6\n2 6\n3 6\n1 2\n",
+          "note": "an old close group, then far pushes"
+        },
+        {
+          "input": "8 3 3 4\n1 1\n1 2\n2 1\n2 2\n3 1\n9 2\n9 1\n20 2\n1 8\n2 5\n1 5\n",
+          "note": "every other entry belongs to another phone"
+        },
+        {
+          "input": "5 2 4 100\n1 1\n2 1\n3 1\n4 2\n5 2\n1 5\n2 4\n",
+          "note": "k larger than any phone's pushes"
+        },
+        {
+          "input": "4 4 2 3\n1 8\n2 8\n3 9\n4 9\n3 4\n1 4\n1 2\n3 4\n",
+          "note": "same question repeated and out of order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2 1 0\n1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 6\n4 4\n",
+          "note": "every phone counted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          8,
+          30,
+          "tiny"
+        ],
+        [
+          101,
+          10,
+          31,
+          "one"
+        ],
+        [
+          102,
+          12,
+          32,
+          "burst"
+        ],
+        [
+          103,
+          14,
+          33,
+          "same"
+        ],
+        [
+          104,
+          16,
+          34,
+          "k1"
+        ],
+        [
+          105,
+          18,
+          35,
+          "tiny"
+        ],
+        [
+          106,
+          20,
+          36,
+          "one"
+        ],
+        [
+          107,
+          22,
+          37,
+          "burst"
+        ],
+        [
+          108,
+          24,
+          38,
+          "same"
+        ],
+        [
+          109,
+          26,
+          39,
+          "k1"
+        ],
+        [
+          110,
+          28,
+          40,
+          "tiny"
+        ],
+        [
+          111,
+          30,
+          41,
+          "one"
+        ],
+        [
+          112,
+          32,
+          42,
+          "burst"
+        ],
+        [
+          113,
+          34,
+          43,
+          "same"
+        ],
+        [
+          114,
+          36,
+          44,
+          "k1"
+        ],
+        [
+          1,
+          1,
+          3,
+          "tiny"
+        ],
+        [
+          2,
+          3,
+          6,
+          "tiny"
+        ],
+        [
+          3,
+          6,
+          12,
+          "tiny"
+        ],
+        [
+          4,
+          8,
+          20,
+          "tiny"
+        ],
+        [
+          5,
+          10,
+          25,
+          "tiny"
+        ],
+        [
+          6,
+          12,
+          30,
+          "tiny"
+        ],
+        [
+          7,
+          15,
+          30,
+          "tiny"
+        ],
+        [
+          8,
+          8,
+          25,
+          "one"
+        ],
+        [
+          9,
+          14,
+          30,
+          "one"
+        ],
+        [
+          10,
+          20,
+          40,
+          "one"
+        ],
+        [
+          11,
+          12,
+          30,
+          "burst"
+        ],
+        [
+          12,
+          18,
+          40,
+          "burst"
+        ],
+        [
+          13,
+          25,
+          40,
+          "burst"
+        ],
+        [
+          14,
+          16,
+          30,
+          "same"
+        ],
+        [
+          15,
+          20,
+          40,
+          "same"
+        ],
+        [
+          16,
+          10,
+          30,
+          "k1"
+        ],
+        [
+          17,
+          30,
+          40,
+          "k1"
+        ],
+        [
+          18,
+          40,
+          50,
+          "tiny"
+        ],
+        [
+          19,
+          40,
+          50,
+          "burst"
+        ],
+        [
+          20,
+          30,
+          40,
+          "one"
+        ],
+        [
+          21,
+          9,
+          30,
+          "tiny"
+        ],
+        [
+          22,
+          7,
+          25,
+          "burst"
+        ],
+        [
+          23,
+          25,
+          40,
+          "tiny"
+        ],
+        [
+          24,
+          35,
+          45,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          "burst"
+        ],
+        [
+          35,
+          29999,
+          29999,
+          "tiny"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "k1"
+        ],
+        [
+          37,
+          30000,
+          30000,
+          "one"
+        ],
+        [
+          38,
+          30000,
+          30000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "twice"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "twice"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "distinct"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "bigk"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "far"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          47,
+          30000,
+          30000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one phone, which groups of `k` pushes is it enough to look at?",
+    "Only `k` pushes to the phone that follow each other matter. A phone is flooded in `l..r` if one such good group starts at `l` or later and ends at `r` or earlier.",
+    "Answer the questions by growing `r`. For each phone remember only the latest start of a good group, and count those starts in a Fenwick tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For each question collect the minutes of every phone inside the part and check every k pushes in a row."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Sweep the log from left to right; when k pushes of a phone in a row are close enough, move that phone's mark to the first of them, and count the marks at positions from l on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "phones-flooded-by-pushes-in-wi-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The log is read once, and a phone gets a mark at the start of its newest close group.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "phone",
+          "start",
+          "marked",
+          "tree",
+          "times",
+          "phones"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Entry {r} of phone {phone}: its last k pushes start at entry {start}; check whether they are within d.",
+            "focus": {
+              "layer": "times",
+              "at": "r - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "times",
+            "layer": "array",
+            "label": "minute of each push",
+            "value": "times"
+          },
+          {
+            "id": "phones",
+            "layer": "array",
+            "label": "phone of each push",
+            "value": "phones"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "phone",
+              "start",
+              "marked"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count phones with k close pushes inside a range l..r, many questions. What do you store per phone?",
+    "back": "Sort questions by r. Per phone keep only the latest start of a close group of k; mark it in a Fenwick tree; count marks from l to r."
+  },
+  "related": [
+    "stock-days-queries",
+    "min-flips-sorted-signal",
+    "fair-removal-count",
+    "best-and-pair"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bahut zyada pings",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `q`, `k`, `d` hain. Agli `n` lines me har ek me do integers hain: ek log entry ka minute aur phone, log ke kram me. Agli `q` lines me har ek me do integers `l` aur `r` hain.",
+      "output_format": "`q` lines print karo: har sawaal ka jawab.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ k ≤ n`\n- `0 ≤ d ≤ 10^6`\n- `0 ≤ times[i] ≤ 10^6`, kabhi ghatte nahi\n- `1 ≤ phones[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi hisse me koi phone flooded nahi, to us sawaal ka jawab 0 hai."
+      },
+      "hints": [
+        "Ek phone ke liye `k` pushes ke kaun se groups dekhna kaafi hai?",
+        "Sirf us phone ke lagataar `k` pushes maayne rakhte hain. Phone `l..r` me flooded hai agar aisa ek achha group `l` ya baad me shuru ho aur `r` ya pehle khatam ho.",
+        "Sawaalon ko badhte `r` ke kram me jawab do. Har phone ke liye sirf achhe group ka sabse naya start yaad rakho, aur un starts ko Fenwick tree me gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye hisse ke andar har phone ke minutes jama karo aur har lagataar k pushes check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log par left se right chalo; jab kisi phone ke lagataar k pushes kaafi paas hon, us phone ka mark unme se pehle par le jao, aur l se aage ke marks gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Entries 1..6 me phone 7 ko minute 1 aur 4 par pushes mile, sirf 3 ka fark, to wo flooded hai. Phone 9 ke pushes me 18 minute ka fark hai. Entries 4..5 aur 2..2 me har phone ka ek hi push hai, to kuch flooded nahi."
+            },
+            {
+              "explanation": "Entries 1..3 phone 5 ke teen pushes hain, minute 0 se 10 tak, theek 10 ka fark. Entries 3..4 me sirf do pushes hain, 3 se kam."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "phones-flooded-by-pushes-in-wi-run",
+          "alt": "Pehla sample. Log ek baar padha jaata hai, aur phone ko uske sabse naye paas wale group ke start par mark milta hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Entry {r}, phone {phone}: iske aakhri k pushes entry {start} se shuru hote hain; dekho ki wo d ke andar hain ya nahi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range l..r me k paas paas pushes wale phones gino, bahut sawaal. Har phone ka kya rakhoge?",
+        "back": "Sawaal r ke kram me lo. Har phone ke k wale paas group ka sirf sabse naya start rakho; Fenwick tree me mark karo; l se r tak marks gino."
+      }
+    }
+  }
+}
