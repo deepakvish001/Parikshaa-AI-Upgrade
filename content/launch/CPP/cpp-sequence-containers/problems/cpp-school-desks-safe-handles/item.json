@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-school-desks-safe-handles",
+  "version": 1,
+  "title": "Marks slips in the exam hall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "sequence-containers"
+    ],
+    "patterns": [
+      "iterator-invalidation",
+      "deque"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic question of which pointers stay valid when a container grows at its ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of:\n- `1 m` join at the front, `2 m` join at the back. Students are numbered 1, 2, 3, ... in the order they join.\n- `3` the front student leaves, `4` the back student leaves.\n- `5 k d` add `d` to the marks through the slip of student `k`.\n- `6 p d` add `d` to the marks at position `p` (1 is the front).\n- `7 p` print the marks at position `p`.\n- `8 k` print the marks through the slip of student `k`.\n\nIn types 5 and 8, `k` is a student who has joined before, but may have left.",
+  "output_format": "Types 7 and 8 print the marks. Print `empty` for type 3 or 4 on an empty row, `none` for type 6 or 7 when there is no position `p`, and `gone` for type 5 or 8 when student `k` has left. At the end print the number of students, and then their marks from front to back on one line (an empty line if there are none).",
+  "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ d ≤ 100`\n- `1 ≤ p ≤ 80000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last two lines are always printed; with an empty row they are `0` and an empty line."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-slip-is-a-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "The slip points at a separate copy of the marks, so the slip and the seat drift apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-marks-change-desks.cpp"
+      },
+      "expect": "WA",
+      "why": "The desks stay and the marks are shifted between them, so a slip ends up on another student's marks."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-list-walks-to-seat.cpp"
+      },
+      "expect": "TLE",
+      "why": "A list keeps the slips good but reaches position i one node at a time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n2 50\n1 70\n5 1 5\n7 2\n6 1 10\n8 2\n3\n",
+          "expected": "55\n80\n1\n55\n",
+          "explanation": "Student 1 (50) joins, then student 2 (70) sits in front. Slip 1 makes 50 into 55, which position 2 shows. Position 1 gets 10 more, which slip 2 shows as 80. Then student 2 leaves."
+        },
+        {
+          "input": "5\n3\n2 9\n4\n8 1\n7 1\n",
+          "expected": "empty\ngone\nnone\n0\n",
+          "explanation": "Nobody is there to leave at first. Student 1 joins and leaves, so the slip is `gone` and position 1 does not exist."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0\n",
+          "note": "one student and nothing else"
+        },
+        {
+          "input": "1\n4\n",
+          "note": "leaving an empty row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1000\n5 1 100\n6 1 100\n8 1\n7 1\n",
+          "note": "the largest marks, added to twice"
+        },
+        {
+          "input": "3\n2 5\n7 80000\n6 80000 1\n",
+          "note": "a position far past the row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n2 1\n1 2\n2 3\n1 4\n2 5\n1 6\n2 7\n1 8\n5 1 40\n8 1\n7 5\n8 2\n",
+          "note": "the first slip after many joins at both ends"
+        },
+        {
+          "input": "7\n2 1\n2 2\n2 3\n3\n4\n5 2 9\n8 2\n",
+          "note": "neighbours leave, the slip stays"
+        },
+        {
+          "input": "6\n2 4\n1 6\n3\n4\n5 1 2\n8 2\n",
+          "note": "slips of students who left"
+        },
+        {
+          "input": "7\n1 3\n4\n1 8\n2 9\n8 1\n8 2\n8 3\n",
+          "note": "row empties and fills again"
+        },
+        {
+          "input": "6\n2 10\n2 20\n2 30\n6 2 7\n8 2\n7 2\n",
+          "note": "a change at a seat seen by the slip"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3\n4\n7 1\n6 1 1\n",
+          "note": "nothing but refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "front"
+        ],
+        [
+          3,
+          8,
+          "slips"
+        ],
+        [
+          4,
+          10,
+          "shrink"
+        ],
+        [
+          5,
+          12,
+          "grow"
+        ],
+        [
+          6,
+          14,
+          "mix"
+        ],
+        [
+          7,
+          16,
+          "slips"
+        ],
+        [
+          8,
+          18,
+          "front"
+        ],
+        [
+          9,
+          20,
+          "shrink"
+        ],
+        [
+          10,
+          24,
+          "mix"
+        ],
+        [
+          11,
+          28,
+          "grow"
+        ],
+        [
+          12,
+          30,
+          "slips"
+        ],
+        [
+          13,
+          35,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          "front"
+        ],
+        [
+          15,
+          45,
+          "shrink"
+        ],
+        [
+          16,
+          50,
+          "slips"
+        ],
+        [
+          17,
+          60,
+          "mix"
+        ],
+        [
+          18,
+          80,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          "mix"
+        ],
+        [
+          22,
+          50000,
+          "grow"
+        ],
+        [
+          23,
+          50000,
+          "slips"
+        ],
+        [
+          24,
+          50000,
+          "front"
+        ],
+        [
+          25,
+          50000,
+          "shrink"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "middle"
+        ],
+        [
+          32,
+          79000,
+          "middle"
+        ],
+        [
+          33,
+          78000,
+          "middle"
+        ],
+        [
+          34,
+          76000,
+          "middle"
+        ],
+        [
+          35,
+          74000,
+          "middle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A slip points into your container. What happens to it in a `vector` when the vector grows?",
+    "A `deque` does not move its elements when you push or pop at its ends, and it reaches position `i` at once.",
+    "Store the marks in a `deque<int>`, push at the wanted end and return `&d.front()` or `&d.back()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(q)",
+      "summary": "Keep a plain list of student numbers for the order and a table of marks by student number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A deque keeps every element in place when its ends change, so a pointer to an element stays good, and indexing is constant time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which container keeps pointers to its elements valid when you push at both ends, and still indexes in O(1)?",
+    "back": "`deque`: pushing or popping at an end keeps references to the other elements (iterators may die). A `vector` may move everything on `push_back`; a `list` keeps all but cannot index."
+  },
+  "related": [
+    "cpp-post-bags-reserve-capacity",
+    "cpp-railway-coaches-design-moves",
+    "cpp-farm-herd-list-remove-if"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam hall ki marks slips",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek in mein se ek hai:\n- `1 m` aage judo, `2 m` peeche judo. Students ko judne ke order mein 1, 2, 3, ... number milte hain.\n- `3` aage wala jaata hai, `4` peeche wala jaata hai.\n- `5 k d` student `k` ki slip se marks mein `d` jodo.\n- `6 p d` position `p` (1 sabse aage) ke marks mein `d` jodo.\n- `7 p` position `p` ke marks print karo.\n- `8 k` student `k` ki slip se marks print karo.\n\nType 5 aur 8 mein `k` pehle jud chuka student hai, jo shayad jaa chuka ho.",
+      "output_format": "Type 7 aur 8 marks print karte hain. Khaali row par type 3 ya 4 ke liye `empty`, type 6 ya 7 mein position `p` na ho to `none`, aur type 5 ya 8 mein student `k` jaa chuka ho to `gone` print hota hai. Ant mein students ki ginti, aur phir aage se peeche tak unke marks ek line mein (koi na ho to khaali line).",
+      "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ d ≤ 100`\n- `1 ≤ p ≤ 80000`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri do lines hamesha print hoti hain; row khaali ho to wo `0` aur khaali line hain."
+      },
+      "hints": [
+        "Slip aapke container ke andar point karti hai. `vector` badhe to uska kya hoga?",
+        "`deque` ends par push ya pop karne par apne elements nahi hilata, aur position `i` par turant pahunchta hai.",
+        "Marks `deque<int>` mein rakho, sahi end par push karo aur `&d.front()` ya `&d.back()` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order ke liye student numbers ki seedhi list rakho aur marks student number se table mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Deque ends badalne par har element ko apni jagah rakhta hai, isliye pointer sahi rehta hai, aur indexing constant time hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Student 1 (50) judta hai, phir student 2 (70) aage baithta hai. Slip 1 se 50 ka 55 hota hai, jo position 2 par dikhta hai. Position 1 mein 10 judte hain, jo slip 2 se 80 dikhte hain. Phir student 2 jaata hai."
+            },
+            {
+              "explanation": "Shuru mein jaane wala koi nahi. Student 1 judta hai aur chala jaata hai, isliye slip `gone` hai aur position 1 nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa container dono ends par push karne par elements ke pointers sahi rakhta hai aur O(1) indexing bhi deta hai?",
+        "back": "`deque`: end par push ya pop se baaki elements ke references bane rehte hain (iterators toot sakte hain). `vector` `push_back` par sab hila sakta hai; `list` sab rakhta hai par index nahi karta."
+      }
+    }
+  }
+}
