@@ -1,0 +1,2725 @@
+{
+ "cpp-for-java-learners": {
+  "title": "C++ for Java programmers: the contest subset",
+  "about": "This optional chapter lets a Java programmer write contest solutions in C++ without learning the whole language. It helps when tight time limits or team contests make C++ the easier choice.",
+  "minutes": 10,
+  "outcomes": [
+   "Map each Java collection you know to its C++ container",
+   "Write programs using `vector`, `string`, `struct` and references, with no raw pointers",
+   "Explain every line of a small contest template",
+   "Rewrite eight earlier easy and medium problems in C++",
+   "Catch undefined behaviour with sanitizers"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Java checks your mistakes and throws an exception; C++ often keeps running with wrong values. C++ gives speed and a rich library, so knowing a small safe part of it pays off.",
+    "points": [
+     "Where C++ helps: tight limits, short code, team notebooks",
+     "This chapter is optional; strong results are possible in Java"
+    ]
+   },
+   {
+    "title": "When to learn C++",
+    "detail": "Learn it when you aim for very hard rounds (rating about 2000 and above) or for team contests, not while basic problem solving is still shaky. Changing language does not fix a wrong algorithm.",
+    "points": [
+     "Signs you are ready: you solve mixed medium problems in Java",
+     "Signs to wait: you still struggle with loops, arrays or complexity"
+    ]
+   },
+   {
+    "title": "From Java collections to C++ containers",
+    "detail": "`ArrayList` is `vector`, `TreeSet` is `set`, `TreeMap` is `map`, `HashMap` is `unordered_map`, `PriorityQueue` is `priority_queue`. Ordered containers cost O(log n) per operation; hash ones cost O(1) on average.",
+    "points": [
+     "C++ `priority_queue` gives the largest first; use `greater<>` for the smallest",
+     "`lower_bound` on a `set` replaces `ceiling`",
+     "Call the member `s.lower_bound(x)`, not the free function, on a `set`",
+     "`m[key]` inserts a default value if the key is missing"
+    ]
+   },
+   {
+    "title": "C++ without pointers",
+    "detail": "`vector`, `string`, `struct` and `const&` parameters cover nearly all contest code. Assigning a `vector` copies it, unlike a Java array reference.",
+    "points": [
+     "Pass large containers by `const&` to avoid O(n) copies",
+     "Use `&` when the function must change the caller's data",
+     "Use `long long` for 64-bit values"
+    ]
+   },
+   {
+    "title": "The contest template line by line",
+    "detail": "A template includes the headers, turns on fast input and output, and runs a loop over test cases. Each line should be one you understand.",
+    "points": [
+     "`bits/stdc++.h` pulls in the standard library on GCC",
+     "`ios::sync_with_stdio(false)` and `cin.tie(nullptr)`",
+     "`sort` with a lambda comparator",
+     "Comparator must return false for equal items"
+    ]
+   },
+   {
+    "title": "Undefined behaviour and sanitizers",
+    "detail": "Reading past the end, signed overflow and uninitialized variables have no defined result in C++. Sanitizer flags stop at the faulty line while you test locally.",
+    "points": [
+     "`-fsanitize=address,undefined -g`",
+     "`-D_GLIBCXX_DEBUG` checks container indexes",
+     "Sanitizers do not report every uninitialized read; turn on `-Wall -Wextra`",
+     "A passing sample does not prove the code is safe"
+    ]
+   },
+   {
+    "title": "How it comes up in interviews",
+    "detail": "Interviewers may ask how two languages differ in memory, copying and containers. A short, correct comparison is enough.",
+    "points": [
+     "Value copy against reference",
+     "Hash map against tree map costs",
+     "Why integer overflow behaves differently"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Marks list in both languages",
+    "idea": "Input is names with scores; sort by score, then name. It shows `vector`, `struct` and a lambda next to the Java comparator."
+   },
+   {
+    "title": "Word counter for a school notice",
+    "idea": "Count how often each word appears and print in sorted order. It shows `map` against `TreeMap`."
+   },
+   {
+    "title": "Ticket queue at a fair",
+    "idea": "Serve the person with the smallest token first. It shows the reversed default of `priority_queue`."
+   },
+   {
+    "title": "The bag that overflowed",
+    "idea": "Add many large prices and watch `int` give a wrong total. A sanitizer points to the line, and `long long` fixes it."
+   }
+  ],
+  "mistakes": [
+   "Using `int` for large sums; use `long long` before the multiplication happens",
+   "Passing a `vector` by value in recursion; pass by reference",
+   "Expecting `priority_queue` to give the minimum; pass `greater<>`",
+   "Comparing with `<=` in a sort comparator; use a strict `<`",
+   "Subtracting from `v.size()` when empty, which wraps around; cast to `int` first"
+  ],
+  "cpp": "Use `vector`, `string`, `struct`, `const&`, `long long`, `sort` with a lambda, and the standard containers. Test locally with sanitizers and debug flags.",
+  "java": "Java stops with an exception on a bad index, while C++ may not. Keep the Java habit of checking bounds in your head.",
+  "quiz": [
+   "Matching a Java collection to its C++ container",
+   "Order of items in a default priority_queue",
+   "Effect of passing a vector by value",
+   "What operator access on a missing map key does",
+   "Which line turns on fast input",
+   "Spotting an overflow in int multiplication",
+   "Which flag catches an out-of-range index",
+   "Valid strict comparator for sort"
+  ],
+  "summary": [
+   "`ArrayList` to `vector`, `TreeMap` to `map`, `HashMap` to `unordered_map`",
+   "Containers copy on assignment; pass by reference",
+   "`priority_queue` is a max-heap by default",
+   "Test with sanitizers; a wrong program may still seem to work"
+  ]
+ },
+ "cp-setup-and-templates": {
+  "title": "Contest setup, templates and contest day",
+  "about": "You will build a small setup and template that you trust, so that contest minutes go into thinking. It also shows how to avoid the common multi-test and edge-case failures.",
+  "minutes": 10,
+  "outcomes": [
+   "Write a contest template with fast input and a test-case loop",
+   "Reset data correctly between test cases",
+   "Run a solution against a brute force with one command",
+   "Decide the order to read, pick and skip problems",
+   "List edge cases that hidden tests are likely to use"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Many lost submissions come from setup slips, not from wrong ideas. A tested template removes the same work from every problem.",
+    "points": [
+     "Saves typing and typing mistakes",
+     "Makes local results match the judge more closely"
+    ]
+   },
+   {
+    "title": "Local setup and compiler flags",
+    "detail": "Use one command for a fast build and one for a checking build. The checking build finds bad indexes and overflow that the fast build hides.",
+    "points": [
+     "`-O2 -std=c++17` or the version your judge uses",
+     "`-Wall -Wextra -fsanitize=address,undefined`",
+     "Feed input from a file and compare output"
+    ]
+   },
+   {
+    "title": "What belongs in a template",
+    "detail": "Keep fast input and output, a `solve` function, a test loop and a few short aliases. Code you do not understand does not belong there.",
+    "points": [
+     "Keep: reader, loop, `long long` alias, debug print to the error stream",
+     "Avoid: many macros and unused algorithms"
+    ]
+   },
+   {
+    "title": "The multi-test reset trap",
+    "detail": "Global state from one test leaks into the next. Clear only the first n entries, because clearing a huge array for each of t tests costs O(t · size) and can time out.",
+    "points": [
+     "Sum of n over tests tells you the safe total work",
+     "Reset counters, maps, visited flags and answers",
+     "Declare local containers inside `solve` when possible"
+    ]
+   },
+   {
+    "title": "Stress script with one command",
+    "detail": "A generator makes small random inputs, and the script runs your solution and a brute force until the outputs differ. The first differing input is your test case.",
+    "points": [
+     "Use a seed so a failure can be repeated",
+     "Keep n tiny so you can trace by hand"
+    ]
+   },
+   {
+    "title": "Contest day checklist",
+    "detail": "Prepare before the start, read the first problems fast, and set a limit for being stuck. Order by how sure you are, not only by position.",
+    "points": [
+     "Check template compiles and samples run",
+     "Note constraints before coding",
+     "Think of n = 1, all equal, maximum values, sorted and reversed",
+     "Re-read the output format before submitting"
+    ]
+   },
+   {
+    "title": "Dry run of one test loop",
+    "detail": "Trace a two-test input where the second test is smaller than the first. Watch a leftover value change the second answer, then add the reset.",
+    "points": [
+     "Table of variables after each test",
+     "Same trace after the fix"
+    ]
+   },
+   {
+    "title": "Recognising setup problems",
+    "detail": "If a solution passes each sample alone but fails on a multi-test sample, suspect state that was not reset. Time limit errors with many tiny tests suggest work proportional to the maximum size per test.",
+    "points": [
+     "Run the sample twice inside one input",
+     "Check t and the sum of n limits"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Marks of many classes",
+    "idea": "Each test is one class; find the top score. It shows a stale maximum carried between tests and its fix."
+   },
+   {
+    "title": "Counting fruit in baskets",
+    "idea": "Frequencies are kept in a global array across tests. Clearing only used positions keeps the total linear."
+   },
+   {
+    "title": "Script that finds the bug",
+    "idea": "A wrong shortcut for the largest pair sum fails only on negative numbers. The stress run finds a four-number case."
+   }
+  ],
+  "mistakes": [
+   "Calling `memset` on a huge array for every test; clear only what was used",
+   "Leaving debug output on standard output; send it to the error stream",
+   "Using a template never compiled on the judge's version; test it before the contest",
+   "Skipping n = 1 and maximum values; check them before submitting",
+   "Mixing fast C++ streams with `scanf` after unsyncing; pick one"
+  ],
+  "cpp": "Use `int t; cin >> t; while (t--) solve();`. With global arrays, reset only the first n entries in each test.",
+  "java": "Use a fast reader and `PrintWriter`, name the class as the judge requires, and use `Arrays.fill(a, 0, n, 0)` to reset. Flush once at the end.",
+  "quiz": [
+   "Compiler flag that finds an out-of-range index",
+   "Why clearing the maximum size per test can time out",
+   "Which state must be reset between tests",
+   "Purpose of the sum of n limit",
+   "Where debug output should go",
+   "What a stress script compares",
+   "Why use a seed in a generator",
+   "Choosing which problem to do next when stuck",
+   "An edge case often missed in array problems",
+   "Effect of forgetting to flush buffered output"
+  ],
+  "summary": [
+   "Template: fast input, `solve`, test loop, nothing you cannot explain",
+   "Reset per test, only the part used",
+   "Stress: generator, brute, solution, compare",
+   "Check n = 1, extremes, all equal before submitting"
+  ]
+ },
+ "observations-and-invariants": {
+  "title": "Observations first: small cases, invariants and parity",
+  "about": "Many contest problems need one key observation more than a heavy algorithm. This chapter gives you a repeatable way to find it and to check that it is true.",
+  "minutes": 15,
+  "outcomes": [
+   "Generate small cases with a brute force and read the pattern",
+   "Find an invariant or a quantity that only moves one way",
+   "Prove a target impossible using parity or remainders",
+   "Write a proof of three lines",
+   "Solve basic questions about the smallest missing number (MEX)"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "When constraints are huge or the operation looks free, the answer usually has a simple rule. Finding the rule turns a hard-looking task into a few lines.",
+    "points": [
+     "Common in the first three problems of a round",
+     "Skill carries over to interviews"
+    ]
+   },
+   {
+    "title": "How the first three problems differ",
+    "detail": "The first usually needs direct reasoning, the second one clear observation, the third an observation plus an efficient implementation. This is a tendency, not a rule.",
+    "points": [
+     "Do not look for heavy structures too early",
+     "Spend time on the idea before code"
+    ]
+   },
+   {
+    "title": "Small cases from a brute force",
+    "detail": "Write an exhaustive solution for tiny inputs and print a table of answers. Patterns in that table suggest the formula.",
+    "points": [
+     "Vary one input at a time",
+     "Print the best choices as well as the value",
+     "Test the guessed formula against the brute on random inputs"
+    ]
+   },
+   {
+    "title": "Invariants and monovariants",
+    "detail": "An invariant never changes under an allowed move; a monovariant only increases or only decreases. An invariant shows what is unreachable, and a bounded integer monovariant shows the process ends.",
+    "points": [
+     "Candidates: sum, sum mod k, gcd, count of some property",
+     "Check every move type against the candidate"
+    ]
+   },
+   {
+    "title": "Parity and remainders",
+    "detail": "If each move keeps a value's remainder mod m and the target has a different one, the target is impossible. Matching remainders is necessary but not always enough.",
+    "points": [
+     "Parity of a sum or of the count of odd numbers",
+     "Colour a grid like a chessboard",
+     "Always show a construction for the possible case"
+    ]
+   },
+   {
+    "title": "When the answer is only 0, 1 or 2",
+    "detail": "If a few operations always suffice, decide which inputs need zero, then which need one; the rest need the maximum. Proving the upper bound comes first.",
+    "points": [
+     "Test for already solved",
+     "Characterise one-operation cases"
+    ]
+   },
+   {
+    "title": "A proof in three lines",
+    "detail": "State the claim, say why no solution can do better, and show a way that reaches it. A missing line usually hides a bug.",
+    "points": [
+     "Lower or upper bound",
+     "Construction that meets it"
+    ]
+   },
+   {
+    "title": "MEX problems",
+    "detail": "The MEX is the smallest non-negative integer not present, and for n numbers it is at most n. A boolean array finds it in O(n).",
+    "points": [
+     "Values larger than n can be ignored",
+     "To raise the MEX you need every value below it"
+    ]
+   },
+   {
+    "title": "Dry run from table to rule",
+    "detail": "Take an operation on a short row, list all reachable states, mark what stays fixed, then state the rule. Verify it on one new case.",
+    "points": [
+     "Table of states",
+     "The quantity that did not change"
+    ]
+   },
+   {
+    "title": "Recognising these problems",
+    "detail": "Words like any number of times, choose any two, or very large n point to an invariant or a closed rule. Simulation is then usually impossible.",
+    "points": [
+     "Look at constraints first",
+     "Ask what the move cannot change"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Lamps in a corridor",
+    "idea": "Each move flips two lamps; can all be switched off? The parity of lit lamps never changes, which decides it."
+   },
+   {
+    "title": "Coins moved between jars",
+    "idea": "Move one coin from a fuller jar to a jar with at least two fewer. The sum of squares drops each time, so the process stops."
+   },
+   {
+    "title": "Painted floor tiles",
+    "idea": "Cover a board with two-cell mats after removing two cells. Chessboard colouring shows when it cannot work."
+   },
+   {
+    "title": "Missing locker number",
+    "idea": "Raise the smallest missing number by changing few entries. Count the values below the target that are absent."
+   }
+  ],
+  "mistakes": [
+   "Trusting a pattern from three cases; test many more against the brute",
+   "Treating a necessary condition as sufficient; give a construction",
+   "Forgetting a move type when checking an invariant; list all moves",
+   "Simulating a process that runs 10^18 steps; find the rule"
+  ],
+  "cpp": "Keep the brute force in its own function and print a table for small n. Compare it with the fast solution in a loop.",
+  "java": "Put brute and fast versions in one file and select by a flag. Run both on the same random inputs and stop at the first difference.",
+  "quiz": [
+   "Telling an invariant from a monovariant",
+   "Using parity to reject a target",
+   "Largest possible MEX of n numbers",
+   "Why matching parity alone may not be enough",
+   "Next step after guessing a pattern",
+   "What the two halves of a short proof show"
+  ],
+  "summary": [
+   "Brute small, read the table, guess, test, prove",
+   "Invariant: unchanged; monovariant: one direction only",
+   "Different remainder means impossible",
+   "MEX of n numbers is at most n"
+  ]
+ },
+ "debugging-under-time": {
+  "title": "Debugging under contest time pressure",
+  "about": "A calm checklist finds most bugs in minutes. This chapter helps you fix wrong answers, time limits and crashes, and decide when to move on.",
+  "minutes": 10,
+  "outcomes": [
+   "Run a ten-point wrong answer checklist",
+   "Separate slow algorithm, slow input and large constant causes of timeouts",
+   "Use debug prints, asserts, sanitizers and stack traces",
+   "Build a quick stress test",
+   "Decide when to leave a problem"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Contest time affects your score, and each rejected submission adds a cost in many formats. A fixed order of checks beats random editing.",
+    "points": [
+     "Read the verdict first",
+     "Change one thing at a time"
+    ]
+   },
+   {
+    "title": "Wrong answer checklist",
+    "detail": "Check overflow, reset between tests, edge cases, index bounds, initial values, loop limits, ties in sorting, modulo of negatives, output format and a misread statement. Go in that order or your own, but always the same one.",
+    "points": [
+     "Re-read the statement and samples",
+     "Try n = 1, all equal, extremes",
+     "Check the initial value of a maximum with negative data"
+    ]
+   },
+   {
+    "title": "Time limit checklist",
+    "detail": "First count operations for the worst case. About 10^8 simple operations per second is a rough guide that depends on the operation and language.",
+    "points": [
+     "Wrong complexity: change the algorithm",
+     "Slow input or output: use fast versions",
+     "Large constant: avoid maps and allocations in hot loops",
+     "Infinite loop: check the progress of every loop"
+    ]
+   },
+   {
+    "title": "Crashes and memory errors",
+    "detail": "A runtime error often means a bad index, division by zero, deep recursion or an empty container access. Memory limit errors come from oversized arrays or storing every state.",
+    "points": [
+     "Compute memory: 10^7 `int` values is about 40 MB",
+     "Recursion depth of 10^5 or more may overflow the stack"
+    ]
+   },
+   {
+    "title": "Debugging tools",
+    "detail": "A debug print to the error stream shows values, an assert stops at a broken assumption, and sanitizers name the faulty line. A Java stack trace gives the line too.",
+    "points": [
+     "Macro that prints name and value",
+     "Remove heavy debug output before submitting"
+    ]
+   },
+   {
+    "title": "A stress test in three minutes",
+    "detail": "Keep a ready generator and script, write the obvious brute, and loop. A small failing input beats rereading the code ten times.",
+    "points": [
+     "Tiny n and tiny values",
+     "Print the failing input"
+    ]
+   },
+   {
+    "title": "When to stop and switch",
+    "detail": "Set a time limit for being stuck, such as 15 to 20 minutes without new progress, then look at another problem. Coming back with fresh eyes often works.",
+    "points": [
+     "Note the current idea before leaving",
+     "Rewriting is fine when the code is tangled and the idea is clear"
+    ]
+   },
+   {
+    "title": "Misconception: rewriting wastes time",
+    "detail": "Rewriting is not always a loss. If the idea is right but the code is tangled and you cannot find the fault, a clean rewrite is often faster than more patching.",
+    "points": [
+     "Rewrite only with a clear plan",
+     "Keep the old version for comparison"
+    ]
+   },
+   {
+    "title": "Recognising the kind of failure",
+    "detail": "Failure on a large test with a timeout suggests complexity; a crash suggests bounds or depth; wrong output on a middle test suggests an edge case. These are clues, not proof.",
+    "points": [
+     "Use the test number only as a hint",
+     "Reproduce before fixing"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "The total that turned negative",
+    "idea": "A bill adder prints a negative number for large inputs. The checklist leads to overflow and a 64-bit type."
+   },
+   {
+    "title": "The guest list that grew",
+    "idea": "The second test case includes guests from the first. A missing reset is found by repeating a sample."
+   },
+   {
+    "title": "The slow library search",
+    "idea": "A solution scans all books for each query. Counting operations shows why sorting and binary search are needed."
+   }
+  ],
+  "mistakes": [
+   "Editing code at random; follow the checklist",
+   "Resubmitting without a reason; first find a failing case or a clear fault",
+   "Leaving debug prints in output; use the error stream",
+   "Staying on one problem too long; set a time cap"
+  ],
+  "cpp": "Build with `-D_GLIBCXX_DEBUG` and `-fsanitize=address,undefined`, and use a `dbg(x)` macro that writes to `cerr`.",
+  "java": "The exception stack trace gives the line, and `java -ea` enables asserts. Heavy `System.err` output is slow, so switch it off before submitting.",
+  "quiz": [
+   "First check for a wrong answer with large values",
+   "Estimating whether n squared fits the time limit",
+   "Likely cause of a runtime error in deep recursion",
+   "What a sanitizer reports",
+   "Estimating memory of a large int array",
+   "Value to start a maximum with when numbers can be negative",
+   "Fastest way to find a small failing input",
+   "When to leave a problem"
+  ],
+  "summary": [
+   "Same checklist, same order, every time",
+   "Timeout: count operations before tuning",
+   "Reproduce, then fix one thing",
+   "Cap the time you stay stuck"
+  ]
+ },
+ "stress-testing-advanced-and-templates": {
+  "title": "Advanced stress testing and your template library",
+  "about": "Hard bugs hide in trees, graphs and problems with many valid answers. You will learn to generate such inputs, check outputs, test interactive code and keep a library you can trust.",
+  "minutes": 10,
+  "outcomes": [
+   "Write random generators for trees, graphs and permutations",
+   "Write a checker for problems with many correct answers",
+   "Test interactive solutions with a local interactor",
+   "Build a tested template library in C++ and Java"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Bugs in harder problems rarely appear in the small samples. Random tests with a checker find them before the judge does.",
+    "points": [
+     "Structured inputs need structured generators",
+     "A tested snippet saves time and doubt"
+    ]
+   },
+   {
+    "title": "Generators for trees, graphs and permutations",
+    "detail": "Giving each node i a random parent among 0..i-1 and then shuffling labels gives a connected random tree. A connected graph is such a tree plus extra edges with no repeats.",
+    "points": [
+     "Shuffle for a permutation",
+     "Also generate chains, stars and other extreme shapes, since random trees are shallow",
+     "Shuffle edge order"
+    ]
+   },
+   {
+    "title": "Checkers for many answers",
+    "detail": "A checker reads the input and your output and verifies the conditions and the claimed optimum. The optimum value comes from a brute force.",
+    "points": [
+     "Check format and counts first",
+     "Verify each operation or edge is legal",
+     "Print the reason for failure"
+    ]
+   },
+   {
+    "title": "Stress for interactive problems",
+    "detail": "A local interactor holds the hidden value, answers queries and counts them. It fails the run if the query limit is broken or the final answer is wrong.",
+    "points": [
+     "Connect the two programs with pipes or call the solver through an interface",
+     "Include adaptive or worst-case hidden values",
+     "Flush on both sides"
+    ]
+   },
+   {
+    "title": "A template library that works",
+    "detail": "Keep only snippets you have written, understood and stress tested, each with its use, limits and complexity. An untested snippet is a hidden bug.",
+    "points": [
+     "Disjoint sets, sieve, modular arithmetic, segment tree, graph input",
+     "Same interface in C++ and Java",
+     "Note indexing convention"
+    ]
+   },
+   {
+    "title": "Misconception: library code is always right",
+    "detail": "A snippet can be right for one use and wrong for another, such as a different indexing or merge operation. Test it again after every change.",
+    "points": [
+     "Check empty and size-one cases",
+     "Compare with a brute force"
+    ]
+   },
+   {
+    "title": "Recognising when to stress",
+    "detail": "Stress when samples pass but the judge rejects, when the answer is not unique, or when the proof feels weak. It costs a few minutes and often saves many.",
+    "points": [
+     "Keep the generator small first",
+     "Grow sizes only if nothing fails"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Delivery routes on a random tree",
+    "idea": "A shortcut for the longest road path fails on certain shapes. A tree generator plus brute force finds a five-node case."
+   },
+   {
+    "title": "Seating pairs with any valid answer",
+    "idea": "Any pairing with difference at most k is accepted. A checker validates it instead of comparing text."
+   }
+  ],
+  "mistakes": [
+   "Testing only random shallow trees; add chains and stars",
+   "Comparing text when many answers are valid; write a checker",
+   "Using a snippet never tested; stress it first",
+   "Forgetting that labels reveal order; shuffle them"
+  ],
+  "cpp": "A random tree takes parent `rng() % i` for each i from 1, then shuffles the labels. Use `mt19937` with a printed seed.",
+  "java": "Write the same generators with `java.util.Random` and a seed. Running the solver as a method inside one loop avoids starting a new process per test.",
+  "quiz": [
+   "Correct way to generate a connected random tree",
+   "When a checker is needed",
+   "What a local interactor must enforce",
+   "Why random trees miss some bugs",
+   "What makes a library snippet trustworthy"
+  ],
+  "summary": [
+   "Tree: random earlier parent, then shuffle labels",
+   "Many answers: check conditions, not text",
+   "Interactor counts queries and judges the answer",
+   "Library holds only tested code with stated limits"
+  ]
+ },
+ "constant-factor-and-java-performance": {
+  "title": "Constant factors and fast Java solutions",
+  "about": "Sometimes a correct complexity still times out. You will learn the input, data layout and collection techniques that make Java (and C++) solutions fast enough.",
+  "minutes": 15,
+  "outcomes": [
+   "Read a million numbers quickly with a byte reader",
+   "Write an open-addressing map and an integer heap",
+   "Pack pairs into `long` values to sort without boxing",
+   "Replace recursive search with an iterative one",
+   "Decide from measurements whether to switch language"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Big-O hides constants such as object creation, hashing and cache misses. Two O(n log n) programs can differ by many times.",
+    "points": [
+     "Measure before optimising",
+     "Start with input, allocation and data structures"
+    ]
+   },
+   {
+    "title": "A byte reader",
+    "detail": "Read large blocks through `DataInputStream` into your own buffer and build integers digit by digit. This avoids the string splitting and parsing of `Scanner`.",
+    "points": [
+     "Handle the minus sign and spaces",
+     "Return `long` when needed",
+     "Collect output in one buffer or `PrintWriter`"
+    ]
+   },
+   {
+    "title": "Your own primitive collections",
+    "detail": "An open-addressing map stores keys and values in arrays and probes the next slot on a clash. An integer heap stores values in an array, giving O(log n) push and pop without boxing.",
+    "points": [
+     "Table size a power of two, load at most about half",
+     "Mix key bits before masking",
+     "Mark empty slots safely, since 0 can be a real key"
+    ]
+   },
+   {
+    "title": "Sorting by packing",
+    "detail": "For two non-negative values that fit in 31 bits, `((long)a << 32) | b` sorts by a then b. Sorting a `long[]` avoids objects and comparators.",
+    "points": [
+     "Negative parts need an offset first",
+     "Unpack with shifts and a cast",
+     "A value and its index packs the same way"
+    ]
+   },
+   {
+    "title": "Iterative depth-first search",
+    "detail": "An explicit array stack removes recursion depth limits and call cost. Keep a next-edge pointer per node, or compute a preorder and process it backwards.",
+    "points": [
+     "Parent array instead of visited set",
+     "Reverse preorder gives subtree sizes"
+    ]
+   },
+   {
+    "title": "Flat arrays and cache",
+    "detail": "Arrays read in order are far faster than scattered objects. Store a graph as `head`, `next` and `to` arrays or in compressed rows.",
+    "points": [
+     "One flat array for a 2D table",
+     "Loop rows before columns"
+    ]
+   },
+   {
+    "title": "The C++ side",
+    "detail": "Reserve capacity, use flat vectors and avoid `endl` because it flushes. `unordered_map` can be attacked with chosen keys, so give it a mixed, randomised hash.",
+    "points": [
+     "`reserve` before many insertions",
+     "Sorting plus binary search often beats a map"
+    ]
+   },
+   {
+    "title": "When to switch to C++",
+    "detail": "Switch when a profile of an optimal Java solution is still near the limit on your own tests. Decide from your submission data, not from habit.",
+    "points": [
+     "Record time used against the limit",
+     "Check whether the judge gives Java extra time"
+    ]
+   },
+   {
+    "title": "Dry run of the map and packing",
+    "detail": "Insert a few keys into a table of eight slots, show a clash and the probe, then pack three pairs and sort them. The pictures make both ideas concrete.",
+    "points": [
+     "Slot table after each insert",
+     "Sorted longs and unpacked pairs"
+    ]
+   },
+   {
+    "title": "Misconception: right Big-O means fast enough",
+    "detail": "Big-O drops constants, and the judge measures real time. An O(n log n) solution with heavy objects can fail where a lean one passes.",
+    "points": [
+     "Compare measured times of two versions",
+     "Test the worst input"
+    ]
+   },
+   {
+    "title": "Recognising a constant factor problem",
+    "detail": "Your complexity fits the limits, yet large tests time out. Look for boxing, `Scanner`, many small objects and hashing inside the inner loop.",
+    "points": [
+     "Time each phase separately",
+     "Test with the largest input"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A million parcel weights",
+    "idea": "Sum and sort them; compare `Scanner` with the byte reader. The reading time dominates the slow version."
+   },
+   {
+    "title": "Counting visitor ids",
+    "idea": "A boxed hash map is replaced by an open-addressing one. It shows probing and avoided allocation."
+   },
+   {
+    "title": "The very long chain of rooms",
+    "idea": "Recursive search overflows on a path of 200000. The iterative version with array stack succeeds."
+   }
+  ],
+  "mistakes": [
+   "Using 0 as the empty key without care; track used slots",
+   "Packing negative values directly; offset them first",
+   "Optimising before checking the complexity; fix the algorithm first",
+   "Printing line by line with a flush; buffer the output"
+  ],
+  "cpp": "Use `reserve`, a flat vector with computed indexes, a custom hash with `reserve` for `unordered_map`, and `'\\n'` instead of `endl`.",
+  "java": "Naive code with `Scanner`, boxed collections and deep recursion can fail tight limits. Use a byte reader, `long[]` packing, array adjacency lists and your own heap.",
+  "quiz": [
+   "Why a byte reader is faster than Scanner",
+   "Cost of boxed collections",
+   "Packing two ints into one long",
+   "How open addressing resolves a clash",
+   "Removing deep recursion",
+   "Why endl can slow C++"
+  ],
+  "summary": [
+   "Check complexity first, then constants",
+   "Byte reader and buffered output",
+   "Primitive arrays instead of boxed objects",
+   "Iterate deep searches"
+  ]
+ },
+ "div2-abc-speed": {
+  "title": "Speed on the first three contest problems",
+  "about": "Rating depends a lot on how quickly you solve the easier problems. This chapter turns speed into a habit through timed practice and a short plan.",
+  "minutes": 10,
+  "outcomes": [
+   "Run timed practice sets on the first three problems",
+   "Plan the first 30 minutes of a round",
+   "Speed up typing with a small template and habits",
+   "Spend two minutes checking the idea before code"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "In timed scoring, an earlier correct answer is worth more, and saved minutes go to harder problems. Targets such as 10, 20 and 40 minutes for the three problems are goals to work toward.",
+    "points": [
+     "Measure your current times first",
+     "Improve one step at a time"
+    ]
+   },
+   {
+    "title": "How to run timed sets",
+    "detail": "Take three unseen problems, start a timer, and do not look up anything. Afterwards record the time for reading, thinking, coding and fixing.",
+    "points": [
+     "Several short sets each week",
+     "Upsolve what failed"
+    ]
+   },
+   {
+    "title": "Faster implementation",
+    "detail": "Keep helpers for reading and printing, and write common loops and sorts the same way every time. Short clear code beats clever code.",
+    "points": [
+     "Fixed variable names for n, arrays and answer",
+     "Avoid heavy macros"
+    ]
+   },
+   {
+    "title": "Two minutes before coding",
+    "detail": "Write the idea in one sentence, check it on a sample by hand, note the data types and edge cases. This prevents most rewrites.",
+    "points": [
+     "Check overflow from constraints",
+     "Think of n = 1"
+    ]
+   },
+   {
+    "title": "Dry run of the first 30 minutes",
+    "detail": "Follow one sample round minute by minute: read, choose, check, code, test and submit. Show where time leaks.",
+    "points": [
+     "Timeline table",
+     "One decision to skip and return"
+    ]
+   },
+   {
+    "title": "Recognising easy problems",
+    "detail": "Small statements and simple operations often need one observation. If the code grows long, re-read for a simpler idea.",
+    "points": [
+     "Constraints hint at O(n) or O(n log n)",
+     "Look for sorting, counting or a greedy first"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Splitting a snack bill",
+    "idea": "A direct formula with a rounding up step. It shows checking two tiny cases before submitting."
+   },
+   {
+    "title": "Reordering the book shelf",
+    "idea": "Sorting and one pass answer it. A timed walkthrough shows each minute spent."
+   }
+  ],
+  "mistakes": [
+   "Coding before the idea is checked; test it on a sample by hand",
+   "Typing fast but debugging long; aim for clean first code",
+   "Practising only untimed; use a timer",
+   "Ignoring overflow to save seconds; choose the type once"
+  ],
+  "cpp": "Keep small read and print helpers in the template. Loop macros save little and make errors harder to see.",
+  "java": "Keep `ni`, `nl` and `na(n)` helpers, short enough to type from memory without an editor's help.",
+  "quiz": [
+   "Why speed affects rating",
+   "What to record after a timed set",
+   "A check to do before coding",
+   "A sign that the approach is too complex",
+   "What to do when the third problem stalls"
+  ],
+  "summary": [
+   "Timed practice with a record of each phase",
+   "Idea, sample, types, then code",
+   "Same names and patterns every time",
+   "Upsolve what you missed"
+  ]
+ },
+ "big-integers-and-precision": {
+  "title": "Big numbers and floating point precision",
+  "about": "Some answers do not fit in 64 bits, and floating point can quietly be wrong. You will learn which tool to use and how to avoid precision traps.",
+  "minutes": 10,
+  "outcomes": [
+   "Recognise when 64-bit integers are not enough",
+   "Use Java `BigInteger` and `BigDecimal`",
+   "Use and print `__int128` in C++",
+   "Write addition and multiplication of digit arrays",
+   "Avoid unsafe floating point comparisons"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "An overflow or rounding error gives a wrong answer with no warning. Choosing the right type early prevents it.",
+    "points": [
+     "Estimate the largest value from constraints",
+     "Integers are exact; doubles are not"
+    ]
+   },
+   {
+    "title": "When 64 bits are not enough",
+    "detail": "Signed 64-bit holds up to about 9.2 · 10^18. A product of two values near 10^18 needs 128 bits or more, and factorials pass the limit after 20!.",
+    "points": [
+     "Check products before they happen",
+     "A modulus removes the need only if the answer is asked modulo it"
+    ]
+   },
+   {
+    "title": "Java BigInteger",
+    "detail": "It holds integers of any size with `add`, `multiply`, `mod` and `modPow`. Objects are immutable and operations get slower as numbers grow.",
+    "points": [
+     "`BigInteger.valueOf` and string constructor",
+     "`compareTo` instead of `<`",
+     "`BigDecimal` for exact decimals with a stated rounding"
+    ]
+   },
+   {
+    "title": "C++ 128-bit integers",
+    "detail": "`__int128` on GCC holds about 1.7 · 10^38, enough for a product of two 64-bit values. Streams cannot print it, so write a digit loop.",
+    "points": [
+     "Cast one operand before multiplying",
+     "Handle the sign and zero when printing",
+     "Own digit-vector add and multiply for larger sizes"
+    ]
+   },
+   {
+    "title": "Floating point precision",
+    "detail": "A `double` has about 15 to 16 significant digits, so large integers and decimals such as 0.1 are approximate. Compare with a tolerance, or better, stay in integers.",
+    "points": [
+     "Compare fractions by cross-multiplying",
+     "Use an integer square root and correct it by one",
+     "Subtracting close values loses digits"
+    ]
+   },
+   {
+    "title": "Dry run of digit multiplication",
+    "detail": "Multiply a long digit string by a small number, tracking the carry cell by cell. Then show a double that fails to store a large integer exactly.",
+    "points": [
+     "Carry table",
+     "Value before and after conversion"
+    ]
+   },
+   {
+    "title": "Recognising precision problems",
+    "detail": "Very large limits, exact equality of ratios, or answers printed in full are signs. Choose integer arithmetic when the data is integral.",
+    "points": [
+     "Look for products of two large limits",
+     "Look for square roots and divisions"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "The giant factorial on a poster",
+    "idea": "Print 30! exactly. It shows `BigInteger` and a digit array in C++."
+   },
+   {
+    "title": "Comparing two shop discounts",
+    "idea": "Ratios look equal as doubles but differ. Cross-multiplication with wider integers decides."
+   },
+   {
+    "title": "Side of a square garden",
+    "idea": "A floating square root is off by one for a huge area. Adjusting with integer checks fixes it."
+   }
+  ],
+  "mistakes": [
+   "Multiplying first and casting later; cast before multiplying",
+   "Comparing doubles with `==`; use integers or a tolerance",
+   "Using `BigInteger` in a hot loop without need; prefer `long`",
+   "Using `pow` for integer powers; multiply in integers"
+  ],
+  "cpp": "`__int128` cannot be printed with `cout`, so write a print function. Use `long double` only when its extra digits are known to be enough.",
+  "java": "`BigInteger` is exact but slow, so use it only where needed. `Math.multiplyHigh` and `Math.multiplyExact` help with 64-bit products and overflow detection.",
+  "quiz": [
+   "Largest factorial that fits in 64 bits",
+   "Which type holds a product of two large longs",
+   "Comparing two BigInteger values",
+   "Why 0.1 added repeatedly drifts",
+   "Safe way to compare two fractions",
+   "Printing a 128-bit value in C++"
+  ],
+  "summary": [
+   "Estimate the size before choosing a type",
+   "64-bit limit is about 9.2 · 10^18",
+   "Prefer integers to floating point",
+   "Cast before multiplying"
+  ]
+ },
+ "modular-inverse-and-ncr": {
+  "title": "Modular inverse and nCr modulo a prime",
+  "about": "Counting problems often ask for answers modulo a prime, where division is not direct. You will compute inverses and answer nCr queries in constant time.",
+  "minutes": 10,
+  "outcomes": [
+   "Explain what a modular inverse is and when it exists",
+   "Compute it by fast power for a prime modulus",
+   "Precompute factorials and inverse factorials in O(n)",
+   "Find inverses with the extended Euclidean algorithm",
+   "Choose between Pascal's triangle and factorials"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Counts grow too large to print, so the problem asks for them modulo 10^9+7 or similar. Formulas with division then need inverses.",
+    "points": [
+     "Addition and multiplication reduce directly",
+     "Division does not"
+    ]
+   },
+   {
+    "title": "What an inverse means",
+    "detail": "The inverse of a modulo m is x with a·x ≡ 1 (mod m). It exists exactly when gcd(a, m) = 1.",
+    "points": [
+     "Dividing by a becomes multiplying by x",
+     "Zero never has an inverse"
+    ]
+   },
+   {
+    "title": "Fermat's little theorem",
+    "detail": "For prime p and a not divisible by p, a^(p-1) ≡ 1, so a^(p-2) is the inverse. Fast power computes it in O(log p).",
+    "points": [
+     "Square and multiply",
+     "Reduce after every multiplication"
+    ]
+   },
+   {
+    "title": "Factorials and inverse factorials",
+    "detail": "Compute fact up to n, invert only fact[n], then go down with inv[i-1] = inv[i]·i. The total is O(n + log p), and n must be below p.",
+    "points": [
+     "Size arrays from the largest query",
+     "Precompute once, not per test"
+    ]
+   },
+   {
+    "title": "nCr, nPr and invalid values",
+    "detail": "nCr = fact[n]·inv[r]·inv[n-r] and nPr = fact[n]·inv[n-r]. Return 0 when r < 0 or r > n.",
+    "points": [
+     "O(1) per query after precomputation",
+     "Multiply in 64 bits, reduce between steps"
+    ]
+   },
+   {
+    "title": "Extended Euclid inverse",
+    "detail": "It finds x and y with a·x + m·y = gcd(a, m). When the gcd is 1, x taken mod m is the inverse, even if m is not prime.",
+    "points": [
+     "O(log m)",
+     "Make the result non-negative"
+    ]
+   },
+   {
+    "title": "Pascal's triangle",
+    "detail": "C(n, r) = C(n-1, r-1) + C(n-1, r) needs no inverse, so it works with any modulus. It costs O(n²) time and memory, fine for n up to about 5000.",
+    "points": [
+     "One row is enough if only one n is asked",
+     "Good for composite moduli"
+    ]
+   },
+   {
+    "title": "Dry run with a small prime",
+    "detail": "With p = 7 build fact and inverse tables and compute C(5, 2). Check against the true value 10 mod 7 = 3.",
+    "points": [
+     "Table of fact and inverse",
+     "Downward loop steps"
+    ]
+   },
+   {
+    "title": "Misconception: divide the two remainders",
+    "detail": "`(n! % p) / (r! % p)` is not nCr mod p, because remainders do not divide like ordinary numbers. Multiply by the modular inverse.",
+    "points": [
+     "Show a small counter-example with p = 7",
+     "Put the correct formula beside it"
+    ]
+   },
+   {
+    "title": "Recognising these problems",
+    "detail": "Phrases like number of ways and answer modulo a prime, with n up to about 10^6, point to precomputed factorials. A composite or huge n needs other tools.",
+    "points": [
+     "Read the modulus carefully",
+     "Check whether n can reach p"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Choosing a school committee",
+    "idea": "Pick r students from n for many queries. Precomputation answers each in O(1)."
+   },
+   {
+    "title": "Arranging medals on a shelf",
+    "idea": "Count ordered choices with nPr. It shows handling r larger than n."
+   },
+   {
+    "title": "Paths across a tiled yard",
+    "idea": "Moving only right and down, the count is a binomial coefficient. It shows the formula on a small grid."
+   },
+   {
+    "title": "Sharing with a non-prime modulus",
+    "idea": "Fermat fails for modulus 100; the extended method or the triangle is used instead. It shows when each applies."
+   }
+  ],
+  "mistakes": [
+   "Computing `(n! % p) / (r! % p)`; multiply by the inverse instead",
+   "Using Fermat with a non-prime modulus; use extended Euclid if gcd is 1",
+   "Forgetting r > n; return 0",
+   "Overflowing on three factors; reduce after the first product"
+  ],
+  "cpp": "Keep global `long long` arrays for factorials and inverses, set `inv[n] = power(fact[n], MOD - 2)`, then loop downward.",
+  "java": "Keep static `long[]` tables filled once, and use `Math.floorMod` when a difference may be negative.",
+  "quiz": [
+   "Condition for an inverse to exist",
+   "Exponent used by Fermat for the inverse",
+   "Cost of preparing factorial tables",
+   "Value of nCr when r exceeds n",
+   "Inverse under a composite modulus",
+   "When Pascal's triangle is the better choice"
+  ],
+  "summary": [
+   "Inverse exists only if gcd is 1",
+   "Prime p: a^(p-2)",
+   "One power, then inverses downward",
+   "nCr is O(1) after O(n) setup"
+  ]
+ },
+ "combinatorics-basics": {
+  "title": "Counting basics: rules, stars and bars, contribution",
+  "about": "Counting questions appear often from rating 1400 upward. You will learn a few reliable methods and how to check a formula against a brute force.",
+  "minutes": 15,
+  "outcomes": [
+   "Apply the sum and product rules",
+   "Count arrangements and selections with and without repetition",
+   "Count distributions with stars and bars",
+   "Use complement and contribution counting",
+   "Use the pigeonhole principle to show something must exist"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Listing all cases is impossible for large n, so we count in groups. The same methods support probability and dynamic programming.",
+    "points": [
+     "Define exactly what one outcome is",
+     "Count each outcome once"
+    ]
+   },
+   {
+    "title": "Sum and product rules",
+    "detail": "Add the counts of disjoint cases; multiply the counts of independent successive choices. Overlapping cases must not be simply added.",
+    "points": [
+     "Make cases disjoint and complete",
+     "Draw a small choice tree"
+    ]
+   },
+   {
+    "title": "Arrangements and selections",
+    "detail": "n items in order give n!, choosing r in order gives n!/(n-r)!, unordered gives C(n, r). With repeated letters divide n! by the factorial of each repeat count.",
+    "points": [
+     "Ordered choices with repetition: n^r",
+     "Unordered with repetition: C(n+r-1, r)"
+    ]
+   },
+   {
+    "title": "Stars and bars",
+    "detail": "The number of ways to split n identical items into k labelled boxes is C(n+k-1, k-1). If each box needs at least one, it is C(n-1, k-1).",
+    "points": [
+     "Picture stars separated by bars",
+     "Lower bounds: give them first",
+     "Upper bounds need inclusion-exclusion"
+    ]
+   },
+   {
+    "title": "Complement counting",
+    "detail": "Count all outcomes and subtract the bad ones. It is useful for at least one conditions.",
+    "points": [
+     "Under a modulus, add the modulus after subtracting",
+     "Check that bad outcomes are not counted twice"
+    ]
+   },
+   {
+    "title": "Contribution of each element",
+    "detail": "Instead of summing over all groups, count how many groups contain each element or pair and add. Element i (0-based) of n lies in (i+1)·(n-i) subarrays.",
+    "points": [
+     "Swap the order of two sums",
+     "Sum over all subsets: each element appears 2^(n-1) times"
+    ]
+   },
+   {
+    "title": "Pigeonhole principle",
+    "detail": "If more than k items go into k boxes, some box holds at least two. It proves existence without finding the item.",
+    "points": [
+     "Among n+1 prefix sums, two share a remainder mod n",
+     "So some subarray sum is divisible by n"
+    ]
+   },
+   {
+    "title": "Dry run of a distribution",
+    "detail": "Split 4 candies among 3 children, list all 15 ways and match them with bar positions. Then count the ways with every child getting one.",
+    "points": [
+     "List of patterns",
+     "Formula check"
+    ]
+   },
+   {
+    "title": "Misconception: order hardly matters",
+    "detail": "Choosing and arranging differ by a factor of r!, which is huge even for small r. Ask whether swapping two chosen items makes a new outcome.",
+    "points": [
+     "Choose 3 of 10: 120 against 720",
+     "State the outcome before counting"
+    ]
+   },
+   {
+    "title": "Recognising counting problems",
+    "detail": "Words like how many ways or sum over all subarrays signal these tools. Decide first whether order and identity matter.",
+    "points": [
+     "Ordered or unordered",
+     "Identical or distinct"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Outfits from a small wardrobe",
+    "idea": "Shirts, trousers and optional caps. It shows product and sum rules."
+   },
+   {
+    "title": "Laddoos among cousins",
+    "idea": "Identical sweets into named plates, with a minimum each. It shows stars and bars."
+   },
+   {
+    "title": "Passwords with at least one digit",
+    "idea": "Subtract all-letter strings from all strings. It shows the complement."
+   },
+   {
+    "title": "Total of all snack-pack sums",
+    "idea": "Add the sums of all contiguous groups in O(n). It shows contribution."
+   }
+  ],
+  "mistakes": [
+   "Counting the same selection in different orders; decide whether order matters",
+   "Using stars and bars for distinct items; those follow other rules",
+   "Adding overlapping cases; subtract the overlap",
+   "Trusting a formula unchecked; compare with a brute on small n"
+  ],
+  "cpp": "Check formulas with `next_permutation` or bitmask enumeration on small n.",
+  "java": "Check with a small recursive enumerator, and use `BigInteger` for exact small values.",
+  "quiz": [
+   "Choosing between sum and product rule",
+   "Ordered against unordered selection",
+   "Arrangements with repeated letters",
+   "Stars and bars formula",
+   "Effect of a minimum of one per box",
+   "Counting at least one with the complement",
+   "How many subarrays contain a given element"
+  ],
+  "summary": [
+   "Add disjoint cases, multiply stages",
+   "Stars and bars: C(n+k-1, k-1)",
+   "At least one: all minus none",
+   "Sum per element instead of per group"
+  ]
+ },
+ "sieve-and-factorization-advanced": {
+  "title": "Sieves, fast factorization and divisor lists",
+  "about": "When many numbers must be factorized, one precomputation beats repeated trial division. You will build several sieves and know which to use.",
+  "minutes": 10,
+  "outcomes": [
+   "Factorize numbers in O(log n) with a smallest prime factor table",
+   "Write a linear sieve and explain why it is O(n)",
+   "Count and sum divisors and build divisor lists",
+   "Find primes in a range [L, R] with a segmented sieve"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Trial division costs O(√n) per number, which is too slow for very many queries. A table makes each query short.",
+    "points": [
+     "Precompute once up to the largest value",
+     "Check the memory first"
+    ]
+   },
+   {
+    "title": "Smallest prime factor sieve",
+    "detail": "For each prime i, mark i as the smallest factor of its still unmarked multiples, starting at i·i. It runs in O(n log log n).",
+    "points": [
+     "Array of size n+1",
+     "Primes are numbers that are their own smallest factor"
+    ]
+   },
+   {
+    "title": "Factorizing in O(log n)",
+    "detail": "Repeatedly divide by spf[x] and count the power. Each step at least halves x.",
+    "points": [
+     "Group equal primes",
+     "Divisor count is the product of (e+1)",
+     "Divisor sum is the product of 1+p+...+p^e"
+    ]
+   },
+   {
+    "title": "Linear sieve",
+    "detail": "For each i, mark i·p for primes p up to spf[i]. Every composite is marked exactly once, giving O(n) time.",
+    "points": [
+     "Keep a list of primes",
+     "Stop when p exceeds spf[i] or i·p exceeds n",
+     "The same loop can fill multiplicative functions"
+    ]
+   },
+   {
+    "title": "Divisor lists by harmonic loop",
+    "detail": "For each d, append d to all its multiples; the total work is about n ln n. Memory is the same size.",
+    "points": [
+     "Count first, then fill one flat array",
+     "Often only counts or sums are needed"
+    ]
+   },
+   {
+    "title": "Segmented sieve",
+    "detail": "Sieve primes up to √R, then cross their multiples inside [L, R] only. It suits large R with a range width of about 10^6.",
+    "points": [
+     "Start at max(p², first multiple at or above L)",
+     "Exclude 1",
+     "Index by x − L"
+    ]
+   },
+   {
+    "title": "Dry run up to 30",
+    "detail": "Show the table filling, factorize 360 with a larger table, and sieve a short window. Mark where each composite is first touched.",
+    "points": [
+     "Table rows per prime",
+     "Factorization steps of 360"
+    ]
+   },
+   {
+    "title": "Misconception: trial division per query is enough",
+    "detail": "With q queries, trial division costs about q · √V, which is near 10^9 for q = 10^6 and V = 10^6. A table answers each in O(log V).",
+    "points": [
+     "Compute both costs",
+     "Choose by q and V"
+    ]
+   },
+   {
+    "title": "Recognising when to sieve",
+    "detail": "Many queries about primes or divisors with values up to about 10^7 call for a table. A single huge number needs trial division up to √n instead.",
+    "points": [
+     "Check value range and query count",
+     "Watch for the large-L narrow-range case"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Sorting gift boxes",
+    "idea": "Find how many ways each count can form equal rows. It shows divisor counting with the table."
+   },
+   {
+    "title": "Prime door numbers in a far street",
+    "idea": "List primes between two large numbers. It shows the segmented sieve."
+   },
+   {
+    "title": "Shared factor pairs of clubs",
+    "idea": "Count numbers divisible by each d, then pairs. It shows the harmonic loop."
+   }
+  ],
+  "mistakes": [
+   "Running a √n factorization for every query; precompute spf",
+   "Overflowing `p * p` in `int`; use 64 bits",
+   "Treating 1 as prime; handle it apart",
+   "Storing all divisor lists without checking memory; estimate n ln n entries"
+  ],
+  "cpp": "Use a global `int spf[N]`. Divisor lists as `vector<int> d[N]` hold about n ln n entries, so check memory.",
+  "java": "Use `int[] spf`. Many `ArrayList`s are heavy, so count sizes first and fill one flat `int[]` with offsets.",
+  "quiz": [
+   "Time of the smallest factor sieve",
+   "Why factorization takes logarithmic steps",
+   "Why the linear sieve touches each composite once",
+   "Divisor count from prime powers",
+   "Total work of the harmonic loop",
+   "First multiple crossed in a segmented sieve"
+  ],
+  "summary": [
+   "spf table gives O(log n) factorization",
+   "Linear sieve: each composite once",
+   "Divisor lists: about n ln n",
+   "Far narrow range: segmented sieve"
+  ]
+ },
+ "greedy-proofs-exchange-argument": {
+  "title": "Proving greedy choices with exchange arguments",
+  "about": "A greedy that passes samples can still be wrong. You will learn to prove one, choose the sorting key and combine greedy with a heap.",
+  "minutes": 15,
+  "outcomes": [
+   "Prove a greedy rule with an exchange argument",
+   "Solve scheduling with sorting and a heap",
+   "Merge, cover and allot rooms to intervals",
+   "Apply a greedy that can undo earlier choices"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "From rating 1500 the obvious choice is often a trap. A short proof or a counter-example saves wrong submissions.",
+    "points": [
+     "State the rule precisely",
+     "Attack it before coding"
+    ]
+   },
+   {
+    "title": "Exchange argument step by step",
+    "detail": "Take an optimal solution that differs from greedy, find the first difference, and swap in the greedy choice without making it worse. Repeating this turns it into the greedy solution.",
+    "points": [
+     "For orderings, compare two adjacent items",
+     "Check the swap keeps every constraint",
+     "Handle ties"
+    ]
+   },
+   {
+    "title": "Choosing the sort key",
+    "detail": "Write the cost of order ab and of order ba and see which quantity decides. The result may be a sum, a ratio or a deadline.",
+    "points": [
+     "Weighted waiting time: order by duration over weight",
+     "Meeting deadlines and minimising maximum lateness: earliest deadline first",
+     "The comparison must be consistent (transitive)"
+    ]
+   },
+   {
+    "title": "Intervals",
+    "detail": "Merge by sorting on start; choose the most non-overlapping by earliest end; cover a segment by taking the farthest reach; rooms needed equals the peak overlap. Each is O(n log n).",
+    "points": [
+     "Decide whether touching ends overlap",
+     "A min-heap of end times gives room numbers"
+    ]
+   },
+   {
+    "title": "Deadlines with a heap",
+    "detail": "To do the most jobs, process by deadline, add each duration, and drop the longest taken job when the total exceeds the deadline. A max-heap makes it O(n log n).",
+    "points": [
+     "Unit jobs with profit: keep a min-heap of profits",
+     "Removing keeps the count and frees the most time"
+    ]
+   },
+   {
+    "title": "Greedy with regret",
+    "detail": "Accept a choice now but store it so it can be swapped or partly undone later. A heap holds the candidates to reverse.",
+    "points": [
+     "Buy and sell with many days",
+     "Prove the stored value equals the gain of changing"
+    ]
+   },
+   {
+    "title": "Dry run of a deadline schedule",
+    "detail": "Process five jobs, show the heap and total time after each, including one removal. Then show the swap proof on two adjacent jobs.",
+    "points": [
+     "Heap contents table",
+     "Before and after costs"
+    ]
+   },
+   {
+    "title": "Counter-examples and contests",
+    "detail": "Test the rule with a brute force over all orders for small n. If it fails, the smallest case often suggests the right key or shows that dynamic programming is needed.",
+    "points": [
+     "Permutations up to 7 or 8",
+     "Ties and equal values"
+    ]
+   },
+   {
+    "title": "Interview and contest use",
+    "detail": "Explain the rule, the reason it is safe and the cost. Mention a case where a simpler rule fails.",
+    "points": [
+     "Say the exchange in two sentences",
+     "Give the complexity"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Washing shop queue",
+    "idea": "Order jobs to minimise total weighted waiting. The two-job swap gives the key."
+   },
+   {
+    "title": "Homework before deadlines",
+    "idea": "Finish as many tasks as possible, dropping the longest when late. It shows the heap."
+   },
+   {
+    "title": "Hall bookings for a festival",
+    "idea": "Find the fewest halls. It shows end times in a min-heap."
+   },
+   {
+    "title": "Fruit seller who changes his mind",
+    "idea": "Buy on one day, sell later, with a stored price to undo a sale. It shows regret greedy."
+   }
+  ],
+  "mistakes": [
+   "Believing samples prove the rule; argue or brute force it",
+   "Sorting by the wrong key; derive it from the two-item swap",
+   "Comparing ratios with doubles; cross-multiply",
+   "Ignoring touching endpoints; read the statement"
+  ],
+  "cpp": "Compare ratios as `a1 * b2 < a2 * b1` with `long long`, never with `double`.",
+  "java": "Cross-multiply and return `Long.compare`. Comparators built on doubles can become inconsistent.",
+  "quiz": [
+   "The core step of an exchange argument",
+   "Sort key for most non-overlapping intervals",
+   "Which job to drop when a deadline is exceeded",
+   "Minimum rooms for overlapping events",
+   "What regret greedy stores",
+   "Safe way to sort by ratio"
+  ],
+  "summary": [
+   "Swap in the greedy choice without loss",
+   "Derive the key from two items",
+   "Heap: drop the worst taken item",
+   "Brute force small cases when unsure"
+  ]
+ },
+ "constructive-algorithms-2": {
+  "title": "Constructive problems with invariants and limits",
+  "about": "These problems ask you to build an object or a list of operations, not to find a number. You will learn to find what is possible and then construct it within the limit.",
+  "minutes": 15,
+  "outcomes": [
+   "Find an invariant under the allowed operations",
+   "Work backward from the target",
+   "Build permutations, graphs and grids with required properties",
+   "Plan within a limit of at most n operations"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Constructive tasks are a large part of the middle problems in a round. Practice makes standard ideas quick.",
+    "points": [
+     "Any valid answer is accepted",
+     "First decide when no answer exists"
+    ]
+   },
+   {
+    "title": "Invariants and monovariants",
+    "detail": "An invariant proves some targets impossible; a monovariant proves your procedure ends and bounds its steps.",
+    "points": [
+     "Parity, sum, inversions, colouring",
+     "Check the invariant of start and target"
+    ]
+   },
+   {
+    "title": "Working backward",
+    "detail": "If forward choices branch, reverse the process from the target, where the last step is often forced. Print the operations in reverse order, using inverse operations.",
+    "points": [
+     "Ask what the final move must have been",
+     "Or reduce both start and target to one common form"
+    ]
+   },
+   {
+    "title": "Limited operations",
+    "detail": "A budget of n or 2n suggests fixing one position or element per one or two moves. Solve the last few elements by hand.",
+    "points": [
+     "Never disturb finished positions",
+     "Count worst-case moves exactly"
+    ]
+   },
+   {
+    "title": "Permutations and graphs",
+    "detail": "Useful shapes include reversals, adjacent swaps in pairs, rotations, stars, chains and alternating small and large values. Handle odd n apart.",
+    "points": [
+     "Degree sum must be even",
+     "A tree has n−1 edges",
+     "Grids: fill in snake order or by colour"
+    ]
+   },
+   {
+    "title": "Brute force plus checker",
+    "detail": "Search all answers for small n, print one for each, and look for a repeating block. A checker confirms the general construction for larger n.",
+    "points": [
+     "Note which n are impossible",
+     "Stress the final code against the checker"
+    ]
+   },
+   {
+    "title": "Dry run of a sorting construction",
+    "detail": "Sort a permutation of five with a restricted swap, listing the array after every move and the count used. Compare with the limit.",
+    "points": [
+     "State table",
+     "Move count bound"
+    ]
+   },
+   {
+    "title": "Misconception: constructions need no proof",
+    "detail": "A pattern that works for small n can break later. Prove that each step is legal and that the goal is reached within the limit.",
+    "points": [
+     "Proof by induction on n",
+     "Checker as a second safeguard"
+    ]
+   },
+   {
+    "title": "Recognising constructive tasks",
+    "detail": "Phrases like print any and it can be proven that an answer exists signal them. The limit on operations hints at the intended pace.",
+    "points": [
+     "Existence promise removes the impossible case",
+     "Sample output may differ from yours"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Seating with all different gaps",
+    "idea": "Arrange 1..n so neighbouring differences are all distinct. Alternating ends works."
+   },
+   {
+    "title": "Stacking crates with a lift",
+    "idea": "Sort with at most n moves by placing the largest first. It shows freezing finished positions."
+   },
+   {
+    "title": "Unfolding the paper chain",
+    "idea": "Turn a target string back into the start by forced last moves. It shows reverse thinking."
+   },
+   {
+    "title": "Road plan with given degrees",
+    "idea": "Build a connected network with chosen number of dead ends. It shows a chain with leaves."
+   }
+  ],
+  "mistakes": [
+   "Skipping the proof; argue that each step is legal and within budget",
+   "Forgetting small n; test n = 1, 2, 3",
+   "Exceeding the operation limit; bound the worst case",
+   "Printing the wrong order after reversing; reverse and invert the moves"
+  ],
+  "cpp": "Collect operations in a `vector`, then print the count followed by the list with fast output.",
+  "java": "Collect operations in a list or `StringBuilder`, and print the count before them.",
+  "quiz": [
+   "Using an invariant to reject a case",
+   "Why working backward helps",
+   "What a limit of n moves suggests",
+   "Parity condition on degree sum",
+   "Role of a checker in construction",
+   "Printing moves found in reverse"
+  ],
+  "summary": [
+   "First decide possibility",
+   "Fix one element at a time",
+   "Reverse when forward choices branch",
+   "Verify with a checker on small n"
+  ]
+ },
+ "bitwise-problem-patterns": {
+  "title": "Bitwise patterns: per bit, XOR and greedy bits",
+  "about": "Bit problems become simple when each bit is handled separately. You will learn the identities and patterns that appear again and again.",
+  "minutes": 15,
+  "outcomes": [
+   "Add up answers bit by bit",
+   "Use prefix XOR for subarray XOR questions",
+   "Apply sum, AND, OR and XOR identities",
+   "Build an answer greedily from the high bit",
+   "Use the fact that AND, OR and gcd of subarrays change rarely"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Bit operations are common in problems rated about 1200 to 1800. A small set of ideas covers most of them.",
+    "points": [
+     "Each int has about 31 useful bits",
+     "Per-bit work is O(31·n)"
+    ]
+   },
+   {
+    "title": "Per-bit contribution",
+    "detail": "For each bit count how many numbers have it, then count the pairs or groups that set it in the result. Add count · 2^b.",
+    "points": [
+     "Pair XOR sum: ones · zeros",
+     "Pair AND sum: ones choose 2",
+     "Use 64-bit totals"
+    ]
+   },
+   {
+    "title": "Prefix XOR and subarrays",
+    "detail": "With p[i] the XOR of the first i elements, the XOR of (l, r] is p[r] ^ p[l]. Counting subarrays with XOR k means counting earlier prefixes equal to p[r] ^ k.",
+    "points": [
+     "Start with the empty prefix 0",
+     "A hash map gives O(n) on average"
+    ]
+   },
+   {
+    "title": "Useful identities",
+    "detail": "a + b = (a ^ b) + 2(a & b), a | b = (a ^ b) + (a & b), and x ^ x = 0. They convert between sum and XOR facts.",
+    "points": [
+     "a ^ b ≤ a + b and has the same parity",
+     "Given sum s and XOR x, the AND is (s − x)/2 when valid",
+     "Also check that this AND shares no bit with x"
+    ]
+   },
+   {
+    "title": "Greedy from the high bit",
+    "detail": "A higher bit is worth more than all lower bits together, so try to set it first and keep only choices that allow it. Each step needs a feasibility check.",
+    "points": [
+     "Loop from the top bit down",
+     "Keep the mask of fixed bits"
+    ]
+   },
+   {
+    "title": "AND and OR over subarrays",
+    "detail": "For subarrays ending at r, OR values only gain bits and AND values only lose bits as the start moves left. So there are at most about 31 distinct values.",
+    "points": [
+     "Keep a list of (value, count) and merge equal ones",
+     "Total O(31·n)"
+    ]
+   },
+   {
+    "title": "Few distinct gcd values too",
+    "detail": "Each change of the gcd of subarrays ending at r at least halves it, so there are O(log V) distinct values. The same merged list works for gcd.",
+    "points": [
+     "Cost includes the gcd computation",
+     "XOR does not have this property"
+    ]
+   },
+   {
+    "title": "Dry run of the merged list",
+    "detail": "Process four numbers and show the distinct OR values ending at each position. Then count one prefix XOR target.",
+    "points": [
+     "List after each element",
+     "Prefix table"
+    ]
+   },
+   {
+    "title": "Recognising bit problems",
+    "detail": "Words like XOR, AND, OR, powers of two or values below 2^30 are the signs. Ask what happens to one bit alone.",
+    "points": [
+     "Check whether bits are independent",
+     "Addition carries make them dependent"
+    ]
+   },
+   {
+    "title": "Interview and contest use",
+    "detail": "Explain the single-bit view and then sum the bits. State the cost with the bit width.",
+    "points": [
+     "XOR finds the unpaired element",
+     "Mention overflow of the total"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Handshake strength at a meet",
+    "idea": "Sum XOR over all pairs. Count ones and zeros per bit."
+   },
+   {
+    "title": "Secret code segments",
+    "idea": "Count subarrays with XOR k using prefix counts. It shows the map."
+   },
+   {
+    "title": "Best team signal",
+    "idea": "Pick k numbers with the largest common AND, bit by bit from the top. It shows greedy with a count check."
+   }
+  ],
+  "mistakes": [
+   "Believing the maximum XOR uses the largest numbers; test bits instead",
+   "Writing `1 << b` for large b; use `1LL << b` or `1L << b`",
+   "Forgetting operator precedence; put brackets around `&` in comparisons",
+   "Missing the empty prefix; start its count at 1"
+  ],
+  "cpp": "Loop bits 0..30 for non-negative `int` and 0..62 for non-negative `long long`, testing with `(x >> b) & 1`.",
+  "java": "Test with `(x >> b) & 1` and use `1L << b` for long masks. `>>` copies the sign bit, and `>>>` does not.",
+  "quiz": [
+   "Pair XOR contribution of one bit",
+   "Subarray XOR from prefixes",
+   "Sum written using XOR and AND",
+   "Why the high bit is decided first",
+   "Number of distinct OR values ending at one position",
+   "Why the largest numbers need not give the largest XOR"
+  ],
+  "summary": [
+   "Solve one bit, then add",
+   "XOR of a range is two prefixes",
+   "a + b = (a ^ b) + 2(a & b)",
+   "AND, OR, gcd suffix values are few"
+  ]
+ },
+ "binary-trie-xor": {
+  "title": "Binary trie for maximum XOR queries",
+  "about": "A trie over bits answers questions about XOR with a set of numbers quickly. You will insert, query, count and delete.",
+  "minutes": 10,
+  "outcomes": [
+   "Insert numbers into a trie of bits",
+   "Find the maximum XOR pair in O(n · 30)",
+   "Count pairs with XOR below k",
+   "Combine sorting and insertion for offline queries"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Checking all pairs is O(n²). The trie brings each query down to the number of bits.",
+    "points": [
+     "Works for dynamic sets",
+     "Same idea as a word trie with two letters"
+    ]
+   },
+   {
+    "title": "Each number as a bit path",
+    "detail": "Store bits from the highest to the lowest so that numbers sharing high bits share a prefix. Use a fixed width for all values.",
+    "points": [
+     "Width 30 or 31 bits for values near 10^9",
+     "Node pool size about n · width"
+    ]
+   },
+   {
+    "title": "Maximum XOR query",
+    "detail": "At each bit go to the opposite child if it exists, else the same one. Taking a 1 high up beats anything below.",
+    "points": [
+     "O(width) per query",
+     "Query before or after insert to control pairs",
+     "Handle an empty trie"
+    ]
+   },
+   {
+    "title": "Counting XOR below k",
+    "detail": "Keep a count in each node. Where k has bit 1, add the count of the branch giving XOR bit 0 and continue in the other; where k has bit 0, follow only the XOR 0 branch.",
+    "points": [
+     "Strictly less than k",
+     "Missing child ends the walk"
+    ]
+   },
+   {
+    "title": "Deleting numbers",
+    "detail": "Decrease counts along the path and treat a child with count 0 as absent. No memory needs to be freed.",
+    "points": [
+     "Delete only values that are present",
+     "Sliding window use"
+    ]
+   },
+   {
+    "title": "Offline queries",
+    "detail": "For maximum XOR with values at most m, sort numbers and queries by m, insert up to the limit, then answer. Restore original order at the end.",
+    "points": [
+     "O((n + q) log + (n + q) · width)",
+     "Report none if nothing is inserted"
+    ]
+   },
+   {
+    "title": "Dry run with 4-bit values",
+    "detail": "Insert 5, 9 and 14, draw the tree and walk a query for the best partner. Then count pairs below a limit.",
+    "points": [
+     "Tree picture",
+     "Choice at each level"
+    ]
+   },
+   {
+    "title": "Recognising trie problems",
+    "detail": "Maximise XOR, or count pairs by XOR against a bound, with many values. Subarray versions use prefix XORs.",
+    "points": [
+     "Think prefix XOR for subarrays",
+     "Check memory for the node pool"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Radio channels",
+    "idea": "Choose two stations whose codes differ most by XOR. It shows the opposite-bit walk."
+   },
+   {
+    "title": "Quiet pairs in a room",
+    "idea": "Count pairs whose XOR is below a limit. It shows node counts."
+   },
+   {
+    "title": "Locker keys with a cap",
+    "idea": "Each query allows only keys up to a value. It shows offline sorting."
+   }
+  ],
+  "mistakes": [
+   "Using different bit widths for insert and query; fix one constant",
+   "Allocating too few nodes; size it n times width plus one",
+   "Ignoring zero-count branches after delete; check the count",
+   "Querying an empty trie; guard it"
+  ],
+  "cpp": "Use a pool such as `int trie[N * 31][2]` and loop bits from 30 down to 0.",
+  "java": "Use `int[][]` or one flat `int[]` as the pool and loop instead of recursing.",
+  "quiz": [
+   "Order of bits inserted",
+   "Child chosen to maximise XOR",
+   "Cost of one query",
+   "What node counts allow",
+   "Handling a query limit offline"
+  ],
+  "summary": [
+   "Path from high bit to low",
+   "Prefer the opposite bit",
+   "Counts enable deletion and counting",
+   "Prefix XOR turns subarrays into pairs"
+  ]
+ },
+ "permutations-and-cycles": {
+  "title": "Permutations and their cycle structure",
+  "about": "Every permutation splits into cycles, and many questions become easy in that view. You will sort, repeat and invert permutations.",
+  "minutes": 10,
+  "outcomes": [
+   "Split a permutation into cycles",
+   "Find the minimum swaps to sort",
+   "Apply a permutation k times using cycles",
+   "Use parity of a permutation"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Permutations appear in many contest problems, and their cycles expose the structure. Most answers take O(n).",
+    "points": [
+     "Values are 1..n, each once",
+     "Draw arrows to see it"
+    ]
+   },
+   {
+    "title": "A permutation as a function",
+    "detail": "Treat p as the map i → p[i]; each node has one way out and one way in. Applying it moves every item along its arrow.",
+    "points": [
+     "Fixed points are cycles of length 1",
+     "Composition order matters"
+    ]
+   },
+   {
+    "title": "Cycle decomposition",
+    "detail": "Start at an unvisited index and follow arrows until you return. Every index is visited once, so it is O(n).",
+    "points": [
+     "Record lengths and cycle id",
+     "Same cycle test by id"
+    ]
+   },
+   {
+    "title": "Minimum swaps",
+    "detail": "With c cycles, sorting by arbitrary swaps needs exactly n − c swaps. A swap inside a cycle splits it and across cycles merges them.",
+    "points": [
+     "Each swap changes c by one",
+     "Adjacent swaps are different: they count inversions"
+    ]
+   },
+   {
+    "title": "Powers and order",
+    "detail": "p^k moves each element k steps along its cycle, so use k mod length. The order is the LCM of all cycle lengths.",
+    "points": [
+     "O(n) for one huge k",
+     "LCM can be enormous"
+    ]
+   },
+   {
+    "title": "Inverse and parity",
+    "detail": "The inverse satisfies q[p[i]] = i. A permutation's parity equals (n − c) mod 2 and the parity of its inversion count; each swap flips it.",
+    "points": [
+     "Some move sets keep parity",
+     "Three-element rotations are even"
+    ]
+   },
+   {
+    "title": "Dry run of a six-element permutation",
+    "detail": "Find its cycles, list the swaps to sort it, and compute p^10 and the inverse. Check the parity two ways.",
+    "points": [
+     "Arrow picture",
+     "Inversion count"
+    ]
+   },
+   {
+    "title": "Misconception: mixing index bases is fine",
+    "detail": "Following p[i] with values from 1 and an array from 0 jumps to the wrong element or past the end. Convert once and keep one convention.",
+    "points": [
+     "Subtract 1 on input",
+     "Add 1 on output"
+    ]
+   },
+   {
+    "title": "Recognising cycle problems",
+    "detail": "Repeated shuffling, swapping to sort and each gives to one other point to cycles. Think about each cycle alone, then combine.",
+    "points": [
+     "Lengths often decide the answer",
+     "LCM for simultaneous return"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Gift exchange circle",
+    "idea": "Find who holds which gift after many rounds. Use k mod cycle length."
+   },
+   {
+    "title": "Misplaced hostel keys",
+    "idea": "Fewest swaps to return each key. Count cycles."
+   },
+   {
+    "title": "Card shuffler reset",
+    "idea": "Shuffles until the deck returns. LCM of lengths."
+   }
+  ],
+  "mistakes": [
+   "Mixing 0-based and 1-based indices; convert once on input",
+   "Using n − c for adjacent swaps; count inversions there",
+   "Overflowing the LCM; keep prime powers for modular LCM",
+   "Applying p k times directly; reduce k by cycle length"
+  ],
+  "cpp": "The LCM of cycle lengths can be huge; under a modulus keep the highest power of each prime, not the LCM of reduced values.",
+  "java": "Use a `boolean[]` visited array and turn 1-based input into 0-based immediately.",
+  "quiz": [
+   "Cycles of a given small permutation",
+   "Minimum swaps from cycle count",
+   "Position after k applications",
+   "Order as an LCM",
+   "How one swap changes parity",
+   "Building the inverse"
+  ],
+  "summary": [
+   "Follow arrows to get cycles",
+   "Min swaps = n − cycles",
+   "p^k: step k mod length",
+   "Order is the LCM of lengths"
+  ]
+ },
+ "sweep-line-and-coordinate-compression": {
+  "title": "Sweep line, events and coordinate compression",
+  "about": "Problems about many intervals become a single pass over sorted events. Compression lets huge coordinates use small arrays.",
+  "minutes": 15,
+  "outcomes": [
+   "Turn intervals into sorted events and sweep them",
+   "Compress large values to small indexes",
+   "Apply a 2D difference array",
+   "Count overlaps and find the busiest point"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Coordinates up to 10^9 cannot be array indexes, but only the given points matter. Sorting them costs O(n log n).",
+    "points": [
+     "Changes happen only at endpoints",
+     "Between events nothing changes"
+    ]
+   },
+   {
+    "title": "Events",
+    "detail": "Each interval adds +1 at its start and −1 at its end, or at end+1 for closed integer intervals. Sort by position and settle ties by the meaning of touching.",
+    "points": [
+     "Event is (position, change)",
+     "For half-open intervals process −1 before +1 at equal positions"
+    ]
+   },
+   {
+    "title": "The sweep",
+    "detail": "Keep a running count while moving through events; its maximum is the busiest point. Covered length adds the gap to the next position when the count is positive.",
+    "points": [
+     "O(n log n) with sorting",
+     "Use 64-bit lengths"
+    ]
+   },
+   {
+    "title": "Coordinate compression",
+    "detail": "Sort the values, remove duplicates and replace each by its rank found with binary search. Order and equality are kept, distances are not.",
+    "points": [
+     "Keep the original values for lengths",
+     "Add end+1 if gaps matter"
+    ]
+   },
+   {
+    "title": "2D difference array",
+    "detail": "To add v to a rectangle, change four corners, then take prefix sums once. Updates are O(1) and the final build is O(rows · cols).",
+    "points": [
+     "+v, −v, −v, +v pattern",
+     "Size one larger on each side"
+    ]
+   },
+   {
+    "title": "Adding an arithmetic progression",
+    "detail": "A linear sequence has a constant second difference, so mark a few points in a second-difference array and take prefix sums twice. Each range update is O(1).",
+    "points": [
+     "Add the start value and step at l",
+     "Cancel both after r"
+    ]
+   },
+   {
+    "title": "Dry run of five bookings",
+    "detail": "List events, show the running count and the covered length. Then compress five far coordinates and repeat in an array.",
+    "points": [
+     "Event table",
+     "Rank table"
+    ]
+   },
+   {
+    "title": "Recognising sweep problems",
+    "detail": "Many intervals or rectangles, asking for overlap, coverage or counts at points. Large coordinates with few objects call for compression.",
+    "points": [
+     "Offline queries can be events too",
+     "Decide tie order first"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Visitors in a museum",
+    "idea": "Find the peak number inside. It shows event ties."
+   },
+   {
+    "title": "Painted stretch of a long road",
+    "idea": "Total painted length with huge positions. It uses gaps between events."
+   },
+   {
+    "title": "Crowded stalls on a fairground",
+    "idea": "Add many rectangles and find the densest cell. 2D difference."
+   },
+   {
+    "title": "Rising water tanks",
+    "idea": "Add 1, 2, 3 and so on over ranges. Double difference."
+   }
+  ],
+  "mistakes": [
+   "Wrong order at equal positions; decide whether ends touch",
+   "Using compressed distance as real length; map back",
+   "Forgetting duplicates before ranking; apply unique",
+   "Writing outside the difference array; allocate an extra row and column"
+  ],
+  "cpp": "Compress with `sort`, `unique` plus `erase`, then `lower_bound`.",
+  "java": "Sort, remove duplicates by hand, then use `Arrays.binarySearch` on the filled part only.",
+  "quiz": [
+   "Events for a closed integer interval",
+   "Tie order for touching intervals",
+   "Finding the peak overlap",
+   "What compression preserves",
+   "Corners of a 2D range add",
+   "Adding a progression in constant time"
+  ],
+  "summary": [
+   "+1 at start, −1 after end",
+   "Sort events, keep a running total",
+   "Compression keeps order, not distance",
+   "Difference once for constants, twice for progressions"
+  ]
+ },
+ "binary-search-on-reals-and-ternary": {
+  "title": "Binary search on real numbers and ternary search",
+  "about": "Some answers are decimals, and some functions rise to one peak and fall. You will search both safely and print with the needed precision.",
+  "minutes": 10,
+  "outcomes": [
+   "Binary search a real value with a fixed number of steps",
+   "Meet an error bound such as 1e-6 in output",
+   "Use ternary search on a unimodal function",
+   "Recognise when ternary search is wrong"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Geometry and rate problems often have no exact formula but have a monotone check. Halving finds the value accurately.",
+    "points": [
+     "Need a valid starting range",
+     "Each step halves it"
+    ]
+   },
+   {
+    "title": "Real binary search",
+    "detail": "Keep lo and hi with the check false on one side and true on the other, and move one of them to the middle. Bounds must contain the answer.",
+    "points": [
+     "Derive bounds from constraints",
+     "Check is often a greedy pass"
+    ]
+   },
+   {
+    "title": "Iterations or epsilon",
+    "detail": "A loop such as `while (hi - lo > 1e-9)` can run forever for large values because doubles are spaced apart. A fixed count, about 100 or less, always ends.",
+    "points": [
+     "Error is range divided by 2^steps",
+     "Cost is steps times one check"
+    ]
+   },
+   {
+    "title": "Output precision",
+    "detail": "Print enough digits for the required absolute or relative error. Too few digits fail even with a right value.",
+    "points": [
+     "Nine digits after the point is common",
+     "Avoid printing in scientific form"
+    ]
+   },
+   {
+    "title": "Ternary search",
+    "detail": "For a strictly decreasing then increasing function, compare two inner points and discard the outer third on the worse side. Each step keeps two thirds of the range.",
+    "points": [
+     "For a maximum reverse the comparison",
+     "Strict monotonicity on both sides is required"
+    ]
+   },
+   {
+    "title": "Integer ternary and plateaus",
+    "detail": "A flat part away from the optimum gives equal values with no clue which side to drop. On integers, binary search on f(m) < f(m+1) is often cleaner when strictness holds, and finish by checking the few remaining points.",
+    "points": [
+     "Stop ternary when hi − lo is small and scan",
+     "Sums of convex functions stay convex but may be flat only at the minimum"
+    ]
+   },
+   {
+    "title": "Dry run of both searches",
+    "detail": "Find a cube root for several steps, then locate the lowest point of a simple curve. Show the shrinking range.",
+    "points": [
+     "lo, hi table",
+     "The two probe values"
+    ]
+   },
+   {
+    "title": "Recognising these problems",
+    "detail": "Minimise the maximum time with real values, or a cost that falls then rises as one parameter grows. Prove the shape before using either search.",
+    "points": [
+     "Sample values from a brute force",
+     "Convexity argument"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Cutting equal ribbons",
+    "idea": "Longest common length from several ribbons. It shows the monotone check."
+   },
+   {
+    "title": "Meeting on a straight road",
+    "idea": "Time for everyone to meet at one point with different speeds. Binary search on time."
+   },
+   {
+    "title": "Placing a water tank",
+    "idea": "Minimise total weighted distance cost that is convex. Ternary search."
+   }
+  ],
+  "mistakes": [
+   "Looping until a tiny epsilon; use a fixed count",
+   "Bounds that miss the answer; verify both ends",
+   "Printing few digits; match the error asked",
+   "Using ternary on a function with flat non-optimal parts; prove the shape"
+  ],
+  "cpp": "Use `double`, or `long double` when more precision is needed, and print with `printf(\"%.9f\")` or `%.9Lf`.",
+  "java": "Use `double` and `printf(\"%.9f%n\")`. Set `Locale.US` if the machine might print a comma.",
+  "quiz": [
+   "Why a fixed iteration count is safe",
+   "Which third ternary search drops",
+   "Shape required by ternary search",
+   "Danger of a plateau",
+   "Printing with the required precision"
+  ],
+  "summary": [
+   "Monotone check: binary search",
+   "One peak or valley: ternary",
+   "About 100 steps at most",
+   "Print enough digits"
+  ]
+ },
+ "meet-in-the-middle": {
+  "title": "Meet in the middle for small exponential search",
+  "about": "When n is about 40, trying all subsets is too slow but two halves are fine. You will split, list and join.",
+  "minutes": 10,
+  "outcomes": [
+   "Split a 2^n search into two 2^(n/2) lists",
+   "Join the lists with sorting and two pointers or binary search",
+   "Recognise the constraint that suggests this method",
+   "Estimate its time and memory"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "2^40 is about 10^12, while 2^20 is about 10^6. Splitting trades memory for a huge speed gain.",
+    "points": [
+     "n around 30 to 45",
+     "Values may be too large for a table"
+    ]
+   },
+   {
+    "title": "Split into halves",
+    "detail": "List the results of all subsets of each half. Every full subset is exactly one choice from each.",
+    "points": [
+     "Generate by doubling the list, O(2^(n/2))",
+     "Keep size or parity if the answer needs it"
+    ]
+   },
+   {
+    "title": "Joining the halves",
+    "detail": "Sort one or both lists; for each left value find matches in the right by binary search or move two pointers in opposite directions. This costs O(2^(n/2) · n) or less.",
+    "points": [
+     "Merging while generating keeps lists sorted",
+     "Count equal values as blocks"
+    ]
+   },
+   {
+    "title": "Variants",
+    "detail": "Closest sum not above a limit, counting subsets with a sum, XOR targets using a map, and choosing exactly k by grouping on size.",
+    "points": [
+     "Count results need 64 bits",
+     "XOR: look up target ^ left"
+    ]
+   },
+   {
+    "title": "Dry run with six numbers",
+    "detail": "Show both lists of eight sums, sort them and walk the pointers toward a target. Count the matches.",
+    "points": [
+     "Two sorted tables",
+     "Pointer positions"
+    ]
+   },
+   {
+    "title": "Misconception: it fixes any exponential search",
+    "detail": "It needs two halves whose results can be combined quickly. When choices in one half change what is legal in the other in complex ways, joining is as slow as brute force.",
+    "points": [
+     "n = 100 is still far too large",
+     "Name the join condition first"
+    ]
+   },
+   {
+    "title": "Recognising the hint",
+    "detail": "n ≤ 40 with huge values is the classic sign. It does not help when the halves cannot be combined independently.",
+    "points": [
+     "Check the joining condition",
+     "Memory 2^20 entries per list is fine, 2^25 is heavy"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Packing a trek bag",
+    "idea": "Heaviest load within a limit from 36 items. It shows closest sum."
+   },
+   {
+    "title": "Coupons that make the exact price",
+    "idea": "Count subsets reaching a total. It shows equal blocks."
+   },
+   {
+    "title": "Balancing two tug teams",
+    "idea": "Equal-sized teams with smallest difference. Group by size."
+   }
+  ],
+  "mistakes": [
+   "Using it when the halves interact; check independence",
+   "Counting one match where many are equal; count blocks",
+   "Overflowing sums in `int`; use 64 bits",
+   "Recomputing each subset sum from scratch; extend previous sums"
+  ],
+  "cpp": "Store halves in `vector<long long>`, sort and use two pointers.",
+  "java": "Store in `long[]` and use `Arrays.sort`; avoid boxed lists.",
+  "quiz": [
+   "Constraint that suggests the method",
+   "Number of entries in each half",
+   "How the halves are joined",
+   "Counting duplicate sums",
+   "When splitting does not help"
+  ],
+  "summary": [
+   "Two lists of size 2^(n/2)",
+   "Sort and join",
+   "Watch equal values and 64-bit counts",
+   "Needs independent halves"
+  ]
+ },
+ "interactive-problems-intro": {
+  "title": "Interactive problems: talking to the judge",
+  "about": "Here your program asks questions and reads replies before answering. You will follow the protocol, flush correctly and stay within the query limit.",
+  "minutes": 10,
+  "outcomes": [
+   "Follow a query and answer protocol with flushing",
+   "Choose an algorithm from the query budget",
+   "Diagnose idleness and limit errors",
+   "Test with your own interactor"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "These problems appear in online and team contests and test a separate skill. Small protocol errors cause failure even with a right idea.",
+    "points": [
+     "You cannot see the hidden data",
+     "Each query has a cost"
+    ]
+   },
+   {
+    "title": "The protocol",
+    "detail": "Typically print a line starting with `?` to ask and `!` to report the answer, exactly as the statement says. Then read the reply before going on.",
+    "points": [
+     "Format differs by problem",
+     "Stop on the error reply, often −1",
+     "The final answer may not count as a query"
+    ]
+   },
+   {
+    "title": "Flushing",
+    "detail": "Output waits in a buffer; unless flushed, the judge sees nothing and both sides wait. Flush after every query and the final answer.",
+    "points": [
+     "Symptom: idleness limit verdict",
+     "Flush after each test case too"
+    ]
+   },
+   {
+    "title": "Budget decides the method",
+    "detail": "About 30 yes-no queries identify one of 10^9 values by halving. In general k answers with two outcomes separate at most 2^k possibilities.",
+    "points": [
+     "Count worst-case queries before coding",
+     "Reuse replies already known"
+    ]
+   },
+   {
+    "title": "Halving style solutions",
+    "detail": "Ask about a range or the middle and keep the consistent half. Keep the candidate set non-empty at every step.",
+    "points": [
+     "Exact bounds avoid an extra query",
+     "Judge may be adaptive"
+    ]
+   },
+   {
+    "title": "Local testing with an interactor",
+    "detail": "Write a program or a function that holds the secret, replies and counts queries. Route the solution's reading and printing through it for tests.",
+    "points": [
+     "Try boundary secrets 1 and n",
+     "Fail when the limit is exceeded"
+    ]
+   },
+   {
+    "title": "Dry run of a guessing session",
+    "detail": "Show the exact lines exchanged for a secret between 1 and 16. Count four or five queries and explain which.",
+    "points": [
+     "Query and reply table",
+     "Range after each step"
+    ]
+   },
+   {
+    "title": "Misconception: output sends itself",
+    "detail": "The buffer is sent only when full, flushed or at program end, and the program cannot end while it waits for a reply. Flush after every query.",
+    "points": [
+     "Both sides wait forever",
+     "Verdict shows as idleness or time limit"
+    ]
+   },
+   {
+    "title": "Recognising and planning",
+    "detail": "The statement says interactive and shows a sample dialogue. A tight limit near log n points to halving.",
+    "points": [
+     "Read the flushing note",
+     "Do not print debug text on standard output"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Guess the locker number",
+    "idea": "Higher or lower replies, at most 30 questions. It shows binary search with flush."
+   },
+   {
+    "title": "Find the heavy box",
+    "idea": "A scale reports the sum of a range; locate one heavier item. Halving ranges."
+   },
+   {
+    "title": "Secret order of two friends",
+    "idea": "Compare pairs to find the tallest, then second tallest, within a limit. A knockout tree reuses answers."
+   }
+  ],
+  "mistakes": [
+   "Forgetting to flush; flush every message",
+   "Exceeding the limit in worst case; count it first",
+   "Ignoring the error reply; exit at once",
+   "Printing debug lines to standard output; use the error stream"
+  ],
+  "cpp": "`endl` or `cout.flush()` flushes; this is still required when `sync_with_stdio(false)` is set.",
+  "java": "Use `PrintWriter` and call `flush()` after each query, and read replies with a buffered reader.",
+  "quiz": [
+   "Why flushing is needed",
+   "Meaning of an idleness verdict",
+   "Queries needed to find one of n values",
+   "Reaction to an error reply",
+   "What a local interactor checks",
+   "Effect of an adaptive judge"
+  ],
+  "summary": [
+   "Ask, flush, read",
+   "k yes-no answers split at most 2^k cases",
+   "Exit on error reply",
+   "Test with a local interactor"
+  ]
+ },
+ "games-basics": {
+  "title": "Two-player games: winning states, symmetry and Nim",
+  "about": "Many puzzles ask who wins when both play well. You will label positions, copy moves by symmetry and use the Nim rule.",
+  "minutes": 10,
+  "outcomes": [
+   "Build a table of winning and losing positions",
+   "Spot a mirror strategy",
+   "Apply the XOR rule for Nim",
+   "Find a game's pattern from a brute force"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "Perfect play can be decided without guessing opponent moves. The method is a small dynamic program.",
+    "points": [
+     "Both see everything and there is no chance",
+     "The game must end"
+    ]
+   },
+   {
+    "title": "Winning and losing states",
+    "detail": "A position is winning if some move leads to a losing one, and losing if every move leads to a winning one or no move exists. Fill from the smallest positions.",
+    "points": [
+     "Time is states times moves",
+     "Assumes the player with no move loses"
+    ]
+   },
+   {
+    "title": "Symmetry",
+    "detail": "If one player can always answer a move with its mirror and keep the board symmetric, that player never runs out first. The centre or an odd part decides who gets to start the mirroring.",
+    "points": [
+     "Check the mirror move is always legal",
+     "Two equal heaps are losing"
+    ]
+   },
+   {
+    "title": "Nim",
+    "detail": "With several heaps where a move removes any positive number from one heap, the mover wins exactly when the XOR of sizes is non-zero.",
+    "points": [
+     "From XOR 0 every move makes it non-zero",
+     "From non-zero there is a move making it 0",
+     "Winning move: reduce a heap a to a ^ X"
+    ]
+   },
+   {
+    "title": "Patterns from brute force",
+    "detail": "Print results for small sizes and look for periods or simple conditions. Confirm the rule on much larger sizes.",
+    "points": [
+     "Take 1 to m stones: losing when n divisible by m+1",
+     "Test before submitting"
+    ]
+   },
+   {
+    "title": "Dry run of a taking game",
+    "detail": "Fill the table for removing 1, 3 or 4 stones up to 14 and read the period. Then solve a three-heap Nim move.",
+    "points": [
+     "Table of states",
+     "XOR steps"
+    ]
+   },
+   {
+    "title": "Recognising game problems",
+    "detail": "Two players alternate, both optimal, ask who wins. Independent piles suggest XOR methods; a single counter suggests a table.",
+    "points": [
+     "Large n needs a pattern",
+     "Read the no-move rule"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Last matchstick",
+    "idea": "Take 1 to 3; who wins from n. Table then rule."
+   },
+   {
+    "title": "Coins on a round table",
+    "idea": "Placing coins with no overlap; the first takes the centre and mirrors. Symmetry."
+   },
+   {
+    "title": "Three jars of marbles",
+    "idea": "Remove from one jar; find the winning move. Nim XOR."
+   }
+  ],
+  "mistakes": [
+   "Assuming the first player always wins; check losing states",
+   "Applying Nim to games with different move rules; verify with brute force",
+   "Mirroring when the mirrored move may be illegal; prove legality",
+   "Ignoring a changed end rule; read it"
+  ],
+  "cpp": "Fill `vector<int> win(n + 1)` bottom up, or memoise with care for depth; print the pattern before deriving a formula.",
+  "java": "Use a `boolean[]` table and `^` for Nim. Encode brute-force states as `int` masks instead of boxed keys.",
+  "quiz": [
+   "Definition of a losing position",
+   "Filling a small table",
+   "When mirroring works",
+   "Nim XOR outcome",
+   "Finding the winning Nim move",
+   "Pattern of the 1 to m taking game"
+  ],
+  "summary": [
+   "Win if some move reaches a loss",
+   "Nim: XOR zero is losing",
+   "Mirror to keep the last move",
+   "Brute, spot, verify"
+  ]
+ },
+ "virtual-contests-and-rating-plan": {
+  "title": "Virtual contests and a plan for your rating",
+  "about": "Improvement needs a steady routine and honest review. You will plan each week, analyse rounds and target weak topics.",
+  "minutes": 10,
+  "outcomes": [
+   "Keep a weekly plan of practice contests, upsolving and one topic",
+   "Analyse where contest time went",
+   "Pick weak topics to break a plateau",
+   "Budget time for reading, idea, proof and code"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters",
+    "detail": "The climb from about 1600 to 1900 is often the slowest part. Deliberate practice beats solving at random.",
+    "points": [
+     "Track trends, not one round",
+     "Consistency over bursts"
+    ]
+   },
+   {
+    "title": "Running a virtual contest",
+    "detail": "Take a past round with the real time limit, no editorials and no breaks. Treat it as if it counts.",
+    "points": [
+     "Same hour and setup as real rounds",
+     "Upsolve the first unsolved problem after"
+    ]
+   },
+   {
+    "title": "The analysis sheet",
+    "detail": "For each problem record time to read, find the idea, code and fix, and the number of wrong tries. Name the cause of each loss.",
+    "points": [
+     "Idea, proof, implementation or speed",
+     "One action per cause"
+    ]
+   },
+   {
+    "title": "Breaking a plateau",
+    "detail": "If practice is too easy, raise the level by 100 to 300 above your rating. If nothing sticks, lower it and fill gaps.",
+    "points": [
+     "Read editorials after real effort",
+     "Re-solve after some days"
+    ]
+   },
+   {
+    "title": "A weak topic plan",
+    "detail": "Choose one topic from the sheet, study the idea, solve a short ladder and revisit a week later. Move on when you can solve without the tag.",
+    "points": [
+     "One topic at a time",
+     "Keep notes of triggers"
+    ]
+   },
+   {
+    "title": "Recognising your limiting factor",
+    "detail": "Solving late points to speed; many wrong tries to proof and edge cases; blank problems to knowledge or exposure. The sheet shows which.",
+    "points": [
+     "Compare several rounds",
+     "Include rounds you did badly in"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A week in a learner's diary",
+    "idea": "Two virtual rounds, upsolving and graph practice around college. It shows a realistic plan."
+   },
+   {
+    "title": "Where the two hours went",
+    "idea": "A round analysed minute by minute. It shows that debugging, not ideas, was the loss."
+   }
+  ],
+  "mistakes": [
+   "Only solving easy problems; raise the level",
+   "Skipping upsolving; do it within a day or two",
+   "Changing plan after one bad round; look at several",
+   "Reading the editorial too soon; try longer first"
+  ],
+  "cpp": "Mark a library snippet as tested only after it has passed a stress test.",
+  "java": "Very small local tests can look slow because of startup and warm-up, so judge speed on large inputs.",
+  "quiz": [
+   "What makes a virtual contest useful",
+   "What to record per problem",
+   "Response to a long plateau",
+   "When to read an editorial",
+   "Choosing the next topic"
+  ],
+  "summary": [
+   "Two rounds, upsolve, one topic each week",
+   "Record time by phase",
+   "Practise slightly above your level",
+   "Judge trends over many rounds"
+  ]
+ },
+ "ladder-1500-1700": {
+  "title": "Mixed practice set for rating 1500 to 1700",
+  "about": "This set mixes the stage's techniques without topic labels, as a real contest does. You will practise choosing the method, managing time and learning from misses.",
+  "minutes": 5,
+  "outcomes": [
+   "Identify the right technique from the statement and constraints",
+   "Order problems and time within a contest-like limit",
+   "Upsolve every miss within 24 hours and log the mistake",
+   "Avoid the ten common traps of this stage"
+  ],
+  "sections": [
+   {
+    "title": "Goal of this set",
+    "detail": "Solving untagged problems shows whether you can recognise methods, not only apply them. Aim for steady accuracy before speed.",
+    "points": [
+     "Timed sittings of several problems",
+     "Review after each sitting"
+    ]
+   },
+   {
+    "title": "Why topics are hidden",
+    "detail": "A tag gives away the hardest step. Without it you practise reading constraints and testing ideas.",
+    "points": [
+     "Same as contest and interview",
+     "List two or three candidate methods first"
+    ]
+   },
+   {
+    "title": "Order and time plan",
+    "detail": "Read all, start with the clearest, and set a cap before looking at a hint. Read a solution only after a real attempt, then code it yourself.",
+    "points": [
+     "About 30 to 45 minutes per problem before a hint",
+     "Stop at one hint, try again"
+    ]
+   },
+   {
+    "title": "From clue to tool",
+    "detail": "Map signals to methods: n ≤ 40 to meet in the middle, XOR maximum to trie, overlaps to sweep, ways modulo p to factorials, choose-and-order to greedy with exchange.",
+    "points": [
+     "Also cycles for permutations, mex and parity for constructions",
+     "Constraints give the complexity budget"
+    ]
+   },
+   {
+    "title": "Ten common traps",
+    "detail": "Overflow, no reset, negative modulo, wrong tie order in events, unproven greedy, missing flush, slow input, deep recursion, small sieve or table size, 0 and 1 based mix.",
+    "points": [
+     "Check the list before submitting",
+     "Add your own entries"
+    ]
+   },
+   {
+    "title": "Upsolving and the mistake diary",
+    "detail": "Write the problem idea, what you missed, the trigger to notice next time and the fixed code. Review the diary weekly.",
+    "points": [
+     "One or two lines per entry",
+     "Re-solve after a week"
+    ]
+   },
+   {
+    "title": "Contest and interview questions",
+    "detail": "Practise saying the clue, the method, why it works and the cost. Then answer what changes if limits grow.",
+    "points": [
+     "State complexity first",
+     "Name one edge case"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Lanterns and switches",
+    "idea": "An untagged task solved by parity. It shows finding the invariant from small cases."
+   },
+   {
+    "title": "Festival stall timings",
+    "idea": "Overlapping intervals with huge times. It shows choosing sweep from constraints."
+   },
+   {
+    "title": "Choosing gift subsets",
+    "idea": "Thirty-six items with a budget. It shows the limit pointing to meet in the middle."
+   }
+  ],
+  "mistakes": [
+   "Guessing a method from one keyword; check constraints and samples",
+   "Reading the editorial early; keep the time cap",
+   "Not logging mistakes; write them the same day",
+   "Skipping the trap list; run it before each submit"
+  ],
+  "cpp": "After each solution check large sentinel overflow, negative values after modulo and global array resets.",
+  "java": "Check comparators, recursion depth, reused static arrays and the final flush.",
+  "quiz": [
+   "Choosing a method from a small n",
+   "Choosing a method from large coordinates",
+   "Spotting an overflow trap",
+   "What to do after the time cap",
+   "What a mistake diary entry should hold"
+  ],
+  "summary": [
+   "Constraints first, then candidates",
+   "Cap time, then hint",
+   "Upsolve within a day",
+   "Check the trap list"
+  ]
+ }
+}

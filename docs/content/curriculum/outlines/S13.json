@@ -1,0 +1,2471 @@
+{
+ "invariants-and-extremal-hard": {
+  "title": "Invariants and extremal thinking for hard tasks",
+  "about": "This chapter teaches how to find what cannot change and which element to look at first. These two habits open many hard problems that no template solves.",
+  "minutes": 15,
+  "outcomes": [
+   "Find a hidden invariant or a monovariant",
+   "Build a proof from an extremal element or boundary case",
+   "Turn a complex operation into a small state",
+   "Reverse an operation to simplify it",
+   "Form a conjecture from brute force and then prove it"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Hard ad-hoc tasks hide the structure behind a long list of allowed operations. The question becomes which states can be reached, and invariants answer it.",
+    "points": [
+     "Code is often short, the proof is the work",
+     "A wrong guess costs penalty",
+     "Think in necessary and sufficient conditions"
+    ]
+   },
+   {
+    "title": "Invariants and monovariants",
+    "detail": "An invariant stays equal after every move; a monovariant only moves one way and, on a finite set of states, proves the process ends. An invariant gives only a necessary condition, so you must also construct a way to reach the target.",
+    "points": [
+     "Try parity, sum modulo k, xor, number of inversions",
+     "Look at differences or prefix sums",
+     "Show sufficiency with an explicit procedure"
+    ]
+   },
+   {
+    "title": "The extremal principle in depth",
+    "detail": "Choose the smallest, largest, leftmost or deepest object. Its limited neighbourhood often forces a move or gives a contradiction, and removing it leaves a smaller instance.",
+    "points": [
+     "Pick by value, position or degree",
+     "Induct after removing it",
+     "Check ties among extremes",
+     "Boundary cells often have forced choices"
+    ]
+   },
+   {
+    "title": "Running an operation backwards",
+    "detail": "From the final state the last step is often easier to identify than the first. Peel operations one by one until the start is reached.",
+    "points": [
+     "Define the reverse move exactly",
+     "Cells touched last are fully visible",
+     "Reverse the answer order at the end",
+     "A queue can find all removable steps"
+    ]
+   },
+   {
+    "title": "Conjecture from brute force, then prove",
+    "detail": "Search all reachable states for tiny inputs, print which targets are possible and guess the rule. Then test the rule on larger random cases and prove both directions.",
+    "points": [
+     "BFS over states",
+     "Compare rule and brute force by script",
+     "Watch small exceptions such as n of 1 or 2",
+     "A passed test is evidence, not proof"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Take the array 3 1 2 with the move of adding 1 to two neighbours. Track the alternating sum at each move and show it never changes, then use it to reject a target.",
+    "points": [
+     "Show each state",
+     "Show the invariant value",
+     "Show one reachable and one unreachable target"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "The brute force is where the language matters. C++ can keep states in `set<vector<int>>`; Java can use a `HashSet` of an encoded `long` when the state is small.",
+    "points": [
+     "Encode states compactly",
+     "Bound the search",
+     "Print counterexamples"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are 'any number of times', 'can you reach', and very large limits with simple moves.",
+    "points": [
+     "Ask what each move preserves",
+     "Look at the answer for tiny cases",
+     "Think about the last move"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Coins on a strip",
+    "idea": "Coins move two at a time by one step in opposite directions. The sum of positions is fixed, and the chapter asks when that is also enough."
+   },
+   {
+    "title": "Painting stripes in reverse",
+    "idea": "A grid is painted by whole rows and columns. Removing single-colour lines from the final picture recovers a valid order."
+   },
+   {
+    "title": "The tallest tower first",
+    "idea": "Towers give blocks only to lower neighbours. Looking at the tallest one shows the process must stop."
+   }
+  ],
+  "mistakes": [
+   "Treating a necessary condition as sufficient; also give a construction",
+   "Guessing from two samples; search many small cases",
+   "Forgetting tiny sizes that break the rule; test them separately",
+   "Not proving termination; give a bounded monovariant",
+   "Relying on memorised templates; derive the rule from the operation"
+  ],
+  "cpp": "For testing a conjecture, write a brute force with `set<vector<int>>` and compare it with the rule.",
+  "java": "Store brute force states in a `HashSet` of an encoded `long`, and use an exact encoding when possible to avoid collisions.",
+  "quiz": [
+   "Which quantity is preserved by a given move",
+   "Difference between a necessary and a sufficient condition",
+   "Using a monovariant to prove that a process ends",
+   "Which extremal element forces the next step",
+   "Reversing an operation to decide reachability"
+  ],
+  "summary": [
+   "Ask what stays fixed and what only grows",
+   "Invariant gives necessity, construction gives sufficiency",
+   "Extremes force moves",
+   "Reverse the process when the end is clearer",
+   "Brute force to guess, proof to trust"
+  ]
+ },
+ "constructive-hard": {
+  "title": "Constructive problems at the edge of the bound",
+  "about": "This chapter shows how to build an object that meets a proven limit. It joins proof and code, which is what hard constructive tasks ask for.",
+  "minutes": 15,
+  "outcomes": [
+   "Prove a lower or upper bound before building",
+   "Build recursive and block constructions",
+   "Use randomness and expectation to find a valid object",
+   "Write a checker for your own construction",
+   "Handle small sizes that need special cases"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "The judge accepts any valid object, so you must invent one and be sure it is valid. The bound tells you how good it has to be.",
+    "points": [
+     "Many answers are correct",
+     "Small cases often differ",
+     "A checker catches errors before the judge"
+    ]
+   },
+   {
+    "title": "Lower bound first",
+    "detail": "Find what every solution must pay, by counting, parity or pigeonhole. Equality cases of the bound show what a tight construction looks like.",
+    "points": [
+     "State the bound and its reason",
+     "See where it is tight",
+     "Declare impossibility when a condition fails"
+    ]
+   },
+   {
+    "title": "Block and recursive constructions",
+    "detail": "Solve a small block by hand or search, then repeat it, or build size 2n from size n. Prove that the joins between parts stay valid.",
+    "points": [
+     "Find base cases by brute force",
+     "Check residues of n modulo the block size",
+     "Doubling gives O(log n) levels",
+     "Cost is often linear in the output size"
+    ]
+   },
+   {
+    "title": "The probabilistic method",
+    "detail": "If a random object has the wanted property in expectation, one exists. For example a random split of vertices cuts half the edges on average; repeat trials or fix choices one by one using conditional expectation.",
+    "points": [
+     "Estimate success probability",
+     "Verify each trial",
+     "Use conditional expectation for a deterministic version",
+     "A small success chance makes retries useless"
+    ]
+   },
+   {
+    "title": "Write your own checker",
+    "detail": "A checker reads the input and your output and tests every rule and the bound. Run it on all small sizes and random inputs.",
+    "points": [
+     "Check counts, ranges and distinctness",
+     "Check optimality against brute force for small n",
+     "Keep it independent from the builder"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Build a grid pattern for size 2, then 4, showing how four copies are placed and why each rule still holds at the borders.",
+    "points": [
+     "Show the base block",
+     "Show the join",
+     "Run the checker's conditions by hand"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Output can be very large, so build it in one buffer and write once.",
+    "points": [
+     "C++: append to a `string`",
+     "Java: `StringBuilder` and one flush",
+     "Avoid deep recursion or make it iterative"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are 'print any', an operation limit like 2n or n log n, and small statements with large n.",
+    "points": [
+     "The limit hints at the shape",
+     "Brute force small n",
+     "Check when the answer is impossible"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Seating rival pairs",
+    "idea": "Arrange guests in a circle so that no two neighbours differ by less than a gap. A counting bound shows the best gap and a step pattern reaches it."
+   },
+   {
+    "title": "Tiling a hall with a hole",
+    "idea": "A square floor with one missing tile is filled with L shapes by splitting into four parts."
+   },
+   {
+    "title": "Two fair teams",
+    "idea": "Random splits of a friendship graph cut at least half the links after a few tries, then a greedy version does it without randomness."
+   }
+  ],
+  "mistakes": [
+   "Building before knowing the bound; prove it first",
+   "Ignoring small n; brute force them",
+   "Not checking the joins of blocks; verify across borders",
+   "Trusting random trials without verification; check each result",
+   "Printing slowly line by line; buffer the output"
+  ],
+  "cpp": "Collect a large output in a single `string` and print it once.",
+  "java": "Use a `StringBuilder` and flush only once.",
+  "quiz": [
+   "Lower bound argument for a given task",
+   "Which n values break a block construction",
+   "Expected value proof that an object exists",
+   "What a checker must test",
+   "Choosing a recursive step from size n to 2n"
+  ],
+  "summary": [
+   "Bound first, then match it",
+   "Small blocks and recursion scale up",
+   "Expectation proves existence",
+   "Check your output with code",
+   "Test tiny sizes separately"
+  ]
+ },
+ "games-and-interactive-hard": {
+  "title": "Hard games and limited query budgets",
+  "about": "This chapter covers combinatorial games and interactive tasks where every question counts. You learn to find patterns, mirror an opponent and match an information limit.",
+  "minutes": 15,
+  "outcomes": [
+   "Find patterns and periods in Grundy values",
+   "Split a game into independent parts",
+   "Win by pairing or mirroring arguments",
+   "Design strategies against an adaptive judge",
+   "Choose an algorithm from the information bound of a query budget"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Hard game tasks have huge limits, so plain win and lose search is too slow. Interactive tasks add a budget you must not exceed.",
+    "points": [
+     "Small cases reveal structure",
+     "The proof protects against hidden cases",
+     "Protocol errors cost submissions"
+    ]
+   },
+   {
+    "title": "Patterns in Grundy values",
+    "detail": "The Grundy value of a position is the smallest non-negative number missing among its moves; independent games combine by xor. Compute small values and look for a period; a subtraction game with a finite move set is eventually periodic.",
+    "points": [
+     "Print values for small n",
+     "With largest move s, a repeat of s consecutive values proves the period",
+     "For other games verify the period on a long range",
+     "Split positions into independent parts"
+    ]
+   },
+   {
+    "title": "Strategy stealing and pairing",
+    "detail": "In a game where both players have the same moves, an extra move never hurts and draws are impossible, the second player cannot have a winning strategy, though this gives no moves. Pairing moves or using symmetry gives an explicit reply to every move.",
+    "points": [
+     "Find an involution of the moves",
+     "Check the centre or unpaired cell",
+     "State which conditions strategy stealing needs"
+    ]
+   },
+   {
+    "title": "Query budgets and information bounds",
+    "detail": "If each answer has k possible values and there are N candidates, at least ceil(log_k N) queries are needed in the worst case. An adaptive judge may change its hidden object as long as earlier answers stay consistent.",
+    "points": [
+     "Compare the bound with the budget",
+     "Keep every answer branch balanced",
+     "Do not rely on random luck against an adaptive judge",
+     "Flush after each query and stop on an error signal"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "For takes of 1, 3 or 4 stones, fill the Grundy table up to 14 and mark the period, then play one game against it.",
+    "points": [
+     "Compute mex for each n",
+     "Show the repeat",
+     "Show the winning reply"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Flat arrays keep memoisation fast. In Java deep recursion needs a thread with a larger stack or an iterative fill.",
+    "points": [
+     "C++: flat array and `endl` or explicit flush",
+     "Java: `int[]` memo and flush",
+     "Keep query and read in one function"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are two players with optimal play, or a statement that lists a maximum number of questions.",
+    "points": [
+     "Xor of parts for independent piles",
+     "Symmetry in the board",
+     "The budget near log N suggests halving"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Ribbon cutting duel",
+    "idea": "Players cut a ribbon into two unequal parts. Grundy values of lengths are computed and checked for structure."
+   },
+   {
+    "title": "Mirror tokens",
+    "idea": "The second player copies each move across the centre of a symmetric board and always has a reply."
+   },
+   {
+    "title": "Finding the heavy parcel",
+    "idea": "A scale gives three outcomes, so splitting into thirds matches the lower bound."
+   }
+  ],
+  "mistakes": [
+   "Assuming a period from a short table; verify with the move bound or a long run",
+   "Using xor when parts are not independent; check the game splits",
+   "Treating an adaptive judge as fixed; plan for the worst branch",
+   "Forgetting to flush; flush after every query",
+   "Unbalanced splits that exceed the budget; count answer classes"
+  ],
+  "cpp": "Memoise in a flat array and flush after each query.",
+  "java": "Memoise in an `int[]`, run deep recursion in a `Thread` with a bigger stack, and flush after each query.",
+  "quiz": [
+   "Computing a Grundy value from the values of moves",
+   "Deciding the winner of several independent games",
+   "When a pairing strategy works",
+   "Minimum number of queries from the number of outcomes",
+   "How an adaptive judge affects a strategy"
+  ],
+  "summary": [
+   "Grundy is the mex; combine by xor",
+   "Look for periods and prove them",
+   "Pair moves to answer the opponent",
+   "log base outcomes gives the query floor",
+   "Flush every query"
+  ]
+ },
+ "greedy-with-proof-hard": {
+  "title": "Greedy algorithms with real proofs",
+  "about": "This chapter gives tools to prove or reject a greedy idea and to repair early choices. Hard greedy tasks are lost by trusting a rule that only looks right.",
+  "minutes": 15,
+  "outcomes": [
+   "Apply exchange arguments to weighted cases",
+   "Recognise a matroid and use greedy safely",
+   "Undo earlier choices with a heap",
+   "Explain a greedy through min-cost flow or convexity",
+   "Find counterexamples to false greedy rules"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "At this level the obvious sort order is often wrong. A short proof or a random test tells you which rule to trust.",
+    "points": [
+     "Proof or stress test before submit",
+     "Greedy is fast, often O(n log n)",
+     "A near miss points to regret"
+    ]
+   },
+   {
+    "title": "Regret greedy",
+    "detail": "Take the best choice now but push an 'undo' item into a heap that can reverse it later for the right net gain. This simulates an augmenting path in a flow.",
+    "points": [
+     "Buying and selling with a limit on holdings",
+     "Choosing k non-adjacent values with a linked list and heap in O(n log n)",
+     "The undo item value is neighbours minus chosen",
+     "Lazy deletion removes dead entries"
+    ]
+   },
+   {
+    "title": "Recognising a matroid",
+    "detail": "A set system is a matroid if subsets of independent sets are independent and a smaller independent set can always be extended from a larger one. Then taking elements by decreasing weight gives a maximum weight independent set.",
+    "points": [
+     "Forests of a graph",
+     "Unit jobs that can all meet deadlines",
+     "Exchange argument: swap an element of an optimal set",
+     "Intersecting two matroids is not solved by plain greedy"
+    ]
+   },
+   {
+    "title": "Greedy from flow and convexity",
+    "detail": "Successive shortest path costs never decrease, so the best cost as a function of the amount is convex. Convexity justifies taking the next cheapest marginal gain one unit at a time.",
+    "points": [
+     "Model the choice as a flow",
+     "Marginal gains must be non-increasing when maximising",
+     "Merge convex pieces by taking smallest slopes",
+     "If convexity fails, the greedy may fail"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Pick 2 non-adjacent values from 5 9 6 1 and show the heap, the merged node and how the regret item turns one choice into two.",
+    "points": [
+     "Show the list after each pick",
+     "Show the total",
+     "Compare with the naive pick"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "A priority queue with lazy deletion is enough. Use 64-bit keys for sums.",
+    "points": [
+     "C++: `priority_queue` with a removed flag",
+     "Java: `PriorityQueue` with `long` keys and a comparator that does not subtract",
+     "Store the list in arrays"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are choose k items, deadlines, costs per step, and limits too large for DP.",
+    "points": [
+     "Ask which exchange keeps an optimal answer",
+     "Test against brute force",
+     "Look for marginal gains"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Repair shop deadlines",
+    "idea": "Jobs take one hour and pay if done in time. Sorting by pay with a slot finder is justified by the matroid property."
+   },
+   {
+    "title": "Lamps without neighbours",
+    "idea": "Choose k street spots with no two adjacent; a heap with merged regret items fixes early picks."
+   },
+   {
+    "title": "Upgrading machines",
+    "idea": "Each upgrade level gives a smaller gain, so always buying the largest next gain is optimal."
+   }
+  ],
+  "mistakes": [
+   "Trusting a rule because samples pass; stress test with brute force",
+   "Claiming a matroid without checking the exchange property",
+   "Comparing by ratio when items cannot be split; test it",
+   "Forgetting lazy deletion; mark removed entries",
+   "Overflow in comparators and sums; use 64-bit and safe compare"
+  ],
+  "cpp": "Use `priority_queue` with lazy deletion.",
+  "java": "Use `PriorityQueue` with lazy deletion and `long` keys, compared with `Long.compare`.",
+  "quiz": [
+   "Which exchange step proves a sort order",
+   "Testing whether a system has the exchange property",
+   "What the regret item in a heap should be",
+   "Why convex marginal costs allow unit by unit greedy",
+   "A counterexample to a tempting greedy"
+  ],
+  "summary": [
+   "Prove by exchange or test hard",
+   "Matroid means greedy by weight works",
+   "Regret items reverse choices",
+   "Convex gains: take the best next unit"
+  ]
+ },
+ "profile-and-plug-dp": {
+  "title": "Profile and plug DP on grids",
+  "about": "This chapter handles grids with one small side by moving a boundary cell by cell. It solves tiling, path and loop counting that simple row DP cannot.",
+  "minutes": 15,
+  "outcomes": [
+   "Run a broken profile DP over a grid",
+   "Encode connectivity of the boundary as plugs",
+   "Keep a canonical form of each state",
+   "Store only reachable states in a hash table",
+   "Estimate time and memory from the narrow side"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Grid tasks with width around 10 to 15 ask for counts or best shapes that depend on the whole boundary.",
+    "points": [
+     "Exponential only in the width",
+     "State design is the main difficulty",
+     "Constant factors decide the time limit"
+    ]
+   },
+   {
+    "title": "Broken profile",
+    "detail": "Process cells one by one; the state is a mask of the boundary cells already filled or constrained. For tiling a board with dominoes this costs O(n m 2^m).",
+    "points": [
+     "Let m be the smaller side",
+     "Define each bit before and after a cell",
+     "Keep two layers only",
+     "Handle blocked cells and row ends"
+    ]
+   },
+   {
+    "title": "Plug and bracket states",
+    "detail": "For paths and loops each boundary edge is empty or a plug, and plugs belonging to one path must be told apart. On a plane connections do not cross, so a single loop can be coded as brackets with three symbols per position.",
+    "points": [
+     "m+1 positions on the boundary",
+     "Cases: no plug, one plug, two plugs from left and top",
+     "Joining an opening with its own closing closes the loop",
+     "Allow that only at the final cell"
+    ]
+   },
+   {
+    "title": "Canonical form of a state",
+    "detail": "Component labels must be renamed in order of first appearance so equal situations get one key. Then merge counts and keep only states that are reached.",
+    "points": [
+     "Relabel after every transition",
+     "Pack into a 64-bit key",
+     "Drop states that can never finish",
+     "Reachable states are far fewer than all codes"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Count domino tilings of a 2 by 3 board cell by cell, listing each mask and its count.",
+    "points": [
+     "Show the mask layout",
+     "Show each transition",
+     "End with 3 tilings"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "The hash table is the hot spot. A fixed-size open addressing table is much faster than the general containers.",
+    "points": [
+     "C++: arrays for keys, values and a used list",
+     "Java: your own `long` key map, no boxed types",
+     "Clear only used slots"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are a tiny side, fill or loop or path on a grid, and counting modulo a number.",
+    "points": [
+     "Width near 20: simple masks only",
+     "Width near 12: connectivity is possible",
+     "Check for a simpler row DP first"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Paving a narrow balcony",
+    "idea": "Count ways to lay two-cell tiles on a board with broken squares, using a bit per column."
+   },
+   {
+    "title": "One patrol loop",
+    "idea": "A guard must walk a single closed route through all free cells; plugs record which ends are joined."
+   },
+   {
+    "title": "Garden with rest cells",
+    "idea": "Some cells may stay empty, which adds one transition and changes the answer."
+   }
+  ],
+  "mistakes": [
+   "Choosing the long side as the width; transpose the grid",
+   "Closing a loop too early; permit it only at the end",
+   "Not normalising labels; equal states then stay apart",
+   "Forgetting the shift at a new row; handle row ends",
+   "Using a slow map; write a compact hash table"
+  ],
+  "cpp": "Replace `unordered_map` with your own open addressing table on 64-bit keys.",
+  "java": "Write a hash map over `long` keys to avoid boxing.",
+  "quiz": [
+   "State count and time of a broken profile DP",
+   "Transition for a cell with two incoming plugs",
+   "Why connectivity labels must be canonical",
+   "When a loop may be closed",
+   "Choosing the profile width from grid limits"
+  ],
+  "summary": [
+   "State is the boundary",
+   "Move one cell at a time",
+   "Connectivity as labels or brackets",
+   "Canonical key, reachable states only",
+   "Exponential in the narrow side"
+  ]
+ },
+ "dp-of-dp-and-automata": {
+  "title": "DP of DP and counting with automata",
+  "about": "This chapter shows how to use the whole row of one DP as the state of another. It counts strings and numbers with properties that need a DP to check.",
+  "minutes": 15,
+  "outcomes": [
+   "Turn an inner DP row into an outer state",
+   "Build an automaton from the reachable rows",
+   "Minimise an automaton before counting",
+   "Write digit DP as an automaton",
+   "Judge whether the state count is small enough"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Questions like 'how many strings have this LCS or edit distance' cannot enumerate strings, but many strings share the same checking state.",
+    "points": [
+     "The checker becomes the state",
+     "Reachable states are often few",
+     "Transitions are computed once"
+    ]
+   },
+   {
+    "title": "DP of DP",
+    "detail": "Write the DP that checks one string, reading one character at a time. Its current row is the outer state. For LCS with a pattern of length m neighbouring values differ by 0 or 1, so a row fits in m bits.",
+    "points": [
+     "Precompute next row for each state and letter",
+     "Cost O(2^m m s) to precompute, s letters",
+     "Counting costs O(n 2^m s)",
+     "Cap edit distance values at k+1"
+    ]
+   },
+   {
+    "title": "Build and shrink the automaton",
+    "detail": "Explore from the start row, give each new row an id and record transitions. States with equal acceptance and equivalent futures can be merged by refining a partition until it stops changing.",
+    "points": [
+     "Only reachable states",
+     "Start split: accepting and not",
+     "Simple refinement is O(s N^2); faster methods exist",
+     "Merging pays off when n is large or matrix power is used"
+    ]
+   },
+   {
+    "title": "Automata over digits",
+    "detail": "A digit DP is an automaton reading digits, plus a tight flag that says whether the prefix equals the bound. Count up to R minus count up to L-1.",
+    "points": [
+     "State holds remainder or rule status",
+     "Handle leading zeros with a not-started state",
+     "Combine several rules as a product of states",
+     "For huge lengths use matrix power when states are few"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "For pattern `ab` over letters a and b, list the LCS rows reachable, draw the transitions and count strings of length 3 with LCS 2.",
+    "points": [
+     "Show each row",
+     "Show the graph",
+     "Verify by listing all 8 strings"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Rows need ids. C++ can map vectors to numbers; Java can map an encoded `long` or a string.",
+    "points": [
+     "C++: `map<vector<int>,int>`",
+     "Java: `HashMap<Long,Integer>`",
+     "After building, use only integer arrays"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are counting objects whose validity needs its own DP and one small parameter.",
+    "points": [
+     "Pattern length around 15 or less",
+     "Small cap on distance",
+     "Large n with tiny automaton means matrix power"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Passwords close to a secret",
+    "idea": "Count strings whose longest common subsequence with a secret word has a given length."
+   },
+   {
+    "title": "Typo budget",
+    "idea": "Count words within edit distance 1 of a name using capped rows."
+   },
+   {
+    "title": "Lucky ticket numbers",
+    "idea": "Count numbers in a range with no banned digit pair and a fixed remainder."
+   }
+  ],
+  "mistakes": [
+   "Storing raw values without a cap; cap them or use differences",
+   "Recomputing inner DP during the outer loop; precompute transitions",
+   "Ignoring leading zeros in digit counting",
+   "Assuming states are few; generate and count them first",
+   "Merging states with different acceptance; refine correctly"
+  ],
+  "cpp": "Number the states with `map<vector<int>,int>` and then work only on integer arrays.",
+  "java": "Encode each state as a `String` or `long` and number it with a `HashMap`.",
+  "quiz": [
+   "What the outer state is in a DP of DP",
+   "Why an LCS row can be stored as bits",
+   "Total time after precomputing transitions",
+   "When two automaton states can be merged",
+   "Role of the tight flag in digit counting"
+  ],
+  "summary": [
+   "The checker row is the state",
+   "Precompute transitions once",
+   "Cap or difference-code values",
+   "Minimise when counting is costly",
+   "Digits are an automaton with a tight flag"
+  ]
+ },
+ "slope-trick-and-aliens-hard": {
+  "title": "Slope trick and the aliens technique in depth",
+  "about": "This chapter works with convex cost functions directly instead of tables. It turns quadratic DP over values or counts into near linear algorithms.",
+  "minutes": 15,
+  "outcomes": [
+   "Hold a convex piecewise linear function in two heaps",
+   "Apply shifts, sums and prefix minima",
+   "Merge such functions up a tree",
+   "Use a penalty search when the number of items is fixed",
+   "Handle ties so the answer stays exact"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "When DP values are convex, storing breakpoints or penalising the count removes a whole dimension.",
+    "points": [
+     "Prove convexity first",
+     "Code is short but exact",
+     "Costs drop to about O(n log n) or O(n log V)"
+    ]
+   },
+   {
+    "title": "Operations on a convex function",
+    "detail": "Keep the left breakpoints in a max-heap, the right ones in a min-heap, plus the minimum value. Adding max(0, x-a) raises the minimum by max(0, topL - a), pushes a to the left heap and moves its top right.",
+    "points": [
+     "max(0, a-x) is the mirror",
+     "|x-a| is both",
+     "Prefix minimum clears the right heap",
+     "Window minimum over y in [x-b, x-a] adds a to left and b to right lazy shifts"
+    ]
+   },
+   {
+    "title": "Ties in the aliens trick",
+    "detail": "If f(k), the best cost with exactly k items, is convex, minimise f(k)+λk without the count limit and search λ. Break ties toward fewer items, find the smallest λ whose count is at most K, and answer that value minus λK.",
+    "points": [
+     "Use K, not the found count",
+     "Integer costs allow integer λ",
+     "Each check also returns the count",
+     "Cost O(log range) DP runs",
+     "Without convexity the method is wrong"
+    ]
+   },
+   {
+    "title": "Slope trick on a tree",
+    "detail": "Each node's function is the sum of its children's functions after an edge operation. Merge heaps small-to-large, giving O(n log^2 n) with ordinary heaps.",
+    "points": [
+     "Track total slope and value at one point",
+     "Edge step removes or changes extreme breakpoints",
+     "Mergeable heaps reduce the cost",
+     "Recover the minimum at the root"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Make 3 1 2 non-decreasing with unit cost changes, showing the heap and cost after each value.",
+    "points": [
+     "Push each value",
+     "Pop when the top is larger",
+     "Total cost is 2"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Lazy shifts are one number per heap. Boxed heaps in Java are slow.",
+    "points": [
+     "C++: `priority_queue` plus lazy add",
+     "Java: write two `long` array heaps",
+     "Use 64-bit everywhere"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are costs like absolute differences, 'exactly k' segments or items, and large value ranges.",
+    "points": [
+     "Check small cases for convexity",
+     "Slope trick for value axis",
+     "Penalty search for count axis"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Levelling fence boards",
+    "idea": "Change heights so they never decrease with least total change."
+   },
+   {
+    "title": "Exactly k delivery runs",
+    "idea": "Split houses into k groups; a penalty per group replaces the count dimension."
+   },
+   {
+    "title": "Balancing water pipes",
+    "idea": "Each branch of a tree has its own cost curve, and curves are merged at joints."
+   }
+  ],
+  "mistakes": [
+   "Using the trick on a non-convex function; test convexity on small inputs",
+   "Subtracting λ times the found count; use K",
+   "Wrong tie direction; match it to the search",
+   "Too small a λ range; bound it by the largest marginal gain",
+   "Forgetting lazy shifts on pushed values; store values without the shift"
+  ],
+  "cpp": "Use `priority_queue` with a lazy add value per heap.",
+  "java": "`PriorityQueue<Long>` is slow here, so write two heaps over `long` arrays.",
+  "quiz": [
+   "Effect of adding a hinge function on the two heaps",
+   "What prefix minimum does to the heaps",
+   "Recovering the exact-k answer from the penalised answer",
+   "Tie breaking rule in the penalty search",
+   "Cost of merging heaps on a tree"
+  ],
+  "summary": [
+   "Convexity is the licence",
+   "Two heaps hold the breakpoints",
+   "Penalty removes the count limit",
+   "Answer is value minus λK",
+   "Merge small into large on trees"
+  ]
+ },
+ "state-reduction-dp": {
+  "title": "Shrinking DP states with proofs",
+  "about": "This chapter finds the part of a DP state that is not needed. It makes a too slow recurrence fit the limits with a proof, not a hope.",
+  "minutes": 15,
+  "outcomes": [
+   "Remove useless states with a proof",
+   "Swap the answer and a state dimension",
+   "Use bounded totals to limit distinct values",
+   "Use monotone decisions to cut transitions",
+   "Speed up transitions with a data structure"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Many hard DP tasks are easy to write in O(n^3) and need a key observation to pass.",
+    "points": [
+     "Start from the slow correct DP",
+     "Find what is dominated or bounded",
+     "Verify against the slow version"
+    ]
+   },
+   {
+    "title": "Make the answer a state",
+    "detail": "If one dimension is huge but the answer is small, swap them: instead of best value per weight, store least weight per value. Also drop states dominated by others.",
+    "points": [
+     "dp[value] = minimum weight",
+     "Keep a Pareto front sorted",
+     "Order items by an exchange argument before the DP"
+    ]
+   },
+   {
+    "title": "A bounded sum means few distinct values",
+    "detail": "If item sizes add up to S, there are only O(sqrt S) different sizes. Binary splitting of counts gives O(sqrt S) items for subset sum, and a bitset divides by 64.",
+    "points": [
+     "Group equal sizes",
+     "Split count c into 1, 2, 4 and rest",
+     "Component sizes are a common source",
+     "Amortised: merging is limited by the total"
+    ]
+   },
+   {
+    "title": "Monotone decisions",
+    "detail": "If the best split point only moves forward, divide and conquer computes a layer in O(n log n) transitions. The interval DP speed-up needs the quadrangle inequality and monotonicity, giving O(n^2) from O(n^3).",
+    "points": [
+     "Prove monotonicity before using",
+     "Check the cost can be moved incrementally",
+     "Use a deque or segment tree when transitions are ranges or maxima"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Run a small knapsack with huge weights and values up to 6, filling the value table item by item.",
+    "points": [
+     "Show the table",
+     "Show a dominated state",
+     "Read the answer"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Rolling arrays cut memory. Flat arrays avoid pointer chasing.",
+    "points": [
+     "C++: two layers or in place in reverse",
+     "Java: flat `long[]`",
+     "Reset only the needed range"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are one odd small limit, a total bounded sum, or a cost that behaves nicely.",
+    "points": [
+     "Look at which limit is small",
+     "Print optimal split points",
+     "Print which states are ever used"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Heavy crates, small prices",
+    "idea": "Weights are enormous but total price is small, so the table is indexed by price."
+   },
+   {
+    "title": "Team sizes from groups",
+    "idea": "Group sizes add to n, so only few distinct sizes exist and splitting with bits answers it."
+   },
+   {
+    "title": "Cutting a film into reels",
+    "idea": "Best cut positions never move backwards, so divide and conquer speeds up each layer."
+   }
+  ],
+  "mistakes": [
+   "Pruning states without proof; compare with the slow DP",
+   "Assuming monotone decisions; print them and prove it",
+   "Wrong loop direction in a rolling array",
+   "Forgetting that binary splitting must cover every count",
+   "Overflow of the infinite value; choose a safe sentinel"
+  ],
+  "cpp": "Use rolling arrays.",
+  "java": "Use a flat `long[]` and rolling layers.",
+  "quiz": [
+   "Which dimension to swap with the answer",
+   "Why bounded total size limits distinct values",
+   "Binary splitting of repeated items",
+   "Condition needed for monotone decision speed-up",
+   "Choosing a data structure for a transition"
+  ],
+  "summary": [
+   "Start slow and correct",
+   "Swap small answer into the state",
+   "Bounded sum, few sizes",
+   "Monotone decisions cut work",
+   "Verify with brute force"
+  ]
+ },
+ "tree-dp-hard": {
+  "title": "Hard DP on trees",
+  "about": "This chapter gives the merge techniques that keep tree DP within limits. It covers depth tables, size-bounded knapsack, small key trees and changing the root.",
+  "minutes": 15,
+  "outcomes": [
+   "Merge depth-indexed tables along long paths",
+   "Bound the cost of knapsack on a tree",
+   "Build a virtual tree for a set of key vertices",
+   "Reroot when the merge cannot be undone",
+   "Choose the right technique from the constraints"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "A straightforward tree DP often has a table per node, and the way tables merge decides the complexity.",
+    "points": [
+     "The merge is the cost",
+     "Total sizes give tight bounds",
+     "Depth can break recursion"
+    ]
+   },
+   {
+    "title": "Long path merging",
+    "detail": "For DP indexed by depth, let a node reuse the table of its deepest child and add the others into it. Each vertex's depth chain is merged once, so total time is O(n).",
+    "points": [
+     "Deepest child, not heaviest",
+     "Shift by one with an offset pointer",
+     "Allocate from one pool",
+     "Queries must be answered before the table is reused"
+    ]
+   },
+   {
+    "title": "The cost of tree knapsack",
+    "detail": "Merging tables only up to the sizes of the two parts costs O(n^2) in total, since each pair of vertices is counted once at their lowest common ancestor. With tables capped at K it is O(nK).",
+    "points": [
+     "Loop to min(size, K)",
+     "Merge into a temporary table",
+     "Add the child size after merging"
+    ]
+   },
+   {
+    "title": "DP on a virtual tree",
+    "detail": "For k key vertices keep them and the lowest common ancestors of neighbours in DFS order: at most 2k-1 vertices. Each compressed edge must carry the summary of its path.",
+    "points": [
+     "Sort by entry time",
+     "Use a stack to link",
+     "O(k log k) per query",
+     "Clear only used nodes"
+    ]
+   },
+   {
+    "title": "Rerooting without an inverse",
+    "detail": "If combining uses max or a product modulo a composite, you cannot remove one child. Combine prefix and suffix results over the children instead.",
+    "points": [
+     "Down pass, then up pass",
+     "Prefix and suffix arrays per node",
+     "Total O(n) merges",
+     "Test against running from every root"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "On a 6 vertex tree count vertices at each depth, showing which table is reused and what is added.",
+    "points": [
+     "Draw the tree",
+     "Show the pool offsets",
+     "Check the answers per node"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Recursion depth can reach n. Java programs should use an explicit order array.",
+    "points": [
+     "C++: pointers into one pool",
+     "Java: one large array with offsets",
+     "Process in reverse BFS order"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are sum of key set sizes bounded, a depth parameter, or 'for every vertex as root'.",
+    "points": [
+     "Depth tables: long paths",
+     "Choose k vertices: knapsack",
+     "Many queries with few vertices: virtual tree"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Cousins at depth",
+    "idea": "For each family member count the descendants at each generation distance."
+   },
+   {
+    "title": "Picking offices",
+    "idea": "Choose k connected rooms of a building tree with the largest value using size-bounded merging."
+   },
+   {
+    "title": "Alarm stations",
+    "idea": "Each query marks a few villages and asks the cheapest roads to cut them from the capital."
+   }
+  ],
+  "mistakes": [
+   "Looping to K for tiny subtrees; bound by sizes",
+   "Updating a knapsack table in place in the wrong order; use a temporary",
+   "Reusing a child table that is still needed",
+   "Dividing to remove a child when no inverse exists; use prefix and suffix",
+   "Forgetting to reset virtual tree adjacency"
+  ],
+  "cpp": "Keep depth tables as pointers into one shared array.",
+  "java": "Use one large array and integer offsets.",
+  "quiz": [
+   "Total time of long path merging",
+   "Why bounded knapsack merging is quadratic overall",
+   "Size of a virtual tree for k vertices",
+   "Rerooting with a non-invertible merge",
+   "Which child table to reuse"
+  ],
+  "summary": [
+   "Reuse the deepest child's table",
+   "Bound loops by subtree size",
+   "Compress to key vertices",
+   "Prefix and suffix replace inverse",
+   "Avoid deep recursion"
+  ]
+ },
+ "tree-queries-hard": {
+  "title": "Hard tree queries with combined structures",
+  "about": "This chapter joins path decomposition, centroid decomposition and segment trees. It answers updates and queries that no single tool handles.",
+  "minutes": 15,
+  "outcomes": [
+   "Serve path and subtree operations with one structure",
+   "Keep the order right for non-commutative path queries",
+   "Answer online updates with a centroid tree",
+   "Analyse the cost of each combination",
+   "Choose between the decompositions"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Hard tree tasks mix paths, subtrees, distances and updates, and the right pairing keeps them fast.",
+    "points": [
+     "Pick the decomposition by the query shape",
+     "Implementation errors are the main risk",
+     "Test against a plain walk"
+    ]
+   },
+   {
+    "title": "Path decomposition with lazy updates",
+    "detail": "Number vertices by DFS taking the heavy child first: each heavy chain and each subtree becomes one range. A lazy segment tree then does path updates in O(log^2 n) and subtree updates in O(log n).",
+    "points": [
+     "Edge values sit on the lower vertex",
+     "Skip the lowest common ancestor for edges",
+     "Compose tags consistently",
+     "Build once over all chains"
+    ]
+   },
+   {
+    "title": "Ordered merging",
+    "detail": "For matrices, affine maps or max subarray the result depends on direction. Store forward and reverse summaries in each node, collect the two sides from u and v separately, and join them in path order.",
+    "points": [
+     "Two accumulators",
+     "Reverse one side at the end",
+     "Define an identity",
+     "Test with asymmetric values"
+    ]
+   },
+   {
+    "title": "Online updates on the centroid tree",
+    "detail": "Each centroid tree path has O(log n) length. An update adds to every centroid ancestor, and a query combines them while subtracting the child branch already counted.",
+    "points": [
+     "Precompute distances to ancestors",
+     "One structure per centroid and per child",
+     "Total size O(n log n)",
+     "With a Fenwick tree a query costs O(log^2 n)"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "On an 8 vertex tree show the chains, the numbering, and one path query split into ranges.",
+    "points": [
+     "Mark heavy edges",
+     "List ranges in order",
+     "Show which range is reversed"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Recursion is risky on a path-shaped tree. Use an explicit order.",
+    "points": [
+     "C++: iterative sizes and chain heads",
+     "Java: iterative DFS and flat arrays",
+     "No object per node"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are updates on paths or subtrees, or distance to marked vertices.",
+    "points": [
+     "Path aggregates: chains",
+     "Distances and radius: centroid tree",
+     "Only subtree: Euler order is enough"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Pipes with colours",
+    "idea": "Paint a route between two houses and count colour blocks on another route."
+   },
+   {
+    "title": "A chain of conveyor steps",
+    "idea": "Each vertex applies an affine change and the order along the route matters."
+   },
+   {
+    "title": "Nearest open cafe",
+    "idea": "Cafes open and close, and each question asks the closest open one."
+   }
+  ],
+  "mistakes": [
+   "Merging in the wrong direction; keep both summaries",
+   "Counting the ancestor twice in path or centroid sums",
+   "Wrong edge or vertex convention; decide and test",
+   "Not pushing lazy tags before descending",
+   "Forgetting to subtract the child branch"
+  ],
+  "cpp": "Write the decomposition iteratively and keep arrays flat.",
+  "java": "Use an iterative DFS and flat arrays.",
+  "quiz": [
+   "Ranges touched by a path query",
+   "Why both merge directions are stored",
+   "Cost of path update and subtree update",
+   "What a centroid query must subtract",
+   "Choosing a structure for a given query mix"
+  ],
+  "summary": [
+   "Heavy-first order gives chains and subtrees",
+   "Order matters: two summaries",
+   "Centroid ancestors are O(log n)",
+   "Subtract counted branches",
+   "Stress test on small trees"
+  ]
+ },
+ "persistent-and-offline-hard": {
+  "title": "Persistence and offline divide and conquer",
+  "about": "This chapter removes the time dimension by reordering work or keeping old versions. It solves queries that look as if they need a fully dynamic structure.",
+  "minutes": 15,
+  "outcomes": [
+   "Remove time with offline divide and conquer",
+   "Use a segment tree over time with rollback",
+   "Binary search many answers together",
+   "Query past versions with persistent structures",
+   "Decide between offline and persistent solutions"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Deletions and history are hard online but often easy when all queries are known.",
+    "points": [
+     "Read whether queries are encoded to force online",
+     "Memory limits matter",
+     "Logs add up quickly"
+    ]
+   },
+   {
+    "title": "Divide and conquer on time",
+    "detail": "Each item is active over a time interval. Put it on O(log q) nodes of a segment tree over time, walk the tree, apply on entry and undo on exit. For connectivity use union by size without path compression.",
+    "points": [
+     "Stack of changes",
+     "O((n+q) log q log n) for connectivity",
+     "Another form: split queries and let left half updates serve right half"
+    ]
+   },
+   {
+    "title": "Parallel binary search",
+    "detail": "Many queries each ask the first time a condition holds. In each round sort queries by their middle, sweep the updates once and move each range; there are O(log q) rounds.",
+    "points": [
+     "One shared structure per round",
+     "Reset between rounds",
+     "Needs monotone answers",
+     "Total about O((q+u) log q log n)"
+    ]
+   },
+   {
+    "title": "Persistent tries and segment trees",
+    "detail": "An update copies only the path to the changed leaf, adding O(log n) nodes. Subtracting two versions gives the content of a range, as in k-th smallest or maximum xor.",
+    "points": [
+     "Root per prefix",
+     "Memory O(n log n)",
+     "Counts in trie nodes",
+     "Path compression style tricks do not apply"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Take 4 moments with two edges added and one removed, draw the time tree and show the undo stack.",
+    "points": [
+     "Place intervals on nodes",
+     "Apply and roll back",
+     "Answer each leaf"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Node pools avoid allocation cost.",
+    "points": [
+     "C++: static arrays sized for n log n",
+     "Java: `int[]` pools, no node objects",
+     "Count nodes before choosing the size"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are add and remove with all queries in advance, 'earliest time when', and 'in version k'.",
+    "points": [
+     "Deletions only: try reverse time",
+     "Monotone answer: parallel search",
+     "Forced online: persistence"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Bridges that open and close",
+    "idea": "Say whether two islands are linked at each moment of a timetable."
+   },
+   {
+    "title": "When does each collector finish",
+    "idea": "Parcels arrive over days and every collector waits for a target count."
+   },
+   {
+    "title": "Best partner in a window",
+    "idea": "Find the maximum xor between a key and any value in a range of the list."
+   }
+  ],
+  "mistakes": [
+   "Using path compression with rollback; use union by size only",
+   "Offline when input is decoded from previous answers",
+   "Too small node pool; compute n times depth",
+   "Not resetting the structure between rounds",
+   "Wrong versions subtraction; use roots r and l-1"
+  ],
+  "cpp": "Use a static node pool.",
+  "java": "Use `int[]` pools and no `Node` objects.",
+  "quiz": [
+   "Why rollback DSU avoids path compression",
+   "Where an active interval is stored in the time tree",
+   "Number of rounds in parallel binary search",
+   "Memory used by persistent updates",
+   "Choosing offline or persistent for given input"
+  ],
+  "summary": [
+   "Time becomes a tree with undo",
+   "Search many answers in shared sweeps",
+   "Persistence copies one path",
+   "Range equals difference of versions",
+   "Check if offline is allowed"
+  ]
+ },
+ "segment-tree-beats-and-history": {
+  "title": "Segment tree beats and history values",
+  "about": "This chapter handles range clamps and questions about past values. You learn which extra fields make lazy updates possible and why it stays fast.",
+  "minutes": 15,
+  "outcomes": [
+   "Support range chmin and chmax with range sum",
+   "Explain the amortised cost",
+   "Maintain history maximum and history sum",
+   "Compose tags in the correct order",
+   "Test complex tags against a plain array"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Clamping and history queries break ordinary lazy propagation, yet a few more fields repair it.",
+    "points": [
+     "Order of tags is subtle",
+     "Debug with brute force",
+     "Constants are heavy"
+    ]
+   },
+   {
+    "title": "Beats with the second maximum",
+    "detail": "Each node keeps the maximum, the strict second maximum, the count of the maximum and the sum. For chmin v: stop if v is at least the maximum, tag if v is above the second, else go deeper.",
+    "points": [
+     "Recursion lowers the number of distinct values",
+     "Amortised O(log n) per operation for chmin with sum queries",
+     "With range add the proven bound is O(log^2 n)",
+     "chmax mirrors with minima; handle equal max and min"
+    ]
+   },
+   {
+    "title": "Composing tags",
+    "detail": "Treat a tag as a function and define what 'first A then B' means. With add and history-max add: new history add is max(old history add, old add + incoming history add), then the adds are summed.",
+    "points": [
+     "Apply history part before current part",
+     "Push parent tags onto child in time order",
+     "Identity tag is zero",
+     "Separate tags for maximum and other elements in beats"
+    ]
+   },
+   {
+    "title": "History values",
+    "detail": "History maximum is the largest value each position has ever had. History sum adds the current value after every step; model a node by (sum, history sum, length) and tags as linear maps on it.",
+    "points": [
+     "Advance time after each operation",
+     "Linear maps compose like small matrices",
+     "Keep only the needed coefficients",
+     "Use 64-bit and note overflow limits"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Run chmin 4 on 5 3 5 1, showing max, second max, count and sum before and after.",
+    "points": [
+     "Show the node table",
+     "Show where recursion stops",
+     "Check the new sum"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "A tag struct reads well in C++; Java is faster with parallel arrays.",
+    "points": [
+     "C++: struct with a `compose` method",
+     "Java: flat `long[]` per field",
+     "Iterative is hard, recursion depth is only O(log n)"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are 'set each to min with v' together with sums, or 'maximum ever'.",
+    "points": [
+     "Check if ordinary lazy is enough",
+     "History needs a time step",
+     "Offline may give a simpler way"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Capping salaries",
+    "idea": "Lower every pay in a range to a limit and report totals."
+   },
+   {
+    "title": "Peak water level",
+    "idea": "Levels rise and fall over ranges and each query asks the highest ever seen."
+   },
+   {
+    "title": "Running score sheet",
+    "idea": "After each change every current value is added to a lifetime total."
+   }
+  ],
+  "mistakes": [
+   "Using a non-strict second maximum; it must be smaller",
+   "Composing tags in the wrong order; write the meaning first",
+   "Applying current add before history add",
+   "Assuming every variant is O(log n); check the bound",
+   "Skipping brute force tests; compare on small random arrays"
+  ],
+  "cpp": "Put the tags in a struct with one compose function.",
+  "java": "Store each tag field in a flat `long[]`.",
+  "quiz": [
+   "When a chmin can be applied without recursion",
+   "Why the total work is amortised small",
+   "Composing two add tags with history maximum",
+   "Updating history sum after a step",
+   "Fields a node needs for chmin with sum"
+  ],
+  "summary": [
+   "Max, second max, count, sum",
+   "Stop, tag or recurse",
+   "Tags are functions composed in time order",
+   "History needs its own fields",
+   "Test against a plain array"
+  ]
+ },
+ "sqrt-and-bitset-hard": {
+  "title": "Square root and bitset methods",
+  "about": "This chapter covers what to do when no logarithmic structure exists. Balancing block sizes and using machine words can beat the limits.",
+  "minutes": 15,
+  "outcomes": [
+   "Split work between heavy and light cases",
+   "Rebuild structures in blocks of operations",
+   "Use bitsets to divide work by 64",
+   "Extend Mo's order to updates, trees and rollback",
+   "Tune the block size from the costs"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Some hard problems have no known fast structure, and about n times root n is intended.",
+    "points": [
+     "Look at limits near 1e5 with generous time",
+     "Block size is a balance",
+     "Constant factor matters"
+    ]
+   },
+   {
+    "title": "Heavy and light",
+    "detail": "Items bigger than B are at most total/B, so handle each heavy one with O(n) work, and light ones by brute force in O(B). B near the square root balances both.",
+    "points": [
+     "In a graph with m edges at most 2m/B vertices have degree above B",
+     "Precompute answers per heavy item",
+     "Watch memory"
+    ]
+   },
+   {
+    "title": "Blocks of time",
+    "detail": "Keep a static structure plus a short list of recent changes. Every B operations rebuild from scratch.",
+    "points": [
+     "Query costs structure plus O(B)",
+     "Rebuild costs O(n) each B steps",
+     "Total O(q B + q n / B)",
+     "Choose B about sqrt(n)"
+    ]
+   },
+   {
+    "title": "Counting with bitsets",
+    "detail": "One word operation handles 64 bits, so subset sum or reachability rows cost n^2/64 or n m/64 word steps.",
+    "points": [
+     "Shift and or for subset sum",
+     "And with popcount for common neighbours",
+     "Process in blocks to save memory"
+    ]
+   },
+   {
+    "title": "Mo variants and rollback",
+    "detail": "Basic Mo costs O((n+q) sqrt n). With updates use blocks near n^(2/3) for O(n^(5/3)); on trees use an Euler order; when removal is hard, extend only and undo the left part.",
+    "points": [
+     "Sort by left block, then right",
+     "Rollback: right grows, left is added and undone",
+     "Short queries are brute force",
+     "Alternate right direction for speed"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Answer three range mode-count queries with block size 2, showing pointer moves and the undo stack.",
+    "points": [
+     "Sort the queries",
+     "Move pointers",
+     "Roll back"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "`std::bitset` has fixed size; hand-made 64-bit arrays allow any length and range.",
+    "points": [
+     "C++: `bitset` or `vector<uint64_t>`",
+     "Java: `long[]` with shifts and `Long.bitCount`",
+     "Java shifts use the low 6 bits only"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are n and q near 1e5, offline ranges, or a hard to merge statistic.",
+    "points": [
+     "Think about frequency thresholds",
+     "n near 5e4 and pairs: bitset",
+     "Removal hard: rollback"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Popular members",
+    "idea": "A social graph asks sums over friends; heavy members keep ready totals."
+   },
+   {
+    "title": "Can the bags balance",
+    "idea": "Item weights are split into two groups using shifted bit rows."
+   },
+   {
+    "title": "Strongest repeat in a range",
+    "idea": "Find the value with the best count times value in each window, adding only."
+   }
+  ],
+  "mistakes": [
+   "Using a fixed block size without estimating costs; balance them",
+   "Errors in bit shifts across word borders",
+   "Moving Mo pointers so that the range becomes invalid; expand first, then shrink",
+   "Rebuilding too often",
+   "Using maps inside inner loops; compress to arrays"
+  ],
+  "cpp": "Use `std::bitset` or your own 64-bit words when lengths vary.",
+  "java": "Write the bitset by hand over `long[]`.",
+  "quiz": [
+   "Bound on the number of heavy items",
+   "Choosing a block size from two costs",
+   "Word operations for a bitset subset sum",
+   "When rollback Mo is needed",
+   "Order of queries in basic Mo"
+  ],
+  "summary": [
+   "Heavy few, light cheap",
+   "Rebuild every B steps",
+   "64 bits per step",
+   "Mo orders offline ranges",
+   "Balance B with the formula"
+  ]
+ },
+ "min-cut-modelling": {
+  "title": "Modelling choices as minimum cuts",
+  "about": "This chapter turns yes or no decisions with penalties and dependencies into a cut. The hard part is the model, and this chapter makes it systematic.",
+  "minutes": 15,
+  "outcomes": [
+   "Model project selection and closure",
+   "Turn two-label costs into cut capacities",
+   "Read one optimal choice from the residual graph",
+   "Tell which edges are in some or every minimum cut",
+   "Recognise when a cut model cannot work"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Problems with choose or skip and pairwise costs look exponential but are often one max flow.",
+    "points": [
+     "Max flow equals min cut",
+     "Small n, m limits hint at flow",
+     "Proof of the model matters"
+    ]
+   },
+   {
+    "title": "Closure and project selection",
+    "detail": "To choose a set closed under 'u needs v' with maximum weight, join source to positive items with their weight, negative items to sink with the cost, and add infinite edges u to v. The answer is the positive total minus the minimum cut.",
+    "points": [
+     "Source side means chosen",
+     "Infinite edges cannot be cut",
+     "Dinic is O(V^2 E) in general and fast in practice"
+    ]
+   },
+   {
+    "title": "Two labels, one cut",
+    "detail": "Each item takes label A or B with its own cost, and pairs pay w if they differ: a cut gives the least total. General pair costs work only when E(0,0)+E(1,1) is at most E(0,1)+E(1,0).",
+    "points": [
+     "Terminal edges carry single costs",
+     "Pair penalty as capacity both ways",
+     "Move constants out so capacities stay non-negative",
+     "On bipartite graphs flipping one side can fix the sign"
+    ]
+   },
+   {
+    "title": "Structure of minimum cuts",
+    "detail": "After max flow, a saturated edge u to v is in some minimum cut if u and v lie in different strongly connected parts of the residual graph. It is in every minimum cut if the source reaches u and v reaches the sink.",
+    "points": [
+     "Smallest source side: reachable from source",
+     "Largest: all that cannot reach the sink",
+     "Unique cut when both agree"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Solve three projects sharing two tools: draw the network, push flow and read the chosen set.",
+    "points": [
+     "Label capacities",
+     "Show augmenting paths",
+     "Mark the source side"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "A Dinic template with flat edge arrays is enough.",
+    "points": [
+     "C++: edge and reverse stored in pairs",
+     "Java: flat arrays, iterative search",
+     "Use 64-bit capacities and a safe infinity"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are profits and costs with requirements, or neighbours paying for being different.",
+    "points": [
+     "Two states per item",
+     "Prerequisites mean infinite edges",
+     "A reward for differing needs a bipartite flip"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Festival stalls",
+    "idea": "Each stall earns money but needs shared equipment that costs money."
+   },
+   {
+    "title": "Two server rooms",
+    "idea": "Assign services to rooms paying for placement and for cross-room traffic."
+   },
+   {
+    "title": "Which road matters",
+    "idea": "Find the roads that appear in every cheapest blockade."
+   }
+  ],
+  "mistakes": [
+   "Infinite edge in the wrong direction; say which choice forces which",
+   "Negative capacities; shift by a constant",
+   "Using a cut for non-submodular pair costs",
+   "Thinking each saturated edge is in every cut; check reachability",
+   "Overflow of infinity when summed"
+  ],
+  "cpp": "Keep a tested Dinic template.",
+  "java": "Write Dinic with flat arrays and iterative BFS and DFS.",
+  "quiz": [
+   "Direction of edges in a closure model",
+   "Recovering profit from the cut value",
+   "Condition on pair costs for a cut model",
+   "Which edges lie in every minimum cut",
+   "Reading the chosen set from the residual graph"
+  ],
+  "summary": [
+   "Choice equals cut side",
+   "Closure: infinite dependency edges",
+   "Pair costs must be submodular",
+   "Residual graph shows all cut structure"
+  ]
+ },
+ "block-cut-and-dominators": {
+  "title": "Block-cut trees, dominators and reachability",
+  "about": "This chapter turns graphs into trees that answer which places cannot be avoided. It also covers reachability in acyclic graphs and changing connectivity.",
+  "minutes": 15,
+  "outcomes": [
+   "Build a block-cut tree and query it",
+   "Answer path and cycle questions on the tree",
+   "Use a dominator tree in a directed graph",
+   "Compute reachability in a DAG with bitsets",
+   "Keep connectivity under edge additions and removals"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Questions about every path between two points become simple once the graph is compressed to a tree.",
+    "points": [
+     "Tree tools then apply",
+     "Undirected and directed cases differ",
+     "Deep recursion is a risk"
+    ]
+   },
+   {
+    "title": "Queries on the block-cut tree",
+    "detail": "Make one node per biconnected component and link it to its vertices. A vertex lies on every path from u to v exactly when it lies on the tree path between them; build in O(n+m).",
+    "points": [
+     "Low-link values with an edge stack",
+     "Bridges form blocks of two vertices",
+     "Use LCA for queries",
+     "Weights can be stored on block nodes"
+    ]
+   },
+   {
+    "title": "Dominator tree",
+    "detail": "From a start vertex, d dominates v if every path to v passes through d. In a DAG the immediate dominator is the lowest common ancestor of all predecessors, built in topological order; general graphs need the semi-dominator algorithm, about O(m log n).",
+    "points": [
+     "Ignore unreachable vertices",
+     "Subtree size counts vertices lost if d fails",
+     "Reachability sets use bitsets in O(nm/64)"
+    ]
+   },
+   {
+    "title": "Edges being added and removed",
+    "detail": "With additions only, keep 2-edge-connected components with DSU and merge along the tree path when an edge closes a cycle. With removals, solve offline with a time segment tree and rollback DSU.",
+    "points": [
+     "Amortised near linear merging for additions",
+     "Attach smaller trees under larger",
+     "Count bridges as you go"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Draw a graph with two triangles joined by a vertex, show the stack in DFS and the resulting tree.",
+    "points": [
+     "Show low values",
+     "Pop each block",
+     "Answer one query"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Both languages should use an explicit stack for graphs of 1e5 or more in Java.",
+    "points": [
+     "C++: iterative low-link or a checked recursion depth",
+     "Java: iterative only",
+     "Edge ids to treat parallel edges"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are 'must pass through', 'disconnect', 'simple path through w'.",
+    "points": [
+     "Undirected vertex failure: block-cut tree",
+     "Directed from one source: dominators",
+     "Edge failure: bridge tree"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Unavoidable squares",
+    "idea": "Name the squares every walk between two homes must cross."
+   },
+   {
+    "title": "Power from one plant",
+    "idea": "Find how many houses go dark when a directed relay fails."
+   },
+   {
+    "title": "Roads being built",
+    "idea": "After each new road report the number of roads whose loss would split the map."
+   }
+  ],
+  "mistakes": [
+   "Skipping parallel edges by parent vertex; skip by edge id",
+   "Not handling the DFS root as a cut vertex case",
+   "Using the DAG method on graphs with cycles",
+   "Forgetting unreachable vertices in dominators",
+   "Recursion overflow on long chains"
+  ],
+  "cpp": "Write the low-link search iteratively.",
+  "java": "Use an iterative low-link search and avoid deep recursion.",
+  "quiz": [
+   "Nodes and edges of a block-cut tree",
+   "Which vertices lie on every path between two vertices",
+   "Immediate dominator in a small DAG",
+   "How adding an edge changes bridges",
+   "Choosing the structure for a failure question"
+  ],
+  "summary": [
+   "Blocks and vertices make a tree",
+   "Tree path gives unavoidable vertices",
+   "Dominators are for directed graphs from a source",
+   "Additions: DSU; removals: offline"
+  ]
+ },
+ "suffix-structures-hard": {
+  "title": "Hard problems on suffix structures",
+  "about": "This chapter combines the suffix automaton and suffix array with tree and offline tools. It counts and searches substrings across one or many strings.",
+  "minutes": 15,
+  "outcomes": [
+   "Query the link tree with merging of sets",
+   "Combine suffix array, LCP and a sparse table with offline work",
+   "Count common substrings of two strings",
+   "Handle many strings together",
+   "Choose between automaton and array"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Hard string tasks ask about all substrings, and these structures group them into a linear number of classes.",
+    "points": [
+     "Up to about 2n states",
+     "The link tree turns strings into tree queries",
+     "Memory limits matter"
+    ]
+   },
+   {
+    "title": "Queries on the link tree",
+    "detail": "Each state stands for strings with the same set of end positions; its parent is a longest proper suffix in a different class. Merge position sets up the tree, small-to-large in O(n log^2 n) or by segment tree merging in O(n log n).",
+    "points": [
+     "Occurrences are the set size",
+     "Distinct substrings: sum of len minus len of link",
+     "Walk up by binary lifting to a given length"
+    ]
+   },
+   {
+    "title": "Offline work over the suffix array",
+    "detail": "The LCP of two suffixes is a range minimum over the LCP array. Suffixes sharing a prefix of length L form one block, so sort queries or use a monotonic stack or DSU by decreasing LCP.",
+    "points": [
+     "Build in O(n log n)",
+     "LCP in O(n)",
+     "Sparse table gives O(1) minimum",
+     "Persistent tree for positions inside a block"
+    ]
+   },
+   {
+    "title": "Several strings at once",
+    "detail": "Join strings with unique separators, or insert all into one automaton and mark which strings reach each state. Matching a second string on the automaton of the first gives, at each position, the longest match.",
+    "points": [
+     "Add counts for the state and its ancestors",
+     "Never let LCP cross a separator",
+     "Count distinct owners per state"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Build the automaton of `abab`, draw the link tree and count occurrences of `ab`.",
+    "points": [
+     "Show states and lengths",
+     "Mark end positions",
+     "Sum up the tree"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Arrays for transitions are fastest for a small alphabet.",
+    "points": [
+     "C++: `array<int,26>` per state",
+     "Java: one flat `int[]` of size states times letters",
+     "Use a map only for large alphabets"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are count or k-th substring, common substrings, or occurrences in a range.",
+    "points": [
+     "Online pattern matching: automaton",
+     "Lexicographic order: suffix array",
+     "Range of text: merge sets or persistent tree"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Echo phrases",
+    "idea": "Find the longest phrase that appears at least k times in a log."
+   },
+   {
+    "title": "Shared melodies",
+    "idea": "Count pairs of equal segments of length at least L between two tunes."
+   },
+   {
+    "title": "Words across diaries",
+    "idea": "Find the longest text found in at least m of several notes."
+   }
+  ],
+  "mistakes": [
+   "Forgetting to mark only real end positions, not cloned states",
+   "Processing states out of length order",
+   "Separators that match each other",
+   "Using 32-bit counts for numbers of substrings",
+   "Allocating too few states; reserve 2n"
+  ],
+  "cpp": "Store automaton transitions in arrays.",
+  "java": "Use a flat `int[]` for transitions instead of `int[][]`.",
+  "quiz": [
+   "Meaning of a suffix link",
+   "Counting distinct substrings from state lengths",
+   "LCP of two suffixes from the LCP array",
+   "Counting common substrings of two strings",
+   "Cost of merging position sets"
+  ],
+  "summary": [
+   "States group equal end sets",
+   "Link tree gives subtree queries",
+   "LCP is a range minimum",
+   "Separators keep strings apart",
+   "Count with 64-bit"
+  ]
+ },
+ "matching-and-flow-hard": {
+  "title": "Hard matching and minimum cost flow",
+  "about": "This chapter handles assignments too large for a plain flow run. It uses conditions, convexity and clever simulation to get the same answer faster.",
+  "minutes": 15,
+  "outcomes": [
+   "Check a matching condition with a segment tree",
+   "Model convex costs with parallel edges",
+   "Prove a greedy matching through flow",
+   "Simulate augmentations with heaps",
+   "Estimate the cost of min cost flow"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Constraints like 2e5 rule out explicit flow, but the structure of the graph allows shortcuts.",
+    "points": [
+     "First write the flow model",
+     "Then exploit its shape",
+     "Verify with a small slow flow"
+    ]
+   },
+   {
+    "title": "Hall's condition with a segment tree",
+    "detail": "All left items can be matched exactly when every group has at least as many neighbours. If each item accepts a range of slots, it is enough to check intervals: items fully inside [l,r] must not exceed the slots in it.",
+    "points": [
+     "Sweep r and add to all l up to each item's start",
+     "Keep a maximum with range add",
+     "O(n log n)",
+     "Maximum matching equals items minus the largest shortage over all groups, which may join several separate intervals"
+    ]
+   },
+   {
+    "title": "Convex costs",
+    "detail": "If the k-th unit on an edge costs more than the one before, add one unit edge per step; cheaper units are used first automatically. Concave costs break this.",
+    "points": [
+     "Add edges lazily as the previous one saturates",
+     "Capacities stay integers",
+     "Successive shortest paths with potentials cost O(F m log n)"
+    ]
+   },
+   {
+    "title": "Simulating the flow",
+    "detail": "On lines, trees or ranges the shortest augmenting path has a simple form, so heaps can store the current options including undo moves. This explains and proves the greedy.",
+    "points": [
+     "Write residual edges as options",
+     "An undo is a negative cost item",
+     "Initial negative edges need a first potential pass",
+     "Compare with the slow flow"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Give three guests seat ranges, sweep the right end and show when an interval is over full.",
+    "points": [
+     "Show the tree values",
+     "Find the violating interval",
+     "Drop one guest and recheck"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Dijkstra with potentials keeps reduced costs non-negative.",
+    "points": [
+     "C++: Bellman style first pass if costs are negative, then Dijkstra",
+     "Java: flat arrays and `long` distances",
+     "Avoid object edges"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are assignment with ranges, increasing price per extra unit, or small flow value.",
+    "points": [
+     "Ranges suggest Hall",
+     "Line structure suggests heap simulation",
+     "Small n allows direct flow"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Exam slots",
+    "idea": "Students can attend within a time window; decide if all fit."
+   },
+   {
+    "title": "Crowded counters",
+    "idea": "Each extra customer at a counter costs more; assign everyone cheaply."
+   },
+   {
+    "title": "Trucks along a road",
+    "idea": "Match supplies to demands on a line with a heap that can change its mind."
+   }
+  ],
+  "mistakes": [
+   "Checking only single items instead of intervals",
+   "Modelling concave cost with parallel edges",
+   "Skipping potentials with negative edges",
+   "Greedy without an undo step where needed",
+   "Overflow of total cost"
+  ],
+  "cpp": "Use shortest paths with potentials, with an SPFA or Bellman-Ford first pass for negative costs.",
+  "java": "Keep potentials and edges in flat arrays with `long` costs.",
+  "quiz": [
+   "Hall's condition for interval neighbours",
+   "Why parallel edges model convex costs",
+   "Role of potentials in shortest paths",
+   "Meaning of an undo item in a simulated flow",
+   "Running time of successive shortest paths"
+  ],
+  "summary": [
+   "Model as flow first",
+   "Hall reduces to interval checks",
+   "Convex becomes parallel edges",
+   "Heaps simulate augmenting paths"
+  ]
+ },
+ "generating-functions": {
+  "title": "Generating functions for counting",
+  "about": "This chapter writes counting problems as power series and uses algebra to solve them. Products, inverses and powers replace many nested loops.",
+  "minutes": 15,
+  "outcomes": [
+   "Write ordinary and exponential generating functions",
+   "Explain what a product of series counts",
+   "Use convolution, inverse and power",
+   "Derive a recurrence or closed form",
+   "Extract the needed coefficient within limits"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Counting with large n and sums over splits is natural in series form and fast with transforms.",
+    "points": [
+     "Modulus 998244353 suits the transform",
+     "Algebra first, code second",
+     "Check small values by brute force"
+    ]
+   },
+   {
+    "title": "Ordinary and exponential series",
+    "detail": "The ordinary series of a_n is sum a_n x^n and suits unlabelled choices. The exponential one is sum a_n x^n/n! and suits labelled objects.",
+    "points": [
+     "1/(1-x) is all ones",
+     "x/(1-x-x^2) gives Fibonacci numbers",
+     "(1-x)^-k counts selections with repeats"
+    ]
+   },
+   {
+    "title": "What a product means",
+    "detail": "Ordinary product splits a size into two parts. Exponential product also chooses which labels go where; exp of the connected series counts sets of connected parts.",
+    "points": [
+     "Sequences: 1/(1-A) with A(0)=0",
+     "Sets of labelled parts: exp(A)",
+     "Tree shapes: C = 1 + x C^2"
+    ]
+   },
+   {
+    "title": "Extracting coefficients",
+    "detail": "Use a transform for convolution in O(n log n); inverse, log, exp and power also take O(n log n) by doubling precision. A rational series gives a linear recurrence.",
+    "points": [
+     "Inverse needs a non-zero constant term",
+     "log needs constant 1, exp needs constant 0",
+     "Factor out x^t before a power",
+     "One coefficient of a rational series can be found for huge n"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Expand the coin series for coins 1 and 2 up to x^4 and match it with listed ways.",
+    "points": [
+     "Multiply step by step",
+     "Read each coefficient",
+     "Turn it into a recurrence"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Both use a number theoretic transform; watch allocation in recursive code.",
+    "points": [
+     "C++: `vector<int>` with precomputed roots",
+     "Java: `long[]` or `int[]` with `long` products",
+     "Precompute inverse factorials"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are count structures of size n, sum over ways to split, and modulus 998244353.",
+    "points": [
+     "Labelled: exponential",
+     "k independent parts: a k-th power",
+     "Small n: plain O(n^2) DP may do"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Change from two coins",
+    "idea": "Count payments using the product of two series."
+   },
+   {
+    "title": "Clubs from members",
+    "idea": "Count ways to split labelled people into non-empty groups using exp."
+   },
+   {
+    "title": "Bracket garlands",
+    "idea": "Derive the self-referencing equation for balanced strings and its recurrence."
+   }
+  ],
+  "mistakes": [
+   "Using ordinary series for labelled objects",
+   "Forgetting to multiply by n! at the end",
+   "Taking inverse of a series with zero constant term",
+   "Not truncating to the needed length",
+   "Using a modulus the transform does not support"
+  ],
+  "cpp": "Use a number theoretic transform modulo 998244353.",
+  "java": "Implement the transform on `long[]` arrays.",
+  "quiz": [
+   "Series for a simple counting rule",
+   "Meaning of a product of exponential series",
+   "When exp of a series applies",
+   "Conditions for series inverse",
+   "Recurrence from a rational series"
+  ],
+  "summary": [
+   "Ordinary for unlabelled, exponential for labelled",
+   "Product means combine parts",
+   "exp means a set of parts",
+   "Fast operations cost O(n log n)",
+   "Check small coefficients"
+  ]
+ },
+ "mobius-and-sums-hard": {
+  "title": "Mobius inversion and sums for huge n",
+  "about": "This chapter rearranges gcd and divisor sums so they run fast, even for n far beyond arrays. It is a core tool for hard number theory counting.",
+  "minutes": 15,
+  "outcomes": [
+   "Rewrite gcd sums with Mobius or totient",
+   "Swap the order of a double sum",
+   "Compute prefix sums in about n^(2/3)",
+   "Group equal floor values, also nested",
+   "Choose sieve size and caching"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "A direct double loop over pairs is hopeless for large n, while swapped sums take near square root time.",
+    "points": [
+     "Identities do the work",
+     "Sieves handle small values",
+     "Caches handle large ones"
+    ]
+   },
+   {
+    "title": "Turning sums around",
+    "detail": "Use [gcd=1] = sum of mu(d) over d dividing the gcd, or n = sum of phi(d) over d dividing n, then sum over d first. Coprime pairs up to n and m equal the sum of mu(d) floor(n/d) floor(m/d).",
+    "points": [
+     "Linear sieve for mu and phi",
+     "Prefix sums plus floor blocks give O(sqrt n + sqrt m)",
+     "Substitute g = gcd to reduce"
+    ]
+   },
+   {
+    "title": "Fast Dirichlet prefix sums",
+    "detail": "To get S(n) = sum f, pick g with easy prefix sums for g and f*g: g(1)S(n) = sum(f*g) - sum over d from 2 of g(d) S(n/d). With a sieve up to n^(2/3) and caching this is about O(n^(2/3)).",
+    "points": [
+     "Mobius: M(n) = 1 - sum of M(n/d)",
+     "Totient: n(n+1)/2 - sum of P(n/d)",
+     "Only values n/i are ever needed"
+    ]
+   },
+   {
+    "title": "Two parameter floor blocks",
+    "detail": "floor(n/i) and floor(m/i) stay constant until the smaller of the two next changes. Nested floors simplify since floor(floor(n/a)/b) = floor(n/(ab)).",
+    "points": [
+     "r = min(n/(n/l), m/(m/l))",
+     "At most 2 sqrt n distinct values",
+     "Guard division when m/l is zero"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Count coprime pairs for n = m = 4, listing mu, each block and the total 11.",
+    "points": [
+     "Table of mu",
+     "Block borders",
+     "Check by listing pairs"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Since large arguments are of the form n/i, index them by i instead of hashing.",
+    "points": [
+     "C++: small array and big array",
+     "Java: two `long[]` arrays",
+     "Use modular or 64-bit care"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are sums of gcd or lcm, coprime counting, and n near 1e9 or 1e10.",
+    "points": [
+     "n near 1e7: sieve only",
+     "n near 1e10: prefix sum method",
+     "Many queries: precompute"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Visible trees",
+    "idea": "Count grid points seen from the corner using coprime pairs."
+   },
+   {
+    "title": "Total of shared tile sizes",
+    "idea": "Sum gcd(i,j) over all pairs with totient."
+   },
+   {
+    "title": "Huge club count",
+    "idea": "Sum totients up to a billion with cached large values."
+   }
+  ],
+  "mistakes": [
+   "Looping to the wrong block end",
+   "Sieving too little or too much; aim near n^(2/3)",
+   "Overflow in n(n+1)/2 before reducing",
+   "Using a hash map with heavy collisions",
+   "Negative values after modular subtraction"
+  ],
+  "cpp": "Index large values by `n/x` in an array instead of `unordered_map`.",
+  "java": "Keep two arrays: one for small values and one indexed by `n/x`.",
+  "quiz": [
+   "Replacing the coprime condition with a Mobius sum",
+   "Borders of a floor block",
+   "Distinct values of floor(n/i)",
+   "Formula for a totient or Mobius prefix sum",
+   "Effect of the sieve limit on running time"
+  ],
+  "summary": [
+   "Sum over the divisor first",
+   "mu detects gcd one",
+   "Prefix sums in about n^(2/3)",
+   "Blocks for two parameters",
+   "Index by n/x"
+  ]
+ },
+ "linear-recurrences-and-expectation-hard": {
+  "title": "Recurrences, elimination and hard expectations",
+  "about": "This chapter finds hidden recurrences, jumps to far terms and solves cyclic expectation equations. These appear when n is huge or states depend on each other.",
+  "minutes": 15,
+  "outcomes": [
+   "Recover a recurrence from computed terms",
+   "Compute a far term quickly",
+   "Solve banded systems with elimination",
+   "Use stopping time and martingale arguments",
+   "Check when each method is valid"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Small brute values plus a recurrence can solve n up to 1e18, and expectation systems need structure to be solved in time.",
+    "points": [
+     "Prime modulus is assumed",
+     "Validate on extra terms",
+     "State proofs of finiteness"
+    ]
+   },
+   {
+    "title": "Catching the recurrence",
+    "detail": "Berlekamp-Massey finds the shortest linear recurrence of a sequence over a field in O(N L). About 2L terms are needed for order L.",
+    "points": [
+     "Compute terms with a slow DP",
+     "Check the result on extra terms",
+     "A transition matrix of size k gives order at most k",
+     "Modulus must be prime"
+    ]
+   },
+   {
+    "title": "Computing the n-th term fast",
+    "detail": "Matrix power costs O(L^3 log n). Working with x^n modulo the characteristic polynomial costs O(L^2 log n), and transforms bring it to O(L log L log n).",
+    "points": [
+     "Characteristic polynomial from coefficients",
+     "Square and reduce",
+     "Combine with first L terms"
+    ]
+   },
+   {
+    "title": "Hard expectation problems",
+    "detail": "Write one equation per state; if each touches only nearby states, banded elimination costs O(n b^2) instead of O(n^3). Sometimes a quantity that is fair at each step gives the answer at the stopping time without equations.",
+    "points": [
+     "Band must be preserved by pivot order",
+     "Modular pivots may be zero",
+     "A fair walk from k in [0,n] ends at n with chance k/n and takes k(n-k) steps on average",
+     "Optional stopping needs bounded time or bounded steps with finite expected time"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "From 1 1 2 3 5 8 recover the order 2 rule and compute the 10th term by polynomial reduction.",
+    "points": [
+     "Show the update of the guess",
+     "Reduce x^n",
+     "Verify"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "A modular integer type prevents mistakes; in Java apply the modulus by hand.",
+    "points": [
+     "C++: small `mod int` struct",
+     "Java: `long` with modulus after each product",
+     "Fermat inverse for division"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Signals are n up to 1e18 with a small state, or random processes that can return to a state.",
+    "points": [
+     "Guess linearity from the transition",
+     "Grid with small width: band",
+     "Symmetry and fairness: martingale"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "Tiles on a very long path",
+    "idea": "Count patterns with a small DP, recover the rule and jump to a huge length."
+   },
+   {
+    "title": "Frog with a safety line",
+    "idea": "Expected steps on a narrow board with moves to neighbours, solved as a band."
+   },
+   {
+    "title": "Lantern keeper's walk",
+    "idea": "A fair walk between two doors is solved by a fairness argument."
+   }
+  ],
+  "mistakes": [
+   "Too few terms for the recurrence; give at least 2L and check more",
+   "Using a composite modulus",
+   "Full elimination where a band exists",
+   "Ignoring states that never terminate",
+   "Applying optional stopping without its conditions"
+  ],
+  "cpp": "Wrap modular arithmetic in a `mod int` struct.",
+  "java": "Use `long` and apply the modulus after every multiplication by hand.",
+  "quiz": [
+   "Terms needed to recover a recurrence",
+   "Cost of the methods for the n-th term",
+   "Running time of banded elimination",
+   "A fairness argument for a random walk",
+   "When a recurrence guess can be trusted"
+  ],
+  "summary": [
+   "Recover, verify, then jump",
+   "Polynomial reduction beats matrix power",
+   "Band structure saves time",
+   "Martingales skip equations",
+   "Mind the conditions"
+  ]
+ },
+ "mixed-sets-2200-2500": {
+  "title": "Timed mixed sets rated 2200 to 2500",
+  "about": "This chapter is five sets of five hidden-topic problems under time. It checks that you can pick the technique, order the work and learn from each miss.",
+  "minutes": 15,
+  "outcomes": [
+   "Identify techniques without a topic tag",
+   "Order five problems within 3 hours",
+   "Decide when to drop a problem",
+   "Upsolve and keep a mistake diary",
+   "Track progress across five sets"
+  ],
+  "sections": [
+   {
+    "title": "Why this matters at 2200 and above",
+    "detail": "Knowing each technique is not enough; choosing it under time is a separate skill.",
+    "points": [
+     "25 problems in all",
+     "Rated about 2200 to 2600",
+     "Partial progress is useful data"
+    ]
+   },
+   {
+    "title": "Order within a set",
+    "detail": "Read all five for about 15 minutes, estimate idea and code time, and begin with the one you are most likely to finish. Keep time for a second solve.",
+    "points": [
+     "Rank by confidence, not position",
+     "Brute force and stress test when unsure",
+     "Plan checkpoints at each hour"
+    ]
+   },
+   {
+    "title": "When to let go",
+    "detail": "Leave a problem after a long stretch without a new observation, and write down your partial ideas. Stay if the proof is done and only code remains.",
+    "points": [
+     "About 30 minutes without progress",
+     "Do not split the last hour",
+     "After two wrong answers, test before editing"
+    ]
+   },
+   {
+    "title": "How to upsolve",
+    "detail": "Within a day, retry with one hint, then read the solution, close it and write the code yourself. Record the missed clue and the technique, and solve it again after a week.",
+    "points": [
+     "Diary fields: clue, idea, cause, fix",
+     "Separate idea, proof, code and time causes",
+     "Add tested snippets to the notebook",
+     "Compare the five sets"
+    ]
+   },
+   {
+    "title": "Dry run: step by step",
+    "detail": "Walk through a sample 3 hour log: reading, chosen order, a switch at minute 80 and the final result.",
+    "points": [
+     "Show a time table",
+     "Mark decisions",
+     "State one better choice"
+    ]
+   },
+   {
+    "title": "C++ and Java differences",
+    "detail": "Bring the tested templates you know and fast input and output.",
+    "points": [
+     "C++: notebook templates",
+     "Java: array pools and fast I/O",
+     "Compile the skeleton before the set"
+    ]
+   },
+   {
+    "title": "How to recognise it in a contest",
+    "detail": "Use limits, the shape of the answer and small cases to name candidate techniques.",
+    "points": [
+     "n near 20: masks",
+     "'Print any': construction",
+     "Large n with formulas: number theory or series",
+     "Queries: offline or a structure"
+    ]
+   }
+  ],
+  "examples": [
+   {
+    "title": "A set with a false easy one",
+    "idea": "The first problem looks like sorting but needs a regret heap."
+   },
+   {
+    "title": "Three hours, two solves",
+    "idea": "A log shows how an early switch saved the second solve."
+   },
+   {
+    "title": "The hidden cut",
+    "idea": "A story about choosing tools with requirements turns out to be a closure model."
+   }
+  ],
+  "mistakes": [
+   "Solving in given order without reading all",
+   "Staying on one problem for most of the time",
+   "Reading the solution and not coding it",
+   "A diary with no cause or fix",
+   "Reusing a memorised template without checking its assumptions"
+  ],
+  "cpp": "Use your tested notebook templates.",
+  "java": "Use preallocated arrays and fast input and output.",
+  "quiz": [
+   "Choosing the first problem from a short description of five",
+   "Deciding to stay or switch at a given point",
+   "Naming a technique from limits and wording",
+   "What to record after a failed problem",
+   "Spotting when a template's assumption fails"
+  ],
+  "summary": [
+   "Read all, then order",
+   "Switch when ideas stop",
+   "Upsolve within a day",
+   "Diary drives the next set"
+  ]
+ }
+}
