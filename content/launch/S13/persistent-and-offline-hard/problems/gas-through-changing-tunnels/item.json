@@ -1,0 +1,804 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gas-through-changing-tunnels",
+  "version": 1,
+  "title": "Gas through changing tunnels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2310,
+  "tags": {
+    "topics": [
+      "dsu",
+      "divide-and-conquer",
+      "offline-queries"
+    ],
+    "patterns": [
+      "divide-and-conquer-over-time",
+      "rollback-dsu",
+      "difference-tags"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of gas leaks in a mine whose tunnels are opened and closed, with our own rules, numbers and tests; a DSU that can undo its last joins is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. Each of the next `q` lines has one event in the form given above. At least one event has type `4`.",
+  "output_format": "Print one line for each event of type `4`: the value of the meter.",
+  "constraints": "- `2 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ a, b, c ≤ n`, `a ≠ b`; two tunnels may join the same two caves\n- `1 ≤ g ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "not equal to a"
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "an open tunnel"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "answer",
+      "type": "int64",
+      "min": 0,
+      "max": 50000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reading. A meter that no leak has reached shows 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-meters-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the gas in 32-bit numbers, but a meter can reach 5 · 10^13."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shortened-paths.cpp"
+      },
+      "expect": "WA",
+      "why": "Shortens the paths to the root in find, but then the tags on the way are skipped and a join can no longer be undone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-tunnel-per-pair.py"
+      },
+      "expect": "WA",
+      "why": "Remembers only which caves are neighbours, so closing one of two tunnels between the same caves cuts them apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-visit-every-cave.py"
+      },
+      "expect": "TLE",
+      "why": "Visits all reachable caves at every leak, about 20000 leaks times 30000 caves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 9\n1 1 2\n3 1 5\n1 2 3\n2 1\n3 3 2\n4 2\n3 1 4\n4 1\n4 4\n",
+          "expected": "7\n9\n0\n",
+          "explanation": "The leak of 5 reaches the caves 1 and 2. Cave 3 is joined later and does not get it. Then tunnel 1 is closed, and the leak of 2 in cave 3 reaches the caves 3 and 2. So cave 2 shows 5 + 2. The leak of 4 stays in cave 1, which shows 5 + 4."
+        },
+        {
+          "input": "3 8\n1 1 2\n3 2 10\n1 3 2\n4 3\n3 3 1\n2 1\n4 1\n4 3\n",
+          "expected": "0\n11\n1\n",
+          "explanation": "The leak of 10 reaches the caves 1 and 2. Cave 3 is joined after that leak, so it shows 0. The leak of 1 reaches all three caves, and closing a tunnel takes no gas away."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n4 2\n",
+          "note": "one reading and nothing else"
+        },
+        {
+          "input": "2 3\n3 1 1000000000\n4 1\n4 2\n",
+          "note": "one leak and a reading in each cave"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n1 1 2\n2 1\n3 1 7\n4 2\n4 1\n",
+          "note": "a tunnel that is opened and closed with no leak in between"
+        },
+        {
+          "input": "3 6\n3 1 3\n1 1 3\n3 3 4\n4 1\n4 2\n4 3\n",
+          "note": "a tunnel that stays open until the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8\n1 1 2\n1 2 1\n2 1\n3 2 10\n4 1\n2 2\n3 1 5\n4 2\n",
+          "note": "two tunnels between the same caves, one of them is closed"
+        },
+        {
+          "input": "4 7\n3 1 100\n1 1 2\n1 2 3\n4 2\n3 3 1\n4 1\n4 3\n",
+          "note": "joined after the leak: no old gas"
+        },
+        {
+          "input": "4 9\n1 1 2\n1 2 3\n1 3 4\n3 4 6\n2 2\n3 1 5\n4 1\n4 3\n4 2\n",
+          "note": "cut off after the leak: the gas stays"
+        },
+        {
+          "input": "3 9\n1 1 2\n1 2 3\n1 3 1\n2 2\n3 2 8\n4 3\n2 3\n3 2 1\n4 3\n",
+          "note": "a ring: one closed tunnel changes nothing"
+        },
+        {
+          "input": "2 13\n1 1 2\n3 1 1\n2 1\n3 2 10\n1 2 1\n3 2 100\n2 2\n3 1 1000\n1 1 2\n3 2 10000\n2 3\n4 1\n4 2\n",
+          "note": "the same two caves are joined and cut again and again"
+        },
+        {
+          "input": "2 8\n1 1 2\n3 1 1000000000\n3 2 1000000000\n3 1 1000000000\n2 1\n3 2 1000000000\n4 1\n4 2\n",
+          "note": "sums above 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6\n4 1\n1 2 3\n3 2 5\n4 1\n1 1 2\n4 1\n",
+          "note": "all readings are 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          8,
+          5,
+          "any"
+        ],
+        [
+          2,
+          3,
+          10,
+          5,
+          "any"
+        ],
+        [
+          3,
+          3,
+          14,
+          9,
+          "any"
+        ],
+        [
+          4,
+          4,
+          16,
+          9,
+          "early"
+        ],
+        [
+          5,
+          4,
+          20,
+          9,
+          "any"
+        ],
+        [
+          6,
+          5,
+          20,
+          20,
+          "path"
+        ],
+        [
+          7,
+          5,
+          25,
+          20,
+          "any"
+        ],
+        [
+          8,
+          6,
+          25,
+          20,
+          "star"
+        ],
+        [
+          9,
+          6,
+          30,
+          50,
+          "any"
+        ],
+        [
+          10,
+          7,
+          30,
+          50,
+          "early"
+        ],
+        [
+          11,
+          8,
+          35,
+          50,
+          "path"
+        ],
+        [
+          12,
+          8,
+          35,
+          50,
+          "tree"
+        ],
+        [
+          13,
+          9,
+          40,
+          100,
+          "any"
+        ],
+        [
+          14,
+          10,
+          40,
+          100,
+          "early"
+        ],
+        [
+          15,
+          10,
+          45,
+          100,
+          "star"
+        ],
+        [
+          16,
+          12,
+          50,
+          100,
+          "path"
+        ],
+        [
+          17,
+          12,
+          50,
+          1000,
+          "any"
+        ],
+        [
+          18,
+          14,
+          60,
+          1000,
+          "tree"
+        ],
+        [
+          19,
+          15,
+          60,
+          1000,
+          "any"
+        ],
+        [
+          20,
+          16,
+          70,
+          1000000000,
+          "early"
+        ],
+        [
+          21,
+          18,
+          70,
+          1000000000,
+          "any"
+        ],
+        [
+          22,
+          20,
+          80,
+          1000000000,
+          "path"
+        ],
+        [
+          23,
+          20,
+          90,
+          1000000000,
+          "leaks"
+        ],
+        [
+          24,
+          25,
+          100,
+          1000000000,
+          "star"
+        ],
+        [
+          25,
+          30,
+          120,
+          1000000000,
+          "tree"
+        ],
+        [
+          26,
+          30,
+          150,
+          1000000000,
+          "any"
+        ],
+        [
+          27,
+          6,
+          60,
+          7,
+          "any"
+        ],
+        [
+          28,
+          5,
+          80,
+          3,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          50000,
+          1000000000,
+          "any"
+        ],
+        [
+          42,
+          10000,
+          50000,
+          1000000000,
+          "any"
+        ],
+        [
+          43,
+          30000,
+          50000,
+          1000000000,
+          "early"
+        ],
+        [
+          44,
+          2000,
+          50000,
+          1000000000,
+          "any"
+        ],
+        [
+          45,
+          300,
+          50000,
+          1000000000,
+          "any"
+        ],
+        [
+          46,
+          20000,
+          50000,
+          9,
+          "early"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          50000,
+          1000000000,
+          "path"
+        ],
+        [
+          52,
+          30000,
+          50000,
+          1000000000,
+          "star"
+        ],
+        [
+          53,
+          16384,
+          50000,
+          1000000000,
+          "tree"
+        ],
+        [
+          54,
+          30000,
+          50000,
+          1000000000,
+          "leaks"
+        ],
+        [
+          55,
+          8192,
+          50000,
+          1000000000,
+          "leaks"
+        ],
+        [
+          56,
+          2,
+          50000,
+          1000000000,
+          "any"
+        ],
+        [
+          57,
+          1000,
+          50000,
+          1000000000,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If tunnels were only opened, one number at the root of a group could hold the gas of the whole group. What must happen to this number when two groups join, so that the new caves do not get old gas?",
+    "Closing a tunnel in the middle of a group is hard. Undoing the join that was made last is easy. Can you choose an order of work in which only the last join is ever undone?",
+    "Every tunnel is open during one stretch of leaks and readings. Cut that stretch into few blocks of a binary tree over time, and walk through the tree: join when you enter a block, undo when you leave it, and move the root's gas back down in the undo."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (n + q))",
+      "space": "O(n + q)",
+      "summary": "Keep the open tunnels, and at each leak visit all caves that can be reached from its cave."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log q log n)",
+      "space": "O(n + q log q)",
+      "summary": "Put each tunnel on O(log q) blocks of a binary tree over the leaks and readings, walk through the tree with a rollback DSU, and keep the gas as tags whose sum on the way to the root is the meter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "gas-through-changing-tunnels-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The leaks and readings are visited in time order. Joins are made when a block of time starts and undone when it ends. Each leak changes one tag, and the readings are 7, 9 and 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "e",
+          "x",
+          "up",
+          "tag",
+          "meter",
+          "readings"
+        ],
+        "steps": {
+          "leak": {
+            "caption": "A leak of {e[2]} in cave {e[1]}: only the tag of the root, cave {x}, grows, to {tag[x]}. All caves under it get the gas with it.",
+            "focus": {
+              "layer": "tag",
+              "at": "x"
+            }
+          },
+          "read": {
+            "caption": "Reading of cave {e[1]}: the sum of the tags from it up to its root, cave {x}, is {meter}.",
+            "focus": {
+              "layer": "up",
+              "at": "e[1]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the three readings."
+        },
+        "view": [
+          {
+            "id": "up",
+            "layer": "array",
+            "label": "the cave each cave hangs under (index 0 is not used)",
+            "value": "up"
+          },
+          {
+            "id": "tag",
+            "layer": "array",
+            "label": "tag of each cave; a meter is the sum of the tags up to the root",
+            "value": "tag"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Edges appear and disappear. \"Add g to everything joined with c\", \"read c\". How, offline?",
+    "back": "Put each edge on O(log q) blocks of the time line and walk through the blocks with a rollback DSU. Keep tags: a value is the sum of tags up to the root. Join a under b: tag[a] -= tag[b]. Undo: tag[a] += tag[b]."
+  },
+  "related": [
+    "boss-chain-depths",
+    "crossing-ropes-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badalti tunnels me failti gas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Agli `q` lines me se har ek me upar diye gaye form ka ek event hai. Kam se kam ek event type `4` ka hai.",
+      "output_format": "Type `4` ke har event ke liye ek line print karo: meter ki value.",
+      "constraints": "- `2 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ a, b, c ≤ n`, `a ≠ b`; do tunnels wahi do caves jod sakti hain\n- `1 ≤ g ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reading hamesha hoti hai. Jis meter tak koi leak nahi pahuncha wo 0 dikhata hai."
+      },
+      "hints": [
+        "Agar tunnels sirf khulti, to group ke root par ek number poore group ki gas rakh sakta tha. Do groups judte waqt is number ka kya karna hoga, taaki naye caves ko purani gas na mile?",
+        "Group ke beech ki tunnel band karna mushkil hai. Sabse aakhri join ko undo karna aasaan hai. Kya kaam ka aisa order chun sakte ho jisme hamesha sirf aakhri join undo ho?",
+        "Har tunnel leaks aur readings ke ek hi stretch me khuli rehti hai. Us stretch ko time ke binary tree ke kuch blocks me kaato, aur tree me chalo: block me jaate waqt join karo, nikalte waqt undo karo, aur undo me root ki gas wapas neeche daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khuli tunnels yaad rakho, aur har leak par us cave se pahunche jaane wale saare caves me jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tunnel ko leaks aur readings ke binary tree ke O(log q) blocks par rakho, rollback DSU ke saath tree me chalo, aur gas ko aise tags me rakho ki root tak ke raste ka sum hi meter ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 ka leak caves 1 aur 2 tak pahunchta hai. Cave 3 baad me judta hai, to use ye gas nahi milti. Phir tunnel 1 band hoti hai, aur cave 3 me 2 ka leak caves 3 aur 2 tak pahunchta hai. To cave 2 par 5 + 2 dikhta hai. 4 ka leak cave 1 me hi rehta hai, jispar 5 + 4 dikhta hai."
+            },
+            {
+              "explanation": "10 ka leak caves 1 aur 2 tak pahunchta hai. Cave 3 us leak ke baad judta hai, to uspar 0 dikhta hai. 1 ka leak teeno caves tak pahunchta hai, aur tunnel band hone se gas kam nahi hoti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gas-through-changing-tunnels-run",
+          "alt": "Pehla sample. Leaks aur readings time ke order me aate hain. Time ka block shuru hone par joins hote hain aur khatm hone par undo. Har leak ek hi tag badalta hai, aur readings 7, 9 aur 0 hain.",
+          "data": {
+            "steps": {
+              "leak": {
+                "caption": "Cave {e[1]} me {e[2]} ka leak: sirf root, yaani cave {x}, ka tag badhta hai aur {tag[x]} ho jaata hai. Uske neeche ke saare caves ko gas isi se milti hai."
+              },
+              "read": {
+                "caption": "Cave {e[1]} ki reading: us se root, yaani cave {x}, tak ke tags ka sum {meter} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teeno readings."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Edges aate aur jaate hain. \"c se jude sab me g jodo\", \"c padho\". Offline kaise?",
+        "back": "Har edge ko time line ke O(log q) blocks par rakho aur rollback DSU ke saath blocks me chalo. Tags rakho: value root tak ke tags ka sum hai. a ko b ke neeche lagao: tag[a] -= tag[b]. Undo: tag[a] += tag[b]."
+      }
+    }
+  }
+}
