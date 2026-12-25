@@ -8,6 +8,7 @@ import { loadCodeView } from "@parikshaa/brand/markdown";
 import type { Problem, TrackView } from "../practice/client.ts";
 import { DRY_RUN_FIXTURES } from "@parikshaa/brand/dryrun-fixtures";
 import { PREFERENCES } from "./fixtures-account.ts";
+import { courseDetail } from "./fixtures-courses.ts";
 import { bilingual, fakeApi, PLUS_SOON, renderLearn, SESSION, SITE, visualDoc, visualOf, type FakeApi } from "./fake-api.tsx";
 import { forLanguage } from "./code-language.ts";
 import { approachesOf, dryRunsOf, editorialDoc, LE, readMinutes, solutionCode, summaryOf } from "./LearnEditorial.tsx";
@@ -465,6 +466,29 @@ describe("the editorial's page", () => {
     renderLearn();
     expect(await screen.findByRole("heading", { name: en(LE.notFound) })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: en(LE.toCourses) })).toHaveAttribute("href", `/practice/${SITE}/courses`);
+  });
+
+  it("a problem of a chapter still to come: its chapter's page, said to be coming soon, never the lesson published before it", async () => {
+    const [first, pointers] = TRACK.modules;
+    const items = pointers!.items.map((i) => (i.slug === "pair-sum" || i.slug === "three-sum" ? { ...i, chapter: "sliding-window" } : i));
+    api.routes["GET /practice/demo/tracks/dsa-cp"] = () => ({ body: { ...TRACK, modules: [first!, { ...pointers!, items }] } });
+    const outside = await page();
+    expect(await screen.findByRole("heading", { name: en(LE.lessonSoon) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: en(LE.seeChapter) })).toHaveAttribute("href", `/practice/${SITE}/lessons/sliding-window?track=dsa-cp`);
+    expect(screen.queryByRole("heading", { name: /^Lesson:/ })).toBeNull();
+    expect(outside).toBeInTheDocument();
+    cleanup();
+
+    // In a course, which knows the chapter's title.
+    const detail = courseDetail("dsa-cpp", null);
+    api.routes["GET /practice/demo/catalog/courses/dsa-cpp"] = () => ({
+      body: { ...detail, sections: detail.sections.map((s, i) => (i === 0 ? { ...s, toCome: [{ slug: "m", title: "Two pointers", chapters: [{ slug: "sliding-window", title: "Sliding window" }] }] } : s)) },
+    });
+    at("/problems/pair-sum/editorial?course=dsa-cpp");
+    await page();
+    expect(await screen.findByRole("heading", { name: `${en(LE.lessonSoon)}: Sliding window` })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: `${en(LE.seeChapter)}: Sliding window` })).toHaveAttribute("href", `/practice/${SITE}/lessons/sliding-window?track=dsa-cp&course=dsa-cpp`);
+    expect(await violations(document.body)).toEqual([]);
   });
 
   it("leaves the rail's way on out when the problem is not in the launch track", async () => {
