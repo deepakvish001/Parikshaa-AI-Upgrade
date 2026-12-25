@@ -54,7 +54,7 @@ import {
 } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { leaveDevice } from "./ide-desk.ts";
-import { LANE_ROUTE, screenById } from "./screens.ts";
+import { LANE_ROUTE, screenById, TEST_WORK_ROUTE } from "./screens.ts";
 import { useTestWork } from "./test-work.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
@@ -121,13 +121,15 @@ const nextKey = (site: string) => `parikshaa.learn.next.${site}`;
  * `<screen>`, `sheet/<track>`, `aptitude/<topic>`, `course/<course>`, or `problems/<slug>` / `lessons/<slug>` (the
  * old site's addresses, which Learn opens too). A lesson may keep the sheet and the course
  * it is read in (`?track=<track>&course=<course>`), a problem its course (`?course=<course>`).
+ * A stage test's start keeps its course too; a problem of an attempt has no query.
  * Anything else (another site, a scheme, `//`, `..`, any other query) is dropped, so no link
  * can send a learner off the site.
  */
 export function safeNext(raw: string | null | undefined): string | null {
   if (raw === null || raw === undefined) return null;
   // Below a lane's screen (`achievements/rewards`, `help/<article>`; screens.ts), without a query.
-  if (LANE_ROUTE.test(raw)) return raw;
+  if (LANE_ROUTE.test(raw) || TEST_WORK_ROUTE.test(raw)) return raw;
+  if (/^stage-tests\/[a-z0-9][a-z0-9-]{0,120}\?course=[a-z0-9][a-z0-9-]{0,40}$/.test(raw)) return raw;
   const match = /^([a-z][a-z0-9-]{0,30})(?:\/([a-z0-9][a-z0-9-]{0,120}))?(?:\?((?:track|course)=[a-z0-9][a-z0-9-]{0,120}(?:&(?:track|course)=[a-z0-9][a-z0-9-]{0,120})?))?$/.exec(raw);
   if (match === null) return null;
   const [, screen, slug, query] = match;

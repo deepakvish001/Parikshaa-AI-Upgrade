@@ -76,10 +76,14 @@ export function useStageTests(): UseQueryResult<TestList> {
 }
 
 const POLL_MS = 2_000;
+/** An answer of mine still with the judge: asked after this often, and for this many times. */
+const CHECK_MS = 5_000;
+const CHECKS = 120;
 
 /**
- * My attempt. While it runs, coming back to this tab reads it again (it may have been ended in another one), and once
- * its time is up it is read until the server says it is over: the server's word ends a test, not this page's clock.
+ * My attempt. While it runs, coming back to this tab, to the network or from sleep reads it again (it may have been
+ * ended in another one), and once its time is up it is read until the server says it is over: the server's word ends a
+ * test, not this page's clock. While an answer of it is still being checked, it is read until that has its verdict.
  */
 export function useAttempt(id: string): UseQueryResult<Attempt> {
   const { site } = useLearn();
@@ -91,17 +95,38 @@ export function useAttempt(id: string): UseQueryResult<Attempt> {
   useEffect(() => {
     if (!running) return;
     const again = () => void queryClient.invalidateQueries({ queryKey: learnKey(site, "stage-tests") });
+    // Coming back says so in more than one way at once: one read answers them all.
+    let last = 0;
     const back = () => {
-      if (document.visibilityState !== "hidden") again();
+      if (document.visibilityState === "hidden" || Date.now() - last < 1000) return;
+      last = Date.now();
+      again();
     };
     document.addEventListener("visibilitychange", back);
+    for (const name of BACK) window.addEventListener(name, back);
     if (up) again();
     const timer = up ? window.setInterval(again, POLL_MS) : undefined;
     return () => {
       document.removeEventListener("visibilitychange", back);
+      for (const name of BACK) window.removeEventListener(name, back);
       window.clearInterval(timer);
     };
   }, [running, up, queryClient, site]);
+  const checking = attempt?.problems.some((p) => p.checking) === true;
+  const refetch = query.refetch;
+  useEffect(() => {
+    if (!checking) return;
+    let left = CHECKS;
+    const timer = window.setInterval(() => {
+      if ((left -= 1) < 0) window.clearInterval(timer);
+      else void refetch();
+    }, CHECK_MS);
+    return () => {
+      window.clearInterval(timer);
+      // It has its verdict: the list's standing of the test is another now.
+      void queryClient.invalidateQueries({ queryKey: learnKey(site, "stage-tests"), predicate: (q) => q.queryKey[3] !== "attempt" });
+    };
+  }, [checking, refetch, queryClient, site]);
   const missing = query.error instanceof ApiError && query.error.status === 404;
   useEffect(() => {
     if (attempt?.state === "running") keepTest(site, { id, title: attempt.title, endsAt: Date.parse(attempt.endsAt) - attempt.ahead });
@@ -110,13 +135,24 @@ export function useAttempt(id: string): UseQueryResult<Attempt> {
   return query;
 }
 
-/** Whether `end` (by this device's clock) has passed, told once as it does: the page under a clock is not drawn again each second. */
+const BACK = ["focus", "online", "pageshow"] as const;
+
+/**
+ * Whether `end` (by this device's clock) has passed, told once as it does: the page under a clock is not drawn again
+ * each second. Looked at each second and not left to one long timer, which stands still while the device sleeps.
+ */
 function useUp(end: number | null): boolean {
   const [passed, setPassed] = useState<number | null>(null);
   useEffect(() => {
     if (end === null) return;
-    const timer = window.setTimeout(() => setPassed(end), Math.max(0, end - Date.now()));
-    return () => window.clearTimeout(timer);
+    const look = () => {
+      if (Date.now() < end) return;
+      window.clearInterval(timer);
+      setPassed(end);
+    };
+    const timer = window.setInterval(look, 1000);
+    look();
+    return () => window.clearInterval(timer);
   }, [end]);
   return end !== null && passed === end;
 }
@@ -133,7 +169,7 @@ export const leftWords = (seconds: number): string => (seconds < 60 ? "under a m
 export const tookWords = (seconds: number): string => (seconds < 60 ? "under a minute" : minutesWords(Math.round(seconds / 60)));
 
 /** Where a test's start page and an attempt's page are. */
-export const testPath = (id: string): string => `stage-tests/${id}`;
+export const testPath = (id: string, course?: string | null): string => `stage-tests/${id}${course == null ? "" : `?course=${encodeURIComponent(course)}`}`;
 export const attemptPath = (id: string): string => `stage-tests/attempts/${id}`;
 
 /** How the learner stands in a test, in words: the running attempt aside. */

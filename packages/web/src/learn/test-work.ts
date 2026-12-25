@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { RunOutcome } from "../api.ts";
+import type { CodeLang } from "./code-language.ts";
 import type { PracticeClient, Problem, ReadingOptions, Submission, Verdict, VisualDoc } from "../practice/client.ts";
 
 /**
@@ -22,6 +23,8 @@ export interface TestWork {
   readonly over: boolean;
   /** Its page (`stage-tests/attempts/<id>`): the way back, and what its problems' addresses start with. */
   readonly path: string;
+  /** The code language to open its problems in: the course's that the test was started from (`keepTestLang`). */
+  readonly lang: CodeLang | null;
   /** Above the panes: the clock, or that the test is over. */
   readonly bar: ReactNode;
   readonly calls: (client: PracticeClient) => TestCalls;
@@ -32,7 +35,44 @@ export const TestWorkScope = TestWorkContext.Provider;
 export const useTestWork = (): TestWork | null => useContext(TestWorkContext);
 
 /** Where a problem's draft is kept: a test's own for each attempt, since a set may come round again after its editorial was read. */
-export const draftOf = (test: TestWork | null, slug: string): string => (test === null ? slug : `test-${test.id}.${slug}`);
+export const draftOf = (test: Pick<TestWork, "id"> | null, slug: string): string => (test === null ? slug : `test-${test.id}.${slug}`);
+
+/** An answer on its way in an attempt, by the mutation's key: it outlives the workspace, and the result asks after it. */
+export const submitKey = (attempt: string, slug?: string): readonly string[] => ["stage-test-submit", attempt, ...(slug === undefined ? [] : [slug])];
+
+/** Whether this device holds something typed for a problem of an attempt (the first code tab, or the answer). */
+export function typedInTest(site: string, attempt: string, slug: string): boolean {
+  try {
+    const raw = localStorage.getItem(`parikshaa.practice.${site}.draft.${draftOf({ id: attempt }, slug)}`) ?? "";
+    let text: unknown = raw;
+    try {
+      text = (JSON.parse(raw) as { source?: unknown } | null)?.source ?? raw;
+    } catch {
+      // Not a code draft: the answer as it was typed.
+    }
+    return typeof text === "string" && text.trim() !== "";
+  } catch {
+    return false;
+  }
+}
+
+const langKey = (site: string): string => `parikshaa.learn.${site}.stage-test-lang`;
+/** The code language stage tests were last started in on this device; null for none. */
+export function keptTestLang(site: string): CodeLang | null {
+  try {
+    const lang = localStorage.getItem(langKey(site));
+    return lang === "cpp" || lang === "java" ? lang : null;
+  } catch {
+    return null;
+  }
+}
+export function keepTestLang(site: string, lang: CodeLang): void {
+  try {
+    localStorage.setItem(langKey(site), lang);
+  } catch {
+    // No storage: its problems open in their own language.
+  }
+}
 
 /* ---------------- the attempt under way, as this device knows it ---------------- */
 

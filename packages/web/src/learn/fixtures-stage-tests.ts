@@ -26,9 +26,9 @@ export const TEST_ROW: StageTestRow = {
 };
 
 export const SET_ONE: readonly StageTestProblem[] = [
-  { slug: "kept-sum", title: "Sum of the kept marks", difficulty: "easy", kind: "code", status: null, tries: 0, verdict: null, solvedAfter: null },
-  { slug: "kept-gate", title: "Which gate opens", difficulty: "easy", kind: "mcq", status: null, tries: 0, verdict: null, solvedAfter: null },
-  { slug: "kept-last", title: "The last bus", difficulty: "medium", kind: "code", status: null, tries: 0, verdict: null, solvedAfter: null },
+  { slug: "kept-sum", title: "Sum of the kept marks", difficulty: "easy", kind: "code", status: null, tries: 0, verdict: null, solvedAfter: null, checking: false },
+  { slug: "kept-gate", title: "Which gate opens", difficulty: "easy", kind: "mcq", status: null, tries: 0, verdict: null, solvedAfter: null, checking: false },
+  { slug: "kept-last", title: "The last bus", difficulty: "medium", kind: "code", status: null, tries: 0, verdict: null, solvedAfter: null, checking: false },
 ];
 export const SET_TWO: readonly StageTestProblem[] = SET_ONE.map((p) => ({ ...p, slug: p.slug.replace("kept", "again"), title: `${p.title}, again` }));
 

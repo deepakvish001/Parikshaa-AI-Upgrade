@@ -13,7 +13,7 @@ import { PlainCode } from "../components/PlainCode.tsx";
 import type { Problem, Submission, TutorAnswer, Verdict } from "../practice/client.ts";
 import { ChoiceField, statementBody } from "./choice.tsx";
 import { ScreenLink, useLearn, type SahayakAbout } from "./context.tsx";
-import { Failed, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
+import { Failed, learnKey, Loading, Offline, SoonTag, useAiSoon, useLearnConfig, useLearnData, useLearnQuery, useOnline, useProblem, useSubmissions, useTutor, waitingForNetwork } from "./data.tsx";
 import { useDifficultyHidden } from "./hidden-tags.ts";
 import { BookOpen, CodeXml, Database, icon, Lightbulb, Lock, Sparkles, Table2, Users } from "./icons.tsx";
 import { chosenCodeLang, type CodeLang } from "./code-language.ts";
@@ -25,7 +25,7 @@ import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
-import { draftOf, useTestWork } from "./test-work.ts";
+import { draftOf, submitKey, useTestWork, type TestWork } from "./test-work.ts";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
 import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
@@ -85,7 +85,8 @@ export const LW = {
   backToList: ["Back to list"],
   backToTest: ["Back to the test"],
   testOver: ["The test is over. Your code stays here to read; Run and Submit are closed."],
-  testLate: ["The test is over, so this did not reach it in time. What you submitted before counts."],
+  testLate: ["The test has already ended, so this answer was not taken. What you submitted before counts."],
+  testKept: ["The judge could not check this just now. Your answer came in in time and is kept: it is checked again on its own, and it counts."],
   problem: ["Problem"],
   code: ["Code"],
   answer: ["Answer"],
@@ -425,7 +426,8 @@ function Loaded({
   const tabs = useCodeTabs(site, draftOf(test, problem.slug));
   const value = tabs.value;
   const change = tabs.change;
-  const preferred = useCourseLang() ?? chosenCodeLang();
+  const course = useCourseLang();
+  const preferred = test?.lang ?? course ?? chosenCodeLang();
   // "Fail kyun? Poochho": Sahayak opens on the learner's last verdict, until its pane closes.
   const [why, setWhy] = useState(false);
   const open = { ...panes.open, ai };
@@ -1103,12 +1105,30 @@ function ProblemNote({ slug }: { readonly slug: string }) {
 
 type Shown = { readonly kind: "run"; readonly outcome: RunOutcome; readonly custom: boolean } | { readonly kind: "submit"; readonly verdict: Verdict };
 
-/** What a failed run or submit says: kept for later offline, the test over, the judge busy, or the shared error. */
-function trouble(error: unknown): Tri | null {
+/** The judge's own troubles (the API's 503s): the answer was not at fault. */
+const JUDGE_AWAY = ["judge_busy", "runner_unavailable", "tests_unavailable"];
+
+/** What a failed run or submit says: kept for later offline, the test over, the judge busy, or the shared error. `kept`: a stage test's answer, which the server keeps until it is judged. */
+function trouble(error: unknown, kept = false): Tri | null {
+  if (kept && error instanceof ApiError && JUDGE_AWAY.includes(error.code)) return LW.testKept;
   if (error instanceof ApiError && error.code === "test_over") return LW.testLate;
   if (error instanceof ApiError && error.code === "queued_offline") return LW.queued;
   if (error instanceof ApiError && (error.status === 503 || error.code === "runner_unavailable" || error.code === "judge_busy")) return LW.busy;
   return null;
+}
+
+/**
+ * A submit in a stage test: under a key the result finds it by, and after a refusal that says something of the test
+ * (ended in another window, the session over, an answer kept for later) the attempt is read again, so the page follows it.
+ */
+function useInTest(test: TestWork | null, slug: string) {
+  const { site } = useLearn();
+  const queryClient = useQueryClient();
+  if (test === null) return { submit: {}, run: {} };
+  const onError = (error: unknown) => {
+    if (error instanceof ApiError && (error.code === "test_over" || error.status === 401 || JUDGE_AWAY.includes(error.code))) void queryClient.invalidateQueries({ queryKey: learnKey(site, "stage-tests") });
+  };
+  return { submit: { mutationKey: submitKey(test.id, slug), onError }, run: { onError } };
 }
 
 function CodePane({
@@ -1157,7 +1177,9 @@ function CodePane({
   const resultRef = useRef<HTMLDivElement>(null);
   const write = (next: { language: string; source: string }) => onChange(JSON.stringify(next));
 
+  const inTest = useInTest(test, problem.slug);
   const run = useMutation({
+    ...inTest.run,
     mutationFn: () => (test?.calls(client) ?? client).run(problem.slug, language, source, picked === "custom" ? custom : undefined),
     onMutate: () => setTab("result"),
     onSuccess: (outcome) => {
@@ -1166,6 +1188,7 @@ function CodePane({
     },
   });
   const submit = useMutation({
+    ...inTest.submit,
     mutationFn: () => (test?.calls(client) ?? client).submit(problem.slug, source, language),
     onMutate: () => setTab("result"),
     onSuccess: async (verdict) => {
@@ -1206,7 +1229,7 @@ function CodePane({
     ["result", t(LW.result)],
     ["tests", ED.tests],
   ] as const;
-  const trouble_ = failed === null ? null : trouble(failed);
+  const trouble_ = failed === null ? null : trouble(failed, test !== null && submit.isError);
   return (
     <>
       <PaneHead onClose={onClose} closeLabel={fill(t(LW.hide), { pane: t(sql ? LW.query : LW.code) })}>
@@ -1568,14 +1591,16 @@ function AnswerPane({
   const id = useId();
   const q: CandidateQuestion = problem.question;
   const outcome = useRef<HTMLDivElement>(null);
+  const inTest = useInTest(test, problem.slug);
   const submit = useMutation({
+    ...inTest.submit,
     mutationFn: (answer: string) => (test?.calls(client) ?? client).submit(problem.slug, answer),
     onSuccess: async () => {
       outcome.current?.focus({ preventScroll: true });
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
     },
   });
-  const why = submit.isError ? trouble(submit.error) : null;
+  const why = submit.isError ? trouble(submit.error, test !== null) : null;
   return (
     <>
       <PaneHead onClose={onClose} closeLabel={fill(t(LW.hide), { pane: t(LW.answer) })}>

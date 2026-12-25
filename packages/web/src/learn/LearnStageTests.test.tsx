@@ -5,10 +5,11 @@ import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { leftWords, minutesWords, standingOf } from "./api-stage-tests.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
+import { safeNext } from "./data.tsx";
 import { serveLaunchCatalog, STAGES } from "./fixtures-courses.ts";
-import { ATTEMPT, NEXT_ATTEMPT, PASSED, stageTests, TEST_ROW, type StageTestServer } from "./fixtures-stage-tests.ts";
+import { ATTEMPT, MISSED, NEXT_ATTEMPT, PASSED, stageTests, TEST_ROW, type StageTestServer } from "./fixtures-stage-tests.ts";
 import { leaveDevice } from "./ide-desk.ts";
-import { howItStands } from "./LearnStageTests.tsx";
+import { howItStands, leftOnClock } from "./LearnStageTests.tsx";
 import { keepTest, keptTest } from "./test-work.ts";
 
 /**
@@ -49,6 +50,13 @@ const start = async () => {
   await screen.findByRole("heading", { level: 2, name: "3 problems" });
 };
 
+/** Started, with its first problem open. */
+const openSum = async () => {
+  await start();
+  await userEvent.click(screen.getByRole("link", { name: /Sum of the kept marks/ }));
+  await screen.findByRole("button", { name: "Submit" });
+};
+
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
@@ -70,14 +78,15 @@ describe("the words", () => {
   it("says times, standings and verdicts as a person would", () => {
     expect([45, 60, 90].map(minutesWords)).toEqual(["45 min", "1 h", "1 h 30 min"]);
     expect([34 * 60, 33 * 60 + 1, 59].map(leftWords)).toEqual(["34 min left", "34 min left", "under a minute left"]);
+    expect([0, 1, 2, 119, 120].map(leftOnClock)).toEqual(["Time is up; your result is on its way.", "There is 1 second left on the clock.", "There are 2 seconds left on the clock.", "There is 1 minute left on the clock.", "There are 2 minutes left on the clock."]);
     expect(standingOf(TEST_ROW).text).toBe("Not tried");
     const best = { attemptId: "a", solved: 5, total: 6, passed: true, finishedAt: "" };
     expect(standingOf({ attempts: 1, best }).text).toBe("Passed 5 of 6");
     expect(standingOf({ attempts: 2, best: { ...best, solved: 2, passed: false } }).text).toBe("Try again · best 2 of 6");
-    expect(howItStands({ status: "solved", tries: 2, verdict: "passed", solvedAfter: 540 })).toBe("Solved after 9 min · 2 tries");
-    expect(howItStands({ status: "attempted", tries: 1, verdict: "time_limit", solvedAfter: null })).toBe("Time limit exceeded · 1 try");
-    expect(howItStands({ status: "attempted", tries: 1, verdict: "constructor", solvedAfter: null })).toBe("Not accepted · 1 try");
-    expect(howItStands({ status: null, tries: 0, verdict: null, solvedAfter: null })).toBe("Not tried");
+    expect(howItStands({ status: "solved", tries: 2, verdict: "passed", solvedAfter: 540, checking: false })).toBe("Solved after 9 min · 2 tries");
+    expect(howItStands({ status: "attempted", tries: 1, verdict: "time_limit", solvedAfter: null, checking: false })).toBe("Time limit exceeded · 1 try");
+    expect(howItStands({ status: "attempted", tries: 1, verdict: "constructor", solvedAfter: null, checking: false })).toBe("Not accepted · 1 try");
+    expect(howItStands({ status: null, tries: 0, verdict: null, solvedAfter: null, checking: false })).toBe("Not tried");
   });
 
   it("keeps the running test on this device, and forgets it a day after its end or when the learner leaves", () => {
@@ -114,6 +123,21 @@ describe("the ways in", () => {
     expect(path()).toBe("/stage-tests/s0-first");
   });
 
+  it.each([
+    ["track-cpp", "cpp"],
+    ["track-java", "java"],
+  ])("opens its problems in the language of the course it was opened from: %s", async (id, lang) => {
+    course();
+    at(`/course/${id}`);
+    renderLearn(SITE, { launch: true, features: ["stageTests"] });
+    const row = await screen.findByRole("link", { name: /First programs, on the clock/ });
+    expect(row).toHaveAttribute("href", `/practice/demo/stage-tests/s0-first?course=${id}`);
+    await userEvent.click(row);
+    await openSum();
+    expect(screen.getByRole("combobox", { name: "Language" })).toHaveValue(lang);
+    expect(safeNext(`stage-tests/s0-first?course=${id}`)).toBe(`stage-tests/s0-first?course=${id}`);
+  });
+
   it("is linked from Practice on a site that has tests, and only there", async () => {
     api.routes["GET /practice/demo/problems"] = () => ({ body: { problems: [] } });
     api.routes["GET /practice/demo/tracks"] = () => ({ body: { tracks: [] } });
@@ -142,7 +166,7 @@ describe("before the clock starts", () => {
     const { container } = renderLearn();
     await heading("First programs, on the clock");
     const main = screen.getByRole("main");
-    for (const words of ["45 min", "2 of 3", "cannot be paused", "Hints, editorials, notes, discussion and Sahayak are closed", "the retake has other problems"]) expect(main).toHaveTextContent(words);
+    for (const words of ["45 min", "2 of 3", "cannot be paused", "Only what you submit counts", "Hints, editorials, notes, discussion and Sahayak are closed", "the retake has other problems"]) expect(main).toHaveTextContent(words);
     await waitFor(() => expect(document.title).toBe("First programs, on the clock · Parikshaa Learn"));
     expect(ASKED(api, "POST")).toEqual([]);
     expect(await violations(container)).toEqual([]);
@@ -272,14 +296,125 @@ describe("a test under way", () => {
     expect(document.body.textContent).not.toContain("the last try's answer");
   });
 
-  it("says that a submission came too late, and goes to the result", async () => {
+  it("goes to the result when the test was ended in another window, and says the answer was not taken", async () => {
     renderLearn();
-    await start();
-    await userEvent.click(screen.getByRole("link", { name: /Sum of the kept marks/ }));
-    const submit = await screen.findByRole("button", { name: "Submit" });
-    api.routes[`POST /practice/demo/stage-tests/attempts/${ATTEMPT}/problems/kept-sum/submit`] = () => ({ status: 409, body: { error: "test_over" } });
-    await userEvent.click(submit);
-    expect(await screen.findByText(/did not reach it in time/)).toBeInTheDocument();
+    await openSum();
+    await api.routes[`POST /practice/demo/stage-tests/attempts/${ATTEMPT}/finish`]!(new URL("http://localhost"));
+    await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await heading("Not passed yet");
+    expect(path()).toBe(`/stage-tests/attempts/${ATTEMPT}`);
+    expect(screen.getByText(/Your last answer to/)).toHaveTextContent("Your last answer to Sum of the kept marks came after the test had ended, so it was not taken.");
+  });
+
+  it.each([
+    ["the attempt", "", ""],
+    ["a problem of it", "/kept-sum", "%2Fkept-sum"],
+    ["an editorial", "/kept-sum/editorial", "%2Fkept-sum%2Feditorial"],
+  ])("asks a signed-out learner to sign in and to come back: %s", async (_name, below, next) => {
+    localStorage.removeItem(SESSION);
+    at(`/stage-tests/attempts/${ATTEMPT}${below}`);
+    renderLearn();
+    expect(await screen.findByText("Sign in to go on with your test")).toBeInTheDocument();
+    const main = screen.getByText("Sign in to go on with your test").closest(".ln-stack") as HTMLElement;
+    expect(within(main).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", `/practice/demo/signin?next=stage-tests%2Fattempts%2F${ATTEMPT}${next}`);
+    expect(safeNext(`stage-tests/attempts/${ATTEMPT}${below}`)).toBe(`stage-tests/attempts/${ATTEMPT}${below}`);
+  });
+
+  it("asks to sign in again when the session ends in the middle of a test, and keeps the draft", async () => {
+    renderLearn();
+    await openSum();
+    const draft = `parikshaa.practice.${SITE}.draft.test-${ATTEMPT}.kept-sum`;
+    localStorage.setItem(draft, JSON.stringify({ language: "cpp", source: "half of it" }));
+    const gone = () => ({ status: 401, body: { error: "unauthorized" } });
+    api.routes[`POST /practice/demo/stage-tests/attempts/${ATTEMPT}/problems/kept-sum/submit`] = gone;
+    api.routes[`GET /practice/demo/stage-tests/attempts/${ATTEMPT}`] = gone;
+    await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByText("Sign in to go on with your test")).toBeInTheDocument();
+    expect(localStorage.getItem(draft)).toContain("half of it");
+  });
+
+  it("tells a learner that only submitted code counts: which is not yet, and in the last minute", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { unmount } = renderLearn();
+    await user.click(await screen.findByRole("button", { name: /Start the test/ }));
+    await screen.findByRole("heading", { level: 2, name: "3 problems" });
+    expect(screen.queryByText(/Typed but not submitted/)).toBeNull();
+    unmount();
+    localStorage.setItem(`parikshaa.practice.${SITE}.draft.test-${ATTEMPT}.kept-sum`, JSON.stringify({ language: "cpp", source: "int main() {}" }));
+    localStorage.setItem(`parikshaa.practice.${SITE}.draft.test-${ATTEMPT}.kept-gate`, "  ");
+    renderLearn();
+    expect(await screen.findByText(/Typed but not submitted/)).toHaveTextContent("Typed but not submitted, so not counted: Sum of the kept marks.");
+    await user.click(screen.getByRole("button", { name: "Finish test" }));
+    const dialog = screen.getByRole("dialog", { name: "Finish the test?" });
+    expect(dialog).toHaveTextContent("Typed but not submitted, so not counted: Sum of the kept marks.");
+    act(() => vi.advanceTimersByTime(44 * 60_000 + 40_000));
+    expect(dialog).toHaveTextContent(/There are \d+ seconds left on the clock\./);
+    await user.click(within(dialog).getByRole("button", { name: "Keep working" }));
+    await user.click(screen.getByRole("link", { name: /Sum of the kept marks/ }));
+    expect(await screen.findByRole("region", { name: "Your stage test" })).toHaveTextContent("Submit now: only submitted code counts.");
+  });
+
+  it("goes to the result after a sleep past the end, when no timer fired meanwhile", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderLearn();
+    await user.click(await screen.findByRole("button", { name: /Start the test/ }));
+    await user.click(await screen.findByRole("link", { name: /Sum of the kept marks/ }));
+    await screen.findByRole("button", { name: "Submit" });
+    vi.setSystemTime(Date.now() + 60 * 60_000);
+    await act(() => vi.advanceTimersByTimeAsync(3_000));
+    await heading("Not passed yet");
+  });
+
+  it("says that an answer sent before the end is still being checked, then what came of it", async () => {
+    renderLearn();
+    await openSum();
+    let judged = () => undefined as void;
+    api.routes[`POST /practice/demo/stage-tests/attempts/${ATTEMPT}/problems/kept-sum/submit`] = () =>
+      new Promise((done) => {
+        judged = () => {
+          const over = server.attempts[ATTEMPT]!;
+          server.attempts[ATTEMPT] = { ...over, result: { ...over.result!, solved: 2, passed: true, repair: [] }, problems: over.problems.map((p) => (p.slug === "kept-sum" ? { ...p, status: "solved" as const, tries: 1, verdict: "passed", solvedAfter: 2690 } : p)) };
+          done({ body: { status: "passed", passed: 2, total: 2, compileOutput: null, timeMs: 5, memoryKb: 100, cases: [], submissionId: "t1", firstSolve: true } });
+        };
+      }) as never;
+    await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await api.routes[`POST /practice/demo/stage-tests/attempts/${ATTEMPT}/finish`]!(new URL("http://localhost"));
+    act(() => void window.dispatchEvent(new Event("focus")));
+    await heading("Not passed yet");
+    expect(screen.getByText(/is still being checked/)).toHaveTextContent("Your last answer to Sum of the kept marks is still being checked; this result may change.");
+    judged();
+    await heading("You passed");
+    expect(await screen.findByText(/Your last answer is checked/)).toHaveTextContent("you solved 2 of 3, and you passed.");
+  });
+
+  it("reads on while the server still checks an answer, also after a reload", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderLearn();
+    await user.click(await screen.findByRole("button", { name: /Start the test/ }));
+    await screen.findByRole("heading", { level: 2, name: "3 problems" });
+    const put = (checking: boolean) => {
+      const a = server.attempts[ATTEMPT]!;
+      server.attempts[ATTEMPT] = { ...a, problems: a.problems.map((p) => (p.slug === "kept-sum" ? { ...p, status: "attempted" as const, tries: 1, verdict: checking ? null : "wrong_answer", checking } : p)) };
+    };
+    put(true);
+    await user.click(screen.getByRole("button", { name: "Finish test" }));
+    await user.click(screen.getByRole("button", { name: "Finish now" }));
+    expect(await screen.findByText(/is still being checked/)).toBeInTheDocument();
+    expect(screen.getByText(/Being checked · 1 try/)).toBeInTheDocument();
+    put(false);
+    await act(() => vi.advanceTimersByTimeAsync(6_000));
+    expect(await screen.findByText(/Your last answer is checked/)).toHaveTextContent("you solved 1 of 3, not enough to pass yet.");
+  });
+
+  it("says that an answer the judge turned away is kept", async () => {
+    renderLearn();
+    await openSum();
+    api.routes[`POST /practice/demo/stage-tests/attempts/${ATTEMPT}/problems/kept-sum/submit`] = () => ({ status: 503, body: { error: "judge_busy" } });
+    await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByText(/is kept: it is checked again on its own/)).toBeInTheDocument();
   });
 
   it("asks before it finishes, then shows the result", async () => {
@@ -395,6 +530,49 @@ describe("the result", () => {
     expect(screen.queryByRole("button", { name: /Ask about this editorial/ })).toBeNull();
     expect(await violations(container)).toEqual([]);
     expect(ASKED(api).filter((p) => p.startsWith("/problems/"))).toEqual([]);
+  });
+
+  it("says that a stage is theirs only once every test of it is passed", async () => {
+    server = stageTests(api, { result: PASSED });
+    const more = { ...TEST_ROW, id: "s0-second", title: "The second one" };
+    const list = api.routes["GET /practice/demo/stage-tests"]!;
+    let second = more;
+    api.routes["GET /practice/demo/stage-tests"] = async (url) => {
+      const body = (await list(url)).body as { stages: { stageTests: object[] }[] };
+      return { body: { ...body, stages: [{ ...body.stages[0]!, stageTests: [...body.stages[0]!.stageTests, second] }] } };
+    };
+    const { unmount } = renderLearn();
+    await finish();
+    expect(await screen.findByText(/1 more test in this stage to pass before it is yours\./)).toBeInTheDocument();
+    expect(screen.queryByText(/This stage is yours/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Next: The second one" })).toHaveAttribute("href", "/practice/demo/stage-tests/s0-second");
+    unmount();
+    second = { ...more, passed: true };
+    renderLearn();
+    expect(await screen.findByText(/This stage is yours\./)).toBeInTheDocument();
+  });
+
+  it("points to nothing below that is not there, and to no retake of a test taken down", async () => {
+    server = stageTests(api, { result: { ...MISSED, repair: [] } });
+    const { unmount } = renderLearn();
+    await finish();
+    expect(screen.getByRole("main")).toHaveTextContent("Nothing is locked: read the editorials below, then try again.");
+    expect(screen.getByRole("heading", { level: 2, name: "Before you try again" })).toBeInTheDocument();
+    unmount();
+    api.routes["GET /practice/demo/stage-tests"] = () => ({ body: { stages: [], running: null } });
+    renderLearn();
+    await heading("Not passed yet");
+    await waitFor(() => expect(screen.queryByRole("link", { name: /Retake|Take it again/ })).toBeNull());
+  });
+
+  it("does not call a set new that comes round again", async () => {
+    server.row = { ...TEST_ROW, attempts: 3, best: { attemptId: "a", solved: 1, total: 3, passed: false, finishedAt: "" }, last: { attemptId: "a", solved: 1, total: 3, passed: false, finishedAt: "" } };
+    renderLearn();
+    await heading("First programs, on the clock");
+    const main = screen.getByRole("main");
+    expect(within(main).getByText("problems")).toBeInTheDocument();
+    expect(main).toHaveTextContent("this try has problems you have met before");
+    expect(main).not.toHaveTextContent(/new problems|from the first/);
   });
 
   it("says a pass, with nothing to repair", async () => {

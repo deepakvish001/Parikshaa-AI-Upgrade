@@ -15,11 +15,11 @@ import "./stage-test-parts.css";
  */
 
 /** A test, as one line: its name, how long, how many problems and to pass, and how the learner stands. The whole of it goes to its page. */
-export function TestRow({ row, running }: { readonly row: StageTestRow; readonly running: Ahead<StageTestRunning> | null }) {
+export function TestRow({ row, running, course }: { readonly row: StageTestRow; readonly running: Ahead<StageTestRunning> | null; /** The course it is opened from: its problems open in that one's code language. */ readonly course?: string }) {
   const mine = running?.testId === row.id ? running : null;
   const standing = standingOf(row);
   return (
-    <ScreenLink to={mine === null ? testPath(row.id) : attemptPath(mine.attemptId)} className={`lst-row${mine === null ? "" : " lst-is-on"}`}>
+    <ScreenLink to={mine === null ? testPath(row.id, course) : attemptPath(mine.attemptId)} className={`lst-row${mine === null ? "" : " lst-is-on"}`}>
       <span className="lst-row-ic" aria-hidden="true">
         <Timer />
       </span>
@@ -43,7 +43,7 @@ function Running({ running }: { readonly running: Ahead<StageTestRunning> }) {
 }
 
 /** At a stage's end on a course's page: its tests. */
-export function StageTestRows({ track, stage }: { readonly track: string; readonly stage: string }) {
+export function StageTestRows({ track, stage, course }: { readonly track: string; readonly stage: string; readonly course: string }) {
   const list = useStageTests().data;
   const rows = list?.stages.filter((s) => s.track === track && s.stage === stage).flatMap((s) => s.stageTests) ?? [];
   if (list === undefined || rows.length === 0) return null;
@@ -53,7 +53,7 @@ export function StageTestRows({ track, stage }: { readonly track: string; readon
       <ul className="lst-rows">
         {rows.map((row) => (
           <li key={row.id}>
-            <TestRow row={row} running={list.running} />
+            <TestRow row={row} running={list.running} course={course} />
           </li>
         ))}
       </ul>

@@ -186,7 +186,7 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
           ))}
           {tests ? (
             <Suspense fallback={null}>
-              <StageTestRows track={track} stage={stage.stage.id} />
+              <StageTestRows track={track} stage={stage.stage.id} course={at} />
             </Suspense>
           ) : null}
         </div>

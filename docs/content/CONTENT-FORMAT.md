@@ -384,8 +384,12 @@ Learn's lock uses the site's Plus setting until P38).
   otherwise; the offline validator, which cannot see the site, warns. A checkpoint's questions are `reserved: true`
   (§4, §6). Publishing writes each test to the site (`prep_checkpoints`) once its track and every problem of its sets
   are live and reserved, over the one with its `id` (a second import changes only what changed); one that lacks any is
-  left out whole, with a warning in the publish answer and the import's report. A test dropped from a manifest stays on
-  the site. Learners take it as a stage test (§12).
+  left out whole, with a warning in the publish answer and the import's report (its earlier version then stays, unless
+  a problem of that lost its flag: such a test cannot be started until each is reserved again). A manifest with
+  `checkpoints` (an empty list too) has all the tests of its own `modules`: one the site has there that it does not
+  name is closed (reported; its attempts and results stay), another module's never. Leave the field out to say nothing
+  of tests. An older upload published late does not write over a newer one's tests. Learners take it as a stage test
+  (§12).
 
 One bundle should hold one batch of one type (20–50 items): small enough to review in a sitting, large enough to be
 worth an upload. The DSA + CP curriculum is the exception: one bundle per stage, lessons and problems together
