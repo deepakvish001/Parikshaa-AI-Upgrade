@@ -1,0 +1,695 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-turning-signboards-first-same-view",
+  "version": 1,
+  "title": "When do the two turning signboards match?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2010,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing",
+      "number-theory"
+    ],
+    "patterns": [
+      "circular-window-hash",
+      "group-by-hash",
+      "modular-meeting-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own market signboard story with our own tests; rolling hashes of circular windows and solving two remainders are classic tools.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `w`. The second line has the ring `a`, the third the ring `b`.",
+  "output_format": "Print one integer: the first matching second, or `-1`.",
+  "constraints": "- `1 ≤ n, m ≤ 2·10^5`\n- `1 ≤ w ≤ min(n, m)`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "a",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "b",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is no empty case; if the windows never match, print -1.",
+    "no_answer": "Print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-round.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the first few rounds, max(n, m) seconds, though the first match can be near n times m."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-start-of-the-group.py"
+      },
+      "expect": "WA",
+      "why": "Takes the first key of the group and not the next one at or after the current key."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-time-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Computes the answer in int, which overflows when the rings are long."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hashes-wrap-at-64-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Hashes modulo 2^64, where a Thue-Morse window and its complement collide for every odd base."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-second.py"
+      },
+      "expect": "TLE",
+      "why": "Steps through the seconds one by one, and there can be 4·10^10 of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4 2\nabc\ncabb\n",
+          "expected": "7\n",
+          "explanation": "At second 7 the first window starts at position 1 and reads `bc`. The second starts at position 3 and also reads `bc`. No earlier second matches."
+        },
+        {
+          "input": "4 6 2\nabab\nbababa\n",
+          "expected": "-1\n",
+          "explanation": "Both starts always have the same parity, and at equal parity the two rings show different pairs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\na\na\n",
+          "note": "one letter each, same"
+        },
+        {
+          "input": "1 1 1\na\nb\n",
+          "note": "one letter each, different"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5 2\nab\nabaab\n",
+          "note": "window as long as the shorter ring"
+        },
+        {
+          "input": "4 4 4\nnews\nnews\n",
+          "note": "match at second 0"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 7 2\naaaab\naaaaaab\n",
+          "note": "the match is after both rings have turned"
+        },
+        {
+          "input": "4 4 2\nabcd\nbcda\n",
+          "note": "equal rings shifted by one never match"
+        },
+        {
+          "input": "6 4 1\nxaaaaa\naxaa\n",
+          "note": "a shared factor blocks the only letter pair"
+        },
+        {
+          "input": "5 3 3\ncdeab\nabc\n",
+          "note": "the window wraps round"
+        },
+        {
+          "input": "4 9 1\nbbba\naaaaaaaaa\n",
+          "note": "many equal windows in the second ring"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 10 1\naaaaaaaab\naaaaaaaaab\n",
+          "note": "the answer is the last second before the rings repeat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          6
+        ],
+        [
+          2,
+          "small",
+          8
+        ],
+        [
+          3,
+          "small",
+          10
+        ],
+        [
+          4,
+          "small",
+          12
+        ],
+        [
+          5,
+          "small",
+          15
+        ],
+        [
+          6,
+          "small",
+          20
+        ],
+        [
+          7,
+          "shared",
+          0
+        ],
+        [
+          8,
+          "shared",
+          0
+        ],
+        [
+          9,
+          "shared",
+          0
+        ],
+        [
+          10,
+          "shared",
+          0
+        ],
+        [
+          11,
+          "shared",
+          0
+        ],
+        [
+          12,
+          "coprime",
+          6
+        ],
+        [
+          13,
+          "coprime",
+          9
+        ],
+        [
+          14,
+          "coprime",
+          12
+        ],
+        [
+          15,
+          "coprime",
+          20
+        ],
+        [
+          16,
+          "late",
+          8
+        ],
+        [
+          17,
+          "late",
+          12
+        ],
+        [
+          18,
+          "late",
+          16
+        ],
+        [
+          19,
+          "late",
+          20
+        ],
+        [
+          20,
+          "small",
+          5
+        ],
+        [
+          21,
+          "small",
+          4
+        ],
+        [
+          22,
+          "small",
+          30
+        ],
+        [
+          23,
+          "shared",
+          0
+        ],
+        [
+          24,
+          "coprime",
+          30
+        ],
+        [
+          25,
+          "late",
+          30
+        ],
+        [
+          26,
+          "small",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "random",
+          20
+        ],
+        [
+          42,
+          "random",
+          17
+        ],
+        [
+          43,
+          "random",
+          12
+        ],
+        [
+          44,
+          "random",
+          100
+        ],
+        [
+          45,
+          "far",
+          199000
+        ],
+        [
+          46,
+          "far",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "far",
+          199998
+        ],
+        [
+          52,
+          "never",
+          100000
+        ],
+        [
+          53,
+          "never",
+          2
+        ],
+        [
+          54,
+          "parity",
+          50000
+        ],
+        [
+          55,
+          "coprimenever",
+          199999
+        ],
+        [
+          56,
+          "thue",
+          4096
+        ],
+        [
+          57,
+          "thue",
+          131072
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the starts `i = t mod n` and `j = t mod m` matter, and the windows at these starts must have equal hashes.",
+    "A time with `t mod n = i` and `t mod m = j` exists only when `i` and `j` leave the same remainder by `gcd(n, m)`.",
+    "Writing `t = i + n·k` turns it into one remainder for `k`. Among the good `j`, you need the one reached first: sort their keys and binary search."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(lcm(n, m) · w)",
+      "space": "O(n + m)",
+      "summary": "Try every second up to the point where both rings are back at the start."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Hash all circular windows, group the second ring's starts by hash and by remainder mod the gcd, and for each first start take the nearest key."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-turning-signboards-first-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each start of the first ring with a matching window gives one time, and the smallest one is kept.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "u",
+          "k",
+          "t",
+          "best",
+          "found"
+        ],
+        "steps": {
+          "near": {
+            "caption": "The window at start {i} also appears in the second ring. Its key is {u}; take the next key in {found}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'u'"
+            }
+          },
+          "better": {
+            "caption": "That pair first meets at second {best}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "found",
+            "layer": "array",
+            "label": "keys of the matching starts of the second ring",
+            "value": "found"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "u",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "First time t when window t mod n of one ring equals window t mod m of another?",
+    "back": "Group starts by window hash and by start mod g = gcd(n, m). t = i + n·k with k = (key(j) - key(i)) mod m/g, key(x) = (x div g)·inv(n/g). Take the next key with binary search."
+  },
+  "related": [
+    "upside-down-plate-largest-square",
+    "two-typing-runs-with-backspace"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do ghoomte signboards kab ek jaise dikhenge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `w` hain. Doosri line me ring `a`, teesri me ring `b` hai.",
+      "output_format": "Ek integer print karo: pehla match wala second, ya `-1`.",
+      "constraints": "- `1 ≤ n, m ≤ 2·10^5`\n- `1 ≤ w ≤ min(n, m)`",
+      "statement_rules": {
+        "output_when_empty": "Khaali case nahi hota; windows kabhi match na hon to -1 print karo.",
+        "no_answer": "-1 print karo."
+      },
+      "hints": [
+        "Sirf starts `i = t mod n` aur `j = t mod m` matter karte hain, aur in starts wali windows ke hash barabar hone chahiye.",
+        "`t mod n = i` aur `t mod m = j` wala time tabhi hota hai jab `i` aur `j` ka `gcd(n, m)` se remainder same ho.",
+        "`t = i + n·k` likho to `k` ke liye ek hi remainder banta hai. Sahi `j` me se jo sabse pehle aaye wo chahiye: unki keys sort karke binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har second try karo jab tak dono rings wapas shuru par na aa jayein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari circular windows ka hash lo, doosri ring ke starts ko hash aur gcd ke remainder se group karo, aur har pehle start ke liye sabse paas wali key lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 7 par pehli window position 1 se `bc` padhti hai. Doosri position 3 se, aur wo bhi `bc` padhti hai. Isse pehle koi second match nahi karta."
+            },
+            {
+              "explanation": "Dono starts ki parity hamesha same rehti hai, aur same parity par rings alag jodiyan dikhati hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-turning-signboards-first-s-run",
+          "alt": "Pehla sample. Pehli ring ke har matching start se ek time milta hai, aur sabse chhota rakha jata hai.",
+          "data": {
+            "steps": {
+              "near": {
+                "caption": "Start {i} wali window doosri ring me bhi hai. Iski key {u} hai; {found} me agli key lo."
+              },
+              "better": {
+                "caption": "Ye jodi pehli baar second {best} par milti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pehla time t jab ek ring ki window t mod n doosri ki window t mod m ke barabar ho?",
+        "back": "Starts ko window hash aur start mod g = gcd(n, m) se group karo. t = i + n·k, k = (key(j) - key(i)) mod m/g, key(x) = (x div g)·inv(n/g). Agli key binary search se lo."
+      }
+    }
+  }
+}
