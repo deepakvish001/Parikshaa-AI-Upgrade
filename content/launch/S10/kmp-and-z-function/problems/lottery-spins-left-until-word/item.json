@@ -1,0 +1,777 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lottery-spins-left-until-word",
+  "version": 1,
+  "title": "How many more spins until the lucky word",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "strings",
+      "math",
+      "probability"
+    ],
+    "patterns": [
+      "prefix-function",
+      "border-chain",
+      "expected-value"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a letter drum at a village lottery, with our own numbers and tests; the classic idea is the expected waiting time of a word through its borders.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `k`. The second line has `w`. The third line has `h`, or `-` if the board is empty.",
+  "output_format": "Print the expected number of further spins modulo `1000000007`.",
+  "constraints": "- `1 ≤ k ≤ 26`\n- `1 ≤ |w| ≤ 10^5`, `0 ≤ |h| ≤ 10^5`\n- `w` and `h` use only the first `k` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 26
+    },
+    {
+      "name": "w",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "h",
+      "type": "string",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If w already appears in h, print 0. An empty board is written as -."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-border-only.py"
+      },
+      "expect": "WA",
+      "why": "Adds only the word and its longest border, not the whole chain of borders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-game-never-stops.py"
+      },
+      "expect": "WA",
+      "why": "Keeps reading the board after the word has appeared, so a finished game is counted as still running."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts two remainders without adding the modulus, so the printed value can be negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-fall-back-on-the-board.py"
+      },
+      "expect": "WA",
+      "why": "Falls back only once while reading the board, so the matched length can be wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-length-at-every-spin.py"
+      },
+      "expect": "TLE",
+      "why": "Finds the matched length after each letter of the board by trying every length, which is quadratic or worse."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\naba\nab\n",
+          "expected": "6\n",
+          "explanation": "From an empty board the answer would be 8 + 2 = 10, for `aba` and its border `a`. The board already ends with `ab`, worth 4. So 10 - 4 = 6."
+        },
+        {
+          "input": "26\naa\n-\n",
+          "expected": "702\n",
+          "explanation": "The word `aa` has the border `a`, so the answer is 26² + 26."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n-\n",
+          "note": "one letter drum, empty board"
+        },
+        {
+          "input": "3\nb\nabc\n",
+          "note": "one letter word already on the board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\naaaaa\naa\n",
+          "note": "one letter drum, part of the word seen"
+        },
+        {
+          "input": "2\nbbbb\nabababababab\n",
+          "note": "board longer than a word it lacks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\naab\nabaabbab\n",
+          "note": "the word appears in the middle of the board"
+        },
+        {
+          "input": "3\naabaaac\naabaaab\n",
+          "note": "the matched length needs several fall-backs"
+        },
+        {
+          "input": "2\nabababb\nababab\n",
+          "note": "the board ends with the longest opening short of the word"
+        },
+        {
+          "input": "3\naaab\naac\n",
+          "note": "a mismatch that needs two falls to reach zero"
+        },
+        {
+          "input": "26\nabcd\nabcabc\n",
+          "note": "no borders at all"
+        },
+        {
+          "input": "26\nabcdefghijklmnop\nabcdefg\n",
+          "note": "a huge value wraps the modulus"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nab\nab\n",
+          "note": "answer zero because the game is over"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          3,
+          "same"
+        ],
+        [
+          2,
+          1,
+          8,
+          10,
+          "same"
+        ],
+        [
+          3,
+          2,
+          3,
+          0,
+          "random"
+        ],
+        [
+          4,
+          2,
+          4,
+          4,
+          "random"
+        ],
+        [
+          5,
+          2,
+          6,
+          6,
+          "random"
+        ],
+        [
+          6,
+          2,
+          8,
+          10,
+          "random"
+        ],
+        [
+          7,
+          3,
+          4,
+          6,
+          "random"
+        ],
+        [
+          8,
+          3,
+          6,
+          12,
+          "random"
+        ],
+        [
+          9,
+          2,
+          5,
+          8,
+          "prefix"
+        ],
+        [
+          10,
+          2,
+          8,
+          12,
+          "prefix"
+        ],
+        [
+          11,
+          3,
+          7,
+          12,
+          "prefix"
+        ],
+        [
+          12,
+          2,
+          10,
+          15,
+          "prefix"
+        ],
+        [
+          13,
+          2,
+          6,
+          9,
+          "period"
+        ],
+        [
+          14,
+          2,
+          9,
+          14,
+          "period"
+        ],
+        [
+          15,
+          2,
+          12,
+          20,
+          "period"
+        ],
+        [
+          16,
+          2,
+          15,
+          30,
+          "period"
+        ],
+        [
+          17,
+          3,
+          7,
+          7,
+          "nested"
+        ],
+        [
+          18,
+          3,
+          15,
+          15,
+          "nested"
+        ],
+        [
+          19,
+          4,
+          9,
+          9,
+          "nested"
+        ],
+        [
+          20,
+          2,
+          4,
+          12,
+          "done"
+        ],
+        [
+          21,
+          3,
+          3,
+          9,
+          "done"
+        ],
+        [
+          22,
+          26,
+          6,
+          6,
+          "prefix"
+        ],
+        [
+          23,
+          26,
+          9,
+          9,
+          "prefix"
+        ],
+        [
+          24,
+          2,
+          8,
+          8,
+          "late"
+        ],
+        [
+          25,
+          5,
+          7,
+          0,
+          "random"
+        ],
+        [
+          26,
+          2,
+          20,
+          25,
+          "period"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          26,
+          100000,
+          100000,
+          "prefix"
+        ],
+        [
+          42,
+          2,
+          100000,
+          100000,
+          "period"
+        ],
+        [
+          43,
+          3,
+          100000,
+          100000,
+          "nested"
+        ],
+        [
+          44,
+          26,
+          50000,
+          100000,
+          "random"
+        ],
+        [
+          45,
+          2,
+          20,
+          100000,
+          "prefix"
+        ],
+        [
+          46,
+          26,
+          99991,
+          77777,
+          "nested"
+        ],
+        [
+          47,
+          2,
+          100000,
+          0,
+          "period"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2,
+          100000,
+          100000,
+          "late"
+        ],
+        [
+          52,
+          26,
+          100000,
+          100000,
+          "same"
+        ],
+        [
+          53,
+          2,
+          50000,
+          100000,
+          "late"
+        ],
+        [
+          54,
+          2,
+          100000,
+          100000,
+          "same"
+        ],
+        [
+          55,
+          1,
+          100000,
+          100000,
+          "same"
+        ],
+        [
+          56,
+          26,
+          100000,
+          60000,
+          "late"
+        ],
+        [
+          57,
+          3,
+          100000,
+          100000,
+          "late"
+        ],
+        [
+          58,
+          26,
+          100000,
+          99999,
+          "nested"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "From the board, only one thing matters: how long an opening of w the board ends with.",
+    "Think of a new gambler joining at every spin, who bets on w and multiplies the stake by k for each right letter. The game is fair, so spins equal money paid in.",
+    "From an empty board the answer is the sum of k^L over L = |w| and all its borders. The gamblers already in play after h give the same sum over the matched length and its borders: subtract it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m³)",
+      "space": "O(m²)",
+      "summary": "Make one unknown for every matched length, write how one spin moves between them, and solve the equations."
+    },
+    {
+      "name": "optimal",
+      "time": "O(|w| + |h|)",
+      "space": "O(|w|)",
+      "summary": "Match h against w to get the matched length j, add k^L along the border chain of every length, and print the value of the whole word minus the value of j."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lottery-spins-left-until-word-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The board gives a matched length of 2, then a value is built for each length of the word.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "ch",
+          "j",
+          "x",
+          "k",
+          "power",
+          "pi",
+          "value"
+        ],
+        "steps": {
+          "read": {
+            "caption": "Board letter {ch}: the board now ends with an opening of length {j}.",
+            "focus": {
+              "layer": "pi",
+              "at": "j"
+            }
+          },
+          "chain": {
+            "caption": "Length {x}: {power} plus the value of its border {pi[x]} gives {value[x]}.",
+            "focus": {
+              "layer": "pi",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the value of the whole word minus the value of the opening on the board."
+        },
+        "view": [
+          {
+            "id": "pi",
+            "layer": "array",
+            "label": "border length of each opening of w",
+            "value": "pi"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How long, on average, until random letters from k show the word w, given that the text already ends with j matched letters?",
+    "back": "Let V(x) be the sum of k^L over x and all its borders: V(x) = k^x + V(pi[x]). The answer is V(|w|) - V(j)."
+  },
+  "related": [
+    "stretch-product-queries-mod",
+    "lucky-word-squared-prize-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lucky word tak aur kitne spin",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `k` hai. Doosri me `w`. Teesri me `h`, ya board khaali ho to `-`.",
+      "output_format": "Aur lagne wale spins ki expected value modulo `1000000007` print karo.",
+      "constraints": "- `1 ≤ k ≤ 26`\n- `1 ≤ |w| ≤ 10^5`, `0 ≤ |h| ≤ 10^5`\n- `w` aur `h` me sirf pehle `k` lowercase letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar w pehle se h me hai to 0 print karo. Khaali board - likha jaata hai."
+      },
+      "hints": [
+        "Board se sirf ek baat maayne rakhti hai: wo w ki kitni lambi opening par khatam hota hai.",
+        "Socho har spin par ek naya juari aata hai, w par daav lagata hai, aur har sahi letter par rakam k guna hoti hai. Khel fair hai, to spins ki ginti lagaye gaye paison ke barabar hai.",
+        "Khaali board se jawab L = |w| aur uske saare borders par k^L ka jod hai. h ke baad jo juari khel me hain, wo matched lambai aur uske borders ka yahi jod dete hain: use ghata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har matched lambai ke liye ek unknown lo, ek spin se kahan jaate hain likho, aur equations solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "h ko w se match karke lambai j nikaalo, har lambai ki border chain par k^L jodte chalo, aur poore word ki value me se j ki value ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Khaali board se jawab 8 + 2 = 10 hota, `aba` aur uske border `a` ke liye. Board pehle se `ab` par khatam hai, jiski value 4 hai. To 10 - 4 = 6."
+            },
+            {
+              "explanation": "Word `aa` ka border `a` hai, to jawab 26² + 26 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lottery-spins-left-until-word-run",
+          "alt": "Pehla sample. Board se matched lambai 2 milti hai, phir word ki har lambai ki value banti hai.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "Board ka letter {ch}: ab board lambai {j} ki opening par khatam hota hai."
+              },
+              "chain": {
+                "caption": "Lambai {x}: {power} me border {pi[x]} ki value jodkar {value[x]} milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poore word ki value me se board wali opening ki value ghatayi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k letters se random text me word w aane tak ausat kitna waqt, jab text ke ant me j letters match hain?",
+        "back": "V(x) = x aur uske saare borders par k^L ka jod: V(x) = k^x + V(pi[x]). Jawab V(|w|) - V(j)."
+      }
+    }
+  }
+}

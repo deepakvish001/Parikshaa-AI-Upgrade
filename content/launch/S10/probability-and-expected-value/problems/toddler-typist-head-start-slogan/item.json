@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "toddler-typist-head-start-slogan",
+  "version": 1,
+  "title": "The slogan the toddler may still type",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "probability",
+      "strings"
+    ],
+    "patterns": [
+      "expected-waiting-time",
+      "kmp-failure-links",
+      "martingale",
+      "modular-inverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a child at a typist's keyboard; the classic idea is the expected waiting time of a word in random letters, asked from a head start and with unequal keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 513
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `k`. The second line has the `k` weights. The third line has the slogan `w`. The fourth line has the text `t`.",
+  "output_format": "`len(t) + 1` numbers on one line: for `i = 0, 1, ..., len(t)`.",
+  "constraints": "- `1 ≤ k ≤ 26`, `1 ≤ c[j] ≤ 1000`\n- `1 ≤ len(w), len(t) ≤ 10^5`\n- `w` and `t` use only the first `k` letters",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 26
+    },
+    {
+      "name": "w",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least the number for i = 0, so the output is never empty.",
+    "floating": "No decimals: print the value modulo 1000000007."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-overlaps-ignored.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes only 1 over the chance of the whole slogan, as if tries never overlapped."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-head-start-one-level.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts only the term of the matched prefix and forgets the shorter overlaps inside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keys-taken-equal.py"
+      },
+      "expect": "WA",
+      "why": "Treats every key as equally likely and ignores the weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-on-after-found.py"
+      },
+      "expect": "WA",
+      "why": "Keeps matching after the slogan has appeared, so a later answer is not 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-suffix-search-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Finds the matched length by testing every suffix after each letter, which is about 10 billion character checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 1\naba\nabab\n",
+          "expected": "10 8 6 0 0\n",
+          "explanation": "Both keys have chance 1/2. From nothing the expected hits are 1/P(aba) + 1/P(a) = 8 + 2 = 10. After `a` it is 10 - 2 = 8, after `ab` it is 10 - 4 = 6, and after `aba` the slogan is there, so 0."
+        },
+        {
+          "input": "2\n1 2\nb\na\n",
+          "expected": "500000005 500000005\n",
+          "explanation": "Key `b` has chance 2/3, so 3/2 hits are expected. Modulo 1000000007 that is 500000005. Typing `a` does not help."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\na\na\n",
+          "note": "one key only"
+        },
+        {
+          "input": "1\n1\naaa\na\n",
+          "note": "one key, slogan longer than the text"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "26\n1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1\nzay\nazazay\n",
+          "note": "largest weights and all keys"
+        },
+        {
+          "input": "1\n1000\naaaaaaaa\naaaaaaaaaa\n",
+          "note": "one key long slogan"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\naabaa\naabaabaa\n",
+          "note": "overlaps inside overlaps"
+        },
+        {
+          "input": "2\n3 1\naab\naaaaaba\n",
+          "note": "progress is lost and partly kept"
+        },
+        {
+          "input": "3\n1 2 3\nabc\nababcabc\n",
+          "note": "slogan appears in the middle and more follows"
+        },
+        {
+          "input": "3\n5 1 1\nabc\ncbacb\n",
+          "note": "no overlap at all"
+        },
+        {
+          "input": "3\n1 1 1\naa\nbcbcbc\n",
+          "note": "the text never touches the slogan"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\na\nabbab\n",
+          "note": "every answer after the first letter is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "two"
+        ],
+        [
+          2,
+          9,
+          4,
+          "two"
+        ],
+        [
+          3,
+          10,
+          5,
+          "two"
+        ],
+        [
+          4,
+          10,
+          2,
+          "two"
+        ],
+        [
+          5,
+          12,
+          6,
+          "period"
+        ],
+        [
+          6,
+          12,
+          5,
+          "period"
+        ],
+        [
+          7,
+          14,
+          7,
+          "period"
+        ],
+        [
+          8,
+          8,
+          4,
+          "period"
+        ],
+        [
+          9,
+          9,
+          3,
+          "aaab"
+        ],
+        [
+          10,
+          10,
+          5,
+          "aaab"
+        ],
+        [
+          11,
+          6,
+          1,
+          "aaab"
+        ],
+        [
+          12,
+          10,
+          3,
+          "found"
+        ],
+        [
+          13,
+          12,
+          4,
+          "found"
+        ],
+        [
+          14,
+          8,
+          2,
+          "found"
+        ],
+        [
+          15,
+          6,
+          3,
+          "any"
+        ],
+        [
+          16,
+          10,
+          4,
+          "any"
+        ],
+        [
+          17,
+          8,
+          6,
+          "any"
+        ],
+        [
+          18,
+          9,
+          2,
+          "any"
+        ],
+        [
+          19,
+          6,
+          1,
+          "one"
+        ],
+        [
+          20,
+          5,
+          4,
+          "one"
+        ],
+        [
+          21,
+          10,
+          3,
+          "full"
+        ],
+        [
+          22,
+          7,
+          2,
+          "full"
+        ],
+        [
+          23,
+          15,
+          8,
+          "two"
+        ],
+        [
+          24,
+          20,
+          6,
+          "period"
+        ],
+        [
+          25,
+          4,
+          8,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          100000,
+          "any"
+        ],
+        [
+          32,
+          100000,
+          5,
+          "two"
+        ],
+        [
+          33,
+          100000,
+          100000,
+          "period"
+        ],
+        [
+          34,
+          100000,
+          40,
+          "found"
+        ],
+        [
+          35,
+          100000,
+          3000,
+          "period"
+        ],
+        [
+          36,
+          100000,
+          2,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          100000,
+          "one"
+        ],
+        [
+          42,
+          100000,
+          50000,
+          "one"
+        ],
+        [
+          43,
+          100000,
+          100000,
+          "aaab"
+        ],
+        [
+          44,
+          100000,
+          60000,
+          "aaab"
+        ],
+        [
+          45,
+          99999,
+          99999,
+          "one"
+        ],
+        [
+          46,
+          100000,
+          100000,
+          "full"
+        ],
+        [
+          47,
+          100000,
+          100,
+          "period"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "From nothing typed, the answer depends on how the slogan overlaps with itself, not only on its chance.",
+    "Picture a betting game: before every hit a new player bets on the slogan from its start. The expected total comes to the sum of `1 / P(prefix)` over the prefixes that are also suffixes of the slogan.",
+    "A head start is worth the same sum over the chain of failure links of the matched length. Answer is the full sum minus that one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(len(w)³)",
+      "space": "O(len(w)²)",
+      "summary": "Make one unknown for every matched length and solve the linear equations of the random walk."
+    },
+    {
+      "name": "optimal",
+      "time": "O(len(w) + len(t))",
+      "space": "O(len(w))",
+      "summary": "Build failure links of w, add 1/P(prefix) along each link chain, and subtract the sum of the matched state from the sum of the whole word."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "toddler-typist-head-start-slog-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The sums are built for each prefix of the slogan, then the typed letters are followed and each answer is the full sum minus the sum of the matched length.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "letter",
+          "state",
+          "product",
+          "answers"
+        ],
+        "steps": {
+          "prefix": {
+            "caption": "Prefix of length {i}: add 1/P of it to the sum of its longest overlap, giving {head[i]}.",
+            "focus": {
+              "layer": "head[1:]",
+              "at": "i - 1"
+            }
+          },
+          "typed": {
+            "caption": "After typing {letter} the matched length is {state}: {answers[-1]} more hits expected.",
+            "focus": {
+              "layer": "vars",
+              "at": "'state'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "sum of 1/P over the overlapping prefixes, for lengths 1 to m",
+            "value": "head[1:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "state",
+              "product"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Expected random letters until word w appears, starting after a typed text. Formula?",
+    "back": "E = S(m) - S(s), where s is the current KMP state and S(j) = S(fail j) + 1/P(prefix j). From nothing it is S(m): the sum over all borders, the word itself included."
+  },
+  "related": [
+    "typist-restarts-page-block-queries",
+    "fair-lottery-until-every-school-drawn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote bachche se slogan kab banega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `k` hai. Doosri line me `k` weights. Teesri line me slogan `w`. Chauthi line me text `t`.",
+      "output_format": "Ek line me `len(t) + 1` numbers: `i = 0, 1, ..., len(t)` ke liye.",
+      "constraints": "- `1 ≤ k ≤ 26`, `1 ≤ c[j] ≤ 1000`\n- `1 ≤ len(w), len(t) ≤ 10^5`\n- `w` aur `t` me sirf pehle `k` letters hain",
+      "statement_rules": {
+        "output_when_empty": "i = 0 wala number hamesha hota hai, isliye output khaali nahi hota.",
+        "floating": "Decimal nahi: value ko modulo 1000000007 print karo."
+      },
+      "hints": [
+        "Kuch type nahi hua ho tab jawab sirf slogan ki probability par nahi, is par bhi tikta hai ki slogan khud se kaise overlap karta hai.",
+        "Ek satta game socho: har hit se pehle ek naya player slogan ki shuruaat par daav lagata hai. Expected total un prefixes ke `1 / P(prefix)` ka sum banta hai jo slogan ke suffix bhi hain.",
+        "Head start ki keemat matched length ki failure chain par wahi sum hai. Jawab poora sum minus ye wala."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har matched length ke liye ek unknown lo aur random walk ke linear equations solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "w ke failure links banao, har link chain par 1/P(prefix) jodo, aur poore word ke sum se matched state ka sum ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono keys ki chance 1/2 hai. Kuch nahi type hua to expected hits 1/P(aba) + 1/P(a) = 8 + 2 = 10. `a` ke baad 10 - 2 = 8, `ab` ke baad 10 - 4 = 6, aur `aba` ke baad slogan ban gaya, to 0."
+            },
+            {
+              "explanation": "Key `b` ki chance 2/3 hai, to 3/2 hits expected. Modulo 1000000007 me ye 500000005 hai. `a` type karne se madad nahi hoti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "toddler-typist-head-start-slog-run",
+          "alt": "Pehla sample. Slogan ke har prefix ka sum banta hai, phir typed letters follow hote hain aur har jawab poora sum minus matched length ka sum hai.",
+          "data": {
+            "steps": {
+              "prefix": {
+                "caption": "Length {i} ka prefix: uske 1/P ko sabse lambe overlap ke sum me jodo, {head[i]} mila."
+              },
+              "typed": {
+                "caption": "{letter} type hone ke baad matched length {state} hai: {answers[-1]} aur hits expected."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Random letters me word w banne tak expected hits, kuch text type hone ke baad. Formula?",
+        "back": "E = S(m) - S(s), jahan s abhi ka KMP state hai aur S(j) = S(fail j) + 1/P(prefix j). Shuru se S(m): saare borders ka sum, word khud bhi."
+      }
+    }
+  }
+}

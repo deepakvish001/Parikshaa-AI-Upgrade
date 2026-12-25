@@ -1,0 +1,743 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "press-lamps-random-stretch-switches",
+  "version": 1,
+  "title": "Glowing stretches on the press wall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "probability",
+      "combinatorics"
+    ],
+    "patterns": [
+      "linearity-of-expectation",
+      "parity-probability",
+      "boundary-counting",
+      "modular-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of lamps on the wall of a printing press, with our own tests; linearity of expectation over the gaps between neighbouring lamps is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 508
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. Each of the next `m` lines has two integers: `left` and `right` of one switch.",
+  "output_format": "Print one integer: the expected number of glowing stretches modulo `998244353`.",
+  "constraints": "- `1 ≤ n, m ≤ 60000`\n- `0 ≤ k ≤ 10^18`\n- `1 ≤ left ≤ right ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "left",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "right",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "not smaller than left"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With k = 0 no lamp is on, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-presses-reduced-by-the-prime.cpp"
+      },
+      "expect": "WA",
+      "why": "Reduces k modulo 998244353 before raising to it, but exponents repeat every 998244352, not every 998244353."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lamps-treated-independent.py"
+      },
+      "expect": "WA",
+      "why": "Finds the chance of each lamp being on and treats neighbours as independent to get the chance that a stretch starts."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-outer-gap-forgotten.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at the gaps between two real lamps and the left wall, so the gap after lamp n is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-switches-per-gap.py"
+      },
+      "expect": "TLE",
+      "why": "Counts the switches of every gap by going through all m switches, about 3.6 billion checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 2\n1 2\n2 3\n",
+          "expected": "1\n",
+          "explanation": "The two presses give the same switch twice half of the time, and then no lamp is on. Otherwise lamps 1 and 3 are on: 2 stretches. The average is 1."
+        },
+        {
+          "input": "4 3 2\n1 1\n3 3\n1 4\n",
+          "expected": "443664158\n",
+          "explanation": "Of the 9 press orders, 3 leave all lamps off, 4 give 2 stretches and 2 give 1 stretch. The average is 10/9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n1 1\n",
+          "note": "one lamp, no press"
+        },
+        {
+          "input": "1 1 1\n1 1\n",
+          "note": "one lamp, one press"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 1000000000000000000\n2 4\n",
+          "note": "even number of presses of the only switch"
+        },
+        {
+          "input": "5 1 999999999999999999\n2 4\n",
+          "note": "largest odd number of presses of the only switch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 998244353\n1 1\n2 2\n3 3\n",
+          "note": "k equals the prime"
+        },
+        {
+          "input": "4 3 998244352\n1 2\n2 3\n4 4\n",
+          "note": "k equals the prime minus one"
+        },
+        {
+          "input": "4 2 3\n1 2\n3 4\n",
+          "note": "two switches that touch look like one edge less"
+        },
+        {
+          "input": "4 4 5\n1 2\n1 2\n4 4\n4 4\n",
+          "note": "half of the switches touch a gap, so its base is zero"
+        },
+        {
+          "input": "6 2 7\n6 6\n4 6\n",
+          "note": "the last lamp is at the edge of the wall"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3 0\n1 3\n2 5\n4 6\n",
+          "note": "no press at all with several switches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          1,
+          2,
+          3
+        ],
+        [
+          2,
+          "random",
+          2,
+          3,
+          1
+        ],
+        [
+          3,
+          "random",
+          3,
+          4,
+          2
+        ],
+        [
+          4,
+          "random",
+          4,
+          4,
+          5
+        ],
+        [
+          5,
+          "random",
+          5,
+          5,
+          4
+        ],
+        [
+          6,
+          "random",
+          6,
+          6,
+          7
+        ],
+        [
+          7,
+          "random",
+          6,
+          3,
+          12
+        ],
+        [
+          8,
+          "same",
+          5,
+          4,
+          3
+        ],
+        [
+          9,
+          "same",
+          6,
+          2,
+          8
+        ],
+        [
+          10,
+          "single",
+          6,
+          6,
+          3
+        ],
+        [
+          11,
+          "single",
+          4,
+          5,
+          6
+        ],
+        [
+          12,
+          "full",
+          5,
+          3,
+          4
+        ],
+        [
+          13,
+          "full",
+          3,
+          2,
+          9
+        ],
+        [
+          14,
+          "spot",
+          6,
+          5,
+          3
+        ],
+        [
+          15,
+          "spot",
+          5,
+          6,
+          10
+        ],
+        [
+          16,
+          "half",
+          6,
+          4,
+          2
+        ],
+        [
+          17,
+          "half",
+          5,
+          6,
+          5
+        ],
+        [
+          18,
+          "touch",
+          6,
+          2,
+          3
+        ],
+        [
+          19,
+          "touch",
+          4,
+          6,
+          4
+        ],
+        [
+          20,
+          "random",
+          6,
+          6,
+          -1
+        ],
+        [
+          21,
+          "single",
+          5,
+          4,
+          -1
+        ],
+        [
+          22,
+          "spot",
+          6,
+          5,
+          -1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "random",
+          60000,
+          60000,
+          1000000000000000000
+        ],
+        [
+          102,
+          "random",
+          60000,
+          60000,
+          5
+        ],
+        [
+          103,
+          "single",
+          60000,
+          60000,
+          -1
+        ],
+        [
+          104,
+          "random",
+          60000,
+          7,
+          123456789012345
+        ],
+        [
+          105,
+          "spot",
+          60000,
+          60000,
+          -1
+        ],
+        [
+          106,
+          "random",
+          40000,
+          60000,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "random",
+          60000,
+          60000,
+          -1
+        ],
+        [
+          202,
+          "random",
+          60000,
+          59999,
+          998244353
+        ],
+        [
+          203,
+          "random",
+          60000,
+          60000,
+          998244352
+        ],
+        [
+          204,
+          "same",
+          60000,
+          60000,
+          1000000000000000000
+        ],
+        [
+          205,
+          "single",
+          60000,
+          60000,
+          1000000000000000000
+        ],
+        [
+          206,
+          "full",
+          60000,
+          60000,
+          7
+        ],
+        [
+          207,
+          "half",
+          60000,
+          60000,
+          -1
+        ],
+        [
+          208,
+          "touch",
+          60000,
+          60000,
+          -1
+        ],
+        [
+          209,
+          "spot",
+          60000,
+          59999,
+          2
+        ],
+        [
+          210,
+          "random",
+          60000,
+          1,
+          -1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A stretch has exactly two edges: a place where an off lamp and an on lamp are neighbours. Count edges instead of stretches.",
+    "Imagine lamp 0 and lamp n+1 that are always off. For one gap between neighbours, which switches change only one of its two lamps?",
+    "A gap is an edge when an odd number of presses hit its c switches. That chance is (1 − (1 − 2c/m)^k) / 2. Add over all gaps and halve."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(4^n · log k)",
+      "space": "O(2^n)",
+      "summary": "Keep the chance of every one of the 2^n lamp patterns, raise one press to the power k by squaring, and count the stretches of each pattern."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log k + m)",
+      "space": "O(n + m)",
+      "summary": "For each of the n+1 gaps count the switches that end right there. The gap is an edge with chance (1 − (1 − 2c/m)^k)/2, and the stretches are half of the edges."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "press-lamps-random-stretch-swi-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each of the four gaps is touched by one switch and is an edge half of the time, so the expected number of stretches is 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "gap",
+          "ends",
+          "same",
+          "total"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "Gap {gap} has {ends[gap]} switch that changes only one side of it, so it adds its edge chance. Total is now {total}.",
+            "focus": {
+              "layer": "ends",
+              "at": "gap"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: four edges of chance one half make two edges, which is one stretch."
+        },
+        "view": [
+          {
+            "id": "ends",
+            "layer": "array",
+            "label": "switches that stop at each gap",
+            "value": "ends"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "gap",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "k random range flips on a row. How do you get the expected number of blocks of ones?",
+    "back": "Count edges between neighbours, with a 0 added at both ends. A gap differs after an odd number of hits on the c ranges ending there: (1 − (1 − 2c/m)^k)/2. Blocks = edges / 2."
+  },
+  "related": [
+    "signboard-glowing-groups-squared",
+    "binding-volumes-never-thinner"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Press ki deewar par jalte tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Agli `m` lines me se har ek me do integers hain: ek switch ke `left` aur `right`.",
+      "output_format": "Ek integer print karo: glowing stretches ki expected ginti modulo `998244353`.",
+      "constraints": "- `1 ≤ n, m ≤ 60000`\n- `0 ≤ k ≤ 10^18`\n- `1 ≤ left ≤ right ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "k = 0 ho to koi lamp nahi jalta, isliye 0 print karo."
+      },
+      "hints": [
+        "Har stretch ke theek do kinare hote hain: wo jagah jahan band aur jalta lamp padosi hain. Stretches ki jagah kinare gino.",
+        "Lamp 0 aur lamp n+1 socho jo hamesha band hain. Padosiyon ke ek gap ke liye, kaun se switches uske do me se sirf ek lamp ko badalte hain?",
+        "Gap tab kinara hai jab uske c switches par odd baar press ho. Uska chance (1 − (1 − 2c/m)^k) / 2 hai. Saare gaps jodo aur aadha karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare 2^n lamp patterns ka chance rakho, ek press ko squaring se power k tak le jao, aur har pattern ke stretches gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har n+1 gap ke liye wahin khatam ya shuru hone wale switches gino. Gap (1 − (1 − 2c/m)^k)/2 chance se kinara hai, aur stretches kinaron ke aadhe hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aadhe time dono press ek hi switch par padte hain, tab koi lamp nahi jalta. Warna lamps 1 aur 3 jalte hain: 2 stretches. Average 1 hai."
+            },
+            {
+              "explanation": "9 press orders me se 3 me sab lamp band, 4 me 2 stretches aur 2 me 1 stretch banta hai. Average 10/9 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "press-lamps-random-stretch-swi-run",
+          "alt": "Pehla sample. Chaaron gaps ko ek-ek switch chhuta hai aur har ek aadhe time kinara hai, to expected stretches 1 hain.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Gap {gap} ka {ends[gap]} switch uski sirf ek taraf badalta hai, to wo apna kinare wala chance jodta hai. Total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aadhe chance wale chaar kinare milkar do kinare, yani ek stretch."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek row par k random range flips. Ones ke blocks ki expected ginti kaise nikaaloge?",
+        "back": "Dono siron par 0 jodkar padosiyon ke beech kinare gino. Gap tab alag hai jab wahan rukne wali c ranges par odd hits hon: (1 − (1 − 2c/m)^k)/2. Blocks = kinare / 2."
+      }
+    }
+  }
+}

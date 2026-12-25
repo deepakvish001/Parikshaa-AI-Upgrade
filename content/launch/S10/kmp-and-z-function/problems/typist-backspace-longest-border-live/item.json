@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "typist-backspace-longest-border-live",
+  "version": 1,
+  "title": "The page meter with a backspace key",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "strings",
+      "design"
+    ],
+    "patterns": [
+      "prefix-function",
+      "kmp-automaton"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a meter on a typist's page, with our own key strings and tests; the classic idea is the prefix-function automaton kept under undo.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the keys: lowercase letters and `<`.",
+  "output_format": "Print one number for every key, on one line, separated by spaces.",
+  "constraints": "- `1 ≤ q ≤ 10^5`, where q is the number of keys",
+  "constraints_structured": [
+    {
+      "name": "keys",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty page or a page of one letter reads 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-backspace-subtracts-one.py"
+      },
+      "expect": "WA",
+      "why": "Thinks a backspace simply lowers the reading by 1, instead of going back to the older page's reading."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-fall-back-only.py"
+      },
+      "expect": "WA",
+      "why": "Falls back only once on a mismatch instead of again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-row-built-once.py"
+      },
+      "expect": "WA",
+      "why": "Builds the row of a position only the first time, so after a backspace the old letter's row is used again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-prefix-function.py"
+      },
+      "expect": "TLE",
+      "why": "Falls back step by step for every letter, and backspace makes the same long walk happen thousands of times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abab<a\n",
+          "expected": "0 0 1 2 1 1\n",
+          "explanation": "The pages are a, ab, aba, abab, aba and abaa. For abaa only the single a is at both ends."
+        },
+        {
+          "input": "<<aaa<<b\n",
+          "expected": "0 0 0 1 2 1 0 0\n",
+          "explanation": "The first two keys do nothing. Then the page grows to aaa, shrinks to a, and ends as ab."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "<\n",
+          "note": "only a backspace"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aa\n",
+          "note": "two equal letters"
+        },
+        {
+          "input": "ab<<<<a\n",
+          "note": "type and delete everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aab<a\n",
+          "note": "a position gets a new letter"
+        },
+        {
+          "input": "aabaaac\n",
+          "note": "several fall-backs for one letter"
+        },
+        {
+          "input": "abcab<\n",
+          "note": "the reading does not drop by one"
+        },
+        {
+          "input": "abab<<<<bbab\n",
+          "note": "retype after a wipe"
+        },
+        {
+          "input": "ab<aa<<<aaaa<b<a\n",
+          "note": "old row must be replaced"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaa\n",
+          "note": "the largest readings"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "two"
+        ],
+        [
+          2,
+          12,
+          "two"
+        ],
+        [
+          3,
+          20,
+          "two"
+        ],
+        [
+          4,
+          30,
+          "two"
+        ],
+        [
+          5,
+          40,
+          "two"
+        ],
+        [
+          6,
+          50,
+          "two"
+        ],
+        [
+          7,
+          10,
+          "three"
+        ],
+        [
+          8,
+          20,
+          "three"
+        ],
+        [
+          9,
+          35,
+          "three"
+        ],
+        [
+          10,
+          60,
+          "three"
+        ],
+        [
+          11,
+          30,
+          "many"
+        ],
+        [
+          12,
+          40,
+          "back"
+        ],
+        [
+          13,
+          25,
+          "one"
+        ],
+        [
+          14,
+          40,
+          "one"
+        ],
+        [
+          15,
+          60,
+          "one"
+        ],
+        [
+          16,
+          80,
+          "one"
+        ],
+        [
+          17,
+          30,
+          "period"
+        ],
+        [
+          18,
+          50,
+          "period"
+        ],
+        [
+          19,
+          70,
+          "period"
+        ],
+        [
+          20,
+          90,
+          "period"
+        ],
+        [
+          21,
+          20,
+          "trap"
+        ],
+        [
+          22,
+          50,
+          "trapz"
+        ],
+        [
+          23,
+          15,
+          "same"
+        ],
+        [
+          24,
+          60,
+          "wipe"
+        ],
+        [
+          25,
+          100,
+          "wipe"
+        ],
+        [
+          26,
+          120,
+          "period"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "two"
+        ],
+        [
+          42,
+          100000,
+          "three"
+        ],
+        [
+          43,
+          100000,
+          "period"
+        ],
+        [
+          44,
+          100000,
+          "wipe"
+        ],
+        [
+          45,
+          100000,
+          "one"
+        ],
+        [
+          46,
+          100000,
+          "many"
+        ],
+        [
+          47,
+          100000,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "trap"
+        ],
+        [
+          52,
+          100000,
+          "trapz"
+        ],
+        [
+          53,
+          99999,
+          "trap"
+        ],
+        [
+          54,
+          100000,
+          "same"
+        ],
+        [
+          55,
+          100000,
+          "trapz"
+        ],
+        [
+          56,
+          100000,
+          "period"
+        ],
+        [
+          57,
+          80000,
+          "trap"
+        ],
+        [
+          58,
+          100000,
+          "trapz"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With no backspace this is the usual prefix function. What does backspace do to its array?",
+    "Deleting just drops the last value. But one letter can now cost many fall-back steps, and backspace lets that happen again and again.",
+    "Keep for every page position a row of 26 answers: the matched length after each letter. A new row is a copy of an older row with one cell changed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²) or worse",
+      "space": "O(q)",
+      "summary": "Keep the page, and after every key try every length from long to short."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 · q)",
+      "space": "O(26 · q)",
+      "summary": "Store a transition row for every page position, copied from the row of its border, so that each letter costs a fixed amount and backspace just forgets the last position."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "typist-backspace-longest-borde-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Letters add a value to the array, and the backspace drops the last one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "ch",
+          "size",
+          "pi"
+        ],
+        "steps": {
+          "key": {
+            "caption": "Key {ch}: the page now has {size} letters and the meter shows {pi[size]}.",
+            "focus": {
+              "layer": "pi",
+              "at": "size"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "pi",
+            "layer": "array",
+            "label": "reading for each page length",
+            "value": "pi"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "ch",
+              "size"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Why can KMP's fall-back loop be slow when letters can be deleted, and what fixes it?",
+    "back": "The loop is cheap only on average; undo repeats the dear step. Store a 26-letter transition row per position (copy of the border's row, one cell changed)."
+  },
+  "related": [
+    "window-distinct-anti-hash",
+    "typist-again-key-first-block"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Backspace wale page ka meter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me keys hain: lowercase letters aur `<`.",
+      "output_format": "Har key ke liye ek number, ek hi line me space se alag, print karo.",
+      "constraints": "- `1 ≤ q ≤ 10^5`, jahan q keys ki ginti hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali page ya ek letter wale page ki reading 0 hai."
+      },
+      "hints": [
+        "Backspace na ho to ye aam prefix function hai. Backspace uske array ke saath kya karta hai?",
+        "Mitane par bas aakhri value hat jaati hai. Par ek letter me ab bahut saare fall-back steps lag sakte hain, aur backspace se wo baar baar ho sakta hai.",
+        "Har page position ke liye 26 jawabon ki ek row rakho: har letter ke baad matched lambai. Nayi row kisi purani row ki copy hai jisme ek cell badla ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Page rakho aur har key ke baad lambi se chhoti har lambai try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har page position ki ek transition row rakho jo uske border ki row ki copy ho, taaki har letter ka kharch tay rahe aur backspace bas aakhri position bhool jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pages a, ab, aba, abab, aba aur abaa bante hain. abaa me sirf ek a dono sire par hai."
+            },
+            {
+              "explanation": "Pehli do keys kuch nahi karti. Phir page aaa tak badhta hai, ghat kar a hota hai, aur ant me ab banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "typist-backspace-longest-borde-run",
+          "alt": "Pehla sample. Letters array me ek value jodte hain, aur backspace aakhri value hata deta hai.",
+          "data": {
+            "steps": {
+              "key": {
+                "caption": "Key {ch}: page me ab {size} letters hain aur meter {pi[size]} dikhata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Letters mit sakte hon to KMP ka fall-back loop slow kyun ho sakta hai, aur ilaaj kya hai?",
+        "back": "Loop sirf ausat me sasta hai; undo mehenga step dohraata hai. Har position par 26 letters ki transition row rakho (border ki row ki copy, ek cell badla)."
+      }
+    }
+  }
+}

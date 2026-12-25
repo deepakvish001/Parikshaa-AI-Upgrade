@@ -1,0 +1,710 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-mirror-start-in-cut-board",
+  "version": 1,
+  "title": "The mirror start of a cut board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "strings",
+      "palindromes",
+      "segment-tree"
+    ],
+    "patterns": [
+      "manacher",
+      "segment-tree-descent",
+      "offline-queries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a painter who cuts planks from a long signboard, with our own tests; palindrome radii searched with a segment tree is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 210
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the word `s`. The second line has one integer `q`. Each of the next `q` lines has two integers `l` and `r`. Positions are counted from 1.",
+  "output_format": "Print `q` lines: the length for each request, in the given order.",
+  "constraints": "- `1 ≤ length of s ≤ 10^5`\n- `s` has small letters only\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ l ≤ r ≤ length of s`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every answer is at least 1, because a single letter is a mirror."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clip-the-longest.py"
+      },
+      "expect": "WA",
+      "why": "Takes the longest palindrome starting at l in the whole board and cuts its length at r, but a cut palindrome need not be a palindrome."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-odd-lengths-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts only centres on a letter into the tree, so mirrors of even length are never found."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-leftmost-centre.cpp"
+      },
+      "expect": "WA",
+      "why": "Goes to the left child first, which finds a shorter palindrome than the best one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-back-per-request.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every end from r downwards for each request, which is linear per request on a board without long mirrors."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "aabaab\n4\n1 6\n1 4\n2 6\n6 6\n",
+          "expected": "5\n2\n3\n1\n",
+          "explanation": "From position 1 the longest mirror is `aabaa`. Cut at position 4, the plank `aaba` starts only with `aa`. From position 2 it is `aba`, and the last request has one letter."
+        },
+        {
+          "input": "abcd\n2\n1 4\n3 3\n",
+          "expected": "1\n1\n",
+          "explanation": "No two letters are equal, so only single letters are mirrors."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "x\n1\n1 1\n",
+          "note": "one letter"
+        },
+        {
+          "input": "aa\n3\n1 2\n1 1\n2 2\n",
+          "note": "two equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ab\n3\n1 2\n1 1\n2 2\n",
+          "note": "two different letters"
+        },
+        {
+          "input": "aba\n4\n1 3\n1 2\n2 3\n3 3\n",
+          "note": "three letters, ends and middle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcbaxx\n3\n1 4\n1 5\n2 4\n",
+          "note": "the longest mirror from l is cut by r"
+        },
+        {
+          "input": "xyyxz\n3\n1 5\n2 3\n1 3\n",
+          "note": "an even mirror"
+        },
+        {
+          "input": "abaaba\n4\n1 5\n1 6\n1 3\n2 5\n",
+          "note": "a shorter mirror survives when the long one is cut"
+        },
+        {
+          "input": "zaazb\n3\n2 5\n2 3\n3 5\n",
+          "note": "mirror pieces that start before l do not help"
+        },
+        {
+          "input": "aaaaaaaa\n4\n1 8\n3 7\n8 8\n2 3\n",
+          "note": "long run of one letter with many cuts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abacabacaba\n1\n1 11\n",
+          "note": "the whole board is the answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "two"
+        ],
+        [
+          2,
+          3,
+          6,
+          "two"
+        ],
+        [
+          3,
+          4,
+          8,
+          "two"
+        ],
+        [
+          4,
+          5,
+          10,
+          "two"
+        ],
+        [
+          5,
+          6,
+          12,
+          "two"
+        ],
+        [
+          6,
+          7,
+          14,
+          "two"
+        ],
+        [
+          7,
+          8,
+          16,
+          "two"
+        ],
+        [
+          8,
+          10,
+          20,
+          "two"
+        ],
+        [
+          9,
+          12,
+          30,
+          "two"
+        ],
+        [
+          10,
+          15,
+          30,
+          "two"
+        ],
+        [
+          11,
+          8,
+          20,
+          "same"
+        ],
+        [
+          12,
+          12,
+          30,
+          "same"
+        ],
+        [
+          13,
+          9,
+          20,
+          "cycle"
+        ],
+        [
+          14,
+          14,
+          30,
+          "even"
+        ],
+        [
+          15,
+          10,
+          30,
+          "even"
+        ],
+        [
+          16,
+          15,
+          40,
+          "nest"
+        ],
+        [
+          17,
+          31,
+          40,
+          "nest"
+        ],
+        [
+          18,
+          11,
+          30,
+          "dent"
+        ],
+        [
+          19,
+          16,
+          40,
+          "dent"
+        ],
+        [
+          20,
+          20,
+          30,
+          "random"
+        ],
+        [
+          21,
+          25,
+          50,
+          "two"
+        ],
+        [
+          22,
+          30,
+          50,
+          "two",
+          "whole"
+        ],
+        [
+          23,
+          40,
+          60,
+          "even",
+          "left"
+        ],
+        [
+          24,
+          50,
+          60,
+          "nest",
+          "left"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          50000,
+          "two"
+        ],
+        [
+          32,
+          100000,
+          50000,
+          "nest"
+        ],
+        [
+          33,
+          100000,
+          50000,
+          "even"
+        ],
+        [
+          34,
+          100000,
+          50000,
+          "cycle"
+        ],
+        [
+          35,
+          100000,
+          50000,
+          "dent"
+        ],
+        [
+          36,
+          90000,
+          50000,
+          "random"
+        ],
+        [
+          37,
+          100000,
+          50000,
+          "nest",
+          "left"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          50000,
+          "random",
+          "whole"
+        ],
+        [
+          42,
+          100000,
+          50000,
+          "cycle",
+          "whole"
+        ],
+        [
+          43,
+          100000,
+          50000,
+          "cycle",
+          "left"
+        ],
+        [
+          44,
+          100000,
+          50000,
+          "same"
+        ],
+        [
+          45,
+          100000,
+          50000,
+          "random",
+          "left"
+        ],
+        [
+          46,
+          99999,
+          50000,
+          "even",
+          "left"
+        ],
+        [
+          47,
+          100000,
+          50000,
+          "dent",
+          "whole"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A piece that starts at l and reads the same both ways is fixed by its middle. Which middles are possible inside l..r?",
+    "A middle works if it lies in the left half of l..r and its longest palindrome reaches back to l. You want the rightmost such middle.",
+    "Store for each centre the leftmost position its palindrome reaches. Find the rightmost centre up to l + r with value at most l, using a minimum segment tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n^2)",
+      "space": "O(n)",
+      "summary": "For every request, try ends from r downwards and return the first piece that equals its reverse."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "Compute the radius at every centre and keep its left reach. For each request descend a minimum segment tree to the rightmost centre that is not past the middle and reaches l."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-mirror-start-in-cut-bo-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For every request the tree jumps to the rightmost centre that reaches back to l without passing the middle. The lengths are 5, 2, 3 and 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "left",
+          "end",
+          "i",
+          "base",
+          "start",
+          "reach"
+        ],
+        "steps": {
+          "found": {
+            "caption": "Request {left}..{end}: the rightmost good centre is {i - base}, so the length is {i - base - start}.",
+            "focus": {
+              "layer": "reach",
+              "at": "i - base"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one length for each request."
+        },
+        "view": [
+          {
+            "id": "reach",
+            "layer": "array",
+            "label": "left reach of each centre",
+            "value": "reach"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "left",
+              "end"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest palindromic prefix of s[l..r], many requests. How?",
+    "back": "The centre must be at most the middle of l..r and reach back to l. Take the rightmost such centre with a minimum tree over left reaches. O(n + q log n)."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "kth-cheapest-mirror-piece-to-repaint"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kate hue board ka mirror wala shuruaati hissa",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me word `s` hai. Doosri line me ek integer `q` hai. Agli `q` lines me har ek me do integers `l` aur `r` hain. Positions 1 se gini jaati hain.",
+      "output_format": "`q` lines print karo: har request ki length, diye gaye kram me.",
+      "constraints": "- `1 ≤ length of s ≤ 10^5`\n- `s` has small letters only\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ l ≤ r ≤ length of s`",
+      "statement_rules": {
+        "output_when_empty": "Har jawab kam se kam 1 hai, kyunki ek akela letter mirror hai."
+      },
+      "hints": [
+        "l se shuru hone wala mirror piece apne beech se tay hota hai. l..r ke andar kaun se beech possible hain?",
+        "Beech tabhi chalta hai jab wo l..r ke left aadhe me ho aur uska sabse lamba palindrome peeche l tak pahunche. Tumhe sabse right wala aisa beech chahiye.",
+        "Har center ke liye wo sabse left position rakho jahan tak uska palindrome jaata hai. Minimum segment tree se l + r tak ka sabse right center dhoondo jiski value l tak ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har request me end ko r se neeche laao aur pehla piece jo apne ulte ke barabar ho, wahi jawab hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har center ka radius nikalo aur uski left pahunch rakho. Har request ke liye minimum segment tree me utro: beech se aage na jaane wala sabse right center jo l tak pahunche."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Position 1 se sabse lamba mirror `aabaa` hai. Position 4 par kaatne par patti `aaba` sirf `aa` se shuru hoti hai. Position 2 se `aba` hai, aur aakhri request me ek letter hai."
+            },
+            {
+              "explanation": "Koi do letters barabar nahi hain, to sirf akele letters mirror hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-mirror-start-in-cut-bo-run",
+          "alt": "Pehla sample. Har request me tree sabse right wale us center par jaata hai jo beech paar kiye bina l tak pahunchta hai. Lengths 5, 2, 3 aur 1 hain.",
+          "data": {
+            "steps": {
+              "found": {
+                "caption": "Request {left}..{end}: sabse right wala sahi center {i - base} hai, to length {i - base - start}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har request ki ek length."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "s[l..r] ka sabse lamba palindromic prefix, bahut saari requests. Kaise?",
+        "back": "Center l..r ke beech tak hona chahiye aur l tak pahunchna chahiye. Left pahunch par minimum tree se sabse right aisa center lo. O(n + q log n)."
+      }
+    }
+  }
+}
