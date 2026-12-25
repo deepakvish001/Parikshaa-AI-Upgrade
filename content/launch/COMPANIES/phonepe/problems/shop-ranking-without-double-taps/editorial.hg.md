@@ -34,7 +34,7 @@ Second 6 wala payment second 0 wale se 10 second ke andar hai, to hat jaata hai.
 
 ### Brute force
 
-Counted payments ki list rakho aur har naye payment ke liye poori list khojo. 30000 payments par ye karib 450 million checks hain, Python me bahut slow.
+Counted payments ki list rakho aur har naye payment ke liye poori list khojo. 70000 payments par ye karib 2.4 billion checks hain, kisi bhi language me bahut slow.
 
 ### Optimal
 

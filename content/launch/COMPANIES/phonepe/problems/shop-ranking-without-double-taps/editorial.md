@@ -34,7 +34,7 @@ Take `w = 5` and one customer paying 10 to one shop at seconds 0, 5 and 10. Seco
 
 ### Brute force
 
-Keep a list of counted payments and search all of it for each new payment. With 30000 payments that is about 450 million checks, too slow in Python.
+Keep a list of counted payments and search all of it for each new payment. With 70000 payments that is about 2.4 billion checks, too slow in any language.
 
 ### Optimal
 

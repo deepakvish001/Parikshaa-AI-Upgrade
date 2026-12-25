@@ -2,17 +2,20 @@ import sys
 
 
 def smallest_heaviest(a, k):
-    low, high = 0, sum(a) - max(a)
+    low, high = 0, sum(a) - sum(sorted(a)[-2:])
     while low < high:
         mid = low
-        batches, total, top = 1, 0, 0
+        batches, total, top, next_top = 1, 0, 0, 0
         for size in a:
             total += size
             if size > top:
-                top = size
-            if total - top > mid:
+                top, next_top = size, top
+            elif size > next_top:
+                next_top = size
+            if total - top - next_top > mid:
                 batches += 1
                 total = top = size
+                next_top = 0
         if batches <= k:  # viz: guess
             high = mid
         else:

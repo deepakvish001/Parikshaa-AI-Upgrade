@@ -40,6 +40,14 @@ elif kind == "taps":
     w = 1
     k = 10
     rows = [(i * 2, 7, 7, 100000) for i in range(n)]
+elif kind == "onekey":
+    w = 1000000
+    k = 100000
+    rows = [(0, 1, 1, i + 1) for i in range(n)]
+elif kind == "crowd":
+    w = 0
+    k = 100000
+    rows = [(0, i + 1, 1, 1) for i in range(n)]
 else:
     w = 1000000
     k = 100000
