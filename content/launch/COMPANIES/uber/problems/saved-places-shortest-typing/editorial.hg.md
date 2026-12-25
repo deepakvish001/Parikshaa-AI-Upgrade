@@ -31,7 +31,7 @@ k = 2 aur jagahein "a" (1), "ab" (9), "ac" (8). Khali list me "ab" aur "ac" hain
 
 ### Brute force
 
-Har jagah aur har prefix ke liye saari jagahein scan karke us prefix wali behtar jagahein gino. 20000 jagahon par ye arbon checks hain.
+Har jagah aur har prefix ke liye saari jagahein scan karke us prefix wali behtar jagahein gino. 50000 jagahon par ye arbon checks hain. Jagahon ke har jode ko ek baar dekhna bhi ek arab se zyada steps hai.
 
 ### Optimal
 

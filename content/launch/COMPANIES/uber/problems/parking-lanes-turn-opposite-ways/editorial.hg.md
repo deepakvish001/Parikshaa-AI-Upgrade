@@ -31,7 +31,7 @@ Rows 1 2 3 aur 4 5 6 lo, k = 2. Clockwise kram me ring 1 2 3 6 5 4 hai. Do jagah
 
 ### Brute force
 
-Har ring ko ek-ek cell karke, length se k ka mod jitni baar, hilao. Ek ring me 1196 cells ho sakte hain, to worst case me ye crores steps leta hai.
+Har ring ko ek-ek cell karke, length se k ka mod jitni baar, hilao. Ek ring me 1196 cells ho sakte hain, to saari rings milakar worst case me lagbhag 70 million single-cell moves lagte hain.
 
 ### Optimal
 

@@ -12,9 +12,18 @@ def pt(s=size):
 cabs = (*pt(), *pt())
 if kind == 'split':
     cabs = (0, 0, 100, 100)
-print(n)
 rows = []
-for i in range(n):
+if kind == 'decoy':
+    # three large fares, each only as a cab's first ride, so at most two are ever earned
+    cabs = (500, 500, 500, 500)
+    for x, y in ((0, 0), (1000, 1000), (0, 1000)):
+        rows.append((x, y, x, y, 0, 1000, rng.randint(9 * 10**8, 10**9)))
+    for i in range(n - 3):
+        x, y, u, v = (rng.randint(0, 1000) for _ in range(4))
+        rows.append((x, y, u, v, 0, 100000, rng.randint(1, 10**6)))
+    rng.shuffle(rows)
+print(n)
+for i in range(len(rows), n):
     p, d = pt(), pt()
     if kind == 'split':
         off = 100 if i % 2 else 0
