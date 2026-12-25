@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ferry-booking-third-duplicate",
+  "version": 1,
+  "title": "The third duplicate ACK at a ferry desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "fast-retransmit",
+      "fast-recovery",
+      "reno"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A ferry booking server runs TCP Reno as in RFC 5681. Its cwnd is 24 MSS and 24 MSS are in flight. Three duplicate ACKs arrive for the same segment. Right after the sender retransmits that segment and enters fast recovery, what are ssthresh and cwnd?",
+  "options": [
+    "ssthresh 12 MSS, cwnd 1 MSS",
+    "ssthresh 12 MSS, cwnd 12 MSS",
+    "ssthresh 24 MSS, cwnd 27 MSS",
+    "ssthresh 12 MSS, cwnd 15 MSS"
+  ],
+  "correct": 3,
+  "explanation": "Three duplicate ACKs mean one segment is probably lost but later ones are still arriving. Reno does a fast retransmit. It sets ssthresh = max(flight size / 2, 2 MSS) = 12 MSS and resends the missing segment. It then sets cwnd = ssthresh + 3 MSS = 15 MSS, because three segments have left the network. When new data is acknowledged, cwnd drops back to 12 MSS.\n\n\"ssthresh 12 MSS, cwnd 1 MSS\" is what happens on a timeout, or in the older TCP Tahoe. \"ssthresh 12 MSS, cwnd 12 MSS\" is the window after fast recovery ends, not on entry. \"ssthresh 24 MSS, cwnd 27 MSS\" never reduces the sending rate after a loss.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "used the timeout or Tahoe rule"
+    },
+    {
+      "option": 1,
+      "mistake": "forgot the 3 MSS added for the three duplicate ACKs"
+    },
+    {
+      "option": 2,
+      "mistake": "added 3 to the window without halving first"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\ncwnd, flight, ssthresh, dup = 24, 24, None, 0\nfor ack in [\"dup\", \"dup\", \"dup\"]:\n    dup += 1\n    if dup == 3:\n        ssthresh = max(flight // 2, 2)\n        cwnd = ssthresh\n        for gone in range(dup):\n            cwnd += 1\nprint(json.dumps({\"answer\": f\"ssthresh {ssthresh} MSS, cwnd {cwnd} MSS\"}))\n",
+  "revision_card": {
+    "front": "TCP Reno on three duplicate ACKs?",
+    "back": "Fast retransmit; ssthresh = half the flight size; cwnd = ssthresh + 3 MSS."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ferry counter par teesra duplicate ACK",
+      "stem": "Ek ferry booking server RFC 5681 wala TCP Reno chalata hai. Uska cwnd 24 MSS hai aur 24 MSS in flight hain. Ek hi segment ke liye teen duplicate ACK aate hain. Sender ke wo segment retransmit karke fast recovery me aate hi ssthresh aur cwnd kya honge?",
+      "options": [
+        "ssthresh 12 MSS, cwnd 1 MSS",
+        "ssthresh 12 MSS, cwnd 12 MSS",
+        "ssthresh 24 MSS, cwnd 27 MSS",
+        "ssthresh 12 MSS, cwnd 15 MSS"
+      ],
+      "explanation": "Teen duplicate ACK ka matlab hai ek segment shayad kho gaya par baad wale pahunch rahe hain. Reno fast retransmit karta hai. Wo ssthresh = max(flight size / 2, 2 MSS) = 12 MSS rakhta hai aur gum segment dobara bhejta hai. Phir cwnd = ssthresh + 3 MSS = 15 MSS, kyunki teen segments network se nikal chuke hain. Naya data acknowledge hone par cwnd wapas 12 MSS ho jata hai.\n\n\"ssthresh 12 MSS, cwnd 1 MSS\" timeout par, ya purane TCP Tahoe me hota hai. \"ssthresh 12 MSS, cwnd 12 MSS\" fast recovery khatam hone ke baad ka window hai, shuru ka nahi. \"ssthresh 24 MSS, cwnd 27 MSS\" loss ke baad bhi bhejne ki speed kabhi kam nahi karta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "timeout ya Tahoe wala rule lagaya"
+        },
+        {
+          "option": 1,
+          "mistake": "teen duplicate ACK ke liye judne wale 3 MSS bhool gaye"
+        },
+        {
+          "option": 2,
+          "mistake": "pehle aadha kiye bina window me 3 jod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Teen duplicate ACK par TCP Reno?",
+        "back": "Fast retransmit; ssthresh = flight size ka aadha; cwnd = ssthresh + 3 MSS."
+      }
+    }
+  }
+}

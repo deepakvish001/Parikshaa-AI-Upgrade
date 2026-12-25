@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-photo-sync-one-piece-missing",
+  "version": 1,
+  "title": "One piece of a photo goes missing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "acknowledgement-numbers",
+      "cumulative-ack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A phone sends four TCP segments of 400 data bytes each. The first starts at sequence number 2001, and the others follow without gaps. The second segment is lost; the rest arrive in order. The server keeps out-of-order data and does not use SACK. What acknowledgement number does it send when the fourth segment arrives?",
+  "options": [
+    "3601",
+    "2801",
+    "3201",
+    "2401"
+  ],
+  "correct": 3,
+  "explanation": "The segments cover 2001 to 2400, 2401 to 2800, 2801 to 3200 and 3201 to 3600. TCP's acknowledgement is cumulative: the number says that every byte before it has arrived. Bytes 2401 to 2800 are missing, so the number cannot pass 2401, however much arrives after the gap. The server repeats 2401 for the third and the fourth segment, and these duplicate ACKs tell the sender what is missing. When the lost segment is sent again, the acknowledgement jumps to 3601.\n\n\"3601\" would claim the missing bytes arrived, and the sender would never resend them. \"2801\" also claims bytes 2401 to 2800. \"3201\" is only the sequence number of the fourth segment, which says nothing about what came before it.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "acknowledged the highest byte received, ignoring the gap"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the acknowledgement moves past the missing piece by one segment"
+    },
+    {
+      "option": 2,
+      "mistake": "named the start of the segment that just arrived"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nsegments = [(2001 + 400 * i, 400) for i in range(4)]\nhave, ack = set(), 2001\nfor i, (start, size) in enumerate(segments):\n    if i == 1:\n        continue\n    have.update(range(start, start + size))\n    while ack in have:\n        ack += 1\nprint(json.dumps({\"answer\": str(ack)}))\n",
+  "revision_card": {
+    "front": "Segments after a gap arrive. What does a cumulative ACK say?",
+    "back": "It repeats the first missing byte number."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Photo ka ek tukda kho jaata hai",
+      "stem": "Ek phone 400 data bytes wale chaar TCP segments bhejta hai. Pehla sequence number 2001 se shuru hota hai aur baaki bina gap ke aate hain. Doosra segment kho jaata hai; baaki order me pahunchte hain. Server out-of-order data rakh leta hai aur SACK use nahi karta. Chautha segment aane par wo kaunsa acknowledgement number bhejta hai?",
+      "options": [
+        "3601",
+        "2801",
+        "3201",
+        "2401"
+      ],
+      "explanation": "Segments 2001 se 2400, 2401 se 2800, 2801 se 3200 aur 3201 se 3600 tak hain. TCP ka acknowledgement cumulative hai: number kehta hai ki usse pehle ka har byte aa chuka hai. Bytes 2401 se 2800 gayab hain, to gap ke baad kitna bhi aaye, number 2401 se aage nahi ja sakta. Server teesre aur chauthe segment par 2401 hi dohraata hai, aur ye duplicate ACKs sender ko batate hain ki kya gayab hai. Khoya segment dobara aane par acknowledgement seedha 3601 par pahunchta hai.\n\n\"3601\" daawa karta ki gayab bytes aa gaye, aur sender unhe kabhi dobara nahi bhejta. \"2801\" bhi bytes 2401 se 2800 ka daawa karta hai. \"3201\" sirf chauthe segment ka sequence number hai, jo usse pehle ke baare me kuch nahi kehta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "gap chhod kar sabse bade byte tak acknowledge kar diya"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki acknowledgement khoye tukde se ek segment aage badh jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "abhi aaye segment ki shuruaat likh di"
+        }
+      ],
+      "revision_card": {
+        "front": "Gap ke baad ke segments aate hain. Cumulative ACK kya kehta hai?",
+        "back": "Wo pehle gayab byte ka number dohraata hai."
+      }
+    }
+  }
+}

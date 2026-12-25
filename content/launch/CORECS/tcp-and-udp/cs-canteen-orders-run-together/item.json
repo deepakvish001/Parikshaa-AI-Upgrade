@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-canteen-orders-run-together",
+  "version": 1,
+  "title": "Canteen orders that run together",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "tcp-byte-stream"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A canteen app sends each order over one open TCP connection with a separate `send` call, such as `TEA2` and then `DOSA1`. In testing, each `recv` on the server gave exactly one order. On a busy network the server sometimes reads `TEA2DOSA1`, or only `TEA2DO`. What is the right fix?",
+  "options": [
+    "Mark where each order ends, and read until that mark arrives",
+    "Make the receive buffer large enough to hold the longest order",
+    "Set TCP_NODELAY so that each send reaches the server as one read",
+    "Wait for a short time after each send so the orders stay apart"
+  ],
+  "correct": 0,
+  "explanation": "TCP delivers a **stream of bytes**, in order, with no record of where each `send` began or ended. One `recv` may return part of an order, one order, or several together. So the application must frame its messages. It can end each order with a delimiter such as a newline. Or it can send the length first. Then it keeps reading until the whole order has arrived.\n\n\"Make the receive buffer large enough to hold the longest order\" fails because `recv` returns whatever is available, which may still be half an order. \"Set TCP_NODELAY so that each send reaches the server as one read\" fails because it only changes when small data is sent. Segments can still be merged at the receiver. \"Wait for a short time after each send so the orders stay apart\" is fragile. A delay or retransmission can bring both orders together anyway.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought a big buffer makes one read equal one order"
+    },
+    {
+      "option": 2,
+      "mistake": "thought turning off Nagle's algorithm preserves boundaries"
+    },
+    {
+      "option": 3,
+      "mistake": "relied on timing to separate messages"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "Does one TCP `send` arrive as one `recv`?",
+    "back": "Not necessarily; TCP is a byte stream, so frame messages with a length or delimiter."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aapas me jud jaane wale canteen orders",
+      "stem": "Ek canteen app har order ek khule TCP connection par alag `send` call se bhejta hai, jaise `TEA2` aur phir `DOSA1`. Testing me server ke har `recv` ne theek ek order diya. Busy network par server kabhi `TEA2DOSA1` padhta hai, ya sirf `TEA2DO`. Sahi fix kya hai?",
+      "options": [
+        "Har order ke end par nishaan lagao, aur nishaan aane tak padho",
+        "Receive buffer itna bada karo ki sabse lamba order aa jaye",
+        "TCP_NODELAY set karo taaki har send ek hi read me pahunche",
+        "Har send ke baad thoda ruko taaki orders alag rahein"
+      ],
+      "explanation": "TCP bytes ka ek **stream** order me deta hai, aur yeh yaad nahi rakhta ki har `send` kahan shuru ya khatam hua. Ek `recv` aadha order, ek order, ya kai order saath de sakta hai. Isliye application ko apne messages ki framing khud karni hoti hai: har order ke end me newline jaisa delimiter lagao, ya pehle uski length bhejo, aur poora order aane tak padhte raho.\n\n\"Receive buffer itna bada karo ki sabse lamba order aa jaye\" fail hota hai kyunki `recv` jo maujood hai wahi deta hai, jo aadha order bhi ho sakta hai. \"TCP_NODELAY set karo taaki har send ek hi read me pahunche\" fail hota hai kyunki yeh sirf chhota data kab bheja jaye yeh badalta hai; receiver par segments phir bhi jud sakte hain. \"Har send ke baad thoda ruko taaki orders alag rahein\" kamzor hai: delay ya retransmission dono orders ko phir bhi saath la sakta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki bada buffer hone se ek read me ek order aayega"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki Nagle band karne se boundaries bach jaati hain"
+        },
+        {
+          "option": 3,
+          "mistake": "messages alag rakhne ke liye timing par bharosa kiya"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya ek TCP `send` ek `recv` me hi aata hai?",
+        "back": "Zaroori nahi; TCP byte stream hai, isliye length ya delimiter se framing karo."
+      }
+    }
+  }
+}

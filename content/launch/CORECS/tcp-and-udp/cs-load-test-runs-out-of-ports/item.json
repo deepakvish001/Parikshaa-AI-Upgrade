@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-load-test-runs-out-of-ports",
+  "version": 1,
+  "title": "How far can one load-test laptop go",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "four-tuple",
+      "ephemeral-ports"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A load-testing laptop has one IP address and may use client ports 50000 to 50499 (both included). The target has two IP addresses, and each listens on TCP ports 80 and 443. Assume the laptop's system may reuse a client port whenever the server IP or server port differs, and that no other limit applies. What is the largest number of TCP connections the laptop can hold open to the target at once?",
+  "options": [
+    "500",
+    "1,000",
+    "2,000",
+    "65,535"
+  ],
+  "correct": 2,
+  "explanation": "A TCP connection is identified by the 4-tuple: client IP, client port, server IP, server port. Two connections may share any three values as long as the fourth differs.\n\nThe client IP is fixed: 1 choice. Client ports: 50499 − 50000 + 1 = 500. Server IPs: 2. Server ports: 2. Distinct tuples: 1 × 500 × 2 × 2 = **2,000**.\n\n\"500\" assumes a client port is used up once, but the stem allows reuse when the server side differs, and the tuples stay distinct. \"1,000\" counts both server IPs but forgets that ports 80 and 443 also make different tuples. \"65,535\" ignores that only 500 client ports are allowed; and the port limit is per tuple combination, not a limit on all connections of a machine.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought each client port can be used by only one connection"
+    },
+    {
+      "option": 1,
+      "mistake": "counted the two server IP addresses but not the two server ports"
+    },
+    {
+      "option": 3,
+      "mistake": "used the highest port number and ignored the allowed range"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nopen_tuples = set()\nfor cport in range(65536):\n    if not 50000 <= cport <= 50499:\n        continue\n    for sip in (\"198.51.100.1\", \"198.51.100.2\"):\n        for sport in (80, 443, 80, 443):\n            open_tuples.add((\"192.0.2.10\", cport, sip, sport))\nn = len(open_tuples)\nassert n not in (500, 1000, 65535)\nprint(json.dumps({\"answer\": f\"{n:,}\"}))\n",
+  "revision_card": {
+    "front": "What limits connections from one client IP to a server?",
+    "back": "Distinct 4-tuples: client ports × server IPs × server ports."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek load-test laptop kahan tak jayega",
+      "stem": "Ek load-testing laptop ka ek IP address hai aur woh client ports 50000 se 50499 tak (dono shamil) use kar sakta hai. Target ke do IP address hain, aur har ek TCP ports 80 aur 443 par sunta hai. Maan lo laptop ka system client port dobara use kar sakta hai jab bhi server IP ya server port alag ho, aur koi aur limit nahi hai. Laptop target ke saath ek saath zyada se zyada kitne TCP connection khule rakh sakta hai?",
+      "options": [
+        "500",
+        "1,000",
+        "2,000",
+        "65,535"
+      ],
+      "explanation": "TCP connection ki pehchaan 4-tuple se hoti hai: client IP, client port, server IP, server port. Do connection koi bhi teen values share kar sakte hain, bas chauthi alag ho.\n\nClient IP fix hai: 1. Client ports: 50499 − 50000 + 1 = 500. Server IP: 2. Server ports: 2. Alag tuples: 1 × 500 × 2 × 2 = **2,000**.\n\n\"500\" maanta hai ki client port ek baar me kharch ho jata hai, par stem server side alag hone par dobara use ki ijazat deta hai, aur tuples phir bhi alag rehte hain. \"1,000\" dono server IP ginta hai par bhool jata hai ki port 80 aur 443 bhi alag tuple banate hain. \"65,535\" yeh bhool jata hai ki sirf 500 client ports allowed hain; aur port ki seema har tuple combination ke hisaab se lagti hai, poori machine ke saare connections par nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki har client port ek hi connection me lag sakta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "do server IP gine par do server ports nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "sabse bada port number le liya aur diya hua range bhool gaye"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek client IP se server tak connections ki seema kya hai?",
+        "back": "Alag 4-tuples: client ports × server IPs × server ports."
+      }
+    }
+  }
+}

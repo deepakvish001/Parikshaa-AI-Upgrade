@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-hostel-floor-domain-count",
+  "version": 1,
+  "title": "Counting domains on two hostel floors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "devices-and-performance",
+  "tags": {
+    "topics": [
+      "devices-and-performance"
+    ],
+    "patterns": [
+      "collision-domain",
+      "broadcast-domain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A router has two interfaces in use. Interface 1 connects to switch S1, which also has 3 PCs and one hub; the hub has 4 PCs. Interface 2 connects to switch S2, which also has 5 PCs. All links run in half duplex, and there are no VLANs. How many collision domains and broadcast domains are there?",
+  "options": [
+    "14 collision domains, 2 broadcast domains",
+    "9 collision domains, 2 broadcast domains",
+    "11 collision domains, 4 broadcast domains",
+    "11 collision domains, 2 broadcast domains"
+  ],
+  "correct": 3,
+  "explanation": "Each switch port is a separate collision domain. A hub does not separate anything, so the hub, its 4 PCs and the S1 port it uses form one.\n\nS1: 3 PC ports + 1 hub port + 1 router link = 5.\nS2: 5 PC ports + 1 router link = 6.\nTotal collision domains = 11.\n\nBroadcasts pass through hubs and switches but stop at a router, so each router interface has one broadcast domain: 2.\n\n\"14 collision domains, 2 broadcast domains\" splits the hub. \"9 collision domains, 2 broadcast domains\" leaves out the router links. \"11 collision domains, 4 broadcast domains\" treats switches or hubs as if they blocked broadcasts.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "gave every PC on the hub its own collision domain"
+    },
+    {
+      "option": 1,
+      "mistake": "forgot the two switch-to-router links"
+    },
+    {
+      "option": 2,
+      "mistake": "thought switches and the hub split broadcasts"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\npcs = [(\"P%d\"%i,\"S1\") for i in range(3)] + [(\"H%d\"%i,\"HUB\") for i in range(4)] + [(\"Q%d\"%i,\"S2\") for i in range(5)]\nlinks = pcs + [(\"HUB\",\"S1\"),(\"R1\",\"S1\"),(\"R2\",\"S2\")]\ndef count(split):\n    par = {}\n    def find(x):\n        par.setdefault(x,x)\n        while par[x]!=x: x=par[x]\n        return x\n    for i,(a,b) in enumerate(links):\n        e = (\"L\",i)\n        for n in (a,b):\n            end = (n,i) if split(n) else (n,\"all\")\n            par[find(end)] = find(e)\n    return len({find((\"L\",i)) for i in range(len(links))})\nc = count(lambda n: n.startswith(\"S\") or n.startswith(\"R\"))\nb = count(lambda n: n.startswith(\"R\"))\nprint(json.dumps({\"answer\": f\"{c} collision domains, {b} broadcast domains\"}))\n",
+  "revision_card": {
+    "front": "Who splits collision domains and who splits broadcast domains?",
+    "back": "Switch ports split collisions; routers split broadcasts; hubs split nothing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ke do floor ke domains",
+      "stem": "Ek router ke do interface use me hain. Interface 1 switch S1 se juda hai, jis par 3 PC aur ek hub bhi hai; hub par 4 PC hain. Interface 2 switch S2 se juda hai, jis par 5 PC bhi hain. Saare links half duplex hain aur VLAN nahi hai. Kitne collision domains aur broadcast domains hain?",
+      "options": [
+        "14 collision domains, 2 broadcast domains",
+        "9 collision domains, 2 broadcast domains",
+        "11 collision domains, 4 broadcast domains",
+        "11 collision domains, 2 broadcast domains"
+      ],
+      "explanation": "Switch ka har port alag collision domain hai. Hub kuch alag nahi karta, isliye hub, uske 4 PC aur S1 ka woh port milkar ek domain hain.\n\nS1: 3 PC ports + 1 hub port + 1 router link = 5.\nS2: 5 PC ports + 1 router link = 6.\nKul collision domains = 11.\n\nBroadcast hub aur switch se nikal jaata hai par router par ruk jaata hai, isliye har router interface par ek broadcast domain: 2.\n\n\"14 collision domains, 2 broadcast domains\" hub ko todta hai. \"9 collision domains, 2 broadcast domains\" router wale links chhodta hai. \"11 collision domains, 4 broadcast domains\" switch ya hub ko broadcast rokne wala maanta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "hub ke har PC ko alag collision domain de diya"
+        },
+        {
+          "option": 1,
+          "mistake": "switch se router wale do links bhool gaye"
+        },
+        {
+          "option": 2,
+          "mistake": "socha switch aur hub broadcast ko baant dete hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Collision domain kaun baantta hai, broadcast domain kaun?",
+        "back": "Switch ports collision baantte hain; router broadcast; hub kuch nahi."
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-observatory-link-moves-farther",
+  "version": 1,
+  "title": "The observatory link gets a longer path",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "sliding-window",
+      "efficiency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An observatory sends frames with a sliding window. One frame takes 1 ms to transmit, the one-way propagation delay is 9.5 ms, the window is 5 frames, ACK time is zero and nothing is lost. The route changes and the one-way delay becomes 19.5 ms. What window size gives the same link utilisation as before?",
+  "options": [
+    "5 frames",
+    "10 frames",
+    "40 frames",
+    "20 frames"
+  ],
+  "correct": 1,
+  "explanation": "With window W, utilisation is W × Tt / (Tt + 2 × Tp), at most 100%.\n\nBefore: cycle = 1 + 2 × 9.5 = 20 ms, so utilisation = 5 / 20 = 25%.\n\nAfter: cycle = 1 + 2 × 19.5 = 40 ms. To keep 25%, W / 40 = 0.25, so W = 10 frames.\n\n\"5 frames\" now gives only 5 / 40 = 12.5%, because each window is followed by a longer wait. \"40 frames\" gives 100% on the new route, which is more than asked. \"20 frames\" gave 100% on the old route; on the new one it gives 50%, not 25%.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought utilisation depends only on the window"
+    },
+    {
+      "option": 2,
+      "mistake": "found the window that fills the link completely"
+    },
+    {
+      "option": 3,
+      "mistake": "found the full-link window of the old route"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom fractions import Fraction as F\ndef steady(w, tp):\n    cycle = int(2 * (1 + 2 * tp))\n    ack_at, starts, t = [], [], 0\n    while len(starts) < 40 * w:\n        ack_at = [a for a in ack_at if a > t]\n        if len(ack_at) < w:\n            starts.append(t)\n            ack_at.append(t + cycle)\n            t += 2\n        else:\n            t = min(ack_at)\n    return F(2 * 10 * w, starts[20 * w] - starts[10 * w])\ntarget = steady(5, 9.5)\nfits = [w for w in range(1, 60) if steady(w, 19.5) == target]\nassert len(fits) == 1\nprint(json.dumps({\"answer\": f\"{fits[0]} frames\"}))\n",
+  "revision_card": {
+    "front": "Sliding window utilisation?",
+    "back": "W·Tt / (Tt + 2·Tp), capped at 100%; a longer delay needs a bigger window."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Observatory link ka raasta lamba hua",
+      "stem": "Ek observatory sliding window se frames bhejti hai. Ek frame transmit karne me 1 ms lagta hai, one-way propagation delay 9.5 ms hai, window 5 frames ka hai, ACK time zero hai aur kuch nahi khota. Raasta badalta hai aur one-way delay 19.5 ms ho jata hai. Kaunsa window size pehle jaisa hi link utilisation dega?",
+      "options": [
+        "5 frames",
+        "10 frames",
+        "40 frames",
+        "20 frames"
+      ],
+      "explanation": "Window W par utilisation W × Tt / (Tt + 2 × Tp) hai, zyada se zyada 100%.\n\nPehle: cycle = 1 + 2 × 9.5 = 20 ms, isliye utilisation = 5 / 20 = 25%.\n\nBaad me: cycle = 1 + 2 × 19.5 = 40 ms. 25% rakhne ke liye W / 40 = 0.25, yani W = 10 frames.\n\n\"5 frames\" ab sirf 5 / 40 = 12.5% deta hai, kyunki har window ke baad lamba wait hai. \"40 frames\" naye route par 100% deta hai, jo maange se zyada hai. \"20 frames\" purane route par 100% deta tha; naye par 50% deta hai, 25% nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha utilisation sirf window par nirbhar hai"
+        },
+        {
+          "option": 2,
+          "mistake": "link poora bharne wala window nikal diya"
+        },
+        {
+          "option": 3,
+          "mistake": "purane route ka full-link window nikal diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Sliding window utilisation?",
+        "back": "W·Tt / (Tt + 2·Tp), 100% se zyada nahi; lamba delay ho to bada window chahiye."
+      }
+    }
+  }
+}

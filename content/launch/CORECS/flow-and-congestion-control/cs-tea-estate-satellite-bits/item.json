@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-tea-estate-satellite-bits",
+  "version": 1,
+  "title": "Sequence bits for a tea estate's satellite",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "flow-and-congestion-control",
+  "tags": {
+    "topics": [
+      "flow-and-congestion-control"
+    ],
+    "patterns": [
+      "sliding-window",
+      "sequence-numbers",
+      "efficiency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A tea estate's satellite link takes 1 ms to transmit a frame, and the one-way propagation delay is 5.5 ms. ACK time is zero and ACKs carry only the sequence number. The sender must be able to keep the link busy all the time when nothing is lost, and the protocol must stay correct when frames or ACKs are lost (the link never reorders). What is the minimum number of sequence number bits for Go-Back-N and for Selective Repeat?",
+  "options": [
+    "Go-Back-N: 4, Selective Repeat: 4",
+    "Go-Back-N: 4, Selective Repeat: 5",
+    "Go-Back-N: 3, Selective Repeat: 4",
+    "Go-Back-N: 5, Selective Repeat: 4"
+  ],
+  "correct": 1,
+  "explanation": "The first ACK returns after 1 + 2 × 5.5 = 12 ms. To stay busy, the sender needs 12 frames to send in that time, so the window is 12.\n\nGo-Back-N needs window ≤ 2^m − 1, that is, at least 13 numbers. 3 bits give 8, too few; 4 bits give 16. So 4.\n\nSelective Repeat needs window ≤ 2^(m−1), that is, at least 24 numbers, because the receiver also holds a window. 4 bits give 16, too few; 5 bits give 32. So 5.\n\n\"Go-Back-N: 4, Selective Repeat: 4\" allows only a window of 8 in Selective Repeat. \"Go-Back-N: 3, Selective Repeat: 4\" allows windows of 7 and 8, so the link goes idle. \"Go-Back-N: 5, Selective Repeat: 4\" swaps the limits.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "used the Go-Back-N limit for Selective Repeat too"
+    },
+    {
+      "option": 2,
+      "mistake": "counted the delay only one way, giving a window of about 7"
+    },
+    {
+      "option": 3,
+      "mistake": "applied the two window limits the wrong way round"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndef busy(w):\n    cycle, t, out = 24, 0, []\n    for i in range(10 * w):\n        out = [a for a in out if a > t]\n        if len(out) >= w:\n            return False\n        out.append(t + cycle)\n        t += 2\n    return True\nneed = next(w for w in range(1, 100) if busy(w))\ndef safe(w, M, selective):\n    rw = w if selective else 1\n    for base in range(0, w + 1):\n        for expected in range(base, w + 1):\n            for old in range(base, expected):\n                if any((expected + i) % M == old % M for i in range(rw)):\n                    return False\n    return True\ndef bits(selective):\n    return next(m for m in range(1, 10) if need <= 2 ** m and safe(need, 2 ** m, selective))\nprint(json.dumps({\"answer\": f\"Go-Back-N: {bits(False)}, Selective Repeat: {bits(True)}\"}))\n",
+  "revision_card": {
+    "front": "Sequence numbers needed for window W?",
+    "back": "Go-Back-N: at least W + 1. Selective Repeat: at least 2W."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chai bagaan ke satellite ke sequence bits",
+      "stem": "Ek chai bagaan ke satellite link par ek frame transmit karne me 1 ms lagta hai, aur one-way propagation delay 5.5 ms hai. ACK time zero hai aur ACK me sirf sequence number hota hai. Kuch na khone par sender link ko lagataar busy rakh sake, aur frames ya ACK khone par bhi protocol sahi rahe (link order kabhi nahi badalta). Go-Back-N aur Selective Repeat ke liye kam se kam kitne sequence number bits chahiye?",
+      "options": [
+        "Go-Back-N: 4, Selective Repeat: 4",
+        "Go-Back-N: 4, Selective Repeat: 5",
+        "Go-Back-N: 3, Selective Repeat: 4",
+        "Go-Back-N: 5, Selective Repeat: 4"
+      ],
+      "explanation": "Pehla ACK 1 + 2 × 5.5 = 12 ms baad aata hai. Busy rehne ke liye sender ke paas itne time me bhejne ko 12 frames chahiye, yani window 12.\n\nGo-Back-N me window ≤ 2^m − 1 chahiye, yani kam se kam 13 numbers. 3 bits se 8, kam hai; 4 bits se 16. Isliye 4.\n\nSelective Repeat me window ≤ 2^(m−1) chahiye, yani kam se kam 24 numbers, kyunki receiver bhi window rakhta hai. 4 bits se 16, kam hai; 5 bits se 32. Isliye 5.\n\n\"Go-Back-N: 4, Selective Repeat: 4\" Selective Repeat me sirf 8 ka window deta hai. \"Go-Back-N: 3, Selective Repeat: 4\" me windows 7 aur 8 bante hain, to link khaali rehta hai. \"Go-Back-N: 5, Selective Repeat: 4\" limits ko ulta karta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Selective Repeat par bhi Go-Back-N wali limit lagayi"
+        },
+        {
+          "option": 2,
+          "mistake": "delay sirf ek taraf gina, jisse window lagbhag 7 aaya"
+        },
+        {
+          "option": 3,
+          "mistake": "dono window limits ulti lagayi"
+        }
+      ],
+      "revision_card": {
+        "front": "Window W ke liye kitne sequence numbers?",
+        "back": "Go-Back-N: kam se kam W + 1. Selective Repeat: kam se kam 2W."
+      }
+    }
+  }
+}

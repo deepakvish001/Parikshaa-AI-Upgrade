@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-one-lost-segment-three-files",
+  "version": 1,
+  "title": "One lost segment stalls three files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "head-of-line-blocking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A browser downloads files P, Q and R over one HTTP/2 connection, which runs on one TCP connection. The server's six TCP segments carry, in order: P1, Q1, R1, P2, Q2, R2. Only the segment with Q1 is lost; the other five arrive. Before Q1 is resent, which parts can TCP hand to the browser?",
+  "options": [
+    "P1, R1, P2 and R2",
+    "P1, R1, P2, Q2 and R2",
+    "None of the six parts",
+    "Only P1"
+  ],
+  "correct": 3,
+  "explanation": "TCP sees one stream of bytes and delivers it **strictly in order**. P1 comes before the gap, so it can be handed over at once. R1, P2, Q2 and R2 arrive but lie after the missing bytes, so TCP keeps them in its receive buffer until Q1 is resent. Files P and R stall although none of their data was lost. This is **head-of-line blocking**. HTTP/3 reduces it: it runs on QUIC over UDP, where each stream is ordered on its own.\n\n\"P1, R1, P2 and R2\" would need TCP to know which bytes belong to which HTTP/2 stream; it does not. \"P1, R1, P2, Q2 and R2\" ignores TCP's ordering promise. \"None of the six parts\" is wrong because bytes before the gap are already in order and need not wait.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought TCP knows about HTTP/2 streams and holds back only file Q"
+    },
+    {
+      "option": 1,
+      "mistake": "thought TCP hands over segments as they arrive, like UDP"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a loss also takes back data that arrived before the gap"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nsent = [\"P1\", \"Q1\", \"R1\", \"P2\", \"Q2\", \"R2\"]\nbuffer = {i: part for i, part in enumerate(sent) if part != \"Q1\"}\ndelivered, nxt = [], 0\nwhile nxt in buffer:\n    delivered.append(buffer.pop(nxt))\n    nxt += 1\nif not delivered:\n    ans = \"None of the six parts\"\nelif len(delivered) == 1:\n    ans = \"Only \" + delivered[0]\nelse:\n    ans = \", \".join(delivered[:-1]) + \" and \" + delivered[-1]\nprint(json.dumps({\"answer\": ans}))\n",
+  "revision_card": {
+    "front": "One TCP segment is lost under HTTP/2: which streams wait?",
+    "back": "All data after the gap, whatever its stream, because TCP delivers one byte stream in order."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek khoya segment, teen files ruki",
+      "stem": "Ek browser files P, Q aur R ek HTTP/2 connection par download karta hai, jo ek TCP connection par chalta hai. Server ke chhe TCP segments me isi order me hai: P1, Q1, R1, P2, Q2, R2. Sirf Q1 wala segment kho jata hai; baaki paanch pahunch jaate hain. Q1 dobara bheje jaane se pehle TCP browser ko kaunse hisse de sakta hai?",
+      "options": [
+        "P1, R1, P2 aur R2",
+        "P1, R1, P2, Q2 aur R2",
+        "Chhe me se koi bhi hissa nahi",
+        "Sirf P1"
+      ],
+      "explanation": "TCP ko bytes ka ek hi stream dikhta hai aur woh use **bilkul order me** deta hai. P1 gap se pehle hai, isliye turant diya ja sakta hai. R1, P2, Q2 aur R2 pahunchte hain par gayab bytes ke baad hain, to TCP unhe Q1 dobara aane tak receive buffer me rakhta hai. File P aur R ruk jaati hain jabki unka koi data khoya nahi. Ise **head-of-line blocking** kehte hain. HTTP/3 ise kam karta hai: woh UDP par QUIC pe chalta hai, jahan har stream ka order alag hota hai.\n\n\"P1, R1, P2 aur R2\" ke liye TCP ko pata hona chahiye ki kaunse bytes kis HTTP/2 stream ke hain; use pata nahi. \"P1, R1, P2, Q2 aur R2\" TCP ke ordering ke vaade ko bhool jata hai. \"Chhe me se koi bhi hissa nahi\" galat hai kyunki gap se pehle ke bytes order me hain aur unhe rukna nahi padta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki TCP HTTP/2 streams jaanta hai aur sirf file Q rokta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki TCP, UDP ki tarah, jo aaya wahi de deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki loss gap se pehle aaya data bhi rok deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "HTTP/2 ke neeche ek TCP segment khoya: kaunsi streams rukti hain?",
+        "back": "Gap ke baad ka saara data, kisi bhi stream ka ho, kyunki TCP ek byte stream order me deta hai."
+      }
+    }
+  }
+}
