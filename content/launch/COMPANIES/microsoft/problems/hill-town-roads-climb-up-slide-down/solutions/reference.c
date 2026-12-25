@@ -33,9 +33,9 @@ static Item pop(void) {
     heap[i] = last;
     return top;
 }
-static Key keys[50005];
-static int head[50005], nxt[200005], to_[200005], cost_[200005], used = 0;
-static long long dist[50005];
+static Key keys[100005];
+static int head[100005], nxt[400005], to_[400005], cost_[400005], used = 0;
+static long long dist[100005];
 static void edge(int a, int b, int c) {
     to_[used] = b;
     cost_[used] = c;
@@ -93,7 +93,7 @@ long long fastest_trip(int n, int m, int roads[][4]) {
 }
 
 int main(void) {
-    static int roads[25005][4];
+    static int roads[50005][4];
     int n, m;
     if (scanf("%d %d", &n, &m) != 2) return 0;
     for (int i = 0; i < m; i++)
