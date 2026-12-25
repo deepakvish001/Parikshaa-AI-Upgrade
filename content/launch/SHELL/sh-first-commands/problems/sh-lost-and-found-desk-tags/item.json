@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-lost-and-found-desk-tags",
+  "version": 1,
+  "title": "The lost and found desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 830,
+  "tags": {
+    "topics": [
+      "shell-input",
+      "bash-basics"
+    ],
+    "patterns": [
+      "read",
+      "variables",
+      "quoting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of splitting one input line into named variables.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines holds the class, the section and the description, separated by one space. The description is the rest of the line.",
+  "output_format": "For every line one tag, `description -> class-section`, in the order of the input.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ class ≤ 12`\n- the section is one of `A B C D`\n- the description has `1` to `60` characters\n- it holds letters, digits, spaces and the signs `. , - \\ ( )`\n- it does not start or end with a space",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "class",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "section",
+      "type": "string",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "name": "item",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-read-without-r.sh"
+      },
+      "expect": "WA",
+      "why": "Without -r, read treats a backslash as an escape and removes it."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unquoted-item.sh"
+      },
+      "expect": "WA",
+      "why": "Without quotes echo gets separate words and joins them with single spaces."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-only-first-word.sh"
+      },
+      "expect": "WA",
+      "why": "A fourth variable takes away the later words, so only the first word of the description is kept."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n7 B blue water bottle\n10 A maths   box\n",
+          "expected": "blue water bottle -> 7-B\nmaths   box -> 10-A\n",
+          "explanation": "The first two words are the class and section. In the second line the three spaces inside the description stay as they are."
+        },
+        {
+          "input": "1\n3 D pouch marked R\\K\n",
+          "expected": "pouch marked R\\K -> 3-D\n",
+          "explanation": "The backslash is part of the description and must be printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 A x\n",
+          "note": "one word, smallest class"
+        },
+        {
+          "input": "1\n1 A .\n",
+          "note": "one sign"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12 D old umbrella\n",
+          "note": "largest class and last section"
+        },
+        {
+          "input": "1\n11 C geometry set\n",
+          "note": "two digit class"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 B a\\b\\c\n",
+          "note": "backslash before a letter"
+        },
+        {
+          "input": "2\n5 C tail\\\n6 A next one\n",
+          "note": "backslash at the end"
+        },
+        {
+          "input": "1\n2 A one      two   three\n",
+          "note": "many spaces"
+        },
+        {
+          "input": "1\n9 B -n bag\n",
+          "note": "option-like description"
+        },
+        {
+          "input": "1\n8 C key (small), no.4\n",
+          "note": "brackets and commas"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 A cap\n5 A cap\n5 A cap\n",
+          "note": "the same tag again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "plain"
+        ],
+        [
+          2,
+          3,
+          "plain"
+        ],
+        [
+          3,
+          4,
+          "slash"
+        ],
+        [
+          4,
+          5,
+          "slash"
+        ],
+        [
+          5,
+          4,
+          "gaps"
+        ],
+        [
+          6,
+          6,
+          "gaps"
+        ],
+        [
+          7,
+          5,
+          "one"
+        ],
+        [
+          8,
+          5,
+          "one"
+        ],
+        [
+          9,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          "slash"
+        ],
+        [
+          12,
+          10,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "plain"
+        ],
+        [
+          23,
+          999,
+          "slash"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "gaps"
+        ],
+        [
+          32,
+          1000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The command `read` can fill several variables from one line.",
+    "The last variable named in `read` gets everything that is left on the line.",
+    "Read with `read -r class section item`, then print with the variables inside quotes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(length of one line)",
+      "summary": "Read the whole line, cut it at the first space to get the class, cut again to get the section, and keep the rest as the description."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(length of one line)",
+      "summary": "One read -r with three names splits the line; the third name receives the rest, with its inner spaces."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you split one input line into two words and \"all the rest\"?",
+    "back": "`read -r a b rest`: the last name gets the remainder, and `-r` keeps backslashes."
+  },
+  "related": [
+    "sh-school-gate-motto-badges",
+    "sh-report-card-marks-with-zeros"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lost and found ki desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein class, section aur description hain, ek ek space se alag. Line ka baaki poora hissa description hai.",
+      "output_format": "Har line ke liye ek tag, `description -> class-section`, input ke order mein.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ class ≤ 12`\n- section `A B C D` mein se ek hai\n- description mein `1` se `60` characters hote hain\n- usme letters, digits, spaces aur signs `. , - \\ ( )` hote hain\n- uske shuru ya ant mein space nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "`read` command ek line se kai variables bhar sakta hai.",
+        "`read` mein jo variable aakhir mein likha hai, use line ka bacha hua sab kuch milta hai.",
+        "`read -r class section item` se padho, phir variables ko quotes ke andar rakhkar print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori line padho, pehle space par kaatkar class nikalo, phir kaatkar section nikalo, aur baaki ko description rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen naamon wala ek read -r line ko baant deta hai; teesre naam ko baaki sab milta hai, andar ke spaces ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle do words class aur section hain. Doosri line mein description ke andar ke teen spaces waise hi bache rehte hain."
+            },
+            {
+              "explanation": "Backslash description ka hissa hai aur print hona chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek input line ko do words aur \"baaki sab\" mein kaise baante ho?",
+        "back": "`read -r a b rest`: aakhri naam ko bacha hua sab milta hai, aur `-r` backslash bachata hai."
+      }
+    }
+  }
+}

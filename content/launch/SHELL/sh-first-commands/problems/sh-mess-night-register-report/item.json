@@ -1,0 +1,543 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-mess-night-register-report",
+  "version": 1,
+  "title": "The night register report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "shell",
+      "exit-status",
+      "quoting"
+    ],
+    "patterns": [
+      "command-substitution",
+      "exit-status",
+      "quoting",
+      "head",
+      "tail",
+      "wc",
+      "tr"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel night-mess story and tests; it mixes the file commands, substitution, quoting and statuses of the chapter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `f` and `rate`. Then `f` registers follow: a line with the file name, a line with `k`, and `k` lines of the file (the title first). Then a line with `q`, and `q` file names, one a line.",
+  "output_format": "One line for each asked file, then `ok: A, empty: B, missing: C`.",
+  "constraints": "- `0 ≤ f ≤ 40`\n- `1 ≤ rate ≤ 500`\n- `1 ≤ k ≤ 500`\n- `0 ≤ q ≤ 100`\n- `file names are different, have at most 30 characters (letters, digits, spaces), and end in .txt`\n- `titles and names have 1 to 40 characters: letters, digits, spaces, * and .`",
+  "constraints_structured": [
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no asked file print only `ok: 0, empty: 0, missing: 0`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unquoted-file.sh"
+      },
+      "expect": "WA",
+      "why": "A file name with a space is split into two words, so the register is not found."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-title-is-a-plate.sh"
+      },
+      "expect": "WA",
+      "why": "Counts the title line as a plate."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-bare-return.sh"
+      },
+      "expect": "WA",
+      "why": "A bare `return` hands back the status of the `echo` before it, which is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unquoted-line.sh"
+      },
+      "expect": "WA",
+      "why": "Without quotes around the whole line, double spaces shrink and `*` becomes file names."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 30\nganga.txt\n3\nGanga block\nAsha\nRavi\ntapti.txt\n1\nTapti block\n3\nganga.txt\ntapti.txt\nyamuna.txt\n",
+          "expected": "GANGA BLOCK: 2 plates, Rs 60, first Asha, last Ravi\nTAPTI BLOCK: no plates\nyamuna.txt: missing\nok: 1, empty: 1, missing: 1\n",
+          "explanation": "Ganga has two names after its title, so two plates of 30 rupees. Tapti has only a title, and there is no Yamuna file."
+        },
+        {
+          "input": "1 45\nnight wing.txt\n2\nkaveri  wing\nImran  K.\n1\nnight wing.txt\n",
+          "expected": "KAVERI  WING: 1 plates, Rs 45, first Imran  K., last Imran  K.\nok: 1, empty: 0, missing: 0\n",
+          "explanation": "The only name is both first and last. The double spaces and the space in the file name stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 10\n0\n",
+          "note": "nothing asked"
+        },
+        {
+          "input": "0 10\n1\nganga.txt\n",
+          "note": "asked, but there are no files"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 500\na.txt\n2\nx\ny\n1\na.txt\n",
+          "note": "one plate at the highest rate"
+        },
+        {
+          "input": "1 1\na b.txt\n3\nt\nu\nv\n2\na b.txt\na b.txt\n",
+          "note": "lowest rate, same file twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 20\nold mess.txt\n1\nOld Mess\n1\nold mess.txt\n",
+          "note": "title only, with a space in the file name"
+        },
+        {
+          "input": "1 25\ns.txt\n3\n* star *\n*\n* *\n1\ns.txt\n",
+          "note": "stars in title and names"
+        },
+        {
+          "input": "1 25\nGanga.txt\n2\ng\nh\n2\nganga.txt\nGanga.txt\n",
+          "note": "capital letters matter in file names"
+        },
+        {
+          "input": "1 9\nb.txt\n2\nt\nn\n1\nno  such.txt\n",
+          "note": "a missing name with two spaces"
+        },
+        {
+          "input": "2 60\na a.txt\n2\nfirst one\np q\na.txt\n2\nsecond one\nr\n3\na a.txt\na.txt\na a a.txt\n",
+          "note": "the same word twice in a file name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 40\np.txt\n1\npp\nq.txt\n1\nqq\n3\np.txt\nq.txt\np.txt\n",
+          "note": "every register is empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          4,
+          4,
+          "plain"
+        ],
+        [
+          2,
+          3,
+          5,
+          4,
+          "spaced"
+        ],
+        [
+          3,
+          3,
+          5,
+          3,
+          "empty"
+        ],
+        [
+          4,
+          3,
+          6,
+          2,
+          "single"
+        ],
+        [
+          5,
+          4,
+          6,
+          5,
+          "gaps"
+        ],
+        [
+          6,
+          4,
+          6,
+          5,
+          "stars"
+        ],
+        [
+          7,
+          2,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          1,
+          3,
+          3,
+          "spaced"
+        ],
+        [
+          9,
+          5,
+          8,
+          4,
+          "empty"
+        ],
+        [
+          10,
+          3,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          0,
+          3,
+          1,
+          "plain"
+        ],
+        [
+          12,
+          4,
+          8,
+          2,
+          "single"
+        ],
+        [
+          13,
+          6,
+          9,
+          6,
+          "stars"
+        ],
+        [
+          14,
+          2,
+          5,
+          7,
+          "gaps"
+        ],
+        [
+          15,
+          5,
+          9,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          4,
+          1,
+          "plain"
+        ],
+        [
+          17,
+          6,
+          10,
+          4,
+          "spaced"
+        ],
+        [
+          18,
+          4,
+          7,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          100,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          40,
+          100,
+          500,
+          "full"
+        ],
+        [
+          23,
+          30,
+          100,
+          500,
+          "stars"
+        ],
+        [
+          24,
+          40,
+          100,
+          400,
+          "spaced"
+        ],
+        [
+          25,
+          40,
+          100,
+          300,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10,
+          40,
+          5,
+          "empty"
+        ],
+        [
+          32,
+          10,
+          40,
+          2,
+          "single"
+        ],
+        [
+          33,
+          8,
+          40,
+          5,
+          "spaced"
+        ],
+        [
+          34,
+          8,
+          40,
+          5,
+          "stars"
+        ],
+        [
+          35,
+          40,
+          100,
+          500,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Deal with the two special cases first and leave the function; the long line is for what remains.",
+    "The number of plates is the number of lines minus one. The first name is the second line.",
+    "Test with `[ -f \"$1\" ]`, count with `$(( $(wc -l < \"$1\") - 1 ))`, take names with `head` and `tail`, and quote `\"$1\"` everywhere."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(1)",
+      "summary": "Read the whole file with a loop for every question, counting lines and remembering the first and latest name."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(1)",
+      "summary": "Return early for a missing or empty register, else fill variables with `$( )` around `head`, `tail`, `wc` and `tr`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a bare `return` give back in a shell function?",
+    "back": "The status of the last command that ran. After a successful `echo` that is 0, so write the number: `return 2`."
+  },
+  "related": [
+    "sh-mess-counter-serve-status",
+    "sh-warden-notice-first-last"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ke register ki report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `f` aur `rate` hain. Phir `f` registers aate hain: file name wali line, `k` wali line, aur file ki `k` lines (title pehle). Phir `q` wali line, aur `q` file names, har line par ek.",
+      "output_format": "Har poochi gayi file ke liye ek line, phir `ok: A, empty: B, missing: C`.",
+      "constraints": "- `0 ≤ f ≤ 40`\n- `1 ≤ rate ≤ 500`\n- `1 ≤ k ≤ 500`\n- `0 ≤ q ≤ 100`\n- `file names are different, have at most 30 characters (letters, digits, spaces), and end in .txt`\n- `titles and names have 1 to 40 characters: letters, digits, spaces, * and .`",
+      "statement_rules": {
+        "output_when_empty": "Koi file na poochi jaaye to sirf `ok: 0, empty: 0, missing: 0` print karo."
+      },
+      "hints": [
+        "Pehle do khaas cases nipta kar function se bahar niklo; lambi line bache hue case ke liye hai.",
+        "Plates ki ginti lines ki ginti se ek kam hai. Pehla naam doosri line hai.",
+        "`[ -f \"$1\" ]` se test karo, `$(( $(wc -l < \"$1\") - 1 ))` se gino, naam `head` aur `tail` se lo, aur `\"$1\"` har jagah quote karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par poori file loop se padho, lines gino aur pehla aur sabse naya naam yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Missing ya khali register par jaldi return karo, warna `head`, `tail`, `wc` aur `tr` ke `$( )` se variables bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ganga mein title ke baad do naam hain, yaani 30 rupees ki do plates. Tapti mein sirf title hai, aur Yamuna ki file hai hi nahi."
+            },
+            {
+              "explanation": "Akela naam hi pehla aur aakhri hai. Double spaces aur file name ka space waise hi rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Shell function mein akela `return` kya lautata hai?",
+        "back": "Aakhri chale command ka status. Safal `echo` ke baad wo 0 hai, isliye number likho: `return 2`."
+      }
+    }
+  }
+}
