@@ -5,6 +5,8 @@
 #   big     multipliers with 2 and 3 digits (10..999), lengths far past 10^18
 #   deep    one chain of nested blocks, tens of thousands of levels: 2[a3[b2[c...]]]
 #   wide    many sibling blocks side by side at one level: 3[ab]12[c]7[de]...
+#   edge    very long codes like big[big[...ab]c] where p is a block boundary (a multiple of an inner
+#           length, or one before or after it), far past 2^53
 # The position p is picked from the true (capped) length: inside the string most of the time, sometimes the
 # last character, a multiple of a block length, or just past the end (answer '-').
 import random
@@ -103,8 +105,29 @@ def pick_p(L):
     return rng.randint(1, hi)
 
 
+def make_edge():
+    # nested blocks with a decoded length between 2^54 and 10^18, and p next to the end of a copy
+    while True:
+        s, size = letters(2, 3), 0
+        size = len(s)
+        while size < 2**55:
+            k, tail = rng.randint(2, 999), letters(1, 2)
+            prev_s, prev_size = s, size
+            s, size = f"{k}[{s}]{tail}", k * size + len(tail)
+        if size <= 10**18:
+            break
+    copy = prev_size
+    p = copy * rng.randint(k // 2, k) + rng.choice([-1, 0, 0, 1])
+    return s, max(1, min(p, size))
+
+
 lines = [str(t)]
-each = max(1, total // t)
+if mode == "edge":
+    for q in range(t):
+        s, p = make_edge()
+        lines.append(f"{s} {p}")
+    t = 0
+each = max(1, total // max(1, t))
 used = 0
 for q in range(t):
     target = max(1, min(each, 200000 - used - (t - q - 1) * 12))

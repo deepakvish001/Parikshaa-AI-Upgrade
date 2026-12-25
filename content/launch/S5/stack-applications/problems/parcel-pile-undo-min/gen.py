@@ -6,6 +6,8 @@
 #   dups    weights from 1..3 only, so the lightest weight is often there twice (catches '<' instead of '<=')
 #   empty   a small pile: many pops and undos on an empty pile or with nothing left to undo
 #   chain   runs of several undos in a row after a mix of pushes and pops
+#   heavytop  a light parcel at the bottom, heavier ones above; take heavy ones off, undo, then ask:
+#           a parcel put back by undo must not become the lightest; weights have different digit counts
 # The generator replays the commands on a model pile, so it can often push a weight below the current
 # lightest one (the answer then changes a lot). The caller keeps q * (digits of wmax + 3) under 900 KB.
 import random
@@ -66,6 +68,19 @@ elif mode == "waves":
             do(rng.choice(["-", "-", "-", "?"]))
         for _ in range(rng.randint(1, 400)):
             do(rng.choice(["u", "u", "u", "?"]))
+elif mode == "heavytop":
+    while len(cmds) < q:
+        while pile:
+            do("-")
+        low = rng.randint(1, 9)
+        do("+", low)
+        for _ in range(rng.randint(1, 4)):
+            do("+", rng.randint(10, wmax))
+        for _ in range(rng.randint(1, 3)):
+            do("-")
+            do("?")
+            do("u")
+            do("?")
 else:
     p = {"random": (0.3, 0.3, 0.15), "dups": (0.35, 0.3, 0.15), "empty": (0.15, 0.35, 0.3), "chain": (0.3, 0.25, 0.25)}[mode]
     while len(cmds) < q:
