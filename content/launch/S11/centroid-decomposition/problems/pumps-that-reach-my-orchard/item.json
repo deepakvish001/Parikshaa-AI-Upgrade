@@ -1,0 +1,784 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pumps-that-reach-my-orchard",
+  "version": 1,
+  "title": "How many pumps reach this junction?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "trees",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "centroid-tree",
+      "fenwick-tree",
+      "dynamic-updates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of booster pumps with different reach on a drip tree, with our own tests; a centroid tree with counts by distance answers which changing discs cover a point.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The next `n - 1` lines have two integers `u v`. Each of the next `q` lines is `1 w r`, `2 w` or `3 u`.",
+  "output_format": "For every type 3 event, print the count on its own line.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ u, v ≤ n`, and the pipes form one tree\n- `1 ≤ w ≤ n`\n- `0 ≤ r ≤ n`\n- there is at least one query of type 3",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no pump reaching the junction, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-its-own-branch-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the pumps of the whole part at every centroid and never takes away the query's own branch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-pump-is-kept.py"
+      },
+      "expect": "WA",
+      "why": "Fits a new reach without removing the old one, so a junction can be counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-long-reach-is-dropped.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips a leftover reach that is larger than the table instead of cutting it to the last place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-the-tree-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole tree for every query, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n1 2\n2 3\n3 4\n4 5\n1 1 2\n1 5 1\n3 3\n1 5 2\n3 3\n",
+          "expected": "1\n2\n",
+          "explanation": "Junction 3 is 2 pipes from junctions 1 and 5. The pump at 1 reaches it, the pump at 5 with reach 1 does not. With reach 2 it does."
+        },
+        {
+          "input": "2 6\n1 2\n1 2 0\n3 1\n3 2\n1 2 1\n3 1\n2 1\n",
+          "expected": "0\n1\n1\n",
+          "explanation": "With reach 0 the pump at 2 waters only junction 2. With reach 1 it also waters junction 1. Removing a pump from junction 1, which has none, changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 1\n",
+          "note": "one junction, no pump"
+        },
+        {
+          "input": "1 4\n1 1 0\n3 1\n2 1\n3 1\n",
+          "note": "one junction with a pump of reach 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 2\n2 3\n1 1 2\n3 3\n1 1 1\n3 3\n",
+          "note": "reach exactly equal to the distance and one short of it"
+        },
+        {
+          "input": "4 5\n1 2\n2 3\n3 4\n1 4 4\n3 1\n3 2\n3 3\n3 4\n",
+          "note": "reach as large as n from a leaf"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\n1 2\n2 3\n1 2 1\n1 2 1\n1 2 2\n3 1\n3 3\n",
+          "note": "the same pump is fitted many times"
+        },
+        {
+          "input": "4 8\n1 2\n1 3\n1 4\n1 2 2\n2 2\n2 2\n3 3\n1 2 2\n3 3\n3 2\n3 1\n",
+          "note": "remove twice and fit again"
+        },
+        {
+          "input": "5 8\n1 2\n1 3\n1 4\n1 5\n1 2 1\n1 3 2\n1 4 2\n1 5 0\n3 1\n3 2\n3 5\n3 3\n",
+          "note": "star with pumps on the leaves"
+        },
+        {
+          "input": "6 6\n1 2\n2 3\n3 4\n4 5\n5 6\n1 1 5\n3 6\n1 1 4\n3 6\n3 5\n3 1\n",
+          "note": "a reach shrinks"
+        },
+        {
+          "input": "7 6\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n1 6 1\n1 7 2\n3 5\n3 7\n3 3\n3 4\n",
+          "note": "two pumps in one branch"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 8\n1 2\n2 3\n2 4\n1 1 4\n1 2 4\n1 3 4\n1 4 4\n3 1\n3 2\n3 3\n3 4\n",
+          "note": "every junction has a pump that reaches all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          8,
+          "random",
+          "mix"
+        ],
+        [
+          2,
+          3,
+          12,
+          "path",
+          "mix"
+        ],
+        [
+          3,
+          4,
+          15,
+          "star",
+          "mix"
+        ],
+        [
+          4,
+          5,
+          18,
+          "path",
+          "same"
+        ],
+        [
+          5,
+          6,
+          20,
+          "binary",
+          "mix"
+        ],
+        [
+          6,
+          7,
+          20,
+          "random",
+          "near"
+        ],
+        [
+          7,
+          8,
+          24,
+          "deep",
+          "mix"
+        ],
+        [
+          8,
+          8,
+          24,
+          "broom",
+          "far"
+        ],
+        [
+          9,
+          9,
+          30,
+          "spider",
+          "mix"
+        ],
+        [
+          10,
+          10,
+          30,
+          "cater",
+          "mix"
+        ],
+        [
+          11,
+          11,
+          30,
+          "twostar",
+          "same"
+        ],
+        [
+          12,
+          12,
+          36,
+          "random",
+          "mix"
+        ],
+        [
+          13,
+          13,
+          36,
+          "path",
+          "near"
+        ],
+        [
+          14,
+          14,
+          36,
+          "star",
+          "same"
+        ],
+        [
+          15,
+          15,
+          40,
+          "random",
+          "asks"
+        ],
+        [
+          16,
+          16,
+          40,
+          "binary",
+          "far"
+        ],
+        [
+          17,
+          18,
+          40,
+          "deep",
+          "asks"
+        ],
+        [
+          18,
+          20,
+          50,
+          "random",
+          "same"
+        ],
+        [
+          19,
+          24,
+          50,
+          "broom",
+          "asks"
+        ],
+        [
+          20,
+          26,
+          50,
+          "spider",
+          "mix"
+        ],
+        [
+          21,
+          30,
+          60,
+          "cater",
+          "near"
+        ],
+        [
+          22,
+          32,
+          60,
+          "random",
+          "far"
+        ],
+        [
+          23,
+          36,
+          60,
+          "path",
+          "asks"
+        ],
+        [
+          24,
+          40,
+          80,
+          "random",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          40000,
+          "random",
+          "mix"
+        ],
+        [
+          32,
+          30000,
+          40000,
+          "binary",
+          "asks"
+        ],
+        [
+          33,
+          30000,
+          40000,
+          "deep",
+          "far"
+        ],
+        [
+          34,
+          30000,
+          40000,
+          "random",
+          "near"
+        ],
+        [
+          35,
+          29999,
+          40000,
+          "spider",
+          "mix"
+        ],
+        [
+          36,
+          30000,
+          40000,
+          "cater",
+          "asks"
+        ],
+        [
+          37,
+          20000,
+          40000,
+          "random",
+          "same"
+        ],
+        [
+          38,
+          16384,
+          40000,
+          "binary",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          40000,
+          "path",
+          "asks"
+        ],
+        [
+          42,
+          30000,
+          40000,
+          "star",
+          "asks"
+        ],
+        [
+          43,
+          30000,
+          40000,
+          "path",
+          "mix"
+        ],
+        [
+          44,
+          30000,
+          40000,
+          "broom",
+          "asks"
+        ],
+        [
+          45,
+          30000,
+          40000,
+          "twostar",
+          "far"
+        ],
+        [
+          46,
+          30000,
+          40000,
+          "path",
+          "far"
+        ],
+        [
+          47,
+          30000,
+          40000,
+          "broom",
+          "same"
+        ],
+        [
+          48,
+          30000,
+          40000,
+          "star",
+          "far"
+        ],
+        [
+          49,
+          29999,
+          40000,
+          "path",
+          "near"
+        ],
+        [
+          50,
+          30000,
+          40000,
+          "spider",
+          "asks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pump at `w` reaches `u` when `dist(u, w) ≤ r`. Through a middle junction `c` this is `d(u, c) ≤ r - d(c, w)`.",
+    "So at `c` store, for each pump, the leftover `r - d(c, w)`, and count leftovers that are at least `d(u, c)`.",
+    "Do this for every centroid above `w`, with one Fenwick tree per centroid and one per branch. Negative leftovers are never stored, large ones can be cut to the part's size."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the reach of every pump. For each query, walk the tree from u and count junctions whose pump reaches the distance walked."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log² n)",
+      "space": "O(n log n)",
+      "summary": "At every centroid and branch keep a Fenwick tree of the leftover reach of the pumps below. A query counts, centroid by centroid, leftovers that cover its own distance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pumps-that-reach-my-orchard-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two pumps are fitted, junction 3 is asked, one reach grows, and junction 3 is asked again.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "at",
+          "reach",
+          "answers",
+          "now",
+          "live"
+        ],
+        "steps": {
+          "event": {
+            "caption": "Event of type {kind} at junction {at}: its pump reach is now {live}. Answers so far: {answers}.",
+            "focus": {
+              "layer": "now",
+              "at": "at"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the two counts."
+        },
+        "view": [
+          {
+            "id": "now",
+            "layer": "array",
+            "label": "reach of the pump at each junction, -1 for none",
+            "value": "now"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "counts printed so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "at",
+              "live"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pumps with their own reach are added and removed on a tree. How many cover node u?",
+    "back": "Centroid tree. At ancestor c store r - d(c, w) in a Fenwick tree (skip negatives, cap at the size). Query counts values ≥ d(u, c), minus the same from u's branch. O(log² n)."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "headworks-site-with-least-relining"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is junction tak kitne pumps pahunchte hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Agli `n - 1` lines me do integers `u v` hain. Uske baad `q` lines me se har ek `1 w r`, `2 w` ya `3 u` hai.",
+      "output_format": "Har type 3 event ki ginti alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 4 · 10^4`\n- `1 ≤ u, v ≤ n`, aur pipes ek tree banati hain\n- `1 ≤ w ≤ n`\n- `0 ≤ r ≤ n`\n- type 3 ki kam se kam ek query hai",
+      "statement_rules": {
+        "output_when_empty": "Koi pump junction tak na pahunche to 0 print karo."
+      },
+      "hints": [
+        "`w` wala pump `u` tak tab pahunchta hai jab `dist(u, w) ≤ r`. Beech ke junction `c` se ye `d(u, c) ≤ r - d(c, w)` hai.",
+        "To `c` par har pump ka bacha hua `r - d(c, w)` rakho, aur wo gino jo kam se kam `d(u, c)` hain.",
+        "Ye `w` ke upar wale har centroid ke liye karo, har centroid aur har branch ka apna Fenwick tree. Negative bacha hua kabhi mat rakho, bade ko hisse ke size par kaat do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pump ki reach rakho. Har query par u se tree ghoomo aur wo junctions gino jinka pump us distance tak pahunchta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har centroid aur branch par neeche wale pumps ki bachi reach ka Fenwick tree rakho. Query har centroid par apni distance cover karne wale leftovers ginti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junction 3, junctions 1 aur 5 se 2 pipes door hai. 1 wala pump pahunchta hai, reach 1 wala 5 ka pump nahi. Reach 2 hone par wo bhi pahunchta hai."
+            },
+            {
+              "explanation": "Reach 0 par 2 wala pump sirf junction 2 ko paani deta hai. Reach 1 par junction 1 ko bhi. Junction 1 se pump hatana, jahan koi pump nahi, kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pumps-that-reach-my-orchard-run",
+          "alt": "Pehla sample. Do pumps lagte hain, junction 3 poochha jaata hai, ek reach badhti hai, aur junction 3 phir poochha jaata hai.",
+          "data": {
+            "steps": {
+              "event": {
+                "caption": "Junction {at} par type {kind} ka event: wahan pump ki reach ab {live} hai. Ab tak ke jawab: {answers}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: dono ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree par alag reach wale pumps lagte aur hatte hain. Node u ko kitne cover karte hain?",
+        "back": "Centroid tree. Ancestor c par Fenwick tree me r - d(c, w) rakho (negative chhodo, size par kaato). Query d(u, c) se bade-barabar values ginti hai, u wali branch ka ghata kar. O(log² n)."
+      }
+    }
+  }
+}

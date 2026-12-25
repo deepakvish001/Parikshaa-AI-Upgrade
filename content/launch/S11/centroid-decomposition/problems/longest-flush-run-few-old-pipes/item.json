@@ -1,0 +1,785 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-flush-run-few-old-pipes",
+  "version": 1,
+  "title": "The longest flushing run with few old pipes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "trees",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "centroid-decomposition",
+      "prefix-maximum",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of flushing a drip pipe tree with worn pipes, with our own tests; the classic longest path idea gets a budget of marked edges.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. Each of the next `n - 1` lines has four integers `u v len old`.",
+  "output_format": "Print one integer: the largest length in metres.",
+  "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ k ≤ n`\n- `1 ≤ u, v ≤ n`, and the pipes form one tree\n- `1 ≤ len ≤ 10^4`\n- `0 ≤ old ≤ 1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "old",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pipe can be used (or n is 1), print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pairs-arms-of-one-branch.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts a branch into the structure before asking, so it glues two arms that share pipes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-exact-budget.py"
+      },
+      "expect": "WA",
+      "why": "Looks up only the arms with exactly k - o old pipes and forgets those with fewer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-farthest-sweeps.py"
+      },
+      "expect": "WA",
+      "why": "Goes to the farthest allowed junction from junction 1 and then the farthest from there, which works only without the budget."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-from-every-junction.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole tree from every junction, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 1\n1 2 5 0\n2 3 7 1\n3 4 4 0\n4 5 9 1\n",
+          "expected": "16\n",
+          "explanation": "The route 1 to 4 has 5 + 7 + 4 = 16 metres and one old pipe. Going on to 5 would use a second old pipe."
+        },
+        {
+          "input": "4 0\n1 2 3 1\n1 3 4 1\n1 4 8 1\n",
+          "expected": "0\n",
+          "explanation": "Every pipe is old and no old pipe is allowed, so only a route of zero pipes is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one junction"
+        },
+        {
+          "input": "2 1\n2 1 7 1\n",
+          "note": "two junctions, the pipe is allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0\n1 2 5 1\n2 3 6 1\n3 4 2 0\n",
+          "note": "budget zero with one new pipe far from the middle"
+        },
+        {
+          "input": "3 3\n1 2 10000 1\n2 3 10000 1\n",
+          "note": "budget as large as n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 0\n1 2 1 1\n2 3 9 0\n3 4 9 0\n1 5 30 1\n5 6 1 0\n1 7 2 0\n",
+          "note": "the longest route avoids the centre"
+        },
+        {
+          "input": "5 2\n1 2 1 0\n2 3 100 0\n3 4 1 0\n3 5 1 0\n",
+          "note": "two long arms in the same branch must not be glued"
+        },
+        {
+          "input": "5 3\n1 2 50 0\n2 3 50 0\n3 4 2 1\n4 5 2 1\n",
+          "note": "the partner arm has fewer old pipes than the budget leaves"
+        },
+        {
+          "input": "6 1\n1 2 8 1\n2 3 8 0\n3 4 8 0\n4 5 1 1\n4 6 9 1\n",
+          "note": "a short old pipe is not worth it"
+        },
+        {
+          "input": "4 2\n4 1 9000 1\n4 2 9500 1\n4 3 9900 1\n",
+          "note": "star with three heavy old pipes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n1 2 10000 1\n2 3 10000 1\n3 4 10000 1\n4 5 10000 1\n5 6 10000 1\n",
+          "note": "the whole line at full length"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random",
+          "mix",
+          "zero"
+        ],
+        [
+          2,
+          3,
+          "path",
+          "mix",
+          "one"
+        ],
+        [
+          3,
+          4,
+          "star",
+          "mix",
+          "one"
+        ],
+        [
+          4,
+          5,
+          "path",
+          "ties",
+          "few"
+        ],
+        [
+          5,
+          6,
+          "binary",
+          "mix",
+          "few"
+        ],
+        [
+          6,
+          7,
+          "random",
+          "every",
+          "one"
+        ],
+        [
+          7,
+          8,
+          "deep",
+          "mix",
+          "few"
+        ],
+        [
+          8,
+          8,
+          "broom",
+          "cheap",
+          "one"
+        ],
+        [
+          9,
+          9,
+          "spider",
+          "cheap",
+          "few"
+        ],
+        [
+          10,
+          10,
+          "cater",
+          "mix",
+          "half"
+        ],
+        [
+          11,
+          11,
+          "twostar",
+          "mix",
+          "one"
+        ],
+        [
+          12,
+          12,
+          "random",
+          "cheap",
+          "few"
+        ],
+        [
+          13,
+          13,
+          "path",
+          "cheap",
+          "any"
+        ],
+        [
+          14,
+          14,
+          "star",
+          "cheap",
+          "one"
+        ],
+        [
+          15,
+          15,
+          "random",
+          "ties",
+          "any"
+        ],
+        [
+          16,
+          16,
+          "binary",
+          "cheap",
+          "half"
+        ],
+        [
+          17,
+          18,
+          "deep",
+          "cheap",
+          "few"
+        ],
+        [
+          18,
+          20,
+          "random",
+          "mix",
+          "any"
+        ],
+        [
+          19,
+          24,
+          "broom",
+          "mix",
+          "half"
+        ],
+        [
+          20,
+          26,
+          "spider",
+          "mix",
+          "few"
+        ],
+        [
+          21,
+          30,
+          "cater",
+          "cheap",
+          "any"
+        ],
+        [
+          22,
+          32,
+          "random",
+          "rare",
+          "zero"
+        ],
+        [
+          23,
+          36,
+          "path",
+          "rare",
+          "one"
+        ],
+        [
+          24,
+          40,
+          "random",
+          "cheap",
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random",
+          "mix",
+          "any"
+        ],
+        [
+          32,
+          40000,
+          "binary",
+          "cheap",
+          "few"
+        ],
+        [
+          33,
+          40000,
+          "deep",
+          "rare",
+          "one"
+        ],
+        [
+          34,
+          40000,
+          "random",
+          "cheap",
+          "half"
+        ],
+        [
+          35,
+          39999,
+          "spider",
+          "mix",
+          "half"
+        ],
+        [
+          36,
+          40000,
+          "cater",
+          "cheap",
+          "few"
+        ],
+        [
+          37,
+          30000,
+          "deep",
+          "mix",
+          "any"
+        ],
+        [
+          38,
+          32768,
+          "random",
+          "ties",
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "path",
+          "allbig",
+          "all"
+        ],
+        [
+          42,
+          40000,
+          "path",
+          "mix",
+          "half"
+        ],
+        [
+          43,
+          40000,
+          "path",
+          "cheap",
+          "few"
+        ],
+        [
+          44,
+          40000,
+          "star",
+          "mix",
+          "one"
+        ],
+        [
+          45,
+          40000,
+          "broom",
+          "cheap",
+          "half"
+        ],
+        [
+          46,
+          40000,
+          "twostar",
+          "allbig",
+          "all"
+        ],
+        [
+          47,
+          40000,
+          "path",
+          "none",
+          "zero"
+        ],
+        [
+          48,
+          40000,
+          "broom",
+          "allbig",
+          "all"
+        ],
+        [
+          49,
+          40000,
+          "star",
+          "allbig",
+          "all"
+        ],
+        [
+          50,
+          39999,
+          "binary",
+          "every",
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix a junction that the route passes through. The route is then two arms from it, in different branches.",
+    "For one arm with `o` old pipes, you need the longest earlier arm with at most `k - o` old pipes.",
+    "Pick the centroid as the fixed junction. Handle branches one by one, and keep \"best length for at most x old pipes\" in a structure that answers prefix maximum. Then delete the centroid and repeat."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Start at every junction, walk the whole tree, and keep the longest route that stays within k old pipes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "At each centroid, join every arm with the best arm of earlier branches that fits the remaining budget, using a prefix maximum tree. Then solve the branches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-flush-run-few-old-pipe-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The centroid is junction 3. Arms of one branch are stored, then arms of the other branch are joined to them, and the best route grows to 16.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "branch",
+          "x",
+          "used",
+          "far",
+          "best",
+          "k"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Around centroid {c}, the arm to junction {x} is {far[x]} m with {used[x]} old pipe(s). A fitting earlier arm makes a better route: {best} m.",
+            "focus": {
+              "layer": "far",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best route with at most one old pipe."
+        },
+        "view": [
+          {
+            "id": "used",
+            "layer": "array",
+            "label": "old pipes on the arm from the centroid",
+            "value": "used"
+          },
+          {
+            "id": "far",
+            "layer": "array",
+            "label": "length of the arm from the centroid",
+            "value": "far"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "c",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest path in a tree using at most k marked edges, with k up to n. What do you do?",
+    "back": "Centroid decomposition. For each arm (length, marks) ask the best earlier arm with marks ≤ k - marks from a prefix maximum tree. O(n log² n)."
+  },
+  "related": [
+    "longest-test-route-one-old-cable",
+    "single-summit-trek-most-camps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam purane pipes wala sabse lamba flushing run",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Agli `n - 1` lines me chaar integers `u v len old` hain.",
+      "output_format": "Ek integer print karo: sabse badi length metre me.",
+      "constraints": "- `1 ≤ n ≤ 4 · 10^4`\n- `0 ≤ k ≤ n`\n- `1 ≤ u, v ≤ n`, aur pipes ek tree banati hain\n- `1 ≤ len ≤ 10^4`\n- `0 ≤ old ≤ 1`",
+      "statement_rules": {
+        "output_when_empty": "Koi pipe use na ho sake (ya n 1 ho), to 0 print karo."
+      },
+      "hints": [
+        "Ek junction pakdo jisse route guzarta hai. Tab route us se nikalne wale do arms hain, alag alag branches me.",
+        "`o` purani pipes wale ek arm ke liye tumhe pehle wali branches ka sabse lamba arm chahiye jisme zyada se zyada `k - o` purani pipes hon.",
+        "Fixed junction centroid ko banao. Branches ek ek karke lo, aur \"zyada se zyada x purani pipes wali best length\" ko prefix maximum dene wale structure me rakho. Phir centroid hatao aur dohrao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har junction se shuru karo, poora tree ghoomo, aur k purani pipes ke andar wala sabse lamba route rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har centroid par har arm ko pehle wali branches ke sabse achhe fit hone wale arm se jodo, prefix maximum tree se. Phir branches solve karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Route 1 se 4 ki length 5 + 7 + 4 = 16 metre hai aur usme ek purani pipe hai. 5 tak jaane par doosri purani pipe lagti."
+            },
+            {
+              "explanation": "Har pipe purani hai aur ek bhi purani pipe allowed nahi, to sirf zero pipes wala route bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-flush-run-few-old-pipe-run",
+          "alt": "Pehla sample. Centroid junction 3 hai. Ek branch ke arms rakhe jaate hain, phir doosri branch ke arms unse jodte hain, aur best route 16 tak pahunchta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Centroid {c} ke aaspaas junction {x} tak ka arm {far[x]} m hai aur usme {used[x]} purani pipe hai. Pehle wala fit arm jodne se behtar route banta hai: {best} m."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: zyada se zyada ek purani pipe wala sabse achha route."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me zyada se zyada k marked edges wala sabse lamba path, k n tak. Kya karoge?",
+        "back": "Centroid decomposition. Har arm (length, marks) ke liye prefix maximum tree se pehle wala best arm lo jisme marks ≤ k - marks ho. O(n log² n)."
+      }
+    }
+  }
+}
