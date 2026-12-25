@@ -1,0 +1,999 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cleaning-team-three-trains-in-order",
+  "version": 1,
+  "title": "The cleaning team and three trains",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2410,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "arrays",
+      "queries"
+    ],
+    "patterns": [
+      "bitset",
+      "window-smear-by-doubling",
+      "backward-evaluation",
+      "heavy-light-storage"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cleaning team at one metro platform, with our own numbers and tests; shifting and joining a bitset to widen every bit into a window is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 309
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `k`, `T` and `q`. Each of the next `k` lines describes one metro line: first the number of its trains `s`, then `s` minutes in increasing order. Each of the last `q` lines has five integers `a`, `b`, `c`, `w`, `v`.",
+  "output_format": "For each question, print the number of trains of line `a`, one a line.",
+  "constraints": "- `1 ≤ k ≤ 66000`\n- `1 ≤ T ≤ 50000`\n- `1 ≤ q ≤ 20000`\n- `s ≥ 1`, and all lines together have at most `66000` trains\n- the minutes of one line are different, from `1` to `T`\n- `1 ≤ a, b, c ≤ k`\n- `0 ≤ w, v ≤ 240`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 66000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum over all lines is at most 66000"
+    },
+    {
+      "name": "minute",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "at most T, increasing inside a line"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 66000,
+      "note": "at most k, the same for b and c"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 240
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 240
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no train of line a works, print 0 for that question.",
+    "ties": "A train at the last allowed minute still counts. All limits include both ends."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-take-the-first-b-train.py"
+      },
+      "expect": "WA",
+      "why": "Always takes the next train of line b, but a later one inside the window may be the only one with a train of line c after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-window-too-wide.cpp"
+      },
+      "expect": "WA",
+      "why": "Doubles the width without cutting the last step, so waits longer than the limit are allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-separate-checks.py"
+      },
+      "expect": "WA",
+      "why": "Checks that some train of line b comes within w and some train of line c within w + v, but not that they fit together."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-bits-lost-between-words.java"
+      },
+      "expect": "WA",
+      "why": "Shifts each 64-bit word alone and drops the bits that should come from the next word."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walk-the-trains.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks along the trains of all three lines in every question, a billion steps when a few lines have most of the trains."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-all-trains.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every pair of trains of lines b and c for every train of line a."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 12 2\n3 1 5 9\n2 2 6\n2 4 12\n1 2 3 1 2\n1 2 3 1 6\n",
+          "expected": "1\n2\n",
+          "explanation": "In question 1 the team goes 1, 2, 4. From minute 5 it reaches 6, but no train of line 3 comes in minutes 6 to 8. In question 2 it may wait 6 minutes, so 5, 6, 12 works too."
+        },
+        {
+          "input": "2 10 3\n3 3 4 8\n2 4 9\n1 1 2 0 1\n2 1 2 5 0\n1 2 1 0 0\n",
+          "expected": "3\n1\n1\n",
+          "explanation": "In question 1 lines a and b are the same, so each train may serve twice: 3, 3, 4, then 4, 4, 4 and 8, 8, 9. In questions 2 and 3 only 4, 4, 4 works."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1 1\n1 1 1 0 0\n",
+          "note": "one line, one train, no waiting"
+        },
+        {
+          "input": "2 5 2\n1 2\n1 3\n1 2 2 0 240\n1 2 2 1 0\n",
+          "note": "two lines that never meet without waiting"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 20 3\n1 1\n1 6\n1 13\n1 2 3 5 7\n1 2 3 4 7\n1 2 3 5 6\n",
+          "note": "the last allowed minute of both waits, and one less"
+        },
+        {
+          "input": "3 500 3\n2 1 2\n1 241\n1 481\n1 2 3 240 240\n1 2 3 239 240\n1 2 3 240 239\n",
+          "note": "the longest waits with 64-minute steps"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 30 2\n2 1 10\n4 2 5 12 14\n2 8 17\n1 2 3 4 3\n1 2 3 3 2\n",
+          "note": "the next train of line b is useless, the one after it works"
+        },
+        {
+          "input": "3 12 2\n1 3\n1 6\n2 4 5\n1 2 3 9 9\n1 3 2 9 9\n",
+          "note": "a train of line c comes before the train of line b"
+        },
+        {
+          "input": "3 200 4\n4 62 63 64 65\n4 64 65 127 128\n3 65 128 192\n1 2 3 1 1\n1 2 3 2 64\n2 2 3 63 63\n2 3 3 64 64\n",
+          "note": "trains on both sides of a 64-minute border"
+        },
+        {
+          "input": "3 40 1\n2 5 20\n2 6 24\n2 8 23\n1 2 3 4 1\n",
+          "note": "line b fits line a and line c fits line a, but not one after the other"
+        },
+        {
+          "input": "1 9 2\n5 1 2 4 7 9\n1 1 1 0 0\n1 1 1 3 2\n",
+          "note": "the same line three times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 50 3\n3 40 45 50\n3 1 20 39\n2 2 30\n1 2 3 240 240\n1 3 2 100 100\n1 1 2 0 240\n",
+          "note": "no train of line a works in any question"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          5,
+          6,
+          3,
+          "random"
+        ],
+        [
+          2,
+          8,
+          3,
+          9,
+          8,
+          4,
+          "random"
+        ],
+        [
+          3,
+          10,
+          3,
+          12,
+          8,
+          5,
+          "random"
+        ],
+        [
+          4,
+          12,
+          3,
+          10,
+          8,
+          6,
+          "even"
+        ],
+        [
+          5,
+          15,
+          4,
+          16,
+          10,
+          5,
+          "random"
+        ],
+        [
+          6,
+          20,
+          3,
+          15,
+          10,
+          8,
+          "clump"
+        ],
+        [
+          7,
+          20,
+          5,
+          25,
+          10,
+          6,
+          "skew"
+        ],
+        [
+          8,
+          25,
+          3,
+          30,
+          10,
+          4,
+          "even"
+        ],
+        [
+          9,
+          30,
+          3,
+          18,
+          10,
+          10,
+          "even"
+        ],
+        [
+          10,
+          30,
+          6,
+          30,
+          12,
+          7,
+          "random"
+        ],
+        [
+          11,
+          40,
+          3,
+          24,
+          12,
+          15,
+          "even"
+        ],
+        [
+          12,
+          50,
+          4,
+          30,
+          12,
+          12,
+          "clump"
+        ],
+        [
+          13,
+          63,
+          3,
+          40,
+          12,
+          9,
+          "even"
+        ],
+        [
+          14,
+          64,
+          3,
+          30,
+          12,
+          20,
+          "even"
+        ],
+        [
+          15,
+          65,
+          3,
+          30,
+          12,
+          31,
+          "even"
+        ],
+        [
+          16,
+          70,
+          5,
+          40,
+          12,
+          33,
+          "skew"
+        ],
+        [
+          17,
+          80,
+          3,
+          24,
+          12,
+          40,
+          "clump"
+        ],
+        [
+          18,
+          100,
+          3,
+          30,
+          12,
+          63,
+          "even"
+        ],
+        [
+          19,
+          128,
+          3,
+          30,
+          12,
+          64,
+          "even"
+        ],
+        [
+          20,
+          129,
+          4,
+          40,
+          12,
+          65,
+          "random"
+        ],
+        [
+          21,
+          150,
+          3,
+          21,
+          12,
+          100,
+          "even"
+        ],
+        [
+          22,
+          200,
+          3,
+          24,
+          12,
+          127,
+          "even"
+        ],
+        [
+          23,
+          200,
+          3,
+          45,
+          12,
+          30,
+          "even"
+        ],
+        [
+          24,
+          250,
+          4,
+          40,
+          12,
+          128,
+          "random"
+        ],
+        [
+          25,
+          256,
+          3,
+          18,
+          12,
+          129,
+          "even"
+        ],
+        [
+          26,
+          300,
+          3,
+          30,
+          12,
+          200,
+          "even"
+        ],
+        [
+          27,
+          400,
+          3,
+          24,
+          12,
+          240,
+          "clump"
+        ],
+        [
+          28,
+          40,
+          3,
+          60,
+          10,
+          3,
+          "full"
+        ],
+        [
+          29,
+          60,
+          1,
+          20,
+          10,
+          9,
+          "random"
+        ],
+        [
+          30,
+          90,
+          8,
+          40,
+          14,
+          20,
+          "skew"
+        ],
+        [
+          31,
+          120,
+          3,
+          90,
+          12,
+          5,
+          "even"
+        ],
+        [
+          32,
+          30,
+          2,
+          25,
+          14,
+          2,
+          "random"
+        ],
+        [
+          33,
+          180,
+          3,
+          36,
+          12,
+          16,
+          "even"
+        ],
+        [
+          34,
+          220,
+          3,
+          36,
+          12,
+          17,
+          "clump"
+        ],
+        [
+          35,
+          450,
+          3,
+          30,
+          12,
+          240,
+          "even"
+        ],
+        [
+          36,
+          20,
+          10,
+          20,
+          14,
+          12,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          10,
+          66000,
+          20000,
+          240,
+          "even"
+        ],
+        [
+          42,
+          50000,
+          300,
+          66000,
+          20000,
+          240,
+          "even"
+        ],
+        [
+          43,
+          50000,
+          440,
+          66000,
+          20000,
+          200,
+          "even"
+        ],
+        [
+          44,
+          50000,
+          60000,
+          66000,
+          15000,
+          240,
+          "random"
+        ],
+        [
+          45,
+          30000,
+          40,
+          60000,
+          20000,
+          60,
+          "skew"
+        ],
+        [
+          46,
+          50000,
+          2000,
+          60000,
+          20000,
+          240,
+          "clump"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          3,
+          65900,
+          20000,
+          240,
+          "big3"
+        ],
+        [
+          52,
+          50000,
+          3,
+          65900,
+          20000,
+          1,
+          "big3"
+        ],
+        [
+          53,
+          50000,
+          3,
+          66000,
+          20000,
+          240,
+          "full"
+        ],
+        [
+          54,
+          49984,
+          3,
+          65000,
+          20000,
+          128,
+          "big3"
+        ],
+        [
+          55,
+          49983,
+          3,
+          65000,
+          20000,
+          240,
+          "big3"
+        ],
+        [
+          56,
+          49999,
+          4,
+          65000,
+          20000,
+          63,
+          "big3"
+        ],
+        [
+          57,
+          50000,
+          1,
+          50000,
+          20000,
+          240,
+          "even"
+        ],
+        [
+          58,
+          25000,
+          3,
+          66000,
+          20000,
+          7,
+          "big3"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Start from the end. Which trains of line b are good, if you look only at line c? Then line a asks the same kind of question about the good trains of b.",
+    "Think of a line as a row of T bits. The minutes from which a good train comes within v minutes are the good bits, each widened to v + 1 places. One shift and one OR widens every bit at the same time.",
+    "Widen by 1, 2, 4, 8 and so on places, and cut the last shift so that you never go past v + 1. Keep ready bit rows only for lines with many trains, because rows for all lines do not fit in memory."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · s_a · s_b · s_c)",
+      "space": "O(sum of s)",
+      "summary": "For each train of line a, try every train of line b in its window and every train of line c in the next window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(sum of s + q · (T / 64) · log w)",
+      "space": "O(sum of s + √(sum of s) · T / 64)",
+      "summary": "Keep lines as bit rows. Widen the row of line c backwards by v with doubling shifts, AND it with line b, widen by w, AND with line a, and count the bits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cleaning-team-three-trains-in-run",
+      "kind": "dry-run",
+      "alt": "The first sample. In question 1 only the train at minute 1 works: 1, 2, 4. In question 2 the train at minute 5 works too: 5, 6, 12.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "c",
+          "w",
+          "v",
+          "line",
+          "wait",
+          "wide",
+          "step",
+          "lines",
+          "answers"
+        ],
+        "steps": {
+          "widen": {
+            "caption": "Before line {line} is checked: each good minute already covers {wide} minute(s), and now {step} more. The limit is {wait + 1}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'wide'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: with the longer wait for line 3, one more train works."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "trains of line a",
+            "value": "lines[a-1]"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "trains of line b",
+            "value": "lines[b-1]"
+          },
+          {
+            "id": "array3",
+            "layer": "array",
+            "label": "trains of line c",
+            "value": "lines[c-1]"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "c",
+              "w",
+              "v",
+              "wide",
+              "step"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A bit row marks good minutes. How do you mark every minute that has a good one within the next w minutes?",
+    "back": "Widen all bits together: row |= row >> step with steps 1, 2, 4, and so on, the last one cut so that the width is exactly w + 1. That is about log w shifts of T/64 words, for any number of trains."
+  },
+  "related": [
+    "metro-shuttle-shut-doors-carry",
+    "metro-lines-later-in-most-months",
+    "farm-pump-skip-neighbour-fields"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Safai team aur teen trains",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `k`, `T` aur `q` hain. Agli `k` lines me se har ek ek metro line batati hai: pehle uski trains ki ginti `s`, phir `s` minutes badhte kram me. Aakhri `q` lines me se har ek me paanch integers `a`, `b`, `c`, `w`, `v` hain.",
+      "output_format": "Har sawaal ke liye line `a` ki trains ki ginti print karo, ek line me ek.",
+      "constraints": "- `1 ≤ k ≤ 66000`\n- `1 ≤ T ≤ 50000`\n- `1 ≤ q ≤ 20000`\n- `s ≥ 1`, aur saari lines ki milakar zyada se zyada `66000` trains hain\n- ek line ke minutes alag alag hain, `1` se `T` tak\n- `1 ≤ a, b, c ≤ k`\n- `0 ≤ w, v ≤ 240`",
+      "statement_rules": {
+        "output_when_empty": "Agar line a ki koi train kaam nahi aati, to us sawaal ke liye 0 print karo.",
+        "ties": "Aakhri allowed minute par aane wali train bhi chalti hai. Saari limits me dono siray shaamil hain."
+      },
+      "hints": [
+        "Ant se shuru karo. Sirf line c ko dekho to line b ki kaunsi trains achhi hain? Phir line a wahi sawaal b ki achhi trains ke baare me poochti hai.",
+        "Line ko T bits ki row samjho. Jin minutes se v minute ke andar achhi train aati hai, wo achhe bits hain jinme se har ek v + 1 jagah tak chauda hua hai. Ek shift aur ek OR saare bits ko ek saath chauda karta hai.",
+        "1, 2, 4, 8 aise jagah chauda karo, aur aakhri shift ko kaato taaki v + 1 se aage kabhi na jao. Taiyaar bit rows sirf zyada trains wali lines ke liye rakho, kyunki saari lines ki rows memory me nahi aati."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Line a ki har train ke liye uski window me line b ki har train aur agli window me line c ki har train aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines ko bit rows ki tarah rakho. Line c ki row ko doubling shifts se v tak peeche chauda karo, line b se AND karo, w tak chauda karo, line a se AND karo, aur bits gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawaal 1 me team 1, 2, 4 jaati hai. Minute 5 se wo 6 tak pahunchti hai, par minutes 6 se 8 me line 3 ki koi train nahi. Sawaal 2 me 6 minute ruk sakti hai, to 5, 6, 12 bhi chalta hai."
+            },
+            {
+              "explanation": "Sawaal 1 me a aur b same line hain, to har train do baar kaam aa sakti hai: 3, 3, 4, phir 4, 4, 4 aur 8, 8, 9. Sawaal 2 aur 3 me sirf 4, 4, 4 chalta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cleaning-team-three-trains-in-run",
+          "alt": "Pehla sample. Sawaal 1 me sirf minute 1 wali train kaam aati hai: 1, 2, 4. Sawaal 2 me minute 5 wali bhi: 5, 6, 12.",
+          "data": {
+            "steps": {
+              "widen": {
+                "caption": "Line {line} ko check karne se pehle: har achha minute abhi {wide} minute dhakta hai, aur ab {step} aur. Limit {wait + 1} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: line 3 ke liye lambe intezaar ke saath ek aur train kaam aati hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek bit row achhe minutes batati hai. Wo saare minutes kaise mark karoge jinke agle w minutes me koi achha minute hai?",
+        "back": "Saare bits ko ek saath chauda karo: row |= row >> step, steps 1, 2, 4 aise, aur aakhri step kata hua taaki chaudai theek w + 1 ho. Ye T/64 words ke karib log w shifts hain, trains kitni bhi hon."
+      }
+    }
+  }
+}
