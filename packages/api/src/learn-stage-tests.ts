@@ -275,7 +275,7 @@ export class LearnStageTests implements LaneService {
     const [attempt, problem] = await Promise.all([this.#own(site, learner, id), this.#practice.problemBySlug(practiceStaff(site.orgId), slug, read)]);
     if (problem === null || !attempt.problemIds.includes(problem.id)) throw new PracticeError("not_found", "No such problem in this test");
     if (attempt.finishedAt !== null && (await this.store.running(site.orgId, learner.id, this.#at()))?.problemIds.includes(problem.id) === true) {
-      throw new PracticeError("test_running", "This problem is in your test now: this page opens again when the test ends");
+      throw new PracticeError("test_running", "This problem is in your test or contest under way: this page opens again when that ends");
     }
     return { attempt, problem };
   }

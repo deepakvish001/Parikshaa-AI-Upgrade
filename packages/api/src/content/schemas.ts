@@ -234,7 +234,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                           "test",
                           "contest"
                         ],
-                        "description": "test (default): a stage's timed test. contest: a practice contest, open at any time, with no retake and no rating."
+                        "description": "test (default): a stage's timed test. contest: a practice contest, open at any time, with one set (a new try has the same problems) and no rating."
                       },
                       "title": {
                         "type": "string",

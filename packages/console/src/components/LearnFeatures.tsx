@@ -56,7 +56,7 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   courseOrder: { name: "Practice in course order", what: "Practice lists the main course's problems from 1 to the last, under their stages and modules, with the rest in a second list. Off, one list as before." },
   planPage: { name: "Plan page", what: "The first page of the planner: learners write what they are preparing for and check what was understood. Off, the planner opens on its older page. It needs Plan wizard on." },
   // ---- The timed tests at the end of a stage ----
-  stageTests: { name: "Stage tests", what: "A timed test at the end of each stage of the main course, on problems kept out of Practice: a first try, then a retake with other problems. Off, no page shows them and an attempt under way stops." },
+  stageTests: { name: "Stage tests", what: "A timed test at the end of each stage of the main course, on problems kept out of Practice: a first try, then a retake with other problems. The practice contests on the Contests page too, which a learner starts at any time. Off, no page shows any of them and an attempt under way stops." },
   // ---- Lane H ----
   landing: { name: "Landing page", what: "The page written in the console opens at the site's address in place of the present one.", first: "Changes the first page everyone sees." },
   termsPage: { name: "Terms page", what: "The published Terms open to anyone, with a link at the foot of the outside pages and Learn's own.", first: "Have a lawyer read them before you publish." },

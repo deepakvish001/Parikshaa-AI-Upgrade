@@ -23,7 +23,7 @@ const withTrack = (patch: Record<string, unknown>) => ({ ...MANIFEST_CHECKPOINTS
 const checkpoint = DSA_CP_TRACK_V11.checkpoints[0]!;
 /** A launch stage's manifest (content/launch/S<n>/manifest.json): the dsa-cp track with that stage's modules only. */
 const launchManifest = (stage: string) =>
-  (JSON.parse(readFileSync(new URL(`../../../content/launch/${stage}/manifest.json`, import.meta.url), "utf8")) as { manifest: { tracks: { slug: string }[] } & Record<string, unknown> }).manifest;
+  (JSON.parse(readFileSync(new URL(`../../../content/launch/${stage}/manifest.json`, import.meta.url), "utf8")) as { manifest: { tracks: { slug: string; checkpoints?: unknown; translations?: unknown }[] } & Record<string, unknown> }).manifest;
 
 describe("pictures (F3 §3.2)", () => {
   it("takes an MCQ whose stem and options are pictures, from the bundle or the library, in both languages", () => {
