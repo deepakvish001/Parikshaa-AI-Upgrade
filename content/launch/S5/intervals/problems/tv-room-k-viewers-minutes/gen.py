@@ -3,7 +3,9 @@
 # Modes: random (default),
 #        touch (many students leave exactly when others arrive: leaves must count before arrivals),
 #        exactk (groups where exactly k students overlap for a while: "at least k" must include k),
-#        dup (copies of a few sessions), wide (long sessions over most of the range).
+#        dup (copies of a few sessions), wide (long sessions over most of the range),
+#        bursts (groups of k or k+1 students in separate time slots, with quiet minutes between them:
+#                only the crowded pieces count, not the time from the first crowd to the last).
 import random
 import sys
 
@@ -35,6 +37,16 @@ def evening(n, k):
                 l = rng.randint(max(0, a - 3), a)
                 r = rng.randint(b, min(maxv, b + 3))
                 v.append((l, r))
+    elif mode == "bursts":
+        groups = max(1, n // (k + 1))
+        slot = max(3, maxv // groups)
+        for i in range(groups):
+            base = (i * slot) % max(1, maxv - slot)
+            a = base + rng.randint(0, slot // 3)
+            b = a + rng.randint(1, max(1, slot // 3))
+            v.extend([(a, min(maxv, b))] * (k + rng.randint(0, 1)))
+        while len(v) < n:
+            v.append((0, 1))
     elif mode == "dup":
         few = [rand(rng.choice([1, 5, max(1, maxv // 4)])) for _ in range(rng.randint(1, 3))]
         v = [rng.choice(few) for _ in range(n)]

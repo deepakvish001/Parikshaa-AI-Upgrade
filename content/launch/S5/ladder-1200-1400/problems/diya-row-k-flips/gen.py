@@ -3,7 +3,8 @@
 #        half of all block starts are pressed), sparse (solvable, few presses), dense (solvable,
 #        95 percent of the block starts are pressed: the most work for a code that toggles every diya), random (any row;
 #        usually impossible), dark (all diyas off), lit (all on), alt (0101...), tail (a solvable
-#        row with one extra dark diya near the end: impossible).
+#        row with one extra dark diya near the end: impossible), last (solvable only if the very
+#        last block, starting at n - k, is also pressed).
 import random
 import sys
 
@@ -29,7 +30,14 @@ def pressed(p):
     return d
 
 
-if mode == "solvable":
+if mode == "last":
+    d = pressed(0.3)
+    cur = [0] * n
+    for i in range(n - k, n):
+        cur[i] = 1
+    # make sure some dark diya needs the press on the last block
+    d = [a ^ b for a, b in zip(d, cur)]
+elif mode == "solvable":
     d = pressed(0.5)
 elif mode == "sparse":
     d = pressed(0.02)
