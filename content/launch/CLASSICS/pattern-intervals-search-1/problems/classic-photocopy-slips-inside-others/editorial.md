@@ -6,14 +6,14 @@
 Input   Output
 6       3
 4 9     1 8
-1 5     4 9
+5 7     4 9
 2 3     6 12
 1 8
 6 12
-7 12
+7 11
 ```
 
-Slips 1-5 and 2-3 are inside 1-8, and 7-12 is inside 6-12. So 1-8, 4-9 and 6-12 stay.
+Slips 2-3 and 5-7 are inside 1-8, and 7-11 is inside 6-12. So 1-8, 4-9 and 6-12 stay.
 
 ## Understand The Problem
 

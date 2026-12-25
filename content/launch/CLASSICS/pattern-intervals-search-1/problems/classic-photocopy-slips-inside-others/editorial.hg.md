@@ -6,14 +6,14 @@
 Input   Output
 6       3
 4 9     1 8
-1 5     4 9
+5 7     4 9
 2 3     6 12
 1 8
 6 12
-7 12
+7 11
 ```
 
-Parchiyan 1-5 aur 2-3, 1-8 ke andar hain, aur 7-12, 6-12 ke andar. To 1-8, 4-9 aur 6-12 bachti hain.
+Parchiyan 2-3 aur 5-7, 1-8 ke andar hain, aur 7-11, 6-12 ke andar. To 1-8, 4-9 aur 6-12 bachti hain.
 
 ## Samasya samjho
 
