@@ -1,7 +1,8 @@
-import { screen, within } from "@testing-library/react";
+import { focusManager } from "@tanstack/react-query";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChapterView, CourseDetail } from "@parikshaa/core/browser";
 import type { TrackItem, TrackView } from "../practice/client.ts";
 import { courseCard, courseDetail, launchHub, serveLaunchCatalog } from "./fixtures-courses.ts";
@@ -67,6 +68,11 @@ beforeEach(() => {
   api.routes["GET /practice/demo/catalog/courses/dsa-cpp"] = () => ({ body: detail("dsa-cpp", TRACK) });
   api.routes["GET /practice/demo/lessons/tree-basics-traversals"] = () => ({ status: 404, body: { error: "not_found" } });
   api.routes["GET /practice/demo/catalog/chapters/tree-basics-traversals"] = () => ({ body: CHAPTER });
+});
+
+afterEach(() => {
+  focusManager.setFocused(undefined);
+  vi.useRealTimers();
 });
 
 describe("a stage whose lessons are not written yet, on the course's page", () => {
@@ -157,6 +163,51 @@ describe("a chapter's page while its lesson is not written", () => {
     const practise = await screen.findByRole("region", { name: en(CH.practiseOne) });
     expect(practise).toHaveTextContent(en(CH.all));
     expect(within(practise).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("stays as it is, its problems open, while a return to the tab asks for the lesson again, and when that fails; the lesson takes its place once published", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const route = "GET /practice/demo/lessons/tree-basics-traversals";
+    const asked = () => api.calls.filter((c) => c.path.endsWith("/lessons/tree-basics-traversals")).length;
+    /** Away long enough for what is held to be old, and back; the lesson's answer waits for `give`. */
+    const comeBack = async (answer: { readonly status?: number; readonly body: unknown }) => {
+      let give!: () => void;
+      const held = new Promise<void>((resolve) => (give = resolve));
+      api.routes[route] = async () => {
+        await held;
+        return answer;
+      };
+      const before = asked();
+      vi.setSystemTime(Date.now() + 10 * 60_000);
+      act(() => focusManager.setFocused(false));
+      act(() => focusManager.setFocused(true));
+      await waitFor(() => expect(asked()).toBe(before + 1));
+      return async () => {
+        await act(async () => {
+          give();
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        });
+      };
+    };
+    at("/lessons/tree-basics-traversals?track=dsa-cp&course=dsa-cpp");
+    renderLearn(SITE, { launch: true });
+    const h1 = await screen.findByRole("heading", { level: 1, name: "Binary trees: basics" });
+    await userEvent.click(screen.getByRole("button", { name: en(CH.see) }));
+    const same = () => {
+      expect(h1).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Mirror a family chart" })).toBeInTheDocument();
+    };
+    for (const answer of [{ status: 404, body: { error: "not_found" } }, { status: 503, body: { error: "unavailable" } }]) {
+      const give = await comeBack(answer);
+      same();
+      await give();
+      same();
+    }
+    const give = await comeBack({ body: { slug: "tree-basics-traversals", title: "Binary trees, the lesson", body: "Trees.", videoUrl: null, estMinutes: 10, done: false, locked: false, quiz: [], visuals: [], media: [] } });
+    same();
+    await give();
+    expect(await screen.findByRole("article", { name: "Binary trees, the lesson" })).toBeInTheDocument();
+    expect(h1).not.toBeInTheDocument();
   });
 
   it("gives way to the lesson once it is there, and an address with neither says there is none", async () => {
