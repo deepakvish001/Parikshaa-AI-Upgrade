@@ -3,6 +3,7 @@
 # Modes: random (default), walk (a random walk with small steps: long steady stretches),
 #        equal (one value), zigzag (low and high in turns), spikes (a calm walk with rare big spikes),
 #        rising, falling.
+# Mode ramps: long slow climbs that drop back, where the left end must creep forward one reading at a time.
 import random
 import sys
 
@@ -12,7 +13,10 @@ mode = args[4] if len(args) > 4 else "random"
 rng = random.Random(seed)
 if d < 0:
     d = maxv
-if mode == "walk" or mode == "spikes":
+if mode == "ramps":
+    period = max(2, 3 * d)
+    v = [min(maxv, i % period) for i in range(n)]
+elif mode == "walk" or mode == "spikes":
     x = rng.randint(0, maxv)
     v = []
     step = max(1, maxv // 200)

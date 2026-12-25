@@ -2,6 +2,7 @@
 # Modes: random (0..1000000), walk (a random walk with small steps, so steep runs are long),
 #        downhill (the steep runs go down), flat (all heights within d - 1: the answer is -1),
 #        slope (a slow steady climb: the only steep runs are very long), small (heights 0..20).
+# Mode overlap: the shortest steep run starts inside a longer steep run found just before it (d >= 10).
 import random
 import sys
 
@@ -9,7 +10,13 @@ args = sys.stdin.readline().split()
 seed, n, d = int(args[0]), int(args[1]), int(args[2])
 mode = args[3] if len(args) > 3 else "random"
 rng = random.Random(seed)
-if mode == "walk":
+if mode == "overlap":
+    low, mid = [0, 1], 3 * d // 5
+    k = max(1, n // 4)
+    part = low + [mid] * k + [d, 8 * d // 5]
+    at = rng.randint(0, n - len(part))
+    h = [0] * at + part + [8 * d // 5] * (n - at - len(part))
+elif mode == "walk":
     x = 500000
     h = []
     for _ in range(n):

@@ -3,6 +3,7 @@
 # Modes: random (default), rare (losses with rare big gains: restarting and skipping matter),
 #        allneg (only losses), allpos (only gains), far (big gains about k apart with losses between),
 #        max (every stall is maxa), decay (a big gain early, then small gains: an old stall with a big total but a long walk).
+# Mode exact: big gains exactly k apart with big losses between, so every hop must use the full k.
 import random
 import sys
 
@@ -15,7 +16,9 @@ if k <= 0:
 k = min(k, n)
 if c < 0:
     c = rng.randint(0, max(0, maxa // 4))
-if mode == "rare":
+if mode == "exact":
+    a = [maxa if i % k == 0 else -maxa for i in range(n)]
+elif mode == "rare":
     a = [rng.randint(maxa // 2, maxa) if rng.random() < 0.1 else -rng.randint(0, maxa) for _ in range(n)]
 elif mode == "allneg":
     a = [-rng.randint(1, maxa) for _ in range(n)]
