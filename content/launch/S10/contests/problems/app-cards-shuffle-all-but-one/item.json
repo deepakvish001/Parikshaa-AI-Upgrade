@@ -1,0 +1,824 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "app-cards-shuffle-all-but-one",
+  "version": 1,
+  "title": "All but One in Place",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "number-theory",
+      "permutations"
+    ],
+    "patterns": [
+      "chinese-remainder-theorem",
+      "permutation-cycles",
+      "prefix-suffix-merge",
+      "capped-modulus"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an app that shuffles its home screen cards every night, with our own numbers and tests; merging congruences from permutation cycles is a classic idea, here with one card allowed to miss and a time limit that caps the modulus.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `k`, `T`. The second line has the `n` integers `p[1..n]`. Each of the next `k` lines has two integers: `start` and `want` of one watched card.",
+  "output_format": "Print one integer: the smallest such night, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ k ≤ min(n, 20000)`\n- `0 ≤ T ≤ 10^18`\n- `p` is a permutation of `1..n`\n- `1 ≤ start[j], want[j] ≤ n`; all `start[j]` are different, `want[j]` may repeat",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "T",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "a permutation"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "want",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 if no night from 0 to T works. With one watched card, night 0 always works, because that card may be the one out of place."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-first-clash.py"
+      },
+      "expect": "WA",
+      "why": "Gives up the first card that does not agree with the earlier ones, but the card to leave out may be an earlier one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-big-period-gives-up.py"
+      },
+      "expect": "WA",
+      "why": "Says there is no night as soon as the combined period passes T, although its first night can still be inside the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-long-long-product.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the combined period in 64 bits and lets it keep growing past T, so it wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merge-again-each-skip.py"
+      },
+      "expect": "TLE",
+      "why": "Merges all the other cards again for every skipped card, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3 10\n2 3 1 5 4\n1 3\n4 1\n2 1\n",
+          "expected": "2\n",
+          "explanation": "The card from slot 4 only visits slots 4 and 5, so it never reaches slot 1. The other two must both be in place: after 2 shuffles the card from slot 1 is in slot 3 and the card from slot 2 is in slot 1."
+        },
+        {
+          "input": "4 3 100\n2 1 4 3\n1 3\n3 1\n2 2\n",
+          "expected": "-1\n",
+          "explanation": "The first two cards can never reach their wanted slots. Two cards out of place is one too many on every night."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n1\n1 1\n",
+          "note": "one card, night zero is fine"
+        },
+        {
+          "input": "2 2 1000000000000000000\n1 2\n1 2\n2 1\n",
+          "note": "two cards, both wrong forever"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 0\n2 3 1\n1 2\n2 3\n3 3\n",
+          "note": "T is zero and two cards are off"
+        },
+        {
+          "input": "2 1 1000000000000000000\n1 2\n1 2\n",
+          "note": "one card out of its cycle and T huge"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3 100\n2 1 4 5 3\n1 1\n3 5\n4 3\n",
+          "note": "the card to leave out is the first one"
+        },
+        {
+          "input": "7 4 100\n2 3 1 5 6 7 4\n1 2\n4 5\n2 1\n5 6\n",
+          "note": "the card to leave out is in the middle"
+        },
+        {
+          "input": "5 3 5\n2 3 1 5 4\n1 3\n4 5\n2 1\n",
+          "note": "answer is exactly T"
+        },
+        {
+          "input": "6 4 100\n2 3 4 5 6 1\n1 2\n2 3\n3 5\n4 6\n",
+          "note": "same cycle cards that disagree"
+        },
+        {
+          "input": "4 3 50\n2 3 4 1\n1 4\n2 4\n3 1\n",
+          "note": "two cards want the same slot"
+        },
+        {
+          "input": "6 3 1\n2 3 4 5 6 1\n1 4\n2 5\n3 6\n",
+          "note": "T below every residue"
+        },
+        {
+          "input": "4 3 9\n1 3 4 2\n1 2\n2 3\n3 4\n",
+          "note": "a fixed card that is wrong"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3 1000000000000000000\n2 1 4 3 6 5\n1 3\n3 5\n5 1\n",
+          "note": "no night although periods are small"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          4,
+          "small"
+        ],
+        [
+          101,
+          5,
+          "early"
+        ],
+        [
+          102,
+          6,
+          "clash"
+        ],
+        [
+          103,
+          7,
+          "small"
+        ],
+        [
+          104,
+          8,
+          "early"
+        ],
+        [
+          105,
+          9,
+          "clash"
+        ],
+        [
+          106,
+          10,
+          "small"
+        ],
+        [
+          107,
+          11,
+          "early"
+        ],
+        [
+          108,
+          12,
+          "clash"
+        ],
+        [
+          109,
+          4,
+          "small"
+        ],
+        [
+          110,
+          5,
+          "early"
+        ],
+        [
+          111,
+          6,
+          "clash"
+        ],
+        [
+          1,
+          2,
+          "small"
+        ],
+        [
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          6,
+          "small"
+        ],
+        [
+          4,
+          8,
+          "small"
+        ],
+        [
+          5,
+          9,
+          "small"
+        ],
+        [
+          6,
+          10,
+          "small"
+        ],
+        [
+          7,
+          10,
+          "small"
+        ],
+        [
+          8,
+          8,
+          "early"
+        ],
+        [
+          9,
+          10,
+          "early"
+        ],
+        [
+          10,
+          7,
+          "early"
+        ],
+        [
+          11,
+          9,
+          "early"
+        ],
+        [
+          12,
+          10,
+          "early"
+        ],
+        [
+          13,
+          6,
+          "early"
+        ],
+        [
+          14,
+          10,
+          "clash"
+        ],
+        [
+          15,
+          9,
+          "clash"
+        ],
+        [
+          16,
+          8,
+          "clash"
+        ],
+        [
+          17,
+          10,
+          "small"
+        ],
+        [
+          18,
+          12,
+          "small"
+        ],
+        [
+          19,
+          12,
+          "early"
+        ],
+        [
+          20,
+          7,
+          "small"
+        ],
+        [
+          21,
+          5,
+          "early"
+        ],
+        [
+          22,
+          9,
+          "small"
+        ],
+        [
+          23,
+          11,
+          "early"
+        ],
+        [
+          24,
+          10,
+          "small"
+        ],
+        [
+          25,
+          4,
+          "early"
+        ],
+        [
+          26,
+          3,
+          "small"
+        ],
+        [
+          27,
+          12,
+          "clash"
+        ],
+        [
+          28,
+          10,
+          "early"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "many"
+        ],
+        [
+          32,
+          80000,
+          "many"
+        ],
+        [
+          33,
+          80000,
+          "manybad"
+        ],
+        [
+          34,
+          80000,
+          "manybad"
+        ],
+        [
+          35,
+          80000,
+          "manylast"
+        ],
+        [
+          36,
+          1000,
+          "primes",
+          12
+        ],
+        [
+          37,
+          2000,
+          "over",
+          15
+        ],
+        [
+          38,
+          80000,
+          "cycle"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "many"
+        ],
+        [
+          42,
+          500,
+          "firstbad",
+          15
+        ],
+        [
+          43,
+          500,
+          "lastbad",
+          15
+        ],
+        [
+          44,
+          500,
+          "twobad",
+          15
+        ],
+        [
+          45,
+          500,
+          "short",
+          15
+        ],
+        [
+          46,
+          500,
+          "exact",
+          15
+        ],
+        [
+          47,
+          1100,
+          "primes",
+          25
+        ],
+        [
+          48,
+          1100,
+          "firstbad",
+          25
+        ],
+        [
+          49,
+          1100,
+          "lastbad",
+          25
+        ],
+        [
+          50,
+          1100,
+          "twobad",
+          25
+        ],
+        [
+          51,
+          80000,
+          "long"
+        ],
+        [
+          52,
+          80000,
+          "apart"
+        ],
+        [
+          53,
+          400,
+          "exact",
+          14
+        ],
+        [
+          54,
+          400,
+          "over",
+          14
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A card only walks around its own cycle of `p`. On which nights is one card in its wanted slot?",
+    "Each card gives `t ≡ a (mod L)`, or never. Merge such conditions two at a time. Once the combined modulus is above `T`, at most one night is left.",
+    "To leave out one card, merge the conditions before it and after it: keep merged answers for all prefixes and all suffixes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · k)",
+      "space": "O(k)",
+      "summary": "Simulate the shuffles night by night and count the watched cards in place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k log T)",
+      "space": "O(n + k)",
+      "summary": "Turn each card into a congruence on t from its cycle, merge prefixes and suffixes with the extended Euclid method (dropping answers above T), and join the two sides around each skipped card."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "app-cards-shuffle-all-but-one-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each card gets its condition, and then each card is left out once.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "j",
+          "r",
+          "length",
+          "rest",
+          "best",
+          "before",
+          "p",
+          "start"
+        ],
+        "steps": {
+          "card": {
+            "caption": "Card {j} is on its slot when t leaves {r} after division by {length}.",
+            "focus": {
+              "layer": "p",
+              "at": "start[j] - 1"
+            }
+          },
+          "skip": {
+            "caption": "Leave card {j} out: the other cards give the state {rest}.",
+            "focus": {
+              "layer": "p",
+              "at": "start[j] - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "the shuffle rule",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cards move by a fixed permutation. First night when all but one of k cards are in place, up to T?",
+    "back": "Each card: t ≡ a (mod cycle length) or never. Merge by CRT, capped: period above T means one candidate. Prefix and suffix merges skip one card."
+  },
+  "related": [
+    "exactly-k-prime-factors",
+    "square-product-pairs",
+    "factorial-divisible-power",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek ko chhod kar sab jagah par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `k`, `T` hain. Doosri line me `n` integers `p[1..n]` hain. Agli `k` lines me har ek me do integers hain: ek nazar wale card ka `start` aur `want`.",
+      "output_format": "Ek integer print karo: sabse chhoti aisi raat, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ k ≤ min(n, 20000)`\n- `0 ≤ T ≤ 10^18`\n- `p`, `1..n` ka permutation hai\n- `1 ≤ start[j], want[j] ≤ n`; saare `start[j]` alag hain, `want[j]` repeat ho sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Agar 0 se T tak koi raat kaam nahi karti, to -1 print karo. Ek hi nazar wala card ho to raat 0 hamesha chalti hai, kyunki wahi card jagah se bahar ho sakta hai."
+      },
+      "hints": [
+        "Card sirf `p` ke apne cycle me ghoomta hai. Ek card kin raaton par apne chahe slot me hota hai?",
+        "Har card `t ≡ a (mod L)` deta hai, ya kabhi nahi. Aisi conditions do do karke jodo. Jab jude hue modulus `T` se bada ho jaaye, zyada se zyada ek raat bachti hai.",
+        "Ek card chhodne ke liye usse pehle aur baad ki conditions jodo: saare prefixes aur suffixes ke jude jawab rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Raat dar raat shuffle chalao aur jagah par baithe nazar wale cards gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har card ko uske cycle se t par ek congruence banao, prefixes aur suffixes ko extended Euclid se jodo (T se bade jawab hatao), aur har chhode gaye card ke dono taraf ko jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slot 4 wala card sirf slots 4 aur 5 me ghoomta hai, to wo slot 1 kabhi nahi pahunchta. Baaki do dono jagah par chahiye: 2 shuffles ke baad slot 1 wala card slot 3 me aur slot 2 wala card slot 1 me hai."
+            },
+            {
+              "explanation": "Pehle do cards apne chahe slots tak kabhi nahi pahunch sakte. Do cards ka jagah se bahar hona har raat ek zyada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "app-cards-shuffle-all-but-one-run",
+          "alt": "Pehla sample. Har card ko uski condition milti hai, phir har card ek baar chhoda jaata hai.",
+          "data": {
+            "steps": {
+              "card": {
+                "caption": "Card {j} apne slot par tab hota hai jab t ko {length} se bhaag dene par {r} bache."
+              },
+              "skip": {
+                "caption": "Card {j} ko chhodo: baaki cards state {rest} dete hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Cards ek tay permutation se chalte hain. T tak pehli raat jab k me se ek chhod kar sab jagah par hon?",
+        "back": "Har card: t ≡ a (mod cycle length) ya kabhi nahi. CRT se jodo, cap ke saath: period T se bada to ek hi candidate. Prefix aur suffix merge se ek card chhodo."
+      }
+    }
+  }
+}
