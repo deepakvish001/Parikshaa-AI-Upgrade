@@ -1,0 +1,422 @@
+=== meta
+n: 3
+slug: classic-smallest-order-from-marks
+title: Seat numbers from the marks
+title_hg: Nishaano se seat numbers
+level: L2
+rating: 1500
+topics: stacks, greedy, arrays
+patterns: construct-permutation, reverse-falling-runs
+fn: smallestOrder
+related: classic-teams-that-cover-most, classic-mirror-scoreboard-names
+origin: Our own story of seat numbers on a bus written from rise and fall marks, with our own numbers and tests; the smallest permutation for a pattern of rises and falls is a classic idea.
+=== statement.en
+A team bus has `n` seats in a row, and each seat gets a different number from `1` to `n`. The manager lost the list but kept `n - 1` marks, one for each pair of neighbouring seats. Mark `R` (rise) means the right seat has a bigger number than the left one. Mark `F` (fall) means the right seat has a smaller one.
+
+**Find the lexicographically smallest list of seat numbers that fits all marks.** This is the list whose first number is as small as possible, then the second, and so on. At least one list always exists.
+
+Write the function `smallestOrder(n, marks)` (in Python and C: `smallest_order`) that returns the `n` numbers.
+=== statement.hg
+Team bus me `n` seats ek line me hain, aur har seat ko `1` se `n` tak ka alag number milta hai. Manager ki list kho gayi, par `n - 1` nishaan bache hain, har padosi seat pair ke liye ek. Nishaan `R` (rise) matlab right wali seat ka number left wali se bada hai. Nishaan `F` (fall) matlab right wali seat ka number chhota hai.
+
+**Seat numbers ki lexicographically sabse chhoti list batao jo sab nishaano par fit ho.** Yaani jiska pehla number jitna ho sake chhota ho, phir doosra, aur aage aise hi. Kam se kam ek list hamesha hoti hai.
+
+Function `smallestOrder(n, marks)` likho (Python aur C me: `smallest_order`) jo `n` numbers lautaye.
+=== input.en
+The first line has one integer `n`. If `n > 1`, the second line has a string of `n - 1` letters `R` and `F`.
+=== input.hg
+Pehli line me ek integer `n` hai. Agar `n > 1` hai, to doosri line me `n - 1` letters `R` aur `F` ki string hai.
+=== output.en
+Print the `n` seat numbers on one line, separated by spaces.
+=== output.hg
+`n` seat numbers ek line par space se alag print karo.
+=== constraints
+- `1 ≤ n ≤ 10^5`
+- `marks` has exactly `n - 1` letters, each `R` or `F`
+=== vars
+n int 1 1e5
+marks string 0 99999 # letters R and F
+=== rules.en
+output_when_empty: With one seat there are no marks; print 1.
+ties: Among all lists that fit, print the lexicographically smallest one.
+=== rules.hg
+output_when_empty: Ek seat ho to koi nishaan nahi; 1 print karo.
+ties: Jitni lists fit hoti hain unme lexicographically sabse chhoti print karo.
+=== hints.en
+- If there were no `F` marks, what would the answer be?
+- A run of `F` marks needs a falling block. Which numbers should the block use so that earlier seats stay small?
+- Start with `1..n` and reverse each block joined by `F` marks. A stack does the same: push each number and empty the stack at an `R` or at the end.
+=== hints.hg
+- Agar koi `F` nishaan na hota, to jawab kya hota?
+- `F` ke lagataar nishaano ko girta hua block chahiye. Pehli seats chhoti rahein, iske liye block kaun se numbers le?
+- `1..n` se shuru karo aur `F` se jude har block ko ulta karo. Stack bhi yahi karta hai: har number daalo aur `R` par ya ant me stack khaali karo.
+=== brute
+time: O(n! · n)
+space: O(n)
+en: Try all permutations in dictionary order and print the first one that fits the marks.
+hg: Saari permutations dictionary order me try karo aur pehli fit hone wali print karo.
+code:
+import itertools
+
+
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    marks = data[1] if n > 1 else ""
+    for p in itertools.permutations(range(1, n + 1)):
+        if all((p[i] < p[i + 1]) == (marks[i] == "R") for i in range(n - 1)):
+            print(*p)
+            return
+
+
+main()
+=== optimal
+time: O(n)
+space: O(n)
+en: Push 1..n in order and pop everything whenever the next mark is R or the numbers end, so each falling run comes out reversed. An interviewer may then ask for the largest such list.
+hg: 1..n ko kram se stack me daalo aur jab agla nishaan R ho ya numbers khatam hon, sab pop karo, to har girta run ulta nikalta hai. Interviewer aage sabse badi list poochh sakta hai.
+=== py
+def smallest_order(n, marks):
+    # Return the smallest permutation of 1..n that fits the marks.
+    #> # TODO: your code here ~ return []
+    out = []
+    hold = []
+    for i in range(1, n + 1):
+        hold.append(i)  # viz: push
+        if i == n or marks[i - 1] == "R":
+            while hold:
+                out.append(hold.pop())
+    return out
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    marks = data[1] if n > 1 else ""
+    print(*smallest_order(n, marks))
+    #<
+
+
+main()
+=== cpp
+// Return the smallest permutation of 1..n that fits the marks.
+vector<int> smallestOrder(int n, const string& marks) {
+    //> // TODO: your code here ~ return {};
+    vector<int> out, hold;
+    for (int i = 1; i <= n; i++) {
+        hold.push_back(i);  // viz: push
+        if (i == n || marks[i - 1] == 'R') {
+            while (!hold.empty()) {
+                out.push_back(hold.back());
+                hold.pop_back();
+            }
+        }
+    }
+    return out;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    string marks;
+    if (n > 1) cin >> marks;
+    vector<int> out = smallestOrder(n, marks);
+    for (size_t i = 0; i < out.size(); i++) cout << (i ? " " : "") << out[i];
+    cout << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return the smallest permutation of 1..n that fits the marks.
+    static int[] smallestOrder(int n, String marks) {
+        //> // TODO: your code here ~ return new int[0];
+        int[] out = new int[n];
+        int[] hold = new int[n];
+        int top = 0, size = 0;
+        for (int i = 1; i <= n; i++) {
+            hold[top++] = i;  // viz: push
+            if (i == n || marks.charAt(i - 1) == 'R') {
+                while (top > 0) out[size++] = hold[--top];
+            }
+        }
+        return out;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        String marks = n > 1 ? in.next() : "";
+        int[] out = smallestOrder(n, marks);
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < out.length; i++) {
+            if (i > 0) text.append(' ');
+            text.append(out[i]);
+        }
+        System.out.println(text);
+        //<
+    }
+}
+=== c
+/* Fill out[0..n-1] with the smallest permutation of 1..n that fits the marks. */
+void smallest_order(int n, const char* marks, int* out) {
+    //> /* TODO: your code here */
+    int size = 0, start = 1;
+    for (int i = 1; i <= n; i++) {
+        if (i == n || marks[i - 1] == 'R') {
+            for (int v = i; v >= start; v--) out[size++] = v;
+            start = i + 1;
+        }
+    }
+    //<
+}
+
+static char marks[100005];
+static int out[100005];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    if (n > 1) scanf("%100000s", marks);
+    smallest_order(n, marks, out);
+    for (int i = 0; i < n; i++) printf(i ? " %d" : "%d", out[i]);
+    printf("\n");
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+// Return the smallest permutation of 1..n that fits the marks.
+function smallestOrder(n, marks) {
+  //> // TODO: your code here ~ return [];
+  const out = [];
+  const hold = [];
+  for (let i = 1; i <= n; i++) {
+    hold.push(i);
+    if (i === n || marks[i - 1] === "R") {
+      while (hold.length) out.push(hold.pop());
+    }
+  }
+  return out;
+  //<
+}
+
+//> // read the input, solve, print
+const n = Number(data[0]);
+console.log(smallestOrder(n, data[1] || "").join(" "));
+//<
+=== wrong one-swap-per-fall py WA
+why: Swaps the two seats once at every F in one pass, which breaks a run of two or more falls.
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    marks = data[1] if n > 1 else ""
+    p = list(range(1, n + 1))
+    for i in range(n - 1):
+        if marks[i] == "F":
+            p[i], p[i + 1] = p[i + 1], p[i]
+    print(*p)
+
+
+main()
+=== wrong ends-of-the-range py WA
+why: Takes the largest free number for F and the smallest for R, which fits the marks but is not the smallest list.
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    marks = data[1] if n > 1 else ""
+    low, high, out = 1, n, []
+    for mark in marks:
+        if mark == "R":
+            out.append(low)
+            low += 1
+        else:
+            out.append(high)
+            high -= 1
+    out.append(low)
+    print(*out)
+
+
+main()
+=== wrong swap-until-quiet py TLE
+why: Repeats passes of swaps until every F holds, which takes about n passes over n seats for one long fall.
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    marks = data[1] if n > 1 else ""
+    p = list(range(1, n + 1))
+    changed = True
+    while changed:
+        changed = False
+        for i in range(n - 1):
+            if marks[i] == "F" and p[i] < p[i + 1]:
+                p[i], p[i + 1] = p[i + 1], p[i]
+                changed = True
+    print(*p)
+
+
+main()
+=== gen
+n, kind = A[1], A[2]
+m = n - 1
+if kind == "random":
+    s = "".join(rng.choice("RF") for _ in range(m))
+elif kind == "rises":
+    s = "R" * m
+elif kind == "falls":
+    s = "F" * m
+elif kind == "turns":
+    s = "".join("RF"[i % 2] for i in range(m))
+elif kind == "mostlyfall":
+    s = "".join("R" if rng.random() < 0.02 else "F" for _ in range(m))
+elif kind == "tailfall":
+    s = "R" * (m // 4) + "F" * (m - m // 4)
+else:
+    s = "F" * (m - m // 4) + "R" * (m // 4)
+print(n)
+if n > 1:
+    print(s)
+=== valid
+n = ints(1, 1, 10**5)[0]
+if n > 1:
+    s = line()
+    need(len(s) == n - 1 and all(c in "RF" for c in s), "n - 1 letters R or F are needed")
+=== dry
+watch: marks, i, hold, out
+vars: i
+stack: hold | numbers waiting for the run to end
+step: push | hold @ len(hold) - 1 | Number {i} goes on the stack, which now holds {join(hold)}. | Number {i} stack par gaya, ab stack me {join(hold)} hai.
+end_en: The answer is {join(out)}: each run of falls came out reversed.
+end_hg: Jawab {join(out)} hai: falls ka har run ulta nikla.
+alt_en: The first sample. 1 and 2 wait together and come out as 2 1. Then 3, 4 and 5 wait and come out as 5 4 3.
+alt_hg: Pehla sample. 1 aur 2 saath rukte hain aur 2 1 ban kar nikalte hain. Phir 3, 4 aur 5 rukte hain aur 5 4 3 ban kar nikalte hain.
+=== sample
+5
+FRFF
+->
+2 1 5 4 3
+en: The fall between seats 1 and 2 makes 2 1. The rise then goes to 5, and two falls give 5 4 3.
+hg: Seat 1 aur 2 ke beech ka fall 2 1 banata hai. Phir rise 5 par jaata hai, aur do falls 5 4 3 dete hain.
+=== sample
+3
+RR
+->
+1 2 3
+en: Only rises, so the numbers go up in order.
+hg: Sirf rises hain, isliye numbers kram se badhte hain.
+=== tests minimal
+# one seat
+1
+---
+# one rise
+2
+R
+=== tests boundary
+# one fall
+2
+F
+---
+# three seats, all falls
+3
+FF
+=== tests edge
+# rise then fall
+3
+RF
+---
+# fall then rise
+3
+FR
+---
+# long fall in the middle
+7
+RFFFFR
+---
+# turns at every step
+8
+FRFRFRF
+---
+# fall only at the end
+6
+RRRRF
+=== tests output_edge
+# nine seats all falling
+9
+FFFFFFFF
+=== args random_small
+1 2 random
+2 3 random
+3 4 random
+4 5 random
+5 5 falls
+6 6 random
+7 6 turns
+8 7 random
+9 7 mostlyfall
+10 7 tailfall
+11 7 headfall
+12 8 random
+13 8 random
+14 8 rises
+15 8 falls
+16 8 turns
+17 6 tailfall
+18 8 mostlyfall
+19 4 random
+20 8 headfall
+=== args random_large nobrute
+21 100000 random
+22 100000 turns
+23 100000 rises
+24 99999 random
+25 100000 random
+=== args anti nobrute
+31 100000 falls
+32 100000 mostlyfall
+33 100000 tailfall
+34 100000 headfall
+35 99999 falls
+=== card.en
+front: Smallest permutation of 1..n that follows a string of rises and falls?
+back: Push 1..n and flush the stack at every rise and at the end, so each run of falls comes out reversed. O(n).
+=== card.hg
+front: Rise aur fall ki string follow karne wali 1..n ki sabse chhoti permutation?
+back: 1..n ko stack me daalo aur har rise par aur ant me stack khaali karo, to falls ka har run ulta nikalta hai. O(n).
+=== editorial.en
+task: Write the smallest list of seat numbers 1 to n that follows all rise and fall marks.
+sample: With FRFF the first two seats fall, so they are 2 1. Seats 3, 4 and 5 form a long fall, so they are 5 4 3.
+points: - Every number from 1 to n is used exactly once.
+- `R` means the next number is bigger, `F` means smaller.
+- Smallest means the first place that differs has the smaller number.
+note: With no falls the answer is just 1 to n, the smallest list there can be.
+example: a fall in the middle
+walk: Take 4 seats with marks RFR. Push 1, and the mark is R, so pop 1. Push 2, and the mark is F, so wait. Push 3, and the mark is R, so pop 3 then 2. Push 4 and pop it. The list is 1 3 2 4.
+why: One short fall inside rises shows that only the falling part is turned round.
+brute: Try the n! permutations in dictionary order and stop at the first one that fits. It is fine for 8 seats and impossible for 100000.
+optimal: Seats joined by F marks form a block that must go down. The earliest block should take the smallest numbers not used yet, written from high to low. So put the numbers on a stack one by one and empty it when the block ends, at an R or at the last number. Every number is pushed and popped once.
+mistake: swapping two seats once for each F. With two falls in a row one swap is not enough; the whole block must be reversed.
+last: A run of falls is a block of consecutive numbers, reversed.
+=== editorial.hg
+task: 1 se n tak ke seat numbers ki sabse chhoti list likho jo saare rise aur fall nishaan maane.
+sample: FRFF me pehli do seats girti hain, to 2 1. Seats 3, 4 aur 5 ek lamba fall hain, to 5 4 3.
+points: - 1 se n tak har number theek ek baar lagta hai.
+- `R` matlab agla number bada, `F` matlab chhota.
+- Sabse chhoti matlab jahan pehli baar farak ho wahan chhota number.
+note: Koi fall na ho to jawab bas 1 se n hai, jisse chhoti list ho hi nahi sakti.
+example: beech me ek fall
+walk: 4 seats aur nishaan RFR lo. 1 daalo, nishaan R hai, to 1 nikaalo. 2 daalo, nishaan F hai, to ruko. 3 daalo, nishaan R hai, to pehle 3 phir 2 nikaalo. 4 daalo aur nikaalo. List 1 3 2 4 hai.
+why: Rises ke beech ek chhota fall dikhata hai ki sirf girne wala hissa ulta hota hai.
+brute: n! permutations dictionary order me try karo aur pehli fit hone wali par ruk jao. 8 seats ke liye theek, 100000 ke liye namumkin.
+optimal: F se judi seats ek block banati hain jise neeche jaana hai. Sabse pehle block ko ab tak ke bache sabse chhote numbers milne chahiye, bade se chhote likhe hue. Isliye numbers ek ek karke stack par daalo aur block khatam hote hi, R par ya aakhri number par, khaali karo. Har number ek baar push aur pop hota hai.
+mistake: har F par do seats ek baar swap karna. Lagataar do falls me ek swap kaafi nahi; poora block ulta karna padta hai.
+last: Falls ka run lagataar numbers ka block hai, ulta likha hua.
