@@ -12,7 +12,7 @@ public class Main {
             } else {
                 total += finish - start + (finish - start) / q;
                 runs++;
-                start = job[0]; finish = job[1];  // viz: join
+                start = job[0]; finish = job[1];  // viz: join2
             }
         }
         total += finish - start + (finish - start) / q;

@@ -12,7 +12,7 @@ def centre_report(a, b, farms):
             low_cans += w
             low_sum += x * w
         else:
-            heapq.heappush(high, (x, w))  # viz: join
+            heapq.heappush(high, (x, w))  # viz: join2
             high_cans += w
             high_sum += x * w
         need_cans = b * (low_cans + high_cans)

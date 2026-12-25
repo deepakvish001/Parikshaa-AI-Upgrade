@@ -15,7 +15,7 @@ public class Main {
                 lowCans += w;
                 lowSum += x * w;
             } else {
-                high.add(new long[] {x, w});  // viz: join
+                high.add(new long[] {x, w});  // viz: join2
                 highCans += w;
                 highSum += x * w;
             }

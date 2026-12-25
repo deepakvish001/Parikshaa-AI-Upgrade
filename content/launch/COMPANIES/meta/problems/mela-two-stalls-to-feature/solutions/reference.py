@@ -15,9 +15,9 @@ def best_pair(n, g, c, rating, kind):
                 top, top_at = key, i  # viz: add
         elif key > top:
             other, other_kind, other_at = top, top_kind, top_at
-            top, top_kind, top_at = key, kind[i], i  # viz: add
+            top, top_kind, top_at = key, kind[i], i  # viz: add2
         elif key > other:
-            other, other_kind, other_at = key, kind[i], i  # viz: add
+            other, other_kind, other_at = key, kind[i], i  # viz: add3
         left, at = (top, top_at) if kind[j] != top_kind else (other, other_at)
         if at:
             score = left + rating[j] - c * j  # viz: score

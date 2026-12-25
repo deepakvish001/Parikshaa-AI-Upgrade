@@ -15,7 +15,7 @@ vector<pair<long long, long long>> centreReport(long long a, long long b, const 
             lowCans += w;
             lowSum += x * w;
         } else {
-            high.push(farm);  // viz: join
+            high.push(farm);  // viz: join2
             highCans += w;
             highSum += x * w;
         }

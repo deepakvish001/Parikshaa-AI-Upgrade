@@ -12,7 +12,7 @@ def mill_blocks(n, q, jobs):
         else:
             total += end - start + (end - start) // q
             runs += 1
-            start, end = s, e  # viz: join
+            start, end = s, e  # viz: join2
     total += end - start + (end - start) // q
     return runs, total
 

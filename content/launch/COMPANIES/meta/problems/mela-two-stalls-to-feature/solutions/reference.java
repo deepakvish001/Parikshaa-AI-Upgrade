@@ -14,9 +14,9 @@ public class Main {
                 if (key > top) { top = key; topAt = i; }  // viz: add
             } else if (key > top) {
                 other = top; otherAt = topAt;
-                top = key; topKind = kind[i]; topAt = i;  // viz: add
+                top = key; topKind = kind[i]; topAt = i;  // viz: add2
             } else if (key > other) {
-                other = key; otherAt = i;  // viz: add
+                other = key; otherAt = i;  // viz: add3
             }
             long left = kind[j] != topKind ? top : other;
             int at = kind[j] != topKind ? topAt : otherAt;

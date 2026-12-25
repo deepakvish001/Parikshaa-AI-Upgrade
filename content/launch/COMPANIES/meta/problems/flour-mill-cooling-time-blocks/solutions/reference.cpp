@@ -12,7 +12,7 @@ pair<int, long long> millBlocks(int n, long long q, vector<pair<long long, long 
         } else {
             total += finish - start + (finish - start) / q;
             runs++;
-            start = s; finish = e;  // viz: join
+            start = s; finish = e;  // viz: join2
         }
     }
     total += finish - start + (finish - start) / q;
