@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-cricket-innings-slid-to-left",
+  "version": 1,
+  "title": "Close the gaps in the scorebook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "pandas",
+      "reshaping"
+    ],
+    "patterns": [
+      "wide-to-long",
+      "pivot",
+      "cumcount"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of going from a wide table to a long one and back.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of scorebooks. Each starts with `p m` (players, matches). The next line holds the `2m` column names in the order of the columns. Then `p` lines follow: a name and `2m` cells in that order, where `-` is a blank cell. The match numbers need not be `1` to `m`.",
+  "output_format": "For each scorebook, first print `p L`. Then print each player's name followed by `L` cells, with `-` for a `NaN` cell.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ p ≤ 30`\n- `1 ≤ m ≤ 12`\n- `1 ≤ k ≤ 99`\n- `0 ≤ runs, balls ≤ 200`\n- The names in one scorebook are all different.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nobody batted at all, `L` is `0`: print `p 0` and then each name alone.",
+    "ties": "A match number appears in exactly one `runs` column and one `balls` column."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-match-as-text.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the match numbers as text, so match 10 comes before match 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-idle-players.py"
+      },
+      "expect": "WA",
+      "why": "A player who never batted disappears from the table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-ball-no-innings.py"
+      },
+      "expect": "WA",
+      "why": "Throws away innings with no ball faced, such as a run out without facing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-gaps.py"
+      },
+      "expect": "WA",
+      "why": "Numbers the innings by their place among all matches, so a missed match leaves a hole."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\nruns_1 balls_1 runs_2 balls_2\ndev 10 8 4 6\nasha - - 30 20\n",
+          "expected": "2 2\nasha 30/20 -\ndev 10/8 4/6\n",
+          "explanation": "Asha missed match 1, so her match 2 score is her first innings and moves to the left."
+        },
+        {
+          "input": "1\n2 3\nballs_10 runs_10 runs_2 balls_2 balls_7 runs_7\nom 12 25 0 0 - -\nneha - - - - - -\n",
+          "expected": "2 2\nneha - -\nom 0/0 25/12\n",
+          "explanation": "Match 2 comes before match 10. The `0/0` is an innings, and Neha, who never batted, still has a row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nruns_1 balls_1\na 0 0\n",
+          "note": "one player, one match, not out without a ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\nruns_99 balls_99 runs_1 balls_1\nb - - - -\na - - - -\n",
+          "note": "nobody batted"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\nruns_1 balls_1 runs_2 balls_2 runs_3 balls_3\na 5 4 - - 7 6\n",
+          "note": "gap in the middle"
+        },
+        {
+          "input": "1\n1 3\nruns_11 balls_11 runs_10 balls_10 runs_2 balls_2\na 11 11 10 10 2 2\n",
+          "note": "match numbers 2, 10, 11"
+        },
+        {
+          "input": "1\n3 2\nruns_1 balls_1 runs_2 balls_2\nc 1 2 3 4\na - - - -\nb 5 6 7 8\n",
+          "note": "one idle player among busy ones"
+        },
+        {
+          "input": "1\n2 2\nballs_2 balls_1 runs_2 runs_1\na 30 20 3 2\nb - 9 - 1\n",
+          "note": "balls listed before runs"
+        },
+        {
+          "input": "2\n1 1\nruns_5 balls_5\na 1 1\n1 2\nruns_8 balls_8 runs_4 balls_4\na 200 200 0 1\n",
+          "note": "two books of different widths"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          5,
+          "idle"
+        ],
+        [
+          3,
+          8,
+          4,
+          "tens"
+        ],
+        [
+          4,
+          8,
+          4,
+          "ducks"
+        ],
+        [
+          5,
+          8,
+          4,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          30,
+          30,
+          "big"
+        ],
+        [
+          7,
+          30,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          30,
+          30,
+          "tens"
+        ],
+        [
+          9,
+          40,
+          8,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The match columns are in the way: what you need is one row per player per match.",
+    "From the long table, drop the matches not batted, put the rest in match order and number them for each player.",
+    "Use `wide_to_long`, sort by the match number as a number, `cumcount` per player, pivot back and bring back the lost players."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p m log m)",
+      "space": "O(p m)",
+      "summary": "For each player, read the matches in number order and keep the filled ones in a list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p m log(p m))",
+      "space": "O(p m)",
+      "summary": "Go long with `wide_to_long`, number each player's innings with `cumcount`, then `pivot` back and reindex by all players."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you slide each group's filled values to the left?",
+    "back": "Make the table long, drop the blanks, sort, number the rows of each group with `cumcount`, and pivot on that number."
+  },
+  "related": [
+    "pd-school-marks-one-per-row",
+    "pd-festival-every-stall-every-day"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorebook ke gaps bharo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, scorebooks ki ginti. Har ek `p m` (players, matches) se shuru hoti hai. Agli line mein `2m` column names hain, columns ke order mein. Phir `p` lines hain: ek name aur usi order mein `2m` cells, jahan `-` khaali cell hai. Match numbers ka `1` se `m` hona zaroori nahi.",
+      "output_format": "Har scorebook ke liye pehle `p L` print karo. Phir har player ka name aur `L` cells, `NaN` cell ke liye `-`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ p ≤ 30`\n- `1 ≤ m ≤ 12`\n- `1 ≤ k ≤ 99`\n- `0 ≤ runs, balls ≤ 200`\n- Ek scorebook mein saare names alag hain.",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi ne batting hi nahi ki, to `L` `0` hai: `p 0` print karo aur phir sirf names.",
+        "ties": "Har match number theek ek `runs` column aur ek `balls` column mein aata hai."
+      },
+      "hints": [
+        "Match columns raaste mein hain: chahiye har player aur har match ki ek row.",
+        "Long table se bina batting wale match hatao, baaki match order mein rakho aur har player ke liye number do.",
+        "`wide_to_long` use karo, match number ko number ki tarah sort karo, har player par `cumcount`, wapas pivot karo aur kho gaye players lao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har player ke liye matches number order mein padho aur bhare hue list mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`wide_to_long` se long banao, `cumcount` se har player ki innings gino, phir `pivot` karo aur saare players se reindex karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ne match 1 nahi khela, isliye uska match 2 ka score uski pehli innings hai aur baayein khisakta hai."
+            },
+            {
+              "explanation": "Match 2 match 10 se pehle aata hai. `0/0` innings hai, aur Neha, jisne batting nahi ki, uski bhi row hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har group ki bhari values ko baayein kaise khiskate ho?",
+        "back": "Table ko long banao, khaali hatao, sort karo, `cumcount` se har group ki rows gino, aur us number par pivot karo."
+      }
+    }
+  }
+}
