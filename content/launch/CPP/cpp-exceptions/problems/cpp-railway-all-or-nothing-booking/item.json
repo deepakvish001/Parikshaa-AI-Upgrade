@@ -1,0 +1,589 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-all-or-nothing-booking",
+  "version": 1,
+  "title": "All seats or none",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "exceptions",
+      "classes"
+    ],
+    "patterns": [
+      "strong-guarantee",
+      "copy-and-swap",
+      "commit-after-success"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of the strong exception guarantee by working on a copy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Each request is one line: `B k jam s1 ... sk names` (book) or `C k jam s1 ... sk` (cancel). `names` is a word of `k` capital letters. The printer throws on its `jam`-th call of this request; `jam = 0` means it never jams.",
+  "output_format": "For every request one line: the result (`ok`, `bad seat`, `clash` or `jam`), the chart, the seats sold and the total tickets printed.",
+  "constraints": "- `1 ≤ n ≤ 60`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ jam ≤ 8`\n- `-100 ≤ s ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "jam",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "ties": "When several things are wrong, the first failing entry in list order decides the result."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-writes-in-place.cpp"
+      },
+      "expect": "WA",
+      "why": "The real chart is changed while the list is walked, so a failure leaves half a booking."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-undoes-only-jams.cpp"
+      },
+      "expect": "WA",
+      "why": "The old chart is restored only for a printer jam, not for a clash or a bad seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-frees-whole-group.cpp"
+      },
+      "expect": "WA",
+      "why": "The rollback frees every listed seat, even one that an earlier family had already taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-too-early.cpp"
+      },
+      "expect": "WA",
+      "why": "The chart is copied, but the sold counter is changed at once and stays changed after a failure."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\nB 2 0 1 2 AB\nB 2 2 3 4 CD\nB 2 0 4 2 EF\nC 1 0 1\n",
+          "expected": "ok AB.. 2 2\njam AB.. 2 3\nclash AB.. 2 4\nok .B.. 1 5\n",
+          "explanation": "The second request prints one ticket and jams on the next, so nothing is booked. The third prints a ticket for seat 4 and then finds seat 2 taken."
+        },
+        {
+          "input": "3 3\nB 2 0 2 2 XY\nC 1 0 3\nB 2 0 1 5 PQ\n",
+          "expected": "clash ... 0 1\nclash ... 0 1\nbad seat ... 0 2\n",
+          "explanation": "Seat 2 twice in one request clashes with itself. Seat 3 is free, so it cannot be cancelled. Seat 5 does not exist."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nB 1 0 1 A\n",
+          "note": "one seat booked"
+        },
+        {
+          "input": "1 1\nB 1 1 1 A\n",
+          "note": "the first call jams"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nB 1 0 0 A\nB 1 0 3 B\nB 2 0 1 2 CD\n",
+          "note": "seat 0 and seat n+1"
+        },
+        {
+          "input": "3 2\nB 2 8 1 3 AB\nC 2 3 3 1\n",
+          "note": "jam number larger than the group"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nB 1 0 3 Z\nB 3 0 1 2 3 ABC\nC 1 0 3\n",
+          "note": "clash on the last entry must keep the old passengers"
+        },
+        {
+          "input": "4 3\nB 4 0 1 2 3 4 WXYZ\nC 4 3 1 2 3 4\nC 4 0 4 3 2 1\n",
+          "note": "cancel jams in the middle"
+        },
+        {
+          "input": "2 3\nB 2 0 1 2 AB\nC 2 0 1 1\nC 1 0 1\n",
+          "note": "cancel with the same seat twice"
+        },
+        {
+          "input": "3 2\nB 2 1 1 9 AB\nB 2 0 9 1 CD\n",
+          "note": "jam before a later bad seat"
+        },
+        {
+          "input": "2 3\nB 2 0 2 1 MN\nB 1 0 1 O\nB 2 0 1 2 PQ\n",
+          "note": "full coach, then another family"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\nC 1 0 1\nC 1 0 100\nC 1 0 -100\n",
+          "note": "nothing ever changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          8,
+          "jam"
+        ],
+        [
+          5,
+          4,
+          8,
+          "clash"
+        ],
+        [
+          6,
+          5,
+          9,
+          "bad"
+        ],
+        [
+          7,
+          6,
+          10,
+          "dup"
+        ],
+        [
+          8,
+          6,
+          10,
+          "cancel"
+        ],
+        [
+          9,
+          8,
+          10,
+          "long"
+        ],
+        [
+          10,
+          9,
+          10,
+          "late"
+        ],
+        [
+          11,
+          5,
+          12,
+          "fill"
+        ],
+        [
+          12,
+          3,
+          9,
+          "jam"
+        ],
+        [
+          13,
+          4,
+          10,
+          "cancel"
+        ],
+        [
+          14,
+          7,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          12,
+          "clash"
+        ],
+        [
+          16,
+          10,
+          14,
+          "jam"
+        ],
+        [
+          17,
+          10,
+          14,
+          "bad"
+        ],
+        [
+          18,
+          2,
+          8,
+          "dup"
+        ],
+        [
+          19,
+          12,
+          12,
+          "mix"
+        ],
+        [
+          20,
+          16,
+          14,
+          "late"
+        ],
+        [
+          21,
+          9,
+          16,
+          "fill"
+        ],
+        [
+          22,
+          5,
+          15,
+          "cancel"
+        ],
+        [
+          23,
+          6,
+          15,
+          "jam"
+        ],
+        [
+          24,
+          10,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          2000,
+          "cancel"
+        ],
+        [
+          33,
+          60,
+          2000,
+          "fill"
+        ],
+        [
+          34,
+          50,
+          2000,
+          "mix"
+        ],
+        [
+          35,
+          60,
+          1999,
+          "long"
+        ],
+        [
+          36,
+          59,
+          2000,
+          "dup"
+        ],
+        [
+          37,
+          60,
+          2000,
+          "bad"
+        ],
+        [
+          38,
+          40,
+          2000,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60,
+          2000,
+          "jam"
+        ],
+        [
+          42,
+          60,
+          2000,
+          "clash"
+        ],
+        [
+          43,
+          60,
+          2000,
+          "late"
+        ],
+        [
+          44,
+          60,
+          2000,
+          "dup"
+        ],
+        [
+          45,
+          60,
+          2000,
+          "bad"
+        ],
+        [
+          46,
+          60,
+          2000,
+          "cancel"
+        ],
+        [
+          47,
+          8,
+          2000,
+          "long"
+        ],
+        [
+          48,
+          60,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you change the real chart while you walk the list, what is left behind when step 3 throws?",
+    "Work on a copy of the chart and of the count.",
+    "Only after the whole list has succeeded, swap the copy in; then nothing needs a `catch`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (n + k))",
+      "space": "O(n)",
+      "summary": "Change the chart in place, remember each old character, and put them back in a catch block."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * (n + k))",
+      "space": "O(n)",
+      "summary": "Do all the work on copies and commit with a swap that cannot throw, so any failure leaves the object untouched."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the strong exception guarantee, and the usual way to give it?",
+    "back": "If an operation throws, the object is unchanged. Do all the work on a copy, then commit with a swap that cannot throw."
+  },
+  "related": [
+    "cpp-hospital-ward-error-family",
+    "cpp-film-set-unwinding-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saari seats ya koi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Har request ek line hai: `B k jam s1 ... sk names` (book) ya `C k jam s1 ... sk` (cancel). `names` `k` capital letters ka word hai. Printer is request ki `jam`-vi call par throw karta hai; `jam = 0` matlab kabhi jam nahi.",
+      "output_format": "Har request ke liye ek line: result (`ok`, `bad seat`, `clash` ya `jam`), chart, biki seats aur kul print hue tickets.",
+      "constraints": "- `1 ≤ n ≤ 60`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ jam ≤ 8`\n- `-100 ≤ s ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "ties": "Kai cheezein galat hon to list order mein pehli fail hone wali entry result tay karti hai."
+      },
+      "hints": [
+        "List chalte hue asli chart badloge to step 3 ke throw par peeche kya bachega?",
+        "Chart aur count ki copy par kaam karo.",
+        "Poori list safal hone ke baad hi copy ko andar swap karo; phir kisi `catch` ki zarurat nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chart ko wahin badlo, har purana character yaad rakho, aur catch block mein wapas rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saara kaam copy par karo aur aise swap se commit karo jo throw nahi karta, to failure par object waisa hi rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri request ek ticket print karke agle par jam hoti hai, to kuch book nahi hota. Teesri seat 4 ka ticket print karti hai aur phir seat 2 li hui paati hai."
+            },
+            {
+              "explanation": "Ek request mein seat 2 do baar khud se takraati hai. Seat 3 free hai, to cancel nahi ho sakti. Seat 5 hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Strong exception guarantee kya hai, aur use dene ka aam tareeka?",
+        "back": "Operation throw kare to object jaisa tha waisa rahe. Saara kaam copy par karo, phir aise swap se commit karo jo throw na kare."
+      }
+    }
+  }
+}

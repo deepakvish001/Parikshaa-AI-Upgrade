@@ -1,0 +1,478 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-film-set-unwinding-log",
+  "version": 1,
+  "title": "The film set that packs itself up",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "exceptions",
+      "classes"
+    ],
+    "patterns": [
+      "stack-unwinding",
+      "destructors",
+      "member-initialization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of logging constructors and destructors while an exception leaves a block.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines holds three words (the names of the light, camera and costume, lowercase letters) and the number `fail`.",
+  "output_format": "The log of every take, one event per line.",
+  "constraints": "- `1 ≤ t ≤ 2000`\n- every name has 1 to 8 lowercase letters\n- `0 ≤ fail ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "fail",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one take.",
+    "ties": "Two pieces of gear may have the same name; each one still prints its own lines."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-raw-pointers.cpp"
+      },
+      "expect": "WA",
+      "why": "Gear made with new and deleted in ~FilmSet is never struck when the constructor throws, because that destructor does not run."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-declared-backwards.cpp"
+      },
+      "expect": "WA",
+      "why": "Members are built in the order they are declared, not the order of the initializer list."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ready-before-check.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints ready before the check, so a take that fails the check also says ready."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nlamp cam coat 0\nfan lens cape 5\n",
+          "expected": "take 1\nset lamp\nset cam\nset coat\nready\naction\ncut\nwrap\nstrike coat\nstrike cam\nstrike lamp\ntake 2\nset fan\nset lens\nset cape\nready\naction\nwrap\nstrike cape\nstrike lens\nstrike fan\nstop rain\n",
+          "explanation": "The first take goes well. In the second, rain throws after `action`; the set is wrapped and struck before the message is printed."
+        },
+        {
+          "input": "2\nlamp cam coat 2\nled drone hat 4\n",
+          "expected": "take 1\nset lamp\ncam broke\nstrike lamp\nstop cam\ntake 2\nset led\nset drone\nset hat\ncheck failed\nstrike hat\nstrike drone\nstrike led\nstop check\n",
+          "explanation": "A broken camera leaves only the light to strike. A failed check strikes all three, with no `wrap`, because the `FilmSet` was never finished."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na b c 0\n",
+          "note": "one good take"
+        },
+        {
+          "input": "1\na b c 1\n",
+          "note": "the very first gear fails"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nabcdefgh ijklmnop qrstuvwx 5\n",
+          "note": "longest names"
+        },
+        {
+          "input": "1\na b c 3\n",
+          "note": "the last gear fails"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nl c a 0\nl c a 1\nl c a 2\nl c a 3\nl c a 4\nl c a 5\n",
+          "note": "every fail code once"
+        },
+        {
+          "input": "2\nfan fan fan 0\nfan fan fan 3\n",
+          "note": "the same name three times"
+        },
+        {
+          "input": "4\nx y z 1\nx y z 2\nx y z 4\nx y z 0\n",
+          "note": "many failures then a good take"
+        },
+        {
+          "input": "3\na a b 4\nb a a 4\na b a 4\n",
+          "note": "only check failures"
+        },
+        {
+          "input": "2\nlamp cam hat 5\nmic fan coat 5\n",
+          "note": "rain twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nq r s 1\n",
+          "note": "the shortest possible log"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          "same"
+        ],
+        [
+          10,
+          4,
+          "same"
+        ],
+        [
+          11,
+          5,
+          "fine"
+        ],
+        [
+          12,
+          4,
+          "light"
+        ],
+        [
+          13,
+          4,
+          "camera"
+        ],
+        [
+          14,
+          4,
+          "actor"
+        ],
+        [
+          15,
+          4,
+          "check"
+        ],
+        [
+          16,
+          4,
+          "rain"
+        ],
+        [
+          17,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          9,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "long"
+        ],
+        [
+          23,
+          1999,
+          "mix"
+        ],
+        [
+          24,
+          1500,
+          "same"
+        ],
+        [
+          25,
+          2000,
+          "mix"
+        ],
+        [
+          26,
+          1800,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "camera"
+        ],
+        [
+          32,
+          2000,
+          "actor"
+        ],
+        [
+          33,
+          2000,
+          "check"
+        ],
+        [
+          34,
+          2000,
+          "rain"
+        ],
+        [
+          35,
+          2000,
+          "light"
+        ],
+        [
+          36,
+          2000,
+          "fine"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which objects get a destructor call when a constructor throws halfway?",
+    "Make the three pieces of gear real members of `FilmSet`, not pointers; only fully built members are destroyed.",
+    "Declare the members in the order light, camera, actor, pass `fail == 1`, `2`, `3` to them, and print `wrap` in `~FilmSet`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t)",
+      "space": "O(1)",
+      "summary": "Print every strike line by hand in a separate branch for each way a take can fail."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t)",
+      "space": "O(1)",
+      "summary": "Members are built in declaration order and destroyed in reverse; when a constructor throws, the language destroys exactly what was finished."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A constructor throws halfway. Which destructors run?",
+    "back": "Those of the members and locals that were fully built, in reverse order. The object's own destructor does not run."
+  },
+  "related": [
+    "cpp-hospital-ward-error-family",
+    "cpp-railway-all-or-nothing-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set jo khud samet leta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein teen words hain (light, camera aur costume ke naam, lowercase letters) aur number `fail`.",
+      "output_format": "Har take ka log, ek line mein ek event.",
+      "constraints": "- `1 ≤ t ≤ 2000`\n- every name has 1 to 8 lowercase letters\n- `0 ≤ fail ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek take hamesha hoti hai.",
+        "ties": "Do gear ka naam same ho sakta hai; phir bhi har ek apni lines print karta hai."
+      },
+      "hints": [
+        "Jab constructor beech mein throw kare to kin objects ka destructor chalta hai?",
+        "Teeno gear ko `FilmSet` ke asli members banao, pointers nahi; sirf poori tarah bane members destroy hote hain.",
+        "Members ko light, camera, actor ke order mein declare karo, unhe `fail == 1`, `2`, `3` do, aur `~FilmSet` mein `wrap` print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har failure ke liye alag branch mein har strike line haath se print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Members declaration order mein bante hain aur ulte order mein destroy hote hain; constructor throw kare to language sirf bane hue ko destroy karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli take theek jaati hai. Doosri mein `action` ke baad rain throw hoti hai; message print hone se pehle set wrap aur strike ho jaata hai."
+            },
+            {
+              "explanation": "Camera broken ho to sirf light strike hoti hai. Check fail ho to teeno strike hote hain, `wrap` nahi, kyunki `FilmSet` poora bana hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Constructor beech mein throw kare to kaunse destructors chalte hain?",
+        "back": "Jo members aur locals poori tarah ban chuke the unke, ulte order mein. Us object ka apna destructor nahi chalta."
+      }
+    }
+  }
+}
