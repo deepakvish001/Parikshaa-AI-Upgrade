@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-canteen-class-snack-sheet",
+  "version": 1,
+  "title": "The kitchen list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "multi-key-groupby",
+      "group-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school tiffin story and tests; the classic idea of grouping by several columns together.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, followed by `n` orders, one a line: `std section snack plates`.",
+  "output_format": "For each case print the number of rows on one line, then one line per row: `std section snack plates`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`, and the sum of `n` over all cases is at most `20000`\n- `1 ≤ std ≤ 12`\n- `section` is one of `A` to `F`\n- `snack` is a word of lowercase letters, at most 10 long\n- `1 ≤ plates ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "std",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "plates",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one order, so there is at least one row.",
+    "ties": "No two rows have the same three keys, so the order is fixed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-section.py"
+      },
+      "expect": "WA",
+      "why": "Groups by standard and snack only and labels the box with the first section seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joined-text-key.py"
+      },
+      "expect": "WA",
+      "why": "Joins the keys into one text, so standard 10 is sorted before standard 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the boxes in the order of the first order for them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\n6 B poha 2\n6 A poha 1\n6 B poha 3\n6 B bun 1\n",
+          "expected": "3\n6 A poha 1\n6 B bun 1\n6 B poha 5\n",
+          "explanation": "The two `poha` orders of 6 B go into one box of 5 plates. Section A has its own box."
+        },
+        {
+          "input": "1\n3\n10 A idli 2\n2 A idli 4\n10 A idli 1\n",
+          "expected": "2\n2 A idli 4\n10 A idli 3\n",
+          "explanation": "Standard 2 comes before standard 10, because `std` is a number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n1 A bun 1\n",
+          "note": "one order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n12 F vada 10\n12 F vada 10\n",
+          "note": "the largest standard and section"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n7 D upma 1\n7 C upma 2\n7 B upma 3\n7 A upma 4\n",
+          "note": "same snack in every section of one class"
+        },
+        {
+          "input": "1\n4\n11 A bun 1\n3 A bun 1\n1 A bun 1\n10 A bun 1\n",
+          "note": "same section letter in different standards"
+        },
+        {
+          "input": "1\n4\n9 C vada 1\n9 C idli 1\n9 B vada 1\n8 C vada 1\n",
+          "note": "nothing combines, arrival order reversed"
+        },
+        {
+          "input": "1\n5\n4 E poha 1\n4 E poha 2\n4 E poha 3\n4 E poha 4\n4 E poha 5\n",
+          "note": "everything combines"
+        },
+        {
+          "input": "2\n1\n5 A bun 3\n1\n5 A bun 4\n",
+          "note": "cases must not mix"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          6,
+          "few"
+        ],
+        [
+          2,
+          30,
+          10,
+          "few"
+        ],
+        [
+          3,
+          25,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          20,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          15,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          60,
+          330,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          2000,
+          "max"
+        ],
+        [
+          22,
+          60,
+          300,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A box belongs to three things at once, not one.",
+    "`groupby` accepts a list of column names.",
+    "Group by `[\"std\", \"section\", \"snack\"]`, sum `plates`, and keep the keys as columns with `as_index=False`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep a dictionary from the three values to the running total, then sort its keys."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Give groupby the list of three columns and sum the plates; it sorts by the keys in that order and keeps numbers as numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make one group for each combination of several columns?",
+    "back": "Pass a list to `groupby`; with `as_index=False` every key comes back as a column, sorted key by key."
+  },
+  "related": [
+    "pd-canteen-counter-day-summary",
+    "pd-canteen-house-bill-walkins"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitchen ki list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` hai, phir `n` orders, har line mein ek: `std section snack plates`.",
+      "output_format": "Har case ke liye pehle ek line mein rows ki ginti print karo, phir har row ki ek line: `std section snack plates`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`, aur saare cases ke `n` ka sum zyada se zyada `20000`\n- `1 ≤ std ≤ 12`\n- `section` `A` se `F` tak mein se ek hai\n- `snack` lowercase letters ka ek word hai, lambai 10 tak\n- `1 ≤ plates ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek order hai, isliye kam se kam ek row hoti hai.",
+        "ties": "Kisi do rows ki teeno keys same nahi hoti, isliye order pakka hai."
+      },
+      "hints": [
+        "Ek box teen cheezon se banta hai, ek se nahi.",
+        "`groupby` column naamon ki list bhi leta hai.",
+        "`[\"std\", \"section\", \"snack\"]` par group karo, `plates` ka sum lo, aur `as_index=False` se keys ko column rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teeno values se total tak ek dictionary rakho, phir uski keys sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "groupby ko teen columns ki list do aur plates jodo; wo keys ko usi order mein sort karta hai aur numbers ko number hi rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "6 B ke do `poha` order 5 plates ke ek box mein jaate hain. Section A ka apna box hai."
+            },
+            {
+              "explanation": "Standard 2, standard 10 se pehle aata hai, kyunki `std` number hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai columns ke har combination ka ek group kaise banate ho?",
+        "back": "`groupby` ko list do; `as_index=False` se har key column ban kar aati hai, ek ke baad ek key se sorted."
+      }
+    }
+  }
+}

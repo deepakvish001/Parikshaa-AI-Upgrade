@@ -1,0 +1,377 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-hostel-wing-top-scorers",
+  "version": 1,
+  "title": "Prizes for every wing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "top-n-per-group",
+      "sort-then-head"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel sports-day story and tests; the classic idea of the best few rows of every group with a fixed tie rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of sheets. Each sheet starts with a line `n k`, followed by `n` lines `wing roll points`.",
+  "output_format": "For every sheet, one line `wing roll points` per winner, wings in alphabetical order and winners from best to worst.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the sum of `n` over all sheets is at most `3000`\n- `1 ≤ k ≤ 3000`\n- `1 ≤ roll ≤ 100000`; roll numbers are different within a sheet\n- `0 ≤ points ≤ 1000`\n- `wing` has 1 to 6 lowercase letters or digits and starts with a letter",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all sheets"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every sheet has at least one row and k is at least 1, so there is always a winner.",
+    "ties": "With equal points the smaller roll number is better, so exactly min(k, size) residents of a wing win."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-sheet-order.py"
+      },
+      "expect": "WA",
+      "why": "Ignores the roll number, so equal points keep the order of the sheet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-roll-downwards.py"
+      },
+      "expect": "WA",
+      "why": "Sorts every column after the wing downwards, so the larger roll number wins a tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-top-of-whole-hostel.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first k rows of the sorted sheet instead of k rows of every wing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2\nb 9 40\na 7 10\nb 4 40\nb 2 30\na 3 5\n",
+          "expected": "a 7 10\na 3 5\nb 4 40\nb 9 40\n",
+          "explanation": "Wing a has only two residents, so both win. In wing b, rolls 4 and 9 have 40 points; roll 4 comes first and roll 2 misses out."
+        },
+        {
+          "input": "2\n3 1\nc 20 7\nc 11 7\nd 5 0\n2 5\ne 2 1\ne 1 1\n",
+          "expected": "c 11 7\nd 5 0\ne 1 1\ne 2 1\n",
+          "explanation": "With one prize per wing, roll 11 wins the tie in c. In the second sheet k is larger than the wing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\na 1 0\n",
+          "note": "one resident"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3000\na 100000 1000\na 1 1000\na 2 0\n",
+          "note": "largest k, roll and points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 3\na 50 4\na 40 4\na 30 4\na 20 4\na 10 4\n",
+          "note": "all points equal, rolls given downwards"
+        },
+        {
+          "input": "1\n4 2\na 8 9\na 6 5\na 5 5\na 7 1\n",
+          "note": "tie exactly at the cut"
+        },
+        {
+          "input": "1\n4 1\nw10 1 3\nw9 2 3\nw2 3 3\nw1 4 3\n",
+          "note": "wings sorted as text"
+        },
+        {
+          "input": "1\n3 2\nc 3 1\nb 2 2\na 1 3\n",
+          "note": "one resident in every wing"
+        },
+        {
+          "input": "2\n4 1\na 1 900\na 2 800\nb 3 10\nb 4 20\n4 2\nb 9 1\na 8 1000\na 7 1000\na 6 1000\n",
+          "note": "one wing far stronger than the others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          25,
+          "ties"
+        ],
+        [
+          2,
+          4,
+          20,
+          "same"
+        ],
+        [
+          3,
+          4,
+          16,
+          "many"
+        ],
+        [
+          4,
+          5,
+          22,
+          "rising"
+        ],
+        [
+          5,
+          5,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          5,
+          3000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          "one"
+        ],
+        [
+          32,
+          100,
+          3000,
+          "rising"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "If the whole sheet were in the right order, the winners of a wing would be its first few rows.",
+    "Sort with more than one column, and choose the direction of each column separately.",
+    "Sort by wing up, points down, roll up, then take `groupby(\"wing\").head(k)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "For each wing name in order, collect its residents, sort them by points and roll, and keep the first k."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort once by wing, by points downwards and by roll upwards, then head(k) of each wing group gives the winners already in printing order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the best k rows of every group with a tie rule?",
+    "back": "Sort by group and then by the ranking columns, each with its own direction, and take `groupby(group).head(k)`."
+  },
+  "related": [
+    "pd-hostel-late-night-rooms",
+    "pd-hostel-snack-share-by-block"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har wing ke liye prizes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani sheets ki ginti. Har sheet ki pehli line `n k` hai, uske baad `n` lines `wing roll points`.",
+      "output_format": "Har sheet ke liye har winner ki ek line `wing roll points`, wings alphabetical order mein aur winners best se worst.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saari sheets ke `n` ka jod zyada se zyada `3000` hai\n- `1 ≤ k ≤ 3000`\n- `1 ≤ roll ≤ 100000`; ek sheet mein roll numbers alag alag hain\n- `0 ≤ points ≤ 1000`\n- `wing` mein 1 se 6 lowercase letters ya digits hain aur pehla letter hota hai",
+      "statement_rules": {
+        "output_when_empty": "Har sheet mein kam se kam ek row hai aur k kam se kam 1 hai, isliye winner hamesha hota hai.",
+        "ties": "Points barabar hon to chhota roll number better hai, isliye wing ke theek min(k, size) residents jeette hain."
+      },
+      "hints": [
+        "Agar poori sheet sahi order mein ho, to wing ke winners uski pehli kuch rows honge.",
+        "Ek se zyada columns se sort karo aur har column ki direction alag chuno.",
+        "Wing up, points down, roll up sort karo, phir `groupby(\"wing\").head(k)` lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har wing naam ke liye order mein uske residents jama karo, points aur roll se sort karo, aur pehle k rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar wing se, points neeche ki taraf aur roll upar ki taraf sort karo; phir har wing group ka head(k) winners ko print order mein deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Wing a mein do hi residents hain, to dono jeette hain. Wing b mein roll 4 aur 9 ke 40 points hain; roll 4 pehle aata hai aur roll 2 bahar reh jaata hai."
+            },
+            {
+              "explanation": "Har wing mein ek prize ho to c ki tie roll 11 jeetta hai. Doosri sheet mein k wing se bada hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har group ki best k rows tie rule ke saath kaise nikalte ho?",
+        "back": "Group aur phir ranking columns se sort karo, har ek ki apni direction, aur `groupby(group).head(k)` lo."
+      }
+    }
+  }
+}

@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-hostel-room-study-gap",
+  "version": 1,
+  "title": "How far from the room's best",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "groupby-transform"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic idea of putting a group's value back on every row of the group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of registers. Each register starts with a line holding `n`, followed by `n` lines `student room hours`.",
+  "output_format": "For every register, `n` lines `student gap above` in the order of the input.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the sum of `n` over all registers is at most `3000`\n- `1 ≤ room ≤ 1000`\n- `0 ≤ hours ≤ 100`\n- `student` has 1 to 8 lowercase letters or digits and starts with a letter; names are different within a register",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all registers"
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "hours",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every register has at least one row.",
+    "ties": "Every student with the largest hours has gap 0. Hours equal to the average are not above it."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hostel-wide.py"
+      },
+      "expect": "WA",
+      "why": "Compares each student with the best and the average of the whole register, not of the room."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-counts-as-above.py"
+      },
+      "expect": "WA",
+      "why": "Uses at least instead of strictly more than the average."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-in-room-order.py"
+      },
+      "expect": "WA",
+      "why": "Builds the answer by merging on sorted rooms, so the rows come out grouped instead of in input order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\nasha 12 8\nbinu 7 5\nchand 12 2\ndev 7 5\n",
+          "expected": "asha 0 YES\nbinu 0 NO\nchand 6 NO\ndev 0 NO\n",
+          "explanation": "Room 12 has 8 and 2 hours: best 8, average 5. Room 7 has 5 and 5, so both have gap 0 and nobody is above the average."
+        },
+        {
+          "input": "2\n1\nesha 3 0\n3\nfarid 4 1\ngita 4 9\nhari 4 8\n",
+          "expected": "esha 0 NO\nfarid 8 NO\ngita 0 YES\nhari 1 YES\n",
+          "explanation": "A student alone in a room is the best and is exactly the average. In the second register the average of room 4 is 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\na 1 0\n",
+          "note": "one student"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na 1000 100\nb 1000 0\nc 1 100\n",
+          "note": "largest room number and hours"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\na 5 4\nb 5 4\nc 5 4\n2\na 1 0\nb 1 0\n",
+          "note": "all equal"
+        },
+        {
+          "input": "1\n4\na 4 9\nb 3 2\nc 2 7\nd 1 0\n",
+          "note": "everyone alone"
+        },
+        {
+          "input": "1\n6\na 9 1\nb 2 10\nc 9 3\nd 2 30\ne 9 2\nf 2 20\n",
+          "note": "rooms mixed, not sorted"
+        },
+        {
+          "input": "1\n3\na 6 1\nb 6 1\nc 6 2\n",
+          "note": "average with a fraction"
+        },
+        {
+          "input": "2\n2\na 8 3\nb 8 6\n2\na 8 9\nb 9 1\n",
+          "note": "the same names in two registers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          14,
+          "few"
+        ],
+        [
+          2,
+          5,
+          20,
+          "ties"
+        ],
+        [
+          3,
+          3,
+          12,
+          "same"
+        ],
+        [
+          4,
+          6,
+          18,
+          "solo"
+        ],
+        [
+          5,
+          5,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          3000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          "one"
+        ],
+        [
+          32,
+          200,
+          3000,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "You need one value per row, but the value is decided by the whole room.",
+    "A normal aggregation gives one row per room. There is a groupby method that gives one value for every original row.",
+    "Ask the grouped `hours` column to `transform` with `\"max\"` and with `\"mean\"`, then compare column with column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every row, walk over all rows again, collect the hours of the same room, and take their maximum and sum."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Group by room once and use transform, which returns the room's maximum and mean on every row, already lined up with the original rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you put a group's maximum or mean on every row of the group?",
+    "back": "`df.groupby(key)[col].transform(\"max\")`: one value per original row, with the same index. `agg` gives one row per group instead."
+  },
+  "related": [
+    "pd-hostel-late-night-rooms",
+    "pd-hostel-snack-share-by-block"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Room ke best se kitna peeche",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani registers ki ginti. Har register ki pehli line mein `n` hai, uske baad `n` lines `student room hours`.",
+      "output_format": "Har register ke liye `n` lines `student gap above`, input wale order mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saare registers ke `n` ka jod zyada se zyada `3000` hai\n- `1 ≤ room ≤ 1000`\n- `0 ≤ hours ≤ 100`\n- `student` mein 1 se 8 lowercase letters ya digits hain aur pehla letter hota hai; ek register mein naam alag alag hain",
+      "statement_rules": {
+        "output_when_empty": "Har register mein kam se kam ek row hai.",
+        "ties": "Sabse zyada hours wale har student ka gap 0 hai. Average ke barabar hours \"above\" nahi hain."
+      },
+      "hints": [
+        "Tumhe har row ke liye ek value chahiye, par wo value poore room se tay hoti hai.",
+        "Normal aggregation har room ki ek row deta hai. groupby ka ek method har original row ke liye value deta hai.",
+        "Grouped `hours` column par `transform` ko `\"max\"` aur `\"mean\"` ke saath chalao, phir column ko column se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ke liye saari rows dobara dekho, usi room ke hours jama karo, aur unka maximum aur sum lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Room ke hisaab se ek baar group karo aur transform lagao; wo har row par room ka maximum aur mean deta hai, original rows ke saath seedha mila hua."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room 12 mein 8 aur 2 hours hain: best 8, average 5. Room 7 mein 5 aur 5, isliye dono ka gap 0 hai aur koi average se upar nahi."
+            },
+            {
+              "explanation": "Room mein akela student best bhi hai aur average ke barabar bhi. Doosre register mein room 4 ka average 6 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Group ka maximum ya mean group ki har row par kaise laate ho?",
+        "back": "`df.groupby(key)[col].transform(\"max\")`: har original row ke liye ek value, wahi index. `agg` har group ki ek row deta hai."
+      }
+    }
+  }
+}

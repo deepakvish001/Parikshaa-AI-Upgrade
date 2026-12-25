@@ -1,0 +1,365 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-canteen-rating-tokens",
+  "version": 1,
+  "title": "Who gave no stars",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby",
+      "missing-values"
+    ],
+    "patterns": [
+      "size-vs-count",
+      "named-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess feedback story and tests; the classic idea of counting rows against counting filled values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, followed by `n` tokens, one a line: `counter stars`. A blank token has `-` as its stars.",
+  "output_format": "For each case print the number of counters on one line, then one line per counter: `counter served rated average`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`, and the sum of `n` over all cases is at most `20000`\n- `counter` is a word of lowercase letters, at most 10 long\n- `stars` is `-` or an integer from `1` to `5`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "stars",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one token, so there is at least one row.",
+    "floating": "`average` is printed with two decimals, or as `NaN` when no token of the counter is rated."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-for-served.py"
+      },
+      "expect": "WA",
+      "why": "Uses count for the tokens served, so blank tokens are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-size-for-rated.py"
+      },
+      "expect": "WA",
+      "why": "Uses size for the rated tokens, so blank tokens are counted as rated."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blank-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Fills blank stars with 0 before averaging, which pulls the average down."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\ndal 4\nroti -\ndal -\ndal 5\nroti -\n",
+          "expected": "2\ndal 3 2 4.50\nroti 2 0 NaN\n",
+          "explanation": "`dal` served 3 tokens but only 2 are rated, with mean 4.50. Nobody rated `roti`."
+        },
+        {
+          "input": "1\n3\nkheer 1\nchai 3\nkheer 2\n",
+          "expected": "2\nchai 1 1 3.00\nkheer 2 2 1.50\n",
+          "explanation": "Here nothing is blank, so `served` and `rated` are equal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nchai -\n",
+          "note": "one blank token"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\ndal 1\ndal 5\nroti 1\npoha 5\n",
+          "note": "lowest and highest rating"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\ndal -\nroti -\ndal -\nthali -\n",
+          "note": "every token blank"
+        },
+        {
+          "input": "1\n6\npoha -\npoha -\npoha -\npoha 2\npoha -\npoha -\n",
+          "note": "one rated among many blanks"
+        },
+        {
+          "input": "1\n7\ndosa 1\ndosa 2\ndosa 2\nchai 5\nchai 5\nchai 4\nchai -\n",
+          "note": "averages that round"
+        },
+        {
+          "input": "1\n3\nthali -\ndal 3\nchai -\n",
+          "note": "blank counter first in arrival, last in alphabet"
+        },
+        {
+          "input": "3\n1\ndal 5\n1\ndal -\n2\ndal 1\ndal -\n",
+          "note": "cases must not mix"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          25,
+          6,
+          "some"
+        ],
+        [
+          4,
+          20,
+          4,
+          "blank"
+        ],
+        [
+          5,
+          40,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          60,
+          330,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          2000,
+          "blank"
+        ],
+        [
+          22,
+          60,
+          300,
+          "some"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "There are two different ways to count a group, and they differ exactly on blank values.",
+    "One counts rows, the other counts values that are present.",
+    "In `agg`, `(\"stars\", \"size\")` gives all rows and `(\"stars\", \"count\")` only the filled ones; `mean` already skips blanks."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep for every counter a list of all tokens, then count the list and its filled entries separately."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Group by counter; size counts every row, count only the filled stars, and mean skips the blank ones by itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a group, what is the difference between `size` and `count`?",
+    "back": "`size` counts all rows, `count` only the values that are not missing; `mean` also skips missing values."
+  },
+  "related": [
+    "pd-canteen-counter-day-summary",
+    "pd-canteen-house-bill-walkins"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stars kisne nahi diye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` hai, phir `n` tokens, har line mein ek: `counter stars`. Khali token mein stars ki jagah `-` hai.",
+      "output_format": "Har case ke liye pehle ek line mein counters ki ginti print karo, phir har counter ki ek line: `counter served rated average`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`, aur saare cases ke `n` ka sum zyada se zyada `20000`\n- `counter` lowercase letters ka ek word hai, lambai 10 tak\n- `stars` ya to `-` hai ya `1` se `5` tak ka integer",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek token hai, isliye kam se kam ek row hoti hai.",
+        "floating": "`average` do decimals ke saath print hota hai, ya counter ka koi token rated na ho to `NaN`."
+      },
+      "hints": [
+        "Group ko ginne ke do alag tareeke hain, aur farak sirf khali values par padta hai.",
+        "Ek rows ginta hai, doosra maujood values.",
+        "`agg` mein `(\"stars\", \"size\")` saari rows deta hai aur `(\"stars\", \"count\")` sirf bhari hui; `mean` khali ko khud chhodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har counter ke liye saare tokens ki list rakho, phir list aur uski bhari entries ko alag alag gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Counter par group karo; size har row ginta hai, count sirf bhare stars, aur mean khali ko khud chhod deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`dal` ke 3 tokens hain par sirf 2 par rating hai, mean 4.50. `roti` ko kisi ne rate nahi kiya."
+            },
+            {
+              "explanation": "Yahan kuch khali nahi, isliye `served` aur `rated` barabar hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Group mein `size` aur `count` ka kya farak hai?",
+        "back": "`size` saari rows ginta hai, `count` sirf wo values jo missing nahi; `mean` bhi missing ko chhodta hai."
+      }
+    }
+  }
+}
