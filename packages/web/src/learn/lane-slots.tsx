@@ -6,6 +6,7 @@ import { optional } from "./optional.ts";
 import { useLearnData, useSettings } from "./data.tsx";
 import { hideKeptTags } from "./hidden-tags.ts";
 import { screenOn } from "./screen-on.ts";
+import { keptTest } from "./test-work.ts";
 
 /**
  * Where a shared page takes a lane's part (docs/learn/launch/tp-all/SEAM.md). The page draws the slot; each lane fills its own component's file
@@ -34,6 +35,8 @@ const ReportProblem = optional(() => import("./report-problem.tsx").then((m) => 
 const RunClock = optional(() => import("./run-clock.tsx").then((m) => ({ default: m.RunClock })));
 // ---- Lane G ----
 const ModuleQuiz = optional(() => import("./module-quiz.tsx").then((m) => ({ default: m.ModuleQuiz })));
+// ---- Stage tests ----
+const TestRunning = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.TestRunning })));
 // ---- end lanes ----
 
 export interface SlotAbout {
@@ -56,7 +59,9 @@ function Preferences(): ReactNode {
 /** Above every page of the shell, before the announcement. */
 export function ShellSlot(): ReactNode {
   const c = useSettings();
+  const { site } = useLearnData();
   return slot(
+    c.features.stageTests && keptTest(site) !== null ? <TestRunning key="t" /> : null, // Stage tests: one this device saw running
     c.features.outageCard ? <OutageCard key="e" /> : null, // Lane E
     screenOn(c, "account") ? <Preferences key="ep" /> : null, // Lane E
     c.features.whatsNew ? <WhatsNew key="a" /> : null, // Lane A

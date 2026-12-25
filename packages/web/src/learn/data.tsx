@@ -55,6 +55,7 @@ import {
 import { ScreenLink, useLearn } from "./context.tsx";
 import { leaveDevice } from "./ide-desk.ts";
 import { LANE_ROUTE, screenById } from "./screens.ts";
+import { useTestWork } from "./test-work.ts";
 import { chooseTextLang, primeReadingOn, readingOn, setReadingOn, TEXT_MISSED, textChoice, useTextLang, type TextLang } from "./text-lang.ts";
 import { AI, D } from "./text.ts";
 import { endPush } from "../practice/push.ts";
@@ -295,9 +296,11 @@ export const useContests = (): UseQueryResult<readonly ContestSummary[]> => useL
 export const useProctoredContests = (): UseQueryResult<readonly ProctoredContestCard[]> =>
   useLearnQuery(["proctored-contests"], (client) => client.proctoredContests(), { staleTime: 60_000 });
 
-/** A problem's submissions by this learner, newest first; nothing is read without a problem. */
-export const useSubmissions = (slug: string | null): UseQueryResult<readonly Submission[]> =>
-  useLearnQuery(["submissions", slug], (client) => client.submissions(slug ?? ""), { enabled: slug !== null });
+/** A problem's submissions by this learner, newest first (in a stage test, that attempt's); nothing is read without a problem. */
+export function useSubmissions(slug: string | null): UseQueryResult<readonly Submission[]> {
+  const test = useTestWork();
+  return useLearnQuery(test === null ? ["submissions", slug] : ["stage-tests", "attempt", test.id, "submissions", slug], (client) => (test?.calls(client) ?? client).submissions(slug ?? ""), { enabled: slug !== null });
+}
 
 /** The practice site itself; read only to tell a closed or missing site from one thing missing on it. Open to anyone. */
 export const useSite = (enabled = true): UseQueryResult<Site> => useLearnQuery(["site"], (client) => client.site(), { session: false, enabled });
@@ -442,9 +445,17 @@ export const useProblems = (enabled = true): UseQueryResult<readonly ProblemSumm
 
 /**
  * One problem (K2-5) in the reading language: its statement, samples and starters, the editorial once it opens, and the
- * learner's standing. With its markers kept (`embeds=1`), as a lesson. Open to anyone.
+ * learner's standing. With its markers kept (`embeds=1`), as a lesson. Open to anyone. In a stage test (test-work.ts) it
+ * is read through the attempt, and again once that is over: its editorial opens then.
  */
-export const useProblem = (slug: string): UseQueryResult<Problem> => useReading(["problem", slug], (client, reading) => client.problem(slug, undefined, { ...reading, embeds: true }), { session: false });
+export function useProblem(slug: string): UseQueryResult<Problem> {
+  const test = useTestWork();
+  return useReading(
+    test === null ? ["problem", slug] : ["stage-tests", "attempt", test.id, "problem", slug, test.over],
+    (client, reading) => (test === null ? client.problem(slug, undefined, { ...reading, embeds: true }) : test.calls(client).problem(slug, { ...reading, embeds: true })),
+    { session: false },
+  );
+}
 
 /** Whose dry run: a problem's (its editorial's) or a lesson's. */
 export interface VisualOwner {

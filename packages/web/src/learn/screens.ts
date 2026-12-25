@@ -134,7 +134,30 @@ export const COURSE_SCREEN: LearnScreen = {
   under: "courses",
 };
 
-export const screenById = (id: string): LearnScreen | undefined => (id === COURSE_SCREEN.id ? COURSE_SCREEN : LEARN_SCREENS.find((screen) => screen.id === id));
+/**
+ * The stage tests (P44, P45): the timed tests at the end of the main course's stages, so under Courses; not in the side
+ * bar. `stage-tests` lists them, `stage-tests/<test>` is where one is started, `stage-tests/attempts/<attempt>` the
+ * attempt and its result. The site's switch `stageTests` turns them off, and the pages then say so.
+ */
+export const STAGE_TESTS_SCREEN: LearnScreen = {
+  id: "stage-tests",
+  group: "learn",
+  icon: ListChecks,
+  title: ["Stage tests"],
+  desc: ["A timed test at the end of each stage"],
+  under: "courses",
+};
+
+/** Screens with a page of their own that are not in the side bar, by their addresses. */
+const OFF_THE_BAR: readonly LearnScreen[] = [COURSE_SCREEN, STAGE_TESTS_SCREEN];
+
+export const screenById = (id: string): LearnScreen | undefined => [...OFF_THE_BAR, ...LEARN_SCREENS].find((screen) => screen.id === id);
+
+/**
+ * A problem of a stage test's attempt, `stage-tests/attempts/<attempt>/<problem>` (a focus screen: the workspace), and,
+ * once the attempt is over, its editorial, `…/<problem>/editorial` (in the shell). Groups: the attempt, the problem.
+ */
+export const TEST_WORK_ROUTE = /^stage-tests\/attempts\/([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,120})(\/editorial)?$/;
 
 /**
  * The screens the side bar, the phone's "Aur" sheet and Ctrl+K offer: those Learn's settings have on or "Soon"
@@ -190,12 +213,13 @@ export const SUB_ROUTE = /^(sheet|lessons|problems|aptitude|course|roadmap)\/([a
  * `contest/<contest>` and its pages are the contests screen's (lane F): the contest app opens Learn for them while
  * `contestShell` is on (contest/ContestApp.tsx). A finding's page has three parts: `contest/<contest>/integrity/<case>`.
  */
-export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
+export const LANE_ROUTE = /^(achievements|plan|lists|notes|profile|companies|experiences|posts|account|help|reports|aptitude|core-cs|ide|saved-code|blog|pricing|referral|hall-of-fame|contest|stage-tests)\/([a-z0-9][a-z0-9-]{0,120}(?:\/[a-z0-9][a-z0-9-]{0,120})?|(?<=^contest\/)[a-z0-9][a-z0-9-]{0,120}\/integrity\/[A-Za-z0-9_-]{1,64})$/;
 
 /** The screen a route belongs to: its own, the sheet's for `sheet/<track>` (aptitude's for `aptitude/<topic>`, a course's page for `course/<course>`), a lesson's for `lessons/<slug>`, the workspace for `problems/<slug>`, the editorial's for `problems/<slug>/editorial`. */
 export function screenOfRoute(route: string | null): LearnScreen | undefined {
   if (route === null) return undefined;
   if (EDITORIAL_ROUTE.test(route)) return EDITORIAL_SCREEN;
+  if (TEST_WORK_ROUTE.test(route)) return STAGE_TESTS_SCREEN;
   const sub = SUB_ROUTE.exec(route);
   if (sub === null) {
     const lane = LANE_ROUTE.exec(route)?.[1];

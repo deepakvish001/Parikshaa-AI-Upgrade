@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { chunk, fromChunk, knowChunks, type Chunk } from "./screen-chunks.tsx";
-import { LANE_ROUTE } from "./screens.ts";
+import { LANE_ROUTE, TEST_WORK_ROUTE } from "./screens.ts";
 
 /**
  * The pages TP2 to TP8's lanes own (docs/learn/launch/tp-all/SEAM.md): each a chunk of its own, given what follows its screen in the address
@@ -47,6 +47,11 @@ const Blog = page("blog", () => import("./LearnBlog.tsx"), (m) => m.Blog);
 const Pricing = page("pricing", () => import("./LearnPricing.tsx"), (m) => m.Pricing);
 const Referral = page("referral", () => import("./LearnReferral.tsx"), (m) => m.Referral);
 const HallOfFame = page("hall-of-fame", () => import("./LearnHallOfFame.tsx"), (m) => m.HallOfFame);
+// ---- Stage tests ----
+const stageTests = () => import("./LearnStageTests.tsx");
+const StageTests = page("stage-tests", stageTests, (m) => m.StageTests);
+/** A problem of a test's attempt: the shell draws it as a focus screen, as it does any problem's workspace. */
+export const TestWorkspace = page("stage-tests", stageTests, (m) => m.TestWorkspace);
 // ---- end lanes ----
 knowChunks(chunks);
 
@@ -79,11 +84,15 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   pricing: (sub) => <Pricing sub={sub} />,
   referral: (sub) => <Referral sub={sub} />,
   "hall-of-fame": (sub) => <HallOfFame sub={sub} />,
+  // ---- Stage tests ----
+  "stage-tests": (sub) => <StageTests sub={sub} />,
   // ---- end lanes ----
 };
 
 /** The lane's page for an address, or null when the address is not a lane's. */
 export function lanePage(route: string): ReactNode {
+  // An editorial of a stage test's attempt, deeper than a lane's own addresses.
+  if (TEST_WORK_ROUTE.test(route)) return <StageTests sub={route.slice("stage-tests/".length)} />;
   const below = LANE_ROUTE.exec(route);
   const id = below?.[1] ?? route;
   return Object.hasOwn(PAGES, id) ? PAGES[id]!(below?.[2] ?? null) : null;
