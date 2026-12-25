@@ -1,0 +1,662 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hostel-complaint-register-most-urgent",
+  "version": 1,
+  "title": "Which complaint first?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "heaps",
+      "simulation"
+    ],
+    "patterns": [
+      "two-heaps",
+      "time-shifted-priority"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel complaint register story and tests; keeping a fixed key for priorities that all rise at the same speed is a classic idea, here mixed with priorities that stay still.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines has three integers `t u g`. The times never decrease. A visit line has `u = 0` and `g = 0`.",
+  "output_format": "Print one line: for each visit, the complaint number or `-1`, separated by spaces.",
+  "constraints": "- `1 ≤ q ≤ 4·10^4`\n- `0 ≤ t ≤ 10^9`, and `t` never decreases from line to line\n- `0 ≤ u ≤ 10^6`\n- `g` is `0` or `1`\n- at least one line is a visit",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A visit with nothing waiting gives -1.",
+    "ties": "Among complaints of equal urgency at that minute, the smallest number is solved."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-minute.py"
+      },
+      "expect": "WA",
+      "why": "Compares the fixed key u - t of a growing complaint with the urgency of a still one, without adding the current minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-goes-to-growing.py"
+      },
+      "expect": "WA",
+      "why": "On equal urgency it always takes the growing complaint, even when the still one has the smaller number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-wait.py"
+      },
+      "expect": "WA",
+      "why": "Orders the growing complaints by their starting urgency and forgets that the older one has grown more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-every-visit.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every waiting complaint at every visit, which is hundreds of millions of steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n0 9 0\n0 4 1\n1 5 0\n3 0 0\n6 0 0\n6 0 0\n8 0 0\n",
+          "expected": "1 2 3 -1\n",
+          "explanation": "At minute 3 complaint 2 has grown only to 7, so complaint 1 with 9 is solved. At minute 6 complaint 2 is at 10 and beats 5. Then only complaint 3 is left, and at minute 8 nothing is left."
+        },
+        {
+          "input": "5\n1 0 0\n5 3 1\n7 5 0\n7 0 0\n7 0 0\n",
+          "expected": "-1 1 2\n",
+          "explanation": "The first visit finds an empty register. At minute 7 complaint 1 has grown from 3 to 5, equal to complaint 2, so the smaller number goes first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 0\n",
+          "note": "one visit, nothing written"
+        },
+        {
+          "input": "2\n4 1 1\n4 0 0\n",
+          "note": "one complaint, one visit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 1000000 1\n1000000000 1000000 0\n1000000000 0 0\n",
+          "note": "largest time and urgency together"
+        },
+        {
+          "input": "4\n0 1 1\n999999999 1000000 0\n1000000000 0 0\n1000000000 0 0\n",
+          "note": "a growing complaint written at minute 0 and solved at the last minute"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 6 0\n4 0 0\n4 0 0\n",
+          "note": "the tie goes to the still complaint because its number is smaller"
+        },
+        {
+          "input": "4\n0 8 0\n2 6 1\n4 0 0\n4 0 0\n",
+          "note": "equal urgency, still one first by number"
+        },
+        {
+          "input": "4\n0 3 1\n10 8 1\n10 0 0\n10 0 0\n",
+          "note": "the older growing complaint has overtaken the newer one"
+        },
+        {
+          "input": "6\n0 0 0\n2 5 1\n2 0 0\n2 0 0\n3 7 0\n9 0 0\n",
+          "note": "visits before and after every complaint"
+        },
+        {
+          "input": "6\n100 2 1\n100 7 0\n103 0 0\n100000 9 0\n100000 0 0\n100000 0 0\n",
+          "note": "the minute decides between the two kinds"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n0 2 0\n0 0 0\n0 0 0\n1 0 0\n5 0 0\n5 0 0\n9 0 0\n",
+          "note": "every visit after the first few finds nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small"
+        ],
+        [
+          2,
+          12,
+          "small"
+        ],
+        [
+          3,
+          20,
+          "small"
+        ],
+        [
+          4,
+          30,
+          "small"
+        ],
+        [
+          5,
+          10,
+          "allgrow"
+        ],
+        [
+          6,
+          25,
+          "allgrow"
+        ],
+        [
+          7,
+          15,
+          "allcalm"
+        ],
+        [
+          8,
+          10,
+          "ties"
+        ],
+        [
+          9,
+          20,
+          "ties"
+        ],
+        [
+          10,
+          40,
+          "ties"
+        ],
+        [
+          11,
+          40,
+          "catchup"
+        ],
+        [
+          12,
+          30,
+          "catchup"
+        ],
+        [
+          13,
+          14,
+          "random"
+        ],
+        [
+          14,
+          40,
+          "random"
+        ],
+        [
+          15,
+          40,
+          "pile"
+        ],
+        [
+          16,
+          30,
+          "late"
+        ],
+        [
+          17,
+          7,
+          "small"
+        ],
+        [
+          18,
+          60,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          "random"
+        ],
+        [
+          22,
+          40000,
+          "ties"
+        ],
+        [
+          23,
+          40000,
+          "late"
+        ],
+        [
+          24,
+          40000,
+          "small"
+        ],
+        [
+          25,
+          40000,
+          "catchup"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "pile"
+        ],
+        [
+          32,
+          39999,
+          "pile"
+        ],
+        [
+          33,
+          40000,
+          "catchup"
+        ],
+        [
+          34,
+          40000,
+          "late"
+        ],
+        [
+          35,
+          40000,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Looking through all waiting complaints at every visit is too slow. Which complaints ever change their order among themselves?",
+    "Two growing complaints rise together, so their order never changes. Give each a key that does not depend on the current minute.",
+    "Keep two heaps: growing ones by `u - t` and still ones by `u`. At a visit at minute `now`, compare `top key + now` of the first with the top of the second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep a list of waiting complaints. At every visit compute the urgency of each one and remove the largest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A growing complaint has urgency (u - t) + now, so u - t ranks it forever. Keep growing and still complaints in two heaps and compare only the two tops."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "hostel-complaint-register-most-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The still complaint of urgency 9 is solved first, then the growing one which reached 10, then the other still one, and the last visit finds nothing.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "t",
+          "u",
+          "g",
+          "growing",
+          "still",
+          "total",
+          "out"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Complaint {total} grows. Its key is u - t = {u[i] - t[i]}.",
+            "focus": {
+              "layer": "t",
+              "at": "i"
+            }
+          },
+          "keep": {
+            "caption": "Complaint {total} stays at urgency {u[i]}.",
+            "focus": {
+              "layer": "t",
+              "at": "i"
+            }
+          },
+          "pick": {
+            "caption": "Visit at minute {t[i]}: the top growing complaint is ahead, so number {out[len(out) - 1]} is solved.",
+            "focus": {
+              "layer": "t",
+              "at": "i"
+            }
+          },
+          "take": {
+            "caption": "Visit at minute {t[i]}: the top still complaint wins, so number {out[len(out) - 1]} is solved.",
+            "focus": {
+              "layer": "t",
+              "at": "i"
+            }
+          },
+          "none": {
+            "caption": "Visit at minute {t[i]} and nothing is waiting: answer -1.",
+            "focus": {
+              "layer": "t",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer for each of the four visits."
+        },
+        "view": [
+          {
+            "id": "t",
+            "layer": "array",
+            "label": "minute of each line",
+            "value": "t"
+          },
+          {
+            "id": "growing",
+            "layer": "queue",
+            "label": "growing heap: (u - t, number)",
+            "value": "growing"
+          },
+          {
+            "id": "still",
+            "layer": "queue",
+            "label": "still heap: (-u, number)",
+            "value": "still"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Some priorities grow by 1 each minute, others stay still. How do you always find the largest?",
+    "back": "Growing ones keep their order, so store the fixed key u - t in one heap and the still ones in another. At minute now compare top + now with the other top. O(log q) a step."
+  },
+  "related": [
+    "canteen-kth-cheapest-combo",
+    "fest-stalls-seed-money",
+    "halwai-orders-cancel-serve",
+    "hostel-certificates-before-deadlines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehle kaunsi complaint?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har ek me teen integers `t u g` hain. Time kabhi ghatta nahi. Visit wali line me `u = 0` aur `g = 0` hota hai.",
+      "output_format": "Ek line print karo: har visit ke liye complaint number ya `-1`, space se alag.",
+      "constraints": "- `1 ≤ q ≤ 4·10^4`\n- `0 ≤ t ≤ 10^9`, aur `t` ek line se agli line me kabhi ghatta nahi\n- `0 ≤ u ≤ 10^6`\n- `g` `0` ya `1` hai\n- kam se kam ek line visit hai",
+      "statement_rules": {
+        "output_when_empty": "Jis visit par koi complaint baaki nahi, uska jawab -1 hai.",
+        "ties": "Us minute barabar urgency wali complaints me sabse chhota number solve hota hai."
+      },
+      "hints": [
+        "Har visit par saari complaints dekhna bahut slow hai. Kaunsi complaints ka aapas me kram kabhi badalta hai?",
+        "Do badhne wali complaints saath-saath badhti hain, to unka kram kabhi nahi badalta. Har ek ko aisi key do jo abhi ke minute par depend na kare.",
+        "Do heaps rakho: badhne wali `u - t` se aur ruki hui `u` se. Minute `now` ki visit par pehle heap ke `top key + now` ko doosre heap ke top se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Baaki complaints ki list rakho. Har visit par har ek ki urgency nikaalo aur sabse badi wali hata do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Badhne wali complaint ki urgency (u - t) + now hai, to u - t use hamesha ke liye rank karta hai. Badhne wali aur ruki hui complaints do heaps me rakho aur sirf dono tops milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 3 par complaint 2 sirf 7 tak badhi hai, to 9 wali complaint 1 solve hoti hai. Minute 6 par complaint 2 ki urgency 10 hai, jo 5 se zyada hai. Phir sirf complaint 3 bachti hai, aur minute 8 par kuch nahi bachta."
+            },
+            {
+              "explanation": "Pehli visit par register khaali hai. Minute 7 par complaint 1 ki urgency 3 se 5 ho gayi hai, complaint 2 ke barabar, to chhota number pehle jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hostel-complaint-register-most-run",
+          "alt": "Pehla sample. Pehle urgency 9 wali ruki complaint solve hoti hai, phir badhne wali jo 10 tak pahunchi, phir doosri ruki wali, aur aakhri visit ko kuch nahi milta.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Complaint {total} badhne wali hai. Iski key u - t = {u[i] - t[i]} hai."
+              },
+              "keep": {
+                "caption": "Complaint {total} ki urgency {u[i]} par hi rehti hai."
+              },
+              "pick": {
+                "caption": "Minute {t[i]} ki visit: badhne wali top complaint aage hai, to number {out[len(out) - 1]} solve hoti hai."
+              },
+              "take": {
+                "caption": "Minute {t[i]} ki visit: ruki hui top complaint jeet-ti hai, to number {out[len(out) - 1]} solve hoti hai."
+              },
+              "none": {
+                "caption": "Minute {t[i]} ki visit par kuch baaki nahi: jawab -1."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: chaaron visits ka ek-ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch priorities har minute 1 badhti hain, kuch ruki rehti hain. Har baar sabse badi kaise nikaaloge?",
+        "back": "Badhne walon ka aapsi kram nahi badalta, to fixed key u - t ek heap me aur ruki hui doosre heap me rakho. Minute now par top + now ko doosre top se milao. Har step O(log q)."
+      }
+    }
+  }
+}
