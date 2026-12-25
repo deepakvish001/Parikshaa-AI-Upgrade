@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-js-courier-fees-add-up-wrong",
+  "version": 1,
+  "title": "Courier fees that do not add up",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "lang-javascript",
+  "topic": "js-find-the-bug",
+  "tags": {
+    "topics": [
+      "js-find-the-bug"
+    ],
+    "patterns": [
+      "foreach-async"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "```js\nasync function totalFee(parcels, getFee) {\n  let total = 0;\n  parcels.forEach(async (parcel) => {\n    total += await getFee(parcel);\n  });\n  return total;\n}\n```\n\n`getFee` returns a Promise of a number. `totalFee` should resolve to the sum of the fees of all parcels, and the lookups may run at the same time. Which replacement for the `forEach` statement is right for every input?",
+  "options": [
+    "`await Promise.all(parcels.map(async (p) => { total += await getFee(p); }));`",
+    "`await parcels.forEach(async (p) => { total += await getFee(p); });`",
+    "`(await Promise.all(parcels.map((p) => getFee(p)))).forEach((f) => (total += f));`",
+    "`parcels.map((p) => getFee(p)).forEach((f) => (total += f));`"
+  ],
+  "correct": 2,
+  "explanation": "`total += await getFee(p)` first reads `total`, then waits, then writes the old value plus the fee. When callbacks run together, all of them read 0, so the last to finish overwrites the others: two or more parcels give one fee, not the sum. Waiting with `Promise.all` does not repair that. The right line waits for all fees first and then adds them in one synchronous pass, so nothing is overwritten. Awaiting `forEach` returns 0. Without any `await`, `0 + aPromise` joins text such as \"0[object Promise]\".",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "each callback adds to the total it read before waiting, so sums are lost"
+    },
+    {
+      "option": 1,
+      "mistake": "awaits undefined, so the total is returned too early"
+    },
+    {
+      "option": 3,
+      "mistake": "adds the Promises themselves and builds a string"
+    }
+  ],
+  "time_target_sec": 150,
+  "revision_card": {
+    "front": "total += await inside parallel callbacks?",
+    "back": "Await all values first, then add them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Courier ki fees jo jud nahi paati",
+      "stem": "```js\nasync function totalFee(parcels, getFee) {\n  let total = 0;\n  parcels.forEach(async (parcel) => {\n    total += await getFee(parcel);\n  });\n  return total;\n}\n```\n\n`getFee` number ka Promise lautata hai. `totalFee` ko saare parcels ki fees ka jod dena hai, aur lookups ek saath chal sakte hain. `forEach` wale statement ki jagah kya likhna har input par sahi hai?",
+      "options": [
+        "`await Promise.all(parcels.map(async (p) => { total += await getFee(p); }));`",
+        "`await parcels.forEach(async (p) => { total += await getFee(p); });`",
+        "`(await Promise.all(parcels.map((p) => getFee(p)))).forEach((f) => (total += f));`",
+        "`parcels.map((p) => getFee(p)).forEach((f) => (total += f));`"
+      ],
+      "explanation": "`total += await getFee(p)` pehle `total` padhta hai, phir rukta hai, phir purani value me fee jodkar likhta hai. Callbacks saath chalein to sab 0 padhte hain, aur jo aakhir me poora ho woh baakiyon par likh deta hai: do ya zyada parcels par jod nahi, ek hi fee milti hai. `Promise.all` se intezaar karne par bhi yeh theek nahi hota. Sahi line pehle saari fees ka intezaar karti hai, phir ek hi synchronous pass me jodti hai, to kuch overwrite nahi hota. `forEach` ko await karne par 0 lautta hai. Bina `await` ke `0 + aPromise` text jodta hai, jaise \"0[object Promise]\".",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har callback intezaar se pehle padhe total me jodta hai, to jod kho jata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "undefined ko await karta hai, to total jaldi laut jata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "Promises ko hi jod deta hai aur string ban jati hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Parallel callbacks me total += await?",
+        "back": "Pehle saari values await karo, phir jodo."
+      }
+    }
+  }
+}
