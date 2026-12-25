@@ -184,7 +184,8 @@ describe("a manifest's stages and checkpoints (D20)", () => {
   it("takes another stage bundle's module by the English title that bundle gives it, as F1 §3.2 names modules", () => {
     // S5's bundle has only S5's modules; S1's first module is "Storing, reading and calculating data" in S1's manifest.
     const s5 = launchManifest("S5");
-    const { checkpoints: _, translations: __, ...track } = s5.tracks.find((t) => t.slug === "dsa-cp")!;
+    // Its own timed tests are left out: this test gives the track another.
+    const { checkpoints: _, translations: __, ...track } = s5.tracks.find((t) => t.slug === "dsa-cp")! as { slug: string; checkpoints?: unknown; translations?: unknown };
     const stages = [
       { title: "Neev 1", modules: ["Storing, reading and calculating data", "Faisle lena: if-else", "s1-loops"] },
       { title: "Recursion se aage", modules: ["Recursion, backtracking and divide and conquer", "Linked lists"] },
