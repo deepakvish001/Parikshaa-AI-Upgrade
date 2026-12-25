@@ -117,6 +117,12 @@ check "with the database on the machine, only docker-compose.yml" '! grep -q ext
 
 check "with nothing left by an earlier run, nothing is removed" '! grep -q "^rm " "$work/docker.log"'
 
+# --- every folder of content the repository has ------------------------------------
+folders="$(cd "$REPO/content/launch" && for m in */manifest.json; do printf '%s ' "${m%%/*}"; done)"
+import STAGES="$folders" ENV_FILE="$work/one.env"
+check "every folder of content/launch reaches the CLI, the tracks and SQL too" \
+  '[[ "$(grep " run " "$work/docker.log")" == *" --publish$(printf " /content/%s" $folders)" && "$folders" == *SQL* && "$folders" == *COMPANIES* ]]'
+
 # --- what a cut-off run left working on the machine --------------------------------
 for left in content-import-cli.js content-reproject-cli.js content-visuals-cli.js; do
   import FAKE_LEFT="$left" ENV_FILE="$work/one.env"
@@ -164,7 +170,7 @@ refused() {
     check "refused: $what" '[[ ! -e "$work/ssh.args" ]]'
   fi
 }
-refused "a stage that is not S<number>" STAGES='S0 S1;reboot'
+refused "a stage with shell in it" STAGES='S0 S1;reboot'
 refused "a stage with a path in it" STAGES='../../etc'
 refused "no stage" STAGES=' '
 refused "an organisation that is not a slug" ORG="parikshaa'; reboot; '"
