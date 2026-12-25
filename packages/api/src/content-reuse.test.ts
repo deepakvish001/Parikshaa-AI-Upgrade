@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -188,5 +188,20 @@ describe("the language tracks of content/launch", () => {
       return slugs.length;
     });
     expect(counts).toEqual([200, 300, 300, 270]);
+  });
+
+  it("the subject tracks too: maths from the whole DSA course, JavaScript from its base", () => {
+    const course = new Set<string>();
+    for (const stage of readdirSync(LAUNCH).filter((x) => /^S\d+$/.test(x)))
+      for (const chapter of readdirSync(join(LAUNCH, stage)))
+        if (!["checkpoints", "contests"].includes(chapter) && existsSync(join(LAUNCH, stage, chapter, "problems"))) for (const slug of readdirSync(join(LAUNCH, stage, chapter, "problems"))) course.add(slug);
+    const counts = ["MATHS", "JAVASCRIPT", "NUMPY", "PANDAS", "CONCURRENCY", "SHELL"].map((t) => {
+      const doc = JSON.parse(readFileSync(join(LAUNCH, t, "manifest.json"), "utf8")) as { manifest: { tracks: { reuse?: { problems: string[] }[] }[] } };
+      expect(manifestProblems(doc), t).toEqual([]);
+      const slugs = (doc.manifest.tracks[0]!.reuse ?? []).flatMap((x) => x.problems);
+      expect(slugs.filter((s) => !course.has(s)), t).toEqual([]);
+      return slugs.length;
+    });
+    expect(counts).toEqual([470, 270, 0, 0, 0, 0]);
   });
 });

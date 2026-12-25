@@ -61,3 +61,6 @@ JavaScript, Maths, Concurrency, NumPy, pandas and Shell follow everything above,
   pandas 3: text columns are `str`, copy-on-write, `"ME"` for month ends.
 - **Shell** (`sh-*`, `=== sh`): the learner writes a Bash script (or the body of a function the driver calls), input on stdin. Only what the judge has: bash 5.2, coreutils, `grep`, `sed`, `mawk` (POSIX awk only),
   `find`, `xargs`, `rev`, `tar`, `gzip`; no `jq`, `bc`, `column`, `python`. `export LC_ALL=C` is the driver's first line where order matters. Work on files happens in a folder made by `mktemp -d` from the input. Marks are `#>` and `#<`. `time: 2`.
+- **Interview classics** (`classic-*`): ordinary DSA problems in all five languages, exactly as Maths above (the whole of COMPACT-PROBLEM.md, `brute` with its `code:`, the `dry` part, the hard-test table with its TLE rule).
+  One problem per point of the card, in its order of level. The **core task stays the classic one**, so that whoever solves ours can solve the real question: no changed rule that hides it. The story, the names, the numbers, the
+  statement, the tests and the editorial are ours: never a sentence, an example or a name of another site. `patterns` name the idea in plain words (`word-break`, `path-sum`), and `optimal` says how an interviewer goes on from here.
