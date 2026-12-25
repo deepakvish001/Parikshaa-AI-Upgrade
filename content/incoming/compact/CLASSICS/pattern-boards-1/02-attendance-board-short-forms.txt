@@ -1,0 +1,446 @@
+=== meta
+n: 2
+slug: classic-attendance-board-short-forms
+title: Short forms on the attendance board
+title_hg: Attendance board ke short forms
+level: L2
+rating: 1420
+topics: backtracking, strings
+patterns: generalized-abbreviation, backtracking
+fn: shortForms
+related: classic-mess-biscuit-packing-plans, classic-night-duty-team-turns
+origin: Our own story of a hostel attendance board with our own names and tests; listing all generalized abbreviations of a word is the classic idea.
+=== statement.en
+A hostel warden writes names on a small attendance board. To save space she may hide any stretches of letters. Each hidden stretch is replaced by **its length**. Two hidden stretches never touch: at least one kept letter stands between them. So `ab` can be written `ab`, `a1`, `1b` or `2`, but never `11`.
+
+**List every short form of `word`, each exactly once.** Keeping all letters is also a short form.
+
+Order the forms by looking at the word from left to right. At the first position where two forms differ, the form that **keeps** that letter comes before the form that hides it.
+
+Write the function `shortForms(word)` (in Python and C: `short_forms`) that returns the list of forms.
+=== statement.hg
+Hostel warden chhote attendance board par naam likhti hai. Jagah bachane ke liye wo letters ke kuch bhi stretches chhupa sakti hai. Har chhupe stretch ki jagah **uski length** likhi jaati hai. Do chhupe stretches kabhi nahi chhoote: unke beech kam se kam ek rakha hua letter hota hai. To `ab` ko `ab`, `a1`, `1b` ya `2` likh sakte hain, par `11` kabhi nahi.
+
+**`word` ke saare short forms list karo, har ek theek ek baar.** Saare letters rakhna bhi ek short form hai.
+
+Forms ko word ke left se right dekh kar order karo. Jis pehli position par do forms alag hon, wahan jo form wo letter **rakhta** hai wo chhupane wale se pehle aata hai.
+
+Function `shortForms(word)` likho (Python aur C me: `short_forms`) jo forms ki list lautaye.
+=== input.en
+One line with the word: lowercase letters only.
+=== input.hg
+Ek line me word: sirf lowercase letters.
+=== output.en
+Print each form on its own line, in the order above.
+=== output.hg
+Har form apni alag line me, upar wale order me print karo.
+=== constraints
+- `1 ≤ length of word ≤ 15`
+- `word` has lowercase English letters only
+=== vars
+word string 1 15
+=== rules.en
+output_when_empty: The word is never empty, so there are always at least two forms.
+ties: No two forms are equal; print each once.
+=== rules.hg
+output_when_empty: Word kabhi khaali nahi hota, isliye hamesha kam se kam do forms hote hain.
+ties: Koi do forms barabar nahi hote; har ek ek baar print karo.
+=== hints.en
+- For each letter you have only two choices. Which are they?
+- The number is written only when a hidden stretch ends, so carry its length along as you go.
+- Go letter by letter with `run`, the length of the current hidden stretch. Keeping a letter first writes `run` if it is not zero. Hiding adds 1 to `run`. At the end, write `run` too.
+=== hints.hg
+- Har letter ke liye sirf do choices hain. Kaunsi?
+- Number tabhi likha jaata hai jab chhupa stretch khatam hota hai, isliye uski length saath lekar chalo.
+- Letter dar letter `run` (abhi ke chhupe stretch ki length) ke saath chalo. Letter rakhne par pehle `run` likho agar wo zero nahi. Chhupane par `run` me 1 jodo. Aakhir me bhi `run` likho.
+=== brute
+time: O(2^n · n)
+space: O(2^n · n)
+en: Take every subset of hidden positions, turn each run of hidden letters into its length, and sort by the keep or hide pattern.
+hg: Chhupi positions ka har subset lo, har lagataar chhupe hisse ko uski length banao, aur rakhne-chhupane ke pattern se sort karo.
+code:
+def main():
+    word = input().strip()
+    n = len(word)
+    rows = []
+    for mask in range(1 << n):
+        hidden = [(mask >> i) & 1 for i in range(n)]
+        form = ""
+        i = 0
+        while i < n:
+            if not hidden[i]:
+                form += word[i]
+                i += 1
+                continue
+            j = i
+            while j < n and hidden[j]:
+                j += 1
+            form += str(j - i)
+            i = j
+        rows.append((hidden, form))
+    rows.sort()
+    for _, form in rows:
+        print(form)
+
+
+main()
+=== optimal
+time: O(2^n · n)
+space: O(n) besides the answer
+en: Decide keep or hide for every letter and write the hidden count only when the stretch ends, so each form is built once. An interviewer may next ask to check whether one form matches a given word.
+hg: Har letter ke liye rakho ya chhupao tay karo aur chhupi ginti tabhi likho jab stretch khatam ho, to har form ek hi baar banta hai. Interviewer aage pooch sakta hai ki koi form diye word se match karta hai ya nahi.
+=== py
+def short_forms(word):
+    # Return every short form, keeping a letter before hiding it.
+    #> # TODO: your code here ~ return []
+    forms = []
+
+    def go(i, form, run):
+        count = str(run) if run else ""
+        if i == len(word):
+            forms.append(form + count)  # viz: done
+            return
+        go(i + 1, form + count + word[i], 0)  # viz: keep
+        go(i + 1, form, run + 1)
+
+    go(0, "", 0)
+    return forms
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    word = sys.stdin.readline().strip()
+    print("\n".join(short_forms(word)))
+    #<
+
+
+main()
+=== cpp
+//>
+void go(const string& word, size_t i, const string& form, int run, vector<string>& forms) {
+    string count = run ? to_string(run) : "";
+    if (i == word.size()) {
+        forms.push_back(form + count);  // viz: done
+        return;
+    }
+    go(word, i + 1, form + count + word[i], 0, forms);  // viz: keep
+    go(word, i + 1, form, run + 1, forms);
+}
+
+//<
+// Return every short form, keeping a letter before hiding it.
+vector<string> shortForms(const string& word) {
+    //> // TODO: your code here ~ return {};
+    vector<string> forms;
+    go(word, 0, "", 0, forms);
+    return forms;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string word;
+    cin >> word;
+    for (const string& form : shortForms(word)) cout << form << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //>
+    static void go(String word, int i, String form, int run, List<String> forms) {
+        String count = run > 0 ? String.valueOf(run) : "";
+        if (i == word.length()) {
+            forms.add(form + count);  // viz: done
+            return;
+        }
+        go(word, i + 1, form + count + word.charAt(i), 0, forms);  // viz: keep
+        go(word, i + 1, form, run + 1, forms);
+    }
+
+    //<
+    // Return every short form, keeping a letter before hiding it.
+    static List<String> shortForms(String word) {
+        //> // TODO: your code here ~ return new ArrayList<>();
+        List<String> forms = new ArrayList<>();
+        go(word, 0, "", 0, forms);
+        return forms;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        StringBuilder out = new StringBuilder();
+        for (String form : shortForms(in.next())) out.append(form).append('\n');
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//>
+static void go(const char* word, int n, int i, char* form, int length, int run, char (*forms)[20], int* count) {
+    if (run && i == n) length += sprintf(form + length, "%d", run);
+    if (i == n) {
+        form[length] = '\0';
+        strcpy(forms[(*count)++], form);
+        return;
+    }
+    int at = length;
+    if (run) at += sprintf(form + at, "%d", run);
+    form[at] = word[i];
+    go(word, n, i + 1, form, at + 1, 0, forms, count);
+    go(word, n, i + 1, form, length, run + 1, forms, count);
+}
+
+//<
+/* Write every short form into forms, keeping a letter before hiding it. Return how many. */
+int short_forms(const char* word, char (*forms)[20]) {
+    //> /* TODO: your code here */ ~ return 0;
+    char form[48];
+    int count = 0;
+    go(word, (int)strlen(word), 0, form, 0, 0, forms, &count);
+    return count;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    char word[20];
+    if (scanf("%19s", word) != 1) return 0;
+    char (*forms)[20] = malloc(sizeof(*forms) * (1 << 15));
+    int count = short_forms(word, forms);
+    for (int i = 0; i < count; i++) puts(forms[i]);
+    free(forms);
+    //<
+    return 0;
+}
+=== js
+const word = require("fs").readFileSync(0, "utf8").trim();
+
+// Return every short form, keeping a letter before hiding it.
+function shortForms(word) {
+  //> // TODO: your code here ~ return [];
+  const forms = [];
+  const go = (i, form, run) => {
+    const count = run ? String(run) : "";
+    if (i === word.length) {
+      forms.push(form + count);
+      return;
+    }
+    go(i + 1, form + count + word[i], 0);
+    go(i + 1, form, run + 1);
+  };
+  go(0, "", 0);
+  return forms;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(shortForms(word).join("\n"));
+//<
+=== wrong count-as-one-character py WA
+why: Writes a hidden count as one character made from the digit zero, which breaks for counts of 10 or more.
+<<<
+        count = str(run) if run else ""
+---
+        count = chr(48 + run) if run else ""
+>>>
+=== wrong only-one-hidden-stretch py WA
+why: Replaces at most one stretch of the word, so forms with two hidden stretches are missing.
+def main():
+    word = input().strip()
+    n = len(word)
+    rows = [([0] * n, word)]
+    for i in range(n):
+        for j in range(i + 1, n + 1):
+            hidden = [0] * i + [1] * (j - i) + [0] * (n - j)
+            rows.append((hidden, word[:i] + str(j - i) + word[j:]))
+    rows.sort()
+    for _, form in rows:
+        print(form)
+
+
+main()
+=== wrong skips-equal-letters py WA
+why: Treats equal neighbouring letters like duplicate items and never keeps a letter right after hiding the same letter.
+<<<
+        go(i + 1, form + count + word[i], 0)  # viz: keep
+---
+        if not (run and word[i] == word[i - 1]):
+            go(i + 1, form + count + word[i], 0)
+>>>
+=== wrong hides-stretches-then-removes-repeats py TLE
+why: Lets hidden stretches touch, adds them up, and then searches the whole list to drop repeats, which is far too slow for 15 letters.
+def main():
+    word = input().strip()
+    n = len(word)
+    forms = []
+
+    def go(i, parts):
+        if i == n:
+            form, run = "", 0
+            for part in parts:
+                if isinstance(part, int):
+                    run += part
+                else:
+                    form += (str(run) if run else "") + part
+                    run = 0
+            form += str(run) if run else ""
+            if form not in forms:
+                forms.append(form)
+            return
+        go(i + 1, parts + [word[i]])
+        for length in range(1, n - i + 1):
+            go(i + length, parts + [length])
+
+    go(0, [])
+    print("\n".join(forms))
+
+
+main()
+=== gen
+size, kind = A[1], A[2]
+if kind == "same":
+    word = rng.choice("abz") * size
+elif kind == "two":
+    word = "".join(rng.choice("ab") for _ in range(size))
+elif kind == "distinct":
+    word = "".join(rng.sample("abcdefghijklmnopqrstuvwxyz", size))
+else:
+    word = "".join(rng.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(size))
+print(word)
+=== valid
+w = line()
+need(1 <= len(w) <= 15, "the word must have 1 to 15 letters")
+need(all("a" <= c <= "z" for c in w), "lowercase letters only")
+=== dry
+watch: word, i, form, run, forms
+vars: i, form, run
+array: forms | forms found so far
+step: keep | array @ len(forms)-1 | At letter {word[i]} try keeping it first. | Letter {word[i]} par pehle use rakh kar dekho.
+step: done | array @ len(forms)-1 | The word is over, so one form is finished. | Word khatam hua, to ek form poora ho gaya.
+end_en: All four forms of ab are printed.
+end_hg: ab ke chaaron forms print ho gaye.
+alt_en: The first sample. The forms ab, a1, 1b and 2 are built in this order by keeping first and hiding second.
+alt_hg: Pehla sample. Pehle rakhne aur phir chhupane se ab, a1, 1b aur 2 isi order me bante hain.
+=== sample
+ab
+->
+ab
+a1
+1b
+2
+en: Keep both, hide only b, hide only a, or hide both together as one stretch of length 2.
+hg: Dono rakho, sirf b chhupao, sirf a chhupao, ya dono ko 2 length ke ek stretch me chhupao.
+=== sample
+cat
+->
+cat
+ca1
+c1t
+c2
+1at
+1a1
+2t
+3
+en: Each letter is kept or hidden, so 3 letters give 8 forms. In 1a1 two stretches are split by the kept a.
+hg: Har letter rakha ya chhupaya jaata hai, to 3 letters se 8 forms bante hain. 1a1 me beech ka a do stretches ko alag karta hai.
+=== tests minimal
+# one letter
+x
+---
+# two equal letters
+zz
+=== tests boundary
+# longest word with all letters different
+abcdefghijklmno
+---
+# longest word with one letter
+aaaaaaaaaaaaaaa
+=== tests edge
+# counts reach two digits
+abcdefghij
+---
+# equal neighbours
+aab
+---
+# palindrome
+level
+---
+# alternating letters
+ababab
+---
+# exactly eleven letters
+qwertyuiopa
+=== tests output_edge
+# the most forms
+onmlkjihgfedcba
+=== args random_small
+1 1 random
+2 2 same
+3 3 two
+4 3 distinct
+5 4 same
+6 4 two
+7 4 random
+8 5 same
+9 5 two
+10 5 distinct
+11 6 same
+12 6 two
+13 6 random
+14 7 two
+15 7 same
+16 8 random
+17 8 two
+18 6 distinct
+=== args random_large nobrute
+21 12 random
+22 13 two
+23 14 random
+24 15 two
+25 14 same
+=== args anti nobrute
+31 15 distinct
+32 15 random
+33 15 two
+34 14 distinct
+35 15 same
+=== card.en
+front: How do you list all abbreviations of a word exactly once?
+back: Keep or hide each letter, carrying run = length of the hidden stretch. Keeping writes run (if not 0) and then the letter; write run once more at the end.
+=== card.hg
+front: Word ke saare abbreviations theek ek baar kaise list karoge?
+back: Har letter ko rakho ya chhupao, run = chhupe stretch ki length saath rakho. Rakhne par run (0 nahi ho to) aur phir letter likho; aakhir me run ek baar aur likho.
+=== editorial.en
+task: List every way to shorten a word by replacing separate stretches of letters with their lengths.
+sample: For ab each of the two letters is kept or hidden. Hiding both gives one stretch of length 2, never the two numbers 1 and 1.
+points: - A number stands for a whole hidden stretch.
+- Two numbers never stand next to each other.
+- A word of length n has exactly 2 to the power n forms.
+note: A number can have two digits, for example 12 when twelve letters are hidden together.
+example: three letters
+walk: Take dog. Keep d and o: then g is kept or hidden, giving dog and do1. Keep d, hide o: d1g and d2. Hiding d first gives 1og, 1o1, 2g and 3.
+why: It shows both a form with two numbers and a form where the hidden stretch runs to the end of the word.
+brute: Try every set of hidden positions, build the form for each set and sort them. It is fine for 15 letters but does the grouping work again for every set.
+optimal: Walk through the letters and choose keep or hide. Remember only `run`, the length of the stretch being hidden. Write it just before a kept letter, or at the end of the word. Each set of choices gives a different form, so nothing needs to be removed. Trying keep first gives the required order.
+mistake: forgetting to write `run` at the end, so forms like `a1` come out as `a`.
+last: Delay writing the number until the stretch really ends.
+=== editorial.hg
+task: Alag-alag stretches ko unki length se badal kar word ko chhota karne ke saare tareeke list karo.
+sample: ab me dono letters ko rakha ya chhupaya jaata hai. Dono chhupane par 2 length ka ek stretch banta hai, kabhi 1 aur 1 do numbers nahi.
+points: - Ek number poore chhupe stretch ke liye hota hai.
+- Do numbers kabhi saath-saath nahi aate.
+- n length ke word ke theek 2 ki power n forms hote hain.
+note: Number do digit ka ho sakta hai, jaise baarah letters saath chhupein to 12.
+example: teen letters
+walk: dog lo. d aur o rakho: phir g rakha ya chhupa, to dog aur do1. d rakho, o chhupao: d1g aur d2. d pehle chhupane par 1og, 1o1, 2g aur 3 milte hain.
+why: Isme do numbers wala form bhi dikhta hai aur wo form bhi jisme chhupa stretch word ke aakhir tak jaata hai.
+brute: Chhupi positions ka har set try karo, har set ka form banao aur sort karo. 15 letters ke liye chalta hai par har set ke liye grouping dobara karta hai.
+optimal: Letters par chalo aur rakho ya chhupao chuno. Bas `run` yaad rakho, yaani abhi chhup rahe stretch ki length. Use rakhe gaye letter se theek pehle ya word ke aakhir me likho. Har choice set se alag form banta hai, isliye kuch hatana nahi padta. Pehle rakhna try karne se maanga hua order milta hai.
+mistake: aakhir me `run` likhna bhool jaana, jisse `a1` jaisa form `a` ban jaata hai.
+last: Number likhna tab tak taalo jab tak stretch sach me khatam na ho.
