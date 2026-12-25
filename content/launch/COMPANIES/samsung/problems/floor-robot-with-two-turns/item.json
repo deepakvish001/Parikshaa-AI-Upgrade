@@ -1,0 +1,743 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "floor-robot-with-two-turns",
+  "version": 1,
+  "title": "The floor robot after a very long shift",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "simulation",
+      "matrix"
+    ],
+    "patterns": [
+      "state-cycle-detection",
+      "grid-simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cleaning robot with a turn switch and pads; simulating a machine and jumping over its repeating part is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `R`, `C` and `t`. Then `R` lines follow, each a string of `C` characters from `#`, `.`, `*`, `S`. There is exactly one `S`.",
+  "output_format": "Print the row, the column, the direction letter and the number of turns, separated by spaces.",
+  "constraints": "- `1 ≤ R, C ≤ 200`\n- `0 ≤ t ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "t",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "grid",
+      "type": "string",
+      "min": 1,
+      "max": 200,
+      "note": "R rows of C characters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With t equal to 0, print the start cell, E and 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-switch-left-out-of-state.cpp"
+      },
+      "expect": "WA",
+      "why": "Calls a state repeated when only the cell and the direction match, although the switch is different."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cycle-from-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Believes the cycle begins at second 0, so it takes t modulo the cycle length and forgets the part before the cycle."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pads-ignored.cpp"
+      },
+      "expect": "WA",
+      "why": "Flips the switch only after a turn and forgets the pads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-second-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Plays every second, which never ends for t near 10^18."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 5\nS.*\n...\n",
+          "expected": "1 3 N 3\n",
+          "explanation": "Two moves east reach the pad, so the switch shows left. East is now blocked: turn left to north, the switch shows right. North is blocked: turn right to east. East is blocked: turn left to north. That is 3 turns after 5 seconds."
+        },
+        {
+          "input": "1 3 4\nS..\n",
+          "expected": "1 3 E 2\n",
+          "explanation": "Two moves reach column 3. There the robot turns right to south, which is outside, then left to east. It has made 2 turns."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\nS\n",
+          "note": "one cell, no time"
+        },
+        {
+          "input": "1 1 1000000000000000000\nS\n",
+          "note": "one cell, boxed in forever"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5 999999999999999999\nS...*\n",
+          "note": "one row, huge t"
+        },
+        {
+          "input": "4 1 1000000000000\n*\n.\nS\n.\n",
+          "note": "one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 1000000007\n###\n#S#\n###\n",
+          "note": "walls all round the start"
+        },
+        {
+          "input": "1 2 1000000000000000000\nS*\n",
+          "note": "pad next to start"
+        },
+        {
+          "input": "3 4 3\nS...\n.#*.\n....\n",
+          "note": "t smaller than the cycle"
+        },
+        {
+          "input": "1 7 123456789012345678\nS*****.\n",
+          "note": "corridor of pads"
+        },
+        {
+          "input": "3 3 100000000000000000\nS*.\n#.#\n..*\n",
+          "note": "tail before the cycle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1000000000000000000\nS#\n##\n",
+          "note": "most turns possible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          7,
+          "mixed"
+        ],
+        [
+          2,
+          4,
+          4,
+          50,
+          "pads"
+        ],
+        [
+          3,
+          3,
+          5,
+          200,
+          "walls"
+        ],
+        [
+          4,
+          5,
+          5,
+          1000,
+          "mixed"
+        ],
+        [
+          5,
+          2,
+          2,
+          33,
+          "few"
+        ],
+        [
+          6,
+          1,
+          6,
+          40,
+          "pads"
+        ],
+        [
+          7,
+          6,
+          1,
+          45,
+          "walls"
+        ],
+        [
+          8,
+          4,
+          6,
+          3000,
+          "dense"
+        ],
+        [
+          9,
+          6,
+          6,
+          2500,
+          "open"
+        ],
+        [
+          10,
+          5,
+          7,
+          1999,
+          "mixed"
+        ],
+        [
+          11,
+          4,
+          4,
+          17,
+          "few"
+        ],
+        [
+          12,
+          7,
+          7,
+          3000,
+          "pads"
+        ],
+        [
+          13,
+          3,
+          3,
+          100,
+          "mixed"
+        ],
+        [
+          14,
+          8,
+          8,
+          2999,
+          "few"
+        ],
+        [
+          15,
+          6,
+          4,
+          500,
+          "walls"
+        ],
+        [
+          16,
+          2,
+          7,
+          61,
+          "mixed"
+        ],
+        [
+          17,
+          5,
+          5,
+          0,
+          "mixed"
+        ],
+        [
+          18,
+          5,
+          6,
+          1,
+          "walls"
+        ],
+        [
+          19,
+          7,
+          3,
+          777,
+          "pads"
+        ],
+        [
+          20,
+          4,
+          8,
+          2048,
+          "mixed"
+        ],
+        [
+          21,
+          8,
+          5,
+          1234,
+          "dense"
+        ],
+        [
+          22,
+          3,
+          7,
+          888,
+          "mixed"
+        ],
+        [
+          23,
+          6,
+          6,
+          3000,
+          "pads"
+        ],
+        [
+          24,
+          5,
+          5,
+          2222,
+          "walls"
+        ],
+        [
+          25,
+          3,
+          6,
+          2999,
+          "pads"
+        ],
+        [
+          26,
+          6,
+          3,
+          1500,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200,
+          200,
+          -1,
+          "mixed"
+        ],
+        [
+          42,
+          200,
+          200,
+          -1,
+          "pads"
+        ],
+        [
+          43,
+          200,
+          200,
+          -1,
+          "walls"
+        ],
+        [
+          44,
+          150,
+          200,
+          -1,
+          "dense"
+        ],
+        [
+          45,
+          200,
+          150,
+          -1,
+          "few"
+        ],
+        [
+          46,
+          200,
+          200,
+          -1,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          200,
+          200,
+          -1,
+          "few"
+        ],
+        [
+          52,
+          200,
+          200,
+          -1,
+          "bigpads"
+        ],
+        [
+          53,
+          199,
+          200,
+          -1,
+          "bigpads"
+        ],
+        [
+          54,
+          200,
+          199,
+          -1,
+          "few"
+        ],
+        [
+          55,
+          1,
+          200,
+          -1,
+          "pads"
+        ],
+        [
+          56,
+          200,
+          1,
+          -1,
+          "pads"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`t` is far too large to walk second by second. What exactly decides what the robot does next?",
+    "The cell, the direction and the switch together are one state. There are at most `R·C·8` of them, so a state must come back, and from then on everything repeats.",
+    "Remember the second each state was first seen and the turns made up to each second. The part before the first repeat happens only once; skip the whole rounds after it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t)",
+      "space": "O(1)",
+      "summary": "Play the robot one second at a time for t seconds and count the turns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(R · C)",
+      "space": "O(R · C)",
+      "summary": "Simulate until a state (cell, direction, switch) repeats, then jump over all full rounds of the cycle and read the rest from the saved history."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "floor-robot-with-two-turns-run",
+      "kind": "dry-run",
+      "alt": "The robot moves two cells east onto the pad, then turns left, right and left at the edges and ends facing north.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cell",
+          "face",
+          "side",
+          "now"
+        ],
+        "steps": {
+          "move": {
+            "caption": "The way ahead is free: the robot moves to cell {cell}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'cell'"
+            }
+          },
+          "turn": {
+            "caption": "The way is blocked: the robot turns, now facing number {face}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'face'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "turns",
+            "layer": "array",
+            "label": "turns made up to each second",
+            "value": "turns"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cell",
+              "face",
+              "side",
+              "now"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A machine with few states must run for 10^18 steps. What do you do?",
+    "back": "Save the step where each full state was first seen. On the first repeat, skip whole cycles and read the remainder from history. The state must hold everything that affects the future."
+  },
+  "related": [
+    "count-sorted-grid-at-most",
+    "close-readings-nearby",
+    "diagonal-sort-matrix",
+    "digit-square-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi shift ke baad floor robot",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `R`, `C` aur `t` hain. Phir `R` lines hain, har ek `C` characters ki string hai, characters `#`, `.`, `*`, `S` me se. `S` theek ek hai.",
+      "output_format": "Row, column, direction letter aur turns ki ginti space se alag print karo.",
+      "constraints": "- `1 ≤ R, C ≤ 200`\n- `0 ≤ t ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "t agar 0 ho to start cell, E aur 0 print karo."
+      },
+      "hints": [
+        "`t` itna bada hai ki second-by-second chalna namumkin hai. Robot agla kaam kis cheez se tay karta hai?",
+        "Cell, direction aur switch milkar ek state banate hain. Ye zyada se zyada `R·C·8` hain, to koi state dobara aayegi, aur uske baad sab repeat hoga.",
+        "Har state pehli baar kis second par dikhi aur har second tak kitne turns hue, ye yaad rakho. Pehle repeat se pehle wala hissa ek hi baar hota hai; uske baad ke poore rounds skip karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Robot ko ek ek second karke t seconds chalao aur turns gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tab tak simulate karo jab tak state (cell, direction, switch) repeat na ho, phir cycle ke saare poore rounds kood jao aur baaki saved history se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do moves east se pad aata hai, to switch left dikhata hai. East band hai: left ghoom kar north, switch right. North band hai: right ghoom kar east. East band hai: left ghoom kar north. 5 seconds me 3 turns."
+            },
+            {
+              "explanation": "Do moves se column 3 aata hai. Wahan robot right ghoom kar south dekhta hai, jo bahar hai, phir left ghoom kar east. 2 turns hue."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "floor-robot-with-two-turns-run",
+          "alt": "Robot do cell east chal kar pad par aata hai, phir kinaron par left, right aur left ghoomta hai aur north dekhte hue rukta hai.",
+          "data": {
+            "steps": {
+              "move": {
+                "caption": "Aage rasta khaali hai: robot cell {cell} par aata hai."
+              },
+              "turn": {
+                "caption": "Rasta band hai: robot ghoomta hai, ab face number {face} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kam states wali machine ko 10^18 steps chalana hai. Kya karoge?",
+        "back": "Har poori state pehli baar kis step par dikhi, save karo. Pehle repeat par poore cycles skip karo aur baaki history se padho. State me wo sab ho jo aage par asar daalta hai."
+      }
+    }
+  }
+}
