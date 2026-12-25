@@ -1,0 +1,11 @@
+def least_minutes(n, x, w):
+    # TODO: your code here
+    return -1
+
+
+def main():
+    # read the input, solve, print
+    pass
+
+
+main()

@@ -1,0 +1,763 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "party-strike-villages-still-reachable",
+  "version": 1,
+  "title": "Who can still reach whom on strike day?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "dsu",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "dsu-with-rollback",
+      "divide-over-colours"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of party strikes closing village roads, with our own numbers and tests; divide and conquer with an undoable disjoint set union is a classic idea, here asked for the number of connected pairs without each colour.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n m k`. Then `m` lines follow, each with `u v g`.",
+  "output_format": "Print `k` lines: line `j` is the count for party `j`.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ m ≤ 3·10^4`, `1 ≤ k ≤ 3·10^4`\n- `1 ≤ u, v ≤ n`, `1 ≤ g ≤ k`\n- Two roads may join the same villages, and a road may join a village to itself.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no open road between different villages, the count is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compresses-paths.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses path compression, so an undo cannot restore the old parents."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-size-not-restored.cpp"
+      },
+      "expect": "WA",
+      "why": "The undo cuts the parent link but leaves the size of the old root large."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-half-includes-the-middle.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the roads of the middle party too while it solves the left half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-for-every-party.py"
+      },
+      "expect": "TLE",
+      "why": "Joins all other roads from scratch for each party, which is k times m steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 2\n1 2 1\n2 3 2\n3 4 2\n",
+          "expected": "3\n1\n",
+          "explanation": "When party 1 strikes, roads 2-3 and 3-4 stay: villages 2, 3, 4 give 3 pairs. When party 2 strikes, only 1-2 stays: 1 pair."
+        },
+        {
+          "input": "3 3 3\n1 2 1\n2 3 2\n1 3 3\n",
+          "expected": "3\n3\n3\n",
+          "explanation": "The three roads make a triangle with one road for each party. Closing one party leaves two roads, which still connect all 3 villages."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n",
+          "note": "one village and no road"
+        },
+        {
+          "input": "2 1 1\n1 2 1\n",
+          "note": "two villages, one road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0 3\n",
+          "note": "no road at all with several parties"
+        },
+        {
+          "input": "4 3 1\n1 2 1\n2 3 1\n3 4 1\n",
+          "note": "only one party, so its strike closes everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n1 2 1\n2 1 2\n",
+          "note": "the same villages joined by two parties"
+        },
+        {
+          "input": "3 3 2\n1 2 1\n1 2 1\n2 3 2\n",
+          "note": "two roads of one party between two villages"
+        },
+        {
+          "input": "3 3 3\n1 1 1\n2 2 2\n2 3 3\n",
+          "note": "loops change nothing"
+        },
+        {
+          "input": "8 7 2\n1 2 1\n2 3 2\n3 4 1\n4 5 2\n5 6 1\n6 7 2\n7 8 1\n",
+          "note": "a long chain with alternating parties"
+        },
+        {
+          "input": "6 5 5\n1 2 1\n2 3 2\n3 4 3\n4 5 4\n5 6 5\n",
+          "note": "the middle party holds the only bridge"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5 8\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n5 6 2\n",
+          "note": "many parties with no road get the full count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          2,
+          "random"
+        ],
+        [
+          2,
+          5,
+          6,
+          3,
+          "random"
+        ],
+        [
+          3,
+          6,
+          8,
+          4,
+          "double"
+        ],
+        [
+          4,
+          7,
+          7,
+          3,
+          "path"
+        ],
+        [
+          5,
+          6,
+          7,
+          5,
+          "star"
+        ],
+        [
+          6,
+          8,
+          10,
+          3,
+          "onebig"
+        ],
+        [
+          7,
+          8,
+          12,
+          4,
+          "random"
+        ],
+        [
+          8,
+          5,
+          8,
+          2,
+          "double"
+        ],
+        [
+          9,
+          9,
+          8,
+          8,
+          "path"
+        ],
+        [
+          10,
+          8,
+          9,
+          5,
+          "same"
+        ],
+        [
+          11,
+          7,
+          12,
+          6,
+          "random"
+        ],
+        [
+          12,
+          10,
+          15,
+          4,
+          "onebig"
+        ],
+        [
+          13,
+          10,
+          9,
+          9,
+          "path"
+        ],
+        [
+          14,
+          9,
+          20,
+          3,
+          "random"
+        ],
+        [
+          15,
+          6,
+          10,
+          10,
+          "random"
+        ],
+        [
+          16,
+          10,
+          14,
+          7,
+          "double"
+        ],
+        [
+          17,
+          12,
+          11,
+          11,
+          "star"
+        ],
+        [
+          18,
+          4,
+          12,
+          3,
+          "random"
+        ],
+        [
+          19,
+          10,
+          18,
+          2,
+          "double"
+        ],
+        [
+          20,
+          12,
+          16,
+          5,
+          "random"
+        ],
+        [
+          21,
+          8,
+          7,
+          7,
+          "path"
+        ],
+        [
+          22,
+          9,
+          9,
+          4,
+          "star"
+        ],
+        [
+          23,
+          12,
+          20,
+          6,
+          "onebig"
+        ],
+        [
+          24,
+          3,
+          5,
+          4,
+          "random"
+        ],
+        [
+          25,
+          11,
+          13,
+          3,
+          "random"
+        ],
+        [
+          26,
+          7,
+          14,
+          1,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          100,
+          "random"
+        ],
+        [
+          33,
+          20000,
+          30000,
+          30000,
+          "double"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          30000,
+          "path"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          2,
+          "random"
+        ],
+        [
+          36,
+          15000,
+          30000,
+          5000,
+          "onebig"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30001,
+          30000,
+          30000,
+          "path"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          30000,
+          "star"
+        ],
+        [
+          43,
+          50000,
+          30000,
+          30000,
+          "star"
+        ],
+        [
+          44,
+          30001,
+          30000,
+          7,
+          "path"
+        ],
+        [
+          45,
+          20000,
+          30000,
+          30000,
+          "same"
+        ],
+        [
+          46,
+          25000,
+          30000,
+          29999,
+          "double"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Building everything again for each party repeats almost the same work. Which roads are shared by many parties?",
+    "Split the parties in two halves. While you solve the left half, all roads of the right half are open for every party in it.",
+    "Recurse on the halves with a disjoint set union that can undo: union by size, no path compression, and a stack of merges."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · (n + m))",
+      "space": "O(n + m)",
+      "summary": "For each party, walk over the villages using only the other roads and count the pairs in each connected group."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log k log n)",
+      "space": "O(n + m + k)",
+      "summary": "Solve a range of parties with all other roads already joined: add the right half and solve the left, undo, add the left half and solve the right. Each road is added about log k times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "party-strike-villages-still-re-run",
+      "kind": "dry-run",
+      "alt": "The first sample: halves of the parties are joined, answered and undone.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "pairs",
+          "u",
+          "v",
+          "parent",
+          "answer"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Join village {v} under {u}: now {pairs} pairs are connected.",
+            "focus": {
+              "layer": "parent",
+              "at": "v"
+            }
+          },
+          "answer": {
+            "caption": "Party {lo}: all other roads are joined, so its count is {pairs}.",
+            "focus": {
+              "layer": "answer",
+              "at": "lo"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed the count of each party."
+        },
+        "view": [
+          {
+            "id": "parent",
+            "layer": "array",
+            "label": "parent of each village in the groups (index 0 is not used)",
+            "value": "parent"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "count of each party (index 0 is not used)",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "pairs",
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For each colour, answer a question about the graph without that colour. How?",
+    "back": "Divide over colours: add the other half's edges, recurse, undo. DSU with union by size and a stack, no path compression. O(m log k log n)."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Strike wale din kaun kis tak pahunch sakta hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n m k` hain. Phir `m` lines hain, har ek me `u v g`.",
+      "output_format": "`k` lines print karo: line `j` party `j` ki ginti hai.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ m ≤ 3·10^4`, `1 ≤ k ≤ 3·10^4`\n- `1 ≤ u, v ≤ n`, `1 ≤ g ≤ k`\n- Do sadakein same gaon ko jod sakti hain, aur ek sadak kisi gaon ko usi se jod sakti hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar alag gaon ke beech koi khuli sadak nahi hai to ginti 0 hai."
+      },
+      "hints": [
+        "Har party ke liye sab kuch dobara banana lagbhag wahi kaam baar baar karta hai. Kaunsi sadakein bahut saari parties me common hain?",
+        "Parties ko do halves me baanto. Left half solve karte waqt right half ki saari sadakein uski har party ke liye khuli hain.",
+        "Halves par recursion karo, aise DSU ke saath jo undo kar sake: size se union, path compression nahi, aur merges ka stack."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har party ke liye sirf baaki sadakon se gaon par chalo aur har connected group ke pairs gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Parties ki range aise solve karo ki baaki sab sadakein pehle se judi hon: right half jodo aur left solve karo, undo karo, left half jodo aur right solve karo. Har sadak lagbhag log k baar judti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Party 1 strike kare to sadak 2-3 aur 3-4 khuli hain: gaon 2, 3, 4 se 3 pairs. Party 2 strike kare to sirf 1-2 khuli hai: 1 pair."
+            },
+            {
+              "explanation": "Teen sadakein triangle banati hain, har party ki ek. Ek party band ho to do sadakein bachti hain, jo teeno gaon ko jode rakhti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "party-strike-villages-still-re-run",
+          "alt": "Pehla sample: parties ke halves jode jaate hain, jawab nikalta hai aur undo hota hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Gaon {v} ko {u} ke neeche jodo: ab {pairs} pairs jude hain."
+              },
+              "answer": {
+                "caption": "Party {lo}: baaki saari sadakein judi hain, to ginti {pairs} hai."
+              }
+            },
+            "end": {
+              "caption": "Har party ki ginti print hui."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har colour ke liye, us colour ke bina graph ka sawaal. Kaise?",
+        "back": "Colours par divide karo: doosre half ke edges jodo, recurse, undo. Size wala DSU aur stack, path compression nahi. O(m log k log n)."
+      }
+    }
+  }
+}
