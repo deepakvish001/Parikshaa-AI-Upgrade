@@ -16,7 +16,7 @@ Pehli do raatein lene se 10 milte hain aur do khaali raatein zaroori ho jaati ha
 - Khaali raatein us run par depend karti hain jo abhi khatam hua.
 - Trip mana karna hamesha allowed hai, to jawab kam se kam 0 hai.
 
-> **Note:** Totals lagbhag 6 guna 10 ki power 10 tak jaate hain, isliye 64 bit chahiye.
+> **Note:** Totals lagbhag 5 guna 10 ki power 10 tak jaate hain, isliye 64 bit chahiye.
 
 ## Hal tak pahuncho
 
