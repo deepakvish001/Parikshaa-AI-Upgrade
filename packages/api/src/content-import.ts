@@ -47,10 +47,11 @@ import { GATES_REUSED, type ContentActor, type ContentUploads, type PublishResul
 const MIB = 1024 * 1024;
 
 /**
- * A folder is not a ZIP: it may hold more files than one ZIP upload (S1 has
- * 5,849). Still bounded, so a wrong path (the whole repository) stops early.
+ * A folder is not a ZIP: it may hold more files and items than one ZIP upload
+ * (S11 has about 15,000 files and 656 items). Still bounded, so a wrong path
+ * (the whole repository) stops early.
  */
-export const FOLDER_LIMITS = { entries: 20_000, bytes: 256 * MIB } as const;
+export const FOLDER_LIMITS = { entries: 20_000, bytes: 256 * MIB, items: 1_000 } as const;
 
 const hidden = (name: string) => name.startsWith(".") || name === "__MACOSX" || name === "node_modules";
 
@@ -95,8 +96,8 @@ export function readFolder(root: string): { readonly bundle: Bundle; readonly by
   };
   walk(root);
   if (!files.has("manifest.json")) throw new BundleRefused("invalid", "the folder has no manifest.json at its top: give the stage folder (content/launch/S0)");
-  // Past BUNDLE_LIMITS.items, filesBundle refuses it as an upload would.
-  return { bundle: filesBundle(files), bytes };
+  // Past FOLDER_LIMITS.items, filesBundle refuses it.
+  return { bundle: filesBundle(files, FOLDER_LIMITS.items), bytes };
 }
 
 export interface ImportedItem {

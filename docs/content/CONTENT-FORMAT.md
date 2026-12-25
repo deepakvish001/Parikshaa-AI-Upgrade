@@ -827,7 +827,7 @@ an item whose picture was taken down (M2b) or left the library since its check, 
 | Title | 1–160 characters (the schemas ask for 3 at least) | DB check |
 | Lesson body | ≤ 200,000 characters | DB check |
 | Bundle file | ≤ 20 MiB as uploaded; a ZIP ≤ 60 MiB unpacked and ≤ 2,000 files | `BUNDLE_LIMITS`, content-bundle.ts |
-| Items in one bundle | ≤ 600 | `BUNDLE_LIMITS` |
+| Items in one bundle | ≤ 600 in the console; ≤ 1,000 in a stage folder the repository's import reads | `BUNDLE_LIMITS`, `FOLDER_LIMITS` |
 | Console uploads | ≤ 60 an hour and ≤ 3,000 items waiting per organisation, else 429 busy (the repository import is exempt) | `INTAKE_LIMITS`, content-uploads.ts |
 | Test input, expected output | ≤ 1 MiB each until P37 (lanes: ≤ 900 KB) | runner, `RUNNER_TEST_BYTES` |
 | Literal test in a test plan | over 2 KB is a warning: use a generator | gate 2 |

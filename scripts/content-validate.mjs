@@ -290,7 +290,7 @@ export async function loadContent(paths) {
         const item = resolveFiles(data, dirname(file), full, local, "", sources);
         items.push({ item, file, path: rel, assets, problems: local, sources, folder: p });
       }
-      if (count > BUNDLE_LIMITS.items) problems.push(`${p}: the bundle has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload`);
+      if (count > BUNDLE_LIMITS.items) notes.push(`${p}: the folder has ${count} items; at most ${BUNDLE_LIMITS.items} go in one upload: ${asZip}`);
       continue;
     }
     if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
@@ -779,13 +779,18 @@ async function buildDsaTests(item, setIndex, runner, errors) {
   const gens = new Map((item.generators ?? []).map((g) => [g.name, g]));
   const tests = [];
   const wanted = new Map(); // generator name -> the tests it makes, in order
+  // As content-gates.ts numbers them: a group in parts goes on counting, so an id is unique in the problem.
+  const numbered = new Map();
+  const nextId = (group) => {
+    numbered.set(group, (numbered.get(group) ?? 0) + 1);
+    return `${group}-${numbered.get(group)}`;
+  };
   for (const g of item.test_plan) {
-    let n = 0;
     const brute = g.brute ?? ["samples", "minimal", "edge", "random_small", "output_edge"].includes(g.group);
-    for (const t of g.tests ?? []) tests.push({ id: `${g.group}-${++n}`, group: g.group, hidden: g.hidden, brute, input: t.input, given: t.expected, explanation: t.explanation });
+    for (const t of g.tests ?? []) tests.push({ id: nextId(g.group), group: g.group, hidden: g.hidden, brute, input: t.input, given: t.expected, explanation: t.explanation });
     if (g.gen !== undefined && gens.has(g.gen)) {
       for (const args of g.args ?? []) {
-        const t = { id: `${g.group}-${++n}`, group: g.group, hidden: g.hidden, brute, input: null, args };
+        const t = { id: nextId(g.group), group: g.group, hidden: g.hidden, brute, input: null, args };
         tests.push(t);
         if (!wanted.has(g.gen)) wanted.set(g.gen, []);
         wanted.get(g.gen).push(t);
