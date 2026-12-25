@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-cinema-seat-double-booking",
+  "version": 1,
+  "title": "The cinema seat booked twice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-java",
+  "topic": "java-find-the-bug",
+  "tags": {
+    "topics": [
+      "java-find-the-bug"
+    ],
+    "patterns": [
+      "equals-overload",
+      "hashcode"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A cinema app must never book one seat twice. Two `Seat` objects with the same row and number are the same seat, and `row` is never `null`. Yet `bookTwice()` returns `true`.\n\n```java\nfinal class Seat {\n    final String row;\n    final int number;\n    Seat(String row, int number) { this.row = row; this.number = number; }\n    public boolean equals(Seat o) {\n        return o != null && row.equals(o.row) && number == o.number;\n    }\n    public int hashCode() {\n        return Objects.hash(row, number);\n    }\n    static boolean bookTwice() {\n        Set<Seat> booked = new HashSet<>();\n        return booked.add(new Seat(\"C\", 7)) && booked.add(new Seat(\"C\", 7));\n    }\n}\n```\n\nWhich line holds the bug?",
+  "options": [
+    "`return o != null && row.equals(o.row) && number == o.number;`",
+    "`return Objects.hash(row, number);`",
+    "`Set<Seat> booked = new HashSet<>();`",
+    "`public boolean equals(Seat o) {`"
+  ],
+  "correct": 3,
+  "explanation": "`HashSet` calls `equals(Object)`. The method written here is `equals(Seat)`, which has a different parameter type, so it overloads the name and overrides nothing. The set therefore uses `Object.equals`, which is true only for the very same object. The two `new Seat(\"C\", 7)` objects land in the same bucket, are judged different, and both are added.\n\nThe repair is `equals(Object o)` with an `instanceof Seat` check; `@Override` would have made the compiler report the mistake.\n\nThe comparison inside is right: `row` uses `equals`, and `==` is correct for an `int`. `Objects.hash` depends only on the values, so equal seats get equal hashes. `HashSet` is a fine choice once `equals` is overridden.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the int field needs equals instead of =="
+    },
+    {
+      "option": 1,
+      "mistake": "thought two new objects get different hashes here"
+    },
+    {
+      "option": 2,
+      "mistake": "thought HashSet compares references and a TreeSet is needed"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "Why does a HashSet keep duplicates although the class has an equals method?",
+    "back": "equals(MyType) only overloads. Override equals(Object) and mark it @Override."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cinema ki seat do baar book",
+      "stem": "Cinema app ko ek seat kabhi do baar book nahi karni. Same row aur number wale do `Seat` objects ek hi seat hain, aur `row` kabhi `null` nahi hoti. Phir bhi `bookTwice()` `true` deta hai.\n\n```java\nfinal class Seat {\n    final String row;\n    final int number;\n    Seat(String row, int number) { this.row = row; this.number = number; }\n    public boolean equals(Seat o) {\n        return o != null && row.equals(o.row) && number == o.number;\n    }\n    public int hashCode() {\n        return Objects.hash(row, number);\n    }\n    static boolean bookTwice() {\n        Set<Seat> booked = new HashSet<>();\n        return booked.add(new Seat(\"C\", 7)) && booked.add(new Seat(\"C\", 7));\n    }\n}\n```\n\nBug kis line me hai?",
+      "options": [
+        "`return o != null && row.equals(o.row) && number == o.number;`",
+        "`return Objects.hash(row, number);`",
+        "`Set<Seat> booked = new HashSet<>();`",
+        "`public boolean equals(Seat o) {`"
+      ],
+      "explanation": "`HashSet` `equals(Object)` bulata hai. Yahan likha method `equals(Seat)` hai, jiska parameter type alag hai, isliye yeh naam ko overload karta hai aur kuch override nahi karta. To set `Object.equals` use karta hai, jo sirf usi object ke liye true hai. Dono `new Seat(\"C\", 7)` same bucket me jate hain, alag maane jate hain, aur dono add ho jate hain.\n\nFix hai `equals(Object o)` aur andar `instanceof Seat` check; `@Override` lagaya hota to compiler galti bata deta.\n\nAndar ka comparison sahi hai: `row` par `equals` hai aur `int` ke liye `==` theek hai. `Objects.hash` sirf values par chalta hai, isliye barabar seats ka hash barabar hai. `equals` override ho jaye to `HashSet` bilkul theek hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki int field ko == ke bajaye equals chahiye"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki yahan do naye objects ka hash alag aata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki HashSet references compare karta hai aur TreeSet chahiye"
+        }
+      ],
+      "revision_card": {
+        "front": "Class me equals hai phir bhi HashSet duplicates kyon rakhta hai?",
+        "back": "equals(MyType) sirf overload hai. equals(Object) override karo aur @Override lagao."
+      }
+    }
+  }
+}

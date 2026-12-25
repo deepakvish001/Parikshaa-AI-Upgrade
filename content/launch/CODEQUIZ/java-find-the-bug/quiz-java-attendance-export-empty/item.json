@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-attendance-export-empty",
+  "version": 1,
+  "title": "The attendance export comes out empty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-java",
+  "topic": "java-find-the-bug",
+  "tags": {
+    "topics": [
+      "java-find-the-bug"
+    ],
+    "patterns": [
+      "resource-leak",
+      "wrapped-streams"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "This export should write every row to the file. In review it was passed because there is a try-with-resources, but with a few short rows the file comes out empty and no exception is thrown.\n\n```java\nstatic void export(Path path, List<String> rows) throws IOException {\n    try (FileOutputStream file = new FileOutputStream(path.toFile())) {\n        BufferedWriter out = new BufferedWriter(\n                new OutputStreamWriter(file, StandardCharsets.UTF_8));\n        for (String row : rows) {\n            out.write(row);\n            out.newLine();\n        }\n    }\n}\n```\n\nWhich change makes the file hold all rows, for any list of rows?",
+  "options": [
+    "Call `file.flush()` on the line right after the loop ends",
+    "Call `file.close()` on the line right after the loop ends",
+    "Declare a `BufferedOutputStream` on `file` in the `try` header",
+    "Declare `out` as a second resource in the `try` header"
+  ],
+  "correct": 3,
+  "explanation": "The text sits in the buffers of `BufferedWriter` and of the `OutputStreamWriter` inside it. Data moves down to `file` only when those buffers fill, or on `flush` or `close` of the writer. The `try` closes only `file`, which knows nothing about the objects wrapped around it.\n\nWith `out` in the header, resources close in reverse order: first the writer, which flushes everything into the still-open file, then the file. This also happens if a write throws.\n\n`file.flush()` and `file.close()` act only on the lower layer, so the buffered text is still lost. A `BufferedOutputStream` under the writer is also below the text, and receives nothing to flush.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought flushing the file stream pulls text out of the writer above it"
+    },
+    {
+      "option": 1,
+      "mistake": "thought closing the inner stream also flushes the wrapper around it"
+    },
+    {
+      "option": 2,
+      "mistake": "added another buffer below instead of closing the writer that holds the text"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Wrapped streams: which one must be closed?",
+    "back": "The outermost: closing it flushes and closes the layers below. Closing only the inner one loses buffered data."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Attendance export khaali aata hai",
+      "stem": "Is export ko har row file me likhni chahiye. Review me yeh paas ho gaya kyunki try-with-resources hai, par kuch chhoti rows ke saath file khaali nikalti hai aur koi exception nahin aata.\n\n```java\nstatic void export(Path path, List<String> rows) throws IOException {\n    try (FileOutputStream file = new FileOutputStream(path.toFile())) {\n        BufferedWriter out = new BufferedWriter(\n                new OutputStreamWriter(file, StandardCharsets.UTF_8));\n        for (String row : rows) {\n            out.write(row);\n            out.newLine();\n        }\n    }\n}\n```\n\nKaun sa badlaav kisi bhi rows ki list ke liye file me saari rows rakhta hai?",
+      "options": [
+        "Call `file.flush()` on the line right after the loop ends",
+        "Call `file.close()` on the line right after the loop ends",
+        "Declare a `BufferedOutputStream` on `file` in the `try` header",
+        "Declare `out` as a second resource in the `try` header"
+      ],
+      "explanation": "Text `BufferedWriter` aur uske andar ke `OutputStreamWriter` ke buffers me pada rehta hai. Data neeche `file` tak tabhi jaata hai jab buffer bhar jaaye, ya writer par `flush` ya `close` ho. `try` sirf `file` band karta hai, jise apne upar lipte objects ka kuch pata nahin.\n\n`out` header me ho to resources ulte kram me band hote hain: pehle writer, jo khuli file me sab kuch flush kar deta hai, phir file. Write ke beech exception aaye tab bhi yahi hota hai.\n\n`file.flush()` aur `file.close()` sirf neeche wali layer par kaam karte hain, isliye buffer ka text phir bhi kho jaata hai. Writer ke neeche `BufferedOutputStream` bhi text se neeche hai, use flush karne ko kuch milta hi nahin.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki file stream flush karne se upar wale writer ka text bhi nikal aata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki andar ka stream band karne se bahar wala wrapper bhi flush hota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "text rakhne wale writer ko band karne ke bajay neeche ek aur buffer jod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Wrapped streams: kise band karna zaroori hai?",
+        "back": "Sabse bahar wale ko: woh flush karke neeche ki layers band karta hai. Sirf andar wala band karoge to buffer ka data jaayega."
+      }
+    }
+  }
+}

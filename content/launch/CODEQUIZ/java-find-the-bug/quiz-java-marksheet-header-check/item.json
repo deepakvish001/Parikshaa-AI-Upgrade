@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-marksheet-header-check",
+  "version": 1,
+  "title": "The marksheet header check",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "lang-java",
+  "topic": "java-find-the-bug",
+  "tags": {
+    "topics": [
+      "java-find-the-bug"
+    ],
+    "patterns": [
+      "resource-leak"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An upload service reads the first line of a marksheet file and rejects files whose header does not start with `id,`.\n\n```java\nstatic String header(Path file) throws IOException {\n    BufferedReader in = Files.newBufferedReader(file);\n    String first = in.readLine();\n    if (first == null || !first.startsWith(\"id,\")) {\n        throw new IOException(\"bad header\");\n    }\n    in.close();\n    return first;\n}\n```\n\nAssume reading itself never fails. For which input does the method leave a file open?",
+  "options": [
+    "A file whose first line is `id,marks`",
+    "A file whose first line is `name,marks`",
+    "A file whose only line is just `id,`",
+    "A path at which no file exists at all"
+  ],
+  "correct": 1,
+  "explanation": "`close()` is an ordinary statement after the `if`. When the `if` throws, control leaves the method at once and that statement never runs. A first line of `name,marks` does not start with `id,`, so the reader stays open. A service that gets many bad uploads slowly runs out of file handles.\n\nFor `id,marks` and for `id,` alone, `startsWith` is true, so `close()` runs and the line is returned. For a path with no file, `newBufferedReader` itself throws, so nothing was ever opened.\n\nThe repair is try-with-resources: `try (BufferedReader in = Files.newBufferedReader(file)) { ... }`, which closes the reader on return and on throw.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought close() is skipped even on the normal path"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a file with no data rows is rejected"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a failed open still leaves something to close"
+    }
+  ],
+  "time_target_sec": 60,
+  "revision_card": {
+    "front": "Is `close()` at the end of a method enough?",
+    "back": "No: a throw or early return skips it. Use try-with-resources."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Marksheet ke header ki jaanch",
+      "stem": "Ek upload service marksheet file ki pehli line padhti hai aur jin files ka header `id,` se shuru nahin hota unhe reject karti hai.\n\n```java\nstatic String header(Path file) throws IOException {\n    BufferedReader in = Files.newBufferedReader(file);\n    String first = in.readLine();\n    if (first == null || !first.startsWith(\"id,\")) {\n        throw new IOException(\"bad header\");\n    }\n    in.close();\n    return first;\n}\n```\n\nMaan lo ki padhna khud kabhi fail nahin hota. Kis input par method file khuli chhod deta hai?",
+      "options": [
+        "A file whose first line is `id,marks`",
+        "A file whose first line is `name,marks`",
+        "A file whose only line is just `id,`",
+        "A path at which no file exists at all"
+      ],
+      "explanation": "`close()` `if` ke baad ek saadharan statement hai. `if` jab throw karta hai to control turant method se nikal jaata hai aur woh statement kabhi nahin chalta. `name,marks` `id,` se shuru nahin hota, isliye reader khula reh jaata hai. Bahut saari kharab uploads wali service ke file handles dheere-dheere khatam ho jaate hain.\n\n`id,marks` aur akele `id,` ke liye `startsWith` true hai, isliye `close()` chalta hai aur line lautti hai. Jahan file hai hi nahin, wahan `newBufferedReader` khud throw karta hai, to kuch khula hi nahin.\n\nIlaaj try-with-resources hai: `try (BufferedReader in = Files.newBufferedReader(file)) { ... }`, jo return aur throw dono par reader band karta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki normal raaste par bhi close() chhoot jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki bina data rows wali file reject hoti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki open fail hone par bhi kuch band karna bachta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Method ke aakhir me `close()` kaafi hai?",
+        "back": "Nahin: throw ya jaldi return use chhod deta hai. try-with-resources lagao."
+      }
+    }
+  }
+}
