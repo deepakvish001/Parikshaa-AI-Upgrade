@@ -1,0 +1,588 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-festival-power-seat-pool",
+  "version": 1,
+  "title": "Power for the festival stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "async-await",
+      "promises"
+    ],
+    "patterns": [
+      "concurrency-limit",
+      "promise-pool",
+      "error-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a promise pool, with a size for every job and a strict queue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 113
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `units`. Then `n` lines, one a job: `size how d v`.\n\n- `ok`: after `d` the promise gives the number `v`.\n- `fail`: after `d` it rejects with message `e` followed by `v`, such as `e7`.\n- `throw`: `run()` throws that error at once (`d` is `0`).",
+  "output_format": "First a line `start i t` for every call of `run()`, in the order of the calls (`i` from `1`, `t` the time). Then one line a result, `i ok value` or `i fail message`. The last line is `end t`, the time your promise resolved. If it never resolves, the last line is `stuck` and there are no result lines. If a start takes more than `units`, the line `overload i` follows it.",
+  "constraints": "- `0 ≤ n ≤ 1500`\n- `1 ≤ units ≤ 1000`\n- `1 ≤ size ≤ units`\n- `0 ≤ d ≤ 1000`\n- `1 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 1500
+    },
+    {
+      "name": "units",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no jobs the output is only `end 0`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-smaller-jobs-jump-ahead.js"
+      },
+      "expect": "WA",
+      "why": "Any waiting job that fits is started, so a small job overtakes a big one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-waits-for-the-whole-wave.js"
+      },
+      "expect": "WA",
+      "why": "New jobs start only when every running job has finished."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-units-lost-on-failure.js"
+      },
+      "expect": "WA",
+      "why": "A failed job never gives its units back."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-results-in-finish-order.js"
+      },
+      "expect": "WA",
+      "why": "Results are listed in the order the jobs finish, not the order they were given."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n2 ok 10 5\n2 fail 3 7\n1 ok 1 9\n",
+          "expected": "start 1 0\nstart 2 10\nstart 3 10\n1 ok 5\n2 fail e7\n3 ok 9\nend 13\n",
+          "explanation": "Job 2 needs 2 units and only 1 is free, so it waits, and job 3 waits behind it. At time 10 both start."
+        },
+        {
+          "input": "2 1\n1 throw 0 4\n1 ok 2 8\n",
+          "expected": "start 1 0\nstart 2 0\n1 fail e4\n2 ok 8\nend 2\n",
+          "explanation": "Job 1 throws at once and uses nothing, so job 2 starts at the same time."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n",
+          "note": "no jobs"
+        },
+        {
+          "input": "1 1\n1 ok 0 1\n",
+          "note": "one job"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1000\n1000 ok 1000 1000\n1000 fail 1000 1\n1000 ok 0 2\n",
+          "note": "every job takes the whole generator"
+        },
+        {
+          "input": "4 10\n3 ok 5 1\n7 ok 5 2\n5 ok 1 3\n5 ok 1 4\n",
+          "note": "exactly fills the units"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n2 throw 0 3\n",
+          "note": "the only job throws"
+        },
+        {
+          "input": "3 2\n1 fail 4 1\n1 throw 0 2\n2 fail 4 3\n",
+          "note": "all fail"
+        },
+        {
+          "input": "4 4\n3 ok 9 1\n4 ok 2 2\n1 ok 1 3\n1 ok 1 4\n",
+          "note": "small job behind a big one"
+        },
+        {
+          "input": "4 4\n1 ok 40 1\n1 ok 30 2\n1 ok 20 3\n1 ok 10 4\n",
+          "note": "later jobs finish first"
+        },
+        {
+          "input": "3 2\n2 fail 5 1\n2 fail 5 2\n2 ok 5 3\n",
+          "note": "failure frees units for the next"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 ok 0 1\n1 fail 0 2\n1 throw 0 3\n1 ok 0 4\n",
+          "note": "zero durations chain at time 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          3,
+          2
+        ],
+        [
+          2,
+          "mix",
+          5,
+          3
+        ],
+        [
+          3,
+          "mix",
+          8,
+          4
+        ],
+        [
+          4,
+          "one",
+          7,
+          2
+        ],
+        [
+          5,
+          "full",
+          5,
+          3
+        ],
+        [
+          6,
+          "small",
+          9,
+          8
+        ],
+        [
+          7,
+          "bigsmall",
+          9,
+          3
+        ],
+        [
+          8,
+          "allfail",
+          6,
+          3
+        ],
+        [
+          9,
+          "throws",
+          8,
+          2
+        ],
+        [
+          10,
+          "same",
+          8,
+          3
+        ],
+        [
+          11,
+          "slowfirst",
+          8,
+          3
+        ],
+        [
+          12,
+          "mix",
+          10,
+          1
+        ],
+        [
+          13,
+          "mix",
+          12,
+          10
+        ],
+        [
+          14,
+          "one",
+          12,
+          5
+        ],
+        [
+          15,
+          "bigsmall",
+          12,
+          5
+        ],
+        [
+          16,
+          "same",
+          10,
+          2
+        ],
+        [
+          17,
+          "slowfirst",
+          6,
+          2
+        ],
+        [
+          18,
+          "long",
+          8,
+          5
+        ],
+        [
+          19,
+          "throws",
+          3,
+          1
+        ],
+        [
+          20,
+          "allfail",
+          10,
+          1
+        ],
+        [
+          21,
+          "small",
+          12,
+          4
+        ],
+        [
+          22,
+          "mix",
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          "mix",
+          1500,
+          1000
+        ],
+        [
+          24,
+          "long",
+          1500,
+          100
+        ],
+        [
+          25,
+          "small",
+          1500,
+          1000
+        ],
+        [
+          26,
+          "one",
+          1500,
+          7
+        ],
+        [
+          27,
+          "bigsmall",
+          1500,
+          30
+        ],
+        [
+          28,
+          "long",
+          1500,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          "throws",
+          1500,
+          1
+        ],
+        [
+          30,
+          "allfail",
+          1500,
+          3
+        ],
+        [
+          31,
+          "full",
+          1500,
+          1000
+        ],
+        [
+          32,
+          "one",
+          1500,
+          1000
+        ],
+        [
+          33,
+          "slowfirst",
+          1500,
+          2
+        ],
+        [
+          34,
+          "slowfirst",
+          1500,
+          1000
+        ],
+        [
+          35,
+          "same",
+          1500,
+          10
+        ],
+        [
+          36,
+          "bigsmall",
+          1500,
+          1000
+        ],
+        [
+          37,
+          "mix",
+          1500,
+          1
+        ],
+        [
+          38,
+          "long",
+          1500,
+          1000
+        ],
+        [
+          39,
+          "small",
+          1500,
+          8
+        ],
+        [
+          40,
+          "mix",
+          1500,
+          4
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the number of free units and the index of the next job waiting.",
+    "Write one function that starts jobs while the next one fits, and call it again every time a job finishes.",
+    "Run each job inside an `async` function with `try`, so a throw and a rejection look alike; give the units back in both paths, store the result at its index, and resolve when none are left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Walk through time by hand: keep the finish times of running jobs and start the next one when enough units are back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep the free units and the next index; start while the next job fits, and on every finish return its units and try again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you run many async jobs without exceeding a fixed capacity, keeping their order?",
+    "back": "Keep free capacity and the next index; start while the next job fits; on each settle give the capacity back and pump again; store results by index."
+  },
+  "related": [
+    "js-branch-library-book-retries",
+    "js-library-desk-token-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival stalls ki bijli",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `units`. Phir `n` lines, har job ki ek: `size how d v`.\n\n- `ok`: `d` baad promise number `v` deta hai.\n- `fail`: `d` baad wo message `e` aur uske baad `v`, jaise `e7`, se reject hota hai.\n- `throw`: `run()` wahi error turant throw karta hai (`d` `0` hai).",
+      "output_format": "Pehle har `run()` call ki line `start i t`, calls ke order mein (`i` `1` se, `t` time). Phir har result ki ek line, `i ok value` ya `i fail message`. Aakhri line `end t` hai, jab tumhara promise resolve hua. Kabhi resolve na ho to aakhri line `stuck` hoti hai aur result lines nahi. Koi start `units` se zyada le to uske baad line `overload i` aati hai.",
+      "constraints": "- `0 ≤ n ≤ 1500`\n- `1 ≤ units ≤ 1000`\n- `1 ≤ size ≤ units`\n- `0 ≤ d ≤ 1000`\n- `1 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi job na ho to output sirf `end 0` hai."
+      },
+      "hints": [
+        "Khaali units ki ginti aur agli waiting job ka index rakho.",
+        "Ek function likho jo tab tak jobs shuru kare jab tak agli fit ho, aur har job khatam hone par use phir call karo.",
+        "Har job ko `try` wale `async` function mein chalao, taaki throw aur rejection ek jaise dikhein; dono raaston par units lautao, result uske index par rakho, aur sab ho jaayein to resolve karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Time haath se chalao: chalti jobs ke finish times rakho aur kaafi units lautne par agli shuru karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khaali units aur agla index rakho; agli job fit ho tab tak shuru karo, aur har finish par units lauta kar phir try karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Job 2 ko 2 units chahiye aur sirf 1 khaali hai, to wo rukti hai, aur job 3 uske peeche. Time 10 par dono shuru hoti hain."
+            },
+            {
+              "explanation": "Job 1 turant throw karti hai aur kuch nahi leti, to job 2 usi time shuru hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Fixed capacity se zyada liye bina, order rakh kar, kai async jobs kaise chalao?",
+        "back": "Khaali capacity aur agla index rakho; agli fit ho tab tak shuru karo; har settle par capacity lauta kar phir pump karo; results index par rakho."
+      }
+    }
+  }
+}

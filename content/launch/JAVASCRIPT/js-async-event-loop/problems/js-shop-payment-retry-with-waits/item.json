@@ -1,0 +1,503 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-shop-payment-retry-with-waits",
+  "version": 1,
+  "title": "Try the payment again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "async-await",
+      "error-handling"
+    ],
+    "patterns": [
+      "retry",
+      "exponential-backoff"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of retrying a failing call with growing pauses, with our own rules for fatal errors.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds `tries`, `base` and a string of `tries` letters, one per attempt: `O` success, `F` the promise rejects, `T` the call throws at once, `X` the promise rejects with a fatal error.",
+  "output_format": "For each payment: `try i` when attempt `i` starts, `sleep ms` when a pause starts, `woke` when it ends. Then `ok: paid i` or `failed: error i`.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ tries ≤ 12`\n- `1 ≤ base ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "base",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one payment with at least one attempt."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-await-in-try.js"
+      },
+      "expect": "WA",
+      "why": "Without await the rejected promise leaves the try block, so it is never retried."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sleep-after-last.js"
+      },
+      "expect": "WA",
+      "why": "Pausing after the last failed attempt is a pause nobody needs."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-retries-fatal.js"
+      },
+      "expect": "WA",
+      "why": "A fatal error must not be tried again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-linear-pause.js"
+      },
+      "expect": "WA",
+      "why": "The pause must double each time, not grow by the same step."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 100 FTOF\n3 5 FXO\n",
+          "expected": "try 1\nsleep 100\nwoke\ntry 2\nsleep 200\nwoke\ntry 3\nok: paid 3\ntry 1\nsleep 5\nwoke\ntry 2\nfailed: error 2\n",
+          "explanation": "The first payment fails twice and succeeds on attempt 3. In the second, attempt 2 is fatal, so attempt 3 never happens."
+        },
+        {
+          "input": "1\n2 7 FF\n",
+          "expected": "try 1\nsleep 7\nwoke\ntry 2\nfailed: error 2\n",
+          "explanation": "Both attempts fail; there is one pause, between them, and none after the last."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 O\n",
+          "note": "one attempt, success"
+        },
+        {
+          "input": "1\n1 1 F\n",
+          "note": "one attempt, failure"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n12 1000 FFFFFFFFFFFF\n",
+          "note": "twelve failures with the largest base"
+        },
+        {
+          "input": "1\n12 1 FFFFFFFFFFFO\n",
+          "note": "success on the very last attempt"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 10 XOOOO\n",
+          "note": "the first attempt is fatal"
+        },
+        {
+          "input": "1\n3 4 TTO\n",
+          "note": "throws at once, then succeeds"
+        },
+        {
+          "input": "1\n1 9 T\n",
+          "note": "the only attempt throws at once"
+        },
+        {
+          "input": "1\n3 2 FFX\n",
+          "note": "fatal on the last attempt"
+        },
+        {
+          "input": "2\n4 3 OFFF\n4 3 FOFF\n",
+          "note": "success stops the loop"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 5 F\n1 5 F\n1 5 F\n",
+          "note": "every payment prints the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          4,
+          "fail"
+        ],
+        [
+          8,
+          3,
+          3,
+          "last"
+        ],
+        [
+          9,
+          2,
+          3,
+          "throw"
+        ],
+        [
+          10,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          4,
+          "last"
+        ],
+        [
+          15,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          17,
+          1,
+          8,
+          "fail"
+        ],
+        [
+          18,
+          8,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          12,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          12,
+          "mix"
+        ],
+        [
+          23,
+          200,
+          8,
+          "last"
+        ],
+        [
+          24,
+          500,
+          6,
+          "mix"
+        ],
+        [
+          25,
+          400,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          12,
+          "fail"
+        ],
+        [
+          32,
+          100,
+          12,
+          "big"
+        ],
+        [
+          33,
+          300,
+          12,
+          "last"
+        ],
+        [
+          34,
+          200,
+          10,
+          "throw"
+        ],
+        [
+          35,
+          500,
+          1,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A loop from attempt 1 to `tries` with a `try` inside it is enough.",
+    "Write `return await task()`, so both a throw and a rejection reach your `catch`.",
+    "In the `catch`, rethrow when the error is fatal or the attempt is the last one; only then sleep."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(tries)",
+      "space": "O(tries)",
+      "summary": "Call task again from a recursive function, doubling the pause at each call; the same rules in a longer form."
+    },
+    {
+      "name": "optimal",
+      "time": "O(tries)",
+      "space": "O(1)",
+      "summary": "A loop with return await inside try; the catch rethrows for a fatal or last error and otherwise awaits the pause."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a retry loop need to be correct?",
+    "back": "return await inside try, a stop for errors that must not be retried, a limit on attempts, and no pause after the last one."
+  },
+  "related": [
+    "js-shop-order-release-on-failure",
+    "js-hospital-waiting-list-page-by-page"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Payment dobara try karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `tries`, `base` aur `tries` letters ki string hai, har attempt ka ek: `O` success, `F` promise reject, `T` call turant throw, `X` promise fatal error se reject.",
+      "output_format": "Har payment ke liye: attempt `i` shuru hone par `try i`, pause shuru hone par `sleep ms`, khatam hone par `woke`. Phir `ok: paid i` ya `failed: error i`.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ tries ≤ 12`\n- `1 ≤ base ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek payment aur ek attempt hamesha hota hai."
+      },
+      "hints": [
+        "Attempt 1 se `tries` tak ka loop aur uske andar `try` kaafi hai.",
+        "`return await task()` likho, taaki throw aur reject dono tumhare `catch` tak pahunchein.",
+        "`catch` mein error fatal ho ya attempt aakhri ho to rethrow karo; tabhi nahi to sleep karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Recursive function se task dobara call karo aur har call mein pause double karo; wahi rules, lambe roop mein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop jisme try ke andar return await ho; catch fatal ya aakhri error rethrow kare, warna pause ko await kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla payment do baar fail hota hai aur attempt 3 par safal. Doosre mein attempt 2 fatal hai, isliye attempt 3 hota hi nahi."
+            },
+            {
+              "explanation": "Dono attempts fail hote hain; pause sirf unke beech mein ek hai, aakhri ke baad koi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sahi retry loop ko kya kya chahiye?",
+        "back": "try ke andar return await, jin errors ko retry nahi karna unke liye stop, attempts ki limit, aur aakhri ke baad koi pause nahi."
+      }
+    }
+  }
+}

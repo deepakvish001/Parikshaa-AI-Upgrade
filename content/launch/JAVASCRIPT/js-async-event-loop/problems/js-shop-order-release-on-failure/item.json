@@ -1,0 +1,537 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-shop-order-release-on-failure",
+  "version": 1,
+  "title": "Put it back on the shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "async-await",
+      "error-handling"
+    ],
+    "patterns": [
+      "try-catch-await",
+      "undo-on-failure"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of undoing the finished steps when a later async step fails.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. Then `m` lines hold an item and its stock. Then `q` orders follow, one a line: `declined k` and `k` item names. `declined` is `1` when the card will fail.",
+  "output_format": "The steps in the order they finish: `held x`, `no x` (the hold failed), `paid c`, `declined`, `released x`. After each order `result:` and what your function gave; a rejection prints `result: crashed`. At the end `stock:` with the counts in the order the items were listed.",
+  "constraints": "- `1 ≤ m ≤ 50`\n- `1 ≤ q ≤ 200`\n- `0 ≤ stock ≤ 1000`\n- `0 ≤ k ≤ 30`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "stock",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An order with no items still pays for `0` pieces."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-pay-not-awaited.js"
+      },
+      "expect": "WA",
+      "why": "Returning the payment promise without awaiting it lets its rejection skip the catch."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-release-not-awaited.js"
+      },
+      "expect": "WA",
+      "why": "The releases are started but not waited for, so the result comes before the pieces are back."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-oldest-first.js"
+      },
+      "expect": "WA",
+      "why": "The pieces must go back latest first."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-release-every-item.js"
+      },
+      "expect": "WA",
+      "why": "Releasing the whole order also puts back pieces that were never held."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\npen 2\ncap 0\n0 3 pen pen cap\n0 1 pen\n",
+          "expected": "held pen\nheld pen\nno cap\nreleased pen\nreleased pen\nresult: failed: out of cap\nheld pen\npaid 1\nresult: ok\nstock: 1 0\n",
+          "explanation": "The first order holds two pens, finds no cap and returns both pens. So the second order can buy one."
+        },
+        {
+          "input": "2 1\ntea 1\njam 1\n1 2 tea jam\n",
+          "expected": "held tea\nheld jam\ndeclined\nreleased jam\nreleased tea\nresult: failed: card declined\nstock: 1 1\n",
+          "explanation": "The card fails after both holds; jam, held last, goes back first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 0\n0 0\n",
+          "note": "empty order, good card"
+        },
+        {
+          "input": "1 1\na 5\n1 0\n",
+          "note": "empty order, bad card"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\na 0\nb 9\n0 2 a b\n",
+          "note": "the very first hold fails"
+        },
+        {
+          "input": "1 2\na 3\n0 3 a a a\n0 1 a\n",
+          "note": "exactly enough stock"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 2\n0 3 a a a\n",
+          "note": "one more than the stock of one item"
+        },
+        {
+          "input": "3 1\na 1\nb 1\nc 1\n1 3 b c a\n",
+          "note": "order matters when releasing"
+        },
+        {
+          "input": "2 3\na 1\nb 0\n0 2 a b\n1 1 a\n0 1 a\n",
+          "note": "released pieces serve the next order"
+        },
+        {
+          "input": "3 1\na 5\nb 0\nc 5\n0 4 a a b c\n",
+          "note": "failure in the middle, later items untouched"
+        },
+        {
+          "input": "1 3\na 2\n0 1 a\n0 1 a\n0 1 a\n",
+          "note": "successful orders empty the shelf"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\na 1\n1 1 a\n1 1 a\n1 1 a\n",
+          "note": "every order declined"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          3,
+          4,
+          "full"
+        ],
+        [
+          4,
+          3,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          1,
+          4,
+          3,
+          "cards"
+        ],
+        [
+          6,
+          2,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          5,
+          5,
+          "full"
+        ],
+        [
+          8,
+          3,
+          5,
+          4,
+          "cards"
+        ],
+        [
+          9,
+          2,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          6,
+          4,
+          "bare"
+        ],
+        [
+          13,
+          3,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          7,
+          4,
+          "full"
+        ],
+        [
+          15,
+          2,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          18,
+          1,
+          3,
+          8,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          22,
+          10,
+          200,
+          20,
+          "mix"
+        ],
+        [
+          23,
+          50,
+          200,
+          30,
+          "full"
+        ],
+        [
+          24,
+          50,
+          30,
+          30,
+          "rich"
+        ],
+        [
+          25,
+          5,
+          200,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          200,
+          30,
+          "cards"
+        ],
+        [
+          32,
+          1,
+          200,
+          30,
+          "full"
+        ],
+        [
+          33,
+          3,
+          100,
+          10,
+          "cards"
+        ],
+        [
+          34,
+          50,
+          30,
+          30,
+          "bare"
+        ],
+        [
+          35,
+          2,
+          200,
+          6,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep a list of the pieces that were really held.",
+    "A `try` block catches a rejected promise only when you `await` it inside the block.",
+    "In the `catch`, pop from your list and `await shop.release` for each piece."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Put a separate try around every step and repeat the release code in each catch; long and easy to get wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "One try around the holds and the payment, a list of held pieces, and a catch that pops it and awaits each release."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you undo earlier async steps when a later one fails?",
+    "back": "Remember what succeeded, await every step inside try, and in catch await the undo calls, latest first."
+  },
+  "related": [
+    "js-pharmacy-serve-one-slip-at-a-time",
+    "js-shop-payment-retry-with-waits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saaman wapas shelf par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Phir `m` lines mein item aur uska stock hai. Phir `q` orders hain, har line mein ek: `declined k` aur `k` item names. `declined` `1` hai jab card fail hoga.",
+      "output_format": "Steps jis order mein khatam hote hain: `held x`, `no x` (hold fail), `paid c`, `declined`, `released x`. Har order ke baad `result:` aur tumhare function ka jawab; reject hone par `result: crashed`. Aakhir mein `stock:` ke saath counts usi order mein jisme items diye gaye.",
+      "constraints": "- `1 ≤ m ≤ 50`\n- `1 ≤ q ≤ 200`\n- `0 ≤ stock ≤ 1000`\n- `0 ≤ k ≤ 30`",
+      "statement_rules": {
+        "output_when_empty": "Bina item wala order bhi `0` pieces ke liye pay karta hai."
+      },
+      "hints": [
+        "Jo pieces sach mein hold hue unki ek list rakho.",
+        "`try` block reject hua promise tabhi pakadta hai jab tum use block ke andar `await` karo.",
+        "`catch` mein list se pop karo aur har piece ke liye `await shop.release` karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ke chaaron taraf alag try lagao aur har catch mein release code dohrao; lamba hai aur galti aasan hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Holds aur payment ke liye ek try, hold hue pieces ki list, aur ek catch jo use pop karke har release ko await kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla order do pen hold karta hai, cap nahi milti aur dono pen wapas rakhta hai. Isliye doosra order ek kharid sakta hai."
+            },
+            {
+              "explanation": "Dono hold ke baad card fail hota hai; jam baad mein hold hua tha, isliye pehle wapas jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Baad wala async step fail ho to pehle wale steps undo kaise karte ho?",
+        "back": "Jo safal hua use yaad rakho, har step try ke andar await karo, aur catch mein undo calls ko await karo, sabse naya pehle."
+      }
+    }
+  }
+}
