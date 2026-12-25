@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-mess-card-plates",
+  "version": 1,
+  "title": "The mess card that counts plates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "objects"
+    ],
+    "patterns": [
+      "getters-setters",
+      "computed-property-names"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an object with a computed key, a derived getter and a checking setter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `name`, `price` and `q`. Then `q` lines follow, each `top x` (write `topup`) or `put x` (set the money directly).",
+  "output_format": "After every step one line: the money, the plates and the refused count.",
+  "constraints": "- `name` has 1 to 10 lowercase letters and is not `plates`, `refused` or `topup`\n- `1 ≤ price ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- in `top x`: `-1000 ≤ x ≤ 1000`\n- in `put x`: `0 ≤ x ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-plates-stored-at-topup.js"
+      },
+      "expect": "WA",
+      "why": "Stores plates inside the setter, so a direct change of the money leaves it stale."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-rounds-plates.js"
+      },
+      "expect": "WA",
+      "why": "Math.round counts a plate that the money cannot fully pay for."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-accepts-negative-topup.js"
+      },
+      "expect": "WA",
+      "why": "The setter takes negative amounts too, and refuses only zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "lunch 40 3\ntop 100\ntop -20\nput 39\n",
+          "expected": "100 2 0\n100 2 1\n39 0 1\n",
+          "explanation": "100 buys 2 plates. A top up of -20 is refused. After the money is set to 39, no plate is possible."
+        },
+        {
+          "input": "tea 10 3\nput 25\ntop 5\ntop 0\n",
+          "expected": "25 2 0\n30 3 0\n30 3 1\n",
+          "explanation": "A direct set of 25 gives 2 plates, 5 more makes 3, and a top up of 0 is refused."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a 1 1\ntop 0\n",
+          "note": "one refused step"
+        },
+        {
+          "input": "a 1 1\nput 0\n",
+          "note": "one direct set to zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "dinner 1 2\nput 1000000\ntop 1000\n",
+          "note": "largest money"
+        },
+        {
+          "input": "abcdefghij 1000 3\ntop 999\ntop 1\ntop -1000\n",
+          "note": "largest price"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "snack 7 3\ntop 70\nput 6\ntop 1\n",
+          "note": "put lowers the money"
+        },
+        {
+          "input": "tea 5 3\ntop -1\ntop 0\ntop -5\n",
+          "note": "every top up refused"
+        },
+        {
+          "input": "price 3 3\ntop 4\nput 8\ntop 1\n",
+          "note": "name that is also a parameter word"
+        },
+        {
+          "input": "lunch 50 3\ntop 49\ntop 1\nput 99\n",
+          "note": "one rupee short of a plate"
+        },
+        {
+          "input": "name 2 2\nput 5\ntop 3\n",
+          "note": "the key is not literally name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "tea 100 4\nput 1\nput 1\nput 1\nput 1\n",
+          "note": "the same line again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "put"
+        ],
+        [
+          3,
+          4,
+          "bad"
+        ],
+        [
+          4,
+          5,
+          "one"
+        ],
+        [
+          5,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          7,
+          "put"
+        ],
+        [
+          7,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          9,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          "put"
+        ],
+        [
+          10,
+          2,
+          "bad"
+        ],
+        [
+          11,
+          3,
+          "one"
+        ],
+        [
+          12,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          5,
+          "put"
+        ],
+        [
+          14,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          2000,
+          "put"
+        ],
+        [
+          33,
+          2000,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10,
+          "put"
+        ],
+        [
+          42,
+          10,
+          "bad"
+        ],
+        [
+          43,
+          20,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In an object literal, how do you use the value of a variable as a key?",
+    "Square brackets make a computed key. A `get` property is worked out each time it is read.",
+    "Write `[name]: 0`, a `get plates()` using `this[name]`, and a `set topup(x)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(1) per step",
+      "space": "O(1)",
+      "summary": "Work out the plates from the money at each read instead of storing a number that can go stale."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per step",
+      "space": "O(1)",
+      "summary": "A computed key holds the money, a getter derives the plates and a setter guards the top up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you use a variable as a key, and how do you make a property that is always up to date?",
+    "back": "Write `[name]: value` for a computed key, and `get prop() {}` for a value worked out at every read."
+  },
+  "related": [
+    "js-mess-menu-price-rise",
+    "js-laundry-book-vacate-bed"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plates ginne wala mess card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `name`, `price` aur `q` hain. Phir `q` lines, har ek `top x` (`topup` likhna) ya `put x` (paisa seedha set karna).",
+      "output_format": "Har step ke baad ek line: paisa, plates aur refused count.",
+      "constraints": "- `name` has 1 to 10 lowercase letters and is not `plates`, `refused` or `topup`\n- `1 ≤ price ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- in `top x`: `-1000 ≤ x ≤ 1000`\n- in `put x`: `0 ≤ x ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step hamesha hota hai."
+      },
+      "hints": [
+        "Object literal mein variable ki value ko key kaise banate hain?",
+        "Square brackets computed key banate hain. `get` property har baar padhne par nikalti hai.",
+        "`[name]: 0`, `this[name]` wala `get plates()` aur ek `set topup(x)` likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plates ko store karne ki jagah har baar padhte waqt paise se nikalo, taaki purana na pade."
+        },
+        {
+          "name": "optimal",
+          "summary": "Computed key mein paisa, getter se plates aur setter se topup ki jaanch."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "100 se 2 plates aati hain. -20 ka topup refuse hota hai. Paisa 39 set hone par koi plate nahi aati."
+            },
+            {
+              "explanation": "Seedha 25 set karne par 2 plates, 5 aur judne par 3, aur 0 ka topup refuse."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Variable ko key kaise banate ho, aur hamesha updated rehne wali property kaise?",
+        "back": "Computed key ke liye `[name]: value`, aur har read par nikalne wali value ke liye `get prop() {}`."
+      }
+    }
+  }
+}

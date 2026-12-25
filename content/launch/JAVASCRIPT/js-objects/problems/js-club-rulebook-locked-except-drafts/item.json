@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-club-rulebook-locked-except-drafts",
+  "version": 1,
+  "title": "Lock the club rulebook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "objects",
+      "freeze"
+    ],
+    "patterns": [
+      "deep-freeze",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of freezing nested objects, with drafts left open.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Line 1 is the rulebook as JSON. Line 2 holds `k`, then `k` paths of parts that are already frozen (`.` means the whole book). Line 3 holds `q`. Each of the next `q` lines is `set path number` or `del path`. A path is keys joined by dots; an array index is a key too.",
+  "output_format": "For each write one word: `written` if it happened, `locked` if the frozen object refused it, `missing` if there was no such place. A `set` may add a new key to an object. On the last line print the rulebook as `JSON.stringify` gives it.",
+  "constraints": "- `1 ≤ objects and arrays in the book ≤ 400`\n- `0 ≤ k ≤ 400`\n- `1 ≤ q ≤ 1000`\n- `keys are lowercase words or array indexes`\n- `values are integers, lowercase words, null, objects or arrays`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one write, so there is always output."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shallow-freeze.js"
+      },
+      "expect": "WA",
+      "why": "Freezes only the outer object, so every inner object can still be changed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-locks-drafts.js"
+      },
+      "expect": "WA",
+      "why": "Forgets the exception and freezes the drafts too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-trusts-is-frozen.js"
+      },
+      "expect": "WA",
+      "why": "Skips a part that is already frozen, although its inside may still be open."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "{\"fees\":{\"senior\":500},\"draft\":{\"cap\":3}}\n0\n3\nset fees.senior 0\nset draft.cap 4\ndel draft\n",
+          "expected": "locked\nwritten\nlocked\n{\"fees\":{\"senior\":500},\"draft\":{\"cap\":4}}\n",
+          "explanation": "`fees` is an inner object, so it is frozen too. The inside of `draft` stays open, but the book that holds the key `draft` is frozen."
+        },
+        {
+          "input": "{\"squad\":[{\"name\":\"ravi\"}]}\n1 .\n2\nset squad.0.name 7\nset squad.5 1\n",
+          "expected": "locked\nmissing\n{\"squad\":[{\"name\":\"ravi\"}]}\n",
+          "explanation": "The book was frozen only on the outside before the call; the player inside must be locked by your function. There is no place number 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{}\n0\n1\nset cap 1\n",
+          "note": "an empty book, a new key"
+        },
+        {
+          "input": "{\"cap\":2}\n0\n1\ndel cap\n",
+          "note": "one key, delete"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{\"a\":{\"b\":{\"c\":{\"d\":{\"e\":{\"f\":{\"g\":1}}}}}}}\n0\n2\nset a.b.c.d.e.f.g 9\nset a.b.c.d.e.f.new 9\n",
+          "note": "very deep"
+        },
+        {
+          "input": "{\"nets\":{},\"kit\":[]}\n0\n3\nset nets.cap 1\nset kit.0 1\ndel nets.cap\n",
+          "note": "empty inner object and array"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{\"cap\":null,\"fees\":{\"over\":null}}\n0\n2\nset fees.over 3\ndel cap\n",
+          "note": "null values must not break the walk"
+        },
+        {
+          "input": "{\"squad\":{\"draft\":{\"nets\":{\"cap\":1}},\"kit\":{\"cap\":2}}}\n0\n4\nset squad.draft.nets.cap 5\nset squad.kit.cap 5\ndel squad.draft\ndel squad.draft.nets\n",
+          "note": "draft deep inside"
+        },
+        {
+          "input": "{\"draft\":{\"cap\":1,\"kit\":{\"over\":2}}}\n1 draft\n2\nset draft.cap 8\nset draft.kit.over 8\n",
+          "note": "draft that is already frozen stays frozen on its own level only"
+        },
+        {
+          "input": "{\"fees\":{\"nets\":{\"cap\":1}}}\n2 . fees\n2\nset fees.nets.cap 6\nset fees.cap 6\n",
+          "note": "frozen at the middle, open below"
+        },
+        {
+          "input": "{\"over\":[[1,2],[{\"cap\":3}]]}\n0\n3\nset over.0.1 9\nset over.1.0.cap 9\ndel over.0\n",
+          "note": "arrays inside arrays"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{\"cap\":1}\n0\n3\ndel fees\nset fees.cap 1\nset cap.x 2\n",
+          "note": "every write is missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          6,
+          "prefrozen"
+        ],
+        [
+          4,
+          9,
+          8,
+          "prefrozen"
+        ],
+        [
+          5,
+          6,
+          8,
+          "drafts"
+        ],
+        [
+          6,
+          7,
+          8,
+          "drafts"
+        ],
+        [
+          7,
+          4,
+          6,
+          "deep"
+        ],
+        [
+          8,
+          10,
+          10,
+          "deep"
+        ],
+        [
+          9,
+          12,
+          10,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          8,
+          "prefrozen"
+        ],
+        [
+          12,
+          8,
+          8,
+          "drafts"
+        ],
+        [
+          13,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          6,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          1000,
+          "drafts"
+        ],
+        [
+          23,
+          350,
+          900,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          400,
+          1000,
+          "prefrozen"
+        ],
+        [
+          32,
+          400,
+          1000,
+          "deep"
+        ],
+        [
+          33,
+          400,
+          1000,
+          "drafts"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`Object.freeze` stops changes to one object only. Look at what its values are.",
+    "Call the same function again for every value that is an object, except under the key `draft`.",
+    "`null` also has `typeof` equal to `\"object\"`. Do not stop just because a part is frozen already."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s)",
+      "space": "O(d)",
+      "summary": "Freeze each level of the book with its own hand-written loop; this only works when the depth is known in advance."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s)",
+      "space": "O(d)",
+      "summary": "Freeze the object, then recurse into every value that is a non-null object, skipping the key `draft`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `Object.freeze` protect in a nested object?",
+    "back": "Only the object's own keys. Every inner object or array needs its own freeze, found by recursion."
+  },
+  "related": [
+    "js-net-plan-versions-shared-parts",
+    "js-player-profile-live-copy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Club ki rulebook lock karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Line 1 rulebook hai, JSON mein. Line 2 mein `k` hai, phir un `k` hisson ke paths jo pehle se freeze hain (`.` matlab poori book). Line 3 mein `q` hai. Agli `q` lines mein se har ek `set path number` ya `del path` hai. Path matlab dots se judi keys; array ka index bhi ek key hai.",
+      "output_format": "Har write ke liye ek word: ho gaya to `written`, frozen object ne mana kiya to `locked`, aisi jagah hi nahi thi to `missing`. `set` kisi object mein nayi key bhi jod sakta hai. Aakhri line mein rulebook `JSON.stringify` ke roop mein print karo.",
+      "constraints": "- `1 ≤ objects and arrays in the book ≤ 400`\n- `0 ≤ k ≤ 400`\n- `1 ≤ q ≤ 1000`\n- `keys are lowercase words or array indexes`\n- `values are integers, lowercase words, null, objects or arrays`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek write hoti hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "`Object.freeze` sirf ek object ko badalne se rokta hai. Dekho uski values kya hain.",
+        "Har us value par yahi function phir call karo jo object hai, `draft` key ko chhod kar.",
+        "`null` ka `typeof` bhi `\"object\"` hota hai. Sirf isliye mat ruko ki hissa pehle se frozen hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har level ko alag haath se likhe loop se freeze karo; ye tabhi chalta hai jab depth pehle se pata ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Object freeze karo, phir har non-null object value par recursion lagao, `draft` key ko chhod kar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`fees` andar ka object hai, isliye wo bhi freeze hai. `draft` ke andar likh sakte hain, par jis book mein `draft` key hai wo frozen hai."
+            },
+            {
+              "explanation": "Call se pehle book sirf bahar se frozen thi; andar ke player ko tumhara function lock kare. Number 5 wali koi jagah nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Nested object mein `Object.freeze` kya bachata hai?",
+        "back": "Sirf object ki apni keys. Har andar ke object ya array ko apna freeze chahiye, jo recursion se milta hai."
+      }
+    }
+  }
+}
