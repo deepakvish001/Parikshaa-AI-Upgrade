@@ -1,0 +1,213 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-longest-study-streak-ist",
+  "version": 1,
+  "title": "Learning app: longest study streak in India time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands",
+      "top-n-per-group"
+    ],
+    "extra": [
+      "julianday",
+      "time-zones",
+      "having"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app shows a **longest study streak** badge on every profile. The app writes one row each time a learner opens a lesson, so a single day can have many rows.\n\n**Table** `study_events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `learner` | TEXT, not null | Learner's username |\n| `started_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS`, stored in **UTC** |\n| `minutes` | INTEGER | Minutes studied; **NULL if the app closed before saving it** (adds nothing) |\n\nRules:\n\n- A learner's day is the calendar date in India time, which is UTC plus 5 hours 30 minutes. An event belongs to the day on which it started.\n- A day is a **study day** when the minutes of all its events add up to at least 10.\n- A **streak** is a run of consecutive calendar dates that are all study days.\n\n**Task:** for every learner with at least one study day, return `learner`, `longest_days`, `streak_start` and `streak_end` (India dates, `YYYY-MM-DD`) of the longest streak. If several streaks have the longest length, report the **most recent** one. Sort by `longest_days` from highest to lowest, then `learner` ascending. Learners with no study day are not listed.",
+  "schema_sql": "CREATE TABLE study_events (\n  event_id INTEGER PRIMARY KEY,\n  learner TEXT NOT NULL,\n  started_at TEXT NOT NULL,\n  minutes INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'asha','2027-11-02 04:00:00',12),(2,'asha','2027-11-02 09:00:00',3),(3,'asha','2027-11-03 05:00:00',10),(4,'asha','2027-11-04 13:00:00',25),(5,'asha','2027-11-06 06:00:00',15),(6,'dev','2027-11-02 03:00:00',30),(7,'dev','2027-11-04 03:00:00',11),(8,'dev','2027-11-05 03:00:00',14),(9,'dev','2027-11-05 08:00:00',2);",
+      "expected": "asha\t3\t2027-11-02\t2027-11-04\ndev\t2\t2027-11-04\t2027-11-05\n",
+      "explanation": "asha studied on 2, 3 and 4 November (exactly 10 minutes counts), not on the 5th, then on the 6th. dev has 2 November alone and then 4 to 5 November."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'meera','2027-11-10 07:00:00',45),(2,'meera','2027-11-11 07:30:00',40),(3,'kabir','2027-11-10 10:00:00',4),(4,'kabir','2027-11-11 10:00:00',9);",
+      "expected": "meera\t2\t2027-11-10\t2027-11-11\n",
+      "explanation": "meera has a 2-day streak. kabir never reaches 10 minutes in a day, so he is not listed."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unsaved-minutes",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'a','2027-03-01 05:00:00',NULL),(2,'a','2027-03-02 05:00:00',NULL),(3,'a','2027-03-02 06:00:00',11),(4,'a','2027-03-03 05:00:00',10),(5,'a','2027-03-03 06:00:00',NULL),(6,'b','2027-03-01 05:00:00',NULL);"
+    },
+    {
+      "id": "equal-streaks",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'zoya','2027-03-20 05:00:00',20),(2,'zoya','2027-03-21 05:00:00',20),(3,'zoya','2027-03-01 05:00:00',20),(4,'zoya','2027-03-02 05:00:00',20),(5,'om','2027-03-05 05:00:00',15),(6,'om','2027-03-09 05:00:00',15),(7,'om','2027-03-12 05:00:00',15),(8,'ben','2027-03-05 05:00:00',15),(9,'ben','2027-03-06 05:00:00',15),(10,'ana','2027-03-08 05:00:00',15),(11,'ana','2027-03-09 05:00:00',15);"
+    },
+    {
+      "id": "short-lessons",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'r','2027-05-01 05:00:00',5),(2,'r','2027-05-01 05:00:00',5),(3,'r','2027-05-02 05:00:00',4),(4,'r','2027-05-02 07:00:00',4),(5,'r','2027-05-02 09:00:00',4),(6,'r','2027-05-03 05:00:00',3),(7,'r','2027-05-03 07:00:00',3),(8,'r','2027-05-03 09:00:00',3),(9,'r','2027-05-04 05:00:00',50);"
+    },
+    {
+      "id": "nobody-qualifies",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'x','2027-06-01 05:00:00',9),(2,'x','2027-06-02 05:00:00',1),(3,'y','2027-06-01 05:00:00',NULL);"
+    },
+    {
+      "id": "midnight-in-india",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'n','2027-03-30 18:29:00',12),(2,'n','2027-03-30 18:30:00',12),(3,'n','2027-03-31 20:00:00',12),(4,'n','2027-04-02 04:00:00',12),(5,'m','2027-07-10 19:00:00',6),(6,'m','2027-07-11 04:00:00',6);"
+    },
+    {
+      "id": "month-and-year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'k','2027-12-30 05:00:00',12),(2,'k','2027-12-31 05:00:00',12),(3,'k','2028-01-01 05:00:00',12),(4,'k','2028-01-03 05:00:00',12),(5,'k','2028-01-04 05:00:00',12),(6,'l','2028-02-27 05:00:00',12),(7,'l','2028-02-28 05:00:00',12),(8,'l','2028-02-29 05:00:00',12),(9,'l','2028-03-01 05:00:00',12);"
+    },
+    {
+      "id": "unordered-events",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO study_events VALUES (1,'q','2027-08-14 05:00:00',20),(2,'p','2027-08-12 05:00:00',20),(3,'q','2027-08-12 05:00:00',20),(4,'q','2027-08-13 05:00:00',20),(5,'p','2027-08-10 05:00:00',20);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 60 90"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 12 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-lag-and-running-sum.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-utc-dates.sql"
+      },
+      "why": "Takes the date from the UTC time, so late evening events fall on the wrong India day."
+    },
+    {
+      "src": {
+        "$file": "wrong-filter-each-event.sql"
+      },
+      "why": "Tests 10 minutes on each event with WHERE, so a day made of several short lessons is dropped."
+    },
+    {
+      "src": {
+        "$file": "wrong-earliest-on-tie.sql"
+      },
+      "why": "On equal lengths reports the oldest streak instead of the most recent."
+    },
+    {
+      "src": {
+        "$file": "wrong-day-of-month.sql"
+      },
+      "why": "Subtracts the row number from the day of the month, so a streak breaks at every month end."
+    }
+  ],
+  "starter": "-- learner, longest_days, streak_start, streak_end\n-- Longest first, then learner.\nSELECT learner, 0 AS longest_days, NULL AS streak_start, NULL AS streak_end\nFROM study_events\nGROUP BY learner\nORDER BY learner;",
+  "hints": [
+    "A streak counts days, not rows. First build one row per learner per India date, keeping only dates with 10 minutes in total.",
+    "On those rows, `julianday(day) - ROW_NUMBER()` stays the same while the dates are consecutive.",
+    "Group by learner and that difference, then pick one streak per learner with `ROW_NUMBER() OVER (PARTITION BY learner ORDER BY len DESC, first_day DESC)`."
+  ],
+  "approaches": [
+    {
+      "name": "Date minus row number",
+      "summary": "Reduce events to study days in India time, then group days by julianday(day) minus their row number."
+    },
+    {
+      "name": "LAG and a running sum",
+      "summary": "Flag a day that does not follow the previous one, and add the flags up to number the streaks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Learning app: India time me sabse lambi study streak",
+      "stem": "Ek learning app har profile par **longest study streak** badge dikhata hai. Learner jab bhi lesson kholta hai app ek row likhta hai, isliye ek hi din me kai rows ho sakti hain.\n\n**Table** `study_events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `learner` | TEXT, not null | Learner ka username |\n| `started_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS`, **UTC** me stored |\n| `minutes` | INTEGER | Kitne minute padha; **app save karne se pehle band ho gaya to NULL** (kuch nahi judta) |\n\nRules:\n\n- Learner ka din India time ki calendar date hai, yaani UTC me 5 ghante 30 minute jodkar. Event usi din ka hai jis din wo shuru hua.\n- Din **study day** tab hai jab uske saare events ke minutes jodkar kam se kam 10 hon.\n- **Streak** yaani lagatar calendar dates jo sab study days hon.\n\n**Task:** jis learner ka kam se kam ek study day hai uske liye `learner`, `longest_days`, aur sabse lambi streak ke `streak_start` aur `streak_end` (India dates, `YYYY-MM-DD`) return karo. Agar kai streaks sabse lambi hon to **sabse haal wali** batao. `longest_days` zyada se kam, phir `learner` ascending me sort karo. Bina study day wale learners list nahi hote.",
+      "hints": [
+        "Streak me din gine jaate hain, rows nahi. Pehle har learner aur India date ki ek row banao, aur sirf wahi dates rakho jinme kul 10 minute hon.",
+        "Un rows par `julianday(day) - ROW_NUMBER()` tab tak same rehta hai jab tak dates lagatar hain.",
+        "Learner aur us difference se group karo, phir `ROW_NUMBER() OVER (PARTITION BY learner ORDER BY len DESC, first_day DESC)` se har learner ki ek streak chuno."
+      ],
+      "approaches": [
+        {
+          "name": "Date minus row number",
+          "summary": "Events ko India time ke study days me badlo, phir julianday(day) me se row number ghatakar dino ko group karo."
+        },
+        {
+          "name": "LAG and a running sum",
+          "summary": "Jo din pichhle din ke theek baad nahi hai use flag karo, aur flags ka running sum lekar streaks ko number do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

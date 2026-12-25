@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-music-back-to-back-artist",
+  "version": 1,
+  "title": "Back to back with one artist",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands",
+      "top-n-per-group"
+    ],
+    "extra": [
+      "ties",
+      "null-handling",
+      "rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A music app's year-end card tells each listener which artist they played the most **back to back**.\n\n**Tables**\n\n`listeners`: `listener_id` (INTEGER, primary key), `name` (TEXT, not null; may repeat).\n\n`artists`: `artist_id` (INTEGER, primary key), `name` (TEXT, not null; **two different artists can share a name**).\n\n`tracks`: `track_id` (INTEGER, primary key), `title` (TEXT, not null), `artist_id` (INTEGER; **NULL for an upload whose artist is unknown**).\n\n`plays`: `play_id` (INTEGER, primary key; not in time order), `listener_id` (INTEGER, not null), `track_id` (INTEGER, not null), `played_at` (TEXT, `'YYYY-MM-DD HH:MM:SS'`).\n\nA listener's history is their plays ordered by `played_at`, and plays of the same second by `play_id`. A **streak** is a longest possible stretch of neighbouring plays in that history whose tracks have the same `artist_id`. Every play counts, even the same track again, and time gaps do not matter. A play with an unknown artist ends a streak and is never part of one.\n\n**Task:** for every listener with at least one streak return their longest streak as `listener_id`, `listener_name`, `artist_name`, `streak_len`, `first_play_id` and `last_play_id`. **If several streaks tie for longest, return every one of them**, even two by the same artist. Sort by `listener_id`, then by the streak's position in the history (earliest first).",
+  "schema_sql": "CREATE TABLE listeners (\n  listener_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE artists (\n  artist_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE tracks (\n  track_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  artist_id INTEGER REFERENCES artists(artist_id)\n);\nCREATE TABLE plays (\n  play_id INTEGER PRIMARY KEY,\n  listener_id INTEGER NOT NULL REFERENCES listeners(listener_id),\n  track_id INTEGER NOT NULL REFERENCES tracks(track_id),\n  played_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 1, 100, '2026-12-01 20:00:00'), (2, 1, 100, '2026-12-01 20:01:00'), (3, 1, 100, '2026-12-01 20:02:00'), (4, 1, 102, '2026-12-01 20:03:00'), (5, 1, 100, '2026-12-01 20:04:00'), (6, 1, 101, '2026-12-01 20:05:00'), (20, 2, 102, '2026-12-01 20:00:00'), (21, 2, 102, '2026-12-01 20:01:00'), (22, 2, 102, '2026-12-01 20:02:00'), (23, 2, 103, '2026-12-01 20:03:00'), (24, 2, 104, '2026-12-01 20:04:00'), (40, 3, 105, '2026-12-01 20:00:00');",
+      "explanation": "Aarav's longest is 3 (plays 1 to 3, all Indie Ocean). Meher's is 3 plays of Raag Unit; the two plays after it are by two different artists who are both called The Autos, so they are two streaks of 1. Kabir has only an upload with no artist, so no row."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-artist",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 1, 100, '2026-12-01 20:00:00'), (2, 1, 100, '2026-12-01 20:01:00'), (3, 1, 105, '2026-12-01 20:02:00'), (4, 1, 100, '2026-12-01 20:03:00'), (5, 1, 100, '2026-12-01 20:04:00'), (10, 2, 102, '2026-12-01 20:00:00'), (11, 2, 105, '2026-12-01 20:01:00'), (12, 2, 106, '2026-12-01 20:02:00'), (13, 2, 102, '2026-12-01 20:03:00'), (20, 3, 105, '2026-12-01 20:00:00'), (21, 3, 105, '2026-12-01 20:01:00'), (22, 3, 105, '2026-12-01 20:02:00'), (23, 3, 105, '2026-12-01 20:03:00');"
+    },
+    {
+      "id": "tied-streaks",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 1, 100, '2026-12-01 20:00:00'), (2, 1, 100, '2026-12-01 20:01:00'), (3, 1, 102, '2026-12-01 20:02:00'), (4, 1, 102, '2026-12-01 20:03:00'), (5, 1, 100, '2026-12-01 20:04:00'), (6, 1, 100, '2026-12-01 20:05:00'), (7, 1, 103, '2026-12-01 20:06:00'), (8, 1, 103, '2026-12-01 20:07:00'), (20, 2, 100, '2026-12-01 20:00:00'), (21, 2, 102, '2026-12-01 20:01:00'), (22, 2, 103, '2026-12-01 20:02:00'), (30, 3, 103, '2026-12-01 20:00:00'), (31, 3, 103, '2026-12-01 20:01:00'), (32, 3, 103, '2026-12-01 20:02:00'), (33, 3, 102, '2026-12-01 20:03:00'), (34, 3, 102, '2026-12-01 20:04:00'), (35, 3, 102, '2026-12-01 20:05:00');"
+    },
+    {
+      "id": "repeat-same-track",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 1, 100, '2026-12-01 20:00:00'), (2, 1, 100, '2026-12-01 20:01:00'), (3, 1, 100, '2026-12-01 20:02:00'), (4, 1, 100, '2026-12-01 20:03:00'), (5, 1, 100, '2026-12-01 20:04:00'), (10, 1, 102, '2026-12-02 20:00:00'), (20, 1, 100, '2026-12-03 20:00:00'), (21, 1, 100, '2026-12-03 20:01:00'), (22, 1, 100, '2026-12-03 20:02:00'), (23, 1, 100, '2026-12-03 20:03:00'), (24, 1, 100, '2026-12-03 20:04:00');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (5, 1, 100, '2026-12-05 10:00:00'), (3, 1, 102, '2026-12-05 10:00:00'), (9, 1, 101, '2026-12-05 10:00:00'), (7, 1, 100, '2026-12-05 10:00:00');"
+    },
+    {
+      "id": "ids-not-in-time-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (50, 1, 100, '2026-12-06 08:00:00'), (40, 1, 101, '2026-12-06 09:00:00'), (30, 1, 102, '2026-12-06 07:00:00'), (20, 1, 100, '2026-12-06 06:00:00'), (10, 1, 102, '2026-12-06 10:00:00'), (60, 1, 102, '2026-12-06 11:00:00'), (5, 1, 102, '2026-12-06 12:00:00');"
+    },
+    {
+      "id": "interleaved-listeners",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 1, 100, '2026-12-07 10:00:00'), (2, 2, 102, '2026-12-07 10:00:01'), (3, 1, 100, '2026-12-07 10:00:02'), (4, 2, 102, '2026-12-07 10:00:03'), (5, 1, 101, '2026-12-07 10:00:04');"
+    },
+    {
+      "id": "across-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 1, 100, '2026-12-31 23:58:00'), (2, 1, 101, '2027-01-01 00:01:00'), (3, 1, 100, '2027-02-01 00:00:00');"
+    },
+    {
+      "id": "one-play",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 2, 102, '2026-12-01 20:00:00');"
+    },
+    {
+      "id": "no-plays",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Aarav'), (2, 'Meher'), (3, 'Kabir');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1, 'Sam'), (2, 'Sam');\nINSERT INTO artists VALUES (10, 'Indie Ocean'), (11, 'Raag Unit'), (12, 'The Autos'), (13, 'The Autos');\nINSERT INTO tracks VALUES (100, 'Tide', 10), (101, 'Shore', 10), (102, 'Bhairavi', 11), (103, 'Meter', 12), (104, 'Horn', 13), (105, 'Unknown upload', NULL), (106, 'Another upload', NULL);\nINSERT INTO plays VALUES (1, 1, 103, '2026-12-01 20:00:00'), (2, 1, 104, '2026-12-01 20:01:00'), (3, 1, 103, '2026-12-01 20:02:00'), (4, 1, 104, '2026-12-01 20:03:00'), (5, 1, 102, '2026-12-01 20:04:00'), (6, 1, 102, '2026-12-01 20:05:00'), (10, 2, 103, '2026-12-01 20:00:00'), (11, 2, 104, '2026-12-01 20:01:00'), (12, 2, 100, '2026-12-01 20:02:00'), (13, 2, 100, '2026-12-01 20:03:00');"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 30 300"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 250 40"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-flag-changes.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-winner.sql"
+      },
+      "why": "ROW_NUMBER keeps only one of several streaks that tie for longest."
+    },
+    {
+      "src": {
+        "$file": "wrong-drops-unknown-first.sql"
+      },
+      "why": "Removes unknown-artist plays before numbering, gluing the streaks on both sides together."
+    },
+    {
+      "src": {
+        "$file": "wrong-groups-by-name.sql"
+      },
+      "why": "Treats two artists with the same name as one."
+    },
+    {
+      "src": {
+        "$file": "wrong-orders-by-id.sql"
+      },
+      "why": "Orders the history by play_id, which is not time order."
+    }
+  ],
+  "starter": "-- listener_id, listener_name, artist_name, streak_len, first_play_id, last_play_id\nSELECT listener_id, name AS listener_name\nFROM listeners\nORDER BY listener_id;",
+  "hints": [
+    "Number each listener's plays, and number them again inside each artist. What happens to the difference during a streak?",
+    "Group by listener, `artist_id` and the difference. Keep unknown-artist plays while numbering; drop them only afterwards.",
+    "`RANK()` by `streak_len` keeps every tied streak. Read `first_play_id` and `last_play_id` through positions, and group by `artist_id`, not the name."
+  ],
+  "approaches": [
+    {
+      "name": "Difference of row numbers",
+      "summary": "Position in the history minus position among the same artist's plays is constant inside a streak."
+    },
+    {
+      "name": "Flag the changes",
+      "summary": "LAG finds where the artist changes; a running sum of those flags numbers the streaks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Longest run of neighbouring rows with the same value, ties kept: how?",
+    "back": "Position minus position-within-value labels each run; group, then RANK by length."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi artist, lagataar",
+      "stem": "Ek music app ka year-end card har listener ko batata hai ki kis artist ko usne sabse zyada **lagataar** bajaya.\n\n**Tables**\n\n`listeners`: `listener_id` (INTEGER, primary key), `name` (TEXT, not null; repeat ho sakta hai).\n\n`artists`: `artist_id` (INTEGER, primary key), `name` (TEXT, not null; **do alag artists ka naam same ho sakta hai**).\n\n`tracks`: `track_id` (INTEGER, primary key), `title` (TEXT, not null), `artist_id` (INTEGER; **jis upload ka artist pata nahi uske liye NULL**).\n\n`plays`: `play_id` (INTEGER, primary key; time ke order mein nahi), `listener_id` (INTEGER, not null), `track_id` (INTEGER, not null), `played_at` (TEXT, `'YYYY-MM-DD HH:MM:SS'`).\n\nListener ki history uske plays hain `played_at` ke order mein, aur ek hi second wale `play_id` ke order mein. **Streak** is history mein padosi plays ka sabse lamba tukda hai jinke tracks ka `artist_id` same ho. Har play gina jata hai, wahi track dobara bhi, aur beech ka time gap matter nahi karta. Unknown artist wala play streak todta hai aur kisi streak ka hissa nahi banta.\n\n**Task:** kam se kam ek streak wale har listener ki sabse lambi streak do: `listener_id`, `listener_name`, `artist_name`, `streak_len`, `first_play_id` aur `last_play_id`. **Kai streaks sabse lambi hone par tie karein to sab do**, ek hi artist ki do bhi. Sort: `listener_id`, phir history mein streak ki jagah (pehli pehle).",
+      "hints": [
+        "Har listener ke plays ko number do, aur har artist ke andar dobara number do. Streak ke dauran dono ke antar ka kya hota hai?",
+        "Listener, `artist_id` aur antar par group karo. Numbering ke waqt unknown-artist plays rakho; baad mein hi hatao.",
+        "`streak_len` par `RANK()` har tie wali streak rakhta hai. `first_play_id` aur `last_play_id` position se padho, aur `artist_id` par group karo, naam par nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Difference of row numbers",
+          "summary": "History mein position minus usi artist ke plays mein position, streak ke andar constant rehta hai."
+        },
+        {
+          "name": "Flag the changes",
+          "summary": "LAG batata hai artist kahan badla; un flags ka running sum streaks ko number deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Same value wali padosi rows ka sabse lamba run, ties ke saath: kaise?",
+        "back": "Position minus value ke andar position har run ka label hai; group karo, phir length par RANK."
+      }
+    }
+  }
+}

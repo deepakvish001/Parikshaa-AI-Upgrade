@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-stockout-spells",
+  "version": 1,
+  "title": "How long was the shelf empty?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands",
+      "lead-lag"
+    ],
+    "extra": [
+      "julianday",
+      "null-handling",
+      "as-of-date"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A grocery warehouse counts the closing stock of an item only on some evenings. You have to report every **stockout spell** up to a given date.\n\n**Tables**\n\n`items`: `item_id` (INTEGER, primary key), `name` (TEXT, not null).\n\n`stock_counts` (primary key `(item_id, counted_on)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, not null | |\n| `counted_on` | TEXT, not null | ISO date |\n| `closing_qty` | INTEGER | Stock at the end of that day; 0 or negative (oversold) means **out of stock**; **NULL means the count was not done** |\n\n`report`: at most one row, `report_date` (TEXT, ISO date). With no row, the result is empty.\n\n**A day without a count, or with a NULL count, means \"unchanged\"**: the item stays as the last count left it. Before its first count an item is taken to be in stock. Counts dated after `report_date` are not known yet and must be ignored; a count on `report_date` is used.\n\nA spell starts on the first day the item is out of stock, and ends on the day of a later count that shows stock above 0 (the restock day).\n\n**Task:** for every spell return `item_id`, `name`, `out_from`, `restocked_on` (NULL if the spell is still open) and `days_out`. For a closed spell `days_out` is the number of days from `out_from` up to but not including `restocked_on`. For an open spell it counts from `out_from` to `report_date`, **both included**. Sort by `item_id`, then `out_from`.",
+  "schema_sql": "CREATE TABLE items (\n  item_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE stock_counts (\n  item_id INTEGER NOT NULL REFERENCES items(item_id),\n  counted_on TEXT NOT NULL,\n  closing_qty INTEGER,\n  PRIMARY KEY (item_id, counted_on)\n);\nCREATE TABLE report (\n  report_date TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 40), (1, '2026-12-03', 0), (1, '2026-12-07', 25), (1, '2026-12-09', 0), (2, '2026-12-02', 5), (2, '2026-12-05', 0), (3, '2026-12-06', 3), (3, '2026-12-10', 2);\nINSERT INTO report VALUES ('2026-12-10');",
+      "explanation": "Basmati is out from 3 to 7 December (4 days, the restock day not counted) and again from the 9th, still open on the report date: 2 days. Toor Dal has no later count, so it has stayed out since the 5th: 6 days. Jaggery was never out."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-counts",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 0), (1, '2026-12-02', NULL), (1, '2026-12-05', 10), (2, '2026-12-01', 4), (2, '2026-12-03', NULL), (2, '2026-12-04', 0), (2, '2026-12-06', NULL), (3, '2026-12-02', NULL), (3, '2026-12-08', 0), (3, '2026-12-09', NULL);\nINSERT INTO report VALUES ('2026-12-10');"
+    },
+    {
+      "id": "repeated-zeros",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 0), (1, '2026-12-02', 0), (1, '2026-12-05', 0), (1, '2026-12-06', 7), (1, '2026-12-07', 7), (1, '2026-12-08', 0), (2, '2026-12-03', 0), (2, '2026-12-04', -2), (2, '2026-12-05', 0), (2, '2026-12-09', 1);\nINSERT INTO report VALUES ('2026-12-15');"
+    },
+    {
+      "id": "negative-stock",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 10), (1, '2026-12-02', -3), (1, '2026-12-05', 0), (1, '2026-12-08', 2), (2, '2026-12-01', -1);\nINSERT INTO report VALUES ('2026-12-09');"
+    },
+    {
+      "id": "out-on-report-date",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 5), (1, '2026-12-10', 0), (2, '2026-12-10', 9), (3, '2026-12-09', 0), (3, '2026-12-10', 4);\nINSERT INTO report VALUES ('2026-12-10');"
+    },
+    {
+      "id": "future-counts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-08', 0), (1, '2026-12-11', 50), (2, '2026-12-11', 0), (3, '2026-12-02', 6), (3, '2026-12-12', 0), (3, '2026-12-14', 3);\nINSERT INTO report VALUES ('2026-12-10');"
+    },
+    {
+      "id": "year-and-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2027-12-30', 0), (1, '2028-01-02', 5), (2, '2028-02-27', 0), (2, '2028-03-02', 1), (3, '2028-02-29', 0);\nINSERT INTO report VALUES ('2028-03-05');"
+    },
+    {
+      "id": "same-day-many-items",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-04', 0), (2, '2026-12-04', 0), (3, '2026-12-04', 0), (1, '2026-12-06', 1), (2, '2026-12-06', 1), (3, '2026-12-06', 1);\nINSERT INTO report VALUES ('2026-12-06');"
+    },
+    {
+      "id": "flapping",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 1), (1, '2026-12-02', 0), (1, '2026-12-03', 1), (1, '2026-12-04', 0), (1, '2026-12-05', 1), (1, '2026-12-06', 0), (1, '2026-12-07', 1), (1, '2026-12-08', 0);\nINSERT INTO report VALUES ('2026-12-08');"
+    },
+    {
+      "id": "never-out",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 1), (2, '2026-12-02', 100);\nINSERT INTO report VALUES ('2026-12-10');"
+    },
+    {
+      "id": "no-report-date",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO items VALUES (1, 'Basmati 5kg'), (2, 'Toor Dal'), (3, 'Jaggery');\nINSERT INTO stock_counts VALUES (1, '2026-12-01', 0), (2, '2026-12-02', 0);"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 60 200"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 200 90"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-group-by-restocks.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-each-zero-row.sql"
+      },
+      "why": "Treats every out-of-stock count as the start of a new spell."
+    },
+    {
+      "src": {
+        "$file": "wrong-uses-future-counts.sql"
+      },
+      "why": "Reads counts after report_date, so spells are closed by restocks that have not happened yet."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-until-last-count.sql"
+      },
+      "why": "Measures an open spell up to the latest count in the table instead of the report date."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-as-zero.sql"
+      },
+      "why": "Treats a count that was not done as zero stock."
+    }
+  ],
+  "starter": "-- item_id, name, out_from, restocked_on, days_out\nSELECT item_id, name\nFROM items\nORDER BY item_id;",
+  "hints": [
+    "Only the counts where the state flips matter. Which rows are those? Remove NULL counts and counts after `report_date` first.",
+    "`LAG` of the out-of-stock flag (default 0) finds the flips. Among flips, out and in-stock alternate.",
+    "Apply `LEAD` over the flips: for an out flip, the next date is `restocked_on`; if it is NULL, count to `report_date` and add 1."
+  ],
+  "approaches": [
+    {
+      "name": "Keep only the changes",
+      "summary": "Compare each count with the one before, keep the flips, and read the restock date from the next flip."
+    },
+    {
+      "name": "Group by restocks seen",
+      "summary": "The running number of in-stock counts labels each spell; look up the first later in-stock count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Spells from sparse snapshots where a missing day means unchanged: what do you keep?",
+    "back": "Filter to the as-of date, keep only rows where the state flips (LAG), then LEAD gives each spell's end."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf kitne din khali rahi?",
+      "stem": "Ek grocery warehouse kisi item ka closing stock sirf kuch shaamon ko ginta hai. Aapko di gayi date tak ka har **stockout spell** report karna hai.\n\n**Tables**\n\n`items`: `item_id` (INTEGER, primary key), `name` (TEXT, not null).\n\n`stock_counts` (primary key `(item_id, counted_on)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, not null | |\n| `counted_on` | TEXT, not null | ISO date |\n| `closing_qty` | INTEGER | Din ke ant ka stock; 0 ya negative (zyada bik gaya) matlab **out of stock**; **NULL matlab ginti hui hi nahi** |\n\n`report`: zyada se zyada ek row, `report_date` (TEXT, ISO date). Row na ho to result khali hai.\n\n**Bina ginti wala din, ya NULL ginti, matlab \"koi badlav nahi\"**: item waisa hi rehta hai jaisa pichhli ginti ne chhoda tha. Pehli ginti se pehle item ko stock mein maana jata hai. `report_date` ke baad ki gintiyan abhi pata nahi hain, unhe ignore karo; `report_date` wali ginti use hoti hai.\n\nSpell us pehle din se shuru hota hai jab item out of stock ho, aur tab khatam hota hai jab baad ki ginti 0 se upar stock dikhaye (restock wala din).\n\n**Task:** har spell ke liye `item_id`, `name`, `out_from`, `restocked_on` (spell abhi khula ho to NULL) aur `days_out` do. Band spell mein `days_out` = `out_from` se `restocked_on` tak ke din, restock wala din chhodkar. Khule spell mein `out_from` se `report_date` tak, **dono shamil**. Sort: `item_id`, phir `out_from`.",
+      "hints": [
+        "Sirf wahi gintiyan matter karti hain jahan state palatti hai. Woh kaunsi rows hain? Pehle NULL gintiyan aur `report_date` ke baad wali hatao.",
+        "Out-of-stock flag par `LAG` (default 0) palatne wali rows deta hai. Un rows mein out aur in-stock baari baari aate hain.",
+        "Un rows par `LEAD` lagao: out wali row ke liye agli date `restocked_on` hai; woh NULL ho to `report_date` tak gino aur 1 jodo."
+      ],
+      "approaches": [
+        {
+          "name": "Keep only the changes",
+          "summary": "Har ginti ko pichhli se milao, sirf palatne wali rows rakho, aur restock date agli palatne wali row se padho."
+        },
+        {
+          "name": "Group by restocks seen",
+          "summary": "Stock wali gintiyon ka running number har spell ko label deta hai; baad ki pehli stock wali ginti dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kabhi kabhi ke snapshots se spells, missing din matlab unchanged: kya rakhoge?",
+        "back": "As-of date tak filter karo, sirf state palatne wali rows rakho (LAG), phir LEAD se har spell ka ant."
+      }
+    }
+  }
+}
