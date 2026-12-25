@@ -1,0 +1,721 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "switch-off-one-meter-reach",
+  "version": 1,
+  "title": "Switch off one meter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1970,
+  "tags": {
+    "topics": [
+      "trees",
+      "range-queries"
+    ],
+    "patterns": [
+      "tree-diameter-merge",
+      "sparse-table",
+      "euler-tour-rmq-lca",
+      "remove-a-diameter-end"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of smart meters that must hear each other, with our own numbers and tests; merging the two farthest nodes of two node sets is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n - 1` integers `parent[2], ..., parent[n]`. Each of the next `q` lines has two integers `l r`.",
+  "output_format": "Print `q` lines: the smallest spread for each test.",
+  "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ l < r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 19999,
+      "note": "smaller than i"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 19999
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With two meters in the group, one stays on and the spread is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-end.py"
+      },
+      "expect": "WA",
+      "why": "Switches off only the first pole of the farthest pair and never tries the other one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-second-end.cpp"
+      },
+      "expect": "WA",
+      "why": "Switches off only the second pole of the farthest pair and never tries the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-old-pairs.py"
+      },
+      "expect": "WA",
+      "why": "When two ranges are combined it looks only at the four cross pairs and drops the pairs inside each half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-meter-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every meter and every pair for each test, which is far too slow for long ranges."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 4\n1 2 3 1 5 6\n1 7\n2 4\n4 5\n3 6\n",
+          "expected": "5\n1\n0\n4\n",
+          "explanation": "The tree is two chains from pole 1: `1-2-3-4` and `1-5-6-7`. In the first test the farthest pair is 4 and 7 (distance 6); switching either off leaves 5. In the third test only one meter stays on."
+        },
+        {
+          "input": "4 2\n1 1 1\n2 4\n1 2\n",
+          "expected": "2\n0\n",
+          "explanation": "Poles 2, 3 and 4 are all 2 lines apart, so switching one off still leaves 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n1 2\n",
+          "note": "two poles"
+        },
+        {
+          "input": "3 3\n1 2\n1 2\n2 3\n1 3\n",
+          "note": "three poles in a line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 1 1 1\n1 5\n2 5\n",
+          "note": "the whole tree is one star"
+        },
+        {
+          "input": "5 4\n1 2 3 4\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "groups of two only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n1 1 1 4 5\n1 6\n2 6\n",
+          "note": "one far pole, all others close"
+        },
+        {
+          "input": "7 2\n1 2 3 4 1 1\n1 7\n2 7\n",
+          "note": "two far poles on the same branch"
+        },
+        {
+          "input": "6 3\n1 2 3 3 3\n2 6\n1 6\n4 6\n",
+          "note": "the far end is the first pole of the range"
+        },
+        {
+          "input": "7 3\n1 1 1 2 3 4\n1 7\n5 7\n2 7\n",
+          "note": "three arms of equal length"
+        },
+        {
+          "input": "8 3\n1 2 3 4 1 6 4\n1 8\n5 8\n4 8\n",
+          "note": "the better end to switch off is the other one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 3\n1 2\n2 3\n3 4\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "random"
+        ],
+        [
+          2,
+          4,
+          8,
+          "path"
+        ],
+        [
+          3,
+          5,
+          10,
+          "random"
+        ],
+        [
+          4,
+          6,
+          12,
+          "star"
+        ],
+        [
+          5,
+          6,
+          12,
+          "binary"
+        ],
+        [
+          6,
+          7,
+          14,
+          "deep"
+        ],
+        [
+          7,
+          7,
+          14,
+          "comb"
+        ],
+        [
+          8,
+          8,
+          15,
+          "random"
+        ],
+        [
+          9,
+          8,
+          15,
+          "binary"
+        ],
+        [
+          10,
+          9,
+          18,
+          "deep"
+        ],
+        [
+          11,
+          9,
+          18,
+          "random"
+        ],
+        [
+          12,
+          10,
+          20,
+          "comb"
+        ],
+        [
+          13,
+          10,
+          20,
+          "path"
+        ],
+        [
+          14,
+          11,
+          20,
+          "random"
+        ],
+        [
+          15,
+          11,
+          20,
+          "binary"
+        ],
+        [
+          16,
+          12,
+          20,
+          "deep"
+        ],
+        [
+          17,
+          12,
+          20,
+          "random"
+        ],
+        [
+          18,
+          12,
+          20,
+          "star"
+        ],
+        [
+          19,
+          10,
+          15,
+          "random"
+        ],
+        [
+          20,
+          8,
+          15,
+          "deep"
+        ],
+        [
+          21,
+          12,
+          20,
+          "binary"
+        ],
+        [
+          22,
+          12,
+          20,
+          "comb"
+        ],
+        [
+          23,
+          2,
+          3,
+          "random"
+        ],
+        [
+          24,
+          5,
+          10,
+          "path"
+        ],
+        [
+          25,
+          9,
+          15,
+          "random"
+        ],
+        [
+          26,
+          11,
+          15,
+          "deep"
+        ],
+        [
+          27,
+          12,
+          15,
+          "random"
+        ],
+        [
+          28,
+          10,
+          15,
+          "binary"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          "random"
+        ],
+        [
+          42,
+          20000,
+          20000,
+          "binary"
+        ],
+        [
+          43,
+          20000,
+          20000,
+          "deep"
+        ],
+        [
+          44,
+          20000,
+          20000,
+          "star"
+        ],
+        [
+          45,
+          19999,
+          20000,
+          "random"
+        ],
+        [
+          46,
+          16385,
+          20000,
+          "binary"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          52,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          53,
+          20000,
+          20000,
+          "comb"
+        ],
+        [
+          54,
+          20000,
+          20000,
+          "comb"
+        ],
+        [
+          55,
+          16384,
+          20000,
+          "path"
+        ],
+        [
+          56,
+          19999,
+          20000,
+          "comb"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the two poles that are farthest apart in the group. What happens if you switch off some other meter?",
+    "Only switching off one of those two can help. So there are just two groups to measure: `l..r` without the one, or without the other.",
+    "The farthest pair of a union of two groups is among the four end poles of their farthest pairs. Store these pairs for ranges of pole numbers, and find distances with fast lowest common ancestors."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · k³ · n), k is the group size",
+      "space": "O(n)",
+      "summary": "Try switching off every meter, and measure every pair of the remaining ones by walking up the tree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q)",
+      "space": "O(n log n)",
+      "summary": "Keep the farthest pair of every power-of-two range of poles; only an end of the group's farthest pair is worth switching off, so combine a few stored pairs twice per test."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "switch-off-one-meter-reach-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The four tests give 5, 1, 0 and 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "l",
+          "r",
+          "a",
+          "b",
+          "answers"
+        ],
+        "steps": {
+          "test": {
+            "caption": "Meters {l} to {r}: the farthest pair is {a} and {b}. Try switching off each of the two.",
+            "focus": {
+              "layer": "vars",
+              "at": "'b'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, one spread for each test."
+        },
+        "view": [
+          {
+            "id": "tree1",
+            "layer": "tree",
+            "label": "the poles and lines",
+            "value": "parent[2:]",
+            "from": "parents"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "r",
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you keep the farthest pair of a set of tree nodes over ranges, and remove one node?",
+    "back": "The farthest pair of A union B is among the 4 ends of the pairs of A and B (and the pairs themselves). Removing a node helps only if it is an end of the pair, so test just two removals."
+  },
+  "related": [
+    "whistle-relay-from-many-towers",
+    "three-sisters-least-travel-house"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek meter band karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n - 1` integers `parent[2], ..., parent[n]` hain. Agli `q` lines me se har ek me do integers `l r` hain.",
+      "output_format": "`q` lines print karo: har test ka sabse chhota spread.",
+      "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 2·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ l < r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Group me do meters hon to ek chalu rehta hai aur spread 0 hota hai."
+      },
+      "hints": [
+        "Group ke do sabse door wale poles dekho. Agar koi teesra meter band karo to kya hoga?",
+        "Sirf unhi do me se ek ko band karne se fayda ho sakta hai. To bas do groups naapne hain: `l..r` pehle ke bina, ya doosre ke bina.",
+        "Do groups ke union ka sabse door wala pair unke pairs ke chaar end poles me hi hota hai. Pole numbers ke ranges ke liye ye pairs rakho, aur distance tez lowest common ancestor se nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har meter band karke dekho, aur bache hue har pair ki distance tree par upar chalkar naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har power-of-two range ka sabse door wala pair rakho; band karne layak sirf group ke farthest pair ka ek end hai, to har test me do baar kuch stored pairs jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tree pole 1 se do chains hai: `1-2-3-4` aur `1-5-6-7`. Pehle test me sabse door 4 aur 7 hain (distance 6); kisi ek ko band karne par 5 bachta hai. Teesre test me sirf ek meter chalu rehta hai."
+            },
+            {
+              "explanation": "Poles 2, 3 aur 4 sab ek doosre se 2 lines door hain, to ek band karne par bhi 2 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "switch-off-one-meter-reach-run",
+          "alt": "Pehla sample. Chaar tests ke jawab 5, 1, 0 aur 4 hain.",
+          "data": {
+            "steps": {
+              "test": {
+                "caption": "Meters {l} se {r}: sabse door pair {a} aur {b}. Dono ko ek-ek band karke dekho."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, har test ka ek spread."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ranges par tree nodes ke set ka sabse door pair kaise rakhoge, aur ek node hataoge?",
+        "back": "A aur B ke union ka farthest pair unke pairs ke 4 ends me (ya khud un pairs me) hota hai. Node hatane se fayda tabhi hai jab wo pair ka end ho, to sirf do removal check karo."
+      }
+    }
+  }
+}
