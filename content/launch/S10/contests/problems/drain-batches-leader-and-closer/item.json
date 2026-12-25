@@ -1,0 +1,699 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "drain-batches-leader-and-closer",
+  "version": 1,
+  "title": "Drain plans with a lead and a closer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "dp-optimisation",
+      "stacks"
+    ],
+    "patterns": [
+      "monotonic-stack",
+      "prefix-sum-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a server team draining a rack row in batches, with our own rules and tests; counting cuts with a monotonic stack and prefix sums is a classic technique.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `L` and `K`. The second line has `n` integers `m[1], ..., m[n]`.",
+  "output_format": "Print one integer: the number of ways, modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ L ≤ K ≤ n`\n- `1 ≤ m[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the row cannot be cut into safe batches, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-is-fine.py"
+      },
+      "expect": "WA",
+      "why": "Lets another server of the batch have the same memory as the first one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closer-may-tie.py"
+      },
+      "expect": "WA",
+      "why": "Lets another server of the batch have the same memory as the last one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-lower-size.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a batch needs at least L servers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-closer.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the first server of a batch and ignores the rule for the last one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Walks back over every start of the last batch, which is quadratic when batches can be long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1 4\n5 3 4 2\n",
+          "expected": "5\n",
+          "explanation": "The five plans are `5|3|4|2`, `5 3|4|2`, `5|3|4 2`, `5 3|4 2` and `5 3 4 2`."
+        },
+        {
+          "input": "5 2 3\n9 7 5 6 1\n",
+          "expected": "1\n",
+          "explanation": "Batches need 2 or 3 servers. Only `9 7 5|6 1` works. In `9 7|5 6 1` the first server of the second batch is not the largest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n5\n",
+          "note": "one server"
+        },
+        {
+          "input": "2 2 2\n1 2\n",
+          "note": "two rising servers cannot share a batch and may not stand alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2\n1000000000 999999999\n",
+          "note": "largest memories, a falling pair"
+        },
+        {
+          "input": "2 1 2\n1000000000 1000000000\n",
+          "note": "equal pair"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5 5\n9 4 6 5 1\n",
+          "note": "L equals K equals n and it works"
+        },
+        {
+          "input": "4 4 4\n9 3 9 1\n",
+          "note": "the first server is tied later in the row"
+        },
+        {
+          "input": "4 4 4\n9 1 3 1\n",
+          "note": "the last server is tied earlier"
+        },
+        {
+          "input": "9 3 3\n8 5 2 9 9 1 7 6 5\n",
+          "note": "exact size three"
+        },
+        {
+          "input": "6 1 6\n1 2 3 4 5 6\n",
+          "note": "rising row, only single servers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2 5\n1 2 3 4 5\n",
+          "note": "no way at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "random"
+        ],
+        [
+          2,
+          9,
+          "random"
+        ],
+        [
+          3,
+          10,
+          "two"
+        ],
+        [
+          4,
+          10,
+          "equal"
+        ],
+        [
+          5,
+          9,
+          "down"
+        ],
+        [
+          6,
+          8,
+          "up"
+        ],
+        [
+          7,
+          12,
+          "saw"
+        ],
+        [
+          8,
+          14,
+          "saw"
+        ],
+        [
+          9,
+          11,
+          "two"
+        ],
+        [
+          10,
+          12,
+          "random"
+        ],
+        [
+          11,
+          7,
+          "random"
+        ],
+        [
+          12,
+          15,
+          "noisy"
+        ],
+        [
+          13,
+          13,
+          "noisy"
+        ],
+        [
+          14,
+          16,
+          "saw"
+        ],
+        [
+          15,
+          10,
+          "down"
+        ],
+        [
+          16,
+          12,
+          "half"
+        ],
+        [
+          17,
+          9,
+          "longdown"
+        ],
+        [
+          18,
+          6,
+          "two"
+        ],
+        [
+          19,
+          5,
+          "random"
+        ],
+        [
+          20,
+          18,
+          "saw"
+        ],
+        [
+          21,
+          20,
+          "random"
+        ],
+        [
+          22,
+          20,
+          "noisy"
+        ],
+        [
+          23,
+          4,
+          "two"
+        ],
+        [
+          24,
+          3,
+          "random"
+        ],
+        [
+          25,
+          17,
+          "saw"
+        ],
+        [
+          26,
+          19,
+          "two"
+        ],
+        [
+          27,
+          22,
+          "saw"
+        ],
+        [
+          28,
+          25,
+          "noisy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "random"
+        ],
+        [
+          42,
+          80000,
+          "big"
+        ],
+        [
+          43,
+          80000,
+          "saw"
+        ],
+        [
+          44,
+          80000,
+          "noisy"
+        ],
+        [
+          45,
+          80000,
+          "two"
+        ],
+        [
+          46,
+          100000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          85000,
+          "longdown"
+        ],
+        [
+          52,
+          85000,
+          "half"
+        ],
+        [
+          53,
+          80000,
+          "longdown"
+        ],
+        [
+          54,
+          85000,
+          "down"
+        ],
+        [
+          55,
+          85000,
+          "noisy"
+        ],
+        [
+          56,
+          100000,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let f(i) be the number of ways for the first i servers. The last batch starts at some server l. Which l are allowed for a fixed i?",
+    "\"First is the largest\" means l survives on a stack of falling values. \"Last is the smallest\" means l is after the nearest earlier value that is not bigger than m[i].",
+    "Keep running sums of f(l - 1) along the stack, and find the allowed part of the stack with two binary searches."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · K · K)",
+      "space": "O(n)",
+      "summary": "For every end, try every start of the last batch and check the three rules by looking at all its servers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "A stack of falling values holds every possible first server; the nearest earlier value not above the current one cuts off starts that are too old. Running sums on the stack give the total of a range."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "drain-batches-leader-and-close-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The counts for the prefixes are 1, 2, 2 and 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "m",
+          "end",
+          "tall",
+          "total",
+          "ways",
+          "left",
+          "right"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Batch ends at server {end}: the allowed starts on the stack give {ways[end]} ways.",
+            "focus": {
+              "layer": "ways",
+              "at": "end"
+            }
+          },
+          "none": {
+            "caption": "No start is allowed for a batch ending at server {end}.",
+            "focus": {
+              "layer": "ways",
+              "at": "end"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of plans for the whole row."
+        },
+        "view": [
+          {
+            "id": "m",
+            "layer": "array",
+            "label": "memory of each server",
+            "value": "m"
+          },
+          {
+            "id": "tall",
+            "layer": "stack",
+            "label": "possible first servers",
+            "value": "tall"
+          },
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "ways for each prefix",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "end",
+              "left",
+              "right"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count cuts where each block's first item is the strict maximum and last item the strict minimum.",
+    "back": "A decreasing stack holds the valid starts; the previous not-larger value bounds them from the left. Prefix sums of dp on the stack plus binary search: O(n log n)."
+  },
+  "related": [
+    "longest-shelf-of-pots-with-least-glaze",
+    "best-and-pair",
+    "raise-the-railing-keeping-fixed-posts",
+    "set-bits-up-to-n"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lead aur closer wale drain plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `L` aur `K` hain. Doosri line me `n` integers `m[1], ..., m[n]` hain.",
+      "output_format": "Ek integer print karo: tareekon ki ginti, modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ L ≤ K ≤ n`\n- `1 ≤ m[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jab row safe batches me kat hi nahi sakti, to 0 print karo."
+      },
+      "hints": [
+        "f(i) ko pehle i servers ke tareeke maano. Aakhri batch kisi server l se shuru hota hai. Ek tay i ke liye kaunse l chal sakte hain?",
+        "\"Pehla sabse bada\" ka matlab l girti values wale stack par bacha hai. \"Aakhri sabse chhota\" ka matlab l us sabse nazdeeki pichli value ke baad hai jo m[i] se badi nahi.",
+        "Stack ke saath f(l - 1) ke running sums rakho, aur stack ka allowed hissa do binary search se nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har end ke liye aakhri batch ka har start aazmao aur saare servers dekhkar teeno niyam check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Girti values ka stack har mumkin pehla server rakhta hai; current se badi na hone wali nazdeeki pichli value bahut purane start kaat deti hai. Stack par running sums se range ka total milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanch plan hain `5|3|4|2`, `5 3|4|2`, `5|3|4 2`, `5 3|4 2` aur `5 3 4 2`."
+            },
+            {
+              "explanation": "Batch me 2 ya 3 servers chahiye. Sirf `9 7 5|6 1` chalta hai. `9 7|5 6 1` me doosre batch ka pehla server sabse bada nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "drain-batches-leader-and-close-run",
+          "alt": "Pehla sample. Prefixes ki ginti 1, 2, 2 aur 5 hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Batch server {end} par khatam: stack ke allowed start {ways[end]} tareeke dete hain."
+              },
+              "none": {
+                "caption": "Server {end} par khatam hone wale batch ka koi start allowed nahi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori row ke plans ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise cuts gino jahan har block ka pehla item strict maximum aur aakhri strict minimum ho.",
+        "back": "Ghatta stack valid starts rakhta hai; pichli badi-na-ho value left se seema deti hai. Stack par dp ke prefix sums aur binary search: O(n log n)."
+      }
+    }
+  }
+}
