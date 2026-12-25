@@ -1,0 +1,191 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-manifest-mismatch",
+  "version": 1,
+  "title": "Where the two passenger lists disagree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "set-operations"
+    ],
+    "patterns": [
+      "except",
+      "two-way-difference"
+    ],
+    "extra": [
+      "null-handling",
+      "duplicates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 201
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Before a group flight, a travel agency compares its own passenger list with the list sent by the airline.\n\n**Tables** (both have the same columns, and neither has a primary key)\n\n`agency_list` and `airline_list`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_ref` | TEXT, not null | Booking code; one group booking covers many seats |\n| `seat` | TEXT | Seat label such as `12A`; **NULL when no seat is assigned yet** |\n\nAn **entry** is the pair (`booking_ref`, `seat`). The same entry can be typed more than once in a list. Repeats do not matter.\n\nTwo entries are the same when both `booking_ref` and `seat` match, and a NULL seat matches a NULL seat.\n\n**Task:** return every entry that is in one list but not in the other. Return the columns `source`, `booking_ref`, `seat`, where `source` is `'agency_only'` or `'airline_only'`. Each entry appears once. Sort by `booking_ref`, then `seat` (NULL first), then `source`, all ascending. If the lists agree, return no rows.",
+  "schema_sql": "CREATE TABLE agency_list (\n  booking_ref TEXT NOT NULL,\n  seat TEXT\n);\nCREATE TABLE airline_list (\n  booking_ref TEXT NOT NULL,\n  seat TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO agency_list VALUES ('GT101','1A'),('GT101','1B'),('KD205','4C'),('MN330','7F');\nINSERT INTO airline_list VALUES ('GT101','1A'),('GT101','1B'),('KD205','4C'),('PQ410','9D');",
+      "expected": "agency_only\tMN330\t7F\nairline_only\tPQ410\t9D\n",
+      "explanation": "MN330 seat 7F is only in the agency list and PQ410 seat 9D is only in the airline list. The other 3 entries match."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "airline-missing",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO agency_list VALUES ('AB1','2A'),('AB1','2B');"
+    },
+    {
+      "id": "lists-agree",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO agency_list VALUES ('CD2','3A'),('EF3','3B');\nINSERT INTO airline_list VALUES ('EF3','3B'),('CD2','3A');"
+    },
+    {
+      "id": "seat-changed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO agency_list VALUES ('GH4','5A'),('GH4','5B'),('IJ5','6A');\nINSERT INTO airline_list VALUES ('GH4','5A'),('GH4','5C'),('IJ5','6A');"
+    },
+    {
+      "id": "unassigned",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO agency_list VALUES ('KL6',NULL),('KL6','8A'),('MN7',NULL),('OP8','9A');\nINSERT INTO airline_list VALUES ('KL6',NULL),('KL6','8A'),('MN7','10C'),('OP8',NULL);"
+    },
+    {
+      "id": "typed-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO agency_list VALUES ('QR9','1C'),('QR9','1C'),('ST1','2C'),('UV2','3C'),('UV2','3C');\nINSERT INTO airline_list VALUES ('ST1','2C'),('ST1','2C'),('UV2','3C'),('WX3','4D'),('WX3','4D');"
+    },
+    {
+      "id": "same-seat-two-refs",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO agency_list VALUES ('AA1','12A'),('BB2','12B'),('CC3',NULL);\nINSERT INTO airline_list VALUES ('BB2','12A'),('AA1','12B'),('CC3','12C');"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 40"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-group.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-count-once.sql"
+      },
+      "why": "Counting 1 row breaks when one list repeats an entry that the other does not have."
+    },
+    {
+      "src": {
+        "$file": "wrong-equals-null.sql"
+      },
+      "why": "NULL = NULL is not true, so two unassigned seats never match."
+    },
+    {
+      "src": {
+        "$file": "wrong-ref-only.sql"
+      },
+      "why": "Compares only the booking code, so a different seat in the same group is missed."
+    }
+  ],
+  "starter": "-- source, booking_ref, seat of entries found in only one list.\n-- Sorted by booking_ref, seat, source.\nSELECT 'agency_only' AS source, booking_ref, seat\nFROM agency_list\nORDER BY booking_ref, seat, source;",
+  "hints": [
+    "`EXCEPT` gives rows of the first query that are not in the second. You need it in both directions.",
+    "`EXCEPT` treats two NULLs as equal and removes repeated rows, which is just what this task asks.",
+    "Put each `EXCEPT` inside its own subquery in `FROM`, add the `source` label outside, and join the two parts with `UNION ALL`."
+  ],
+  "approaches": [
+    {
+      "name": "Two EXCEPTs",
+      "summary": "Subtract each list from the other and stack the labelled results."
+    },
+    {
+      "name": "Stack and group",
+      "summary": "Put both lists together with a side tag and keep groups seen on only one side."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do passenger lists kahan alag hain",
+      "stem": "Group flight se pehle ek travel agency apni passenger list ko airline ki bheji list se compare karti hai.\n\n**Tables** (dono me same columns hain, aur kisi me primary key nahi)\n\n`agency_list` aur `airline_list`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_ref` | TEXT, not null | Booking code; ek group booking me kai seats hoti hain |\n| `seat` | TEXT | Seat label jaise `12A`; **seat assign na ho to NULL** |\n\nEk **entry** matlab pair (`booking_ref`, `seat`). Ek hi entry kisi list me ek se zyada baar type ho sakti hai. Repeat se fark nahi padta.\n\nDo entries same tab hain jab `booking_ref` aur `seat` dono match karein, aur NULL seat, NULL seat se match karti hai.\n\n**Task:** har wo entry do jo ek list me hai par dusri me nahi. Columns `source`, `booking_ref`, `seat` do, jahan `source` ya to `'agency_only'` hai ya `'airline_only'`. Har entry ek baar aaye. Pehle `booking_ref`, phir `seat` (NULL pehle), phir `source`, sab ascending sort karo. Lists same hon to koi row nahi.",
+      "hints": [
+        "`EXCEPT` pehli query ki wo rows deta hai jo dusri me nahi hain. Tumhe ise dono direction me chahiye.",
+        "`EXCEPT` do NULL ko barabar maanta hai aur repeat rows hata deta hai, aur is task ko yahi chahiye.",
+        "Har `EXCEPT` ko `FROM` me apni subquery ke andar rakho, `source` label bahar lagao, aur dono hisson ko `UNION ALL` se jodo."
+      ],
+      "approaches": [
+        {
+          "name": "Two EXCEPTs",
+          "summary": "Har list me se dusri ghatao aur label lage results ko ek ke neeche ek rakho."
+        },
+        {
+          "name": "Stack and group",
+          "summary": "Dono lists ko side tag ke saath jodo aur sirf ek side wale groups rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-courier-undelivered-parcels",
+  "version": 1,
+  "title": "Chase list: parcels with no delivery scan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins"
+    ],
+    "patterns": [
+      "anti-join"
+    ],
+    "extra": [
+      "on-vs-where",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own delivery company story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A delivery company wants to chase every parcel that is **not yet delivered**. Each time a parcel's label is scanned, a row is written.\n\n**Tables**\n\n`parcels`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `city` | TEXT, not null | Destination city |\n| `booked_on` | TEXT, not null | ISO date |\n| `is_cancelled` | INTEGER, not null | 1 if the sender cancelled it, else 0 |\n\n`scans`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `scan_id` | INTEGER, primary key | |\n| `parcel_id` | INTEGER | **NULL** if the label could not be read |\n| `scan_type` | TEXT, not null | `'pickup'`, `'failed'` or `'delivered'` |\n| `received_by` | TEXT | Who took the parcel; NULL on other scans, and **also NULL on some delivered scans** |\n\n**Task:** list every parcel that is not cancelled and has **no** scan of type `'delivered'`. A parcel with no scans at all belongs in the list. A scan with NULL `parcel_id` belongs to no parcel. Return `parcel_id`, `city`, `booked_on`, each parcel once. Sort by `booked_on`, then `parcel_id`, both ascending.",
+  "schema_sql": "CREATE TABLE parcels (\n  parcel_id INTEGER PRIMARY KEY,\n  city TEXT NOT NULL,\n  booked_on TEXT NOT NULL,\n  is_cancelled INTEGER NOT NULL\n);\nCREATE TABLE scans (\n  scan_id INTEGER PRIMARY KEY,\n  parcel_id INTEGER REFERENCES parcels(parcel_id),\n  scan_type TEXT NOT NULL,\n  received_by TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'Jaipur', '2026-10-01', 0), (2, 'Ajmer', '2026-10-02', 0), (3, 'Kota', '2026-10-03', 0), (4, 'Jaipur', '2026-10-01', 1);\nINSERT INTO scans VALUES (1, 1, 'delivered', 'self'), (2, 2, 'failed', NULL);",
+      "expected": "2\tAjmer\t2026-10-02\n3\tKota\t2026-10-03\n",
+      "explanation": "Parcel 1 was delivered. Parcel 2 has only a failed scan and parcel 3 has no scan, so both are listed. Parcel 4 is cancelled."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unreadable-and-unsigned",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'Kota', '2026-10-05', 0), (2, 'Kota', '2026-10-05', 0), (3, 'Ajmer', '2026-10-06', 0);\nINSERT INTO scans VALUES (1, 1, 'delivered', NULL), (2, NULL, 'delivered', 'guard'), (3, 2, 'pickup', NULL);"
+    },
+    {
+      "id": "same-booking-date",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO parcels VALUES (9, 'Ajmer', '2026-10-07', 0), (2, 'Kota', '2026-10-07', 0), (5, 'Jaipur', '2026-10-07', 0), (7, 'Jaipur', '2026-10-06', 0);"
+    },
+    {
+      "id": "many-scans-per-parcel",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'Jaipur', '2026-10-08', 0), (2, 'Jaipur', '2026-10-08', 0);\nINSERT INTO scans VALUES (1, 1, 'pickup', NULL), (2, 1, 'failed', NULL), (3, 1, 'failed', NULL), (4, 1, 'delivered', 'neighbour'), (5, 2, 'pickup', NULL), (6, 2, 'failed', NULL), (7, 2, 'failed', NULL);"
+    },
+    {
+      "id": "all-delivered",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'Udaipur', '2026-10-09', 0), (2, 'Udaipur', '2026-10-10', 0);\nINSERT INTO scans VALUES (1, 1, 'delivered', 'self'), (2, 2, 'delivered', 'self');"
+    },
+    {
+      "id": "cancelled-and-pickups",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parcels VALUES (1, 'Kota', '2026-12-31', 0), (2, 'Kota', '2027-01-01', 0), (3, 'Ajmer', '2026-12-31', 1), (4, 'Ajmer', '2027-01-01', 1);\nINSERT INTO scans VALUES (1, 1, 'pickup', NULL), (2, 4, 'delivered', 'self'), (3, 2, 'pickup', NULL);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "102 500 0"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "1021 2500 1"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-not-in.sql"
+      },
+      "why": "One delivered scan with a NULL parcel_id makes NOT IN unknown for every parcel, so the list comes back empty."
+    },
+    {
+      "src": {
+        "$file": "wrong-tests-receiver.sql"
+      },
+      "why": "received_by can be NULL on a real delivery, so delivered parcels look undelivered."
+    },
+    {
+      "src": {
+        "$file": "wrong-filter-after-join.sql"
+      },
+      "why": "A delivered parcel also has pickup or failed rows, which pass the filter, so it is still listed."
+    }
+  ],
+  "starter": "-- parcel_id, city, booked_on of parcels still to be delivered.\nSELECT parcel_id, city, booked_on\nFROM parcels;",
+  "hints": [
+    "You need parcels that have no matching row of one particular kind. Which join keeps unmatched parcels?",
+    "Put `scan_type = 'delivered'` in `ON`, so that only delivery scans can match.",
+    "Keep rows where `s.scan_id IS NULL` and `is_cancelled = 0`, then order by `booked_on, parcel_id`."
+  ],
+  "approaches": [
+    {
+      "name": "LEFT JOIN + IS NULL",
+      "summary": "Join only delivered scans and keep the parcels whose joined scan_id is NULL."
+    },
+    {
+      "name": "NOT EXISTS",
+      "summary": "Keep a parcel when no delivered scan exists for it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chase list: bina delivery scan wale parcel",
+      "stem": "Ek delivery company har us parcel ke peeche lagna chahti hai jo **abhi tak deliver nahi hua**. Jab bhi parcel ka label scan hota hai, ek row likhi jaati hai.\n\n**Tables**\n\n`parcels`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `city` | TEXT, not null | Destination city |\n| `booked_on` | TEXT, not null | ISO date |\n| `is_cancelled` | INTEGER, not null | Sender ne cancel kiya to 1, warna 0 |\n\n`scans`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `scan_id` | INTEGER, primary key | |\n| `parcel_id` | INTEGER | **NULL** agar label padha nahi gaya |\n| `scan_type` | TEXT, not null | `'pickup'`, `'failed'` ya `'delivered'` |\n| `received_by` | TEXT | Parcel kisne liya; baaki scans par NULL, aur **kuch delivered scans par bhi NULL** |\n\n**Task:** har woh parcel list karo jo cancel nahi hua aur jiska `'delivered'` type ka **koi** scan nahi hai. Jis parcel ka ek bhi scan nahi, woh bhi list mein aata hai. NULL `parcel_id` wala scan kisi parcel ka nahi hai. `parcel_id`, `city`, `booked_on` return karo, har parcel ek baar. `booked_on`, phir `parcel_id`, dono ascending mein sort karo.",
+      "hints": [
+        "Aapko woh parcels chahiye jinki ek khaas type ki koi matching row nahi hai. Kaunsa join unmatched parcels rakhta hai?",
+        "`scan_type = 'delivered'` ko `ON` mein rakho, taaki sirf delivery scans match kar sakein.",
+        "Woh rows rakho jahan `s.scan_id IS NULL` aur `is_cancelled = 0`, phir `booked_on, parcel_id` se order karo."
+      ],
+      "approaches": [
+        {
+          "name": "LEFT JOIN + IS NULL",
+          "summary": "Sirf delivered scans join karo aur woh parcels rakho jinka joined scan_id NULL hai."
+        },
+        {
+          "name": "NOT EXISTS",
+          "summary": "Parcel tab rakho jab uska koi delivered scan maujood na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

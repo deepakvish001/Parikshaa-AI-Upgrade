@@ -1,0 +1,191 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-supplier-balances",
+  "version": 1,
+  "title": "Supplier balances from 3 registers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "set-operations",
+      "grouping"
+    ],
+    "patterns": [
+      "union-all-ledger"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 202
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A bearing factory keeps 3 separate registers for its suppliers. The accounts team wants one line for **every supplier**: how much was billed, how much was paid and what is still to pay.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n\n`material_bills` (bills for raw material)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `billed_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees; a credit note is a negative amount |\n\n`job_work_bills` (bills for machining done outside)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `job_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `billed_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER | Rupees; **NULL while the rate is not fixed** |\n\n`payments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `paid_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees |\n\n**Task:** return `supplier_id`, `name`, `billed`, `paid` and `balance`.\n\n- `billed` is the total of all material bills and all job work bills. Every bill counts, even when 2 bills have the same amount and date. A NULL amount adds nothing.\n- `paid` is the total of all payments. Every payment counts.\n- `balance` is `billed - paid`. It is negative when the factory paid in advance.\n- A supplier with no rows gets 0 in all 3 columns.\n\nSort by `balance` from high to low, then by `supplier_id` ascending. With no suppliers, return no rows.",
+  "schema_sql": "CREATE TABLE suppliers (supplier_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE material_bills (bill_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, billed_on TEXT NOT NULL, amount INTEGER NOT NULL);\nCREATE TABLE job_work_bills (job_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, billed_on TEXT NOT NULL, amount INTEGER);\nCREATE TABLE payments (payment_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, paid_on TEXT NOT NULL, amount INTEGER NOT NULL);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO suppliers VALUES (1, 'Anand Steel'), (2, 'Bharat Castings'), (3, 'Chetan Tools');\nINSERT INTO material_bills VALUES (1, 1, '2028-01-05', 5000), (2, 1, '2028-01-19', 4000), (3, 2, '2028-01-08', 8000);\nINSERT INTO job_work_bills VALUES (1, 2, '2028-01-22', 1200), (2, 3, '2028-01-25', NULL);\nINSERT INTO payments VALUES (1, 2, '2028-02-01', 3000), (2, 3, '2028-02-02', 2000);",
+      "expected": "1\tAnand Steel\t9000\t0\t9000\n2\tBharat Castings\t9200\t3000\t6200\n3\tChetan Tools\t0\t2000\t-2000\n",
+      "explanation": "Anand Steel has 2 material bills (9000) and no payment. Bharat Castings is billed 8000 + 1200 and paid 3000, so 6200 is left. Chetan Tools has a job with no rate yet and an advance of 2000, so its balance is -2000."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unpriced-jobs",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Disha Forge'),(2,'Eklavya Paints');\nINSERT INTO job_work_bills VALUES (1,1,'2028-03-01',NULL),(2,1,'2028-03-02',NULL),(3,2,'2028-03-03',700),(4,2,'2028-03-04',NULL);"
+    },
+    {
+      "id": "equal-balances",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO suppliers VALUES (9,'Falak Wires'),(4,'Falak Wires'),(6,'Girnar Seals');\nINSERT INTO material_bills VALUES (1,9,'2028-02-28',900),(2,4,'2028-02-29',900),(3,6,'2028-03-01',900);"
+    },
+    {
+      "id": "repeated-bills",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Harsh Alloys'),(2,'Indu Fasteners');\nINSERT INTO material_bills VALUES (1,1,'2028-02-29',2500),(2,1,'2028-02-29',2500),(3,2,'2028-02-29',600);\nINSERT INTO job_work_bills VALUES (1,2,'2028-02-29',600);\nINSERT INTO payments VALUES (1,1,'2028-02-29',1000),(2,1,'2028-02-29',1000),(3,2,'2028-03-01',100);"
+    },
+    {
+      "id": "no-entries",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Jyoti Rubber'),(2,'Kiran Lubes');"
+    },
+    {
+      "id": "credit-notes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Lotus Gauges'),(2,'Mohan Dies'),(3,'Neel Packaging');\nINSERT INTO material_bills VALUES (1,1,'2028-01-31',3000),(2,1,'2028-02-01',-3000),(3,2,'2028-02-01',-450);\nINSERT INTO payments VALUES (1,2,'2028-02-03',0);"
+    },
+    {
+      "id": "many-of-each",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Om Grinders'),(2,'Prerna Chains');\nINSERT INTO material_bills VALUES (1,1,'2028-01-03',100),(2,1,'2028-01-04',200),(3,1,'2028-01-05',300);\nINSERT INTO job_work_bills VALUES (1,1,'2028-01-06',40),(2,1,'2028-01-07',50);\nINSERT INTO payments VALUES (1,1,'2028-01-08',70),(2,1,'2028-01-09',80);"
+    },
+    {
+      "id": "big-mixed",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 60 700"
+      }
+    },
+    {
+      "id": "big-repeats",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 25 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-subqueries.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-union.sql"
+      },
+      "why": "UNION removes repeated rows, so two bills or two payments of the same amount from one supplier are counted once."
+    },
+    {
+      "src": {
+        "$file": "wrong-join-all.sql"
+      },
+      "why": "Joining the three registers at once multiplies the rows: with 2 material bills and 2 payments, every amount is added twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "An inner join drops every supplier who has no bill and no payment."
+    }
+  ],
+  "starter": "-- supplier_id, name, billed, paid, balance for every supplier.\nSELECT supplier_id, name, 0 AS billed, 0 AS paid, 0 AS balance\nFROM suppliers;",
+  "hints": [
+    "The registers do not match row by row. Can you put their rows one under the other instead of side by side?",
+    "Give each stacked row a `billed` and a `paid` value. What happens to two identical rows under `UNION`?",
+    "Stack the 3 registers with `UNION ALL`, `LEFT JOIN` the result to `suppliers`, then `SUM` with `COALESCE`."
+  ],
+  "approaches": [
+    {
+      "name": "Stack with UNION ALL",
+      "summary": "Turn the 3 registers into one list of billed and paid values, join it to the suppliers and add up."
+    },
+    {
+      "name": "One subquery per register",
+      "summary": "For each supplier, total every register on its own, so no rows can multiply."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "3 registers se supplier ka balance",
+      "stem": "Ek bearing factory apne suppliers ke liye 3 alag registers rakhti hai. Accounts team ko **har supplier** ki ek line chahiye: kitna bill hua, kitna pay hua aur kitna abhi dena baaki hai.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n\n`material_bills` (raw material ke bills)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bill_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `billed_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees; credit note negative amount hota hai |\n\n`job_work_bills` (bahar karayi gayi machining ke bills)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `job_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `billed_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER | Rupees; **jab tak rate fix nahi, tab tak NULL** |\n\n`payments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `paid_on` | TEXT, not null | ISO date |\n| `amount` | INTEGER, not null | Rupees |\n\n**Kaam:** `supplier_id`, `name`, `billed`, `paid` aur `balance` return karo.\n\n- `billed` saare material bills aur saare job work bills ka total hai. Har bill ginna hai, chahe 2 bills ka amount aur date same ho. NULL amount kuch nahi jodta.\n- `paid` saare payments ka total hai. Har payment ginna hai.\n- `balance` matlab `billed - paid`. Factory ne advance diya ho to ye negative hota hai.\n- Jis supplier ki koi row nahi, use sabhi 3 columns mein 0 milta hai.\n\n`balance` ko zyada se kam sort karo, phir `supplier_id` ko ascending. Koi supplier na ho to koi row mat do.",
+      "hints": [
+        "Registers row by row match nahi karte. Kya tum unki rows ko aas paas ke bajaye ek ke neeche ek rakh sakte ho?",
+        "Har stack ki hui row ko ek `billed` aur ek `paid` value do. `UNION` mein do bilkul same rows ka kya hota hai?",
+        "3 registers ko `UNION ALL` se stack karo, result ko `suppliers` se `LEFT JOIN` karo, phir `COALESCE` ke saath `SUM` lo."
+      ],
+      "approaches": [
+        {
+          "name": "Stack with UNION ALL",
+          "summary": "3 registers ko billed aur paid values ki ek list banao, suppliers se join karo aur jodo."
+        },
+        {
+          "name": "One subquery per register",
+          "summary": "Har supplier ke liye har register ka total alag nikalo, taaki rows multiply na ho sakein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

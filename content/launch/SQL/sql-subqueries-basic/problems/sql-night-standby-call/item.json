@@ -1,0 +1,196 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-night-standby-call",
+  "version": 1,
+  "title": "Night standby: whom can the matron call?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "scalar-subquery",
+      "in-subquery"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A hospital needs standby nurses for the night of 31 December (`'2026-12-31'`). The matron will phone those who are qualified, free and lightly loaded this week.\n\n**Tables**\n\n`nurses`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `nurse_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n| `hours_this_week` | INTEGER, not null | Hours worked so far this week |\n\n`certificates`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `cert_id` | INTEGER, primary key | |\n| `nurse_id` | INTEGER, not null | The nurse |\n| `course` | TEXT, not null | Course name, such as `'ACLS'` or `'BLS'` |\n| `valid_till` | TEXT, not null | ISO date; the certificate is still valid on that day |\n\n`leaves`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `leave_id` | INTEGER, primary key | |\n| `nurse_id` | INTEGER | **Can be NULL**: a row written for agency staff, who have no nurse id |\n| `leave_date` | TEXT, not null | ISO date, 1 row for 1 day |\n| `status` | TEXT, not null | `'approved'` or `'rejected'` |\n\n**Task:** return the nurses for whom all 3 are true:\n\n1. they hold at least 1 `'ACLS'` certificate with `valid_till >= '2026-12-31'`;\n2. they have no `'approved'` leave on `'2026-12-31'`;\n3. their `hours_this_week` is strictly below the average of **all** nurses (every row of `nurses`).\n\nColumns: `nurse_id`, `name`, `hours_this_week`. Each nurse appears at most 1 time. Sort by `hours_this_week` ascending, then `nurse_id` ascending. If no nurse fits, return no rows.",
+  "schema_sql": "CREATE TABLE nurses (\n  nurse_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  hours_this_week INTEGER NOT NULL\n);\nCREATE TABLE certificates (\n  cert_id INTEGER PRIMARY KEY,\n  nurse_id INTEGER NOT NULL REFERENCES nurses(nurse_id),\n  course TEXT NOT NULL,\n  valid_till TEXT NOT NULL\n);\nCREATE TABLE leaves (\n  leave_id INTEGER PRIMARY KEY,\n  nurse_id INTEGER,\n  leave_date TEXT NOT NULL,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO nurses VALUES (1, 'Anita', 30), (2, 'Bobby', 36), (3, 'Celine', 44), (4, 'Divya', 50);\nINSERT INTO certificates VALUES (1, 1, 'ACLS', '2027-03-31'), (2, 2, 'ACLS', '2027-01-15'), (3, 3, 'ACLS', '2027-06-30'), (4, 4, 'BLS', '2027-06-30');\nINSERT INTO leaves VALUES (1, 2, '2026-12-31', 'approved'), (2, 1, '2026-12-31', 'rejected');",
+      "expected": "1\tAnita\t30\n",
+      "explanation": "The average is 40 hours. Anita (30) has ACLS and her leave was rejected, so she can be called. Bobby is on approved leave, Celine has 44 hours, and Divya has no ACLS certificate."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "agency-leave-row",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO nurses VALUES (1, 'Esha', 20), (2, 'Farah', 28), (3, 'Gopal', 48);\nINSERT INTO certificates VALUES (1, 1, 'ACLS', '2027-02-01'), (2, 2, 'ACLS', '2027-02-01'), (3, 3, 'ACLS', '2027-02-01');\nINSERT INTO leaves VALUES (1, NULL, '2026-12-31', 'approved'), (2, 2, '2026-12-31', 'approved');"
+    },
+    {
+      "id": "same-hours",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO nurses VALUES (9, 'Hari', 24), (4, 'Hari', 24), (7, 'Indu', 24), (2, 'Jaya', 60);\nINSERT INTO certificates VALUES (1, 9, 'ACLS', '2027-02-01'), (2, 4, 'ACLS', '2027-02-01'), (3, 7, 'ACLS', '2027-02-01'), (4, 2, 'ACLS', '2027-02-01');"
+    },
+    {
+      "id": "renewed-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO nurses VALUES (1, 'Kiran', 22), (2, 'Lata', 26), (3, 'Mary', 60);\nINSERT INTO certificates VALUES (1, 1, 'ACLS', '2026-12-31'), (2, 1, 'ACLS', '2028-12-31'), (3, 1, 'BLS', '2027-01-01'), (4, 2, 'ACLS', '2027-05-05');\nINSERT INTO leaves VALUES (1, 2, '2026-12-31', 'approved'), (2, 2, '2026-12-31', 'approved');"
+    },
+    {
+      "id": "nobody-certified",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO nurses VALUES (1, 'Neha', 12), (2, 'Omana', 40);\nINSERT INTO certificates VALUES (1, 1, 'BLS', '2027-05-05');"
+    },
+    {
+      "id": "last-day-of-validity",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO nurses VALUES (1, 'Preeti', 0), (2, 'Rosy', 0), (3, 'Sunil', 0), (4, 'Tina', 48);\nINSERT INTO certificates VALUES (1, 1, 'ACLS', '2026-12-31'), (2, 2, 'ACLS', '2026-12-30'), (3, 3, 'ACLS', '2027-01-01'), (4, 4, 'ACLS', '2027-01-01');\nINSERT INTO leaves VALUES (1, 3, '2026-12-30', 'approved'), (2, 1, '2027-01-01', 'approved');"
+    },
+    {
+      "id": "uncertified-change-average",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO nurses VALUES (1, 'Uma', 36), (2, 'Vinod', 40), (3, 'Wafa', 64), (4, 'Xavier', 68);\nINSERT INTO certificates VALUES (1, 1, 'ACLS', '2027-02-01'), (2, 2, 'ACLS', '2027-02-01');"
+    },
+    {
+      "id": "all-equal-hours",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO nurses VALUES (1, 'Yamini', 40), (2, 'Zoya', 40);\nINSERT INTO certificates VALUES (1, 1, 'ACLS', '2027-02-01'), (2, 2, 'ACLS', '2027-02-01');"
+    },
+    {
+      "id": "busy-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 250"
+      }
+    },
+    {
+      "id": "busy-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "77 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-not-in-null.sql"
+      },
+      "why": "One approved leave row with a NULL nurse_id makes NOT IN unknown for every nurse, so the whole answer is empty."
+    },
+    {
+      "src": {
+        "$file": "wrong-join-certificates.sql"
+      },
+      "why": "Joining certificates repeats a nurse who has 2 valid ACLS certificates."
+    },
+    {
+      "src": {
+        "$file": "wrong-average-of-certified.sql"
+      },
+      "why": "The average is taken over certified nurses only, not over all nurses, so the limit moves."
+    }
+  ],
+  "starter": "-- nurse_id, name, hours_this_week of nurses who can be called.\n-- Sorted by hours_this_week, then nurse_id.\nSELECT nurse_id, name, hours_this_week\nFROM nurses\nORDER BY nurse_id;",
+  "hints": [
+    "Each of the 3 rules can be its own condition in `WHERE`, each with a subquery. No join is needed.",
+    "Use `IN` for the certificate and a scalar subquery for the average. Think about what `NOT IN` does when its list holds a NULL.",
+    "Filter the leave subquery with `nurse_id IS NOT NULL`, or use `NOT EXISTS`."
+  ],
+  "approaches": [
+    {
+      "name": "IN, NOT IN and a scalar average",
+      "summary": "Test membership with IN and NOT IN (NULL ids removed) and compare hours with a one-value subquery."
+    },
+    {
+      "name": "EXISTS and NOT EXISTS",
+      "summary": "Ask the certificate and leave questions per nurse; a NULL nurse_id simply never matches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Night standby: matron kise phone kare?",
+      "stem": "Ek hospital ko 31 December ki raat (`'2026-12-31'`) ke liye standby nurses chahiye. Matron unhe phone karegi jo qualified hain, free hain aur jin par is hafte kaam ka load kam raha hai.\n\n**Tables**\n\n`nurses`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `nurse_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `hours_this_week` | INTEGER, not null | Is hafte ab tak kiye gaye ghante |\n\n`certificates`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `cert_id` | INTEGER, primary key | |\n| `nurse_id` | INTEGER, not null | Nurse |\n| `course` | TEXT, not null | Course ka naam, jaise `'ACLS'` ya `'BLS'` |\n| `valid_till` | TEXT, not null | ISO date; us din bhi certificate valid hai |\n\n`leaves`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `leave_id` | INTEGER, primary key | |\n| `nurse_id` | INTEGER | **NULL ho sakta hai**: agency staff ke liye likhi row, jiska koi nurse id nahi |\n| `leave_date` | TEXT, not null | ISO date, 1 row 1 din |\n| `status` | TEXT, not null | `'approved'` ya `'rejected'` |\n\n**Task:** un nurses ko return karo jinke liye ye 3 baatein sach hain:\n\n1. unke paas kam se kam 1 `'ACLS'` certificate hai jisme `valid_till >= '2026-12-31'` hai;\n2. `'2026-12-31'` ko unki koi `'approved'` leave nahi hai;\n3. unke `hours_this_week` **saari** nurses (`nurses` ki har row) ke average se strictly kam hain.\n\nColumns: `nurse_id`, `name`, `hours_this_week`. Har nurse zyada se zyada 1 baar aaye. `hours_this_week` ke ascending order mein sort karo, phir `nurse_id` ascending. Koi nurse fit na ho to koi row nahi.",
+      "hints": [
+        "3 rules mein se har ek `WHERE` mein apni alag condition ban sakta hai, apni subquery ke saath. Join ki zaroorat nahi hai.",
+        "Certificate ke liye `IN` aur average ke liye scalar subquery use karo. Socho ki list mein NULL ho to `NOT IN` kya karta hai.",
+        "Leave wali subquery ko `nurse_id IS NOT NULL` se filter karo, ya `NOT EXISTS` use karo."
+      ],
+      "approaches": [
+        {
+          "name": "IN, NOT IN and a scalar average",
+          "summary": "IN aur NOT IN se membership check karo (NULL ids hata kar) aur ghanton ko ek value wali subquery se compare karo."
+        },
+        {
+          "name": "EXISTS and NOT EXISTS",
+          "summary": "Har nurse ke liye certificate aur leave ke sawaal pucho; NULL nurse_id kabhi match hi nahi karta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

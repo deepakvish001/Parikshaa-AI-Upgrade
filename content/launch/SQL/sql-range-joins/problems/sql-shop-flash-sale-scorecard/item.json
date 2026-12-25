@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-shop-flash-sale-scorecard",
+  "version": 1,
+  "title": "Flash sale scorecard: what sold and what came back?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "range-joins"
+    ],
+    "patterns": [
+      "range-join",
+      "pre-aggregation",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own online shop story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 304
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An online shop runs flash sales. Each sale is for one product and runs for a range of days. The marketing team wants a scorecard of every sale.\n\n**Tables**\n\n`sales`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `sale_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | The product on sale. 2 sales of the same product never overlap |\n| `starts_on` | TEXT, not null | First day of the sale, ISO date |\n| `ends_on` | TEXT | Last day of the sale, **included**; **NULL if the sale is still running** |\n\n`order_lines`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | |\n| `ordered_at` | TEXT, not null | Date and time, like `'2026-11-03 18:40:00'` |\n| `quantity` | INTEGER, not null | Units ordered |\n\n`returns`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `return_id` | INTEGER, primary key | |\n| `line_id` | INTEGER, not null | The order line that came back. 1 line can have several returns |\n| `quantity` | INTEGER, not null | Units returned |\n\nA line belongs to a sale when it is for the sale's product and its date is from `starts_on` to `ends_on`, both days fully included.\n\n**Task:** return `sale_id`, `product_id`, `units_sold` and `units_returned` for **every** sale. `units_sold` is the total `quantity` of its lines. `units_returned` is the total returned from those lines, whatever the return date. Use 0 when there is nothing. Sort by `units_sold` descending, then `sale_id` ascending.",
+  "schema_sql": "CREATE TABLE sales (\n  sale_id INTEGER PRIMARY KEY,\n  product_id INTEGER NOT NULL,\n  starts_on TEXT NOT NULL,\n  ends_on TEXT\n);\nCREATE TABLE order_lines (\n  line_id INTEGER PRIMARY KEY,\n  product_id INTEGER NOT NULL,\n  ordered_at TEXT NOT NULL,\n  quantity INTEGER NOT NULL\n);\nCREATE TABLE returns (\n  return_id INTEGER PRIMARY KEY,\n  line_id INTEGER NOT NULL REFERENCES order_lines(line_id),\n  quantity INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO sales VALUES (1, 10, '2026-11-01', '2026-11-03'), (2, 20, '2026-11-02', '2026-11-05');\nINSERT INTO order_lines VALUES (1, 10, '2026-11-01 00:00:00', 2), (2, 10, '2026-11-02 14:30:00', 3), (3, 20, '2026-11-04 09:00:00', 4), (4, 10, '2026-11-10 10:00:00', 7);\nINSERT INTO returns VALUES (1, 2, 1), (2, 3, 2);",
+      "expected": "1\t10\t5\t1\n2\t20\t4\t2\n",
+      "explanation": "Sale 1 covers lines 1 and 2: 2 + 3 = 5 units, with 1 returned. Line 4 is after the sale. Sale 2 covers line 3: 4 units, with 2 returned."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "still-running",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO sales VALUES (1, 10, '2026-10-01', '2026-10-03'), (2, 10, '2026-10-20', NULL), (3, 20, '2026-10-05', NULL);\nINSERT INTO order_lines VALUES (1, 10, '2026-10-19 23:59:59', 9), (2, 10, '2026-10-20 00:00:00', 2), (3, 10, '2027-03-01 12:00:00', 3), (4, 20, '2026-10-04 12:00:00', 4);\nINSERT INTO returns VALUES (1, 3, 1);"
+    },
+    {
+      "id": "equal-totals",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO sales VALUES (8, 30, '2026-09-01', '2026-09-05'), (3, 40, '2026-09-01', '2026-09-05'), (5, 50, '2026-09-01', '2026-09-05');\nINSERT INTO order_lines VALUES (1, 30, '2026-09-02 10:00:00', 4), (2, 40, '2026-09-03 10:00:00', 1), (3, 40, '2026-09-03 11:00:00', 3), (4, 50, '2026-09-04 10:00:00', 4);\nINSERT INTO returns VALUES (1, 2, 1), (2, 2, 1), (3, 2, 1);"
+    },
+    {
+      "id": "same-values-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO sales VALUES (1, 10, '2026-08-01', '2026-08-10');\nINSERT INTO order_lines VALUES (1, 10, '2026-08-02 08:00:00', 5), (2, 10, '2026-08-02 08:00:00', 5);\nINSERT INTO returns VALUES (1, 1, 2), (2, 1, 2), (3, 2, 2);"
+    },
+    {
+      "id": "no-orders",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO sales VALUES (4, 70, '2026-07-01', '2026-07-02');"
+    },
+    {
+      "id": "last-day-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO sales VALUES (1, 10, '2028-02-28', '2028-02-29'), (2, 10, '2028-03-01', '2028-03-01'), (3, 20, '2028-12-31', '2028-12-31');\nINSERT INTO order_lines VALUES (1, 10, '2028-02-27 23:59:59', 1), (2, 10, '2028-02-29 23:59:59', 2), (3, 10, '2028-03-01 00:00:00', 4), (4, 10, '2028-03-02 00:00:00', 8), (5, 20, '2028-12-31 12:00:00', 3), (6, 30, '2028-12-31 12:00:00', 6);\nINSERT INTO returns VALUES (1, 2, 2), (2, 6, 6);"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO sales VALUES (5, 60, '2026-05-10', '2026-05-12'), (6, 65, '2026-05-20', '2026-05-21');\nINSERT INTO order_lines VALUES (1, 60, '2026-05-11 08:00:00', 6), (2, 65, '2026-05-20 21:00:00', 1);",
+      "expected": "5\t60\t6\t0\n6\t65\t1\t0\n",
+      "explanation": "Sale 5 sold 6 units of product 60 and sale 6 sold 1 unit of product 65. Nothing was returned, so both show 0."
+    },
+    {
+      "id": "all-returned",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO sales VALUES (1, 10, '2026-06-30', '2026-07-01'), (2, 20, '2026-06-30', '2026-07-01');\nINSERT INTO order_lines VALUES (1, 10, '2026-06-30 00:00:00', 2), (2, 20, '2026-07-01 23:59:59', 3), (3, 20, '2026-06-29 23:59:59', 5);\nINSERT INTO returns VALUES (1, 1, 1), (2, 1, 1), (3, 3, 5);"
+    },
+    {
+      "id": "returns-outside-sales",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO sales VALUES (2, 80, '2026-04-30', '2026-04-30'), (1, 90, '2026-04-01', NULL);\nINSERT INTO order_lines VALUES (1, 80, '2026-05-01 00:00:00', 7), (2, 90, '2026-03-31 23:59:59', 4);\nINSERT INTO returns VALUES (1, 1, 3), (2, 2, 1);"
+    },
+    {
+      "id": "big-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 40 600"
+      }
+    },
+    {
+      "id": "big-few-products",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "53 6 800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-subqueries.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-between-date.sql"
+      },
+      "why": "Compares a date-time with a plain date, so the last day of every sale is lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-raw-returns.sql"
+      },
+      "why": "Joins every return row, so a line with 2 returns is counted as sold twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Drops sales in which nothing was sold."
+    },
+    {
+      "src": {
+        "$file": "wrong-group-by-product.sql"
+      },
+      "why": "Merges all sales of one product into a single row."
+    }
+  ],
+  "starter": "-- sale_id, product_id, units_sold, units_returned for every sale.\n-- Most units sold first, then sale_id.\nSELECT sale_id, product_id, 0 AS units_sold, 0 AS units_returned\nFROM sales\nORDER BY sale_id;",
+  "hints": [
+    "An order line does not say which sale it belongs to. Which 2 conditions connect a line to a sale?",
+    "`ordered_at` has a time and `ends_on` does not. Also think what happens to `SUM(quantity)` when 1 line has 2 returns.",
+    "Total `returns` per `line_id` in a CTE. Then `sales` LEFT JOIN `order_lines` on product and `ordered_at >= starts_on` and `< date(ends_on, '+1 day')` or NULL `ends_on`, LEFT JOIN the CTE, GROUP BY `sale_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Aggregate, then range join",
+      "summary": "Total returns per line first, then LEFT JOIN sales to lines by product and time window."
+    },
+    {
+      "name": "Correlated totals",
+      "summary": "Build the sale-to-line pairs once, then compute each total with its own subquery."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Flash sale scorecard: kya bika aur kya wapas aaya?",
+      "stem": "Ek online shop flash sales chalati hai. Har sale ek product ki hoti hai aur kuch dino tak chalti hai. Marketing team ko har sale ka scorecard chahiye.\n\n**Tables**\n\n`sales`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `sale_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | Sale wala product. Ek hi product ki 2 sales kabhi overlap nahi karti |\n| `starts_on` | TEXT, not null | Sale ka pehla din, ISO date |\n| `ends_on` | TEXT | Sale ka aakhri din, **shaamil**; **NULL agar sale abhi chal rahi hai** |\n\n`order_lines`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | |\n| `ordered_at` | TEXT, not null | Date aur time, jaise `'2026-11-03 18:40:00'` |\n| `quantity` | INTEGER, not null | Order ki gayi units |\n\n`returns`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `return_id` | INTEGER, primary key | |\n| `line_id` | INTEGER, not null | Jo order line wapas aayi. 1 line ke kai returns ho sakte hain |\n| `quantity` | INTEGER, not null | Wapas aayi units |\n\nEk line kisi sale ki tab hoti hai jab woh sale wale product ki ho aur uski date `starts_on` se `ends_on` tak ho, dono din poore shaamil.\n\n**Task:** **har** sale ke liye `sale_id`, `product_id`, `units_sold` aur `units_returned` return karo. `units_sold` uski lines ki total `quantity` hai. `units_returned` un lines se wapas aayi total units hai, return kabhi bhi hua ho. Kuch na ho to 0 do. `units_sold` descending, phir `sale_id` ascending se sort karo.",
+      "hints": [
+        "Order line yeh nahi batati ki woh kis sale ki hai. Kaunsi 2 conditions line ko sale se jodti hain?",
+        "`ordered_at` mein time hai aur `ends_on` mein nahi. Yeh bhi socho ki 1 line ke 2 returns hon to `SUM(quantity)` ka kya hoga.",
+        "CTE mein har `line_id` ke `returns` ka total nikalo. Phir `sales` LEFT JOIN `order_lines` product par aur `ordered_at >= starts_on` aur `< date(ends_on, '+1 day')` ya NULL `ends_on` par, CTE ko LEFT JOIN karo, `sale_id` se GROUP BY karo."
+      ],
+      "approaches": [
+        {
+          "name": "Aggregate, then range join",
+          "summary": "Pehle har line ke returns ka total, phir sales ko lines se product aur time window par LEFT JOIN karo."
+        },
+        {
+          "name": "Correlated totals",
+          "summary": "Sale aur line ke pairs ek baar banao, phir har total apni subquery se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

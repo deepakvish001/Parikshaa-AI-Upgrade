@@ -1,0 +1,189 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-fare-rise",
+  "version": 1,
+  "title": "Which tour packages became costlier?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins"
+    ],
+    "patterns": [
+      "self-join"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 201
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency keeps one fare row per tour package per season. The owner wants to see **which packages became costlier than the season just before**.\n\n**Table** `fares`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `package_code` | TEXT, not null | Package, such as `'GOA'` |\n| `season_year` | INTEGER, not null | Season year, such as 2026 |\n| `price` | INTEGER | Fare in rupees; **NULL if not fixed yet**. (`package_code`, `season_year`) is the primary key |\n\n**Task:** for every fare row whose price is **higher** than the same package's price in year `season_year - 1`, return `package_code`, `season_year`, `old_price`, `new_price` and `rise` (`new_price - old_price`).\n\nA package may skip years. If it has no row for the year just before, or either price is NULL, do not report it. An equal price is not a rise. Sort by `package_code`, then `season_year`, ascending.",
+  "schema_sql": "CREATE TABLE fares (\n  package_code TEXT NOT NULL,\n  season_year INTEGER NOT NULL,\n  price INTEGER,\n  PRIMARY KEY (package_code, season_year)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO fares VALUES ('GOA', 2025, 18000), ('GOA', 2026, 19500), ('KER', 2025, 22000), ('KER', 2026, 21000), ('LEH', 2026, 30000);",
+      "explanation": "GOA rose by 1500. KER became cheaper. LEH has no 2025 row, so there is nothing to compare."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unknown-fares",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO fares VALUES ('GOA', 2024, 15000), ('GOA', 2025, NULL), ('GOA', 2026, 17000), ('SPT', 2025, NULL), ('SPT', 2026, NULL), ('KER', 2025, 20000), ('KER', 2026, NULL), ('LEH', 2025, 100), ('LEH', 2026, 200);"
+    },
+    {
+      "id": "same-fares",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO fares VALUES ('AGR', 2025, 9000), ('AGR', 2026, 9000), ('JAI', 2025, 9000), ('JAI', 2026, 9001), ('UDR', 2025, 9000), ('UDR', 2026, 8999);"
+    },
+    {
+      "id": "repeated-prices",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO fares VALUES ('A', 2023, 500), ('A', 2024, 700), ('A', 2025, 500), ('A', 2026, 700), ('B', 2023, 500), ('B', 2024, 700), ('B', 2025, 500), ('B', 2026, 700);"
+    },
+    {
+      "id": "single-seasons",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO fares VALUES ('GOA', 2026, 19500), ('KER', 2025, 21000), ('LEH', 2024, 100);"
+    },
+    {
+      "id": "gap-years",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO fares VALUES ('AND', 2022, 100), ('AND', 2024, 300), ('AND', 2025, 350), ('AND', 2028, 900), ('BHU', 2021, 500), ('BHU', 2026, 800);"
+    },
+    {
+      "id": "zero-and-one-package",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO fares VALUES ('FREE', 2024, 0), ('FREE', 2025, 0), ('FREE', 2026, 1), ('FREE', 2027, 0), ('FREE', 2028, 2500);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 40 7"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 500 8"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-lag.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-any-earlier.sql"
+      },
+      "why": "Compares with every earlier season, so skipped years and older seasons slip in."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-lower.sql"
+      },
+      "why": "An unchanged price is reported as a rise."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-as-zero.sql"
+      },
+      "why": "An unknown old price is treated as 0, which invents a rise."
+    }
+  ],
+  "starter": "-- package_code, season_year, old_price, new_price, rise.\n-- Sorted by package_code, then season_year.\nSELECT package_code, season_year, price AS old_price, price AS new_price, 0 AS rise\nFROM fares;",
+  "hints": [
+    "The 2 prices you compare sit in 2 different rows of the same table. How can one query see both?",
+    "Join `fares` to itself with 2 aliases. Which 2 conditions say that the second row is the previous season of the same package?",
+    "Match `package_code` and `o.season_year = n.season_year - 1`, then keep `n.price > o.price`."
+  ],
+  "approaches": [
+    {
+      "name": "Self join on the previous year",
+      "summary": "Join each row to the row of the same package one year earlier."
+    },
+    {
+      "name": "LAG with a year check",
+      "summary": "LAG gets the previous row of the package; keep it only if its year is exactly 1 less."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse tour packages mehenge hue?",
+      "stem": "Ek travel agency har tour package ki har season ki ek fare row rakhti hai. Owner dekhna chahta hai ki **kaunse packages pichhle season se mehenge hue**.\n\n**Table** `fares`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `package_code` | TEXT, not null | Package, jaise `'GOA'` |\n| `season_year` | INTEGER, not null | Season ka year, jaise 2026 |\n| `price` | INTEGER | Fare rupees mein; **abhi tay nahi to NULL**. (`package_code`, `season_year`) primary key hai |\n\n**Task:** har us fare row ke liye jiska price usi package ke `season_year - 1` wale price se **zyada** hai, `package_code`, `season_year`, `old_price`, `new_price` aur `rise` (`new_price - old_price`) return karo.\n\nPackage kuch saal chhod bhi sakta hai. Theek pichhle year ki row na ho, ya koi price NULL ho, to use report mat karo. Barabar price rise nahi hai. `package_code`, phir `season_year` se ascending sort karo.",
+      "hints": [
+        "Jin 2 prices ko compare karna hai, wo ek hi table ki 2 alag rows mein hain. Ek query dono kaise dekhe?",
+        "`fares` ko 2 aliases ke saath khud se join karo. Kaunsi 2 conditions batati hain ki doosri row usi package ka pichhla season hai?",
+        "`package_code` aur `o.season_year = n.season_year - 1` match karo, phir `n.price > o.price` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Self join on the previous year",
+          "summary": "Har row ko usi package ki ek saal purani row se join karo."
+        },
+        {
+          "name": "LAG with a year check",
+          "summary": "LAG package ki pichhli row laata hai; use tabhi rakho jab uska year theek 1 kam ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

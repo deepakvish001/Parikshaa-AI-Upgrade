@@ -1,0 +1,193 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-ward-bed-board",
+  "version": 1,
+  "title": "The ward bed board: free beds per ward",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "grouping"
+    ],
+    "patterns": [
+      "left-join-chain",
+      "left-join-count"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The admission counter needs a board that shows, for **every ward**, how many beds it has and how many are free right now.\n\n**Tables**\n\n`wards`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ward_id` | INTEGER, primary key | |\n| `ward_name` | TEXT, not null | Two wards can have the same name |\n\n`beds`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `bed_id` | INTEGER, primary key | |\n| `ward_id` | INTEGER, not null | The ward |\n\n`stays`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | One patient using one bed |\n| `bed_id` | INTEGER, not null | The bed |\n| `patient_name` | TEXT, not null | |\n| `discharged_on` | TEXT | ISO date; **NULL while the patient is in the bed**. A bed has at most 1 stay with NULL here, and can have many old stays |\n\n**Task:** return `ward_id`, `ward_name`, `total_beds`, `occupied` (beds with a patient now) and `free_beds` (`total_beds - occupied`). A ward with no beds shows 0, 0, 0. Sort by `free_beds` descending, then `ward_id` ascending. With no wards, return no rows.",
+  "schema_sql": "CREATE TABLE wards (\n  ward_id INTEGER PRIMARY KEY,\n  ward_name TEXT NOT NULL\n);\nCREATE TABLE beds (\n  bed_id INTEGER PRIMARY KEY,\n  ward_id INTEGER NOT NULL REFERENCES wards(ward_id)\n);\nCREATE TABLE stays (\n  stay_id INTEGER PRIMARY KEY,\n  bed_id INTEGER NOT NULL REFERENCES beds(bed_id),\n  patient_name TEXT NOT NULL,\n  discharged_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO wards VALUES (1, 'Cardiac'), (2, 'Children');\nINSERT INTO beds VALUES (1, 1), (2, 1), (3, 1), (4, 2), (5, 2);\nINSERT INTO stays VALUES (1, 1, 'Omar', NULL), (2, 4, 'Priya', NULL), (3, 5, 'Rohit', NULL);",
+      "expected": "1\tCardiac\t3\t1\t2\n2\tChildren\t2\t2\t0\n",
+      "explanation": "Cardiac has 3 beds: bed 1 is taken and beds 2 and 3 are empty, so 2 are free. Both beds of Children are taken."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO wards VALUES (3, 'Dental'), (4, 'Neuro');\nINSERT INTO beds VALUES (7, 3), (8, 4), (9, 4);\nINSERT INTO stays VALUES (9, 7, 'Tanvi', NULL);",
+      "expected": "4\tNeuro\t2\t0\t2\n3\tDental\t1\t1\t0\n",
+      "explanation": "Neuro has 2 empty beds and comes first. The single bed of Dental is taken."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-open",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO wards VALUES (1, 'Ortho'), (2, 'ENT');\nINSERT INTO beds VALUES (1, 1), (2, 1), (3, 2);\nINSERT INTO stays VALUES (1, 1, 'Tanvi', NULL), (2, 2, 'Umesh', NULL), (3, 3, 'Omar', NULL);"
+    },
+    {
+      "id": "equal-free",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO wards VALUES (8, 'Burns'), (3, 'Skin'), (5, 'Eye');\nINSERT INTO beds VALUES (1, 8), (2, 8), (3, 3), (4, 3), (5, 5), (6, 5);\nINSERT INTO stays VALUES (1, 1, 'Priya', NULL), (2, 3, 'Rohit', NULL), (3, 5, 'Sunita', NULL);"
+    },
+    {
+      "id": "long-history",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO wards VALUES (1, 'General'), (2, 'General');\nINSERT INTO beds VALUES (1, 1), (2, 1), (3, 2);\nINSERT INTO stays VALUES (1, 1, 'Tanvi', '2026-01-05'), (2, 1, 'Tanvi', '2026-03-05'), (3, 1, 'Umesh', NULL), (4, 2, 'Omar', '2026-02-02'), (5, 2, 'Omar', '2026-04-04'), (6, 3, 'Priya', '2026-05-05'), (7, 3, 'Priya', NULL);"
+    },
+    {
+      "id": "wards-without-beds",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO wards VALUES (1, 'New wing'), (2, 'Dialysis');"
+    },
+    {
+      "id": "history-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO wards VALUES (1, 'ICU'), (2, 'Isolation'), (3, 'Recovery');\nINSERT INTO beds VALUES (1, 1), (2, 1), (3, 2);\nINSERT INTO stays VALUES (1, 1, 'Rohit', '2026-12-24'), (2, 2, 'Sunita', '2026-12-25'), (3, 3, 'Tanvi', NULL);"
+    },
+    {
+      "id": "big-hospital",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 24 150 500"
+      }
+    },
+    {
+      "id": "bigger-hospital",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 60 600 1800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-per-bed.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-open-in-where.sql"
+      },
+      "why": "The open-stay test is in WHERE. A bed that has only old stays is removed, and so is a ward made only of such beds."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-star.sql"
+      },
+      "why": "COUNT(*) counts the all-NULL row of a ward with no beds as 1 bed."
+    },
+    {
+      "src": {
+        "$file": "wrong-history-multiplies.sql"
+      },
+      "why": "It joins every old stay, so a bed with a history is counted once for each stay."
+    }
+  ],
+  "starter": "-- ward_id, ward_name, total_beds, occupied, free_beds for every ward.\n-- Sorted by free_beds (most first), then ward_id.\nSELECT ward_id, ward_name, 0 AS total_beds, 0 AS occupied, 0 AS free_beds\nFROM wards\nORDER BY ward_id;",
+  "hints": [
+    "The path is ward to bed to stay, and any step can be empty. What happens to a ward or a bed if one join in the chain is an inner join?",
+    "Use two LEFT JOINs. Only open stays should match a bed, so decide where `discharged_on IS NULL` goes.",
+    "`LEFT JOIN beds`, then `LEFT JOIN stays` with `discharged_on IS NULL` in `ON`; count `bed_id` and `stay_id`, never `*`."
+  ],
+  "approaches": [
+    {
+      "name": "Chain of LEFT JOINs",
+      "summary": "Join wards to beds to open stays and count the two keys."
+    },
+    {
+      "name": "Mark busy beds first",
+      "summary": "Find the busy beds, total them per ward and LEFT JOIN the wards to the totals."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward bed board: har ward mein kitne bed khaali",
+      "stem": "Admission counter ko ek board chahiye jo **har ward** ke liye dikhaye ki usme kitne beds hain aur abhi kitne khaali hain.\n\n**Tables**\n\n`wards`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ward_id` | INTEGER, primary key | |\n| `ward_name` | TEXT, not null | Do wards ka naam same ho sakta hai |\n\n`beds`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `bed_id` | INTEGER, primary key | |\n| `ward_id` | INTEGER, not null | Ward |\n\n`stays`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `stay_id` | INTEGER, primary key | Ek patient ek bed par |\n| `bed_id` | INTEGER, not null | Bed |\n| `patient_name` | TEXT, not null | |\n| `discharged_on` | TEXT | ISO date; **NULL jab tak patient bed par hai**. Ek bed ke zyada se zyada 1 stay mein yahan NULL hota hai, aur purane stays kai ho sakte hain |\n\n**Kaam:** `ward_id`, `ward_name`, `total_beds`, `occupied` (jin beds par abhi patient hai) aur `free_beds` (`total_beds - occupied`) return karo. Bina beds wale ward mein 0, 0, 0 aaye. Pehle `free_beds` descending, phir `ward_id` ascending sort karo. Koi ward na ho to koi row mat do.",
+      "hints": [
+        "Raasta ward se bed se stay tak hai, aur koi bhi kadam khaali ho sakta hai. Chain mein ek bhi inner join ho to ward ya bed ka kya hoga?",
+        "Do LEFT JOINs lagao. Bed se sirf open stays match honi chahiye, to socho `discharged_on IS NULL` kahan jaayega.",
+        "`LEFT JOIN beds`, phir `LEFT JOIN stays` jisme `ON` ke andar `discharged_on IS NULL` ho; `bed_id` aur `stay_id` count karo, `*` kabhi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Chain of LEFT JOINs",
+          "summary": "Wards ko beds aur beds ko open stays se jodo aur dono keys count karo."
+        },
+        {
+          "name": "Mark busy beds first",
+          "summary": "Pehle busy beds nikalo, ward ke hisaab se total karo aur wards ko totals se LEFT JOIN karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

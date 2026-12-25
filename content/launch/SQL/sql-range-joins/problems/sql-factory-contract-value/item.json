@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-contract-value",
+  "version": 1,
+  "title": "Contract value: which price was running that day?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "date-range-join",
+      "conditional-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 302
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A motor factory buys parts under **price contracts**. A supplier's price for a part changes from one period to the next, and some orders are placed when no contract covers them. The accounts team wants the contract value of each supplier's orders.\n\n**Tables**\n\n`contracts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `contract_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `unit_price` | INTEGER, not null | Rupees for one piece, can be 0 for a free trial |\n| `valid_from` | TEXT, not null | First ISO date of the contract, **included** |\n| `valid_to` | TEXT | Last ISO date, **included**; **NULL if still running** |\n\n`purchase_orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `po_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `ordered_on` | TEXT, not null | ISO date of the order |\n| `qty` | INTEGER, not null | Pieces ordered |\n\nContracts of the same `supplier_id` and `part_code` never overlap. An order is **priced** by the contract with the same `supplier_id` and `part_code` whose period contains `ordered_on`. An order with no such contract is **unpriced**.\n\n**Task:** for every supplier with at least 1 order, return `supplier_id`, `orders` (number of orders), `unpriced_orders` and `contract_value` (the total of `qty * unit_price` over priced orders, 0 if none). Sort by `contract_value` descending, then `supplier_id` ascending.",
+  "schema_sql": "CREATE TABLE contracts (\n  contract_id INTEGER PRIMARY KEY,\n  supplier_id INTEGER NOT NULL,\n  part_code TEXT NOT NULL,\n  unit_price INTEGER NOT NULL,\n  valid_from TEXT NOT NULL,\n  valid_to TEXT\n);\nCREATE TABLE purchase_orders (\n  po_id INTEGER PRIMARY KEY,\n  supplier_id INTEGER NOT NULL,\n  part_code TEXT NOT NULL,\n  ordered_on TEXT NOT NULL,\n  qty INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 1, 'COIL', 40, '2026-01-01', '2026-03-31'), (2, 1, 'COIL', 50, '2026-04-01', '2026-06-30'), (3, 2, 'FRAME', 200, '2026-01-01', '2026-06-30');\nINSERT INTO purchase_orders VALUES (1, 1, 'COIL', '2026-02-10', 10), (2, 1, 'COIL', '2026-03-15', 5), (3, 2, 'FRAME', '2026-02-20', 2);",
+      "expected": "1\t2\t0\t600\n2\t1\t0\t400\n",
+      "explanation": "Both COIL orders fall in the first period, so they are priced at 40: 10 × 40 + 5 × 40 = 600. Supplier 2 has 1 order at 200, so 400. Nothing is unpriced."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "running-contracts",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 1, 'COIL', 40, '2026-01-01', '2026-03-31'), (2, 1, 'COIL', 55, '2026-04-01', NULL), (3, 2, 'FRAME', 90, '2025-06-01', NULL);\nINSERT INTO purchase_orders VALUES (1, 1, 'COIL', '2026-09-09', 4), (2, 1, 'COIL', '2026-01-20', 1), (3, 2, 'FRAME', '2027-01-01', 3);"
+    },
+    {
+      "id": "equal-values",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 7, 'A', 10, '2026-01-01', '2026-12-31'), (2, 3, 'A', 20, '2026-01-01', '2026-12-31'), (3, 5, 'A', 1, '2026-01-01', '2026-12-31');\nINSERT INTO purchase_orders VALUES (1, 7, 'A', '2026-05-05', 4), (2, 3, 'A', '2026-05-05', 2), (3, 5, 'B', '2026-05-05', 9);"
+    },
+    {
+      "id": "repeat-orders",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 1, 'COIL', 40, '2026-01-01', '2026-03-31'), (2, 1, 'COIL', 50, '2026-04-01', '2026-06-30'), (3, 2, 'FRAME', 200, '2026-01-01', '2026-06-30');\nINSERT INTO purchase_orders VALUES (1, 1, 'COIL', '2026-05-05', 3), (2, 1, 'COIL', '2026-05-05', 3), (3, 1, 'COIL', '2026-05-05', 3);"
+    },
+    {
+      "id": "one-order",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 1, 'COIL', 40, '2026-01-01', '2026-03-31'), (2, 1, 'COIL', 50, '2026-04-01', '2026-06-30'), (3, 2, 'FRAME', 200, '2026-01-01', '2026-06-30');\nINSERT INTO purchase_orders VALUES (1, 2, 'FRAME', '2026-07-15', 1);"
+    },
+    {
+      "id": "period-borders",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 1, 'COIL', 40, '2026-01-01', '2026-03-31'), (2, 1, 'COIL', 50, '2026-04-01', '2026-06-30'), (3, 2, 'FRAME', 200, '2026-01-01', '2026-06-30'), (4, 1, 'COIL', 70, '2026-07-01', '2026-07-01');\nINSERT INTO purchase_orders VALUES (1, 1, 'COIL', '2026-03-31', 1), (2, 1, 'COIL', '2026-04-01', 1), (3, 1, 'COIL', '2026-06-30', 1), (4, 1, 'COIL', '2026-07-01', 1), (5, 1, 'COIL', '2026-07-02', 1), (6, 2, 'FRAME', '2025-12-31', 1), (7, 2, 'FRAME', '2026-01-01', 1);"
+    },
+    {
+      "id": "wrong-supplier-or-part",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 1, 'COIL', 40, '2026-01-01', '2026-03-31'), (2, 1, 'COIL', 50, '2026-04-01', '2026-06-30'), (3, 2, 'FRAME', 200, '2026-01-01', '2026-06-30');\nINSERT INTO purchase_orders VALUES (1, 2, 'COIL', '2026-02-02', 8), (2, 1, 'FRAME', '2026-02-02', 8), (3, 3, 'COIL', '2026-02-02', 8);"
+    },
+    {
+      "id": "free-trial-and-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO contracts VALUES (1, 4, 'SPRING', 0, '2028-02-01', '2028-02-29'), (2, 4, 'SPRING', 15, '2028-03-01', NULL);\nINSERT INTO purchase_orders VALUES (1, 4, 'SPRING', '2028-02-29', 100), (2, 4, 'SPRING', '2028-03-01', 2), (3, 4, 'SPRING', '2028-01-31', 6);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "93 8 150"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "94 40 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-price-lookup.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-only-start-date.sql"
+      },
+      "why": "Checks only valid_from, so an order also matches every older period and is counted twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-plain-between.sql"
+      },
+      "why": "BETWEEN with a NULL valid_to never matches, so running contracts price nothing."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Drops unpriced orders, so counts are low and some suppliers vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-end-excluded.sql"
+      },
+      "why": "Leaves out the last day of a period, although valid_to is included."
+    }
+  ],
+  "starter": "-- supplier_id, orders, unpriced_orders, contract_value\n-- Highest value first, then supplier_id.\nSELECT supplier_id, COUNT(*) AS orders\nFROM purchase_orders\nGROUP BY supplier_id;",
+  "hints": [
+    "A supplier can have 2 prices for one part. What decides which one an order gets?",
+    "Join orders to contracts on supplier, part and a date range, and keep orders that match nothing.",
+    "`LEFT JOIN` with `ordered_on >= valid_from` and (`valid_to IS NULL OR ordered_on <= valid_to`), then `GROUP BY o.supplier_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Date range join",
+      "summary": "Left join the contract whose period holds the order date, then aggregate per supplier."
+    },
+    {
+      "name": "Price lookup",
+      "summary": "Fetch one price per order with a subquery and count the missing ones with COUNT of the price."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Contract value: us din kaunsa price chal raha tha?",
+      "stem": "Ek motor factory parts **price contracts** par khareedti hai. Kisi part ka supplier price ek period se doosre mein badalta hai, aur kuch orders tab diye jaate hain jab koi contract cover nahi karta. Accounts team ko har supplier ke orders ki contract value chahiye.\n\n**Tables**\n\n`contracts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `contract_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `unit_price` | INTEGER, not null | Ek piece ke rupees, free trial mein 0 ho sakta hai |\n| `valid_from` | TEXT, not null | Contract ki pehli ISO date, **shamil** |\n| `valid_to` | TEXT | Aakhri ISO date, **shamil**; **abhi chal raha hai to NULL** |\n\n`purchase_orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `po_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `ordered_on` | TEXT, not null | Order ki ISO date |\n| `qty` | INTEGER, not null | Kitne pieces order kiye |\n\nSame `supplier_id` aur `part_code` ke contracts kabhi overlap nahi karte. Order ko woh contract **price** karta hai jiska `supplier_id` aur `part_code` same ho aur jiske period mein `ordered_on` aata ho. Aisa contract na ho to order **unpriced** hai.\n\n**Task:** har aise supplier ke liye jiska kam se kam 1 order hai, `supplier_id`, `orders` (orders ki ginti), `unpriced_orders` aur `contract_value` (priced orders par `qty * unit_price` ka total, koi na ho to 0) return karo. `contract_value` descending, phir `supplier_id` ascending se sort karo.",
+      "hints": [
+        "Ek part ke liye supplier ke 2 prices ho sakte hain. Order ko kaunsa milega, yeh kya tay karta hai?",
+        "Orders ko contracts se supplier, part aur date range par join karo, aur jo kisi se match na ho unhe bhi rakho.",
+        "`ordered_on >= valid_from` aur (`valid_to IS NULL OR ordered_on <= valid_to`) ke saath `LEFT JOIN` karo, phir `GROUP BY o.supplier_id`."
+      ],
+      "approaches": [
+        {
+          "name": "Date range join",
+          "summary": "Jis contract ke period mein order date aati hai use left join karo, phir supplier ke hisaab se aggregate karo."
+        },
+        {
+          "name": "Price lookup",
+          "summary": "Har order ke liye subquery se ek price lao aur gayab prices ko price ke COUNT se gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

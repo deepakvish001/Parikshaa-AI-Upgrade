@@ -1,0 +1,191 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-country-revenue",
+  "version": 1,
+  "title": "Business per country, each booking once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "grouping"
+    ],
+    "patterns": [
+      "many-to-many",
+      "dedupe-before-aggregate"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 204
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency sells tours that cross borders. The sales head asks: **for each country, how much business comes from tours that visit it?**\n\n**Tables**\n\n`cities`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `city_id` | INTEGER, primary key | |\n| `city` | TEXT, not null | |\n| `country` | TEXT, not null | |\n\n`package_stops`: the route of each tour package. (`package_id`, `stop_no`) is the primary key.\n\n| Column | Type | Meaning |\n|---|---|---|\n| `package_id` | INTEGER, not null | The tour package |\n| `stop_no` | INTEGER, not null | Order of the stop |\n| `city_id` | INTEGER, not null | City visited; a route may return to a city |\n\n`bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `package_id` | INTEGER, not null | The package bought |\n| `amount` | INTEGER | Rupees paid; **NULL for a free seat** |\n| `status` | TEXT, not null | `'confirmed'` or `'cancelled'` |\n\n**Task:** for every country visited by at least one confirmed booking, return `country`, `bookings` and `revenue`.\n\n- `bookings`: confirmed bookings whose package stops in that country.\n- `revenue`: the total `amount` of those bookings, 0 if all of them are free.\n\n**A booking counts once per country**, however many stops its package makes there. A tour of 2 countries counts fully in both. Cancelled bookings and packages with no stops count nowhere. Sort by `revenue` descending, then `country` ascending.",
+  "schema_sql": "CREATE TABLE cities (\n  city_id INTEGER PRIMARY KEY,\n  city TEXT NOT NULL,\n  country TEXT NOT NULL\n);\nCREATE TABLE package_stops (\n  package_id INTEGER NOT NULL,\n  stop_no INTEGER NOT NULL,\n  city_id INTEGER NOT NULL REFERENCES cities(city_id),\n  PRIMARY KEY (package_id, stop_no)\n);\nCREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  package_id INTEGER NOT NULL,\n  amount INTEGER,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO cities VALUES (1, 'Kathmandu', 'Nepal'), (2, 'Pokhara', 'Nepal'), (3, 'Thimphu', 'Bhutan'), (4, 'Kandy', 'Sri Lanka'), (5, 'Galle', 'Sri Lanka');\nINSERT INTO package_stops VALUES (1, 1, 1), (1, 2, 3), (2, 1, 4);\nINSERT INTO bookings VALUES (1, 1, 40000, 'confirmed'), (2, 1, 42000, 'confirmed'), (3, 2, 30000, 'confirmed'), (4, 2, 31000, 'cancelled');",
+      "explanation": "Package 1 visits Nepal and Bhutan, so each of them gets both bookings: 82000. Package 2 visits Sri Lanka and has 1 confirmed booking of 30000."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "free-seats",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO cities VALUES (1, 'Kathmandu', 'Nepal'), (2, 'Pokhara', 'Nepal'), (3, 'Thimphu', 'Bhutan'), (4, 'Kandy', 'Sri Lanka'), (5, 'Galle', 'Sri Lanka');\nINSERT INTO package_stops VALUES (1, 1, 1), (2, 1, 3), (2, 2, 4);\nINSERT INTO bookings VALUES (1, 1, NULL, 'confirmed'), (2, 1, NULL, 'confirmed'), (3, 2, NULL, 'confirmed'), (4, 2, 5000, 'confirmed');"
+    },
+    {
+      "id": "equal-revenue",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO cities VALUES (1, 'Kathmandu', 'Nepal'), (2, 'Pokhara', 'Nepal'), (3, 'Thimphu', 'Bhutan'), (4, 'Kandy', 'Sri Lanka'), (5, 'Galle', 'Sri Lanka');\nINSERT INTO package_stops VALUES (1, 1, 4), (2, 1, 3), (3, 1, 1);\nINSERT INTO bookings VALUES (1, 1, 20000, 'confirmed'), (2, 2, 20000, 'confirmed'), (3, 3, 10000, 'confirmed'), (4, 3, 10000, 'confirmed');"
+    },
+    {
+      "id": "round-route",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO cities VALUES (1, 'Kathmandu', 'Nepal'), (2, 'Pokhara', 'Nepal'), (3, 'Thimphu', 'Bhutan'), (4, 'Kandy', 'Sri Lanka'), (5, 'Galle', 'Sri Lanka');\nINSERT INTO package_stops VALUES (1, 1, 1), (1, 2, 2), (1, 3, 1), (2, 1, 4), (2, 2, 5), (2, 3, 4);\nINSERT INTO bookings VALUES (1, 1, 15000, 'confirmed'), (2, 1, 15000, 'confirmed'), (3, 2, 9000, 'confirmed'), (4, 2, 9000, 'confirmed');"
+    },
+    {
+      "id": "all-cancelled",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO cities VALUES (1, 'Kathmandu', 'Nepal'), (2, 'Pokhara', 'Nepal'), (3, 'Thimphu', 'Bhutan'), (4, 'Kandy', 'Sri Lanka'), (5, 'Galle', 'Sri Lanka');\nINSERT INTO package_stops VALUES (1, 1, 1), (2, 1, 3);\nINSERT INTO bookings VALUES (1, 1, 100, 'cancelled'), (2, 2, 200, 'cancelled'), (3, 9, 500, 'confirmed');"
+    },
+    {
+      "id": "zero-and-refund",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cities VALUES (1, 'Kathmandu', 'Nepal'), (2, 'Pokhara', 'Nepal'), (3, 'Thimphu', 'Bhutan'), (4, 'Kandy', 'Sri Lanka'), (5, 'Galle', 'Sri Lanka');\nINSERT INTO package_stops VALUES (1, 1, 1), (1, 2, 2), (2, 1, 3);\nINSERT INTO bookings VALUES (1, 1, 0, 'confirmed'), (2, 2, 0, 'confirmed'), (3, 2, -2500, 'confirmed');"
+    },
+    {
+      "id": "one-country-many-stops",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO cities VALUES (1, 'Kathmandu', 'Nepal'), (2, 'Pokhara', 'Nepal'), (3, 'Thimphu', 'Bhutan'), (4, 'Kandy', 'Sri Lanka'), (5, 'Galle', 'Sri Lanka');\nINSERT INTO package_stops VALUES (1, 1, 2), (1, 2, 1), (1, 3, 2), (1, 4, 1), (2, 1, 1);\nINSERT INTO bookings VALUES (1, 1, 700, 'confirmed'), (2, 2, 700, 'confirmed'), (3, 1, 800, 'confirmed'), (4, 2, 900, 'cancelled');"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 30 15 120"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "27 200 150 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-count-stops.sql"
+      },
+      "why": "Joins through every stop, so a tour with 2 cities in one country counts the booking and its money twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-sum-distinct.sql"
+      },
+      "why": "SUM(DISTINCT) removes equal amounts, not repeated bookings: two bookings of the same price add once."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-coalesce.sql"
+      },
+      "why": "A country with only free seats gets NULL revenue instead of 0."
+    }
+  ],
+  "starter": "-- country, bookings, revenue.\n-- Sorted by revenue (high first), then country.\nSELECT country, 0 AS bookings, 0 AS revenue\nFROM cities\nGROUP BY country;",
+  "hints": [
+    "Follow the chain from a booking to a country. How many rows does one booking make if its tour has 2 cities in Nepal?",
+    "Before you join the money, build the list of which package visits which country, with no repeats.",
+    "Join `bookings` to `SELECT DISTINCT package_id, country` from the stops and cities, keep confirmed ones, and use `COALESCE(SUM(amount), 0)`."
+  ],
+  "approaches": [
+    {
+      "name": "Distinct package-country list",
+      "summary": "Reduce the route to one row per package and country, then join bookings and add up."
+    },
+    {
+      "name": "EXISTS per country",
+      "summary": "Match a booking to a country if any stop of its package is there, so it can match only once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har country ka business, har booking ek baar",
+      "stem": "Ek travel agency border paar wale tours bechti hai. Sales head poochhta hai: **har country ke liye, us country jaane wale tours se kitna business aata hai?**\n\n**Tables**\n\n`cities`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `city_id` | INTEGER, primary key | |\n| `city` | TEXT, not null | |\n| `country` | TEXT, not null | |\n\n`package_stops`: har tour package ka route. (`package_id`, `stop_no`) primary key hai.\n\n| Column | Type | Matlab |\n|---|---|---|\n| `package_id` | INTEGER, not null | Tour package |\n| `stop_no` | INTEGER, not null | Stop ka order |\n| `city_id` | INTEGER, not null | Kaunsa city; route kisi city par wapas aa sakta hai |\n\n`bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `package_id` | INTEGER, not null | Kaunsa package khareeda |\n| `amount` | INTEGER | Kitne rupees diye; **free seat ho to NULL** |\n| `status` | TEXT, not null | `'confirmed'` ya `'cancelled'` |\n\n**Task:** har us country ke liye jahan kam se kam ek confirmed booking jaati hai, `country`, `bookings` aur `revenue` return karo.\n\n- `bookings`: confirmed bookings jinke package ka us country mein stop hai.\n- `revenue`: un bookings ka total `amount`, sab free hon to 0.\n\n**Ek booking har country mein ek hi baar count hoti hai**, package ke wahan kitne bhi stops hon. 2 countries ka tour dono mein poora count hota hai. Cancelled bookings aur bina stop wale packages kahin count nahi hote. `revenue` se descending, phir `country` se ascending sort karo.",
+      "hints": [
+        "Booking se country tak ki chain dekho. Tour ke 2 cities Nepal mein hon to ek booking ki kitni rows banengi?",
+        "Paisa join karne se pehle, bina repeat wali list banao ki kaunsa package kaunsi country jaata hai.",
+        "`bookings` ko stops aur cities se bane `SELECT DISTINCT package_id, country` se join karo, confirmed rakho, aur `COALESCE(SUM(amount), 0)` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Distinct package-country list",
+          "summary": "Route ko har package aur country ki ek row tak ghatao, phir bookings join karke jodo."
+        },
+        {
+          "name": "EXISTS per country",
+          "summary": "Booking ko country se tab match karo jab uske package ka koi stop wahan ho, to match ek hi baar hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

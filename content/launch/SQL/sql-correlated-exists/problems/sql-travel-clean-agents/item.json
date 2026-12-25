@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-clean-agents",
+  "version": 1,
+  "title": "Agents with every booking fully paid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "not-exists",
+      "exists",
+      "correlated-subquery"
+    ],
+    "extra": [
+      "null-handling",
+      "aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency gives a bonus to agents who collect their money properly.\n\n**Tables**\n\n`agents`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `agent_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n\n`bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `agent_id` | INTEGER, not null | The agent who sold it |\n| `price` | INTEGER, not null | Rupees, always more than 0 |\n| `status` | TEXT, not null | `'confirmed'` or `'cancelled'` |\n\n`payments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `booking_id` | INTEGER, not null | The booking |\n| `amount` | INTEGER, not null | Rupees; a refund is negative |\n| `cleared_on` | TEXT | ISO date; **NULL while the money has not cleared** |\n\nThe **collected** money of a booking is the sum of `amount` over its payments that have cleared. Refunds reduce it. A booking with no cleared payment has collected 0. A booking is **fully paid** when collected is greater than or equal to `price`.\n\nAn agent earns the bonus when:\n- the agent has **at least one** `confirmed` booking, and\n- **every** `confirmed` booking of that agent is fully paid.\n\nCancelled bookings are ignored completely. Extra money on one booking does not cover a shortfall on another.\n\n**Task:** return `agent_id`, `name` and `confirmed_bookings` (the number of confirmed bookings) for each bonus agent. Sort by `agent_id`, ascending. If nobody qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE agents (\n  agent_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  agent_id INTEGER NOT NULL REFERENCES agents(agent_id),\n  price INTEGER NOT NULL,\n  status TEXT NOT NULL\n);\nCREATE TABLE payments (\n  payment_id INTEGER PRIMARY KEY,\n  booking_id INTEGER NOT NULL REFERENCES bookings(booking_id),\n  amount INTEGER NOT NULL,\n  cleared_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Meera'),(2,'Naveen'),(3,'Pooja');\nINSERT INTO bookings VALUES (101,1,8000,'confirmed'),(102,1,5000,'confirmed'),(103,2,9000,'confirmed'),(104,2,4000,'confirmed'),(105,3,7000,'confirmed');\nINSERT INTO payments VALUES (1,101,3000,'2026-03-01'),(2,101,5000,'2026-03-01'),(3,102,5000,'2026-03-01'),(4,103,9000,'2026-03-01'),(5,104,2500,'2026-03-01'),(6,105,7000,'2026-03-01');",
+      "expected": "1\tMeera\t2\n3\tPooja\t1\n",
+      "explanation": "For Meera, booking 101 collected 3000 + 5000 = 8000 and booking 102 collected 5000, so both are fully paid. Naveen's booking 104 has only 2500 of 4000. Pooja's single booking is fully paid."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-bookings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Qadir'),(2,'Rhea');"
+    },
+    {
+      "id": "unpaid-booking",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Sahil'),(2,'Tina');\nINSERT INTO bookings VALUES (1,1,6000,'confirmed'),(2,1,3000,'confirmed'),(3,2,2000,'confirmed');\nINSERT INTO payments VALUES (1,1,6000,'2026-03-01'),(2,3,2000,'2026-03-01');"
+    },
+    {
+      "id": "cancelled-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Usha'),(2,'Vikram'),(3,'Wasim');\nINSERT INTO bookings VALUES (1,1,5000,'cancelled'),(2,2,5000,'confirmed'),(3,2,8000,'cancelled');\nINSERT INTO payments VALUES (1,2,5000,'2026-03-01'),(2,1,100,'2026-03-01');"
+    },
+    {
+      "id": "cheque-pending",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Xavier'),(2,'Yamini');\nINSERT INTO bookings VALUES (1,1,4000,'confirmed'),(2,2,4000,'confirmed');\nINSERT INTO payments VALUES (1,1,1000,'2026-03-01'),(2,1,3000,NULL),(3,2,4000,'2026-03-01'),(4,2,500,NULL);"
+    },
+    {
+      "id": "over-and-under",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Zoya'),(2,'Arjun');\nINSERT INTO bookings VALUES (1,1,5000,'confirmed'),(2,1,5000,'confirmed'),(3,2,5000,'confirmed');\nINSERT INTO payments VALUES (1,1,9000,'2026-03-01'),(2,2,1000,'2026-03-01'),(3,3,5000,'2026-03-01');"
+    },
+    {
+      "id": "refunds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Bela'),(2,'Chetan'),(3,'Divya');\nINSERT INTO bookings VALUES (1,1,3000,'confirmed'),(2,2,3000,'confirmed'),(3,3,3000,'confirmed');\nINSERT INTO payments VALUES (1,1,3000,'2026-03-01'),(2,1,-500,'2026-03-01'),(3,2,3500,'2026-03-01'),(4,2,-500,'2026-03-01'),(5,3,3000,'2026-03-01'),(6,3,-3000,NULL);"
+    },
+    {
+      "id": "one-rupee-short",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Same'),(2,'Same');\nINSERT INTO bookings VALUES (1,1,2500,'confirmed'),(2,2,2500,'confirmed');\nINSERT INTO payments VALUES (1,1,2500,'2026-03-01'),(2,2,2499,'2026-03-01');"
+    },
+    {
+      "id": "equal-instalments",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO agents VALUES (1,'Ekta'),(2,'Firoz');\nINSERT INTO bookings VALUES (1,1,3000,'confirmed'),(2,2,3000,'confirmed'),(3,2,3000,'confirmed');\nINSERT INTO payments VALUES (1,1,1000,'2026-03-01'),(2,1,1000,'2026-03-01'),(3,1,1000,'2026-03-01'),(4,2,3000,'2026-03-01'),(5,2,3000,'2026-03-01');"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 30"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-group.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-agent-totals.sql"
+      },
+      "why": "Compares the agent totals, so extra money on one booking hides a shortfall on another."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-coalesce.sql"
+      },
+      "why": "With no cleared payment the sum is NULL, the comparison is unknown, and the unpaid booking is not seen as a failure."
+    },
+    {
+      "src": {
+        "$file": "wrong-vacuous.sql"
+      },
+      "why": "\"Every booking\" is true for an agent with none, so agents with no confirmed booking get a bonus."
+    },
+    {
+      "src": {
+        "$file": "wrong-uncleared.sql"
+      },
+      "why": "Counts money that has not cleared."
+    }
+  ],
+  "starter": "-- agent_id, name, confirmed_bookings of agents who collected everything.\n-- Sorted by agent_id.\nSELECT agent_id, name, 0 AS confirmed_bookings\nFROM agents\nORDER BY agent_id;",
+  "hints": [
+    "\"Every booking is paid\" means: there is no confirmed booking that is short.",
+    "A short booking is one whose `price` is more than the sum of its cleared payments. Use `COALESCE` for a booking with no payments.",
+    "You need both `EXISTS` (at least one confirmed booking) and `NOT EXISTS` (no short confirmed booking)."
+  ],
+  "approaches": [
+    {
+      "name": "EXISTS plus NOT EXISTS",
+      "summary": "Require a confirmed booking and forbid any short one."
+    },
+    {
+      "name": "Total per booking, then HAVING",
+      "summary": "Sum payments per booking, then keep agents whose short bookings count is 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Aise agents jinki har booking poori paid hai",
+      "stem": "Ek travel agency un agents ko bonus deti hai jo apna paisa theek se collect karte hain.\n\n**Tables**\n\n`agents`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `agent_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n\n`bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | |\n| `agent_id` | INTEGER, not null | Jis agent ne becha |\n| `price` | INTEGER, not null | Rupees, hamesha 0 se zyada |\n| `status` | TEXT, not null | `'confirmed'` ya `'cancelled'` |\n\n`payments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `booking_id` | INTEGER, not null | Booking |\n| `amount` | INTEGER, not null | Rupees; refund negative hota hai |\n| `cleared_on` | TEXT | ISO date; **paisa clear hone tak NULL** |\n\nKisi booking ka **collected** paisa uske un payments ke `amount` ka sum hai jo clear ho chuke hain. Refund ise kam karta hai. Jis booking ka koi cleared payment nahi, uska collected 0 hai. Booking **fully paid** tab hai jab collected, `price` se zyada ya barabar ho.\n\nAgent ko bonus tab milta hai jab:\n- uski **kam se kam ek** `confirmed` booking ho, aur\n- uski **har** `confirmed` booking fully paid ho.\n\nCancelled bookings ko bilkul ignore karo. Ek booking ka extra paisa dusri ki kami poori nahi karta.\n\n**Task:** har bonus agent ke liye `agent_id`, `name` aur `confirmed_bookings` (confirmed bookings ki ginti) do. `agent_id` se ascending sort karo. Koi qualify na kare to koi row nahi.",
+      "hints": [
+        "\"Har booking paid hai\" ka matlab: aisi koi confirmed booking nahi jo short ho.",
+        "Short booking wo hai jiska `price` uske cleared payments ke sum se zyada hai. Bina payment wali booking ke liye `COALESCE` lagao.",
+        "Dono chahiye: `EXISTS` (kam se kam ek confirmed booking) aur `NOT EXISTS` (koi short confirmed booking nahi)."
+      ],
+      "approaches": [
+        {
+          "name": "EXISTS plus NOT EXISTS",
+          "summary": "Ek confirmed booking zaroori rakho aur koi bhi short booking mana karo."
+        },
+        {
+          "name": "Total per booking, then HAVING",
+          "summary": "Har booking ka payment sum karo, phir wo agents rakho jinki short bookings 0 hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
