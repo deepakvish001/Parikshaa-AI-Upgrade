@@ -1,0 +1,362 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-school-report-tidy-headings",
+  "version": 1,
+  "title": "Tidy the report headings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "pandas",
+      "dataframe",
+      "columns"
+    ],
+    "patterns": [
+      "rename",
+      "drop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story and tests; the classic clean-up of column names.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of reports. Each report has: a line with `n`, `r` and `d`; `r` lines with `old new`; a line with the `d` names to drop (empty when `d` is 0); the CSV heading; `n` CSV rows.",
+  "output_format": "For each report: the column names of the result joined by commas, then every row with its values separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the `n` of all reports add up to at most `2000`\n- `1` to `6` columns; `0 ≤ r ≤ 6`, `0 ≤ d ≤ 6`\n- names are `1` to `12` small letters or `_`; the `old` names of one report are all different\n- after renaming, no two columns have the same name, and at least one column is left after dropping\n- a value is an integer from `0` to `1000` or a word of letters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one column and one row are always left.",
+    "no_answer": "A missing column in either list is not an error."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-before-rename.py"
+      },
+      "expect": "WA",
+      "why": "Drops first, so a column that only gets its listed name by renaming survives."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rename-without-columns.py"
+      },
+      "expect": "WA",
+      "why": "Calls rename with a bare dictionary, which renames row labels and leaves the headings."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 1\nstu_name name\nscore marks\nremark\nroll,stu_name,score,remark\n1,Asha,45,Good\n2,Ravi,38,Fair\n",
+          "expected": "roll,name,marks\n1 Asha 45\n2 Ravi 38\n",
+          "explanation": "`stu_name` becomes `name` and `score` becomes `marks`. Then `remark` is removed."
+        },
+        {
+          "input": "2\n1 2 1\nroll marks\nmarks roll\nmarks\nroll,marks\n5,90\n1 0 0\n\nhouse\nRed\n",
+          "expected": "roll\n90\nhouse\nRed\n",
+          "explanation": "The two names swap first, so the column now called `marks` is the old `roll` column, and it is dropped. The second report has nothing to change."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0\n\nmarks\n0\n",
+          "note": "one value, nothing to do"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 6 5\na b\nb c\nc d\nd e\ne f\nf a\na b c d e\na,b,c,d,e,f\n1,2,3,4,5,6\n1000,0,1000,0,1000,0\n",
+          "note": "six columns, six pairs, five dropped"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1 1\nremark extra\nextra\nname,remark\nAsha,Good\nDev,Fair\n",
+          "note": "the dropped name exists only after renaming"
+        },
+        {
+          "input": "1\n1 1 1\nscore marks\nscore\nscore,name\n7,Sana\n",
+          "note": "the drop list holds an old name, so nothing is dropped"
+        },
+        {
+          "input": "1\n2 2 2\nsec house\ngrade remark\nsec grade\nroll,name\n1,Asha\n2,Ravi\n",
+          "note": "neither list matches the table"
+        },
+        {
+          "input": "1\n2 0 2\nname remark\nroll,name,marks,remark\n1,Asha,50,Good\n2,Dev,60,Fair\n",
+          "note": "only dropping"
+        },
+        {
+          "input": "1\n1 3 1\na b\nb c\nc d\nc\na,b,c\n1,2,3\n",
+          "note": "a chain of renames acting at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          12,
+          "swap"
+        ],
+        [
+          3,
+          6,
+          15,
+          "newname"
+        ],
+        [
+          4,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          20,
+          "swap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          2000,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          2000,
+          "newname"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          150,
+          1500,
+          "newname"
+        ],
+        [
+          9,
+          150,
+          1500,
+          "swap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "pandas has one method that renames columns from a dictionary and one that removes columns by name.",
+    "Say clearly that the dictionary is for columns: `rename(columns=...)`.",
+    "Rename first, then `drop(columns=drops, errors=\"ignore\")`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * c)",
+      "space": "O(n * c)",
+      "summary": "Build the new heading from the dictionary, then keep only the positions whose new name is not dropped."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * c)",
+      "space": "O(n * c)",
+      "summary": "Call rename with the columns dictionary and then drop with errors ignored."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you rename some columns and then remove some, ignoring names that are not there?",
+    "back": "df.rename(columns={old: new}).drop(columns=names, errors=\"ignore\")."
+  },
+  "related": [
+    "pd-school-marks-table-first-look",
+    "pd-hostel-electricity-bill-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Report ki headings theek karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani reports ki ginti. Har report mein: ek line mein `n`, `r` aur `d`; `r` lines mein `old new`; ek line mein drop karne wale `d` naam (`d` 0 ho to khaali); CSV heading; `n` CSV rows.",
+      "output_format": "Har report ke liye: result ke column names comma se jude hue, phir har row uski values space se alag.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saari reports ke `n` milkar zyada se zyada `2000` hain\n- `1` se `6` columns; `0 ≤ r ≤ 6`, `0 ≤ d ≤ 6`\n- naam `1` se `12` chhote letters ya `_` ke hain; ek report ke `old` naam sab alag hain\n- rename ke baad do columns ka naam same nahi hota, aur drop ke baad kam se kam ek column bachta hai\n- value `0` se `1000` tak ka integer ya letters ka word hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek column aur ek row hamesha bachti hai.",
+        "no_answer": "Kisi list mein gayab column ka naam error nahi hai."
+      },
+      "hints": [
+        "pandas mein dictionary se columns rename karne ka ek method hai aur naam se columns hatane ka doosra.",
+        "Saaf batao ki dictionary columns ke liye hai: `rename(columns=...)`.",
+        "Pehle rename karo, phir `drop(columns=drops, errors=\"ignore\")`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dictionary se nayi heading banao, phir sirf wahi positions rakho jinka naya naam drop list mein nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Columns dictionary ke saath rename chalao aur phir errors ignore karke drop."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`stu_name` banta hai `name` aur `score` banta hai `marks`. Phir `remark` hat jaata hai."
+            },
+            {
+              "explanation": "Pehle dono naam adla badli hote hain, isliye ab `marks` kehlane wala column purana `roll` hai, aur wahi drop hota hai. Doosri report mein kuch badalna nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch columns rename karke kuch hatane hain, jo naam nahi hain unhe ignore karke, kaise?",
+        "back": "df.rename(columns={old: new}).drop(columns=names, errors=\"ignore\")."
+      }
+    }
+  }
+}

@@ -1,0 +1,357 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-school-marks-table-first-look",
+  "version": 1,
+  "title": "First look at a school table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 850,
+  "tags": {
+    "topics": [
+      "pandas",
+      "dataframe",
+      "columns"
+    ],
+    "patterns": [
+      "shape",
+      "dtypes",
+      "head"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school story and tests; the classic first inspection of a table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of tables. For each table: one line with `n` and `k`, then the CSV heading, then `n` CSV rows.",
+  "output_format": "For each table: a line with the number of rows and columns, a line with the words for the columns, then the first `k` rows, one a line, values separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the `n` of all tables add up to at most `3000`\n- `1 ≤ k ≤ 100`\n- `1` to `6` columns; a column holds only one kind of value and no empty cell\n- a decimal value is always written with a point, such as `8.0` or `72.25`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every table has at least one row and `k` is at least 1, so some rows are always printed.",
+    "case": "The three words are written in small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-is-object.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the object dtype to find text, but text columns have the str dtype."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-head-without-k.py"
+      },
+      "expect": "WA",
+      "why": "Calls head() with no number, which always gives at most five rows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\nname,marks,percent\nAsha,45,90.0\nRavi,38,76.0\nMeena,41,82.5\n",
+          "expected": "3 3\ntext int float\nAsha 45 90.00\nRavi 38 76.00\n",
+          "explanation": "The table has 3 rows and 3 columns: words, whole numbers and decimals. Only the first 2 rows are asked for."
+        },
+        {
+          "input": "2\n1 5\nroll\n7\n2 1\nheight,house\n150.5,Red\n148.0,Blue\n",
+          "expected": "1 1\nint\n7\n2 2\nfloat text\n150.50 Red\n",
+          "explanation": "The first table has only one row, so asking for 5 gives that row. The second table gives its top row."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nmarks\n0\n",
+          "note": "one row, one column"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 100\nroll,name,marks,percent,house,height\n1,A,500,100.0,Red,199.75\n2,B,0,0.0,Blue,0.5\n",
+          "note": "k at its largest, more columns than rows"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 7\nroll\n1\n2\n3\n4\n5\n6\n7\n8\n",
+          "note": "more than five rows are asked for"
+        },
+        {
+          "input": "1\n3 3\npercent\n80.0\n90.0\n100.0\n",
+          "note": "decimals that look whole"
+        },
+        {
+          "input": "1\n2 1\nname,house\nSana,Red\nDev,Blue\n",
+          "note": "only text columns"
+        },
+        {
+          "input": "1\n3 3\nheight,roll\n150.0,1\n151.0,2\n152.25,3\n",
+          "note": "one decimal value is not whole, the column is float"
+        },
+        {
+          "input": "2\n3 3\nmarks,name\n5,Asha\n5,Asha\n5,Asha\n6 6\nname\nA\nB\nC\nD\nE\nF\n",
+          "note": "every row is the same, k equals n"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          30,
+          "longk"
+        ],
+        [
+          3,
+          3,
+          10,
+          "round"
+        ],
+        [
+          4,
+          6,
+          25,
+          "numbers"
+        ],
+        [
+          5,
+          5,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          3000,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          3000,
+          "longk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          100,
+          3000,
+          "round"
+        ],
+        [
+          9,
+          200,
+          3000,
+          "numbers"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A DataFrame already knows its size and the type of each column; you do not need to count anything.",
+    "`df.shape` and `df.dtypes` answer the first two questions; a method gives the top rows.",
+    "`dtype.kind` is `i` for whole numbers and `f` for decimals; everything else here is text. Give your `k` to `head`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * c)",
+      "space": "O(n * c)",
+      "summary": "Split the CSV by hand and decide each column's kind by looking at every value in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * c)",
+      "space": "O(n * c)",
+      "summary": "Read the answers from shape, from the kind of each dtype and from head(k)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the size, the column types and the first k rows of a DataFrame?",
+    "back": "df.shape gives (rows, columns), df.dtypes the types, df.head(k) the first k rows."
+  },
+  "related": [
+    "pd-mess-bill-file-with-semicolons",
+    "pd-school-report-tidy-headings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School table par pehli nazar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani tables ki ginti. Har table ke liye: ek line mein `n` aur `k`, phir CSV heading, phir `n` CSV rows.",
+      "output_format": "Har table ke liye: ek line mein rows aur columns ki ginti, ek line mein columns ke words, phir pehli `k` rows, har ek alag line mein, values space se alag.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saari tables ke `n` milkar zyada se zyada `3000` hain\n- `1 ≤ k ≤ 100`\n- `1` se `6` columns; ek column mein ek hi kism ki value hoti hai aur koi cell khaali nahi\n- decimal value hamesha point ke saath likhi hoti hai, jaise `8.0` ya `72.25`",
+      "statement_rules": {
+        "output_when_empty": "Har table mein kam se kam ek row hai aur `k` kam se kam 1 hai, isliye kuch rows hamesha print hoti hain.",
+        "case": "Teeno words chhote letters mein likhe jaate hain."
+      },
+      "hints": [
+        "DataFrame ko apna size aur har column ka type pehle se pata hai; kuch ginne ki zarurat nahi.",
+        "`df.shape` aur `df.dtypes` pehle do sawaalon ke jawab dete hain; upar ki rows ek method deta hai.",
+        "`dtype.kind` whole numbers ke liye `i` aur decimals ke liye `f` hota hai; baaki yahan sab text hai. `head` ko apna `k` do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "CSV ko haath se todo aur har column ki kism uski saari values dekh kar tay karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jawab shape se, har dtype ke kind se aur head(k) se lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Table mein 3 rows aur 3 columns hain: words, whole numbers aur decimals. Sirf pehli 2 rows maangi gayi hain."
+            },
+            {
+              "explanation": "Pehli table mein ek hi row hai, isliye 5 maangne par wahi milti hai. Doosri table apni upar ki row deti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "DataFrame ka size, column types aur pehli k rows kaise nikalte ho?",
+        "back": "df.shape se (rows, columns), df.dtypes se types, df.head(k) se pehli k rows."
+      }
+    }
+  }
+}

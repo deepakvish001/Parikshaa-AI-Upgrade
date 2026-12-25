@@ -1,0 +1,354 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-mess-bill-file-with-semicolons",
+  "version": 1,
+  "title": "The mess bill file",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "pandas",
+      "dataframe",
+      "csv"
+    ],
+    "patterns": [
+      "read-csv",
+      "dtypes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic step of reading separated text into a table.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of files. For each file: one line with `k`, then the heading line, then `k` student lines.",
+  "output_format": "For each file two lines: `k` and the total amount on the first, the tokens in file order, separated by spaces, on the second.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ k`, and the `k` of all files add up to at most `4000`\n- a token is `1` to `6` digits; a name is `1` to `10` letters\n- `0 ≤ amount ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every file has at least one student, so both lines are always printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-token-read-as-number.py"
+      },
+      "expect": "WA",
+      "why": "Without a dtype, read_csv turns the token into a number and the front zeros vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pads-to-three.py"
+      },
+      "expect": "WA",
+      "why": "Reads a number first and then pads to three digits, but tokens do not all have three."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\ntoken;name;amount\n007;Asha;60\n120;Ravi;45\n045;Meena;50\n",
+          "expected": "3 155\n007 120 045\n",
+          "explanation": "There are three students and 60 + 45 + 50 = 155. The tokens keep their zeros."
+        },
+        {
+          "input": "2\n1\ntoken;name;amount\n00000;Dev;0\n2\ntoken;name;amount\n5;Sana;100\n05;Imran;100\n",
+          "expected": "1 0\n00000\n2 200\n5 05\n",
+          "explanation": "A token made only of zeros stays as written. In the second file `5` and `05` are different tokens."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\ntoken;name;amount\n0;A;0\n",
+          "note": "one student, one digit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\ntoken;name;amount\n999999;Abcdefghij;100000\n000001;Abcdefghij;100000\n1\ntoken;name;amount\n000000;Z;100000\n",
+          "note": "longest token and name, largest amount"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\ntoken;name;amount\n1;Asha;10\n01;Asha;10\n001;Asha;10\n0001;Asha;10\n",
+          "note": "same value, different widths"
+        },
+        {
+          "input": "2\n2\ntoken;name;amount\n101;Ravi;5\n202;Kiran;6\n1\ntoken;name;amount\n900;Dev;1\n",
+          "note": "no token has a front zero"
+        },
+        {
+          "input": "1\n3\ntoken;name;amount\n012;Sana;0\n000;Sana;0\n120;Sana;0\n",
+          "note": "every amount is zero"
+        },
+        {
+          "input": "1\n3\ntoken;name;amount\n033;Imran;7\n033;Imran;7\n033;Pooja;9\n",
+          "note": "repeated tokens stay repeated"
+        },
+        {
+          "input": "4\n1\ntoken;name;amount\n09;Asha;1\n1\ntoken;name;amount\n9;Asha;2\n1\ntoken;name;amount\n009;Asha;3\n1\ntoken;name;amount\n90;Asha;4\n",
+          "note": "many tiny files"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          12,
+          "zeros"
+        ],
+        [
+          3,
+          6,
+          15,
+          "short"
+        ],
+        [
+          4,
+          3,
+          9,
+          "plain"
+        ],
+        [
+          5,
+          8,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          4000,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          4000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          200,
+          4000,
+          "zeros"
+        ],
+        [
+          9,
+          50,
+          3000,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "pandas can read a file from a string if you wrap the string so that it looks like a file.",
+    "`io.StringIO` does the wrapping; `read_csv` has a setting for the separator.",
+    "Also tell `read_csv` the type of the `token` column while it reads, before the zeros are lost."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Split every line at the semicolons by hand and keep the token as the string it already is."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Call read_csv on a StringIO with sep set to a semicolon and dtype of token set to str."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you stop read_csv from dropping the front zeros of a code column?",
+    "back": "Give the column a text type while reading: dtype={\"token\": str}."
+  },
+  "related": [
+    "pd-school-marks-table-first-look",
+    "pd-mess-register-token-and-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ki bill file",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani files ki ginti. Har file ke liye: ek line mein `k`, phir heading line, phir `k` student lines.",
+      "output_format": "Har file ke liye do lines: pehli mein `k` aur total amount, doosri mein tokens file ke order mein, space se alag.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ k`, aur saari files ke `k` milkar zyada se zyada `4000` hain\n- token `1` se `6` digits ka hai; naam `1` se `10` letters ka\n- `0 ≤ amount ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Har file mein kam se kam ek student hai, isliye dono lines hamesha print hoti hain."
+      },
+      "hints": [
+        "pandas string se bhi file padh sakta hai, agar tum string ko file jaisa bana do.",
+        "Ye kaam `io.StringIO` karta hai; `read_csv` mein separator ki setting hoti hai.",
+        "`read_csv` ko padhte waqt hi `token` column ka type bhi batao, zeros kho jaane se pehle."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ko haath se semicolon par todo aur token ko string hi rehne do."
+        },
+        {
+          "name": "optimal",
+          "summary": "StringIO par read_csv chalao, sep mein semicolon do aur token ka dtype str rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen students hain aur 60 + 45 + 50 = 155. Tokens ke zeros bache hue hain."
+            },
+            {
+              "explanation": "Sirf zeros wala token jaisa likha hai waisa rehta hai. Doosri file mein `5` aur `05` alag tokens hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "read_csv ko code column ke aage ke zeros udaane se kaise rokte ho?",
+        "back": "Padhte waqt hi column ko text type do: dtype={\"token\": str}."
+      }
+    }
+  }
+}
