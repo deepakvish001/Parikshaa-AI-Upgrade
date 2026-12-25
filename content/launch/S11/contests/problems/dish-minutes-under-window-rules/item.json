@@ -1,0 +1,765 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dish-minutes-under-window-rules",
+  "version": 1,
+  "title": "The best plan for the dish minutes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2450,
+  "tags": {
+    "topics": [
+      "graphs",
+      "optimization"
+    ],
+    "patterns": [
+      "min-cost-flow",
+      "difference-constraints",
+      "lp-duality"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a tracking station planning dish minutes, with our own numbers and tests; rules on sums of neighbouring hours as a flow problem is a classic idea, here with both bounds, hour limits and gains of either sign.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has `u_1, ..., u_n`. The third line has `g_1, ..., g_n`. Each of the next `m` lines has four integers `l r lo hi`.",
+  "output_format": "Print the largest total worth, or `NO` if no plan exists.",
+  "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ m ≤ 600`\n- `0 ≤ u_t ≤ 10^4`\n- `-10^4 ≤ g_t ≤ 10^4`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ lo ≤ hi ≤ 10^7`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "rules",
+      "type": "int",
+      "min": 0,
+      "max": 10000000,
+      "note": "l, r, lo, hi of each rule"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no rules every hour is free: take u_t minutes when g_t is positive and 0 otherwise.",
+    "no_answer": "Print NO when no plan follows every rule."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-hours-first.py"
+      },
+      "expect": "WA",
+      "why": "First fills the lower limits and then the gainful hours, best first, and never takes a minute back."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-minutes-allowed.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets that an hour cannot have fewer than zero minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lower-limit-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the upper limits of the rules and drops the lower ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total worth in a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-unit-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Sends a single unit of flow on each shortest path, so the number of searches grows with the gains."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n3 3 3 3\n4 -2 6 -1\n1 2 0 4\n2 4 5 7\n",
+          "expected": "28\n",
+          "explanation": "Run 3, 0, 3 and 2 minutes. The worth is 12 + 0 + 18 - 2 = 28. Hours 2 to 4 need 5 minutes, so 2 minutes go to hour 4, the cheaper loss."
+        },
+        {
+          "input": "3 3\n2 2 2\n1 1 1\n1 2 3 4\n1 1 0 0\n2 2 0 0\n",
+          "expected": "NO\n",
+          "explanation": "The first rule needs 3 minutes in hours 1 and 2, but both hours are forced to 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n7\n",
+          "note": "one hour, gain"
+        },
+        {
+          "input": "1 0\n5\n-7\n",
+          "note": "one hour, loss"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n4 4\n-3 -5\n1 2 6 6\n",
+          "note": "a rule that fixes the value"
+        },
+        {
+          "input": "2 1\n4 4\n3 5\n1 2 9 9\n",
+          "note": "one more than the hours can give"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 1 1\n4 5 4\n1 2 0 1\n2 3 0 1\n",
+          "note": "greedy takes the middle hour and loses"
+        },
+        {
+          "input": "5 3\n2 2 2 2 2\n-5 -3 -4 -3 -5\n1 3 3 6\n2 4 3 6\n3 5 3 6\n",
+          "note": "forced losing minutes must be shared"
+        },
+        {
+          "input": "3 3\n5 5 5\n1 1 1\n1 2 8 10\n2 3 8 10\n1 3 0 7\n",
+          "note": "rules that contradict each other"
+        },
+        {
+          "input": "4 1\n0 0 3 0\n9 9 9 9\n1 4 3 3\n",
+          "note": "hours with no room"
+        },
+        {
+          "input": "3 2\n5 5 5\n10 -1 10\n1 2 5 5\n2 3 5 5\n",
+          "note": "a loss that unlocks two gains"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n3 3 3 3 3\n10000 10000 10000 10000 10000\n",
+          "note": "every hour at its limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "tiny",
+          1
+        ],
+        [
+          2,
+          3,
+          "tiny",
+          2
+        ],
+        [
+          3,
+          4,
+          "tiny",
+          3
+        ],
+        [
+          4,
+          5,
+          "tiny",
+          4
+        ],
+        [
+          5,
+          5,
+          "tiny",
+          6
+        ],
+        [
+          6,
+          5,
+          "tiny",
+          2
+        ],
+        [
+          7,
+          4,
+          "tinyfree",
+          2
+        ],
+        [
+          8,
+          5,
+          "tinyfree",
+          3
+        ],
+        [
+          9,
+          5,
+          "tinyfree",
+          1
+        ],
+        [
+          10,
+          3,
+          "tinyfree",
+          3
+        ],
+        [
+          11,
+          5,
+          "tiny",
+          8
+        ],
+        [
+          12,
+          4,
+          "tiny",
+          5
+        ],
+        [
+          13,
+          5,
+          "tinyfree",
+          2
+        ],
+        [
+          14,
+          5,
+          "tiny",
+          10
+        ],
+        [
+          15,
+          4,
+          "tiny",
+          4
+        ],
+        [
+          16,
+          5,
+          "tinyfree",
+          4
+        ],
+        [
+          17,
+          3,
+          "tiny",
+          3
+        ],
+        [
+          18,
+          5,
+          "tiny",
+          3
+        ],
+        [
+          19,
+          2,
+          "tinyfree",
+          2
+        ],
+        [
+          20,
+          5,
+          "tiny",
+          7
+        ],
+        [
+          21,
+          4,
+          "tiny",
+          6
+        ],
+        [
+          22,
+          5,
+          "tinyfree",
+          5
+        ],
+        [
+          23,
+          5,
+          "tiny",
+          5
+        ],
+        [
+          24,
+          4,
+          "tinyfree",
+          1
+        ],
+        [
+          25,
+          3,
+          "tiny",
+          6
+        ],
+        [
+          26,
+          5,
+          "tiny",
+          9
+        ],
+        [
+          27,
+          5,
+          "tiny",
+          12
+        ],
+        [
+          28,
+          4,
+          "tiny",
+          8
+        ],
+        [
+          29,
+          5,
+          "tiny",
+          7
+        ],
+        [
+          30,
+          5,
+          "tinyfree",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          "random",
+          600
+        ],
+        [
+          32,
+          300,
+          "random",
+          300
+        ],
+        [
+          33,
+          250,
+          "negative",
+          600
+        ],
+        [
+          34,
+          300,
+          "positive",
+          600
+        ],
+        [
+          35,
+          300,
+          "slide",
+          500
+        ],
+        [
+          36,
+          200,
+          "random",
+          600
+        ],
+        [
+          37,
+          300,
+          "random",
+          80
+        ],
+        [
+          38,
+          300,
+          "negative",
+          250
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          300,
+          "swing",
+          600
+        ],
+        [
+          42,
+          300,
+          "swing",
+          0
+        ],
+        [
+          43,
+          300,
+          "max",
+          600
+        ],
+        [
+          44,
+          300,
+          "max",
+          0
+        ],
+        [
+          45,
+          300,
+          "slide",
+          600
+        ],
+        [
+          46,
+          300,
+          "random",
+          600,
+          "bad"
+        ],
+        [
+          47,
+          300,
+          "positive",
+          600
+        ],
+        [
+          48,
+          300,
+          "negative",
+          600
+        ],
+        [
+          49,
+          300,
+          "swing",
+          30
+        ],
+        [
+          50,
+          299,
+          "random",
+          600
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the running totals `S_t = x_1 + ... + x_t` instead of the single hours. What does a rule become?",
+    "Every limit is now of the form `S_b - S_a ≤ w`, and the worth is a sum of the `S_t` with some weights. This is the dual of a flow problem.",
+    "Make a node for each `S_t` and an edge `a → b` with cost `w` for each limit. A node with weight `g_t - g_{t+1}` supplies or takes that much flow. The cheapest such flow is the answer; a negative cycle means `NO`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((U + 1)^n · m · n)",
+      "space": "O(n)",
+      "summary": "Try every number of minutes for every hour, check every rule and keep the best worth."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · n log n)",
+      "space": "O(n + m)",
+      "summary": "Running totals turn every limit into a difference constraint; the dual is a min-cost flow on n+1 nodes, and a negative cycle means no plan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "dish-minutes-under-window-rule-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Flow is sent path by path until every node has its supply or demand, and its cost grows to the best worth.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "add",
+          "total",
+          "pi"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Send {add} units along the cheapest path; the total is now {total}.",
+            "focus": {
+              "layer": "pi",
+              "at": "len(pi) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the cheapest flow equals the best worth."
+        },
+        "view": [
+          {
+            "id": "pi",
+            "layer": "array",
+            "label": "shortest path value of each node",
+            "value": "pi"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "add",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Minutes per hour with bounds on sums of consecutive hours; maximise a linear gain. How?",
+    "back": "Prefix sums make every bound S_b - S_a <= w. The dual is min-cost flow: an edge a->b of cost w, node balance g_t - g_{t+1}. Negative cycle means impossible."
+  },
+  "related": [
+    "keep-shortest-roads-cheapest-upkeep",
+    "smallest-toll-cap-within-deadline",
+    "full-tank-only-truck-fuel",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dish ke minutes ka sabse achha plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `u_1, ..., u_n` hain. Teesri line me `g_1, ..., g_n` hain. Agli `m` lines me har ek me chaar integers `l r lo hi` hain.",
+      "output_format": "Sabse badi kul value print karo, ya plan na ho to `NO`.",
+      "constraints": "- `1 ≤ n ≤ 300`\n- `0 ≤ m ≤ 600`\n- `0 ≤ u_t ≤ 10^4`\n- `-10^4 ≤ g_t ≤ 10^4`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ lo ≤ hi ≤ 10^7`",
+      "statement_rules": {
+        "output_when_empty": "Rules na hon to har ghanta azaad hai: g_t positive ho to u_t minute lo, warna 0.",
+        "no_answer": "Koi plan saare rules na maane to NO print karo."
+      },
+      "hints": [
+        "Akele ghanton ke bajaye running totals `S_t = x_1 + ... + x_t` dekho. Ek rule kya ban jaata hai?",
+        "Ab har limit `S_b - S_a ≤ w` jaisi hai, aur value `S_t` ka kuch weights wala sum. Ye ek flow problem ka dual hai.",
+        "Har `S_t` ka ek node banao aur har limit ke liye cost `w` wali edge `a → b`. Weight `g_t - g_{t+1}` wala node utna flow deta ya leta hai. Sabse sasta aisa flow jawab hai; negative cycle matlab `NO`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ghante ke har possible minutes try karo, har rule check karo aur sabse achhi value rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Running totals se har limit difference constraint ban jaati hai; uska dual n+1 nodes par min-cost flow hai, aur negative cycle matlab koi plan nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "3, 0, 3 aur 2 minute chalao. Value 12 + 0 + 18 - 2 = 28. Ghante 2 se 4 ko 5 minute chahiye, to 2 minute ghante 4 ko, kam nuksaan wala."
+            },
+            {
+              "explanation": "Pehle rule ko ghante 1 aur 2 me 3 minute chahiye, par dono ghante 0 par bandhe hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dish-minutes-under-window-rule-run",
+          "alt": "Pehla sample. Path dar path flow bheja jaata hai jab tak har node ki supply ya demand poori na ho, aur uski cost sabse achhi value ban jaati hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Sabse saste path par {add} units bhejo; total ab {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse sasta flow hi sabse achhi value hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har ghante ke minutes, lagataar ghanton ke sum par bounds, linear gain maximise karo. Kaise?",
+        "back": "Prefix sums se har bound S_b - S_a <= w. Dual min-cost flow hai: cost w wali edge a->b, node balance g_t - g_{t+1}. Negative cycle matlab namumkin."
+      }
+    }
+  }
+}
