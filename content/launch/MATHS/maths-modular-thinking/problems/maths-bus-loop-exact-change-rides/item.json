@@ -1,0 +1,616 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-bus-loop-exact-change-rides",
+  "version": 1,
+  "title": "Rides on the ring road bus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "maths",
+      "modular-arithmetic",
+      "prefix-sums",
+      "hashing"
+    ],
+    "patterns": [
+      "prefix-remainder",
+      "circular-array"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bus loop story with our own numbers and tests; it takes the classic count of blocks with a sum divisible by k onto a circle.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Divisors and remainders",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `c[0], ..., c[n-1]`.",
+  "output_format": "Print one integer, the number of rides.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^4 ≤ c[i] ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no ride has a divisible total, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder-kept.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the remainder as C++ gives it, so equal classes such as -2 and 3 mod 5 do not match."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-round-once.py"
+      },
+      "expect": "WA",
+      "why": "Treats the full round as one ride although it starts at every stretch."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of rides in 32-bit int, which overflows when nearly every ride counts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-ride.py"
+      },
+      "expect": "TLE",
+      "why": "Walks every ride from every start, about 10^10 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n3 2 -1 4\n",
+          "expected": "2\n",
+          "explanation": "Only two rides have a total of 5: stretches 0, 1 (3 + 2) and stretches 1, 2, 3 (2 - 1 + 4). The full round totals 8, so it does not count."
+        },
+        {
+          "input": "3 7\n7 7 1\n",
+          "expected": "3\n",
+          "explanation": "The rides are stretch 0, stretch 1, and stretches 0, 1 together: totals 7, 7 and 14. Every ride with the 1 in it is not divisible by 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n-10\n",
+          "note": "one stretch, divisible"
+        },
+        {
+          "input": "1 5\n3\n",
+          "note": "one stretch, not divisible"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1000000000\n10000 -10000 0\n",
+          "note": "largest k"
+        },
+        {
+          "input": "4 1\n1 -2 3 -4\n",
+          "note": "k is 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\n-2 -3 -5 -10\n",
+          "note": "negative totals that are divisible"
+        },
+        {
+          "input": "4 10\n5 1 1 5\n",
+          "note": "only rides that wrap round"
+        },
+        {
+          "input": "5 3\n1 1 1 0 0\n",
+          "note": "total of the loop divisible, so every start counts"
+        },
+        {
+          "input": "6 9\n0 0 0 0 0 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "2 100\n1 2\n",
+          "note": "nothing is divisible"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2\n2 4 -6 8 0 2 -2\n",
+          "note": "every ride counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          4,
+          "small"
+        ],
+        [
+          4,
+          6,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "small"
+        ],
+        [
+          6,
+          10,
+          "small"
+        ],
+        [
+          7,
+          3,
+          "negative"
+        ],
+        [
+          8,
+          7,
+          "negative"
+        ],
+        [
+          9,
+          12,
+          "negative"
+        ],
+        [
+          10,
+          5,
+          "zero"
+        ],
+        [
+          11,
+          11,
+          "zero"
+        ],
+        [
+          12,
+          6,
+          "cancel"
+        ],
+        [
+          13,
+          13,
+          "cancel"
+        ],
+        [
+          14,
+          4,
+          "full"
+        ],
+        [
+          15,
+          9,
+          "full"
+        ],
+        [
+          16,
+          15,
+          "full"
+        ],
+        [
+          17,
+          7,
+          "one"
+        ],
+        [
+          18,
+          25,
+          "small"
+        ],
+        [
+          19,
+          30,
+          "negative"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "big"
+        ],
+        [
+          22,
+          100000,
+          "max"
+        ],
+        [
+          23,
+          100000,
+          "small"
+        ],
+        [
+          24,
+          90000,
+          "negative"
+        ],
+        [
+          25,
+          100000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "zero"
+        ],
+        [
+          32,
+          100000,
+          "one"
+        ],
+        [
+          33,
+          99999,
+          "zero"
+        ],
+        [
+          34,
+          100000,
+          "cancel"
+        ],
+        [
+          35,
+          80000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A ride's total is a difference of two running totals, once the loop is written out twice.",
+    "The total is divisible by `k` exactly when the two running totals have the same remainder. Be careful with negative numbers.",
+    "For each start `s`, keep a count of the remainders of the running totals at positions `s+1` to `s+n`; slide this window forward."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "summary": "Start at every stretch, go up to `n` stretches and test each running total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Let `P[j]` be the running total of the first `j` entries of the loop written twice, taken mod `k` into `0..k-1`. The ride from `s` with length `L` has a total divisible by `k` exactly when `P[s+L] = P[s]`. A sliding count of `P[s+1..s+n]` answers each start."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-bus-loop-exact-change-ri-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The loop is written twice as running totals mod 5. Each start counts the later totals, within one round, that have its remainder.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "c",
+          "s",
+          "pre",
+          "rides"
+        ],
+        "steps": {
+          "start": {
+            "caption": "Start {s}: rides from here match the remainder {pre[s]}; rides is {rides}.",
+            "focus": {
+              "layer": "c",
+              "at": "s"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: that many rides have a total divisible by k."
+        },
+        "view": [
+          {
+            "id": "c",
+            "layer": "array",
+            "label": "change on each stretch",
+            "value": "c"
+          },
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "running totals mod k over two rounds",
+            "value": "pre"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "rides"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count circular blocks of length 1..n with a sum divisible by k.",
+    "back": "Write the loop twice, take prefix sums mod k in 0..k-1, and for each start count equal remainders among the next n positions with a sliding map. O(n)."
+  },
+  "related": [
+    "maths-hostel-roommate-sum-difference-pairs",
+    "maths-library-shelf-code-recurrence"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ring road bus ki rides",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `c[0], ..., c[n-1]` hain.",
+      "output_format": "Ek integer print karo, rides ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^9`\n- `-10^4 ≤ c[i] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi ride ka total divisible nahi, to 0 print karo."
+      },
+      "hints": [
+        "Loop ko do baar likh do, to ride ka total do running totals ka antar hai.",
+        "Total `k` se tabhi divisible hai jab dono running totals ka remainder same ho. Negative numbers par dhyan do.",
+        "Har start `s` ke liye positions `s+1` se `s+n` ke running totals ke remainders ki ginti rakho; is window ko aage sarkao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stretch se shuru karo, `n` stretches tak jao aur har running total check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do baar likhe loop ke pehle `j` entries ka running total `P[j]` lo, `0..k-1` me mod `k`. `s` se `L` length wali ride ka total `k` se tabhi divisible hai jab `P[s+L] = P[s]` ho. `P[s+1..s+n]` ki sarakti ginti har start ka jawab deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf do rides ka total 5 hai: stretches 0, 1 (3 + 2) aur stretches 1, 2, 3 (2 - 1 + 4). Poore round ka total 8 hai, to wo nahi gina jaata."
+            },
+            {
+              "explanation": "Rides hain stretch 0, stretch 1, aur stretches 0, 1 saath: totals 7, 7 aur 14. 1 wali koi ride 7 se divisible nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-bus-loop-exact-change-ri-run",
+          "alt": "Pehla sample. Loop ko do baar likh kar mod 5 running totals bante hain. Har start apne remainder wale aage ke totals ek round ke andar ginta hai.",
+          "data": {
+            "steps": {
+              "start": {
+                "caption": "Start {s}: yahan se rides ko remainder {pre[s]} se match karna hai; rides {rides} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: itni rides ka total k se divisible hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Length 1..n wale circular blocks gino jinka sum k se divisible ho.",
+        "back": "Loop do baar likho, prefix sums ko 0..k-1 me mod k lo, aur har start ke liye agle n positions me same remainder sarakti map se gino. O(n)."
+      }
+    }
+  }
+}
