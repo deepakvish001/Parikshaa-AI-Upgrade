@@ -32,7 +32,7 @@ Digits ko text maano, aakhir ke 9 hatao, unse pehle wala digit badhao aur zeros 
 
 ### Optimal
 
-1 jodne se number ki sirf poonch badalti hai: aakhir wale 9 zeros bante hain, aur unse theek pehle wala digit 1 badhta hai. Ek hi walk me aakhri gair-9 node ka pointer rakho. Phir us node ko badhao aur uske baad har node ko 0 karo. Aisa node na ho to 0 wala front node banao aur use 1 karo.
+1 jodne se number ki sirf poonch badalti hai: aakhir wale 9 zeros bante hain, aur unse theek pehle wala digit ek se badhta hai. Ek hi walk me aakhri gair-9 node ka pointer rakho. Phir us node ko badhao aur uske baad har node ko 0 karo. Aisa node na ho to 0 wala front node banao aur use 1 karo.
 
 ## Code likho
 
