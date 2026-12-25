@@ -1,0 +1,4 @@
+SELECT house, COUNT(points) AS entries, COALESCE(SUM(points), 0) AS total_points
+FROM results
+GROUP BY house
+ORDER BY total_points DESC, house;

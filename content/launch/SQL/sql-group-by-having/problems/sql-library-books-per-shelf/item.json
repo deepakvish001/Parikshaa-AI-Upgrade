@@ -1,0 +1,178 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-books-per-shelf",
+  "version": 1,
+  "title": "Library stock check: what is on each shelf?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grouping",
+      "aggregates"
+    ],
+    "patterns": [
+      "group-by-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The librarian is doing a stock check. Each row of the table is one physical copy of a book, so the same `title` can appear many times. A copy that is still waiting to be put away has NULL in `shelf`.\n\n**Table** `copies`\n\n| Column | Type |\n|---|---|\n| `copy_id` | INTEGER, primary key |\n| `title` | TEXT, not null |\n| `shelf` | TEXT, may be NULL |\n\n**Task:** for every shelf that has at least one copy, return:\n\n- `shelf`,\n- `books`: the number of copies on it,\n- `different_titles`: the number of different titles on it.\n\nLeave out the copies that have no shelf. Sort by `shelf`, A to Z.",
+  "schema_sql": "CREATE TABLE copies (\n  copy_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  shelf TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO copies VALUES (1, 'River Tales', 'A1'), (2, 'Basic Physics', 'B2'), (3, 'Night Train', 'A1'), (4, 'Garden Birds', 'C1'), (5, 'Old Forts', 'A1'), (6, 'Star Maps', 'B2');",
+      "explanation": "Shelf A1 holds three copies of three titles, B2 holds two, and C1 holds one. The rows come in shelf order."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "some-unshelved",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO copies VALUES (1, 'River Tales', NULL), (2, 'Night Train', 'A1'), (3, 'Old Forts', NULL), (4, 'Star Maps', 'A1');"
+    },
+    {
+      "id": "nothing-shelved",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO copies VALUES (1, 'River Tales', NULL), (2, 'River Tales', NULL);"
+    },
+    {
+      "id": "equal-shelves",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO copies VALUES (1, 'Kite Season', 'D4'), (2, 'Salt Roads', 'B1'), (3, 'Kite Season', 'C3'), (4, 'Salt Roads', 'A2');"
+    },
+    {
+      "id": "many-copies",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO copies VALUES (1, 'Maths Workbook', 'M1'), (2, 'Maths Workbook', 'M1'), (3, 'Maths Workbook', 'M1'), (4, 'Atlas', 'M1'), (5, 'Maths Workbook', 'M2');"
+    },
+    {
+      "id": "one-copy",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO copies VALUES (9, 'Atlas', 'Z9');"
+    },
+    {
+      "id": "counts-rise-with-name",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO copies VALUES (1, 'Clay and Fire', 'A10'), (2, 'Clay and Fire', 'A2'), (3, 'Monsoon', 'A2'), (4, 'Monsoon', 'B1'), (5, 'Salt Roads', 'B1'), (6, 'Atlas', 'B1');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 700"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 1000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-having.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-keeps-unshelved.sql"
+      },
+      "why": "GROUP BY puts all NULL shelves into one group of their own, which the task does not want."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-distinct.sql"
+      },
+      "why": "COUNT(title) counts every copy, so two copies of one book count as two titles."
+    },
+    {
+      "src": {
+        "$file": "wrong-sorted-by-count.sql"
+      },
+      "why": "Sorts by the count, but the task sorts by shelf."
+    }
+  ],
+  "starter": "-- shelf, books, different_titles; one row per shelf.\nSELECT shelf, 0 AS books, 0 AS different_titles\nFROM copies;",
+  "hints": [
+    "One row per shelf means the rows of the table must be collected shelf by shelf. Which clause does that?",
+    "`COUNT(*)` counts the copies of a group. How do you count a title only once, even with three copies?",
+    "Filter `shelf IS NOT NULL`, then `GROUP BY shelf`, select `COUNT(*)` and `COUNT(DISTINCT title)`, and `ORDER BY shelf`."
+  ],
+  "approaches": [
+    {
+      "name": "GROUP BY shelf",
+      "summary": "Drop unshelved copies with WHERE, make one group per shelf, then count rows and distinct titles."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library stock check: har shelf par kya hai?",
+      "stem": "Librarian stock check kar rahi hai. Table ki har row kitab ki ek asli copy hai, isliye ek hi `title` kai baar aa sakta hai. Jo copy abhi rakhi jaani baaki hai uske `shelf` me NULL hai.\n\n**Table** `copies`\n\n| Column | Type |\n|---|---|\n| `copy_id` | INTEGER, primary key |\n| `title` | TEXT, not null |\n| `shelf` | TEXT, may be NULL |\n\n**Task:** har us shelf ke liye jis par kam se kam ek copy hai, ye return karo:\n\n- `shelf`,\n- `books`: us par copies ki ginti,\n- `different_titles`: us par alag-alag titles ki ginti.\n\nBina shelf wali copies ko chhod do. `shelf` se sort karo, A se Z.",
+      "hints": [
+        "Har shelf ki ek row ka matlab hai table ki rows ko shelf ke hisaab se ikattha karna. Kaunsa clause ye karta hai?",
+        "`COUNT(*)` group ki copies ginta hai. Teen copies hone par bhi title ko ek hi baar kaise ginoge?",
+        "`shelf IS NOT NULL` filter karo, phir `GROUP BY shelf`, `COUNT(*)` aur `COUNT(DISTINCT title)` select karo, aur `ORDER BY shelf`."
+      ],
+      "approaches": [
+        {
+          "name": "GROUP BY shelf",
+          "summary": "WHERE se bina shelf wali copies hatao, har shelf ka ek group banao, phir rows aur alag titles gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

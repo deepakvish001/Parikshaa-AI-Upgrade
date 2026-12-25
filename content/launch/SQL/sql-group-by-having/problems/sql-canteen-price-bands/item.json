@@ -1,0 +1,195 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-price-bands",
+  "version": 1,
+  "title": "Canteen menu: how many items in each price band?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "group-by-case"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 109
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The canteen committee wants to know whether the menu is mostly cheap or mostly costly.\n\n**Table** `menu`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | |\n| `price` | INTEGER | Rupees, 0 or more; **NULL if not priced yet** |\n\nEach item falls in exactly one band:\n\n| `band` | Price |\n|---|---|\n| `'budget'` | 30 or less |\n| `'regular'` | 31 to 80 |\n| `'premium'` | above 80 |\n| `'unpriced'` | NULL |\n\n**Task:** return `band`, `item_count` (rows in the band), `cheapest` and `dearest` price in the band. A band with no items does not appear. For `'unpriced'`, `cheapest` and `dearest` are NULL. Sort by `item_count` (largest first), then `band` from A to Z. With an empty menu, return no rows.",
+  "schema_sql": "CREATE TABLE menu (\n  item_id INTEGER PRIMARY KEY,\n  item TEXT NOT NULL,\n  price INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO menu VALUES (1,'Samosa',15),(2,'Chai',10),(3,'Idli',25),(4,'Dosa',45),(5,'Thali',90),(6,'Poha',20),(7,'Sandwich',50);",
+      "expected": "budget\t4\t10\t25\nregular\t2\t45\t50\npremium\t1\t90\t90\n",
+      "explanation": "Samosa, Chai, Idli and Poha are budget (4 items, 10 to 25). Dosa and Sandwich are regular. Only Thali is premium."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "not-priced",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO menu VALUES (1,'Momos',NULL),(2,'Lassi',25),(3,'Biryani',120),(4,'Wrap',NULL),(5,'Shake',NULL),(6,'Upma',35);"
+    },
+    {
+      "id": "equal-counts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO menu VALUES (1,'Pizza',150),(2,'Dal rice',60),(3,'Bun',12),(4,'Soup',NULL),(5,'Pasta',95),(6,'Roll',70),(7,'Toffee',2),(8,'Kulfi',NULL);"
+    },
+    {
+      "id": "repeat-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO menu VALUES (1,'Chai',10),(2,'Chai',10),(3,'Chai',10),(4,'Coffee',40),(5,'Coffee',40),(6,'Platter',200),(7,'Platter',200);"
+    },
+    {
+      "id": "one-band",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO menu VALUES (1,'Vada',18),(2,'Juice',28),(3,'Biscuit',5);"
+    },
+    {
+      "id": "band-edges",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO menu VALUES (1,'A',30),(2,'B',31),(3,'C',80),(4,'D',81),(5,'E',30),(6,'F',80);"
+    },
+    {
+      "id": "free-and-unknown",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO menu VALUES (1,'Water',0),(2,'Salad',NULL),(3,'Pickle',0);"
+    },
+    {
+      "id": "only-unpriced",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO menu VALUES (1,'New A',NULL),(2,'New B',NULL);"
+    },
+    {
+      "id": "big-menu",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 300"
+      }
+    },
+    {
+      "id": "huge-menu",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cte.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-is-premium.sql"
+      },
+      "why": "A NULL price fails both comparisons and falls into ELSE, so unpriced items are counted as premium."
+    },
+    {
+      "src": {
+        "$file": "wrong-boundary.sql"
+      },
+      "why": "Using < pushes items priced exactly 30 or 80 into the next band."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-price.sql"
+      },
+      "why": "COUNT(price) skips NULLs, so the unpriced band reports 0 items."
+    }
+  ],
+  "starter": "-- band, item_count, cheapest, dearest\nSELECT item AS band, 1 AS item_count, price AS cheapest, price AS dearest\nFROM menu;",
+  "hints": [
+    "The band is not a column in the table. You can build it for each row with `CASE`.",
+    "`CASE` takes the first `WHEN` that is true. A NULL price makes every `<=` test unknown, so handle it first.",
+    "Select the `CASE` expression as `band`, `GROUP BY band`, and order by `item_count` descending, then `band`."
+  ],
+  "approaches": [
+    {
+      "name": "GROUP BY the CASE",
+      "summary": "Build the band with CASE and group on its alias."
+    },
+    {
+      "name": "Band first, then group",
+      "summary": "Compute the band in a CTE and group the result like any ordinary column."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen menu: har price band me kitne item?",
+      "stem": "Canteen committee jaanna chahti hai ki menu zyada sasta hai ya zyada mehenga.\n\n**Table** `menu`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | |\n| `price` | INTEGER | Rupaye, 0 ya zyada; **abhi daam tay nahi to NULL** |\n\nHar item theek ek band me aata hai:\n\n| `band` | Daam |\n|---|---|\n| `'budget'` | 30 ya kam |\n| `'regular'` | 31 se 80 |\n| `'premium'` | 80 se upar |\n| `'unpriced'` | NULL |\n\n**Kaam:** `band`, `item_count` (band ki rows), band ka `cheapest` aur `dearest` daam lautao. Jis band me koi item nahi wo nahi dikhega. `'unpriced'` ke liye `cheapest` aur `dearest` NULL hain. `item_count` se (bada pehle), phir `band` se A to Z sort karo. Menu khaali ho to koi row nahi.",
+      "hints": [
+        "Band table ka column nahi hai. `CASE` se har row ke liye wo bana sakte ho.",
+        "`CASE` pehla sach `WHEN` leta hai. NULL daam par har `<=` test unknown hota hai, isliye use sabse pehle sambhalo.",
+        "`CASE` expression ko `band` naam se select karo, `GROUP BY band` karo, aur `item_count` descending, phir `band` se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "GROUP BY the CASE",
+          "summary": "CASE se band banao aur uske alias par group karo."
+        },
+        {
+          "name": "Band first, then group",
+          "summary": "CTE me band nikalo, phir use aam column ki tarah group karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
