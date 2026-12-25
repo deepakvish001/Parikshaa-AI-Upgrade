@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-delivery-price-when-ordered",
+  "version": 1,
+  "title": "What did the dish cost when it was ordered?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "window-functions",
+      "dates",
+      "null-handling"
+    ],
+    "patterns": [
+      "as-of-join",
+      "price-history"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 303
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app never overwrites a dish price: every change is a new row, sometimes several on one day. The finance team wants each order line priced **as of the moment it was ordered**.\n\n**Tables**\n\n`price_history`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `price_id` | INTEGER, primary key | Order of data entry (a correction can be entered late) |\n| `item_id` | INTEGER, not null | Dish |\n| `effective_from` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`: the price applies from this second on |\n| `price` | INTEGER | Rupees per plate; NULL means the dish was taken off the menu from this moment |\n\n`order_lines`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `order_id` | INTEGER, not null | |\n| `item_id` | INTEGER, not null | Dish |\n| `qty` | INTEGER, not null | Plates; negative on a refund line, 0 possible |\n| `ordered_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\nThe **price in force** for a line is the row of the same dish with the latest `effective_from` that is **earlier than or equal to** `ordered_at`. If several rows of a dish have that same `effective_from`, the one with the largest `price_id` wins.\n\n**Task:** return every order line exactly once: `line_id`, `order_id`, `item_id`, `qty`, `unit_price` (the price in force) and `line_total` (`qty * unit_price`). If there is no price in force (the dish had no price yet), or the price in force is NULL, both `unit_price` and `line_total` are NULL; an older price is never used instead. Sort by `line_id`.",
+  "schema_sql": "CREATE TABLE price_history (\n  price_id INTEGER PRIMARY KEY,\n  item_id INTEGER NOT NULL,\n  effective_from TEXT NOT NULL,\n  price INTEGER\n);\nCREATE TABLE order_lines (\n  line_id INTEGER PRIMARY KEY,\n  order_id INTEGER NOT NULL,\n  item_id INTEGER NOT NULL,\n  qty INTEGER NOT NULL,\n  ordered_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 10, '2026-11-01 00:00:00', 120), (2, 10, '2026-11-05 14:00:00', 140), (3, 20, '2026-11-02 09:00:00', 80);\nINSERT INTO order_lines VALUES (1, 501, 10, 2, '2026-11-03 13:00:00'), (2, 501, 20, 1, '2026-11-03 13:00:00'), (3, 502, 10, 1, '2026-11-06 20:00:00'), (4, 503, 20, 3, '2026-11-06 21:00:00');",
+      "explanation": "Dish 10 cost 120 until 14:00 on 5 November and 140 from then on, so line 1 uses 120 and line 3 uses 140. Dish 20 has one price, 80.",
+      "expected": "1\t501\t10\t2\t120\t240\n2\t501\t20\t1\t80\t80\n3\t502\t10\t1\t140\t140\n4\t503\t20\t3\t80\t240\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "off-menu",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 10, '2026-11-01 00:00:00', 100), (2, 10, '2026-11-03 00:00:00', NULL), (3, 10, '2026-11-05 00:00:00', 110);\nINSERT INTO order_lines VALUES (1, 1, 10, 1, '2026-11-02 10:00:00'), (2, 2, 10, 2, '2026-11-04 10:00:00'), (3, 3, 10, 2, '2026-11-05 10:00:00');"
+    },
+    {
+      "id": "same-second-entries",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO price_history VALUES (7, 10, '2026-11-01 10:00:00', 130), (3, 10, '2026-11-01 10:00:00', 120), (8, 20, '2026-11-01 10:00:00', 60), (9, 20, '2026-11-01 10:00:00', 65);\nINSERT INTO order_lines VALUES (1, 1, 10, 1, '2026-11-01 10:00:00'), (2, 1, 20, 4, '2026-11-02 10:00:00');"
+    },
+    {
+      "id": "repeat-lines",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 10, '2026-11-01 00:00:00', 90), (2, 10, '2026-11-01 00:00:00', 90);\nINSERT INTO order_lines VALUES (1, 1, 10, 1, '2026-11-02 12:00:00'), (2, 1, 10, 1, '2026-11-02 12:00:00');"
+    },
+    {
+      "id": "no-prices",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO order_lines VALUES (1, 1, 10, 2, '2026-11-02 12:00:00');"
+    },
+    {
+      "id": "same-day-changes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 10, '2026-11-01 08:00:00', 100), (2, 10, '2026-11-01 12:00:00', 150), (3, 10, '2026-11-01 16:00:00', 110);\nINSERT INTO order_lines VALUES (1, 1, 10, 1, '2026-11-01 07:59:59'), (2, 2, 10, 1, '2026-11-01 08:00:00'), (3, 3, 10, 1, '2026-11-01 11:59:59'), (4, 4, 10, 1, '2026-11-01 12:00:00'), (5, 5, 10, 1, '2026-11-01 23:00:00');"
+    },
+    {
+      "id": "late-correction",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 10, '2026-11-10 00:00:00', 200), (2, 10, '2026-10-01 00:00:00', 150);\nINSERT INTO order_lines VALUES (1, 1, 10, 1, '2026-11-12 12:00:00'), (2, 2, 10, 1, '2026-10-02 12:00:00');"
+    },
+    {
+      "id": "refunds-and-year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 10, '2026-12-31 23:59:59', 75), (2, 10, '2027-01-01 00:00:00', 85);\nINSERT INTO order_lines VALUES (1, 1, 10, -2, '2026-12-31 23:59:59'), (2, 2, 10, 0, '2027-01-01 00:00:00'), (3, 3, 30, 1, '2027-01-01 00:00:00');"
+    },
+    {
+      "id": "other-dish-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 20, '2026-11-01 00:00:00', 50);\nINSERT INTO order_lines VALUES (1, 1, 10, 1, '2026-11-02 00:00:00'), (2, 1, 20, 1, '2026-11-02 00:00:00');"
+    },
+    {
+      "id": "kitchen-closed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO price_history VALUES (1, 10, '2026-11-01 00:00:00', NULL);\nINSERT INTO order_lines VALUES (1, 1, 10, 3, '2026-11-02 00:00:00');"
+    },
+    {
+      "id": "week",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 20 300 1500"
+      }
+    },
+    {
+      "id": "month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "91 40 900 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-time-ranges.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-date-only.sql"
+      },
+      "why": "Compares dates only, so a price change later on the same day is applied to an earlier order."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Inner join drops order lines placed before the first price of the dish."
+    },
+    {
+      "src": {
+        "$file": "wrong-max-time-no-tie-break.sql"
+      },
+      "why": "Joins on the latest time only, so two entries with the same time repeat the order line."
+    },
+    {
+      "src": {
+        "$file": "wrong-skips-null-price.sql"
+      },
+      "why": "Ignores NULL price rows, so a dish taken off the menu is still charged at its old price."
+    }
+  ],
+  "starter": "-- line_id, order_id, item_id, qty, unit_price, line_total.\nSELECT line_id, order_id, item_id, qty, NULL AS unit_price, NULL AS line_total\nFROM order_lines\nORDER BY line_id;",
+  "hints": [
+    "For one line, which `price_history` rows are even allowed? Write that as a join condition.",
+    "Use a `LEFT JOIN` on `item_id` and `effective_from <= ordered_at`, then keep one row per `line_id` with `ROW_NUMBER()`.",
+    "Order by `effective_from DESC, price_id DESC`, and do not filter out NULL prices: a NULL can be the price in force."
+  ],
+  "approaches": [
+    {
+      "name": "Join all, keep the newest",
+      "summary": "Left join every price up to the order time to the line, number them newest first and keep one."
+    },
+    {
+      "name": "Turn history into ranges",
+      "summary": "Keep one row per dish and time, use the next row to find where each price ends, and join each line to the range that contains it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "As-of join: price of an order line at order time. What must be right?",
+    "back": "LEFT JOIN on key and effective_from <= event time (full timestamp), ROW_NUMBER per line by effective_from DESC, id DESC, keep 1. Do not skip NULL prices."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Order ke waqt dish kitne ki thi?",
+      "stem": "Ek food delivery app dish ka price kabhi overwrite nahi karta: har badlaav nayi row hai, kabhi ek din mein kai. Finance team ko har order line ka price **order karne ke pal ke hisaab se** chahiye.\n\n**Tables**\n\n`price_history`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `price_id` | INTEGER, primary key | Data entry ka order (correction der se bhi daali ja sakti hai) |\n| `item_id` | INTEGER, not null | Dish |\n| `effective_from` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`: is second se price lagu |\n| `price` | INTEGER | Ek plate ke rupees; NULL matlab is pal se dish menu se hata di gayi |\n\n`order_lines`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `order_id` | INTEGER, not null | |\n| `item_id` | INTEGER, not null | Dish |\n| `qty` | INTEGER, not null | Plates; refund line par negative, 0 bhi ho sakta hai |\n| `ordered_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\nKisi line ka **lagu price** usi dish ki wo row hai jiska `effective_from` sabse baad ka ho aur `ordered_at` **se pehle ya barabar** ho. Agar ek dish ki kai rows ka wahi `effective_from` hai to sabse bada `price_id` jeetta hai.\n\n**Task:** har order line theek ek baar lautao: `line_id`, `order_id`, `item_id`, `qty`, `unit_price` (lagu price) aur `line_total` (`qty * unit_price`). Agar koi lagu price nahi (dish ka abhi price hi nahi tha), ya lagu price NULL hai, to `unit_price` aur `line_total` dono NULL; uski jagah purana price kabhi mat lo. `line_id` se sort karo.",
+      "hints": [
+        "Ek line ke liye `price_history` ki kaunsi rows allowed hain? Wahi join condition mein likho.",
+        "`item_id` aur `effective_from <= ordered_at` par `LEFT JOIN` karo, phir `ROW_NUMBER()` se har `line_id` ki ek row rakho.",
+        "`effective_from DESC, price_id DESC` se order karo, aur NULL prices ko filter mat karo: lagu price NULL bhi ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Join all, keep the newest",
+          "summary": "Order time tak ka har price line se left join karo, nayi pehle number do aur ek rakho."
+        },
+        {
+          "name": "Turn history into ranges",
+          "summary": "Har dish aur time ki ek row rakho, agli row se har price ka end nikalo, aur line ko us range se join karo jisme wo aati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "As-of join: order ke waqt line ka price. Kya sahi hona chahiye?",
+        "back": "Key aur effective_from <= event time (poora timestamp) par LEFT JOIN, har line mein effective_from DESC, id DESC se ROW_NUMBER, 1 rakho. NULL price ko skip mat karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-bin-history-ranges",
+  "version": 1,
+  "title": "Where was each product stored, and when?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "cte",
+      "dates",
+      "null-handling"
+    ],
+    "patterns": [
+      "scd-type-2",
+      "gaps-and-islands",
+      "change-detection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 306
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A warehouse scanner writes a log row every time someone records where a product is stored, even when nothing has moved. The stock team wants a clean history: one row for every period during which the storage bin stayed the same (a \"type 2\" history).\n\n**Table** `bin_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Order in which rows were written on one day |\n| `sku` | TEXT, not null | Product code |\n| `logged_on` | TEXT, not null | ISO date. A late entry can carry an old date |\n| `bin` | TEXT | Storage bin; NULL means the product is in no bin |\n\nBuild the history per `sku` in this order:\n\n1. For each date keep only the row with the **largest** `log_id`; it is the bin at the end of that day.\n2. In date order, a day starts a new period if it is the first logged day of the product, or if its bin differs from the bin of the previous logged day. NULL is equal to NULL and differs from every bin.\n3. A product that goes from A to B and back to A has three periods.\n\n**Task:** return `sku`, `bin` (NULL stays NULL), `valid_from` (the first date of the period) and `valid_to` (the `valid_from` of the product's next period, or NULL for the current one). So a period covers `valid_from` up to, but not including, `valid_to`. Sort by `sku`, then `valid_from`.",
+  "schema_sql": "CREATE TABLE bin_log (\n  log_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL,\n  logged_on TEXT NOT NULL,\n  bin TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'KET-1', '2026-11-01', 'A1'), (2, 'KET-1', '2026-11-04', 'A1'), (3, 'KET-1', '2026-11-09', 'B2'), (4, 'MUG-7', '2026-11-02', 'C3'), (5, 'KET-1', '2026-11-15', 'C3');",
+      "explanation": "The scan of KET-1 on 4 November repeats A1, so it starts nothing. Its periods are A1, B2 and C3; MUG-7 has one open period.",
+      "expected": "KET-1\tA1\t2026-11-01\t2026-11-09\nKET-1\tB2\t2026-11-09\t2026-11-15\nKET-1\tC3\t2026-11-15\tNULL\nMUG-7\tC3\t2026-11-02\tNULL\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-bin",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-01', NULL), (2, 'P1', '2026-11-02', NULL), (3, 'P1', '2026-11-03', 'A1'), (4, 'P1', '2026-11-05', NULL), (5, 'P1', '2026-11-06', NULL), (6, 'P1', '2026-11-07', 'A1'), (7, 'P2', '2026-11-01', NULL);"
+    },
+    {
+      "id": "same-day-rows",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO bin_log VALUES (4, 'P1', '2026-11-05', 'C3'), (2, 'P1', '2026-11-05', 'B2'), (1, 'P1', '2026-11-01', 'A1'), (5, 'P2', '2026-11-01', 'A1'), (6, 'P2', '2026-11-01', 'B2');"
+    },
+    {
+      "id": "rescans",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-01', 'A1'), (2, 'P1', '2026-11-01', 'A1'), (3, 'P1', '2026-11-02', 'A1'), (4, 'P1', '2026-11-03', 'A1'), (5, 'P1', '2026-11-03', 'A1');"
+    },
+    {
+      "id": "single-scan",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-01', 'A1');"
+    },
+    {
+      "id": "there-and-back",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-01', 'A1'), (2, 'P1', '2026-11-02', 'B2'), (3, 'P1', '2026-11-03', 'A1'), (4, 'P1', '2026-11-04', 'B2');"
+    },
+    {
+      "id": "undone-same-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-01', 'A1'), (2, 'P1', '2026-11-02', 'B2'), (3, 'P1', '2026-11-02', 'A1'), (4, 'P1', '2026-11-03', 'A1'), (5, 'P2', '2026-11-01', 'A1'), (6, 'P2', '2026-11-02', 'A1'), (7, 'P2', '2026-11-02', 'B2');"
+    },
+    {
+      "id": "late-entry",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-10', 'B2'), (2, 'P1', '2026-11-01', 'A1'), (3, 'P1', '2026-11-05', 'B2');"
+    },
+    {
+      "id": "leap-and-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2027-12-31', 'A1'), (2, 'P1', '2028-01-01', 'A1'), (3, 'P1', '2028-02-29', 'B2'), (4, 'P1', '2028-03-01', 'A1');"
+    },
+    {
+      "id": "same-bins-two-products",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-01', 'A1'), (2, 'P2', '2026-11-02', 'A1'), (3, 'P2', '2026-11-03', 'B2'), (4, 'P1', '2026-11-04', 'A1');"
+    },
+    {
+      "id": "emptied",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bin_log VALUES (1, 'P1', '2026-11-01', 'A1'), (2, 'P1', '2026-11-02', NULL);"
+    },
+    {
+      "id": "shift",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 60 1500"
+      }
+    },
+    {
+      "id": "quarter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "83 150 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-islands.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-group-by-value.sql"
+      },
+      "why": "Groups by sku and bin, so a product that returns to an old bin gets one period instead of two."
+    },
+    {
+      "src": {
+        "$file": "wrong-compare-before-day-end.sql"
+      },
+      "why": "Removes repeats before reducing each day to its last row, so a move that is undone the same day leaves a false period or hides a real one."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-equal-with-null.sql"
+      },
+      "why": "Uses <> which is never true next to NULL, so moves into and out of no bin are lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-first-row-of-day.sql"
+      },
+      "why": "Keeps the first row of a day instead of the last one."
+    }
+  ],
+  "starter": "-- sku, bin, valid_from, valid_to: one row per unchanged period.\nSELECT sku, bin, logged_on AS valid_from, NULL AS valid_to\nFROM bin_log\nORDER BY sku, valid_from;",
+  "hints": [
+    "Settle each day first: which single row of a date counts?",
+    "With one row per day, compare each bin with `LAG(bin)`. Which comparison treats two NULL values as equal?",
+    "Keep the first day and the days where `bin IS NOT` the previous one. Only then use `LEAD` for `valid_to`."
+  ],
+  "approaches": [
+    {
+      "name": "Keep the change points",
+      "summary": "Reduce to one row per day, keep rows whose bin differs from the previous one, then take the next start as the end."
+    },
+    {
+      "name": "Islands by two row numbers",
+      "summary": "The difference of the row number per product and per product and bin names each unbroken run; group by it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Turn a change log into validity ranges. What order of steps?",
+    "back": "One row per key and day, then keep rows that differ from LAG (NULL-safe IS NOT, keep the first), then LEAD for the end. Never GROUP BY the value alone."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har product kab kahan rakha tha?",
+      "stem": "Ek warehouse scanner har baar log row likhta hai jab koi record kare ki product kahan rakha hai, chahe kuch hila hi na ho. Stock team ko saaf history chahiye: har us period ki ek row jisme storage bin same raha (\"type 2\" history).\n\n**Table** `bin_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | Ek din ke andar rows likhne ka order |\n| `sku` | TEXT, not null | Product code |\n| `logged_on` | TEXT, not null | ISO date. Late entry par purani date ho sakti hai |\n| `bin` | TEXT | Storage bin; NULL matlab product kisi bin mein nahi |\n\nHar `sku` ki history is order mein banao:\n\n1. Har date ki sirf **sabse bade** `log_id` wali row rakho; wahi us din ke end ka bin hai.\n2. Date order mein, din naya period shuru karta hai agar wo product ka pehla logged din hai, ya uska bin pichle logged din ke bin se alag hai. NULL, NULL ke barabar hai aur har bin se alag.\n3. A se B aur wapas A jaane wale product ke teen periods hain.\n\n**Task:** `sku`, `bin` (NULL ko NULL rehne do), `valid_from` (period ki pehli date) aur `valid_to` (product ke agle period ka `valid_from`, ya abhi wale ke liye NULL) lautao. Yaani period `valid_from` se `valid_to` tak hai, wo din shaamil nahi. `sku`, phir `valid_from` se sort karo.",
+      "hints": [
+        "Pehle har din ko tay karo: ek date ki kaunsi ek row ginti hai?",
+        "Har din ki ek row ho to har bin ko `LAG(bin)` se compare karo. Kaunsa comparison do NULL values ko barabar maanta hai?",
+        "Pehla din aur wo din rakho jahan `bin IS NOT` pichla wala. Uske baad hi `valid_to` ke liye `LEAD` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Keep the change points",
+          "summary": "Har din ki ek row banao, wo rows rakho jinka bin pichle se alag hai, phir agla start hi end hai."
+        },
+        {
+          "name": "Islands by two row numbers",
+          "summary": "Product ke row number aur product-bin ke row number ka difference har lagataar run ka naam hai; usse group karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Change log se validity ranges kaise banao? Steps ka order?",
+        "back": "Har key aur din ki ek row, phir LAG se alag rows rakho (NULL-safe IS NOT, pehli rakho), phir end ke liye LEAD. Sirf value par GROUP BY kabhi nahi."
+      }
+    }
+  }
+}

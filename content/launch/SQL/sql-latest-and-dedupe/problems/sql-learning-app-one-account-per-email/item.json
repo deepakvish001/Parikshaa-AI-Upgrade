@@ -1,0 +1,204 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-one-account-per-email",
+  "version": 1,
+  "title": "One account per email on the learning app",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "strings",
+      "null-handling"
+    ],
+    "patterns": [
+      "deduplication",
+      "keep-best-row"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 302
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app let people sign up again and again with the same email, typed in different ways. Before a clean-up, you must choose **one signup to keep** for every email.\n\n**Table** `signups`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `signup_id` | INTEGER, primary key | Rows imported from an old system can have a large id and an old time |\n| `email` | TEXT | As typed; can be NULL |\n| `full_name` | TEXT, not null | |\n| `is_verified` | INTEGER | 1 verified, 0 not verified, NULL never asked (counts as not verified) |\n| `created_at` | TEXT, not null | ISO date and time, `'YYYY-MM-DD HH:MM:SS'` |\n\nTwo signups belong to the same person when their **normalised email** is the same: spaces at the start and end removed, then every letter in lower case (letters are plain English ones). Rows whose email is NULL, or empty after removing the spaces, are ignored completely.\n\nFor each normalised email keep exactly one signup, chosen in this order:\n\n1. a verified one (`is_verified = 1`) before any not verified one;\n2. then the earliest `created_at`;\n3. then the smallest `signup_id`.\n\n**Task:** return `email` (the normalised form), `signup_id` (of the kept row), `full_name` (of the kept row) and `copies` (how many signups share this email, the kept one included). Sort by `email`.",
+  "schema_sql": "CREATE TABLE signups (\n  signup_id INTEGER PRIMARY KEY,\n  email TEXT,\n  full_name TEXT NOT NULL,\n  is_verified INTEGER,\n  created_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO signups VALUES (1, 'asha@mail.com', 'Asha', 0, '2026-10-01 09:00:00'), (2, 'Asha@Mail.com', 'Asha K', 1, '2026-10-03 10:00:00'), (3, 'bala@mail.com', 'Bala', 0, '2026-10-02 08:00:00'), (4, 'BALA@mail.com', 'Bala R', 0, '2026-10-05 18:00:00'), (5, 'chitra@mail.com', 'Chitra', 1, '2026-10-04 12:00:00');",
+      "explanation": "Asha has two signups; the verified one is kept although it is newer. Neither of Bala's is verified, so the earlier one is kept. Chitra signed up once.",
+      "expected": "asha@mail.com\t2\tAsha K\t2\nbala@mail.com\t3\tBala\t2\nchitra@mail.com\t5\tChitra\t1\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "missing-values",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO signups VALUES (1, NULL, 'Dev', 1, '2026-10-01 09:00:00'), (2, '   ', 'Esha', 1, '2026-10-01 09:00:00'), (3, '', 'Farid', 0, '2026-10-01 09:00:00'), (4, 'gita@mail.com', 'Gita', NULL, '2026-10-01 09:00:00'), (5, 'gita@mail.com', 'Gita S', 0, '2026-10-02 09:00:00'), (6, 'hari@mail.com', 'Hari', NULL, '2026-10-02 09:00:00'), (7, 'hari@mail.com', 'Hari M', 1, '2026-10-03 09:00:00');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO signups VALUES (12, 'ira@mail.com', 'Ira B', 1, '2026-10-01 09:00:00'), (7, 'ira@mail.com', 'Ira A', 1, '2026-10-01 09:00:00'), (20, 'jai@mail.com', 'Jai B', 0, '2026-10-01 09:00:00'), (15, 'jai@mail.com', 'Jai A', NULL, '2026-10-01 09:00:00');"
+    },
+    {
+      "id": "spacing-and-case",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO signups VALUES (1, '  kiran@mail.com', 'Kiran 1', 0, '2026-10-05 09:00:00'), (2, 'KIRAN@MAIL.COM  ', 'Kiran 2', 0, '2026-10-02 09:00:00'), (3, ' Kiran@Mail.com ', 'Kiran 3', 0, '2026-10-03 09:00:00'), (4, 'kiran@mail.com', 'Kiran 4', 0, '2026-10-04 09:00:00'), (5, 'kiran@mail.co', 'Other Kiran', 0, '2026-10-01 09:00:00');"
+    },
+    {
+      "id": "one-signup",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO signups VALUES (1, ' Lata@Mail.com', 'Lata', NULL, '2026-10-01 09:00:00');"
+    },
+    {
+      "id": "imported-history",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO signups VALUES (10, 'mohan@mail.com', 'Mohan', 0, '2026-10-01 09:00:00'), (900, 'mohan@mail.com', 'Mohan old', 0, '2024-02-29 23:59:59'), (11, 'neha@mail.com', 'Neha', 1, '2027-01-01 00:00:00'), (901, 'neha@mail.com', 'Neha old', 1, '2026-12-31 23:59:59');"
+    },
+    {
+      "id": "all-ignored",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO signups VALUES (1, NULL, 'Omar', 1, '2026-10-01 09:00:00'), (2, '  ', 'Pia', 0, '2026-10-01 09:00:00');"
+    },
+    {
+      "id": "verified-beats-older",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO signups VALUES (1, 'ravi@mail.com', 'Ravi 2019', 0, '2019-01-01 00:00:00'), (2, 'ravi@mail.com', 'Ravi new', 1, '2026-12-01 00:00:00'), (3, 'sana@mail.com', 'Sana', 0, '2026-01-01 10:00:01'), (4, 'sana@mail.com', 'Sana first', 0, '2026-01-01 10:00:00');"
+    },
+    {
+      "id": "batch-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 250 1500"
+      }
+    },
+    {
+      "id": "batch-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 900 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-pick-per-group.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-trim.sql"
+      },
+      "why": "Lowers the case but does not trim, so an email with a stray space becomes a second person."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-below-zero.sql"
+      },
+      "why": "Orders by is_verified without COALESCE, so an unverified 0 beats an earlier NULL although both are not verified."
+    },
+    {
+      "src": {
+        "$file": "wrong-smallest-id-as-earliest.sql"
+      },
+      "why": "Takes the smallest id as the earliest signup, which fails for rows imported later with an old time."
+    }
+  ],
+  "starter": "-- email, signup_id, full_name, copies; one row per normalised email.\nSELECT email, signup_id, full_name, 1 AS copies\nFROM signups\nORDER BY email;",
+  "hints": [
+    "Build the normalised email once, in a CTE, with `LOWER` and `TRIM`, and drop the rows that have none.",
+    "`ROW_NUMBER()` partitioned by that email can express all three preference rules in its `ORDER BY`.",
+    "Turn a NULL `is_verified` into 0 before sorting; `COUNT(*) OVER` the same partition gives `copies`."
+  ],
+  "approaches": [
+    {
+      "name": "Rank inside the email",
+      "summary": "Normalise, rank by verified, time and id inside each email, count the partition and keep rank 1."
+    },
+    {
+      "name": "Group, then fetch the winner",
+      "summary": "Group to count copies, and let a correlated subquery return the id of the winning row for each email."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Keep one row per messy key, preferring some rows over others. How?",
+    "back": "Normalise the key first, then ROW_NUMBER() OVER (PARTITION BY key ORDER BY preference, time, id) and keep 1. COALESCE flags so NULL and 0 rank equally."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Learning app par ek email, ek account",
+      "stem": "Ek learning app par log ek hi email se, alag alag tarah type karke, baar baar sign up kar sakte the. Clean-up se pehle har email ke liye **rakhne wala ek signup** chunna hai.\n\n**Table** `signups`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `signup_id` | INTEGER, primary key | Purane system se aayi rows ka id bada aur time purana ho sakta hai |\n| `email` | TEXT | Jaisa type kiya; NULL ho sakta hai |\n| `full_name` | TEXT, not null | |\n| `is_verified` | INTEGER | 1 verified, 0 verified nahi, NULL kabhi poochha nahi (verified nahi maana jaata) |\n| `created_at` | TEXT, not null | ISO date aur time, `'YYYY-MM-DD HH:MM:SS'` |\n\nDo signups ek hi insaan ke hain jab unka **normalised email** same ho: shuru aur aakhir ke spaces hatao, phir har letter lower case karo (letters sirf saade English wale hain). Jin rows ka email NULL hai, ya spaces hatane par khaali, unhe poori tarah ignore karo.\n\nHar normalised email ke liye theek ek signup rakho, is order mein chunkar:\n\n1. verified (`is_verified = 1`) wala kisi bhi non-verified se pehle;\n2. phir sabse pehle wala `created_at`;\n3. phir sabse chhota `signup_id`.\n\n**Task:** `email` (normalised form), `signup_id` (rakhi row ka), `full_name` (rakhi row ka) aur `copies` (is email ke kitne signups hain, rakha hua bhi gino) lautao. `email` se sort karo.",
+      "hints": [
+        "Normalised email ek hi baar, CTE mein, `LOWER` aur `TRIM` se banao, aur jinke paas email nahi unhe hata do.",
+        "Us email par partition kiya hua `ROW_NUMBER()` apne `ORDER BY` mein teeno preference rules keh sakta hai.",
+        "Sort se pehle NULL `is_verified` ko 0 banao; usi partition par `COUNT(*) OVER` se `copies` milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Rank inside the email",
+          "summary": "Normalise karo, har email mein verified, time aur id se rank do, partition count karo aur rank 1 rakho."
+        },
+        {
+          "name": "Group, then fetch the winner",
+          "summary": "Copies ginne ke liye group karo, aur correlated subquery se har email ki jeetne wali row ka id lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Messy key par ek hi row rakhni hai, kuch rows ko preference dekar. Kaise?",
+        "back": "Pehle key normalise karo, phir ROW_NUMBER() OVER (PARTITION BY key ORDER BY preference, time, id) aur 1 rakho. Flags par COALESCE lagao taaki NULL aur 0 barabar rahein."
+      }
+    }
+  }
+}
