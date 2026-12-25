@@ -3,7 +3,8 @@
 #        ladder (c rises slowly and each profit unlocks a few more stalls; cheap stalls have small
 #        profits, so "cheapest first" loses), tight (many stalls need exactly the money reached so far,
 #        so c < w and c <= w differ), stuck (most stalls need far more than can ever be reached),
-#        big (profits near 10^9: the money passes 2^31).
+#        big (profits near 10^9: the money passes 2^31), chain (every stall needs exactly the money reached
+#        after all the cheaper ones: one pass in profit order, or a strict c < w, stops early).
 import random
 import sys
 
@@ -34,6 +35,16 @@ elif mode == "tight":
         c.append(min(B, money if rng.random() < 0.6 else rng.randint(0, money + 30)))
         p.append(gain)
         money += gain // 2
+elif mode == "chain":
+    if w < 0:
+        w = rng.randint(1, 100)
+    c, p = [], []
+    money = w
+    for i in range(n):
+        gain = rng.randint(1, 2000)
+        c.append(money)
+        p.append(gain)
+        money += gain
 elif mode == "stuck":
     if w < 0:
         w = rng.randint(0, 1000)

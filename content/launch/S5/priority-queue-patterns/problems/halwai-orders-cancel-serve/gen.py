@@ -2,7 +2,10 @@
 # Modes: random (adds 45%, serves 25%, cancels 20%, counts 10%; amounts up to 10^9), small (the same mix
 #        with amounts 1..5: ties everywhere), cancels (many cancels, often of orders already served or
 #        cancelled, and many counts), burst (q / 2 adds, then q / 2 serves: the heap is as big as it gets),
-#        dead (adds, then cancel most of them, then serves: the heap is full of dead entries at the top).
+#        dead (adds, then cancel most of them, then serves: the heap is full of dead entries at the top),
+#        cancelwave (q / 2 adds, q / 4 cancels of different orders deep in the heap, then serves and
+#        counts: searching the heap on every cancel is too slow),
+#        ties (every amount is the same, with cancels in between: only the order number decides).
 import random
 import sys
 
@@ -26,6 +29,25 @@ if mode == "burst":
         add()
     while len(cmds) < q:
         cmds.append("s")
+elif mode == "cancelwave":
+    for _ in range(q // 2):
+        add()
+    for i in rng.sample(range(1, placed + 1), q // 4):
+        cmds.append(f"c {i}")
+    while len(cmds) < q:
+        cmds.append(rng.choice(["s", "n"]))
+elif mode == "ties":
+    hi = 1
+    while len(cmds) < q:
+        r = rng.random()
+        if placed == 0 or r < 0.5:
+            add()
+        elif r < 0.75:
+            cmds.append("s")
+        elif r < 0.95:
+            cmds.append(f"c {rng.randint(1, placed)}")
+        else:
+            cmds.append("n")
 elif mode == "dead":
     third = q // 3
     for _ in range(third):

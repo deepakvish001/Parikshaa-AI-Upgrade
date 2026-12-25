@@ -6,7 +6,10 @@
 #              farthest pump and filling there loses),
 #        exact (a chain of pumps where the tank is empty exactly at every pump, plus small decoys),
 #        none (the diesel in the tank and in all pumps together is less than D: the answer is -1),
-#        dense (tiny pumps almost everywhere and a tiny tank: many stops; used against O(n^2) ideas).
+#        dense (tiny pumps almost everywhere and a tiny tank: many stops; used against O(n^2) ideas),
+#        hole (plenty of diesel in total but one stretch nothing can bridge: the answer is -1),
+#        short (a chain that ends exactly at D, or one litre before it, about half each),
+#        lure (small pumps lead up the road and huge pumps stand just past what the first tank reaches).
 import random
 import sys
 
@@ -48,6 +51,29 @@ def trip():
                 pumps[x] = rng.randint(1, 2)
         xs = sorted(pumps)
         return dist, fuel, xs, [min(pumps[x], 10**9) for x in xs]
+    if mode in ("hole", "short", "lure"):
+        dist = max(dist, 4 * n + 40)
+        if mode == "short":
+            chain = positions(max(1, n), dist)
+            pumps = [b - a for a, b in zip(chain, chain[1:] + [dist])]
+            pumps[-1] -= rng.randint(0, 1)
+            if pumps[-1] == 0:
+                pumps[-1] = 1
+            return dist, chain[0], chain, pumps
+        if mode == "hole":
+            cut = dist // 3
+            xs = sorted(rng.sample(range(1, cut), min(n // 2, cut - 1)))
+            xs += sorted(rng.sample(range(2 * cut + 1, dist), min(n - len(xs), dist - 2 * cut - 1)))
+            fuel = rng.randint(cut // 2, cut)
+            left = max(1, (cut // 2) // max(1, len(xs)))
+            return dist, fuel, xs, [rng.randint(1, left) if x < cut else rng.randint(1, maxg) for x in xs]
+        fuel = dist // 4
+        step = max(1, fuel // max(1, n // 2))
+        pumps = {x: step for x in range(step, fuel + 1, step)}
+        for x in rng.sample(range(fuel + 1, dist), min(n // 2, dist - fuel - 1)):
+            pumps[x] = rng.randint(1, maxg)
+        xs = sorted(pumps)
+        return dist, fuel, xs, [pumps[x] for x in xs]
     xs = positions(n, dist)
     if mode == "dense":
         gs = [rng.randint(1, maxg) for _ in xs]
