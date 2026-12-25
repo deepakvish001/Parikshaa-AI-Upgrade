@@ -1,0 +1,765 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-mistyped-cutting-ledger-line",
+  "version": 1,
+  "title": "Which line was mistyped?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "matrices",
+      "modular-arithmetic"
+    ],
+    "patterns": [
+      "gaussian-elimination-mod-p",
+      "left-null-space",
+      "consistency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a workshop ledger with one possibly wrong total and our own tests; consistency through the left null space is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 409
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `m`, `n` and `p`. Each of the next `m` lines has `n + 1` integers: the `n` counts and the total.",
+  "output_format": "Print the number of suspects `k`, then the `k` line numbers in increasing order, all on one line.",
+  "constraints": "- `1 ≤ m, n ≤ 200`\n- `2 ≤ p ≤ 30000`, `p` is prime\n- `0 ≤ count, total < p`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "ledger",
+      "type": "int",
+      "min": 0,
+      "max": 29999,
+      "note": "m rows of n + 1 numbers"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If deleting no single line helps, print 0.",
+    "ties": "All suspects are listed, in increasing order."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-contradiction-only.py"
+      },
+      "expect": "WA",
+      "why": "Lists every line inside the first impossible combination without checking the other impossible combinations."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-broken-row.py"
+      },
+      "expect": "WA",
+      "why": "Reports only the original position of the row where elimination ended with zero counts and a non-zero total."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-agreeing-ledger-has-none.py"
+      },
+      "expect": "WA",
+      "why": "Answers 0 for a ledger that has no contradiction, although deleting any line keeps it consistent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-delete-and-solve-again.py"
+      },
+      "expect": "TLE",
+      "why": "Deletes each line in turn and runs the whole elimination again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 7\n1 0 2\n0 1 3\n0 0 6\n",
+          "expected": "1 3\n",
+          "explanation": "The third line says that no parts took 6 minutes. That is impossible, and it is the only line whose removal helps."
+        },
+        {
+          "input": "2 1 11\n0 4\n1 3\n",
+          "expected": "1 1\n",
+          "explanation": "The first line is impossible on its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2\n1 1\n",
+          "note": "a consistent single line"
+        },
+        {
+          "input": "1 1 2\n0 1\n",
+          "note": "a single impossible line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n1 1 0\n1 1 1\n",
+          "note": "modulus two, two lines that disagree"
+        },
+        {
+          "input": "2 1 29989\n29988 1\n29988 1\n",
+          "note": "largest modulus, all agree"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 7\n1 1\n1 2\n1 3\n",
+          "note": "three different totals for one part"
+        },
+        {
+          "input": "3 1 7\n1 2\n1 2\n1 3\n",
+          "note": "two lines agree against one"
+        },
+        {
+          "input": "4 2 5\n1 0 1\n1 0 2\n0 1 1\n0 1 2\n",
+          "note": "two separate contradictions"
+        },
+        {
+          "input": "4 3 11\n1 1 0 3\n0 1 1 4\n1 2 1 9\n0 0 1 5\n",
+          "note": "a contradiction through three lines"
+        },
+        {
+          "input": "4 2 13\n2 0 4\n0 3 6\n2 3 11\n1 0 2\n",
+          "note": "one line is free of the contradiction"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 3\n0 1\n0 1\n0 2\n",
+          "note": "no single deletion helps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          1,
+          2,
+          "noise"
+        ],
+        [
+          2,
+          4,
+          2,
+          2,
+          "noise"
+        ],
+        [
+          3,
+          5,
+          2,
+          3,
+          "one"
+        ],
+        [
+          4,
+          6,
+          3,
+          3,
+          "one"
+        ],
+        [
+          5,
+          7,
+          3,
+          5,
+          "one"
+        ],
+        [
+          6,
+          8,
+          4,
+          2,
+          "one"
+        ],
+        [
+          7,
+          5,
+          2,
+          5,
+          "ok"
+        ],
+        [
+          8,
+          6,
+          3,
+          3,
+          "ok"
+        ],
+        [
+          9,
+          8,
+          3,
+          3,
+          "two"
+        ],
+        [
+          10,
+          6,
+          2,
+          5,
+          "two"
+        ],
+        [
+          11,
+          7,
+          4,
+          3,
+          "two"
+        ],
+        [
+          12,
+          5,
+          3,
+          3,
+          "three"
+        ],
+        [
+          13,
+          7,
+          3,
+          5,
+          "one-low"
+        ],
+        [
+          14,
+          8,
+          4,
+          3,
+          "one-low"
+        ],
+        [
+          15,
+          8,
+          4,
+          3,
+          "two-low"
+        ],
+        [
+          16,
+          7,
+          4,
+          2,
+          "one-sparse"
+        ],
+        [
+          17,
+          8,
+          4,
+          3,
+          "one-sparse"
+        ],
+        [
+          18,
+          6,
+          4,
+          3,
+          "sparse"
+        ],
+        [
+          19,
+          6,
+          2,
+          5,
+          "one-dup"
+        ],
+        [
+          20,
+          8,
+          3,
+          3,
+          "one-dup"
+        ],
+        [
+          21,
+          6,
+          3,
+          3,
+          "empty-rows"
+        ],
+        [
+          22,
+          5,
+          4,
+          5,
+          "one"
+        ],
+        [
+          23,
+          4,
+          4,
+          5,
+          "noise"
+        ],
+        [
+          24,
+          8,
+          2,
+          5,
+          "last"
+        ],
+        [
+          25,
+          8,
+          4,
+          3,
+          "noise"
+        ],
+        [
+          26,
+          3,
+          4,
+          5,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          100,
+          29989,
+          "one"
+        ],
+        [
+          32,
+          200,
+          100,
+          29989,
+          "two"
+        ],
+        [
+          33,
+          100,
+          200,
+          29989,
+          "noise"
+        ],
+        [
+          34,
+          200,
+          150,
+          101,
+          "one-low"
+        ],
+        [
+          35,
+          200,
+          200,
+          7,
+          "one-sparse"
+        ],
+        [
+          36,
+          150,
+          100,
+          3,
+          "one-dup"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200,
+          199,
+          29989,
+          "one"
+        ],
+        [
+          42,
+          200,
+          198,
+          29989,
+          "one"
+        ],
+        [
+          43,
+          200,
+          150,
+          29989,
+          "one"
+        ],
+        [
+          44,
+          200,
+          200,
+          2,
+          "one"
+        ],
+        [
+          45,
+          200,
+          120,
+          29989,
+          "one-low"
+        ],
+        [
+          46,
+          200,
+          200,
+          29989,
+          "ok"
+        ],
+        [
+          47,
+          200,
+          180,
+          29989,
+          "two"
+        ],
+        [
+          48,
+          200,
+          190,
+          29989,
+          "last"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When is a set of linear equations impossible? Look for a way to add lines so that every count becomes 0 but the total does not.",
+    "Eliminate while remembering which lines each row is made of. Rows with all counts zero describe every such combination.",
+    "Line `i` is a suspect when one number `c` satisfies `total of y = c · y[i]` for every zero row `y`. Take a zero row with a non-zero total to fix `c`, then check the others."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p^n · m · n)",
+      "space": "O(m)",
+      "summary": "Try every choice of minutes and note which lines fail; a line is a suspect if some choice fails only that line."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · n · (n + m))",
+      "space": "O(m · (n + m))",
+      "summary": "Eliminate once with a record of line combinations; then test every line against all contradiction combinations."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-mistyped-cutting-ledger-li-run",
+      "kind": "dry-run",
+      "alt": "The first two lines give the pivots. The third is left with zero counts and total 6, made from itself only.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "rows",
+          "rank",
+          "col",
+          "f",
+          "out",
+          "bad",
+          "i"
+        ],
+        "steps": {
+          "clear": {
+            "caption": "A row below is cleared in column {col} with factor {f}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'col'"
+            }
+          },
+          "suspect": {
+            "caption": "Line {i - n} passes the test against every contradiction.",
+            "focus": {
+              "layer": "vars",
+              "at": "'rank'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only the third line can be the mistake."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "current pivot row",
+            "value": "rows[rank]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "rank",
+              "col"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Which single equation can be deleted to make a system consistent?",
+    "back": "Track combinations in elimination. Zero rows y with total t: all need t = c · y[i] for one c, and y[i] non-zero for one with t non-zero. No non-zero total: every line."
+  },
+  "related": [
+    "divisor-sum-from-factorization",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi line galat likhi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `m`, `n` aur `p` hain. Agli `m` lines me har ek me `n + 1` integers: `n` counts aur total.",
+      "output_format": "Suspects ki ginti `k`, phir `k` line numbers badhte kram me, sab ek line me print karo.",
+      "constraints": "- `1 ≤ m, n ≤ 200`\n- `2 ≤ p ≤ 30000`, `p` is prime\n- `0 ≤ count, total < p`",
+      "statement_rules": {
+        "output_when_empty": "Kisi ek line ko hatane se kaam na bane to 0 print karo.",
+        "ties": "Saare suspects badhte kram me likhe jaate hain."
+      },
+      "hints": [
+        "Linear equations kab namumkin hoti hain? Lines ko aise jodne ka tareeka dhoondo ki har count 0 ho jaaye par total nahi.",
+        "Elimination karte waqt yaad rakho ki har row kin lines se bani hai. Saare counts zero wali rows aisa har combination batati hain.",
+        "Line `i` tab suspect hai jab ek number `c` har zero row `y` ke liye `total of y = c · y[i]` kare. `c` tay karne ke liye non-zero total wali zero row lo, phir baaki check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Minutes ka har chunav try karo aur dekho kaunsi lines fail hoti hain; line suspect hai agar kisi chunav me sirf wahi fail ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Line combinations ka record rakhte hue ek baar eliminate karo; phir har line ko saare contradiction combinations par test karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesri line kehti hai ki zero parts me 6 minute lage. Ye namumkin hai, aur sirf isi ko hatane se kaam banta hai."
+            },
+            {
+              "explanation": "Pehli line akele hi namumkin hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-mistyped-cutting-ledger-li-run",
+          "alt": "Pehli do lines pivots deti hain. Teesri zero counts aur total 6 ke saath bachti hai, sirf khud se bani.",
+          "data": {
+            "steps": {
+              "clear": {
+                "caption": "Neeche ki row ko column {col} me factor {f} se saaf kiya."
+              },
+              "suspect": {
+                "caption": "Line {i - n} har contradiction wala test paas karti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf teesri line galti ho sakti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsi ek equation hatane se system consistent ho jaayega?",
+        "back": "Elimination me combinations track karo. Zero rows y, total t: ek hi c ke liye t = c · y[i] sab par ho, aur non-zero t wali me y[i] non-zero. Koi total non-zero nahi: har line."
+      }
+    }
+  }
+}
