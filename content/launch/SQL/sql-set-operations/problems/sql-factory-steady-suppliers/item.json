@@ -1,0 +1,191 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-steady-suppliers",
+  "version": 1,
+  "title": "Steady suppliers: accepted material every month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "set-operations",
+      "dates"
+    ],
+    "patterns": [
+      "intersect"
+    ],
+    "extra": [
+      "leap-year"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 203
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A scooter factory gives a \"steady supplier\" badge for the first quarter of 2028. A supplier earns it only by sending accepted material in **each** of the 3 months: January, February and March 2028.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Two different suppliers can have the same name |\n\n`deliveries`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `delivery_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `delivered_on` | TEXT, not null | ISO date |\n| `accepted_qty` | INTEGER | Pieces the store accepted; 0 if all were rejected, **NULL if not inspected yet** |\n\n**Task:** return `supplier_id` and `name` of every steady supplier.\n\n- A month counts for a supplier only if it has at least one delivery in that month with `accepted_qty` greater than 0.\n- A delivery with 0 or NULL accepted pieces does not count.\n- Deliveries of other years do not count. February 2028 has 29 days.\n- Each supplier appears at most once.\n\nSort by `name` ascending, then `supplier_id` ascending. If nobody qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE suppliers (supplier_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE deliveries (delivery_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, delivered_on TEXT NOT NULL, accepted_qty INTEGER);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Ravi Metals'), (2,'Sona Plastics'), (3,'Tara Cables'), (4,'Umang Bearings');\nINSERT INTO deliveries VALUES (1,1,'2028-01-10',200), (2,1,'2028-02-14',150), (3,1,'2028-03-03',90), (4,2,'2028-01-12',300), (5,2,'2028-03-09',120),\n(6,3,'2028-01-20',80), (7,3,'2028-02-21',0), (8,3,'2028-03-15',60), (9,4,'2028-03-31',40), (10,4,'2028-02-01',55), (11,4,'2028-01-31',70);",
+      "expected": "1\tRavi Metals\n4\tUmang Bearings\n",
+      "explanation": "Ravi Metals and Umang Bearings have accepted pieces in all 3 months. Sona Plastics sent nothing in February. Tara Cables did send in February, but all of it was rejected."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "not-inspected",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Vani Glass'),(2,'Wasim Gears');\nINSERT INTO deliveries VALUES (1,1,'2028-01-02',10),(2,1,'2028-02-02',NULL),(3,1,'2028-03-02',10),(4,2,'2028-01-02',NULL),(5,2,'2028-01-09',5),(6,2,'2028-02-02',5),(7,2,'2028-03-02',NULL),(8,2,'2028-03-03',5);"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO suppliers VALUES (8,'Yash Tubes'),(3,'Yash Tubes'),(5,'Yash Tubes'),(9,'Zoya Coats');\nINSERT INTO deliveries VALUES (1,8,'2028-01-04',5),(2,8,'2028-02-04',5),(3,8,'2028-03-04',5),(4,3,'2028-01-04',5),(5,3,'2028-02-04',5),(6,3,'2028-03-04',5),(7,5,'2028-01-04',5),(8,9,'2028-03-04',5),(9,9,'2028-02-04',5),(10,9,'2028-01-04',5);"
+    },
+    {
+      "id": "busy-one-month",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Amar Springs'),(2,'Bela Foams');\nINSERT INTO deliveries VALUES (1,1,'2028-01-05',10),(2,1,'2028-01-05',10),(3,1,'2028-01-05',10),(4,1,'2028-02-05',10),(5,2,'2028-01-05',10),(6,2,'2028-02-05',10),(7,2,'2028-03-05',10),(8,2,'2028-03-05',10);"
+    },
+    {
+      "id": "no-deliveries",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Chand Pins'),(2,'Devi Rubber');\nINSERT INTO deliveries VALUES (1,1,'2028-02-10',25);"
+    },
+    {
+      "id": "leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Ekta Inks'),(2,'Farid Nuts');\nINSERT INTO deliveries VALUES (1,1,'2028-01-31',7),(2,1,'2028-02-29',7),(3,1,'2028-03-01',7),(4,2,'2028-01-01',7),(5,2,'2028-03-01',7),(6,2,'2028-03-31',7);"
+    },
+    {
+      "id": "split-names-and-years",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO suppliers VALUES (1,'Gopal Wires'),(2,'Gopal Wires'),(3,'Hina Lamps'),(4,'Irfan Belts');\nINSERT INTO deliveries VALUES (1,1,'2028-01-10',4),(2,1,'2028-02-10',4),(3,2,'2028-03-10',4),(4,3,'2027-01-10',4),(5,3,'2027-02-10',4),(6,3,'2028-03-10',4),(7,4,'2028-01-10',4),(8,4,'2028-02-10',4),(9,4,'2028-04-01',4);"
+    },
+    {
+      "id": "big-quarter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 80"
+      }
+    },
+    {
+      "id": "big-crowded",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 300"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-months.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-count-deliveries.sql"
+      },
+      "why": "Counts deliveries, not months: 3 deliveries in January alone would win the badge."
+    },
+    {
+      "src": {
+        "$file": "wrong-intersect-names.sql"
+      },
+      "why": "Intersects names instead of ids, so two suppliers with the same name pool their months."
+    },
+    {
+      "src": {
+        "$file": "wrong-feb-28.sql"
+      },
+      "why": "2028 is a leap year, so ending February on the 28th loses deliveries of 29 February."
+    }
+  ],
+  "starter": "-- supplier_id, name of suppliers with accepted pieces in January, February and March 2028.\nSELECT supplier_id, name\nFROM suppliers;",
+  "hints": [
+    "Make one list of suppliers for each month. What should the final answer have to do with those 3 lists?",
+    "Which set operator keeps only the values present in every list? Use ids, not names.",
+    "`INTERSECT` 3 queries on `deliveries`, each with `accepted_qty > 0` and one month's date range, then look up the names with `IN`."
+  ],
+  "approaches": [
+    {
+      "name": "INTERSECT of monthly lists",
+      "summary": "One list of supplier ids per month; the ids common to all 3 lists are the answer."
+    },
+    {
+      "name": "Count distinct months",
+      "summary": "Filter to the quarter, group by supplier and keep those with 3 different months."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Steady suppliers: har mahine accepted material",
+      "stem": "Ek scooter factory 2028 ki pehli quarter ke liye \"steady supplier\" badge deti hai. Supplier ko ye tabhi milta hai jab wo **har** 3 mahine mein accepted material bheje: January, February aur March 2028.\n\n**Tables**\n\n`suppliers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `supplier_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Do alag suppliers ka naam same ho sakta hai |\n\n`deliveries`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `delivery_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `delivered_on` | TEXT, not null | ISO date |\n| `accepted_qty` | INTEGER | Store ne jitne pieces accept kiye; sab reject hue to 0, **inspection baaki ho to NULL** |\n\n**Kaam:** har steady supplier ka `supplier_id` aur `name` return karo.\n\n- Kisi supplier ka mahina tabhi ginta hai jab us mahine mein uski kam se kam ek delivery mein `accepted_qty` 0 se zyada ho.\n- 0 ya NULL accepted pieces wali delivery nahi ginti.\n- Dusre saalon ki deliveries nahi ginti. February 2028 mein 29 din hain.\n- Har supplier zyada se zyada ek baar aata hai.\n\n`name` ko ascending sort karo, phir `supplier_id` ko ascending. Koi qualify na kare to koi row mat do.",
+      "hints": [
+        "Har mahine ke liye suppliers ki ek list banao. Final answer ka un 3 lists se kya rishta hona chahiye?",
+        "Kaunsa set operator sirf wo values rakhta hai jo har list mein hain? Names nahi, ids use karo.",
+        "`deliveries` par 3 queries ko `INTERSECT` karo, har ek mein `accepted_qty > 0` aur ek mahine ki date range, phir `IN` se names nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "INTERSECT of monthly lists",
+          "summary": "Har mahine ke supplier ids ki ek list; jo ids teeno 3 lists mein hain wahi answer."
+        },
+        {
+          "name": "Count distinct months",
+          "summary": "Quarter tak filter karo, supplier se group karo aur 3 alag months wale rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-unapproved-receipts",
+  "version": 1,
+  "title": "Material received without approval",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "set-operations"
+    ],
+    "patterns": [
+      "except"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 204
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A kitchen appliance factory may buy a part from a supplier only if that exact **supplier, part and drawing revision** is on the approved list. The quality head wants to know what has been received without approval.\n\n**Tables**\n\n`approved_list`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `approval_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `revision` | TEXT | Drawing revision such as `'A'` or `'B'`; **NULL for a part that has no drawing revision** |\n| `status` | TEXT, not null | `'approved'` or `'withdrawn'` |\n\n`receipts` (material that reached the store)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `receipt_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `revision` | TEXT | As printed on the challan; **NULL if the part has no revision** |\n| `qty` | INTEGER, not null | Pieces received |\n\n**Task:** return `supplier_id`, `part_code` and `revision` for every combination that was received but is not approved.\n\n- A combination is approved if a row with `status` = `'approved'` has the same supplier, part and revision. A withdrawn row approves nothing.\n- A NULL revision matches only a NULL revision. It does not match `'A'`, and `'A'` does not match it.\n- Each combination appears once, however many times it was received. The `qty` does not matter.\n\nSort by `supplier_id`, `part_code`, `revision`, all ascending, with a NULL revision first. If everything is approved, return no rows.",
+  "schema_sql": "CREATE TABLE approved_list (approval_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, part_code TEXT NOT NULL, revision TEXT, status TEXT NOT NULL);\nCREATE TABLE receipts (receipt_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, part_code TEXT NOT NULL, revision TEXT, qty INTEGER NOT NULL);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO approved_list VALUES (1,1,'GSK-10','A','approved'), (2,1,'BLT-08','B','approved'), (3,2,'GSK-10','A','approved'), (4,2,'NUT-04','C','withdrawn');\nINSERT INTO receipts VALUES (1,1,'GSK-10','A',500), (2,1,'GSK-10','A',300), (3,1,'PIN-02',NULL,1000), (4,2,'GSK-10','A',200), (5,2,'BLT-08','B',150), (6,1,'BLT-08','B',80);",
+      "expected": "1\tPIN-02\tNULL\n2\tBLT-08\tB\n",
+      "explanation": "Supplier 1 sent PIN-02, which is nowhere on the list. Supplier 2 sent BLT-08 revision B: that revision is approved for supplier 1, not for supplier 2. Everything else is approved."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unrevised-parts",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO approved_list VALUES (1,3,'WSH-01',NULL,'approved'),(2,3,'CLP-05','A','approved'),(3,4,'HNG-07',NULL,'approved');\nINSERT INTO receipts VALUES (1,3,'WSH-01',NULL,10),(2,3,'WSH-01','A',10),(3,3,'CLP-05',NULL,10),(4,4,'HNG-07',NULL,10),(5,4,'CLP-05',NULL,10);"
+    },
+    {
+      "id": "order-of-rows",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO approved_list VALUES (1,9,'ZZZ','A','approved');\nINSERT INTO receipts VALUES (1,7,'KNB-03','B',5),(2,7,'KNB-03',NULL,5),(3,7,'KNB-03','A',5),(4,5,'KNB-03','B',5),(5,7,'AXL-01','B',5);"
+    },
+    {
+      "id": "repeat-receipts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO approved_list VALUES (1,1,'SPR-02','A','approved'),(2,1,'SPR-02','A','approved'),(3,1,'LID-09',NULL,'withdrawn'),(4,1,'LID-09',NULL,'approved');\nINSERT INTO receipts VALUES (1,1,'SPR-02','A',5),(2,1,'SPR-02','B',5),(3,1,'SPR-02','B',5),(4,1,'SPR-02','B',9),(5,1,'LID-09',NULL,5),(6,1,'LID-09',NULL,5);"
+    },
+    {
+      "id": "all-approved",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO approved_list VALUES (1,2,'JAR-11','A','approved'),(2,2,'CAP-12','B','approved');\nINSERT INTO receipts VALUES (1,2,'JAR-11','A',50),(2,2,'JAR-11','A',60);"
+    },
+    {
+      "id": "withdrawn-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO approved_list VALUES (1,6,'MTR-20','A','withdrawn'),(2,6,'MTR-20','B','approved'),(3,6,'BOX-21',NULL,'withdrawn');\nINSERT INTO receipts VALUES (1,6,'MTR-20','A',0),(2,6,'MTR-20','B',-5),(3,6,'BOX-21',NULL,1);"
+    },
+    {
+      "id": "old-revision-gone",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO approved_list VALUES (1,8,'FAN-30','A','approved'),(2,8,'FAN-30',NULL,'approved');\nINSERT INTO receipts VALUES (1,8,'FAN-30','B',1),(2,8,'FAN-30','A',1),(3,8,'FAN-30',NULL,1),(4,9,'FAN-30','A',1);"
+    },
+    {
+      "id": "big-store",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 150 600"
+      }
+    },
+    {
+      "id": "big-tight",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 90 800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists-is.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-equals-null.sql"
+      },
+      "why": "NULL = NULL is not true, so an approved part with no revision is still reported."
+    },
+    {
+      "src": {
+        "$file": "wrong-ignores-revision.sql"
+      },
+      "why": "Checks only supplier and part, so a new revision that was never approved slips through."
+    },
+    {
+      "src": {
+        "$file": "wrong-ignores-status.sql"
+      },
+      "why": "A withdrawn approval is still treated as an approval."
+    }
+  ],
+  "starter": "-- supplier_id, part_code, revision received but not approved.\nSELECT supplier_id, part_code, revision\nFROM receipts;",
+  "hints": [
+    "You need the rows of one list that are missing from another. Which columns make a row here?",
+    "The revision can be NULL. What does `NULL = NULL` give, and which set operator treats 2 NULLs as equal?",
+    "Select the 3 columns from `receipts`, then `EXCEPT` the same 3 columns from `approved_list` where `status = 'approved'`."
+  ],
+  "approaches": [
+    {
+      "name": "EXCEPT",
+      "summary": "Received combinations minus approved combinations. NULL revisions compare as equal and repeats vanish."
+    },
+    {
+      "name": "NOT EXISTS with IS",
+      "summary": "Keep the received rows that have no approved match, comparing the revision with IS, then take DISTINCT."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina approval ke aaya material",
+      "stem": "Ek kitchen appliance factory kisi supplier se koi part tabhi khareed sakti hai jab wahi **supplier, part aur drawing revision** approved list par ho. Quality head jaanna chahta hai ki bina approval ke kya receive hua hai.\n\n**Tables**\n\n`approved_list`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `approval_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `revision` | TEXT | Drawing revision jaise `'A'` ya `'B'`; **jis part ki koi drawing revision nahi, uske liye NULL** |\n| `status` | TEXT, not null | `'approved'` ya `'withdrawn'` |\n\n`receipts` (store tak pahuncha material)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `receipt_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `part_code` | TEXT, not null | |\n| `revision` | TEXT | Jaisa challan par chhapa hai; **part ki revision na ho to NULL** |\n| `qty` | INTEGER, not null | Receive hue pieces |\n\n**Kaam:** har us combination ka `supplier_id`, `part_code` aur `revision` return karo jo receive hua par approved nahi hai.\n\n- Combination tab approved hai jab `status` = `'approved'` wali kisi row mein wahi supplier, part aur revision ho. Withdrawn row kuch approve nahi karti.\n- NULL revision sirf NULL revision se match karti hai. Wo `'A'` se match nahi karti, aur `'A'` usse match nahi karta.\n- Har combination ek baar aata hai, chahe kitni bhi baar receive hua ho. `qty` se koi fark nahi.\n\n`supplier_id`, `part_code`, `revision` ko ascending sort karo, NULL revision sabse pehle. Sab kuch approved ho to koi row mat do.",
+      "hints": [
+        "Tumhe ek list ki wo rows chahiye jo doosri mein nahi hain. Yahan ek row kaunse columns se banti hai?",
+        "Revision NULL ho sakti hai. `NULL = NULL` kya deta hai, aur kaunsa set operator 2 NULLs ko barabar maanta hai?",
+        "`receipts` se 3 columns select karo, phir `approved_list` se `status = 'approved'` wale wahi 3 columns `EXCEPT` karo."
+      ],
+      "approaches": [
+        {
+          "name": "EXCEPT",
+          "summary": "Received combinations minus approved combinations. NULL revisions barabar maane jaate hain aur repeats hat jaate hain."
+        },
+        {
+          "name": "NOT EXISTS with IS",
+          "summary": "Wo received rows rakho jinka koi approved match nahi, revision ko IS se compare karo, phir DISTINCT lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
