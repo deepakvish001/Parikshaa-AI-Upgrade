@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-score-list-realloc-fail",
+  "version": 1,
+  "title": "The score list lost when memory runs out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "realloc",
+      "memory-leak"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`push` should add a score. If memory cannot be had, it should return -1 and leave the old list as it was, with nothing leaked.\n\n```c\nstruct list { int *data; int len; };\n\nint push(struct list *s, int score) {\n    int *p;\n    p = s->data = realloc(s->data,\n                          (s->len + 1) * sizeof *p);\n    if (p == NULL)\n        return -1;\n    s->data[s->len++] = score;\n    return 0;\n}\n```\n\nWhich change to the two lines before the `if` and to the success path does that?",
+  "options": [
+    "Set only `p`; assign `s->data = p` after the check",
+    "Add `free(s->data);` before `return -1;`",
+    "Test `s->data == NULL` in place of `p`",
+    "Call `free(s->data);` before the `realloc` line"
+  ],
+  "correct": 0,
+  "explanation": "When `realloc` fails it returns `NULL` and leaves the old block allocated and unchanged. The line `p = s->data = realloc(...)` writes that `NULL` into `s->data` before the check, so the only pointer to the old scores is gone: the list is broken and the block leaks. Keeping the result in `p` first, returning on `NULL`, and then doing `s->data = p` keeps the old list whole on failure.\n\n\"Add `free(s->data);` before `return -1;`\" calls `free(NULL)`, which does nothing. \"Test `s->data == NULL` in place of `p`\" changes nothing, since both were set by the same assignment. \"Call `free(s->data);` before the `realloc` line\" hands `realloc` a freed pointer, which is undefined, even when memory is plentiful.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "`s->data` is already `NULL` there, so this frees nothing and the old block is still lost"
+    },
+    {
+      "option": 2,
+      "mistake": "both hold the same `NULL`: the old address was overwritten before any test"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the old block must be released by hand before `realloc` can grow it"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Safe way to call `realloc`?",
+    "back": "Store the result in a temporary, check it, then assign it to the real pointer."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Memory khatam hone par khoi score list",
+      "stem": "`push` ko ek score jodna chahiye. Memory na mile to -1 lautaye aur purani list waisi hi rahe, kuch leak na ho.\n\n```c\nstruct list { int *data; int len; };\n\nint push(struct list *s, int score) {\n    int *p;\n    p = s->data = realloc(s->data,\n                          (s->len + 1) * sizeof *p);\n    if (p == NULL)\n        return -1;\n    s->data[s->len++] = score;\n    return 0;\n}\n```\n\n`if` se pehle wali lines aur success path me kaunsa badlaav yeh karta hai?",
+      "options": [
+        "Sirf `p` set karo; check ke baad `s->data = p` karo",
+        "`return -1;` se pehle `free(s->data);` jodo",
+        "`p` ki jagah `s->data == NULL` test karo",
+        "`realloc` wali line se pehle `free(s->data);` karo"
+      ],
+      "explanation": "`realloc` fail ho to `NULL` lautata hai aur purana block waisa hi allocated rehta hai. Line `p = s->data = realloc(...)` check se pehle hi woh `NULL` `s->data` me likh deti hai, to purane scores ka ek hi pointer kho gaya: list toot gayi aur block leak. Result pehle sirf `p` me rakho, `NULL` par return karo, phir `s->data = p` karo, to failure par purani list poori bachti hai.\n\n\"`return -1;` se pehle `free(s->data);` jodo\" `free(NULL)` chalata hai, jo kuch nahi karta. \"`p` ki jagah `s->data == NULL` test karo\" se kuch nahi badalta, dono ek hi assignment se set hue. \"`realloc` wali line se pehle `free(s->data);` karo\" `realloc` ko free ho chuka pointer deta hai, jo memory bharpoor ho tab bhi undefined hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "wahan `s->data` pehle hi `NULL` hai, to kuch free nahi hota aur purana block phir bhi kho jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "dono me wahi `NULL` hai: kisi bhi test se pehle purana address mit chuka hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki `realloc` se pehle purana block haath se free karna padta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "`realloc` call karne ka safe tareeka?",
+        "back": "Result temporary me lo, check karo, phir asli pointer me daalo."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-two-badge-tags",
+  "version": 1,
+  "title": "Two badge tags at the gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "dangling-pointer",
+      "heap-return"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A gate program calls this function for two visitors and keeps both strings to print them later.\n\n```c\nchar *badge_tag(int id) {\n    char buf[16];\n    snprintf(buf, sizeof buf, \"EMP-%d\", id);\n    return buf;\n}\n```\n\nWhich change makes it right? Assume `malloc` succeeds. The caller may free what it gets if the change asks for it.",
+  "options": [
+    "Declare it as `static char buf[16];`",
+    "Get `buf` from `malloc(16)` and use 16 as the size",
+    "Write the return as `return &buf[0];`",
+    "Copy it to `char *p = buf;` and return `p`"
+  ],
+  "correct": 1,
+  "explanation": "`buf` is a local array: its lifetime ends at the closing brace, so the returned pointer refers to storage that no longer exists, and using it is undefined. With `malloc(16)` each call gets its own block that stays alive until the caller frees it: the first visitor keeps `EMP-7`, the second keeps `EMP-8`. The size must be written as 16, because `sizeof buf` would now measure a pointer.\n\n\"Declare it as `static char buf[16];`\" removes the dangling pointer but gives only one buffer: after the second call both strings read `EMP-8`. \"Write the return as `return &buf[0];`\" returns exactly the same address as before. \"Copy it to `char *p = buf;` and return `p`\" copies only the address, not the characters.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "a static buffer lives on, but both calls share it, so the second tag overwrites the first"
+    },
+    {
+      "option": 2,
+      "mistake": "thought naming the first element gives a different, safer address"
+    },
+    {
+      "option": 3,
+      "mistake": "thought copying the pointer also copies the characters"
+    }
+  ],
+  "time_target_sec": 60,
+  "revision_card": {
+    "front": "Returning a string built inside a function?",
+    "back": "Give each call its own heap block (or a caller's buffer); never return a local array."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate par do badge tag",
+      "stem": "Gate ka program do visitors ke liye yeh function call karta hai aur dono strings baad me print karne ke liye rakhta hai.\n\n```c\nchar *badge_tag(int id) {\n    char buf[16];\n    snprintf(buf, sizeof buf, \"EMP-%d\", id);\n    return buf;\n}\n```\n\nKaunsa badlaav ise sahi karta hai? Maan lo `malloc` safal hota hai. Agar badlaav maange to caller mili hui cheez free kar sakta hai.",
+      "options": [
+        "Ise `static char buf[16];` declare karo",
+        "`buf` ko `malloc(16)` se lo aur size me 16 do",
+        "Return ko `return &buf[0];` likho",
+        "`char *p = buf;` me copy karke `p` return karo"
+      ],
+      "explanation": "`buf` local array hai: uski lifetime closing brace par khatam ho jaati hai, isliye return hua pointer aisi jagah dikhata hai jo ab hai hi nahi, aur use karna undefined hai. `malloc(16)` se har call ko apna block milta hai jo caller ke free karne tak zinda rehta hai: pehle visitor ke paas `EMP-7`, doosre ke paas `EMP-8`. Size 16 likhna padega, kyunki ab `sizeof buf` pointer ko naapega.\n\n\"Ise `static char buf[16];` declare karo\" dangling pointer hata deta hai par buffer ek hi rehta hai: doosri call ke baad dono strings `EMP-8` padhti hain. \"Return ko `return &buf[0];` likho\" bilkul wahi address lautata hai. \"`char *p = buf;` me copy karke `p` return karo\" sirf address copy karta hai, characters nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "static buffer zinda rehta hai, par dono calls ek hi buffer use karte hain, to doosra tag pehle ko mita deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki pehle element ka address alag aur surakshit hota hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki pointer copy karne se characters bhi copy ho jaate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Function ke andar bani string return karni hai?",
+        "back": "Har call ko apna heap block do (ya caller ka buffer); local array kabhi return mat karo."
+      }
+    }
+  }
+}

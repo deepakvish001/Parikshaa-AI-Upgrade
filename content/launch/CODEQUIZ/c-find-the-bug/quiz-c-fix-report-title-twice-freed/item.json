@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-report-title-twice-freed",
+  "version": 1,
+  "title": "The report title freed one time too many",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "double-free",
+      "error-path"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The function prints a short title and returns 0, or returns -1 for an empty or too long one.\n\n```c\nint save_title(const char *title) {\n    char *copy = malloc(8);\n    if (copy == NULL) return -1;\n    int rc = -1;\n    if (title[0] == '\\0') goto done;\n    if (strlen(title) >= 8) { free(copy); goto done; }\n    strcpy(copy, title);\n    puts(copy);\n    rc = 0;\ndone:\n    free(copy);\n    return rc;\n}\n```\n\nThe headers are included and `malloc` succeeds. Which call frees the same block twice?",
+  "options": [
+    "`save_title(\"summary\")`",
+    "`save_title(\"\")`",
+    "`save_title(\"Q3\")`",
+    "`save_title(\"overview\")`"
+  ],
+  "correct": 3,
+  "explanation": "`\"overview\"` has 8 letters, so `strlen(title) >= 8` is true: line `free(copy)` runs inside the braces, then `goto done` reaches the label, where `free(copy)` runs again on the same pointer. Freeing a block twice is undefined behaviour and can corrupt the heap. The fix is to delete the inner `free` and keep the single one at `done`.\n\n`save_title(\"summary\")` has 7 letters; the check is false, the 8 bytes hold the text and its zero, and there is one `free`. `save_title(\"\")` jumps to `done` before anything was freed, so it frees once. `save_title(\"Q3\")` prints and falls through to the label: `puts` only reads the string.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "counted 7 letters as too long for the check `>= 8`"
+    },
+    {
+      "option": 1,
+      "mistake": "thought every `goto done` path has freed the block already"
+    },
+    {
+      "option": 2,
+      "mistake": "thought `puts` releases the string it prints"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "One cleanup label: who frees?",
+    "back": "Only the code at the label; paths that jump there must not free first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Report title jo ek baar zyada free hua",
+      "stem": "Function chhota title print karke 0 lautata hai, ya khali ya zyada lambe title par -1.\n\n```c\nint save_title(const char *title) {\n    char *copy = malloc(8);\n    if (copy == NULL) return -1;\n    int rc = -1;\n    if (title[0] == '\\0') goto done;\n    if (strlen(title) >= 8) { free(copy); goto done; }\n    strcpy(copy, title);\n    puts(copy);\n    rc = 0;\ndone:\n    free(copy);\n    return rc;\n}\n```\n\nHeaders include hain aur `malloc` safal hota hai. Kaunsi call ek hi block do baar free karti hai?",
+      "options": [
+        "`save_title(\"summary\")`",
+        "`save_title(\"\")`",
+        "`save_title(\"Q3\")`",
+        "`save_title(\"overview\")`"
+      ],
+      "explanation": "`\"overview\"` me 8 letters hain, to `strlen(title) >= 8` sach hai: braces ke andar `free(copy)` chalta hai, phir `goto done` label par le jaata hai, jahan usi pointer par `free(copy)` dobara chalta hai. Ek block do baar free karna undefined behaviour hai aur heap kharab kar sakta hai. Fix: andar wala `free` hatao aur `done` wala ek hi rakho.\n\n`save_title(\"summary\")` me 7 letters hain; check false hai, 8 bytes me text aur uska zero aa jaata hai, aur `free` ek hi baar hota hai. `save_title(\"\")` kuch free hue bina `done` par jaata hai, to ek baar free. `save_title(\"Q3\")` print karke label tak aata hai: `puts` sirf string padhta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "7 letters ko `>= 8` check ke liye lamba maan liya"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki har `goto done` wale raaste me block pehle hi free ho chuka hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki `puts` print ki hui string ko free kar deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek cleanup label ho to free kaun kare?",
+        "back": "Sirf label wala code; wahan jaane wale raaste pehle free na karein."
+      }
+    }
+  }
+}

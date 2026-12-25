@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-reading-log-stale-caller",
+  "version": 1,
+  "title": "The reading log the caller cannot see",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "realloc",
+      "pointer-parameter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`add` should grow the caller's array by one value. After two calls the caller's `log` should hold 7 and 9.\n\n```c\nint add(int *log, int *n, int value) {\n    int *t = realloc(log, (*n + 1) * sizeof *t);\n    if (t == NULL) return -1;\n    t[(*n)++] = value;\n    log = t;\n    return 0;\n}\n\n/* caller: int *log = NULL; int n = 0;\n   add(log, &n, 7); add(log, &n, 9); free(log); */\n```\n\nWhich change to `add`, with the matching change at the call, fixes it?",
+  "options": [
+    "Write `free(log);` just before `log = t;`",
+    "Take `int **log`, grow `*log`, then set `*log = t`",
+    "Write `*log = *t;` in place of `log = t;`",
+    "Grow with `malloc` in place of `realloc`"
+  ],
+  "correct": 1,
+  "explanation": "C passes arguments by value, so `log` inside `add` is a copy of the caller's pointer. `log = t` changes only that copy. After the first call the caller's `log` is still `NULL`; the second call gets `NULL` again, allocates a fresh block, and writes 9 at index 1 with index 0 never set. Both blocks leak. With `int **log`, `realloc(*log, ...)` followed by `*log = t` updates the caller's own variable, and the call becomes `add(&log, &n, 7)`.\n\n\"Write `free(log);` just before `log = t;`\" can free a block `realloc` already released. \"Write `*log = *t;` in place of `log = t;`\" writes through the caller's `NULL` or stale pointer. \"Grow with `malloc` in place of `realloc`\" loses the old values and still returns nothing to the caller.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "`realloc` has already released a moved block, and the caller still does not get `t`"
+    },
+    {
+      "option": 2,
+      "mistake": "that copies one element, not the address, into memory `realloc` may have freed"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the trouble is that `realloc` moves the data; the caller's pointer still never changes"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "A function must `realloc` the caller's array: what should it take?",
+    "back": "`int **` (or return the new pointer); assigning to an `int *` parameter changes only a copy."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Reading log jo caller ko dikhta nahi",
+      "stem": "`add` ko caller ke array me ek value jodni chahiye. Do calls ke baad caller ke `log` me 7 aur 9 hone chahiye.\n\n```c\nint add(int *log, int *n, int value) {\n    int *t = realloc(log, (*n + 1) * sizeof *t);\n    if (t == NULL) return -1;\n    t[(*n)++] = value;\n    log = t;\n    return 0;\n}\n\n/* caller: int *log = NULL; int n = 0;\n   add(log, &n, 7); add(log, &n, 9); free(log); */\n```\n\n`add` me kaunsa badlaav (call bhi usi hisaab se) ise theek karta hai?",
+      "options": [
+        "`log = t;` se theek pehle `free(log);` likho",
+        "`int **log` lo, `*log` badhao, phir `*log = t` karo",
+        "`log = t;` ki jagah `*log = *t;` likho",
+        "`realloc` ki jagah `malloc` se badhao"
+      ],
+      "explanation": "C me arguments value se jaate hain, to `add` ke andar `log` caller ke pointer ki copy hai. `log = t` sirf copy badalta hai. Pehli call ke baad caller ka `log` abhi bhi `NULL` hai; doosri call ko phir `NULL` milta hai, naya block banta hai, aur 9 index 1 par likha jaata hai jabki index 0 kabhi set nahi hua. Dono blocks leak. `int **log` ke saath `realloc(*log, ...)` ke baad `*log = t` caller ka apna variable badalta hai, aur call `add(&log, &n, 7)` banti hai.\n\n\"`log = t;` se theek pehle `free(log);` likho\" se woh block free ho sakta hai jo `realloc` pehle hi chhod chuka. \"`log = t;` ki jagah `*log = *t;` likho\" caller ke `NULL` ya purane pointer se likhta hai. \"`realloc` ki jagah `malloc` se badhao\" purani values khota hai aur caller ko kuch nahi deta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "`realloc` hataya gaya block pehle hi free kar chuka hai, aur caller ko `t` phir bhi nahi milta"
+        },
+        {
+          "option": 2,
+          "mistake": "isse address nahi, ek element copy hota hai, woh bhi aisi memory me jo `realloc` free kar chuka ho sakta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki dikkat `realloc` ke data hatane se hai; caller ka pointer phir bhi nahi badalta"
+        }
+      ],
+      "revision_card": {
+        "front": "Function ko caller ka array `realloc` karna hai: kya le?",
+        "back": "`int **` (ya naya pointer return karo); `int *` parameter badalna sirf copy badalta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-poster-buffer-bytes",
+  "version": 1,
+  "title": "The poster size that will not fit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "integer-overflow",
+      "type-conversion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A print shop uses this to find the memory for a picture with 4 bytes per pixel. `int` is 32 bits.\n\n```c\nint64_t image_bytes(int32_t width, int32_t height) {\n    int64_t bytes = width * height * 4;\n    return bytes;\n}\n```\n\nWhich `width`, `height` pair breaks it?",
+  "options": [
+    "20000, 20000",
+    "100000, 5000",
+    "500000, 1000",
+    "30000, 20000"
+  ],
+  "correct": 3,
+  "explanation": "The type on the left does not change how the right side is computed: `width * height * 4` is all 32-bit arithmetic, and only the result is converted to `int64_t`. The limit is 2,147,483,647. For 30000 × 20000: 600,000,000 × 4 = 2,400,000,000, which overflows, and signed overflow is undefined. The fix is `(int64_t)width * height * 4`, which makes every multiplication 64-bit.\n\n20000, 20000 gives 1,600,000,000, below the limit. 100000, 5000 gives 500,000,000 × 4 = 2,000,000,000, also below. 500000, 1000 gives the same 2,000,000,000: it is the full product that matters, not the size of one side.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "1,600,000,000 is large but still below the 32-bit limit"
+    },
+    {
+      "option": 1,
+      "mistake": "judged by the large width: the product 2,000,000,000 still fits"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a side above 65535 overflows by itself"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "`int64_t x = a * b;` with `int` operands: safe?",
+    "back": "No, it multiplies in `int` first; cast one operand before multiplying."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Poster ka size jo fit nahi hota",
+      "stem": "Ek print shop har pixel ke 4 bytes wali picture ki memory isse nikalti hai. `int` 32 bits ka hai.\n\n```c\nint64_t image_bytes(int32_t width, int32_t height) {\n    int64_t bytes = width * height * 4;\n    return bytes;\n}\n```\n\nKaunsa `width`, `height` pair ise todta hai?",
+      "options": [
+        "20000, 20000",
+        "100000, 5000",
+        "500000, 1000",
+        "30000, 20000"
+      ],
+      "explanation": "Left side ka type yeh nahi badalta ki right side kaise compute hoti hai: `width * height * 4` poora 32-bit arithmetic hai, aur sirf result `int64_t` me badalta hai. Limit 2,147,483,647 hai. 30000 × 20000 par: 600,000,000 × 4 = 2,400,000,000, jo overflow hai, aur signed overflow undefined hai. Fix: `(int64_t)width * height * 4`, jisse har multiplication 64-bit hota hai.\n\n20000, 20000 se 1,600,000,000 banta hai, limit se neeche. 100000, 5000 se 500,000,000 × 4 = 2,000,000,000, yeh bhi neeche. 500000, 1000 se bhi wahi 2,000,000,000: poora product matter karta hai, ek side ka size nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "1,600,000,000 bada hai par 32-bit limit se neeche hai"
+        },
+        {
+          "option": 1,
+          "mistake": "badi width dekhkar maan liya: product 2,000,000,000 phir bhi fit hota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki 65535 se badi side apne aap overflow karti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "`int` operands ke saath `int64_t x = a * b;` safe hai?",
+        "back": "Nahi, pehle `int` me guna hota hai; guna se pehle ek operand cast karo."
+      }
+    }
+  }
+}
