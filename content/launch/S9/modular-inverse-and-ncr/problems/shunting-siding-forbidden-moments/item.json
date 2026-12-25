@@ -1,0 +1,679 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shunting-siding-forbidden-moments",
+  "version": 1,
+  "title": "Shunting orders that miss the red signals",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "modular-arithmetic",
+      "combinatorics",
+      "dp"
+    ],
+    "patterns": [
+      "lattice-paths",
+      "reflection-principle",
+      "count-avoiding-points"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an engine that pushes and pulls wagons on a dead-end siding while the signal cabin bans some moments; ballot paths with forbidden points are a classic idea, combined here.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "CP maths I",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n`, `k`. Each of the next `k` lines has two integers `i`, `j`, one red moment. The red moments are all different.",
+  "output_format": "Print one integer: the number of lists modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 1500`\n- `0 ≤ j ≤ i ≤ n` and `(i, j) ≠ (0, 0)`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1500
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "at most i"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every possible list reaches a red moment, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-siding-between-points.py"
+      },
+      "expect": "WA",
+      "why": "Uses the mirror only for the walk from the start, so walks between two red points may pull from an empty siding."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mirror-from-an-empty-siding.py"
+      },
+      "expect": "WA",
+      "why": "Mirrors every stretch as if the siding were empty at its start, although it may already hold wagons."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-point-on-its-own.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the walks through each red moment separately, so walks through two of them are removed twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-table-over-all-moments.cpp"
+      },
+      "expect": "TLE",
+      "why": "Fills a table over every pair of pushes and pulls, which is about 5 billion entries."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n1 0\n2 2\n3 1\n",
+          "expected": "0\n",
+          "explanation": "The very first move is a push, which reaches (1, 0). It is red, so no list survives."
+        },
+        {
+          "input": "3 1\n2 1\n",
+          "expected": "1\n",
+          "explanation": "Of the 5 possible lists for 3 wagons, 4 reach 2 pushes and 1 pull. Only IN, IN, IN, OUT, OUT, OUT avoids it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one wagon, no red moment"
+        },
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one wagon and the finish is red"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 0\n",
+          "note": "one wagon, the middle moment is red"
+        },
+        {
+          "input": "2 1\n1 1\n",
+          "note": "two wagons, one list is banned"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 0\n2 0\n3 0\n4 0\n",
+          "note": "every moment after one push and no pull"
+        },
+        {
+          "input": "4 3\n1 1\n2 1\n3 1\n",
+          "note": "only full-stack order remains"
+        },
+        {
+          "input": "5 2\n2 0\n4 2\n",
+          "note": "two red moments on one walk"
+        },
+        {
+          "input": "5 4\n3 0\n3 1\n3 2\n3 3\n",
+          "note": "a whole column cuts every walk"
+        },
+        {
+          "input": "6 3\n5 4\n3 2\n1 1\n",
+          "note": "red moments given in reverse order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "300 0\n",
+          "note": "a count far above the modulus with no red moment"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "tiny"
+        ],
+        [
+          2,
+          3,
+          "tiny"
+        ],
+        [
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          "tiny"
+        ],
+        [
+          6,
+          5,
+          "tiny"
+        ],
+        [
+          7,
+          6,
+          "tiny"
+        ],
+        [
+          8,
+          6,
+          "tiny"
+        ],
+        [
+          9,
+          6,
+          "tiny"
+        ],
+        [
+          10,
+          7,
+          "tiny"
+        ],
+        [
+          11,
+          7,
+          "tiny"
+        ],
+        [
+          12,
+          7,
+          "tiny"
+        ],
+        [
+          13,
+          8,
+          "tiny"
+        ],
+        [
+          14,
+          8,
+          "tiny"
+        ],
+        [
+          15,
+          9,
+          "tiny"
+        ],
+        [
+          16,
+          9,
+          "tiny"
+        ],
+        [
+          17,
+          10,
+          "tiny"
+        ],
+        [
+          18,
+          10,
+          "tiny"
+        ],
+        [
+          19,
+          11,
+          "tiny"
+        ],
+        [
+          20,
+          12,
+          "tiny"
+        ],
+        [
+          21,
+          12,
+          "tiny"
+        ],
+        [
+          22,
+          5,
+          "tiny"
+        ],
+        [
+          23,
+          8,
+          "tiny"
+        ],
+        [
+          24,
+          10,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "random"
+        ],
+        [
+          42,
+          100000,
+          "random"
+        ],
+        [
+          43,
+          80000,
+          "random"
+        ],
+        [
+          44,
+          100000,
+          "nearline"
+        ],
+        [
+          45,
+          100000,
+          "end"
+        ],
+        [
+          46,
+          50000,
+          "random"
+        ],
+        [
+          47,
+          100000,
+          "start"
+        ],
+        [
+          48,
+          100000,
+          "nearline"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "random"
+        ],
+        [
+          52,
+          100000,
+          "nearline"
+        ],
+        [
+          53,
+          100000,
+          "end"
+        ],
+        [
+          54,
+          100000,
+          "start"
+        ],
+        [
+          55,
+          100000,
+          "diag"
+        ],
+        [
+          56,
+          100000,
+          "none"
+        ],
+        [
+          57,
+          100000,
+          "goal"
+        ],
+        [
+          58,
+          100000,
+          "axis"
+        ],
+        [
+          59,
+          100000,
+          "wall"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A list of moves is a walk from `(0, 0)` to `(n, n)` that never has more pulls than pushes. The red moments are points it must miss.",
+    "Count the walks that reach a red point for the first time there. Take away from all walks to it those that had an earlier red point.",
+    "The walks between two points also must not cross the line `pulls = pushes`. Mirror at that line: a plain binomial minus a mirrored one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Fill a table over all numbers of pushes and pulls, skipping red moments."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k^2)",
+      "space": "O(n + k)",
+      "summary": "Sort the red points, find for each the walks that hit it first, and subtract those from the target; each leg is counted with a mirrored binomial."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shunting-siding-forbidden-mome-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Red moments are handled in sorted order and the finish comes last.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "done",
+          "first",
+          "points"
+        ],
+        "steps": {
+          "point": {
+            "caption": "Point ({i}, {j}): {first} walks reach it without touching an earlier red moment.",
+            "focus": {
+              "layer": "points",
+              "at": "len(done)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the walks that reach the finish untouched."
+        },
+        "view": [
+          {
+            "id": "points",
+            "layer": "array",
+            "label": "red moments and the target, sorted",
+            "value": "points"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "first"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count walks with pushes never below pulls that miss k given points. How?",
+    "back": "Sort the points; first[p] = walks(0,p) - sum first[q]·walks(q,p). Each walks() is a binomial minus its mirror. O(n + k^2)."
+  },
+  "related": [
+    "ac-coaches-apart-any-length",
+    "loop-line-special-visits",
+    "inspector-berth-choices-product"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Red signal se bachte shunting orders",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n`, `k`. Agli `k` lines me do integers `i`, `j`, ek red moment. Saare red moments alag hain.",
+      "output_format": "Ek integer print karo: lists ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ k ≤ 1500`\n- `0 ≤ j ≤ i ≤ n` and `(i, j) ≠ (0, 0)`",
+      "statement_rules": {
+        "output_when_empty": "Agar har possible list kisi red moment par pahunchti hai to 0 print karo."
+      },
+      "hints": [
+        "Moves ki list `(0, 0)` se `(n, n)` tak ki walk hai jisme pulls kabhi pushes se zyada nahi. Red moments wo points hain jinse bachna hai.",
+        "Har red point par pehli baar pahunchne wali walks gino. Us tak ki sab walks me se pehle wale red points wali ghatao.",
+        "Do points ke beech ki walk ko bhi `pulls = pushes` wali line paar nahi karni. Us line me mirror karo: seedha binomial minus mirrored binomial."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pushes aur pulls ki har ginti par table bharo aur red moments chhod do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Red points sort karo, har ek par pehli baar pahunchne wali walks nikalo, aur target se ghatao; har tukda mirrored binomial se ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse pehla move push hai, jo (1, 0) par le jaata hai. Wo red hai, to koi list nahi bachti."
+            },
+            {
+              "explanation": "3 wagons ki 5 possible lists me se 4, 2 pushes aur 1 pull tak pahunchti hain. Sirf IN, IN, IN, OUT, OUT, OUT bachti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shunting-siding-forbidden-mome-run",
+          "alt": "Pehla sample. Red moments sorted order me hote hain aur finish sabse aakhir me.",
+          "data": {
+            "steps": {
+              "point": {
+                "caption": "Point ({i}, {j}): {first} walks bina pehle wale red moment ko chhue yahan pahunchti hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: finish tak bachkar pahunchne wali walks."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jin walks me pulls pushes se aage na ho aur k points se bachein, unhe kaise gino?",
+        "back": "Points sort karo; first[p] = walks(0,p) - first[q]·walks(q,p) ka sum. Har walks() binomial minus uska mirror. O(n + k^2)."
+      }
+    }
+  }
+}
