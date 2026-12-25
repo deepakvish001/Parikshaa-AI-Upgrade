@@ -1,0 +1,627 @@
+=== meta
+n: 7
+slug: classic-signboard-letter-squares
+title: Letter squares for the station board
+title_hg: Station board ke letter squares
+level: L3
+rating: 1900
+topics: backtracking, strings, binary-search
+patterns: word-squares, prefix-search, backtracking-with-pruning
+fn: wordSquares
+time: 2
+related: classic-shelf-code-word-rank, classic-reading-room-tablet-dot-locks
+origin: Our own story of a railway station tile board, with our own words and tests; listing word squares is a classic idea.
+=== statement.en
+A railway station is making a square tile board. The painter has a list of different words, all with the same length `L`. The board has `L` rows and `L` columns, one letter on each tile, and each row is a word from the list. The same word may be used in several rows.
+
+The board is a **letter square** if, for every `k`, the `k`-th row read from left to right and the `k`-th column read from top to bottom give the same word.
+
+For example, `bat`, `ate`, `ten` as rows make a letter square: the columns read `bat`, `ate`, `ten` too.
+
+**List every letter square that can be made from the words.** Write the function `wordSquares(words)` (in Python and C: `word_squares`). Each square is its `L` rows from top to bottom. Give the squares in dictionary order of the first row, then of the second row, and so on.
+=== statement.hg
+Ek railway station par square tile board ban raha hai. Painter ke paas alag alag words ki list hai, sabki length `L` barabar hai. Board me `L` rows aur `L` columns hain, har tile par ek letter, aur har row list ka ek word hai. Ek hi word kai rows me aa sakta hai.
+
+Board **letter square** tab hai jab har `k` ke liye `k`-vi row baayein se daayein padhne par aur `k`-va column upar se neeche padhne par ek hi word de.
+
+Jaise `bat`, `ate`, `ten` ko rows banao to letter square banta hai: columns bhi `bat`, `ate`, `ten` padhe jaate hain.
+
+**In words se ban sakne wale saare letter squares batao.** Function `wordSquares(words)` likho (Python aur C me: `word_squares`). Har square uski `L` rows hai, upar se neeche. Squares ko pehli row ke dictionary order me do, phir doosri row ke, aur aise aage.
+=== input.en
+The first line has two integers `n` and `L`. Each of the next `n` lines has one word of `L` lowercase letters.
+=== input.hg
+Pehli line me do integers `n` aur `L` hain. Agli `n` lines me se har ek me `L` lowercase letters ka ek word hai.
+=== output.en
+First print the number of letter squares. Then print each square on its own line as its `L` rows, separated by single spaces.
+=== output.hg
+Pehle letter squares ki ginti print karo. Phir har square apni line par uski `L` rows ke roop me, ek ek space se alag.
+=== constraints
+- `1 ≤ n ≤ 1000`
+- `1 ≤ L ≤ 6`
+- the words are different and use only `a` to `z`
+- there are at most `3000` letter squares
+=== constraints.hg
+- `1 ≤ n ≤ 1000`
+- `1 ≤ L ≤ 6`
+- saare words alag hain aur sirf `a` se `z` tak ke letters hain
+- zyada se zyada `3000` letter squares hote hain
+=== vars
+n int 1 1000
+L int 1 6
+words string 1 6
+=== rules.en
+output_when_empty: If no letter square can be made, print only 0.
+ties: Squares are ordered by their first row, then by the second row, and so on. No two squares have all rows equal.
+=== rules.hg
+output_when_empty: Agar koi letter square nahi banta, to sirf 0 print karo.
+ties: Squares pehli row se order hote hain, phir doosri row se, aur aise aage. Kinhi do squares ki saari rows barabar nahi hoti.
+=== hints.en
+- Fill the board row by row. When the first `k` rows are fixed, what do they already say about row `k + 1`?
+- Its first `k` letters are forced: they are the letters of column `k + 1` read from the rows above.
+- Sort the words. The words with a given beginning are next to each other, so binary search for the first one and try them in order.
+=== hints.hg
+- Board ko row by row bharo. Pehli `k` rows tay hone par row `k + 1` ke baare me kya pehle se pata hai?
+- Uske pehle `k` letters forced hain: ye column `k + 1` ke letters hain jo upar ki rows se padhe jaate hain.
+- Words sort karo. Ek beginning wale words saath saath hote hain, to binary search se pehla dhundo aur unhe order me try karo.
+=== brute
+time: O(n^L · L^2)
+space: O(L)
+en: Try every way to pick one word for each of the L rows and keep the picks that read the same by columns.
+hg: L rows ke liye har tarah se words chuno aur wahi rakho jo columns se bhi same padhe jaayein.
+code:
+def main():
+    data = sys.stdin.read().split()
+    size = int(data[1])
+    words = sorted(data[2:])
+    found = []
+    for rows in itertools.product(words, repeat=size):
+        if all(rows[i][j] == rows[j][i] for i in range(size) for j in range(size)):
+            found.append(rows)
+    print(len(found))
+    for rows in found:
+        print(" ".join(rows))
+
+
+import itertools
+main()
+=== optimal
+time: O(n log n + nodes · (L + log n))
+space: O(n)
+en: Fill rows one by one. The letters already written in the column give the beginning of the next row, and binary search on the sorted words finds all words with it. An interviewer may next ask for a trie or a prefix map.
+hg: Rows ek ek karke bharo. Column me likhe letters agli row ki beginning dete hain, aur sorted words par binary search se uske saare words milte hain. Interviewer aage trie ya prefix map pooch sakta hai.
+=== py
+def word_squares(words):
+    # Return every letter square as a list of rows, in dictionary order.
+    #> # TODO: your code here ~ return []
+    words = sorted(words)
+    size = len(words[0])
+    found = []
+    rows = []
+
+    def place(k):
+        if k == size:
+            found.append(rows[:])
+            return
+        begin = "".join(row[k] for row in rows)
+        i = bisect_left(words, begin)
+        while i < len(words) and words[i].startswith(begin):
+            rows.append(words[i])
+            place(k + 1)  # viz: put
+            rows.pop()
+            i += 1
+
+    place(0)
+    return found
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    squares = word_squares(data[2:])
+    print(len(squares))
+    for rows in squares:
+        print(" ".join(rows))
+    #<
+
+
+from bisect import bisect_left
+main()
+=== cpp
+//>
+void place(const vector<string>& sorted, int size, vector<string>& rows, vector<vector<string>>& found) {
+    int k = rows.size();
+    if (k == size) {
+        found.push_back(rows);
+        return;
+    }
+    string begin;
+    for (const string& row : rows) begin += row[k];
+    for (auto it = lower_bound(sorted.begin(), sorted.end(), begin); it != sorted.end() && it->compare(0, k, begin) == 0; ++it) {
+        rows.push_back(*it);
+        place(sorted, size, rows, found);  // viz: put
+        rows.pop_back();
+    }
+}
+//<
+
+// Return every letter square as a list of rows, in dictionary order.
+vector<vector<string>> wordSquares(vector<string> words) {
+    //> // TODO: your code here ~ return {};
+    sort(words.begin(), words.end());
+    vector<vector<string>> found;
+    vector<string> rows;
+    place(words, words[0].size(), rows, found);
+    return found;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n, size;
+    cin >> n >> size;
+    vector<string> words(n);
+    for (auto& w : words) cin >> w;
+    auto squares = wordSquares(words);
+    cout << squares.size() << '\n';
+    for (const auto& rows : squares) {
+        for (size_t i = 0; i < rows.size(); i++) cout << (i ? " " : "") << rows[i];
+        cout << '\n';
+    }
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //>
+    static void place(String[] sorted, int size, List<String> rows, List<List<String>> found) {
+        int k = rows.size();
+        if (k == size) {
+            found.add(new ArrayList<>(rows));
+            return;
+        }
+        StringBuilder built = new StringBuilder();
+        for (String row : rows) built.append(row.charAt(k));
+        String begin = built.toString();
+        int low = 0, high = sorted.length;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (sorted[mid].compareTo(begin) < 0) low = mid + 1;
+            else high = mid;
+        }
+        for (int i = low; i < sorted.length && sorted[i].startsWith(begin); i++) {
+            rows.add(sorted[i]);
+            place(sorted, size, rows, found);  // viz: put
+            rows.remove(rows.size() - 1);
+        }
+    }
+    //<
+
+    // Return every letter square as a list of rows, in dictionary order.
+    static List<List<String>> wordSquares(String[] words) {
+        //> // TODO: your code here ~ return new ArrayList<>();
+        String[] sorted = words.clone();
+        Arrays.sort(sorted);
+        List<List<String>> found = new ArrayList<>();
+        place(sorted, sorted[0].length(), new ArrayList<>(), found);
+        return found;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int size = in.nextInt();
+        String[] words = new String[n];
+        for (int i = 0; i < n; i++) words[i] = in.next();
+        List<List<String>> squares = wordSquares(words);
+        StringBuilder out = new StringBuilder();
+        out.append(squares.size()).append('\n');
+        for (List<String> rows : squares) out.append(String.join(" ", rows)).append('\n');
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//>
+static int by_word(const void* a, const void* b) {
+    return strcmp((const char*)a, (const char*)b);
+}
+
+static void place(char (*sorted)[8], int n, int size, int k, int* rows, int* found, int* total) {
+    if (k == size) {
+        memcpy(found + (size_t)*total * size, rows, size * sizeof(int));
+        (*total)++;
+        return;
+    }
+    char begin[8];
+    for (int r = 0; r < k; r++) begin[r] = sorted[rows[r]][k];
+    int low = 0, high = n;
+    while (low < high) {
+        int mid = (low + high) / 2;
+        if (strncmp(sorted[mid], begin, k) < 0) low = mid + 1;
+        else high = mid;
+    }
+    for (int i = low; i < n && strncmp(sorted[i], begin, k) == 0; i++) {
+        rows[k] = i;
+        place(sorted, n, size, k + 1, rows, found, total);
+    }
+}
+//<
+
+/* Sort the words, then write each square as size row indexes into found. Return the number of squares. */
+int word_squares(char (*words)[8], int n, int size, int* found) {
+    //> /* TODO: your code here */ ~ return 0;
+    qsort(words, n, sizeof(words[0]), by_word);
+    int rows[8];
+    int total = 0;
+    place(words, n, size, 0, rows, found, &total);
+    return total;
+    //<
+}
+
+static char words[1005][8];
+static int found[3005 * 8];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n, size;
+    if (scanf("%d %d", &n, &size) != 2) return 0;
+    for (int i = 0; i < n; i++) scanf("%7s", words[i]);
+    int total = word_squares(words, n, size, found);
+    printf("%d\n", total);
+    for (int s = 0; s < total; s++) {
+        for (int i = 0; i < size; i++) printf("%s%s", i ? " " : "", words[found[s * size + i]]);
+        printf("\n");
+    }
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+//>
+function place(sorted, size, rows, found) {
+  const k = rows.length;
+  if (k === size) {
+    found.push(rows.slice());
+    return;
+  }
+  let begin = "";
+  for (const row of rows) begin += row[k];
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (sorted[mid] < begin) low = mid + 1;
+    else high = mid;
+  }
+  for (let i = low; i < sorted.length && sorted[i].startsWith(begin); i++) {
+    rows.push(sorted[i]);
+    place(sorted, size, rows, found);
+    rows.pop();
+  }
+}
+//<
+
+// Return every letter square as a list of rows, in dictionary order.
+function wordSquares(words) {
+  //> // TODO: your code here ~ return [];
+  const sorted = words.slice().sort();
+  const found = [];
+  place(sorted, sorted[0].length, [], found);
+  return found;
+  //<
+}
+
+//> // read the input, solve, print
+const squares = wordSquares(data.slice(2));
+console.log([String(squares.length), ...squares.map((rows) => rows.join(" "))].join("\n"));
+//<
+=== wrong each-word-once py WA
+why: Never uses a word in two rows, although the statement allows it.
+<<<
+        while i < len(words) and words[i].startswith(begin):
+            rows.append(words[i])
+            place(k + 1)  # viz: put
+            rows.pop()
+---
+        while i < len(words) and words[i].startswith(begin):
+            if words[i] not in rows:
+                rows.append(words[i])
+                place(k + 1)  # viz: put
+                rows.pop()
+>>>
+=== wrong only-first-letter cpp WA
+why: Forces only the first letter of the next row from the first row, so later columns can disagree.
+<<<
+for (const string& row : rows) begin += row[k];
+---
+if (k > 0) begin += rows[0][k];
+>>>
+<<<
+it->compare(0, k, begin) == 0
+---
+it->compare(0, begin.size(), begin) == 0
+>>>
+=== wrong input-order cpp WA
+why: Sorts nothing at the start, so the squares come out in the wrong order and the binary search misses words.
+<<<
+sort(words.begin(), words.end());
+---
+;
+>>>
+=== wrong try-all-rows py TLE
+why: Picks all L rows first and checks the columns only at the end, which is up to 1000 to the power of 6 boards.
+from: brute
+=== gen
+n, L, kind = A[1], A[2], A[3]
+letters = "abcdefghijklmnopqrstuvwxyz"
+sigma = {"two": 2, "three": 3, "few": 4, "wide": 26}
+alpha = letters[:sigma.get(kind, 3)]
+
+
+def symmetric():
+    board = [[""] * L for _ in range(L)]
+    for i in range(L):
+        for j in range(i, L):
+            board[i][j] = board[j][i] = rng.choice(alpha)
+    return ["".join(row) for row in board]
+
+
+def plain():
+    return "".join(rng.choice(alpha) for _ in range(L))
+
+
+if kind == "planted" or kind == "mixed":
+    alpha = letters[: 8 if L >= 4 else 4]
+limit = len(alpha) ** L
+n = min(n, limit)
+words = {}
+tries = 0
+while len(words) < n and tries < 100 * n + 100:
+    tries += 1
+    if kind == "planted" or (kind == "mixed" and rng.random() < 0.5):
+        for w in symmetric():
+            if len(words) < n:
+                words[w] = 1
+    elif kind == "nosquare":
+        w = "z" + "".join(rng.choice("ab") for _ in range(L - 1))
+        words[w] = 1
+    else:
+        words[plain()] = 1
+words = list(words)
+
+
+def squares(ws):
+    heads = {}
+    for w in ws:
+        for k in range(L):
+            heads.setdefault(w[:k], []).append(w)
+    total = [0]
+    rows = []
+
+    def go(k):
+        if total[0] > 3000:
+            return
+        if k == L:
+            total[0] += 1
+            return
+        for w in heads.get("".join(r[k] for r in rows), []):
+            rows.append(w)
+            go(k + 1)
+            rows.pop()
+
+    go(0)
+    return total[0]
+
+
+rng.shuffle(words)
+while len(words) > 1 and squares(words) > 3000:
+    del words[len(words) * 9 // 10 :]
+print(len(words), L)
+for w in words:
+    print(w)
+=== valid
+n, size = ints(2, 1, 1000)
+need(size <= 6, "L must be at most 6")
+words = []
+for _ in range(n):
+    w = line()
+    need(len(w) == size and all("a" <= c <= "z" for c in w), "bad word")
+    words.append(w)
+need(len(set(words)) == n, "words must be different")
+heads = {}
+for w in words:
+    for k in range(size):
+        heads.setdefault(w[:k], []).append(w)
+total = [0]
+rows = []
+
+
+def go(k):
+    if total[0] > 3000:
+        return
+    if k == size:
+        total[0] += 1
+        return
+    for w in heads.get("".join(r[k] for r in rows), []):
+        rows.append(w)
+        go(k + 1)
+        rows.pop()
+
+
+go(0)
+need(total[0] <= 3000, "more than 3000 letter squares")
+=== dry
+watch: words, rows, found, k, begin
+vars: k, begin
+stack: rows | rows on the board so far
+step: put | rows @ len(rows) - 1 | Row {k + 1} must begin with "{begin}". The word {rows[k]} fits, so it is placed and we go one row down. | Row {k + 1} "{begin}" se shuru honi chahiye. Word {rows[k]} fit hota hai, use rakho aur agli row par jao.
+end_en: Printed {join($out)}: the two letter squares that start with bat.
+end_hg: Print hua {join($out)}: bat se shuru hone wale do letter squares.
+alt_en: The first sample. Rows are placed one by one in dictionary order. Two boards are completed, bat ate tea and bat ate ten.
+alt_hg: Pehla sample. Rows dictionary order me ek ek karke rakhi jaati hain. Do board poore hote hain, bat ate tea aur bat ate ten.
+=== sample
+4 3
+ten
+bat
+ate
+tea
+->
+2
+bat ate tea
+bat ate ten
+en: With `bat` on top, row 2 must begin with `a`, so it is `ate`. Row 3 must begin with `te`, so `tea` and `ten` both work. No other first row leads to a full square.
+hg: Upar `bat` ho to row 2 `a` se shuru honi chahiye, to `ate`. Row 3 `te` se, to `tea` aur `ten` dono chalte hain. Kisi aur pehli row se poora square nahi banta.
+=== sample
+2 2
+ab
+cd
+->
+0
+en: Both first rows need a second row that begins with their second letter, `b` or `d`, and no word does.
+hg: Dono pehli rows ko doosri row chahiye jo unke doosre letter `b` ya `d` se shuru ho, aur aisa koi word nahi.
+=== tests minimal
+# one word of one letter
+1 1
+q
+---
+# one word that is not a square by itself
+1 2
+ab
+=== tests boundary
+# every one letter word, each is a square
+3 1
+c
+a
+b
+---
+# one word repeated in every row
+1 6
+aaaaaa
+=== tests edge
+# a word used twice and another once
+2 2
+ab
+ba
+---
+# all four words of two letters
+4 2
+bb
+ab
+ba
+aa
+---
+# the input comes in reverse order
+4 3
+ten
+tea
+bat
+ate
+---
+# a word shares the start but not the letters needed
+5 4
+abcd
+befg
+cfhi
+dgij
+bezz
+---
+# the only square is far from the first words
+6 3
+zzz
+yyy
+bit
+ice
+ten
+aab
+=== tests output_edge
+# every word over two letters of length three
+8 3
+aaa
+aab
+aba
+abb
+baa
+bab
+bba
+bbb
+=== args random_small
+1 4 2 two
+2 6 2 two
+3 8 3 two
+4 7 3 planted
+5 8 4 planted
+6 6 3 planted
+7 8 3 mixed
+8 7 4 mixed
+9 5 4 two
+10 8 2 three
+11 6 3 three
+12 8 3 few
+13 5 1 wide
+14 8 1 wide
+15 6 4 planted
+16 8 4 mixed
+17 4 5 planted
+18 5 5 mixed
+19 7 3 two
+20 6 2 wide
+21 8 3 planted
+22 5 3 nosquare
+23 8 4 nosquare
+24 3 6 planted
+25 8 2 few
+26 8 3 three
+=== args random_large nobrute
+41 1000 4 planted
+42 1000 5 planted
+43 1000 6 planted
+44 800 4 mixed
+45 1000 4 few
+46 500 3 wide
+=== args anti nobrute
+51 1000 6 nosquare
+52 1000 5 nosquare
+53 1000 5 mixed
+54 1000 6 planted
+55 1000 4 wide
+56 1000 5 wide
+=== card.en
+front: How do you build a word square row by row, and what does the next row have to start with?
+back: After k rows, row k+1 must begin with the k letters of column k+1 above it. Look up words by that prefix (sorted list, map or trie) and backtrack.
+=== card.hg
+front: Word square row by row kaise banaoge, aur agli row kis se shuru honi chahiye?
+back: k rows ke baad row k+1 column k+1 ke upar wale k letters se shuru honi chahiye. Us prefix ke words dhundo (sorted list, map ya trie) aur backtrack karo.
+=== editorial.en
+task: List every board of `L` words whose rows and columns read the same.
+sample: After `bat` on top, the second column starts with `a`, so row 2 is `ate`. The third column then starts with `te`, and `tea` and `ten` both fit.
+points: - The square is symmetric: the letter in row `i`, column `j` equals the letter in row `j`, column `i`.
+- A word may repeat in different rows.
+- With `L = 1`, every word is a square by itself.
+note: Do not choose all rows first. Each placed row tells how the later rows begin.
+example: a two letter square
+walk: Take `ab`, `ba`, `bb`. Put `ab` on top. Row 2 must begin with `b`, so try `ba` and then `bb`. Both give a square. With `ba` on top, row 2 begins with `a`, so only `ab` fits.
+why: It shows the forced beginning, and two different squares with the same first row.
+brute: Try every word in every row and check the columns at the end. With 1000 words and 6 rows that is about a billion billion boards.
+optimal: After `k` rows, the first `k` letters of row `k + 1` are already written in column `k + 1`. Only words with that beginning can come next. In a sorted list they are next to each other, so binary search finds the first, and walking forward tries them in dictionary order. A dead end is left at once. Since rows are tried in order, the squares come out sorted.
+mistake: Forcing only one letter of the next row, or forgetting that a word can be used again.
+last: When choices are linked, let the earlier ones fix the beginning of the next.
+=== editorial.hg
+task: `L` words ke wo saare board batao jinki rows aur columns ek jaise padhe jaayein.
+sample: Upar `bat` rakhne par doosra column `a` se shuru hota hai, to row 2 `ate` hai. Phir teesra column `te` se shuru hota hai, aur `tea` aur `ten` dono fit hote hain.
+points: - Square symmetric hai: row `i`, column `j` ka letter row `j`, column `i` ke letter ke barabar hai.
+- Ek word alag alag rows me dobara aa sakta hai.
+- `L = 1` ho to har word akela ek square hai.
+note: Saari rows pehle mat chuno. Har rakhi hui row batati hai ki aage ki rows kaise shuru hongi.
+example: do letters wala square
+walk: `ab`, `ba`, `bb` lo. Upar `ab` rakho. Row 2 `b` se shuru honi chahiye, to `ba` phir `bb` try karo. Dono se square banta hai. Upar `ba` ho to row 2 `a` se shuru hoti hai, to sirf `ab` fit hota hai.
+why: Isse forced beginning dikhta hai, aur ek hi pehli row wale do alag squares bhi.
+brute: Har row me har word try karo aur aakhir me columns check karo. 1000 words aur 6 rows par ye lagbhag ek arab arab boards hain.
+optimal: `k` rows ke baad row `k + 1` ke pehle `k` letters column `k + 1` me likhe ja chuke hain. Aage sirf usi beginning wale words aa sakte hain. Sorted list me wo saath saath hote hain, to binary search pehla dhundta hai, aur aage badhte hue unhe dictionary order me try karo. Dead end turant chhut jaata hai. Rows order me try hoti hain, to squares sorted nikalte hain.
+mistake: Agli row ka sirf ek letter force karna, ya bhoolna ki word dobara use ho sakta hai.
+last: Jab choices judi hon, to pehli choices se agli ki beginning tay karo.
