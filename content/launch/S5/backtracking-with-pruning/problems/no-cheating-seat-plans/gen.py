@@ -5,6 +5,10 @@
 #   peak: the m with the largest answer that still fits the budget.
 #   max:  the largest m that can be seated at all (tiny answers: the capacity prune decides).
 #   over: one more than the largest m that can be seated (answer 0).
+#   tight: m is the sum over the rows of the most students each row holds on its own, and the hall
+#         is redrawn until that many can really sit (every row full, the capacity met exactly).
+#   gap:  the hall is redrawn until the rows together cannot reach that sum; m is one more than
+#         the real maximum (answer 0 although every row on its own has room).
 # The generator counts with a row-by-row table only to pick m; the solutions do not see it.
 import random
 import sys
@@ -48,7 +52,17 @@ for q in range(t):
         hall = ["".join("#" if rng.randrange(100) < broken else "." for _ in range(c)) for _ in range(r)]
         cnt = counts(hall)
         top = max(s for s in range(len(cnt)) if cnt[s] > 0)
-        if mode == "max":
+        cap = 0
+        for line in hall:
+            bad = sum(1 << j for j in range(c) if line[j] == "#")
+            cap += max(bin(x).count("1") for x in range(1 << c) if x & (x >> 1) == 0 and x & bad == 0)
+        if (mode == "tight" and top < cap) or (mode == "gap" and top >= cap):
+            continue
+        if mode == "tight":
+            m = cap
+        elif mode == "gap":
+            m = top + 1
+        elif mode == "max":
             m = top
         elif mode == "over":
             m = min(top + 1, r * c)
