@@ -1,0 +1,682 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-cabs-booked-rides-fare",
+  "version": 1,
+  "title": "Two cabs, one list of bookings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "bitmask"
+    ],
+    "patterns": [
+      "bitmask-dp",
+      "subset-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two cabs sharing booked rides with time windows; the classic idea is a travelling-order DP over subsets, changed to two vehicles and optional rides.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has four integers `x1 y1 x2 y2`, the start points of cab 1 and cab 2. Each of the next `n` lines has seven integers `px py dx dy E L f`.",
+  "output_format": "Print one integer, the largest total fare.",
+  "constraints": "- `1 ≤ n ≤ 14`\n- `0 ≤ all coordinates ≤ 1000`\n- `0 ≤ E ≤ L ≤ 10^5`\n- `1 ≤ f ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 14
+    },
+    {
+      "name": "coordinate",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "E",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "ready time"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 0,
+      "max": 100000,
+      "note": "latest pickup time"
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "fare"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If neither cab can reach any pickup in time, print 0.",
+    "ties": "Only the largest fare is asked, so equal plans need no tie rule."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-cab-first.py"
+      },
+      "expect": "WA",
+      "why": "Gives cab 1 its best set first and cab 2 only what remains, which can leave a ride only cab 1 could do."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-waiting.py"
+      },
+      "expect": "WA",
+      "why": "Starts the ride when the cab arrives even if the rider is not ready yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deadline-at-drop.py"
+      },
+      "expect": "WA",
+      "why": "Treats L as the latest time to finish the ride, not the latest pickup time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-complement.py"
+      },
+      "expect": "WA",
+      "why": "Forces cab 2 to take exactly all the rides cab 1 left, without looking at smaller subsets."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-all-orders.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every order for both cabs, which is far more than 14 factorial when the windows are loose."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n0 0 0 9\n0 1 0 2 0 3 50\n5 0 6 0 0 10 40\n0 4 0 8 0 9 30\n",
+          "expected": "120\n",
+          "explanation": "Cab 1 can do rides 1 and 2, or rides 1 and 3, but not all three. Cab 2 can do only ride 3. Cab 1 takes rides 1 and 2 (90) and cab 2 takes ride 3 (30)."
+        },
+        {
+          "input": "1\n0 0 0 0\n5 5 6 5 0 3 10\n",
+          "expected": "0\n",
+          "explanation": "Both cabs are 10 minutes from the pickup, but it must be reached by minute 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 9 9\n1 1 2 2 0 2 7\n",
+          "note": "one ride, reached exactly on time"
+        },
+        {
+          "input": "1\n0 0 9 9\n1 1 2 2 0 1 7\n",
+          "note": "one minute too late"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 0 0 0\n1000 1000 0 0 0 100000 1000000000\n0 0 1000 1000 100000 100000 1000000000\n",
+          "note": "largest coordinates and fare"
+        },
+        {
+          "input": "1\n0 0 0 0\n0 0 0 0 0 0 1\n",
+          "note": "every value zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0 5 1\n0 1 0 2 0 3 50\n5 0 6 0 0 10 40\n0 4 0 8 0 5 30\n",
+          "note": "the best set for cab 1 leaves a ride that only cab 1 could do"
+        },
+        {
+          "input": "2\n0 0 1000 1000\n0 0 0 1 10 10 5\n0 1 0 2 0 9 4\n",
+          "note": "waiting for a ride that is not ready makes the next one impossible"
+        },
+        {
+          "input": "1\n0 0 900 900\n0 1 0 50 0 1 8\n",
+          "note": "the deadline is about the pickup, not the drop"
+        },
+        {
+          "input": "3\n0 0 0 0\n1 0 9 0 0 1 100\n0 1 0 2 0 1 30\n0 2 0 3 0 3 30\n",
+          "note": "one big fare against two small ones"
+        },
+        {
+          "input": "2\n0 0 500 500\n2 0 3 0 20 20 6\n0 0 1 0 0 0 6\n",
+          "note": "a later ride must be served first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 0 0 0\n0 0 0 0 0 100 1000000000\n0 0 0 0 0 100 1000000000\n0 0 0 0 0 100 1000000000\n0 0 0 0 0 100 1000000000\n",
+          "note": "the sum passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "loose"
+        ],
+        [
+          2,
+          3,
+          "big"
+        ],
+        [
+          3,
+          4,
+          "wait"
+        ],
+        [
+          4,
+          5,
+          "tight"
+        ],
+        [
+          5,
+          6,
+          "split"
+        ],
+        [
+          6,
+          7,
+          "line"
+        ],
+        [
+          7,
+          7,
+          "greedy"
+        ],
+        [
+          8,
+          2,
+          "random"
+        ],
+        [
+          9,
+          3,
+          "loose"
+        ],
+        [
+          10,
+          4,
+          "big"
+        ],
+        [
+          11,
+          5,
+          "wait"
+        ],
+        [
+          12,
+          6,
+          "tight"
+        ],
+        [
+          13,
+          7,
+          "split"
+        ],
+        [
+          14,
+          7,
+          "line"
+        ],
+        [
+          15,
+          2,
+          "greedy"
+        ],
+        [
+          16,
+          3,
+          "random"
+        ],
+        [
+          17,
+          4,
+          "loose"
+        ],
+        [
+          18,
+          5,
+          "big"
+        ],
+        [
+          19,
+          6,
+          "wait"
+        ],
+        [
+          20,
+          7,
+          "tight"
+        ],
+        [
+          21,
+          7,
+          "split"
+        ],
+        [
+          22,
+          2,
+          "line"
+        ],
+        [
+          23,
+          3,
+          "greedy"
+        ],
+        [
+          24,
+          4,
+          "random"
+        ],
+        [
+          25,
+          5,
+          "loose"
+        ],
+        [
+          26,
+          6,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          14,
+          "random"
+        ],
+        [
+          42,
+          14,
+          "tight"
+        ],
+        [
+          43,
+          14,
+          "wait"
+        ],
+        [
+          44,
+          14,
+          "split"
+        ],
+        [
+          45,
+          14,
+          "greedy"
+        ],
+        [
+          46,
+          14,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          14,
+          "loose"
+        ],
+        [
+          52,
+          14,
+          "loose"
+        ],
+        [
+          53,
+          14,
+          "big"
+        ],
+        [
+          54,
+          14,
+          "bigloose"
+        ],
+        [
+          55,
+          14,
+          "bigloose"
+        ],
+        [
+          56,
+          14,
+          "loose"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First think of one cab. What do you need to remember to decide which ride it can take next?",
+    "For one cab: the set of rides done and the last ride, with the earliest time it can finish. This tells which sets one cab can do.",
+    "Now combine two cabs without trying every split twice: for each set, know the best fare the second cab can get from any subset of the rest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · 2^n)",
+      "space": "O(n)",
+      "summary": "Try every order for cab 1 and then every order of the remaining rides for cab 2."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^n · n²)",
+      "space": "O(2^n · n)",
+      "summary": "For each cab a DP over (set, last ride) finds which sets it can finish; then a subset maximum combines both cabs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-cabs-booked-rides-fare-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For every set of cab 1 the best of cab 2 on the other rides is added.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "one",
+          "two",
+          "mask",
+          "full",
+          "total",
+          "best"
+        ],
+        "steps": {
+          "pair": {
+            "caption": "Cab 1 takes set {mask} for {one[mask]}, cab 2 earns {two[full - mask]} from the rest: {total}.",
+            "focus": {
+              "layer": "one",
+              "at": "mask"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, the best pair."
+        },
+        "view": [
+          {
+            "id": "one",
+            "layer": "array",
+            "label": "fare of each set for cab 1",
+            "value": "one"
+          },
+          {
+            "id": "two",
+            "layer": "array",
+            "label": "best fare for cab 2 within each set",
+            "value": "two"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two vehicles, optional jobs with time windows, n up to 14. How?",
+    "back": "DP (set, last) = earliest finish gives the sets each vehicle can do. Take a subset maximum for one side and pair with the complement."
+  },
+  "related": [
+    "exam-days-hall-rent-longest",
+    "distinct-or-of-stretches",
+    "fishing-boats-in-queue-crates",
+    "shortest-stretch-or-at-least-k"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do cabs, bookings ki ek list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me chaar integers `x1 y1 x2 y2` hain, cab 1 aur cab 2 ke start points. Agli `n` lines me saat integers `px py dx dy E L f` hain.",
+      "output_format": "Ek integer print karo, sabse bada total fare.",
+      "constraints": "- `1 ≤ n ≤ 14`\n- `0 ≤ all coordinates ≤ 1000`\n- `0 ≤ E ≤ L ≤ 10^5`\n- `1 ≤ f ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bhi cab kisi pickup par time se nahi pahunch sakti, to 0 print karo.",
+        "ties": "Sirf sabse bada fare puchha hai, isliye barabar plans ke liye koi rule nahi chahiye."
+      },
+      "hints": [
+        "Pehle ek cab socho. Agli ride le sakti hai ya nahi, ye tay karne ke liye kya yaad rakhna padega?",
+        "Ek cab ke liye: ki hui rides ka set aur aakhri ride, saath me sabse jaldi khatam hone ka time. Isse pata chalta hai ek cab kaun se sets kar sakti hai.",
+        "Ab do cabs ko jodo bina har split dobara aazmaye: har set ke liye jaano ki doosri cab baaki me se kisi subset se best kitna kama sakti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cab 1 ke har order ko aur phir bachi rides ke har order ko cab 2 ke liye aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har cab ke liye (set, aakhri ride) par DP batata hai kaun se sets ho sakte hain; phir subset maximum dono cabs ko jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cab 1 rides 1 aur 2, ya rides 1 aur 3 kar sakti hai, teeno nahi. Cab 2 sirf ride 3 kar sakti hai. Cab 1 rides 1 aur 2 (90) leti hai aur cab 2 ride 3 (30)."
+            },
+            {
+              "explanation": "Dono cabs pickup se 10 minute door hain, par minute 3 tak pahunchna zaroori hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-cabs-booked-rides-fare-run",
+          "alt": "Pehla sample. Cab 1 ke har set ke saath baaki rides par cab 2 ka best joda jaata hai.",
+          "data": {
+            "steps": {
+              "pair": {
+                "caption": "Cab 1 set {mask} se {one[mask]} kamati hai, cab 2 baaki se {two[full - mask]}: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, sabse achha jod."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do gaadiyan, time windows wale optional kaam, n 14 tak. Kaise?",
+        "back": "DP (set, last) = sabse jaldi finish se har gaadi ke possible sets milte hain. Ek taraf subset maximum lo aur complement ke saath jodo."
+      }
+    }
+  }
+}

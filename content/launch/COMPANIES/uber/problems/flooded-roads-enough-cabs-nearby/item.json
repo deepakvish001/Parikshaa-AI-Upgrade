@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flooded-roads-enough-cabs-nearby",
+  "version": 1,
+  "title": "How long can the pickup zone hold",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "union-find"
+    ],
+    "patterns": [
+      "disjoint-set-union",
+      "offline-reverse-time",
+      "merge-history"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of city roads that flood one by one; the classic idea is union-find run backwards in time, with a query that asks for the last moment a group is heavy enough.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n m d q`. The second line has `n` integers, the cabs at junctions `1..n`. Each of the next `m` lines has two integers `a b`, a road; roads are numbered `1..m` in this order. If `d > 0`, the next line has `d` different road numbers in the order they flood. Each of the last `q` lines has `u k`.",
+  "output_format": "Print `q` lines, the answer of each question in order.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 2·10^4`\n- `0 ≤ d ≤ m`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ drivers[i] ≤ 10^4`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- `1 ≤ k ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "drivers",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "cabs at a junction"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If even with every road open the count is below k, print -1 for that question.",
+    "ties": "Two roads may join the same pair of junctions; each one floods on its own."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-group-history.py"
+      },
+      "expect": "WA",
+      "why": "After climbing to the parent group it searches the whole history, even entries from before this junction had joined."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-permanent-roads-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Adds back only the flooded roads and forgets the roads that never close."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-needs-more-than-k.py"
+      },
+      "expect": "WA",
+      "why": "Uses bisect_right, so a group with exactly k cabs is not counted as enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-per-question.py"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds a union-find backwards for every question, which is 2*10^4 times 2*10^4 road unions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5 5 4\n2 0 3 2 4\n1 2\n2 3\n3 4\n4 5\n1 3\n4 1 3 5 2\n1 4\n4 6\n5 8\n2 12\n",
+          "expected": "3\n2\n0\n-1\n",
+          "explanation": "Junction 1 is with 2 and 3 (5 cabs) until road 5, the fourth flood: 3. Junction 4 is with them (7 cabs) until road 3, the third flood: 2. Junction 5 loses its road first: 0. Nobody ever reaches 12 cabs."
+        },
+        {
+          "input": "2 1 1 2\n0 5\n1 2\n1\n1 4\n2 4\n",
+          "expected": "0\n1\n",
+          "explanation": "Junction 1 has no cabs of its own, so it needs the road. Junction 2 has 5 cabs even after the flood."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0 2\n3\n1 3\n1 4\n",
+          "note": "one junction, no road"
+        },
+        {
+          "input": "2 1 0 1\n1 1\n1 2\n1 2\n",
+          "note": "one road, never floods"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1 2\n1 1\n1 2\n1\n1 2\n2 1\n",
+          "note": "one road that floods"
+        },
+        {
+          "input": "2 1 1 1\n10000 10000\n2 1\n1\n1 1000000000\n",
+          "note": "the largest k with almost no cabs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 3 2\n0 9 0 0\n1 2\n3 4\n1 3\n3 2 1\n3 9\n4 9\n",
+          "note": "the parent group was heavy before this junction joined it"
+        },
+        {
+          "input": "3 3 2 2\n1 1 1\n1 2\n1 2\n2 3\n1 3\n1 3\n3 1\n",
+          "note": "two roads between the same pair"
+        },
+        {
+          "input": "3 3 1 2\n2 2 2\n1 2\n2 3\n3 1\n2\n1 6\n2 7\n",
+          "note": "a cycle, so one flood changes nothing"
+        },
+        {
+          "input": "3 2 2 2\n0 0 0\n1 2\n2 3\n1 2\n1 1\n3 1\n",
+          "note": "zero cabs everywhere"
+        },
+        {
+          "input": "4 2 0 3\n1 2 3 4\n1 2\n3 4\n1 3\n3 7\n2 4\n",
+          "note": "only never-closing roads matter"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 0 3\n5 5 5\n1 2\n2 3\n1 15\n2 1\n3 10\n",
+          "note": "every answer is the largest it can be"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "random"
+        ],
+        [
+          2,
+          4,
+          6,
+          "path"
+        ],
+        [
+          3,
+          5,
+          9,
+          "star"
+        ],
+        [
+          4,
+          6,
+          1,
+          "never"
+        ],
+        [
+          5,
+          7,
+          4,
+          "all"
+        ],
+        [
+          6,
+          2,
+          7,
+          "zeros"
+        ],
+        [
+          7,
+          3,
+          10,
+          "dup"
+        ],
+        [
+          8,
+          4,
+          2,
+          "random"
+        ],
+        [
+          9,
+          5,
+          5,
+          "random"
+        ],
+        [
+          10,
+          6,
+          8,
+          "path"
+        ],
+        [
+          11,
+          7,
+          0,
+          "star"
+        ],
+        [
+          12,
+          2,
+          3,
+          "never"
+        ],
+        [
+          13,
+          3,
+          6,
+          "all"
+        ],
+        [
+          14,
+          4,
+          9,
+          "zeros"
+        ],
+        [
+          15,
+          5,
+          1,
+          "dup"
+        ],
+        [
+          16,
+          6,
+          4,
+          "random"
+        ],
+        [
+          17,
+          7,
+          7,
+          "path"
+        ],
+        [
+          18,
+          2,
+          10,
+          "all"
+        ],
+        [
+          19,
+          3,
+          2,
+          "random"
+        ],
+        [
+          20,
+          4,
+          5,
+          "dup"
+        ],
+        [
+          21,
+          5,
+          8,
+          "never"
+        ],
+        [
+          22,
+          6,
+          0,
+          "star"
+        ],
+        [
+          23,
+          7,
+          3,
+          "zeros"
+        ],
+        [
+          24,
+          2,
+          6,
+          "all"
+        ],
+        [
+          25,
+          3,
+          9,
+          "random"
+        ],
+        [
+          26,
+          4,
+          1,
+          "path"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          "random"
+        ],
+        [
+          42,
+          20000,
+          20000,
+          "star"
+        ],
+        [
+          43,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          44,
+          20000,
+          20000,
+          "never"
+        ],
+        [
+          45,
+          20000,
+          20000,
+          "zeros"
+        ],
+        [
+          46,
+          20000,
+          20000,
+          "dup"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          19999,
+          "full"
+        ],
+        [
+          52,
+          20000,
+          19999,
+          "full"
+        ],
+        [
+          53,
+          20000,
+          19999,
+          "path"
+        ],
+        [
+          54,
+          20000,
+          19999,
+          "star"
+        ],
+        [
+          55,
+          20000,
+          20000,
+          "all"
+        ],
+        [
+          56,
+          20000,
+          20000,
+          "late"
+        ],
+        [
+          57,
+          20000,
+          19999,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Removing roads is hard for a data structure. What do you get if you read the floods backwards?",
+    "Backwards, roads are only added, so groups only merge. Remember when each merge happened and how many cabs the group had after it.",
+    "Union by size without path compression keeps a short chain above every junction. Walk up it, and in each group's history search only the entries after the previous junction joined."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · d · (n + m))",
+      "space": "O(n + m)",
+      "summary": "For each question try t from d down to 0, and search the open roads from u each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n + q log² n)",
+      "space": "O(n + m)",
+      "summary": "Add the roads back from the last flood to the first with union by size, keeping a history of (time, cabs) for each group head, then walk up from u."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "flooded-roads-enough-cabs-near-run",
+      "kind": "dry-run",
+      "alt": "The first sample. All five roads flood, so they come back one by one from the last flood to the first.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "t",
+          "total",
+          "closed"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Junctions {a} and {b} join at time {t}: the group of {a} now counts {total[a]} cabs.",
+            "focus": {
+              "layer": "total",
+              "at": "a"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed the answers {join($out)}."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "cabs counted at each group head",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Edges are only removed. How do you answer when a group was last big enough?",
+    "back": "Read the removals backwards so groups only merge. Keep a time and weight history per root; union by size keeps chains O(log n)."
+  },
+  "related": [
+    "fest-teams-from-rumours",
+    "hilltop-in-terrain-grid",
+    "students-switching-project-groups",
+    "kth-across-three-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pickup zone kab tak tikega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n m d q` hain. Doosri line me `n` integers hain, junctions `1..n` ki cabs. Agli `m` lines me do integers `a b` hain, ek road; roads isi order me `1..m` number hote hain. Agar `d > 0` hai, to agli line me `d` alag road numbers hain, doobne ke order me. Aakhri `q` lines me `u k` hai.",
+      "output_format": "`q` lines print karo, har sawaal ka jawab usi order me.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `0 ≤ m ≤ 2·10^4`\n- `0 ≤ d ≤ m`\n- `1 ≤ q ≤ 2·10^4`\n- `0 ≤ drivers[i] ≤ 10^4`\n- `1 ≤ a, b ≤ n`, `a ≠ b`\n- `1 ≤ k ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar saare road khule hon tab bhi ginti k se kam ho, to us sawaal ke liye -1 print karo.",
+        "ties": "Do roads ek hi junction jodi ko jod sakte hain; har road apne aap doobta hai."
+      },
+      "hints": [
+        "Data structure ke liye road hatana mushkil hai. Floods ko ulta padho to kya milta hai?",
+        "Ulte order me sirf roads judte hain, to groups sirf merge hote hain. Har merge kab hua aur uske baad group me kitni cabs thi, yaad rakho.",
+        "Path compression ke bina union by size har junction ke upar chhoti chain rakhta hai. Us par upar chalo, aur har group ki history me sirf wahi entries dekho jo pichhle junction ke judne ke baad ki hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye t ko d se 0 tak aazmao, aur har baar u se khule roads par search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Roads ko aakhri flood se pehle tak wapas jodo (union by size), har group head ki (time, cabs) history rakho, phir u se upar chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junction 1, 2 aur 3 ke saath (5 cabs) road 5 yaani chauthe flood tak rehta hai: 3. Junction 4 unke saath (7 cabs) road 3 yaani teesre flood tak rehta hai: 2. Junction 5 ka road pehle hi doobta hai: 0. 12 cabs kabhi kisi ko nahi milti."
+            },
+            {
+              "explanation": "Junction 1 ke paas apni cabs nahi, to use road chahiye. Junction 2 ke paas flood ke baad bhi 5 cabs hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flooded-roads-enough-cabs-near-run",
+          "alt": "Pehla sample. Paanchon road doobte hain, to wo aakhri flood se pehle tak ek-ek karke wapas aate hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Time {t} par junctions {a} aur {b} judte hain: {a} ke group me ab {total[a]} cabs hain."
+              }
+            },
+            "end": {
+              "caption": "Jawab print hue {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Edges sirf hatte hain. Kaise batao ki group aakhri baar kab itna bada tha?",
+        "back": "Removals ulte padho, to groups sirf merge hote hain. Har root ki time aur weight history rakho; union by size se chain O(log n) rehti hai."
+      }
+    }
+  }
+}
