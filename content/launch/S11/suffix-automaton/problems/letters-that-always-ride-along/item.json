@@ -1,0 +1,720 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "letters-that-always-ride-along",
+  "version": 1,
+  "title": "What always comes with this piece",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "binary-lifting"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "suffix-link-tree",
+      "binary-lifting",
+      "equivalence-classes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a song archive with our own numbers and tests; extending a substring while all its occurrences stay together is a classic strings idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has one integer `q`. Each of the next `q` lines has two integers `l` and `r` (positions start at 1).",
+  "output_format": "For each query print one line with `L` and `R`.",
+  "constraints": "- `1 ≤ n = |s| ≤ 10^5`, letters `a` to `z`\n- `1 ≤ q ≤ 50000`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at least l"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing is forced on a side, the number for that side is 0. For example, one place at the very start of the song makes L = 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-end.py"
+      },
+      "expect": "WA",
+      "why": "It keeps extending to the right even when one place of the segment is at the very end of the song."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stays-at-prefix.py"
+      },
+      "expect": "WA",
+      "why": "It takes the state of the whole prefix r and never jumps up to the state of the segment."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-right.py"
+      },
+      "expect": "WA",
+      "why": "It looks only one note ahead on the right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-off-by-one-jump.py"
+      },
+      "expect": "WA",
+      "why": "It jumps one level too far when the segment is exactly as long as a state's longest string."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-links-and-right.py"
+      },
+      "expect": "TLE",
+      "why": "It climbs suffix links one by one and walks the forced transitions again for every query."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abcxabcy\n4\n2 2\n1 2\n4 4\n7 7\n",
+          "expected": "1 1\n0 1\n3 4\n2 0\n",
+          "explanation": "`b` appears twice, always after `a` and before `c`. `x` appears once, so all other notes are forced. The `c` at position 7 is also at position 3, both after `ab`."
+        },
+        {
+          "input": "aaaa\n2\n2 3\n1 4\n",
+          "expected": "0 0\n0 0\n",
+          "explanation": "`aa` has a place at the very start and one at the very end, so nothing is forced."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n1\n1 1\n",
+          "note": "one note"
+        },
+        {
+          "input": "ab\n3\n1 1\n2 2\n1 2\n",
+          "note": "two notes, each segment"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "melody\n1\n1 6\n",
+          "note": "the whole song"
+        },
+        {
+          "input": "zz\n2\n1 1\n1 2\n",
+          "note": "same letter twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "xabyab\n2\n2 2\n5 5\n",
+          "note": "one place at the end stops the right side"
+        },
+        {
+          "input": "abzabw\n2\n2 2\n5 5\n",
+          "note": "one place at the start stops the left side"
+        },
+        {
+          "input": "abababab\n4\n1 3\n2 4\n1 1\n3 8\n",
+          "note": "overlapping places"
+        },
+        {
+          "input": "qwertyqwertyk\n3\n1 1\n7 8\n13 13\n",
+          "note": "long forced tail"
+        },
+        {
+          "input": "abcbc\n4\n2 2\n3 3\n2 3\n4 5\n",
+          "note": "a clone holds the answer"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aabbaabb\n3\n1 1\n3 3\n2 2\n",
+          "note": "nothing is forced anywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          6,
+          "random"
+        ],
+        [
+          3,
+          5,
+          10,
+          "random"
+        ],
+        [
+          4,
+          7,
+          12,
+          "random"
+        ],
+        [
+          5,
+          9,
+          15,
+          "random"
+        ],
+        [
+          6,
+          11,
+          20,
+          "random"
+        ],
+        [
+          7,
+          14,
+          25,
+          "random"
+        ],
+        [
+          8,
+          8,
+          10,
+          "same"
+        ],
+        [
+          9,
+          10,
+          12,
+          "tail"
+        ],
+        [
+          10,
+          12,
+          20,
+          "block"
+        ],
+        [
+          11,
+          18,
+          25,
+          "block"
+        ],
+        [
+          12,
+          13,
+          20,
+          "marked"
+        ],
+        [
+          13,
+          22,
+          30,
+          "marked"
+        ],
+        [
+          14,
+          11,
+          20,
+          "long"
+        ],
+        [
+          15,
+          17,
+          25,
+          "long"
+        ],
+        [
+          16,
+          13,
+          20,
+          "fib"
+        ],
+        [
+          17,
+          21,
+          30,
+          "fib"
+        ],
+        [
+          18,
+          26,
+          30,
+          "wide"
+        ],
+        [
+          19,
+          30,
+          30,
+          "random"
+        ],
+        [
+          20,
+          35,
+          30,
+          "random"
+        ],
+        [
+          21,
+          16,
+          25,
+          "marked"
+        ],
+        [
+          22,
+          24,
+          30,
+          "block"
+        ],
+        [
+          23,
+          40,
+          40,
+          "random"
+        ],
+        [
+          24,
+          33,
+          30,
+          "fib"
+        ],
+        [
+          25,
+          12,
+          20,
+          "same"
+        ],
+        [
+          26,
+          28,
+          30,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          50000,
+          "wide"
+        ],
+        [
+          33,
+          100000,
+          50000,
+          "block"
+        ],
+        [
+          34,
+          100000,
+          50000,
+          "marked"
+        ],
+        [
+          35,
+          100000,
+          50000,
+          "long"
+        ],
+        [
+          36,
+          100000,
+          50000,
+          "fib"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          50000,
+          "tail"
+        ],
+        [
+          42,
+          100000,
+          50000,
+          "same"
+        ],
+        [
+          43,
+          99999,
+          50000,
+          "tail"
+        ],
+        [
+          44,
+          100000,
+          50000,
+          "block"
+        ],
+        [
+          45,
+          100000,
+          50000,
+          "long"
+        ],
+        [
+          46,
+          100000,
+          50000,
+          "marked"
+        ],
+        [
+          47,
+          80000,
+          50000,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All places of `x` can be described by the set of positions where they end. Which data structure groups substrings by exactly this set?",
+    "In a suffix automaton, find the state of `x` by jumping up suffix links from the state of prefix `r`. Its longest string has the same places as `x`, so it gives `L`.",
+    "For `R`: while the state does not contain the end of the song and has exactly one transition, follow it. Count the steps once for every state, from long states to short ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n^2)",
+      "space": "O(n)",
+      "summary": "For each query find all places of x, then grow left and right one note at a time while all places agree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 · n + (n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Find the state of the segment by binary lifting on the link tree; the state's length gives L, and the number of forced transitions gives R."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "letters-that-always-ride-along-run",
+      "kind": "dry-run",
+      "alt": "For each query the state of the segment is marked and its stored right count is read.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "l",
+          "r",
+          "size",
+          "v",
+          "length",
+          "right"
+        ],
+        "steps": {
+          "answer": {
+            "caption": "Segment {l}..{r} has {size} notes and sits in state {v}: {length[v] - size} notes are forced on the left, {right[v]} on the right.",
+            "focus": {
+              "layer": "right",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Each query needed only one jump search and two stored numbers."
+        },
+        "view": [
+          {
+            "id": "right",
+            "layer": "array",
+            "label": "notes forced to the right, per state",
+            "value": "right"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "r",
+              "size",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "All places of a substring: how far can it grow so that the places stay the same?",
+    "back": "Its state's longest string gives the left growth. To the right, follow transitions while there is exactly one and the state does not hold the end of the text."
+  },
+  "related": [
+    "shortest-clip-naming-each-second",
+    "two-stations-shared-morse-phrases",
+    "village-name-one-smudged-letter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is tukde ke saath hamesha kya aata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai. Doosri line me ek integer `q`. Agli `q` lines me har ek par do integers `l` aur `r` hain (positions 1 se shuru).",
+      "output_format": "Har query ke liye ek line me `L` aur `R` print karo.",
+      "constraints": "- `1 ≤ n = |s| ≤ 10^5`, letters `a` to `z`\n- `1 ≤ q ≤ 50000`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi side par kuch forced nahi hai, to us side ka number 0 hai. Jaise, ek jagah gaane ke bilkul shuru me ho to L = 0."
+      },
+      "hints": [
+        "`x` ki saari jagahon ko unke end positions ke set se bataya ja sakta hai. Kaunsa data structure substrings ko isi set se group karta hai?",
+        "Suffix automaton me prefix `r` ke state se suffix links par upar jump karke `x` ka state dhoondo. Uski sabse lambi string ki wahi jagah hain jo `x` ki, isliye usse `L` milta hai.",
+        "`R` ke liye: jab tak state me gaane ka end nahi hai aur usme theek ek transition hai, use follow karo. Ye steps har state ke liye ek hi baar gino, lambe states se chhote states ki taraf."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query ke liye x ki saari jagah dhoondo, phir left aur right me ek-ek note badhao jab tak sab jagah same note ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Link tree par binary lifting se segment ka state dhoondo; state ki length se L milta hai aur forced transitions ki ginti se R."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`b` do baar aata hai, hamesha `a` ke baad aur `c` se pehle. `x` ek hi baar aata hai, to baaki saare notes forced hain. Position 7 wala `c` position 3 par bhi hai, dono `ab` ke baad."
+            },
+            {
+              "explanation": "`aa` ki ek jagah bilkul shuru me aur ek bilkul end me hai, to kuch forced nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "letters-that-always-ride-along-run",
+          "alt": "Har query ke liye segment ka state mark hota hai aur uska stored right count padha jaata hai.",
+          "data": {
+            "steps": {
+              "answer": {
+                "caption": "Segment {l}..{r} me {size} notes hain aur wo state {v} me hai: left me {length[v] - size} notes forced hain, right me {right[v]}."
+              }
+            },
+            "end": {
+              "caption": "Har query ko sirf ek jump search aur do stored numbers chahiye the."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Substring ki saari jagah: wo kitni badh sakti hai ki jagah wahi rahein?",
+        "back": "Uske state ki sabse lambi string left growth deti hai. Right me tab tak transition follow karo jab tak theek ek ho aur state me text ka end na ho."
+      }
+    }
+  }
+}
