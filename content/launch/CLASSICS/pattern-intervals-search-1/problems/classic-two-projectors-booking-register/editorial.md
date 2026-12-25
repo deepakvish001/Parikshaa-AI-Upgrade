@@ -7,13 +7,13 @@ Input    Output
 6        YES
 30 60    YES
 80 100   YES
-45 90    NO
+45 70    NO
 50 55    YES
-60 80    YES
+75 90    YES
 20 40
 ```
 
-The first two are apart. The third overlaps both, so 45-60 and 80-90 become full. The fourth is inside 45-60 and is refused. The fifth and sixth avoid the full stretches.
+The first two are apart. The third overlaps the first, so 45-60 becomes full. The fourth is inside 45-60 and is refused. The fifth and sixth avoid the full stretches.
 
 ## Understand The Problem
 

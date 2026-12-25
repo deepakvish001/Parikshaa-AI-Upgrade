@@ -7,13 +7,13 @@ Input    Output
 6        YES
 30 60    YES
 80 100   YES
-45 90    NO
+45 70    NO
 50 55    YES
-60 80    YES
+75 90    YES
 20 40
 ```
 
-Pehli do alag hain. Teesri dono se overlap karti hai, to 45-60 aur 80-90 bhar jaate hain. Chauthi 45-60 ke andar hai aur mana hoti hai. Paanchvi aur chhathi bhare tukdon se bachti hain.
+Pehli do alag hain. Teesri pehli se overlap karti hai, to 45-60 bhar jaata hai. Chauthi 45-60 ke andar hai aur mana hoti hai. Paanchvi aur chhathi bhare tukdon se bachti hain.
 
 ## Samasya samjho
 
