@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-logging-destructor-loses-the-move",
+  "version": 1,
+  "title": "The log destructor that cost a move",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "constructors-and-destructors",
+  "tags": {
+    "topics": [
+      "constructors-and-destructors"
+    ],
+    "patterns": [
+      "rule-of-five",
+      "move-semantics"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`Logged` differs from `Plain` only by an empty destructor. What does this C++17 program print?\n\n```cpp\n#include <iostream>\n#include <utility>\nstruct Probe {\n    Probe() = default;\n    Probe(const Probe&) { std::cout << \"copy \"; }\n    Probe(Probe&&) noexcept { std::cout << \"move \"; }\n};\nstruct Plain  { Probe p; };\nstruct Logged { Probe p; ~Logged() {} };\nint main() {\n    Plain a;  Plain b = std::move(a);\n    Logged c; Logged d = std::move(c);\n}\n```",
+  "options": [
+    "`move move`",
+    "`move copy`",
+    "`copy copy`",
+    "`copy move`"
+  ],
+  "correct": 1,
+  "explanation": "`Plain` declares no copy, move or destructor, so it gets an implicit move constructor, which moves `p`: `move`. `Logged` declares a destructor, even though it is empty. That stops the compiler from declaring a move constructor. The copy constructor is still generated (this is deprecated, but valid in C++17), and it accepts the rvalue from `std::move(c)`, so `p` is copied: `copy`.\n\n`move move` assumes an empty body counts as no destructor; declaring it is what matters. `copy copy` denies the implicit move that `Plain` receives. `copy move` has the two classes reversed. The rule of five follows: if you declare any of destructor, copy or move operations, state all five, often as `= default`.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought an empty destructor changes nothing"
+    },
+    {
+      "option": 2,
+      "mistake": "thought only hand-written move constructors ever move"
+    },
+    {
+      "option": 3,
+      "mistake": "swapped which class gets the implicit move"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "What does declaring a destructor do to the implicit move?",
+    "back": "It suppresses it, so std::move falls back to the copy constructor."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek destructor aur move gayab",
+      "stem": "`Logged` aur `Plain` me fark sirf ek khali destructor ka hai. Ye C++17 program kya print karta hai?\n\n```cpp\n#include <iostream>\n#include <utility>\nstruct Probe {\n    Probe() = default;\n    Probe(const Probe&) { std::cout << \"copy \"; }\n    Probe(Probe&&) noexcept { std::cout << \"move \"; }\n};\nstruct Plain  { Probe p; };\nstruct Logged { Probe p; ~Logged() {} };\nint main() {\n    Plain a;  Plain b = std::move(a);\n    Logged c; Logged d = std::move(c);\n}\n```",
+      "options": [
+        "`move move`",
+        "`move copy`",
+        "`copy copy`",
+        "`copy move`"
+      ],
+      "explanation": "`Plain` copy, move ya destructor kuch declare nahi karta, isliye use implicit move constructor milta hai jo `p` ko move karta hai: `move`. `Logged` destructor declare karta hai, chahe khali ho. Isse compiler move constructor declare hi nahi karta. Copy constructor phir bhi banta hai (deprecated hai, par C++17 me valid), aur wo `std::move(c)` wala rvalue le leta hai, to `p` copy hota hai: `copy`.\n\n`move move` khali body ko destructor na hone ke barabar maanta hai, jabki declare karna hi maayne rakhta hai. `copy copy` `Plain` ko milne wale implicit move ko nakarta hai. `copy move` dono classes ko ulta rakhta hai. Yahi rule of five hai: destructor, copy ya move me se kuch bhi declare karo to paanchon saaf likho, aksar `= default`.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki khali destructor se kuch nahi badalta"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki move tabhi hota hai jab move constructor haath se likha ho"
+        },
+        {
+          "option": 3,
+          "mistake": "ulta samjha ki implicit move kis class ko milta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Destructor declare karne se implicit move ka kya hota hai?",
+        "back": "Wo banta hi nahi, to std::move copy constructor par aa jata hai."
+      }
+    }
+  }
+}
