@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n mode w; mode: random, complete, left, right, join (one bad junction between two big groups), deep (the big group lies below a belt of bad junctions), exact (wear exactly w or w + 1), allbad (no safe junction)
+
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -49,6 +51,64 @@ def tree(n, kind, vals):
 def show(a):
     print(len(a))
     print(*a)
+
+def emit(root):
+    # level order of a tree given as [value, left, right] lists
+    out, queue = [], [root]
+    for node in queue:
+        out.append(-1 if node is None else node[0])
+        if node is not None:
+            queue += node[1:]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def grow(size, val):
+    # a random shape of size nodes, values from val()
+    if size == 0:
+        return None
+    nodes = [[val(), None, None]]
+    free = [(0, 1), (0, 2)]
+    for i in range(1, size):
+        p, side = free.pop(rng.randrange(len(free)))
+        nodes.append([val(), None, None])
+        nodes[p][side] = nodes[i]
+        free += [(i, 1), (i, 2)]
+    return nodes[0]
+
+
+def line(vals, side, tail=None):
+    # a line going left (1) or right (2), ending in tail
+    for v in reversed(vals):
+        node = [v, None, None]
+        node[side] = tail
+        tail = node
+    return tail
+
+
+def full(height, val):
+    if height == 0:
+        return None
+    return [val(), full(height - 1, val), full(height - 1, val)]
+
+if A[2] in ("join", "deep", "exact", "allbad"):
+    n, mode, w = A[1], A[2], A[3]
+    good = lambda: rng.randint(0, w)
+    bad = lambda: rng.randint(w + 1, 100)
+    if mode == "join":
+        half = (n - 41) // 2
+        mid = [bad(), grow(half, good), grow(half - 7, good)]
+        root = line([good() for _ in range(40)], 1, mid)
+    elif mode == "deep":
+        root = line([bad() for _ in range(60)], 2, grow(n - 60, lambda: good() if rng.random() < 0.97 else bad()))
+    elif mode == "exact":
+        root = grow(n, lambda: w if rng.random() < 0.9 else w + 1)
+    else:
+        root = grow(n, bad)
+    show(emit(root))
+    print(w)
+    sys.exit()
 
 n, kind = A[1], A[2]
 show(tree(n, kind, [rng.randint(0, 100) for _ in range(n)]))
