@@ -1,0 +1,503 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-bus-stop-store-reducers",
+  "version": 1,
+  "title": "The bus stop board store",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "design"
+    ],
+    "patterns": [
+      "reducer",
+      "publish-subscribe"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a single store updated by reducers, with our own notification rules.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. The second line holds the `k` route names. Then `q` commands follow:\n- `add r v` adds `v` to route `r`; `set r v` makes it `v`; `all v` adds `v` to every route. A route that is not on the board changes nothing.\n- `sub x plain` subscribes listener `x`. `sub x once` removes itself when first called. `sub x drop y` removes listener `y` every time it is called. `sub x join y` subscribes a plain listener `y` the first time it is called.\n- `unsub x` calls the remove function of `x` (nothing happens if `x` never subscribed).\n- `get` shows the board.\n\nListener names are never subscribed twice. The last command is `get`.",
+  "output_format": "Every time a listener is called it prints a line `x total`, its name and the sum over all routes. Every `get` prints the `k` values and then `same` if the state object is the one the previous `get` saw, else `new` (the first `get` compares with the state at the start).",
+  "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 2000`\n- `-100 ≤ v ≤ 100`\n- `at most 30 listener names`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a final get, so the output is never empty."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-fresh-object-every-time.js"
+      },
+      "expect": "WA",
+      "why": "The combined reducer always returns a new object, so listeners run and the board looks new even when nothing changed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-splice-twice.js"
+      },
+      "expect": "WA",
+      "why": "Removing a listener a second time splices at index -1 and throws out somebody else."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-walks-the-live-list.js"
+      },
+      "expect": "WA",
+      "why": "The round walks the changing list, so new listeners are called at once and a neighbour is skipped after a removal."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-calls-the-removed.js"
+      },
+      "expect": "WA",
+      "why": "The copy of the list is called in full, even the listeners removed during this round."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nnorth south\nsub a plain\nsub b once\nadd north 3\nget\nadd south 2\nget\n",
+          "expected": "a 3\nb 3\n3 0 new\na 5\n3 2 new\n",
+          "explanation": "The first change calls `a` and `b`, and `b` removes itself. So the second change calls only `a`."
+        },
+        {
+          "input": "1 7\nx\nsub a drop b\nsub b plain\nsub c join d\nset x 5\nset x 5\nget\nget\n",
+          "expected": "a 5\nc 5\n5 new\n5 same\n",
+          "explanation": "`a` removes `b` before its turn. `c` adds `d`, which waits for the next change. Setting 5 again is no change."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\nget\n",
+          "note": "only a get"
+        },
+        {
+          "input": "1 2\na\nadd a 1\nget\n",
+          "note": "one add"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3\na b c d e f g h\nall 100\nall -100\nget\n",
+          "note": "eight routes, largest values"
+        },
+        {
+          "input": "1 3\na\nsub p plain\nadd zz 5\nget\n",
+          "note": "unknown route changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\na\nsub p plain\nsub q plain\nunsub p\nunsub p\nadd a 1\nget\n",
+          "note": "remove twice with a neighbour left"
+        },
+        {
+          "input": "1 4\na\nsub p drop p\nadd a 1\nadd a 1\nget\n",
+          "note": "drops itself"
+        },
+        {
+          "input": "1 4\na\nsub p join q\nadd a 1\nadd a 1\nget\n",
+          "note": "joined listener hears the next change"
+        },
+        {
+          "input": "1 4\na\nsub p plain\nunsub zz\nadd a 2\nget\n",
+          "note": "unsub a name that never subscribed"
+        },
+        {
+          "input": "1 3\na\nadd a 4\nadd a -4\nget\n",
+          "note": "change and change back is still a new object"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\na b\nget\nget\nall 0\nget\n",
+          "note": "many gets, nothing happens"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          10,
+          "churn"
+        ],
+        [
+          3,
+          2,
+          8,
+          "zero"
+        ],
+        [
+          4,
+          2,
+          12,
+          "churn"
+        ],
+        [
+          5,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          15,
+          "churn"
+        ],
+        [
+          7,
+          2,
+          10,
+          "quiet"
+        ],
+        [
+          8,
+          1,
+          14,
+          "plain"
+        ],
+        [
+          9,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          25,
+          "churn"
+        ],
+        [
+          11,
+          3,
+          25,
+          "zero"
+        ],
+        [
+          12,
+          1,
+          30,
+          "churn"
+        ],
+        [
+          13,
+          2,
+          18,
+          "big"
+        ],
+        [
+          14,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          30,
+          "churn"
+        ],
+        [
+          16,
+          1,
+          20,
+          "zero"
+        ],
+        [
+          17,
+          3,
+          40,
+          "churn"
+        ],
+        [
+          18,
+          4,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          2000,
+          "churn"
+        ],
+        [
+          23,
+          5,
+          2000,
+          "zero"
+        ],
+        [
+          24,
+          3,
+          2000,
+          "big"
+        ],
+        [
+          25,
+          1,
+          2000,
+          "quiet"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          2000,
+          "churn"
+        ],
+        [
+          32,
+          1,
+          500,
+          "churn"
+        ],
+        [
+          33,
+          2,
+          2000,
+          "zero"
+        ],
+        [
+          34,
+          8,
+          2000,
+          "big"
+        ],
+        [
+          35,
+          4,
+          1500,
+          "plain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A change is noticed by comparing objects, so an unchanged state must stay the same object.",
+    "In the combined reducer, build a new object but return the old one if every slice came back equal.",
+    "Before a round, copy the listener list; give every entry an `on` flag that removal turns off, and skip entries that are off."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (k + L))",
+      "space": "O(k + L)",
+      "summary": "Keep the values in one mutable object and call every listener after every dispatch; unchanged states and removals during a round come out wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * (k + L))",
+      "space": "O(k + L)",
+      "summary": "The combined reducer keeps the old object when nothing changed, and each round walks a copy of the list while skipping removed entries."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must a reducer return the same object when nothing changed?",
+    "back": "The store sees a change by `!==`; a fresh object every time looks like a change and wakes every listener."
+  },
+  "related": [
+    "js-mess-notice-event-emitter",
+    "js-post-office-middleware-pipeline",
+    "js-hostel-slip-template-engine"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus stop board ka store",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Doosri line mein `k` route ke naam. Phir `q` commands:\n- `add r v` route `r` mein `v` jodta hai; `set r v` use `v` banata hai; `all v` har route mein `v` jodta hai. Jo route board par nahi, usse kuch nahi badalta.\n- `sub x plain` listener `x` ko subscribe karta hai. `sub x once` pehli call par khud ko hata deta hai. `sub x drop y` har call par listener `y` ko hataata hai. `sub x join y` pehli call par ek plain listener `y` subscribe karta hai.\n- `unsub x`, `x` ka remove function call karta hai (agar `x` kabhi subscribe nahi hua to kuch nahi).\n- `get` board dikhata hai.\n\nKoi listener naam do baar subscribe nahi hota. Aakhri command `get` hai.",
+      "output_format": "Har listener call par ek line `x total` aati hai: uska naam aur saare routes ka sum. Har `get` `k` values print karta hai aur phir `same`, agar state object wahi hai jo pichhle `get` ne dekha tha, warna `new` (pehla `get` shuruaati state se compare karta hai).",
+      "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 2000`\n- `-100 ≤ v ≤ 100`\n- `at most 30 listener names`",
+      "statement_rules": {
+        "output_when_empty": "Aakhir mein hamesha get hota hai, isliye output khaali nahi hota."
+      },
+      "hints": [
+        "Change objects compare karke pata chalta hai, isliye bina badli state wahi object rehni chahiye.",
+        "Combined reducer mein naya object banao, par har slice barabar aaye to purana hi return karo.",
+        "Round se pehle listener list ki copy lo; har entry mein `on` flag rakho jo hataane par band ho, aur band entries chhodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Values ek hi object mein badalte raho aur har dispatch ke baad sab listeners call karo; bina badli state aur round ke beech removal galat ho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Combined reducer kuch na badle to purana object rakhta hai, aur har round list ki copy par chalta hai aur hataaye gaye entries chhodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla change `a` aur `b` ko call karta hai, aur `b` khud ko hata deta hai. Isliye doosra change sirf `a` ko call karta hai."
+            },
+            {
+              "explanation": "`a`, `b` ko uski baari se pehle hata deta hai. `c`, `d` jodta hai, jo agle change ka intezaar karta hai. 5 dobara set karna change nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch na badle to reducer wahi object kyun return kare?",
+        "back": "Store change ko `!==` se pehchanta hai; har baar naya object change jaisa dikhta hai aur har listener jaag jaata hai."
+      }
+    }
+  }
+}
