@@ -1,0 +1,578 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-farm-sheds-gather-sacks",
+  "version": 1,
+  "title": "Gathering sacks from the sheds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1760,
+  "tags": {
+    "topics": [
+      "threads",
+      "concurrency"
+    ],
+    "patterns": [
+      "deadlock",
+      "lock-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of avoiding deadlock by a fixed lock order, with up to four locks an order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` and `q`. The second line holds `s` numbers, the sacks in sheds `1` to `s`. Each of the next `q` lines starts with `1` (one order) or `2` (two orders at once), followed by the orders. An order is written `into k f1 ... fk qty`.",
+  "output_format": "For every line one line of output: the sacks in the `into` shed of each of its orders, after all orders of that line are done.",
+  "constraints": "- `4 ≤ s ≤ 1000`\n- `1 ≤ q ≤ 5000`, at most `100` lines of kind `2`\n- `1 ≤ k ≤ 3`, the sheds of an order are all different\n- `0 ≤ sacks ≤ 1000000000`, `0 ≤ qty ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 4,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line of orders."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-into-first.java"
+      },
+      "expect": "WA",
+      "why": "Locks the receiving shed first and then the others as given, so two crossing orders wait for each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sorts-only-the-sources.java"
+      },
+      "expect": "WA",
+      "why": "Sorts the source sheds but always locks the receiving shed first, so two crossing orders still deadlock."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-lock-for-the-farm.java"
+      },
+      "expect": "WA",
+      "why": "One farm-wide monitor around every order makes orders on separate sheds wait for each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-shed-at-a-time.java"
+      },
+      "expect": "WA",
+      "why": "Locks only the shed being changed, so the order is not one step."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-naps-before-every-lock.java"
+      },
+      "expect": "TLE",
+      "why": "Sleeps a millisecond before every lock in the hope of avoiding clashes, which makes thousands of orders far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n10 20 30 40\n1 1 2 2 3 5\n2 1 1 2 1 3 1 4 2\n",
+          "expected": "20\n21 27\n",
+          "explanation": "The first order moves 5 sacks each from sheds 2 and 3 into shed 1, which gets 20. Then shed 1 gets 1 from shed 2, and shed 3 gets 2 from shed 4."
+        },
+        {
+          "input": "4 1\n5 5 5 5\n2 1 1 2 3 2 1 1 4\n",
+          "expected": "4 6\n",
+          "explanation": "The two orders cross: shed 1 takes 3 from shed 2 while shed 2 takes 4 from shed 1. Both must finish: 5+3-4 = 4 and 5-3+4 = 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n0 0 0 0\n1 1 1 2 0\n",
+          "note": "one order with nothing to move"
+        },
+        {
+          "input": "4 1\n0 0 0 0\n1 4 1 1 7\n",
+          "note": "one order, the source goes below zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1000000000 1000000000 1000000000 1000000000\n1 1 3 2 3 4 1000\n1 1 3 2 3 4 1000\n",
+          "note": "the largest counts"
+        },
+        {
+          "input": "4 1\n3 3 3 3\n1 4 3 1 2 3 1000\n",
+          "note": "three sources, the receiving shed has the highest number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n9 9 9 9 9\n2 1 3 2 3 4 1 4 3 1 2 3 2\n",
+          "note": "crossing orders with three sources"
+        },
+        {
+          "input": "6 2\n1 2 3 4 5 6\n2 1 1 2 3 3 2 4 5 2\n2 6 2 4 5 1 2 1 1 1\n",
+          "note": "separate orders at once"
+        },
+        {
+          "input": "4 1\n8 8 8 8\n2 1 1 2 3 1 1 3 4\n",
+          "note": "both orders receive in the same shed"
+        },
+        {
+          "input": "4 1\n5 5 5 5\n2 2 2 4 1 1 1 2 4 2 3\n",
+          "note": "crossing where the source list is given from high to low"
+        },
+        {
+          "input": "4 2\n7 7 7 7\n2 1 1 2 1 2 1 3 2\n2 3 1 4 3 4 1 1 5\n",
+          "note": "a ring of sheds over two lines"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n0 0 0 0\n1 1 3 2 3 4 1000\n2 2 1 1 1000 3 1 4 1000\n",
+          "note": "counts below zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          4,
+          "cross"
+        ],
+        [
+          3,
+          5,
+          5,
+          "share"
+        ],
+        [
+          4,
+          8,
+          4,
+          "apart"
+        ],
+        [
+          5,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          6,
+          "share"
+        ],
+        [
+          7,
+          5,
+          4,
+          "cross"
+        ],
+        [
+          8,
+          9,
+          5,
+          "apart"
+        ],
+        [
+          9,
+          4,
+          8,
+          "solo"
+        ],
+        [
+          10,
+          7,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          5,
+          "share"
+        ],
+        [
+          12,
+          6,
+          8,
+          "cross"
+        ],
+        [
+          13,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          9,
+          "solo"
+        ],
+        [
+          15,
+          10,
+          5,
+          "apart"
+        ],
+        [
+          16,
+          4,
+          7,
+          "share"
+        ],
+        [
+          17,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          5,
+          "rich"
+        ],
+        [
+          19,
+          4,
+          6,
+          "cross"
+        ],
+        [
+          20,
+          12,
+          8,
+          "apart"
+        ],
+        [
+          21,
+          6,
+          10,
+          "share"
+        ],
+        [
+          22,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          23,
+          4,
+          9,
+          "share"
+        ],
+        [
+          24,
+          7,
+          4,
+          "cross"
+        ],
+        [
+          25,
+          9,
+          8,
+          "mix"
+        ],
+        [
+          26,
+          8,
+          5,
+          "share"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          5000,
+          "mix"
+        ],
+        [
+          32,
+          20,
+          3000,
+          "share"
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "apart"
+        ],
+        [
+          34,
+          4,
+          2000,
+          "cross"
+        ],
+        [
+          35,
+          1000,
+          5000,
+          "rich"
+        ],
+        [
+          36,
+          8,
+          4000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          5000,
+          "solo"
+        ],
+        [
+          42,
+          4,
+          5000,
+          "solo"
+        ],
+        [
+          43,
+          500,
+          5000,
+          "solo"
+        ],
+        [
+          44,
+          50,
+          4000,
+          "solo"
+        ],
+        [
+          45,
+          1000,
+          4999,
+          "solo"
+        ],
+        [
+          46,
+          10,
+          4500,
+          "solo"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two threads that lock the same two sheds in opposite order can wait for each other for ever.",
+    "Put all the sheds of the order in one array and lock them in an order that every thread agrees on.",
+    "Sort by `id()`, lock in that order, do all the `add` calls, then unlock in a `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(s)",
+      "summary": "Without threads, apply the orders one after another to an array of counts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(s)",
+      "summary": "Lock all sheds of an order by increasing id, change the counts, unlock; the common order rules out a waiting cycle."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you stop two threads deadlocking when each needs several locks?",
+    "back": "Every thread takes the locks in one agreed order (for example by increasing id), whatever the direction of the work, and frees them in `finally`."
+  },
+  "related": [
+    "java-fair-stalls-set-up-together",
+    "java-festival-drums-take-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sheds se boriyan jama karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` aur `q` hain. Doosri line mein `s` numbers hain, sheds `1` se `s` ki boriyan. Agli `q` lines mein har ek `1` (ek order) ya `2` (do orders ek saath) se shuru hoti hai, phir orders. Order aise likha hai: `into k f1 ... fk qty`.",
+      "output_format": "Har line ke liye ek output line: us line ke saare orders ke baad har order ke `into` shed ki boriyan.",
+      "constraints": "- `4 ≤ s ≤ 1000`\n- `1 ≤ q ≤ 5000`, at most `100` lines of kind `2`\n- `1 ≤ k ≤ 3`, the sheds of an order are all different\n- `0 ≤ sacks ≤ 1000000000`, `0 ≤ qty ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Orders ki kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Jo do threads wahi do sheds ulte order mein lock karein, wo hamesha ke liye wait kar sakte hain.",
+        "Order ke saare sheds ek array mein daalo aur aise order mein lock karo jis par har thread raazi ho.",
+        "`id()` se sort karo, usi order mein lock karo, saare `add` karo, phir `finally` mein unlock karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina threads ke orders ko ek ek karke ginti ke array par lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Order ke saare sheds badhte id mein lock karo, ginti badlo, unlock karo; common order se wait ka cycle ban hi nahi sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla order sheds 2 aur 3 se 5-5 boriyan shed 1 mein laata hai, wahan 20 ho jaati hain. Phir shed 1 ko shed 2 se 1 aur shed 3 ko shed 4 se 2 milti hain."
+            },
+            {
+              "explanation": "Do orders cross karte hain: shed 1, shed 2 se 3 leta hai aur shed 2, shed 1 se 4. Dono poore hone chahiye: 5+3-4 = 4 aur 5-3+4 = 6."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab har thread ko kai locks chahiye, to deadlock kaise rokein?",
+        "back": "Har thread locks ek tay order mein le (jaise badhta id), kaam ka direction chahe jo ho, aur `finally` mein chhode."
+      }
+    }
+  }
+}

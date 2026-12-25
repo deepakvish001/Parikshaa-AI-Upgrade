@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-scoresheets-through-a-pool",
+  "version": 1,
+  "title": "Scoresheets for three helpers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "threads",
+      "executors"
+    ],
+    "patterns": [
+      "executor-service",
+      "callable",
+      "future"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of submitting Callables to a pool and reading their Futures in order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines holds `m` and then `m` numbers, the balls of one innings. A `-1` marks the place where the sheet is torn.",
+  "output_format": "The first line holds the `t` totals. The second line holds the number of balls read outside the pool.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ m ≤ 100`\n- `-1 ≤ ball ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "ball",
+      "type": "int",
+      "min": -1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one innings."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-calls-on-main.java"
+      },
+      "expect": "WA",
+      "why": "The Callable is called directly, so the main thread does the adding and the pool stays idle."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-finish-order.java"
+      },
+      "expect": "WA",
+      "why": "The results are taken in the order the tasks finish, not in the order of the innings."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-try-for-all.java"
+      },
+      "expect": "WA",
+      "why": "One try around the whole loop: the first torn sheet stops the reading of all later results."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 4 6 1\n2 2 -1\n4 0 0 6 6\n",
+          "expected": "11 -1 12\n0\n",
+          "explanation": "The second sheet is torn, so its total is -1. The first and third add up to 11 and 12."
+        },
+        {
+          "input": "2\n2 6 6\n1 1\n",
+          "expected": "12 1\n0\n",
+          "explanation": "Both sheets are whole and the totals keep the order of the innings."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\n",
+          "note": "one ball"
+        },
+        {
+          "input": "1\n1 -1\n",
+          "note": "one torn ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0 0 0\n",
+          "note": "a zero total"
+        },
+        {
+          "input": "7\n1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 0\n",
+          "note": "seven innings, more than the helpers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 -1\n2 1 -1\n2 -1 1\n",
+          "note": "every sheet torn"
+        },
+        {
+          "input": "3\n2 -1 4\n1 5\n1 6\n",
+          "note": "only the first torn"
+        },
+        {
+          "input": "3\n1 4\n1 5\n2 6 -1\n",
+          "note": "only the last torn"
+        },
+        {
+          "input": "4\n5 6 6 6 6 6\n1 1\n1 2\n1 3\n",
+          "note": "first innings largest"
+        },
+        {
+          "input": "3\n1 6\n3 6 -1 6\n1 2\n",
+          "note": "torn in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 3 3\n1 6\n3 2 2 2\n",
+          "note": "equal totals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "torn"
+        ],
+        [
+          5,
+          5,
+          "torn"
+        ],
+        [
+          6,
+          6,
+          "torn"
+        ],
+        [
+          7,
+          4,
+          "first"
+        ],
+        [
+          8,
+          6,
+          "first"
+        ],
+        [
+          9,
+          3,
+          "alltorn"
+        ],
+        [
+          10,
+          5,
+          "early"
+        ],
+        [
+          11,
+          8,
+          "early"
+        ],
+        [
+          12,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          9,
+          "torn"
+        ],
+        [
+          14,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "full"
+        ],
+        [
+          22,
+          200,
+          "torn"
+        ],
+        [
+          23,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          "first"
+        ],
+        [
+          32,
+          200,
+          "early"
+        ],
+        [
+          33,
+          50,
+          "alltorn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`pool.submit` with a lambda that returns a value gives a `Future<Integer>`.",
+    "Keep the futures in a list in innings order; submit all of them before asking for any result.",
+    "`future.get()` throws `ExecutionException` when the task threw: catch it around that one call."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total balls)",
+      "space": "O(1)",
+      "summary": "Add each sheet in a loop on the main thread with a try around it; right totals, but the pool does nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total balls)",
+      "space": "O(t)",
+      "summary": "Submit one Callable per innings, keep the Futures in order, and get each one inside its own try."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get a value back from work done by a thread pool?",
+    "back": "`submit` a `Callable`, keep the `Future`, call `get()`; an exception of the task arrives as `ExecutionException`."
+  },
+  "related": [
+    "java-over-on-its-own-thread",
+    "java-depot-fare-boxes-in-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen helpers aur scoresheets",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein `m` aur phir `m` numbers hain, ek innings ki balls. `-1` wo jagah hai jahan sheet phati hai.",
+      "output_format": "Pehli line mein `t` totals. Doosri line mein pool ke bahar padhi gayi balls ki ginti.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ m ≤ 100`\n- `-1 ≤ ball ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek innings hamesha hoti hai."
+      },
+      "hints": [
+        "Value return karne wale lambda ke saath `pool.submit` ek `Future<Integer>` deta hai.",
+        "Futures ko innings ke order mein list mein rakho; koi result maangne se pehle sab submit karo.",
+        "Task ne throw kiya ho to `future.get()` `ExecutionException` deta hai: use usi ek call ke aas paas catch karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Main thread par har sheet ko loop mein try ke saath jodo; totals sahi, par pool kuch nahi karta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har innings ka ek Callable submit karo, Futures order mein rakho, aur har ek ko apne try mein get karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri sheet phati hai, to uska total -1. Pehli aur teesri ka sum 11 aur 12 hai."
+            },
+            {
+              "explanation": "Dono sheets sahi hain aur totals innings ke order mein rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Thread pool ke kaam se value wapas kaise lete ho?",
+        "back": "`Callable` `submit` karo, `Future` rakho, `get()` call karo; task ki exception `ExecutionException` ban kar aati hai."
+      }
+    }
+  }
+}
