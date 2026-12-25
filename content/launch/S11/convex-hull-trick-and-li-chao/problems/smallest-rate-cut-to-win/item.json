@@ -1,0 +1,717 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smallest-rate-cut-to-win",
+  "version": 1,
+  "title": "How much must the hourly rate drop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "geometry",
+      "binary-search",
+      "math"
+    ],
+    "patterns": [
+      "lower-envelope",
+      "tangent-from-point",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of tractor owners cutting their hourly rate to win at least one job length, with our own numbers and tests; finding a tangent from a point to the envelope of lines is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `H`. Each of the next `n` lines has `fee[i] rate[i]`.",
+  "output_format": "Print `n` integers on one line: the smallest cut for each tractor, in input order.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ H ≤ 10^9`\n- `0 ≤ fee[i] ≤ 10^12`\n- `0 ≤ rate[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "H",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "fee",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A lone tractor wins everything, so its answer is 0.",
+    "ties": "A cost equal to the cheapest other cost counts as winning.",
+    "no_answer": "Print -1 for a tractor that cannot win even with rate 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-first-and-last-hour.cpp"
+      },
+      "expect": "WA",
+      "why": "Tests only jobs of 1 hour and of H hours, but a tractor often gets closest somewhere in between."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-division-toward-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "C++ division cuts negative numbers toward zero, which is not the floor, so a cut comes out too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-same-rate-keeps-dearer.cpp"
+      },
+      "expect": "WA",
+      "why": "Of two tractors with the same rate it lets the dearer one replace the cheaper one in the envelope."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-piece.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every piece of the envelope for every tractor, which is over a billion steps with a long envelope."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 10\n0 8\n20 3\n40 1\n35 5\n100 4\n",
+          "expected": "0 0 0 4 -1\n",
+          "explanation": "The third tractor ties at 10 hours, so it needs no cut. The fourth with rate 1 costs `35 + 10 = 45` at 10 hours, under the cheapest 50. With rate 2 it costs 55, so the cut is 4. The fifth has a fee of 100, more than any cheapest cost."
+        },
+        {
+          "input": "3 5\n10 2\n13 3\n0 6\n",
+          "expected": "0 2 0\n",
+          "explanation": "At 5 hours the cheapest cost is 20. The second tractor needs `13 + 5 * r ≤ 20`, so rate 1 and a cut of 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 0\n",
+          "note": "one tractor, one length"
+        },
+        {
+          "input": "2 1\n3 4\n2 2\n",
+          "note": "two tractors, one length"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000\n1000000000000 1000000\n0 1000000\n",
+          "note": "largest fees and rates"
+        },
+        {
+          "input": "3 1000000000\n5 0\n6 0\n5 0\n",
+          "note": "rate zero everywhere"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100\n0 10\n200 0\n95 6\n",
+          "note": "the best length is in the middle"
+        },
+        {
+          "input": "4 10\n5 3\n2 3\n9 3\n2 3\n",
+          "note": "equal rates, different fees"
+        },
+        {
+          "input": "2 7\n0 2\n14 9\n",
+          "note": "a rate of zero is just enough"
+        },
+        {
+          "input": "2 7\n0 2\n15 9\n",
+          "note": "one rupee too dear even for free hours"
+        },
+        {
+          "input": "3 3\n0 5\n100 1\n4 6\n",
+          "note": "the envelope changes only after H"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000\n0 0\n0 1000\n",
+          "note": "every rupee of the rate must go"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          3,
+          7,
+          "small"
+        ],
+        [
+          3,
+          5,
+          9,
+          "small"
+        ],
+        [
+          4,
+          8,
+          6,
+          "small"
+        ],
+        [
+          5,
+          6,
+          12,
+          "close"
+        ],
+        [
+          6,
+          10,
+          10,
+          "close"
+        ],
+        [
+          7,
+          12,
+          15,
+          "close"
+        ],
+        [
+          8,
+          9,
+          20,
+          "close"
+        ],
+        [
+          9,
+          4,
+          30,
+          "samerate"
+        ],
+        [
+          10,
+          8,
+          4,
+          "samerate"
+        ],
+        [
+          11,
+          7,
+          9,
+          "dear"
+        ],
+        [
+          12,
+          10,
+          40,
+          "dear"
+        ],
+        [
+          13,
+          2,
+          8,
+          "small"
+        ],
+        [
+          14,
+          15,
+          25,
+          "small"
+        ],
+        [
+          15,
+          20,
+          30,
+          "close"
+        ],
+        [
+          16,
+          14,
+          3,
+          "close"
+        ],
+        [
+          17,
+          1,
+          9,
+          "small"
+        ],
+        [
+          18,
+          25,
+          40,
+          "small"
+        ],
+        [
+          19,
+          13,
+          1,
+          "small"
+        ],
+        [
+          20,
+          30,
+          50,
+          "close"
+        ],
+        [
+          21,
+          5,
+          2,
+          "dear"
+        ],
+        [
+          22,
+          40,
+          35,
+          "small"
+        ],
+        [
+          23,
+          16,
+          16,
+          "close"
+        ],
+        [
+          24,
+          11,
+          33,
+          "dear"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          1000000000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          1000000,
+          "random"
+        ],
+        [
+          33,
+          50000,
+          1000000000,
+          "long"
+        ],
+        [
+          34,
+          50000,
+          20000,
+          "long"
+        ],
+        [
+          35,
+          50000,
+          1000000000,
+          "beyond"
+        ],
+        [
+          36,
+          50000,
+          1000000000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          1000000000,
+          "long"
+        ],
+        [
+          42,
+          50000,
+          1000000000,
+          "long"
+        ],
+        [
+          43,
+          50000,
+          1000000000,
+          "beyond"
+        ],
+        [
+          44,
+          50000,
+          30000,
+          "beyond"
+        ],
+        [
+          45,
+          500,
+          1000000000,
+          "long"
+        ],
+        [
+          46,
+          50000,
+          1,
+          "random"
+        ],
+        [
+          47,
+          50000,
+          1000000000,
+          "big"
+        ],
+        [
+          48,
+          300,
+          100,
+          "close"
+        ],
+        [
+          49,
+          1000,
+          1000000000,
+          "random"
+        ],
+        [
+          50,
+          50000,
+          25000,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `E(h)` be the cheapest cost for `h` hours now. Tractor `i` wins `h` with cut `d` when `fee[i] + (rate[i] - d) * h ≤ E(h)`.",
+    "So `d = rate[i] - floor(best)`, where `best` is the largest value of `(E(h) - fee[i]) / h`: the steepest line from the point `(0, fee[i])` to the graph of `E`.",
+    "On the envelope piece `f + r * h` that value is `r + (f - fee[i]) / h`. It grows while `f < fee[i]` and falls after. The `f` of the pieces only increase, so binary search them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · H)",
+      "space": "O(n)",
+      "summary": "For every tractor try every cut from 0 and every length, and compare with all the others."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Build the envelope with the first whole hour of every piece. For each tractor binary search the first piece whose fee is at least its own, and test the two hours at that border."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "smallest-rate-cut-to-win-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each tractor the steepest line from its fee to the envelope is found and turned into a cut: 0, 0, 0, 4 and -1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "mine",
+          "at",
+          "best",
+          "cuts",
+          "cut"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "Tractor {i + 1} has fee {mine}. The steepest line from (0, {mine}) to the envelope has floor slope {best}, so the cut is {cut}.",
+            "focus": {
+              "layer": "cuts",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the last tractor cannot win even for free hours."
+        },
+        "view": [
+          {
+            "id": "cuts",
+            "layer": "array",
+            "label": "cut of each tractor so far",
+            "value": "cuts"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "at",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How little must one line's slope drop so that it touches the lower envelope somewhere in 1..H?",
+    "back": "Maximize (E(h) - fee) / h, the slope from (0, fee) to the envelope. On a piece f + r*h it grows while f < fee. Binary search on the pieces' f, then floor the division."
+  },
+  "related": [
+    "exact-ratio-standings",
+    "weighted-job-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hourly rate kitna ghatana padega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `H` hain. Agli `n` lines me har ek me `fee[i] rate[i]` hai.",
+      "output_format": "Ek line me `n` integers print karo: har tractor ki sabse chhoti katauti, input ke kram me.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ H ≤ 10^9`\n- `0 ≤ fee[i] ≤ 10^12`\n- `0 ≤ rate[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Akela tractor sab jeetta hai, to uska jawab 0 hai.",
+        "ties": "Sabse saste doosre kharch ke barabar hona bhi jeet hai.",
+        "no_answer": "Jo rate 0 karke bhi nahi jeet sakta, uske liye -1 print karo."
+      },
+      "hints": [
+        "Maano `E(h)` abhi `h` ghante ka sabse sasta kharch hai. Tractor `i`, katauti `d` ke saath, `h` tab jeetta hai jab `fee[i] + (rate[i] - d) * h ≤ E(h)`.",
+        "To `d = rate[i] - floor(best)`, jahan `best`, `(E(h) - fee[i]) / h` ki sabse badi value hai: point `(0, fee[i])` se `E` ke graph tak ki sabse khadi line.",
+        "Envelope ke piece `f + r * h` par ye value `r + (f - fee[i]) / h` hai. `f < fee[i]` tak badhti hai aur uske baad girti hai. Pieces ke `f` sirf badhte hain, to unpar binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tractor ke liye 0 se har katauti aur har lambai try karo, aur sab doosron se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har piece ke pehle poore ghante ke saath envelope banao. Har tractor ke liye wo pehla piece binary search karo jiski fee uski fee se kam nahi, aur us border ke do ghante jaancho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra tractor 10 ghante par barabar hai, to use katauti nahi chahiye. Chautha rate 1 par 10 ghante me `35 + 10 = 45` leta hai, jo sabse saste 50 se kam hai. Rate 2 par 55 leta hai, to katauti 4. Paanchve ki fee 100 hai, jo har sabse saste kharch se zyada hai."
+            },
+            {
+              "explanation": "5 ghante par sabse sasta kharch 20 hai. Doosre tractor ko `13 + 5 * r ≤ 20` chahiye, to rate 1 aur katauti 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smallest-rate-cut-to-win-run",
+          "alt": "Pehla sample. Har tractor ke liye uski fee se envelope tak sabse khadi line milti hai aur usse katauti banti hai: 0, 0, 0, 4 aur -1.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Tractor {i + 1} ki fee {mine} hai. (0, {mine}) se envelope tak sabse khadi line ka floor slope {best} hai, to katauti {cut} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aakhri tractor muft ghanton me bhi nahi jeet sakta."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek line ki slope kam se kam kitni ghate ki wo 1..H me kahin lower envelope ko chhue?",
+        "back": "(E(h) - fee) / h, yaani (0, fee) se envelope tak ki slope, badi se badi karo. Piece f + r*h par ye f < fee tak badhti hai. Pieces ke f par binary search, phir division ka floor."
+      }
+    }
+  }
+}
