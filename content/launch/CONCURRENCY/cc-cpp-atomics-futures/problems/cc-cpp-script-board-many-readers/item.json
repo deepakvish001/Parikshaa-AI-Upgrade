@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-script-board-many-readers",
+  "version": 1,
+  "title": "The call board on the film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "locks"
+    ],
+    "patterns": [
+      "shared-mutex",
+      "readers-writers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic readers and writers idea with std::shared_mutex.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` starting numbers. Then `q` lines follow:\n\n- `L k i1 ... ik`: `k` readers look together, the j-th reads position `ij`.\n- `A k i v`: `k` writers each add `v` to position `i` at the same time.\n- `T a b v`: a writer takes `v` from position `a` and later puts it on position `b`, in one change. A reader asks for the total of the board while the writer is in the middle.\n\nPositions start at 1.",
+  "output_format": "One line per request. `L`: `look`, the `k` values read, then `together P`, the largest number of readers inside at once. `A`: `add x`, the new value at `i`. `T`: `saw S now x y`, the total the reader saw and then the values at `a` and `b`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20`\n- `1 ≤ k ≤ 8`\n- `-10^9 ≤ v, starting number ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-reader-at-a-time.cpp"
+      },
+      "expect": "WA",
+      "why": "Readers take the exclusive lock, so they can never look together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-writers-share-the-lock.cpp"
+      },
+      "expect": "WA",
+      "why": "Writers take the shared lock, so two changes run together and one is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-readers-without-lock.cpp"
+      },
+      "expect": "WA",
+      "why": "A reader that takes no lock can see a change that is only half done."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n10 20 30\nL 2 1 3\nA 3 2 5\nT 1 3 4\n",
+          "expected": "look 10 30 together 2\nadd 35\nsaw 75 now 6 34\n",
+          "explanation": "Two readers are inside together. Three writers add 5 each to 20. The reader waits for the move to end, so the total is 6 + 35 + 34 = 75."
+        },
+        {
+          "input": "2 2\n7 -7\nA 2 1 -1\nL 3 1 2 1\n",
+          "expected": "add 5\nlook 5 -7 5 together 3\n",
+          "explanation": "Two writers take 1 each from 7. Then three readers look together, two of them at the same position."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\nL 1 1\n",
+          "note": "one reader"
+        },
+        {
+          "input": "1 1\n0\nA 1 1 0\n",
+          "note": "one writer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000000000\nL 8 1 1 1 1 1 1 1 1\n",
+          "note": "eight readers"
+        },
+        {
+          "input": "1 1\n1000000000\nA 8 1 1000000000\n",
+          "note": "eight writers, largest value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n3 4\nT 1 1 9\n",
+          "note": "move to the same position"
+        },
+        {
+          "input": "2 1\n3 4\nT 1 2 0\n",
+          "note": "move of zero"
+        },
+        {
+          "input": "3 3\n1 2 3\nA 8 3 -1000000000\nT 3 1 -1000000000\nL 4 1 2 3 1\n",
+          "note": "writers then move"
+        },
+        {
+          "input": "2 4\n0 0\nT 1 2 5\nT 2 1 9\nT 1 2 -3\nT 2 2 4\n",
+          "note": "only moves"
+        },
+        {
+          "input": "4 5\n4 4 4 4\nA 2 1 1\nA 3 2 1\nA 4 3 1\nA 5 4 1\nL 8 1 2 3 4 4 3 2 1\n",
+          "note": "readers after many changes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n-1000000000 -1000000000 -1000000000\nL 3 1 2 3\nT 1 2 1000000000\nA 8 3 -1000000000\n",
+          "note": "every value negative"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          8,
+          "write"
+        ],
+        [
+          5,
+          5,
+          8,
+          "look"
+        ],
+        [
+          6,
+          3,
+          8,
+          "move"
+        ],
+        [
+          7,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          8,
+          2,
+          9,
+          "zero"
+        ],
+        [
+          9,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          4,
+          "write"
+        ],
+        [
+          11,
+          4,
+          5,
+          "move"
+        ],
+        [
+          12,
+          7,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          3,
+          "look"
+        ],
+        [
+          15,
+          9,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          10,
+          "zero"
+        ],
+        [
+          17,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          999,
+          20,
+          "mix"
+        ],
+        [
+          23,
+          800,
+          18,
+          "write"
+        ],
+        [
+          24,
+          1000,
+          20,
+          "look"
+        ],
+        [
+          25,
+          1000,
+          20,
+          "move"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          20,
+          "max"
+        ],
+        [
+          32,
+          1000,
+          20,
+          "min"
+        ],
+        [
+          33,
+          2,
+          20,
+          "write"
+        ],
+        [
+          34,
+          1000,
+          20,
+          "mix"
+        ],
+        [
+          35,
+          2,
+          20,
+          "move"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A plain mutex lets only one thread in. Which mutex has two ways to lock?",
+    "Readers take a `shared_lock`, writers take a `unique_lock`, on the same `shared_mutex`.",
+    "The mutex is locked inside `look`, which is `const`, so declare it `mutable`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "One plain mutex for every call is safe, but readers must then wait for each other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "A shared_mutex: look holds a shared_lock, change holds a unique_lock."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you use std::shared_mutex, and with which locks?",
+    "back": "Many readers and few writers: readers hold shared_lock together, a writer holds unique_lock alone. The mutex is mutable if a const function locks it."
+  },
+  "related": [
+    "cc-cpp-library-fine-boxes-part-totals",
+    "cc-cpp-binding-room-worker-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set ka call board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` shuruaati numbers. Phir `q` lines hain:\n\n- `L k i1 ... ik`: `k` readers ek saath dekhte hain, j-th reader position `ij` padhta hai.\n- `A k i v`: `k` writers ek saath position `i` mein `v` jodte hain.\n- `T a b v`: ek writer position `a` se `v` nikaalta hai aur baad mein position `b` par rakhta hai, ek hi change mein. Writer ke beech mein hone par ek reader board ka total maangta hai.\n\nPositions 1 se shuru hote hain.",
+      "output_format": "Har request ki ek line. `L`: `look`, padhi gayi `k` values, phir `together P`, yaani ek saath andar sabse zyada kitne readers the. `A`: `add x`, position `i` ki nayi value. `T`: `saw S now x y`, reader ne jo total dekha, phir `a` aur `b` ki values.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20`\n- `1 ≤ k ≤ 8`\n- `-10^9 ≤ v, starting number ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "Saada mutex ek hi thread ko andar aane deta hai. Kaunse mutex ko do tarah se lock kar sakte hain?",
+        "Readers `shared_lock` lete hain, writers `unique_lock`, usi ek `shared_mutex` par.",
+        "Mutex `look` ke andar lock hota hai, jo `const` hai, isliye use `mutable` declare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call ke liye ek saada mutex safe hai, par tab readers ko ek doosre ka wait karna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek shared_mutex: look shared_lock pakadta hai, change unique_lock."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do readers ek saath andar hain. Teen writers 20 mein 5-5 jodte hain. Reader move ke khatam hone ka wait karta hai, isliye total 6 + 35 + 34 = 75 hai."
+            },
+            {
+              "explanation": "Do writers 7 se 1-1 ghatate hain. Phir teen readers ek saath dekhte hain, do ek hi position par."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "std::shared_mutex kab use karte hain, aur kin locks ke saath?",
+        "back": "Bahut readers aur kam writers: readers shared_lock ek saath pakadte hain, writer unique_lock akela. Agar const function lock kare to mutex mutable hota hai."
+      }
+    }
+  }
+}
