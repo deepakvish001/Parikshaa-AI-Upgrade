@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-coaching-attempt-composite-key",
+  "version": 1,
+  "title": "Marks across repeated mock tests",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "keys",
+  "tags": {
+    "topics": [
+      "keys"
+    ],
+    "patterns": [
+      "composite-key",
+      "candidate-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A coaching centre has `Attempt(student_id, test_id, attempt_no, marks, taken_on)`. A student may take many tests and may take the same test several times; attempts at one test by one student are numbered 1, 2, 3 and so on. Many students take each test. Which is a candidate key?",
+  "options": [
+    "{student_id, test_id, attempt_no}",
+    "{student_id, test_id}",
+    "{student_id, attempt_no}",
+    "{student_id, test_id, attempt_no, marks}"
+  ],
+  "correct": 0,
+  "explanation": "A candidate key must identify each row and have no spare column.\n\n1. `{student_id, test_id}` repeats when a student takes the same test again.\n2. `{student_id, attempt_no}` repeats: attempt 1 exists for every test the student takes.\n3. `{test_id, attempt_no}` would repeat across students.\n4. `{student_id, test_id, attempt_no}` names exactly one attempt, and dropping any one column allows repeats. So it is a composite candidate key.\n\nAdding `marks` still identifies the row, but `marks` can be removed, so that set is only a superkey.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "forgot that the same test can be repeated"
+    },
+    {
+      "option": 2,
+      "mistake": "forgot that numbering restarts for each test"
+    },
+    {
+      "option": 3,
+      "mistake": "added a column that is not needed, so it is only a superkey"
+    }
+  ],
+  "time_target_sec": 70,
+  "solver": "import json\nfrom itertools import combinations\ndef subsets(a):\n    return [frozenset(c) for n in range(len(a)+1) for c in combinations(a,n)]\ndef closure(x,fds):\n    c=set(x)\n    while True:\n        add={a for l,r in fds if set(l)<=c for a in r}-c\n        if not add: return c\n        c|=add\ndef superkeys(attrs,fds):\n    return [s for s in subsets(attrs) if closure(s,fds)==set(attrs)]\ndef candidates(attrs,fds):\n    sk=superkeys(attrs,fds)\n    return [k for k in sk if not any(o<k for o in sk)]\n\na=[\"student_id\",\"test_id\",\"attempt_no\",\"marks\",\"taken_on\"]\nkeys=candidates(a,[((\"student_id\",\"test_id\",\"attempt_no\"),(\"marks\",\"taken_on\"))])\nassert len(keys)==1\nprint(json.dumps({\"answer\":\"{\"+\", \".join(x for x in a if x in keys[0])+\"}\"}))\n",
+  "revision_card": {
+    "front": "When is a composite key a candidate key?",
+    "back": "When the columns together are unique and none of them can be dropped."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Baar baar mock test ke marks",
+      "stem": "Ek coaching centre me `Attempt(student_id, test_id, attempt_no, marks, taken_on)` table hai. Ek student kai tests de sakta hai aur ek hi test kai baar bhi; ek student ke ek test ke attempts 1, 2, 3 is tarah number hote hain. Har test bahut students dete hain. Candidate key kaunsi hai?",
+      "options": [
+        "{student_id, test_id, attempt_no}",
+        "{student_id, test_id}",
+        "{student_id, attempt_no}",
+        "{student_id, test_id, attempt_no, marks}"
+      ],
+      "explanation": "Candidate key ko har row pehchaanni chahiye aur usme koi faaltu column nahi hona chahiye.\n\n1. `{student_id, test_id}` tab repeat hota hai jab student wahi test dobara deta hai.\n2. `{student_id, attempt_no}` repeat hota hai: student ke har test me attempt 1 hota hai.\n3. `{test_id, attempt_no}` alag alag students me repeat hoga.\n4. `{student_id, test_id, attempt_no}` theek ek attempt batata hai, aur koi bhi column hatao to repeat ho sakta hai. Isliye yeh composite candidate key hai.\n\n`marks` jodne par bhi row pehchaani jaati hai, par `marks` hataya ja sakta hai, to woh set sirf superkey hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "bhool gaye ki wahi test dobara diya ja sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "bhool gaye ki har test me numbering dobara shuru hoti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "bekaar column joda, isliye yeh sirf superkey hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Composite key candidate key kab hoti hai?",
+        "back": "Jab columns milkar unique hon aur koi bhi hataya na ja sake."
+      }
+    }
+  }
+}

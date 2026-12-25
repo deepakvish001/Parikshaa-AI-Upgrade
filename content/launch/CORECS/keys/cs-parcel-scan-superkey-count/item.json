@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-parcel-scan-superkey-count",
+  "version": 1,
+  "title": "Superkeys of a parcel scan table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "keys",
+  "tags": {
+    "topics": [
+      "keys"
+    ],
+    "patterns": [
+      "superkey-count",
+      "functional-dependencies"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A courier table `R(P, Q, S, T, U)` has only one non-trivial dependency given: `PQ → STU` (all others follow from it). How many superkeys does `R` have?",
+  "options": [
+    "1",
+    "3",
+    "8",
+    "32"
+  ],
+  "correct": 2,
+  "explanation": "Find the candidate key, then count its supersets.\n\n1. `P` and `Q` appear on no right side, so every key needs both.\n2. The closure of `PQ` is `PQSTU`, all attributes. So `PQ` is the only candidate key.\n3. A superkey is any set that contains `PQ`. Each of `S`, `T`, `U` is in or out: 2 × 2 × 2 = 8 sets.\n\nThe answer \"1\" counts only the minimal key, `PQ` itself. The answer \"3\" counts the spare attributes, not the ways to choose them. The answer \"32\" counts all subsets, including ones like `ST` that determine nothing more.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "counted only the candidate key"
+    },
+    {
+      "option": 1,
+      "mistake": "counted the three other attributes instead of their subsets"
+    },
+    {
+      "option": 3,
+      "mistake": "counted every subset of the five attributes"
+    }
+  ],
+  "time_target_sec": 80,
+  "solver": "import json\nfrom itertools import combinations\ndef subsets(a):\n    return [frozenset(c) for n in range(len(a)+1) for c in combinations(a,n)]\ndef closure(x,fds):\n    c=set(x)\n    while True:\n        add={a for l,r in fds if set(l)<=c for a in r}-c\n        if not add: return c\n        c|=add\ndef superkeys(attrs,fds):\n    return [s for s in subsets(attrs) if closure(s,fds)==set(attrs)]\ndef candidates(attrs,fds):\n    sk=superkeys(attrs,fds)\n    return [k for k in sk if not any(o<k for o in sk)]\n\nprint(json.dumps({\"answer\":str(len(superkeys(\"PQSTU\",[(\"PQ\",\"STU\")])))}))\n",
+  "revision_card": {
+    "front": "Superkeys from one candidate key of k columns among n?",
+    "back": "2^(n-k)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel scan table ki superkeys",
+      "stem": "Courier ki table `R(P, Q, S, T, U)` me sirf ek non-trivial dependency di gayi hai: `PQ → STU` (baaki sab isi se nikalti hain). `R` ki kitni superkeys hain?",
+      "options": [
+        "1",
+        "3",
+        "8",
+        "32"
+      ],
+      "explanation": "Pehle candidate key nikalo, phir uske supersets gino.\n\n1. `P` aur `Q` kisi right side par nahi hain, isliye har key me dono chahiye.\n2. `PQ` ka closure `PQSTU` hai, yaani saare attributes. To `PQ` akeli candidate key hai.\n3. Superkey har woh set hai jisme `PQ` ho. `S`, `T`, `U` me se har ek ya to andar ya bahar: 2 × 2 × 2 = 8 sets.\n\n\"1\" sirf minimal key, yaani `PQ`, ko ginta hai. \"3\" bache attributes ginta hai, unhe chunne ke tareeke nahi. \"32\" saare subsets ginta hai, `ST` jaise bhi jo aur kuch determine nahi karte.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf candidate key gini"
+        },
+        {
+          "option": 1,
+          "mistake": "teen baaki attributes gine, unke subsets nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "paanchon attributes ke saare subsets gin liye"
+        }
+      ],
+      "revision_card": {
+        "front": "n me se k columns ki ek hi candidate key ho to superkeys?",
+        "back": "2^(n-k)."
+      }
+    }
+  }
+}
