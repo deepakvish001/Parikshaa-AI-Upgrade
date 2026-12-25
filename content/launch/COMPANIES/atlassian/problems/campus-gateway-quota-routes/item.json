@@ -1,0 +1,620 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "campus-gateway-quota-routes",
+  "version": 1,
+  "title": "The college app gateway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "trie",
+      "design",
+      "queue"
+    ],
+    "patterns": [
+      "trie-backtracking",
+      "sliding-window-log"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a college app gateway whose full routes pass the request to the next match; wildcard routing and window limits are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `w` and `q`. Each of the next `q` lines is one command. A pattern or a path starts with `/` and its words are separated by `/`. The times of the `CALL` lines never decrease.",
+  "output_format": "Print the answer of each command on its own line.",
+  "constraints": "- `1 ≤ w ≤ 10^9`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ limit ≤ 10^9`\n- `0 ≤ t ≤ 10^9`, not decreasing\n- a path or pattern has 1 to 6 words\n- words and service names are 1 to 4 lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "pattern",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints exactly one line.",
+    "ties": "Two different patterns that match one path always differ somewhere, so the word, then `*`, then `**` rule picks one."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-the-best-route.py"
+      },
+      "expect": "WA",
+      "why": "Picks the best matching route and answers ERR limit when it is full, instead of trying the next match."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-one-second-long.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the request made exactly w seconds ago inside the window."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-way-back.py"
+      },
+      "expect": "WA",
+      "why": "Follows the exact word whenever it exists and never comes back to try the star when that branch fails."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replace-keeps-the-count.py"
+      },
+      "expect": "WA",
+      "why": "A replaced route keeps the times of the old one, so it looks full too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scans-every-route.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every route for every request, which is far too slow with thousands of routes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 6\nADD /mess/menu food 1\nADD /mess/* help 1\nCALL 0 /mess/menu\nCALL 1 /mess/menu\nCALL 2 /mess/menu\nCALL 10 /mess/menu\n",
+          "expected": "ADDED\nADDED\nfood\nhelp\nERR limit\nfood\n",
+          "explanation": "At time 1 the exact route is full, so `*` takes it. At 2 both are full. At 10 the request made at time 0 is no longer greater than 10 - 10, so `food` has room."
+        },
+        {
+          "input": "5 6\nADD /lib/** docs 9\nADD /lib/*/pdf file 9\nCALL 1 /lib/a/pdf\nCALL 1 /lib\nDEL /lib/*\nADD /lib/** book 9\n",
+          "expected": "ADDED\nADDED\nfile\nERR no_route\nERR not_found\nREPLACED\n",
+          "explanation": "`*` beats `**` at the second word. `/lib` has no word left for `**`. The pattern `/lib/*` was never added."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nCALL 0 /a\n",
+          "note": "one request with no routes"
+        },
+        {
+          "input": "1 1\nDEL /a/**\n",
+          "note": "delete from an empty gateway"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nADD /a x 0\nCALL 0 /a\n",
+          "note": "a closed route with limit zero"
+        },
+        {
+          "input": "1000000000 4\nADD /a/b/c/d/e/f deep 1000000000\nCALL 1000000000 /a/b/c/d/e/f\nADD /** all 1\nCALL 1000000000 /a/b/c/d/e/f\n",
+          "note": "six words, largest times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 4\nADD /a/b/c one 5\nADD /a/*/d two 5\nCALL 1 /a/b/d\nCALL 2 /a/b/c\n",
+          "note": "the exact word leads nowhere, the star must be tried"
+        },
+        {
+          "input": "3 4\nADD /x s 1\nCALL 5 /x\nCALL 7 /x\nCALL 8 /x\n",
+          "note": "exactly w seconds later there is room again"
+        },
+        {
+          "input": "100 5\nADD /x old 1\nCALL 1 /x\nADD /x new 1\nCALL 2 /x\nCALL 3 /x\n",
+          "note": "replace starts the count again"
+        },
+        {
+          "input": "100 6\nADD /a/** one 1\nADD /*/b/c two 1\nCALL 1 /a/b/c\nCALL 1 /a/b/c\nCALL 1 /a/b/c\nCALL 1 /z/b/c\n",
+          "note": "the earlier word decides, not the number of exact words"
+        },
+        {
+          "input": "100 8\nADD /a x 1\nADD /a/** y 1\nDEL /a\nCALL 1 /a\nCALL 1 /a/a\nADD /a x 1\nCALL 2 /a\nDEL /a/**\n",
+          "note": "delete and add again, and a tail beside an exact route"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 8\nADD /a s 1\nADD /a s 1\nCALL 0 /a\nCALL 0 /a\nCALL 0 /b\nDEL /b\nDEL /a\nCALL 1 /a\n",
+          "note": "every kind of answer in one run"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small"
+        ],
+        [
+          2,
+          12,
+          "small"
+        ],
+        [
+          3,
+          16,
+          "tight"
+        ],
+        [
+          4,
+          20,
+          "churn"
+        ],
+        [
+          5,
+          25,
+          "deep"
+        ],
+        [
+          6,
+          30,
+          "small"
+        ],
+        [
+          7,
+          35,
+          "tight"
+        ],
+        [
+          8,
+          40,
+          "churn"
+        ],
+        [
+          9,
+          45,
+          "deep"
+        ],
+        [
+          10,
+          50,
+          "small"
+        ],
+        [
+          11,
+          60,
+          "tight"
+        ],
+        [
+          12,
+          70,
+          "churn"
+        ],
+        [
+          13,
+          80,
+          "deep"
+        ],
+        [
+          14,
+          10,
+          "tight"
+        ],
+        [
+          15,
+          90,
+          "small"
+        ],
+        [
+          16,
+          100,
+          "tight"
+        ],
+        [
+          17,
+          120,
+          "churn"
+        ],
+        [
+          18,
+          150,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "small"
+        ],
+        [
+          22,
+          20000,
+          "churn"
+        ],
+        [
+          23,
+          20000,
+          "deep"
+        ],
+        [
+          24,
+          20000,
+          "full"
+        ],
+        [
+          25,
+          20000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "many"
+        ],
+        [
+          32,
+          19999,
+          "many"
+        ],
+        [
+          33,
+          18000,
+          "many"
+        ],
+        [
+          34,
+          20000,
+          "many"
+        ],
+        [
+          35,
+          20000,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Store the patterns word by word in a tree, so a path only visits patterns that can match it.",
+    "At each node try the exact word, then `*`, then `**`; if a branch gives no route with room, come back and try the next.",
+    "Keep in every route a queue of accepted times; drop times `<= t - w` from the front and compare the length with `limit`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep all routes in a list; for every request find all matches, sort them by the priority rule and take the first with room."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · 2^d) for paths of d words",
+      "space": "O(q · d)",
+      "summary": "A trie of words, searched in the order word, `*`, `**`, meets the routes from best to worst. Each route keeps a queue of accepted times."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "campus-gateway-quota-routes-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The exact route takes one request, then it is full and the star route takes the next one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "path",
+          "words",
+          "answer"
+        ],
+        "steps": {
+          "call": {
+            "caption": "The request {path} at time {t} gets {answer}.",
+            "focus": {
+              "layer": "words",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "A full route was skipped and the next matching one took the request."
+        },
+        "view": [
+          {
+            "id": "words",
+            "layer": "array",
+            "label": "words of the request path",
+            "value": "words"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Routes have wildcards and a request limit. A full route: what happens?",
+    "back": "Search the word trie in the order word, `*`, `**` with backtracking; take the first route with room. Each route keeps a queue of accepted times."
+  },
+  "related": [
+    "bus-display-letters-before-suggestion",
+    "carrom-turn-queue",
+    "office-title-longest-rank-ladder",
+    "mess-line-about-turn"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "College app ka gateway",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `w` aur `q`. Agli har `q` lines me ek command hai. Pattern ya path `/` se shuru hota hai aur uske words `/` se alag hote hain. `CALL` lines ke times kabhi kam nahi hote.",
+      "output_format": "Har command ka jawab alag line me print karo.",
+      "constraints": "- `1 ≤ w ≤ 10^9`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ limit ≤ 10^9`\n- `0 ≤ t ≤ 10^9`, kabhi kam nahi hota\n- path ya pattern me 1 se 6 words\n- words aur service names 1 se 4 lowercase letters ke",
+      "statement_rules": {
+        "output_when_empty": "Har command theek ek line print karta hai.",
+        "ties": "Ek path se match karne wale do alag patterns kahin na kahin alag hote hain, to word, phir `*`, phir `**` wala rule ek chun leta hai."
+      },
+      "hints": [
+        "Patterns ko word-word ek tree me rakho, taaki path sirf un patterns par jaaye jo match ho sakte hain.",
+        "Har node par pehle exact word, phir `*`, phir `**` try karo; kisi branch me jagah wala route na mile to wapas aakar agla try karo.",
+        "Har route me accepted times ki queue rakho; aage se `<= t - w` wale hatao aur length ko `limit` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare routes ek list me rakho; har request par saare matches nikaalo, priority se sort karo aur jagah wala pehla lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Words ka trie, jise word, `*`, `**` ke order me dhoondte hain, routes ko best se worst deta hai. Har route accepted times ki queue rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Time 1 par exact route full hai, to `*` leta hai. Time 2 par dono full. Time 10 par time 0 wali request 10 - 10 se badi nahi, to `food` me jagah hai."
+            },
+            {
+              "explanation": "Doosre word par `*` `**` se jeetta hai. `/lib` me `**` ke liye koi word nahi bacha. Pattern `/lib/*` kabhi add hi nahi hua."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "campus-gateway-quota-routes-run",
+          "alt": "Pehla sample. Exact route ek request leta hai, phir full ho jaata hai aur agli star route leta hai.",
+          "data": {
+            "steps": {
+              "call": {
+                "caption": "Time {t} ki request {path} ko {answer} mila."
+              }
+            },
+            "end": {
+              "caption": "Full route chhoda gaya aur agle matching route ne request li."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Routes me wildcards aur request limit hai. Route full ho to kya hoga?",
+        "back": "Words ke trie me word, `*`, `**` ke order me backtracking se dhoondo; jagah wala pehla route lo. Har route accepted times ki queue rakhta hai."
+      }
+    }
+  }
+}
