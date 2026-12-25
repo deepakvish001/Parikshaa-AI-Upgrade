@@ -1,0 +1,811 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "forwarded-calls-meeting-on-one-phone",
+  "version": 1,
+  "title": "Calls ringing on the same phone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "trees"
+    ],
+    "patterns": [
+      "functional-graph",
+      "cycle-phase",
+      "offline-ancestor",
+      "depth-buckets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of call forwarding in a phone company, with our own tests; functional graphs are a classic idea, here asked backwards, counting every start that lands where one call lands.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `f_1, ..., f_n`. Each of the next `q` lines has two integers `u t`.",
+  "output_format": "Print `q` lines: the answer of each question.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ f_i ≤ n`\n- `1 ≤ u ≤ n`\n- `0 ≤ t ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "t",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every answer is at least 1, because the call itself is counted.",
+    "ties": "At second 0 every phone holds exactly one call, so the answer is 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-calls-not-there-yet.py"
+      },
+      "expect": "WA",
+      "why": "On a cycle it counts every phone of the same phase, even those so deep that their calls have not arrived at second t."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-level-of-the-forest.py"
+      },
+      "expect": "WA",
+      "why": "While call u is still on a tree it counts every phone of the same depth, not only those below the phone where the call is."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-phases-of-all-cycles-mixed.py"
+      },
+      "expect": "WA",
+      "why": "Groups calls by phase alone, so calls that ended on different cycles are counted together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-move-every-call.py"
+      },
+      "expect": "TLE",
+      "why": "Moves all n calls again for every question, about q times n times 60 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n2 3 1 1 4 4\n5 1\n4 1\n5 4\n",
+          "expected": "2\n2\n3\n",
+          "explanation": "Phones 1, 2, 3 form a cycle, 4 forwards to 1, and 5 and 6 forward to 4. After 1 second calls 5 and 6 are on phone 4. After 1 second call 4 is on phone 1 with call 3. After 4 seconds call 5 is on phone 3 with calls 2 and 6."
+        },
+        {
+          "input": "3 3\n2 1 2\n3 0\n3 1\n2 1000000000000000000\n",
+          "expected": "1\n2\n1\n",
+          "explanation": "At second 0 every call is alone. After 1 second calls 1 and 3 are both on phone 2. After an even number of seconds call 2 is back on phone 2 alone, because calls 1 and 3 are on phone 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1\n1 0\n1 1000000000000000000\n",
+          "note": "one phone"
+        },
+        {
+          "input": "2 3\n2 1\n1 0\n1 1\n2 1000000000000000000\n",
+          "note": "two phones that swap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 1 1 1\n2 0\n2 1\n4 1000000000000000000\n",
+          "note": "everything flows into one phone"
+        },
+        {
+          "input": "5 5\n1 1 2 3 4\n5 1\n5 3\n5 4\n3 2\n1 4\n",
+          "note": "one long line into a self loop"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 4\n1 1 1 2 2 3 3\n4 1\n4 2\n6 1\n6 0\n",
+          "note": "a call that is still on its branch"
+        },
+        {
+          "input": "7 6\n2 1 1 5 4 4 6\n3 1\n3 2\n7 1\n7 2\n6 1000000000000000000\n1 1000000000000000000\n",
+          "note": "two separate cycles with tails"
+        },
+        {
+          "input": "8 5\n2 1 1 3 4 5 6 7\n1 1\n1 2\n2 3\n8 3\n1 1000000000000000000\n",
+          "note": "deep tails that have not arrived yet"
+        },
+        {
+          "input": "5 3\n1 2 3 4 5\n1 0\n2 7\n5 1000000000000000000\n",
+          "note": "only self loops"
+        },
+        {
+          "input": "5 4\n2 3 1 3 4\n5 4294967296\n5 4294967297\n1 8589934592\n4 2147483648\n",
+          "note": "times above 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n2 3 1\n1 5\n2 1000000000000000000\n3 0\n",
+          "note": "every answer is one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "random",
+          "all"
+        ],
+        [
+          2,
+          3,
+          8,
+          "random",
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          10,
+          "random",
+          "all"
+        ],
+        [
+          4,
+          7,
+          15,
+          "random",
+          "mid"
+        ],
+        [
+          5,
+          9,
+          20,
+          "random",
+          "all"
+        ],
+        [
+          6,
+          12,
+          20,
+          "ring",
+          "all"
+        ],
+        [
+          7,
+          8,
+          20,
+          "path",
+          "mid"
+        ],
+        [
+          8,
+          15,
+          30,
+          "path",
+          "all"
+        ],
+        [
+          9,
+          10,
+          20,
+          "star",
+          "all"
+        ],
+        [
+          10,
+          15,
+          30,
+          "binary",
+          "all"
+        ],
+        [
+          11,
+          20,
+          40,
+          "binary",
+          "tiny"
+        ],
+        [
+          12,
+          31,
+          40,
+          "binary",
+          "mid"
+        ],
+        [
+          13,
+          15,
+          30,
+          "deep",
+          "all"
+        ],
+        [
+          14,
+          25,
+          40,
+          "deep",
+          "mid"
+        ],
+        [
+          15,
+          40,
+          50,
+          "deep",
+          "tiny"
+        ],
+        [
+          16,
+          12,
+          30,
+          "tails",
+          "all"
+        ],
+        [
+          17,
+          20,
+          40,
+          "tails",
+          "mid"
+        ],
+        [
+          18,
+          40,
+          50,
+          "tails",
+          "all"
+        ],
+        [
+          19,
+          60,
+          60,
+          "tails",
+          "huge"
+        ],
+        [
+          20,
+          10,
+          30,
+          "small",
+          "all"
+        ],
+        [
+          21,
+          25,
+          40,
+          "small",
+          "tiny"
+        ],
+        [
+          22,
+          50,
+          60,
+          "small",
+          "all"
+        ],
+        [
+          23,
+          60,
+          60,
+          "small",
+          "mid"
+        ],
+        [
+          24,
+          12,
+          30,
+          "legs",
+          "all"
+        ],
+        [
+          25,
+          25,
+          40,
+          "legs",
+          "mid"
+        ],
+        [
+          26,
+          45,
+          60,
+          "legs",
+          "huge"
+        ],
+        [
+          27,
+          20,
+          40,
+          "broom",
+          "all"
+        ],
+        [
+          28,
+          30,
+          40,
+          "broom",
+          "tiny"
+        ],
+        [
+          29,
+          80,
+          60,
+          "random",
+          "tiny"
+        ],
+        [
+          30,
+          64,
+          60,
+          "legs",
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          20000,
+          "random",
+          "all"
+        ],
+        [
+          42,
+          50000,
+          20000,
+          "random",
+          "tiny"
+        ],
+        [
+          43,
+          50000,
+          20000,
+          "tails",
+          "all"
+        ],
+        [
+          44,
+          50000,
+          20000,
+          "small",
+          "all"
+        ],
+        [
+          45,
+          50000,
+          20000,
+          "binary",
+          "mid"
+        ],
+        [
+          46,
+          50000,
+          20000,
+          "deep",
+          "all"
+        ],
+        [
+          47,
+          50000,
+          20000,
+          "legs",
+          "all"
+        ],
+        [
+          48,
+          40000,
+          20000,
+          "broom",
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          20000,
+          "path",
+          "mid"
+        ],
+        [
+          52,
+          50000,
+          20000,
+          "ring",
+          "huge"
+        ],
+        [
+          53,
+          50000,
+          20000,
+          "star",
+          "tiny"
+        ],
+        [
+          54,
+          50000,
+          20000,
+          "legs",
+          "mid"
+        ],
+        [
+          55,
+          50000,
+          20000,
+          "broom",
+          "huge"
+        ],
+        [
+          56,
+          50000,
+          20000,
+          "binary",
+          "tiny"
+        ],
+        [
+          57,
+          50000,
+          20000,
+          "tails",
+          "huge"
+        ],
+        [
+          58,
+          50000,
+          20000,
+          "small",
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each phone has one way out, so the picture is a few cycles with trees hanging into them. Two calls that once share a phone stay together for ever.",
+    "If call `u` is still on a tree at second `t`, on phone `v`, then only calls that started `t` steps below `v` are there. They all have the same depth as `u`.",
+    "If call `u` has reached its cycle, call `x` is with it when `depth[x] ≤ t` and `(position of x's entry point - depth[x])` modulo the cycle length is the same as for `u`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · log t)",
+      "space": "O(n)",
+      "summary": "For every question, move all n calls forward t seconds by doubling the jump again and again, then count the calls on the phone of call u."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n + q)",
+      "summary": "Peel off the tree phones, walk each tree from its cycle to get depths and subtree ranges, and keep sorted lists: tin values by depth, and depths by cycle phase. Every answer is then a binary search."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "forwarded-calls-meeting-on-one-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each phone gets its depth and its phase group, then each question is answered with a count inside one sorted list.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "d",
+          "key",
+          "u",
+          "t",
+          "count"
+        ],
+        "steps": {
+          "visit": {
+            "caption": "Phone {x} has depth {d}. It gets phase group {key[x]}.",
+            "focus": {
+              "layer": "array1",
+              "at": "x - 1"
+            }
+          },
+          "answer": {
+            "caption": "Call from phone {u} at second {t}: {count} call(s) share its phone.",
+            "focus": {
+              "layer": "array1",
+              "at": "u - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "phase group of phones 1, 2, 3, ...",
+            "value": "key[1:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "d",
+              "u",
+              "t",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node has one next node. How do you count all starts that are at the same node as start u after t steps?",
+    "back": "Before the cycle: nodes at depth[u] inside the subtree of u's t-th ancestor. After it: same component, same (entry position - depth) mod length, depth ≤ t."
+  },
+  "related": [
+    "two-corridor-runs-before-the-bell",
+    "shutters-that-leave-one-way-out",
+    "rooms-busier-than-their-neighbours",
+    "trolley-visits-listed-stations-any-end"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi phone par baj rahi calls",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `f_1, ..., f_n` hain. Agli `q` lines me se har line me do integers `u t` hain.",
+      "output_format": "`q` lines print karo: har sawaal ka jawab.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ f_i ≤ n`\n- `1 ≤ u ≤ n`\n- `0 ≤ t ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Har jawab kam se kam 1 hai, kyunki call khud bhi gini jaati hai.",
+        "ties": "Second 0 par har phone par theek ek call hai, isliye jawab 1 hai."
+      },
+      "hints": [
+        "Har phone se ek hi raasta hai, to picture kuch cycles hain jinme trees latke hain. Jo do calls ek baar ek phone par aa jaayein wo hamesha saath rehti hain.",
+        "Agar second `t` par call `u` abhi tree par phone `v` par hai, to wahan sirf wahi calls hain jo `v` se `t` steps neeche shuru hui. Un sab ki depth `u` jitni hai.",
+        "Agar call `u` apni cycle par pahunch chuki hai, to call `x` uske saath tab hai jab `depth[x] ≤ t` ho aur `(position of x's entry point - depth[x])` cycle length se modulo `u` jaisa ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal me jump ko baar-baar double karke saari n calls ko t second aage le jao, phir call u wale phone ki calls gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tree wale phones alag karo, har tree ko cycle se chalkar depth aur subtree range nikaalo, aur sorted lists rakho: depth ke hisaab se tin values, aur cycle phase ke hisaab se depths. Har jawab phir ek binary search hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Phones 1, 2, 3 ek cycle banate hain, 4 phone 1 par forward karta hai, aur 5 aur 6 phone 4 par. 1 second baad calls 5 aur 6 phone 4 par hain. 1 second baad call 4 phone 1 par call 3 ke saath hai. 4 second baad call 5 phone 3 par calls 2 aur 6 ke saath hai."
+            },
+            {
+              "explanation": "Second 0 par har call akeli hai. 1 second baad calls 1 aur 3 dono phone 2 par hain. Even seconds ke baad call 2 phone 2 par akeli hai, kyunki calls 1 aur 3 phone 1 par hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "forwarded-calls-meeting-on-one-run",
+          "alt": "Pehla sample. Har phone ko depth aur phase group milta hai, phir har sawaal ek sorted list me ginti se hal hota hai.",
+          "data": {
+            "steps": {
+              "visit": {
+                "caption": "Phone {x} ki depth {d} hai. Use phase group {key[x]} milta hai."
+              },
+              "answer": {
+                "caption": "Phone {u} wali call, second {t}: uske phone par {count} call(s) hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node ka ek next node hai. t steps baad start u wale node par kitne starts hain, kaise ginoge?",
+        "back": "Cycle se pehle: u ke t-th ancestor ke subtree me depth[u] wale nodes. Uske baad: same component, same (entry position - depth) mod length, depth ≤ t."
+      }
+    }
+  }
+}
