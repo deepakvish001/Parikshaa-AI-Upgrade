@@ -1,0 +1,490 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-emergency-room-queue-order",
+  "version": 1,
+  "title": "Emergency room order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "sorting",
+      "tuples"
+    ],
+    "patterns": [
+      "sort-with-key",
+      "multiple-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of sorting records by several keys in mixed directions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Lists, tuples, dicts and sets",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each with `name severity age arrival`. Names are made of small letters and are all different.",
+  "output_format": "Line 1: the names in the doctor's order, separated by spaces. Line 2: the names of your input list after the call, which must be the registration order.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ severity ≤ 5`\n- `0 ≤ age ≤ 110`\n- `0 ≤ arrival ≤ 1440`\n- names have 1 to 8 letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "severity",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 0,
+      "max": 110
+    },
+    {
+      "name": "arrival",
+      "type": "int",
+      "min": 0,
+      "max": 1440
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one patient.",
+    "ties": "Equal severity, age group and arrival are settled by the name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reverses-everything.py"
+      },
+      "expect": "WA",
+      "why": "`reverse=True` also reverses the arrival and name rules."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-input.py"
+      },
+      "expect": "WA",
+      "why": "`list.sort` changes the list it was given, so the registration order is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-older-first.py"
+      },
+      "expect": "WA",
+      "why": "Uses the exact age as a key, but only the group of 60 or more matters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-picks-best-again-and-again.py"
+      },
+      "expect": "TLE",
+      "why": "Takes the best remaining patient with `min` and removes it, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nravi 2 40 5\nmeena 4 30 9\ngopal 2 65 8\n",
+          "expected": "meena gopal ravi\nravi meena gopal\n",
+          "explanation": "Meena has the highest severity. Gopal and Ravi have equal severity, and Gopal is over 60, so he goes first although he came later."
+        },
+        {
+          "input": "3\nzoya 3 70 10\namit 3 90 10\nbina 3 20 1\n",
+          "expected": "amit zoya bina\nzoya amit bina\n",
+          "explanation": "Amit and Zoya are both seniors with the same arrival, so the name decides. Bina is not a senior and goes last."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na 1 0 0\n",
+          "note": "one patient"
+        },
+        {
+          "input": "2\nb 1 5 5\na 1 5 5\n",
+          "note": "two equal except the name"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\np 2 59 0\nq 2 60 1440\n",
+          "note": "59 against 60"
+        },
+        {
+          "input": "2\np 1 110 0\nq 5 0 1440\n",
+          "note": "severity beats age and time"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\np 3 100 20\nq 3 61 10\n",
+          "note": "older but later, both seniors"
+        },
+        {
+          "input": "2\np 3 50 20\nq 3 5 10\n",
+          "note": "both young, age is ignored"
+        },
+        {
+          "input": "3\nanil 4 30 7\nan 4 30 7\nani 4 30 7\n",
+          "note": "names that are prefixes"
+        },
+        {
+          "input": "3\nc 5 70 1\nb 4 20 2\na 3 20 3\n",
+          "note": "already in the right order"
+        },
+        {
+          "input": "4\na 1 20 4\nb 2 20 3\nc 2 60 9\nd 5 20 100\n",
+          "note": "fully reversed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ndev 2 25 0\ncat 2 25 0\nbat 2 25 0\nant 2 25 0\n",
+          "note": "the same arrival for everybody"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "few"
+        ],
+        [
+          2,
+          3,
+          "few"
+        ],
+        [
+          3,
+          4,
+          "few"
+        ],
+        [
+          4,
+          5,
+          "edgeage"
+        ],
+        [
+          5,
+          6,
+          "edgeage"
+        ],
+        [
+          6,
+          7,
+          "edgeage"
+        ],
+        [
+          7,
+          8,
+          "onesev"
+        ],
+        [
+          8,
+          8,
+          "names"
+        ],
+        [
+          9,
+          8,
+          "time"
+        ],
+        [
+          10,
+          9,
+          "sorted"
+        ],
+        [
+          11,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          "few"
+        ],
+        [
+          14,
+          12,
+          "edgeage"
+        ],
+        [
+          15,
+          6,
+          "onesev"
+        ],
+        [
+          16,
+          7,
+          "names"
+        ],
+        [
+          17,
+          5,
+          "time"
+        ],
+        [
+          18,
+          1,
+          "mix"
+        ],
+        [
+          19,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "few"
+        ],
+        [
+          23,
+          20000,
+          "edgeage"
+        ],
+        [
+          24,
+          19999,
+          "onesev"
+        ],
+        [
+          25,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "names"
+        ],
+        [
+          32,
+          20000,
+          "time"
+        ],
+        [
+          33,
+          20000,
+          "sorted"
+        ],
+        [
+          34,
+          20000,
+          "mix"
+        ],
+        [
+          35,
+          20000,
+          "onesev"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Python compares tuples from left to right, so one key can carry all four rules.",
+    "`reverse=True` would turn every rule around. Change the sign of only the part that goes downwards.",
+    "Sort with a key of `(-severity, age < 60, arrival, name)` and use `sorted`, which makes a new list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Insert each patient into an answer list in front of the first one that must come after them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "One call of `sorted` with a tuple key; the descending part is negated and the age rule becomes a boolean."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you sort by one key downwards and others upwards?",
+    "back": "Return a tuple from `key` and negate the numeric part that goes down. `sorted` returns a new list, `list.sort` changes the list itself."
+  },
+  "related": [
+    "py-two-medicine-racks",
+    "py-scene-board-header-clicks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Emergency room ka order",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein `name severity age arrival`. Names small letters ke hain aur sab alag hain.",
+      "output_format": "Line 1: doctor ke order mein names, spaces se alag. Line 2: call ke baad tumhari input list ke names, jo registration order hona chahiye.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ severity ≤ 5`\n- `0 ≤ age ≤ 110`\n- `0 ≤ arrival ≤ 1440`\n- names have 1 to 8 letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patient hai.",
+        "ties": "Barabar severity, age group aur arrival ka faisla naam se hota hai."
+      },
+      "hints": [
+        "Python tuples ko left se right compare karta hai, isliye ek key chaaron rules rakh sakti hai.",
+        "`reverse=True` har rule ulta kar dega. Sirf neeche jaane wale hisse ka sign badlo.",
+        "Key `(-severity, age < 60, arrival, name)` se sort karo aur `sorted` use karo, jo nayi list banata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har patient ko answer list mein us pehle patient ke aage daalo jo uske baad aana chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tuple key ke saath ek `sorted` call; descending hissa negate hota hai aur age rule boolean ban jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meena ki severity sabse zyada hai. Gopal aur Ravi ki severity barabar hai, aur Gopal 60 se upar hai, isliye baad mein aane par bhi wo pehle jaata hai."
+            },
+            {
+              "explanation": "Amit aur Zoya dono senior hain aur arrival same hai, isliye naam faisla karta hai. Bina senior nahi hai to aakhir mein."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek key neeche ki taraf aur baaki upar ki taraf kaise sort karte ho?",
+        "back": "`key` se tuple return karo aur neeche jaane wale number ko negate karo. `sorted` nayi list deta hai, `list.sort` usi list ko badalta hai."
+      }
+    }
+  }
+}

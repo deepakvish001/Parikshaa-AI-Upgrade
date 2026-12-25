@@ -1,0 +1,467 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-call-sheet-three-copies",
+  "version": 1,
+  "title": "Three kinds of call sheet copy",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "lists",
+      "references"
+    ],
+    "patterns": [
+      "aliasing",
+      "shallow-copy",
+      "deep-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of alias, shallow copy and deep copy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Lists, tuples, dicts and sets",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `kind` and `q`. Then `n` rows follow: each starts with its length `k`, then `k` numbers. Then `q` edits follow, each starting with `orig` or `copy` (the sheet to change), then one of:\n\n- `set i j v`: number `j` of row `i` becomes `v`\n- `add i v`: `v` is appended to row `i`\n- `row v`: a new row `[v]` is appended to the sheet\n- `swap i v`: row `i` is replaced by a new row `[v]`\n\nRows and numbers are counted from 1. An edit whose row or number does not exist in that sheet does nothing.",
+  "output_format": "Line 1: `yes` or `no`, whether the copy is the original object. Line 2: the number of shared rows. Line 3: the original, line 4: the copy. A sheet is printed as its rows, each in square brackets with commas, one after another, for example `[1,2][][5]`.",
+  "constraints": "- `1 ≤ n ≤ 50`\n- `0 ≤ k ≤ 20`\n- `0 ≤ q ≤ 200`\n- `-1000 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty row prints as `[]`. With no edits the sheets are printed as they are."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-is-only-shallow.py"
+      },
+      "expect": "WA",
+      "why": "`list(sheet)` copies the outer list only, so the rows of a full copy are still shared."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-outer-is-alias.py"
+      },
+      "expect": "WA",
+      "why": "Returns the sheet itself for \"outer\", so new rows appear in the original too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-outer-copies-rows.py"
+      },
+      "expect": "WA",
+      "why": "Copies every row for \"outer\", so a change inside a row no longer shows in both."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 outer 2\n2 1 2\n1 7\ncopy set 1 2 9\ncopy row 4\n",
+          "expected": "no\n2\n[1,9][7]\n[1,9][7][4]\n",
+          "explanation": "The outer list is new but both rows are shared. Writing 9 inside row 1 shows in both sheets; the new row appears only in the copy."
+        },
+        {
+          "input": "2 full 2\n2 1 2\n1 7\ncopy set 1 2 9\norig add 2 3\n",
+          "expected": "no\n0\n[1,2][7,3]\n[1,9][7]\n",
+          "explanation": "Nothing is shared, so each edit stays in the sheet it was made in."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 same 0\n0\n",
+          "note": "one empty row, same, no edits"
+        },
+        {
+          "input": "1 full 1\n0\ncopy add 1 5\n",
+          "note": "one empty row, full, one append"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 outer 2\n1 1\n1 2\n2 3 4\norig set 3 2 -1000\ncopy set 3 1 1000\n",
+          "note": "the last row and last number"
+        },
+        {
+          "input": "2 full 4\n1 1\n0\ncopy set 3 1 5\norig set 2 1 5\ncopy add 3 5\norig swap 3 5\n",
+          "note": "edits that point outside the sheet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 same 4\n1 1\n1 2\ncopy row 3\norig set 3 1 8\ncopy swap 1 6\norig add 2 4\n",
+          "note": "same: every kind of edit"
+        },
+        {
+          "input": "2 outer 3\n2 1 2\n2 3 4\ncopy swap 1 5\norig set 1 1 9\ncopy set 1 1 6\n",
+          "note": "outer: swap then edit the new row"
+        },
+        {
+          "input": "1 outer 2\n1 1\norig swap 1 2\ncopy add 1 3\n",
+          "note": "outer: original swaps a row, copy keeps the old one"
+        },
+        {
+          "input": "2 full 3\n1 1\n1 2\norig set 1 1 9\norig row 9\norig add 2 9\n",
+          "note": "full: original changes only"
+        },
+        {
+          "input": "1 outer 4\n1 1\norig row 2\ncopy row 3\ncopy set 2 1 7\norig add 1 4\n",
+          "note": "outer: a row added later is not shared"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 outer 0\n0\n0\n0\n",
+          "note": "all rows empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "same",
+          "small"
+        ],
+        [
+          2,
+          2,
+          5,
+          "outer",
+          "small"
+        ],
+        [
+          3,
+          2,
+          6,
+          "full",
+          "small"
+        ],
+        [
+          4,
+          3,
+          8,
+          "outer",
+          "small"
+        ],
+        [
+          5,
+          3,
+          8,
+          "full",
+          "small"
+        ],
+        [
+          6,
+          4,
+          10,
+          "same",
+          "small"
+        ],
+        [
+          7,
+          2,
+          12,
+          "outer",
+          "small"
+        ],
+        [
+          8,
+          2,
+          12,
+          "full",
+          "small"
+        ],
+        [
+          9,
+          5,
+          9,
+          "outer",
+          "small"
+        ],
+        [
+          10,
+          1,
+          6,
+          "full",
+          "small"
+        ],
+        [
+          11,
+          1,
+          6,
+          "outer",
+          "small"
+        ],
+        [
+          12,
+          4,
+          4,
+          "full",
+          "empty"
+        ],
+        [
+          13,
+          4,
+          0,
+          "outer",
+          "small"
+        ],
+        [
+          14,
+          3,
+          15,
+          "full",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          200,
+          "full",
+          "wide"
+        ],
+        [
+          22,
+          50,
+          200,
+          "outer",
+          "wide"
+        ],
+        [
+          23,
+          50,
+          200,
+          "same",
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          200,
+          "outer",
+          "empty"
+        ],
+        [
+          32,
+          50,
+          200,
+          "full",
+          "empty"
+        ],
+        [
+          33,
+          3,
+          200,
+          "full",
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A second name for a list is not a second list.",
+    "There are two levels: the outer list and each row. Decide which level must be new for every kind.",
+    "Return `sheet`, or `list(sheet)`, or a list built from a copy of every row."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n * k)",
+      "summary": "Build every new list in loops, one `append` at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * k)",
+      "space": "O(n * k)",
+      "summary": "Return the same object, a copy of the outer list, or a new list holding a copy of each row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do `b = a`, `b = list(a)` and `b = [list(r) for r in a]` share with a list of lists `a`?",
+    "back": "The first shares everything, the second shares the rows, the third shares nothing (for two levels of numbers)."
+  },
+  "related": [
+    "py-two-medicine-racks",
+    "py-emergency-room-queue-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Call sheet ki teen tarah ki copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `kind` aur `q` hain. Phir `n` rows hain: har ek pehle apni length `k`, phir `k` numbers. Phir `q` edits hain, har ek `orig` ya `copy` (kaunsi sheet badalni hai) se shuru, phir inme se ek:\n\n- `set i j v`: row `i` ka number `j` ab `v` hai\n- `add i v`: row `i` ke end mein `v` judta hai\n- `row v`: sheet mein nayi row `[v]` judti hai\n- `swap i v`: row `i` ki jagah nayi row `[v]` aati hai\n\nRows aur numbers 1 se gine jaate hain. Jis edit ki row ya number us sheet mein nahi hai, wo kuch nahi karta.",
+      "output_format": "Line 1: `yes` ya `no`, kya copy original object hi hai. Line 2: shared rows ki ginti. Line 3: original, line 4: copy. Sheet apni rows ke roop mein print hoti hai, har row square brackets mein commas ke saath, ek ke baad ek, jaise `[1,2][][5]`.",
+      "constraints": "- `1 ≤ n ≤ 50`\n- `0 ≤ k ≤ 20`\n- `0 ≤ q ≤ 200`\n- `-1000 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali row `[]` print hoti hai. Koi edit na ho to sheets jaisi hain waisi print hoti hain."
+      },
+      "hints": [
+        "List ka doosra naam doosri list nahi hota.",
+        "Do level hain: bahar ki list aur har row. Har kind ke liye socho kaunsa level naya hona chahiye.",
+        "`sheet` return karo, ya `list(sheet)`, ya har row ki copy se bani list."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nayi list loop mein ek ek item `append` karke banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wahi object, bahar ki list ki copy, ya har row ki copy wali nayi list return karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bahar ki list nayi hai par dono rows shared hain. Row 1 ke andar 9 likhna dono sheets mein dikhta hai; nayi row sirf copy mein aati hai."
+            },
+            {
+              "explanation": "Kuch bhi shared nahi, isliye har edit usi sheet mein rehta hai jismein kiya gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "List of lists `a` ke saath `b = a`, `b = list(a)` aur `b = [list(r) for r in a]` kya share karte hain?",
+        "back": "Pehla sab kuch share karta hai, doosra rows share karta hai, teesra kuch nahi (numbers ke do level ke liye)."
+      }
+    }
+  }
+}

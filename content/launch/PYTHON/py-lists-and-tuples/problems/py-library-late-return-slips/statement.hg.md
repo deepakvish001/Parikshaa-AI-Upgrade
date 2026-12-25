@@ -1,0 +1,3 @@
+Library ne `n` kitaabein udhaar di aur register mein order se likhi. Kitaab number `i` (`1` se ginti) ka title aur lautane ka due din pata hai. Return slips isi order mein hain, par abhi sirf pehli `k` kitaabon ki slip aayi hai.
+
+**Function `late_books(titles, due, returned)` likho.** Wo tuples `(number, title, days)` ki list return karta hai, har us **slip wali** kitaab ke liye jo due din ke baad lauti. `number` register mein kitaab ki jagah hai, `days` matlab return din minus due din. Register ka order rakho. Due din par lauti kitaab late nahi hai. Ek hi title kai baar aa sakta hai: har ek alag kitaab hai.
