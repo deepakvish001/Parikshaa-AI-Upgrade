@@ -1,0 +1,809 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "round-ride-box-comes-back-flipped",
+  "version": 1,
+  "title": "The box that comes home upside down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "graphs",
+      "strongly-connected-components"
+    ],
+    "patterns": [
+      "scc",
+      "parity-colouring"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a bike rider and a parcel box that turns over on some one-way lanes, with our own tests; strongly connected parts and parity are classic ideas, joined here to answer for every junction.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has three integers `u v r`: a lane from `u` to `v`, where `r` is `1` for a lane with a ramp and `0` otherwise. `u` may equal `v`, and the same pair may appear more than once.",
+  "output_format": "Print one line with `n` characters, each `0` or `1`.",
+  "constraints": "- `1 ≤ n ≤ 25000`\n- `0 ≤ m ≤ 50000`\n- `1 ≤ u, v ≤ n`\n- `r` is `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no lanes, print n zeros: a ride with no lane leaves the box upright.",
+    "multiple_answers": "There is exactly one correct string."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lanes-as-two-way.py"
+      },
+      "expect": "WA",
+      "why": "Treats every lane as two-way, so junctions that cannot ride back are marked because of ramps elsewhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-loop-closing-lanes.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the lanes that close a loop back to a junction still on the search path, and misses a shortcut or a side lane that disagrees."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-self-lane.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips lanes from a junction to itself, although a ramp on such a lane flips the box in one round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-from-everywhere.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a full search from every junction, which is hundreds of millions of steps on one long loop."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n1 2 0\n2 3 1\n3 1 0\n4 5 1\n5 4 1\n",
+          "expected": "11100\n",
+          "explanation": "The loop 1, 2, 3 has one ramp, so one round turns the box over. The loop 4, 5 has two ramps, so every round leaves the box upright."
+        },
+        {
+          "input": "3 3\n1 2 1\n2 1 0\n1 1 0\n",
+          "expected": "110\n",
+          "explanation": "From junction 1 or 2 the round 1, 2, 1 has one ramp. Junction 3 has no lane at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one junction, no lane"
+        },
+        {
+          "input": "1 1\n1 1 1\n",
+          "note": "one junction with a ramp lane to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1 1 0\n1 1 0\n",
+          "note": "one junction with a plain lane to itself"
+        },
+        {
+          "input": "2 3\n1 2 0\n1 2 1\n2 1 0\n",
+          "note": "the same lane twice, once with a ramp"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\n1 2 0\n2 3 0\n3 4 0\n4 1 0\n1 3 1\n",
+          "note": "a shortcut disagrees although the loop itself is even"
+        },
+        {
+          "input": "3 3\n1 2 1\n2 3 0\n1 3 0\n",
+          "note": "two ways with different sides but no way back"
+        },
+        {
+          "input": "5 5\n1 2 0\n2 3 1\n3 2 0\n3 4 0\n5 1 1\n",
+          "note": "an odd loop beside junctions that only lead to it or from it"
+        },
+        {
+          "input": "5 6\n1 2 0\n2 3 0\n3 1 0\n3 4 1\n4 5 0\n5 3 0\n",
+          "note": "two loops joined at one junction, only one of them odd"
+        },
+        {
+          "input": "4 4\n1 2 1\n2 3 1\n3 4 1\n4 1 1\n",
+          "note": "every lane has a ramp but every loop is of even length"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n1 2 1\n2 3 0\n3 4 0\n4 5 0\n5 6 0\n6 1 0\n",
+          "note": "every junction can flip"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          4,
+          "random"
+        ],
+        [
+          3,
+          3,
+          6,
+          "random"
+        ],
+        [
+          4,
+          4,
+          5,
+          "random"
+        ],
+        [
+          5,
+          4,
+          8,
+          "random"
+        ],
+        [
+          6,
+          5,
+          7,
+          "random"
+        ],
+        [
+          7,
+          5,
+          10,
+          "random"
+        ],
+        [
+          8,
+          6,
+          9,
+          "random"
+        ],
+        [
+          9,
+          7,
+          10,
+          "random"
+        ],
+        [
+          10,
+          8,
+          14,
+          "random"
+        ],
+        [
+          11,
+          10,
+          16,
+          "random"
+        ],
+        [
+          12,
+          12,
+          20,
+          "random"
+        ],
+        [
+          13,
+          4,
+          4,
+          "ringodd"
+        ],
+        [
+          14,
+          7,
+          7,
+          "ringeven"
+        ],
+        [
+          15,
+          5,
+          8,
+          "shortcut"
+        ],
+        [
+          16,
+          7,
+          10,
+          "shortcut"
+        ],
+        [
+          17,
+          9,
+          12,
+          "shortcut"
+        ],
+        [
+          18,
+          10,
+          13,
+          "shortcut"
+        ],
+        [
+          19,
+          6,
+          9,
+          "shortgood"
+        ],
+        [
+          20,
+          9,
+          12,
+          "shortgood"
+        ],
+        [
+          21,
+          12,
+          20,
+          "blocks"
+        ],
+        [
+          22,
+          15,
+          25,
+          "blocks"
+        ],
+        [
+          23,
+          8,
+          12,
+          "blocks"
+        ],
+        [
+          24,
+          8,
+          12,
+          "dag"
+        ],
+        [
+          25,
+          6,
+          10,
+          "selfs"
+        ],
+        [
+          26,
+          4,
+          7,
+          "selfs"
+        ],
+        [
+          27,
+          9,
+          16,
+          "eight"
+        ],
+        [
+          28,
+          12,
+          20,
+          "eight"
+        ],
+        [
+          29,
+          7,
+          14,
+          "twoway"
+        ],
+        [
+          30,
+          8,
+          16,
+          "twoway"
+        ],
+        [
+          31,
+          6,
+          9,
+          "noramp"
+        ],
+        [
+          32,
+          5,
+          8,
+          "allramp"
+        ],
+        [
+          33,
+          8,
+          12,
+          "allramp"
+        ],
+        [
+          34,
+          6,
+          12,
+          "shortcut"
+        ],
+        [
+          35,
+          11,
+          15,
+          "shortcut"
+        ],
+        [
+          36,
+          20,
+          30,
+          "random"
+        ],
+        [
+          37,
+          25,
+          40,
+          "blocks"
+        ],
+        [
+          38,
+          15,
+          18,
+          "ordered"
+        ],
+        [
+          39,
+          3,
+          3,
+          "allramp"
+        ],
+        [
+          40,
+          10,
+          15,
+          "shortcut"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          25000,
+          50000,
+          "random"
+        ],
+        [
+          42,
+          25000,
+          30000,
+          "random"
+        ],
+        [
+          43,
+          25000,
+          50000,
+          "blocks"
+        ],
+        [
+          44,
+          25000,
+          50000,
+          "dag"
+        ],
+        [
+          45,
+          25000,
+          50000,
+          "allramp"
+        ],
+        [
+          46,
+          25000,
+          45000,
+          "eight"
+        ],
+        [
+          47,
+          25000,
+          50000,
+          "twoway"
+        ],
+        [
+          48,
+          25000,
+          49999,
+          "twoway"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          25000,
+          25000,
+          "ringeven"
+        ],
+        [
+          52,
+          25000,
+          25000,
+          "ringodd"
+        ],
+        [
+          53,
+          25000,
+          25003,
+          "shortcut"
+        ],
+        [
+          54,
+          25000,
+          25003,
+          "shortgood"
+        ],
+        [
+          55,
+          25000,
+          50000,
+          "selfs"
+        ],
+        [
+          56,
+          24999,
+          50000,
+          "noramp"
+        ],
+        [
+          57,
+          24999,
+          25002,
+          "shortcut"
+        ],
+        [
+          58,
+          20000,
+          20003,
+          "shortcut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A ride from a junction back to itself can only use junctions that can reach it and be reached from it.",
+    "Look at one such group of junctions. Try to give each junction a mark, upright or upside down, that every lane inside the group agrees with.",
+    "If the marks can be given, no ride in the group ends flipped. If even one lane disagrees, every junction of the group has a flipping ride."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "From every junction, search over pairs (junction, box side) and see whether the start is reached with the box upside down."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Find the strongly connected groups and mark each junction by the parity of its depth-first tree path. A group is flipping when some lane inside it disagrees with the two marks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "round-ride-box-comes-back-flip-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search visits five junctions and finds two loops. In the first loop the closing lane disagrees with the marks.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "at",
+          "mark",
+          "comp",
+          "num",
+          "low",
+          "call"
+        ],
+        "steps": {
+          "done": {
+            "caption": "The search leaves junction {at}. Its mark is {mark[at]} and the earliest junction it reaches has number {low[at]}.",
+            "focus": {
+              "layer": "mark",
+              "at": "at"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only the loop 1, 2, 3 has a lane that disagrees with the marks."
+        },
+        "view": [
+          {
+            "id": "mark",
+            "layer": "array",
+            "label": "box side along the search path (index 0 unused)",
+            "value": "mark"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "at"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In a directed graph some edges flip a bit. Which vertices lie on a closed walk with an odd number of flips?",
+    "back": "Work per strongly connected component. Colour vertices by parity along the DFS tree; if any inner edge disagrees, every vertex of the component qualifies. O(n + m)."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "earliest-and-latest-gate-turn",
+    "ant-nest-least-late-room",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dabba jo ulta hokar ghar laute",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har line me teen integers `u v r` hain: `u` se `v` ki lane, jahan ramp wali lane ke liye `r` `1` hai, warna `0`. `u` aur `v` barabar ho sakte hain, aur ek hi jodi kai baar aa sakti hai.",
+      "output_format": "`n` characters ki ek line print karo, har character `0` ya `1`.",
+      "constraints": "- `1 ≤ n ≤ 25000`\n- `0 ≤ m ≤ 50000`\n- `1 ≤ u, v ≤ n`\n- `r` `0` ya `1` hai",
+      "statement_rules": {
+        "output_when_empty": "Koi lane na ho to n zeros print karo: bina lane ki ride me dabba seedha rehta hai.",
+        "multiple_answers": "Sahi string sirf ek hai."
+      },
+      "hints": [
+        "Junction se wapas usi junction tak ki ride sirf un junctions se guzar sakti hai jo use pahunch sakte hain aur jahan wo pahunch sakta hai.",
+        "Aise ek group ko dekho. Har junction ko ek mark do, seedha ya ulta, jisse group ke andar ki har lane sehmat ho.",
+        "Agar marks mil jaate hain to group ki koi ride dabba ulta nahi laati. Ek bhi lane na maane to group ke har junction ke paas ulti karne wali ride hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har junction se (junction, dabbe ki side) ke pairs par search karo aur dekho ki start par ulte dabbe ke saath pahunchte ho ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Strongly connected groups nikaalo aur har junction par uske depth-first tree path ki parity ka mark lagao. Group flipping hai agar andar ki koi lane dono marks se sehmat na ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loop 1, 2, 3 me ek ramp hai, to ek chakkar dabba ulta kar deta hai. Loop 4, 5 me do ramps hain, to har chakkar ke baad dabba seedha rehta hai."
+            },
+            {
+              "explanation": "Junction 1 ya 2 se chakkar 1, 2, 1 me ek ramp hai. Junction 3 ki koi lane hi nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "round-ride-box-comes-back-flip-run",
+          "alt": "Pehla sample. Search paanch junctions dekhti hai aur do loops paati hai. Pehle loop me band karne wali lane marks se sehmat nahi hai.",
+          "data": {
+            "steps": {
+              "done": {
+                "caption": "Search junction {at} se nikal rahi hai. Uska mark {mark[at]} hai aur sabse purana junction jahan ye pahunchta hai uska number {low[at]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf loop 1, 2, 3 me ek lane marks se sehmat nahi hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Directed graph me kuchh edges ek bit palat-ti hain. Kaunse vertices odd flips wali closed walk par hain?",
+        "back": "Har strongly connected component alag dekho. DFS tree par parity se colour do; andar ki koi bhi edge na maane to component ke saare vertices haan. O(n + m)."
+      }
+    }
+  }
+}

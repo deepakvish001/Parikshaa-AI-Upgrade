@@ -1,0 +1,854 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "average-evening-ride-for-random-orders",
+  "version": 1,
+  "title": "The average length of the evening ride",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "probability",
+      "trees"
+    ],
+    "patterns": [
+      "linearity-of-expectation",
+      "edge-contribution",
+      "expected-maximum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a delivery rider whose orders fall on random houses of a tree-shaped map, with our own tests; edge contribution and the expected maximum are classic ideas, joined here through a ride that need not return.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. Each of the next `n - 1` lines has two integers `p_i w_i`, for `i = 2, 3, ..., n` in this order: place `i` is joined to place `p_i` by a road of length `w_i`.",
+  "output_format": "Print one integer: the expected ride length modulo `10^9 + 7`.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ p_i < i`\n- `1 ≤ w_i ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 39999,
+      "note": "smaller than the place it is joined from"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one place every order is at the store, so print 0.",
+    "multiple_answers": "There is exactly one correct value."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-depths-not-sorted.py"
+      },
+      "expect": "WA",
+      "why": "Uses the distances in the order of the place numbers, which are not sorted just because parents come first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-distance.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the distance from the store in a 32-bit integer, which overflows on a long path."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reduce-before-sorting.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the distances modulo 10^9 + 7 before sorting them, so very far places look near."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-power-one-by-one.py"
+      },
+      "expect": "TLE",
+      "why": "Raises a share to the power k by multiplying k times, which never ends for k near 10^9."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n1 3\n1 5\n",
+          "expected": "111111117\n",
+          "explanation": "The nine equally likely choices give rides of total length 46, so the value is 46/9. For example, places 2 and 3 cost 3 + 3 + 5 = 11."
+        },
+        {
+          "input": "4 1\n1 2\n2 3\n3 4\n",
+          "expected": "4\n",
+          "explanation": "With one order the ride goes to that place. The distances are 0, 2, 5 and 9, and their average is 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n",
+          "note": "one place"
+        },
+        {
+          "input": "1 1000000000\n",
+          "note": "one place, many orders"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 1000000\n",
+          "note": "two places, one order"
+        },
+        {
+          "input": "2 1000000000\n1 1000000\n",
+          "note": "two places, the largest number of orders"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 7\n1 7\n1 7\n1 7\n",
+          "note": "a star: the free end saves one branch"
+        },
+        {
+          "input": "5 2\n1 100\n2 100\n1 1\n1 2\n",
+          "note": "the far place has a smaller number than near ones"
+        },
+        {
+          "input": "6 1000000000\n1 4\n2 4\n3 4\n4 4\n5 4\n",
+          "note": "a path, many orders"
+        },
+        {
+          "input": "7 4\n1 5\n1 5\n2 1\n3 1\n1 6\n1 1000000\n",
+          "note": "equal distances in different branches"
+        },
+        {
+          "input": "7 2\n1 1000000\n2 1000000\n1 1\n4 1\n5 1\n3 1000000\n",
+          "note": "a tree with two long arms"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 1\n1 2\n",
+          "note": "the answer is a small whole number"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "random",
+          5
+        ],
+        [
+          2,
+          3,
+          2,
+          "random",
+          9
+        ],
+        [
+          3,
+          3,
+          3,
+          "random",
+          9
+        ],
+        [
+          4,
+          4,
+          3,
+          "random",
+          20
+        ],
+        [
+          5,
+          4,
+          4,
+          "random",
+          100
+        ],
+        [
+          6,
+          5,
+          4,
+          "random",
+          100
+        ],
+        [
+          7,
+          5,
+          3,
+          "star",
+          10
+        ],
+        [
+          8,
+          5,
+          4,
+          "star",
+          1
+        ],
+        [
+          9,
+          6,
+          4,
+          "star",
+          9
+        ],
+        [
+          10,
+          4,
+          4,
+          "path",
+          9
+        ],
+        [
+          11,
+          5,
+          3,
+          "path",
+          100
+        ],
+        [
+          12,
+          6,
+          3,
+          "path",
+          1000000
+        ],
+        [
+          13,
+          6,
+          4,
+          "binary",
+          50
+        ],
+        [
+          14,
+          6,
+          3,
+          "binary",
+          1000000
+        ],
+        [
+          15,
+          5,
+          4,
+          "deep",
+          30
+        ],
+        [
+          16,
+          6,
+          4,
+          "deep",
+          30
+        ],
+        [
+          17,
+          6,
+          3,
+          "broom",
+          30
+        ],
+        [
+          18,
+          5,
+          4,
+          "broom",
+          30
+        ],
+        [
+          19,
+          6,
+          2,
+          "backwards",
+          50
+        ],
+        [
+          20,
+          6,
+          4,
+          "backwards",
+          1000000
+        ],
+        [
+          21,
+          5,
+          3,
+          "backwards",
+          9
+        ],
+        [
+          22,
+          6,
+          4,
+          "spider",
+          20
+        ],
+        [
+          23,
+          6,
+          4,
+          "unit",
+          1
+        ],
+        [
+          24,
+          5,
+          5,
+          "unit",
+          1
+        ],
+        [
+          25,
+          4,
+          6,
+          "random",
+          9
+        ],
+        [
+          26,
+          3,
+          7,
+          "random",
+          9
+        ],
+        [
+          27,
+          6,
+          1,
+          "random",
+          100
+        ],
+        [
+          28,
+          6,
+          2,
+          "heavy",
+          1000000
+        ],
+        [
+          29,
+          6,
+          4,
+          "heavy",
+          1000000
+        ],
+        [
+          30,
+          2,
+          8,
+          "random",
+          5
+        ],
+        [
+          31,
+          6,
+          4,
+          "random",
+          1000000
+        ],
+        [
+          32,
+          6,
+          3,
+          "random",
+          1000000
+        ],
+        [
+          33,
+          5,
+          4,
+          "binary",
+          7
+        ],
+        [
+          34,
+          6,
+          4,
+          "random",
+          3
+        ],
+        [
+          35,
+          6,
+          3,
+          "backwards",
+          100
+        ],
+        [
+          36,
+          4,
+          5,
+          "star",
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          1000000000,
+          "random",
+          1000000
+        ],
+        [
+          42,
+          40000,
+          2,
+          "random",
+          1000000
+        ],
+        [
+          43,
+          40000,
+          1000,
+          "binary",
+          1000000
+        ],
+        [
+          44,
+          40000,
+          40000,
+          "deep",
+          1000000
+        ],
+        [
+          45,
+          40000,
+          999999937,
+          "star",
+          1000000
+        ],
+        [
+          46,
+          40000,
+          3,
+          "broom",
+          1000000
+        ],
+        [
+          47,
+          40000,
+          100000,
+          "spider",
+          1000000
+        ],
+        [
+          48,
+          39999,
+          1,
+          "random",
+          1000000
+        ],
+        [
+          49,
+          40000,
+          500000000,
+          "unit",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          1000000000,
+          "path",
+          1000000
+        ],
+        [
+          52,
+          40000,
+          1,
+          "path",
+          1000000
+        ],
+        [
+          53,
+          40000,
+          5,
+          "path",
+          1000000
+        ],
+        [
+          54,
+          40000,
+          1000000000,
+          "backwards",
+          1000000
+        ],
+        [
+          55,
+          40000,
+          2,
+          "backwards",
+          1000000
+        ],
+        [
+          56,
+          40000,
+          7,
+          "heavy",
+          1000000
+        ],
+        [
+          57,
+          3000,
+          3,
+          "path",
+          1000000
+        ],
+        [
+          58,
+          40000,
+          100000,
+          "backwards",
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First think of a ride that comes back to the store. Which roads does it use, and how many times? Then ask what is saved by not coming back.",
+    "A ride that returns uses every needed road twice. Ending at the last delivery saves the way back, best saved from the farthest ordered place. So the ride is twice the needed roads minus the largest distance.",
+    "Averages add up. A road is needed with probability `1 - ((n - s)/n)^k`, where `s` is the number of places below it. The largest distance is at most `d` with probability `(c/n)^k`, where `c` places are within `d`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^n + 2^n · n! · n)",
+      "space": "O(2^n + n^2)",
+      "summary": "For every set of places that can be the ordered ones, count the choices of the k orders that give exactly this set, and try every order of visiting it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log k + n log n)",
+      "space": "O(n)",
+      "summary": "The ride is twice the length of the needed roads minus the distance of the farthest ordered place. Add the expectation of each road, then the expectation of that largest distance from the sorted distances."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "average-evening-ride-for-rando-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two roads are added first. Then the three distances 0, 3 and 5 give the expected farthest distance.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "i",
+          "size",
+          "depth",
+          "count",
+          "d",
+          "here",
+          "roads",
+          "farthest"
+        ],
+        "steps": {
+          "road": {
+            "caption": "The road into place {i} has {size[i]} of the {n} places below it. Its share is added, modulo 10^9+7.",
+            "focus": {
+              "layer": "depth",
+              "at": "i"
+            }
+          },
+          "far": {
+            "caption": "Distance {d} is the next one in sorted order. It is weighted by the chance that it is the largest.",
+            "focus": {
+              "layer": "depth",
+              "at": "count"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, which is 46/9 modulo 10^9+7."
+        },
+        "view": [
+          {
+            "id": "depth",
+            "layer": "array",
+            "label": "distance from the store (index 0 unused)",
+            "value": "depth"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "roads",
+              "farthest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A rider must visit k random vertices of a tree from the root and need not return. What is the expected shortest ride?",
+    "back": "Ride = 2 × (edges needed) − (largest chosen depth). Edge needed: 1 − ((n − s)/n)^k. Largest depth: sort depths, the j-th is the maximum with (j/n)^k − ((j−1)/n)^k. Add them."
+  },
+  "related": [
+    "theatre-show-jobs-no-chain-skips",
+    "binding-volumes-never-thinner",
+    "bridge-walk-no-two-steep-legs",
+    "two-processions-separate-roads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shaam ki ride ki average lambai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Agli `n - 1` lines me se har line me do integers `p_i w_i` hain, `i = 2, 3, ..., n` ke kram me: jagah `i`, jagah `p_i` se `w_i` lambai ki road se judi hai.",
+      "output_format": "Ek integer print karo: expected ride length modulo `10^9 + 7`.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ p_i < i`\n- `1 ≤ w_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi jagah ho to har order store par hai, isliye 0 print karo.",
+        "multiple_answers": "Sahi value sirf ek hai."
+      },
+      "hints": [
+        "Pehle aisi ride socho jo store par wapas aati hai. Wo kaunsi roads kitni baar use karti hai? Phir poochho ki wapas na aane se kya bachta hai.",
+        "Wapas aane wali ride har zaroori road do baar chalti hai. Aakhri delivery par rukne se wapsi ka raasta bachta hai, sabse door wali order jagah se sabse zyada. To ride = zaroori roads ka do guna minus sabse badi doori.",
+        "Averages jud jaate hain. Road ki zaroorat `1 - ((n - s)/n)^k` probability se hoti hai, jahan `s` uske neeche ki jagahon ki ginti hai. Sabse badi doori `d` tak hi rehne ki probability `(c/n)^k` hai, jahan `c` jagah `d` ke andar hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Order wali jagahon ke har possible set ke liye gino ki k orders ke kitne chunaav theek yahi set dete hain, aur use visit karne ka har kram try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ride = zaroori roads ki lambai ka do guna minus sabse door wali order jagah ki doori. Har road ka expectation jodo, phir sorted dooriyon se us sabse badi doori ka expectation nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Nau barabar chance wale chunaav milkar 46 lambai ki rides dete hain, to value 46/9 hai. Jaise jagah 2 aur 3 ki ride 3 + 3 + 5 = 11 hai."
+            },
+            {
+              "explanation": "Ek order ho to ride bas usi jagah jaati hai. Dooriyan 0, 2, 5 aur 9 hain, aur unka average 4 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "average-evening-ride-for-rando-run",
+          "alt": "Pehla sample. Pehle do roads judti hain. Phir teen dooriyan 0, 3 aur 5 expected sabse door doori deti hain.",
+          "data": {
+            "steps": {
+              "road": {
+                "caption": "Jagah {i} wali road ke neeche {n} me se {size[i]} jagah hain. Uska hissa modulo 10^9+7 me juda."
+              },
+              "far": {
+                "caption": "Sorted kram me agli doori {d} hai. Use is chance se gina ki wahi sabse badi ho."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, jo modulo 10^9+7 me 46/9 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rider ko root se tree ke k random vertices visit karne hain aur lautna zaroori nahi. Expected sabse chhoti ride kya hai?",
+        "back": "Ride = 2 × (zaroori edges) − (sabse badi chuni depth). Edge zaroori: 1 − ((n − s)/n)^k. Sabse badi depth: depths sort karo, j-th wali (j/n)^k − ((j−1)/n)^k se maximum hai. Sab jodo."
+      }
+    }
+  }
+}
