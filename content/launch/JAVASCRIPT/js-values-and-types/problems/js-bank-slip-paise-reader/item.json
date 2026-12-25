@@ -1,0 +1,484 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-bank-slip-paise-reader",
+  "version": 1,
+  "title": "Read the deposit slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numbers",
+      "bigint",
+      "strings"
+    ],
+    "patterns": [
+      "coercion",
+      "bigint",
+      "input-validation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic interview traps of Number and parseFloat, joined with exact money arithmetic.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Values and strings in depth",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, one slip each. A slip has no real spaces: the character `_` stands for a space, and the program changes it back before calling your function.",
+  "output_format": "`n` lines, each a whole number of paise or `INVALID`. Then one line `TOTAL x`.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- every slip has 1 to 40 characters\n- a slip uses only letters, digits, `_`, `.`, `,`, `-` and `+`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no slip is valid, the last line is `TOTAL 0`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-number-and-round.js"
+      },
+      "expect": "WA",
+      "why": "Lets Number decide what is valid, so blank text, 1e3 and 0x1A pass, and large amounts are rounded."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-checked-but-float.js"
+      },
+      "expect": "WA",
+      "why": "The shape is right, but the value goes through Number and loses digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-pads-left.js"
+      },
+      "expect": "WA",
+      "why": "Treats 12.5 as 12 rupees 5 paise."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-end-anchor.js"
+      },
+      "expect": "WA",
+      "why": "The pattern accepts a good start followed by rubbish."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sign-on-rupees-only.js"
+      },
+      "expect": "WA",
+      "why": "Adds the paise to a negative rupee value, so -1.50 becomes -50 paise."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n12.5\n__7__\n1e3\n-0.05\n.5\n",
+          "expected": "1250\n700\nINVALID\n-5\nINVALID\nTOTAL 1945\n",
+          "explanation": "`12.5` is 1250 paise and the padded `7` is 700. `1e3` and `.5` do not have the right shape. The total is 1250 + 700 - 5."
+        },
+        {
+          "input": "2\n_\n90071992547409.93\n",
+          "expected": "INVALID\n9007199254740993\nTOTAL 9007199254740993\n",
+          "explanation": "A slip with only a space is not an amount. The large amount keeps every digit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "zero"
+        },
+        {
+          "input": "1\na\n",
+          "note": "only junk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n9999999999999999999999999.99\n-9999999999999999999999999.99\n",
+          "note": "twenty five digits"
+        },
+        {
+          "input": "1\n_______________1234567.8_______________\n",
+          "note": "forty characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n___\n0x1A\n0b11\n1e3\nInfinity\n+5\n",
+          "note": "things Number accepts"
+        },
+        {
+          "input": "5\n12abc\n1,000\n1.234\n5.\n1.2.3\n",
+          "note": "things parseFloat accepts"
+        },
+        {
+          "input": "4\n-1.50\n-0.5\n-0\n-007.40\n",
+          "note": "negative amounts"
+        },
+        {
+          "input": "4\n3.4\n3.04\n3.40\n0.1\n",
+          "note": "one and two decimal digits"
+        },
+        {
+          "input": "5\n1_2\n-_3\n-\n--5\n_-2.5_\n",
+          "note": "inner space and lone sign"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n.\n-.5\nNaN\n",
+          "note": "no valid slip"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "trap"
+        ],
+        [
+          3,
+          5,
+          "clean"
+        ],
+        [
+          4,
+          8,
+          "junk"
+        ],
+        [
+          5,
+          7,
+          "big"
+        ],
+        [
+          6,
+          9,
+          "neg"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          "trap"
+        ],
+        [
+          9,
+          3,
+          "big"
+        ],
+        [
+          10,
+          15,
+          "clean"
+        ],
+        [
+          11,
+          15,
+          "neg"
+        ],
+        [
+          12,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          "trap"
+        ],
+        [
+          14,
+          25,
+          "trap"
+        ],
+        [
+          15,
+          2,
+          "junk"
+        ],
+        [
+          16,
+          30,
+          "big"
+        ],
+        [
+          17,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          "trap"
+        ],
+        [
+          19,
+          50,
+          "neg"
+        ],
+        [
+          20,
+          50,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "clean"
+        ],
+        [
+          23,
+          20000,
+          "big"
+        ],
+        [
+          24,
+          20000,
+          "neg"
+        ],
+        [
+          25,
+          19999,
+          "trap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "big"
+        ],
+        [
+          32,
+          20000,
+          "trap"
+        ],
+        [
+          33,
+          20000,
+          "neg"
+        ],
+        [
+          34,
+          20000,
+          "clean"
+        ],
+        [
+          35,
+          20000,
+          "junk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do `Number(\"  \")`, `Number(\"0x1A\")` and `parseFloat(\"12abc\")` give? None of them is strict enough.",
+    "Check the shape of the text first, and only then make numbers from its parts.",
+    "A regular expression such as `^(-?)([0-9]+)(\\.([0-9]{1,2}))?$` checks the shape. Join the rupee digits with the paise digits padded on the right to two, and call `BigInt`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * len)",
+      "space": "O(len)",
+      "summary": "Walk each text one character at a time with a small set of states and build the paise digit by digit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * len)",
+      "space": "O(len)",
+      "summary": "Trim, match the whole text against the shape, pad the paise part to two digits and make a BigInt from the joined digits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why not let Number or parseFloat check an amount typed as text?",
+    "back": "Number accepts blank text, 1e3 and 0x1A, parseFloat ignores a rubbish tail, and both round long amounts."
+  },
+  "related": [
+    "js-post-office-giant-serial-ledger",
+    "js-kirana-bill-paise-settle"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Deposit slips padho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein ek slip. Slip mein asli spaces nahi hote: character `_` ka matlab space hai, aur program tumhara function call karne se pehle use wapas badal deta hai.",
+      "output_format": "`n` lines, har ek mein paise ka poora number ya `INVALID`. Phir ek line `TOTAL x`.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- har slip mein 1 se 40 characters hain\n- slip mein sirf letters, digits, `_`, `.`, `,`, `-` aur `+` hote hain",
+      "statement_rules": {
+        "output_when_empty": "Jab koi slip valid na ho, aakhri line `TOTAL 0` hai."
+      },
+      "hints": [
+        "`Number(\"  \")`, `Number(\"0x1A\")` aur `parseFloat(\"12abc\")` kya dete hain? Koi bhi utna strict nahi.",
+        "Pehle text ki shape check karo, uske baad hi uske hisson se number banao.",
+        "`^(-?)([0-9]+)(\\.([0-9]{1,2}))?$` jaisa regular expression shape check karta hai. Rupaye ke digits ke saath paise ke digits (right side se do tak pad karke) jodo aur `BigInt` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har text par ek ek character chalo, kuch states ke saath, aur paise digit digit banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trim karo, poore text ko shape se match karo, paise part ko do digits tak pad karo aur jude digits se BigInt banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`12.5` 1250 paise hai aur spaces wala `7` 700. `1e3` aur `.5` ki shape sahi nahi. Total 1250 + 700 - 5 hai."
+            },
+            {
+              "explanation": "Sirf space wali slip amount nahi hai. Badi amount ka har digit bachta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Text wali amount ko Number ya parseFloat se check kyun nahi karte?",
+        "back": "Number khaali text, 1e3 aur 0x1A maan leta hai, parseFloat peeche ka kachra ignore karta hai, aur dono lambi amounts round karte hain."
+      }
+    }
+  }
+}

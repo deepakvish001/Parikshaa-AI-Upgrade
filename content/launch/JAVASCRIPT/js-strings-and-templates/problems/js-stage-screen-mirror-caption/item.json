@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-stage-screen-mirror-caption",
+  "version": 1,
+  "title": "Captions for the mirror screen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "strings",
+      "unicode"
+    ],
+    "patterns": [
+      "code-points",
+      "surrogate-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reversing text, here word by word and by code points.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Values and strings in depth",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines is one caption, in UTF-8.",
+  "output_format": "For each caption print one line: `units points mirrored`, separated by single spaces.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ units ≤ 200`\n- no spaces at the ends of a caption and never two spaces together\n- letters, digits, punctuation and single code point emoji only",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one caption."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-split-into-units.js"
+      },
+      "expect": "WA",
+      "why": "split(\"\") cuts surrogate pairs apart, so emoji are destroyed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-length-as-points.js"
+      },
+      "expect": "WA",
+      "why": "length counts code units, not code points."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-whole-line-reversed.js"
+      },
+      "expect": "WA",
+      "why": "Reversing the whole line also reverses the order of the words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nJai Ho\ngo 🎬 now!\n",
+          "expected": "6 6 iaJ oH\n10 9 og 🎬 !won\n",
+          "explanation": "The first caption has only plain characters, so both counts are 6. In the second, 🎬 takes 2 units but is 1 code point."
+        },
+        {
+          "input": "1\nab🎉🎉 ⭐x\n",
+          "expected": "9 7 🎉🎉ba x⭐\n",
+          "explanation": "Each 🎉 takes 2 units, ⭐ takes only 1. Each word is reversed on its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1\n🎬\n",
+          "note": "one emoji"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉🎬🎭🎆🥁🎥🌟😀🪔🎉\n",
+          "note": "200 units of emoji"
+        },
+        {
+          "input": "1\nabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij\n",
+          "note": "200 units of letters in one word"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n⭐✨☕ a⭐b\n",
+          "note": "emoji that take one unit"
+        },
+        {
+          "input": "1\n🎬🎉\n",
+          "note": "two emoji side by side"
+        },
+        {
+          "input": "1\nx🪔y z🥁\n",
+          "note": "emoji between letters"
+        },
+        {
+          "input": "1\naba 🎆🎆 121\n",
+          "note": "a word that reads the same both ways"
+        },
+        {
+          "input": "2\na b c d e\n!? .- 9\n",
+          "note": "punctuation and many short words"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na a a\n🌟 o 🌟\n",
+          "note": "the mirrored text equals the text"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix"
+        ],
+        [
+          2,
+          "mix"
+        ],
+        [
+          3,
+          "emoji"
+        ],
+        [
+          4,
+          "emoji"
+        ],
+        [
+          5,
+          "narrow"
+        ],
+        [
+          6,
+          "plain"
+        ],
+        [
+          7,
+          "one"
+        ],
+        [
+          8,
+          "one"
+        ],
+        [
+          9,
+          "mix"
+        ],
+        [
+          10,
+          "emoji"
+        ],
+        [
+          11,
+          "narrow"
+        ],
+        [
+          12,
+          "mix"
+        ],
+        [
+          13,
+          "plain"
+        ],
+        [
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "big"
+        ],
+        [
+          22,
+          "big"
+        ],
+        [
+          23,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "emoji"
+        ],
+        [
+          32,
+          "narrow"
+        ],
+        [
+          33,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`split(\"\")` cuts between code units, so it can cut an emoji in two.",
+    "`Array.from(word)`, `[...word]` and `for...of` walk a string by code points.",
+    "Split the text at spaces, reverse the code point array of each word, join each word, then join the words."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Walk the code units and keep the two halves of every surrogate pair together by checking their ranges."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(L)",
+      "summary": "Spreading a string gives its code points, so reversing that array never cuts a pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can reversing with `split(\"\")` break a string?",
+    "back": "It cuts between code units, splitting surrogate pairs; spread or `Array.from` works by code points."
+  },
+  "related": [
+    "js-festival-banner-name-slots",
+    "js-clapper-board-take-counter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mirror screen ke captions",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein har ek par UTF-8 mein ek caption hai.",
+      "output_format": "Har caption ke liye ek line print karo: `units points mirrored`, ek ek space se alag.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ units ≤ 200`\n- caption ke ends par space nahi aur do spaces kabhi saath nahi\n- sirf letters, digits, punctuation aur single code point emoji",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek caption hamesha hota hai."
+      },
+      "hints": [
+        "`split(\"\")` code units ke beech kaatta hai, isliye emoji do tukdon mein kat sakta hai.",
+        "`Array.from(word)`, `[...word]` aur `for...of` string par code points se chalte hain.",
+        "Text ko spaces par todo, har word ka code point array ulta karo, har word join karo, phir words join karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Code units par chalo aur ranges check karke har surrogate pair ke do hisse saath rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "String ko spread karne se code points milte hain, isliye us array ko ulta karne se pair kabhi nahi katta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle caption mein sirf sadhe characters hain, isliye dono ginti 6 hain. Doosre mein 🎬 2 units leta hai par 1 code point hai."
+            },
+            {
+              "explanation": "Har 🎉 2 units leta hai, ⭐ sirf 1. Har word apne aap ulta hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`split(\"\")` se ulta karne par string kyun toot sakti hai?",
+        "back": "Wo code units ke beech kaatta hai aur surrogate pairs tod deta hai; spread ya `Array.from` code points se chalta hai."
+      }
+    }
+  }
+}
