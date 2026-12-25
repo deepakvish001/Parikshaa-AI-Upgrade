@@ -1,0 +1,792 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trolley-time-when-one-track-fails",
+  "version": 1,
+  "title": "When one track is shut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path"
+    ],
+    "patterns": [
+      "replacement-paths",
+      "two-shortest-path-trees",
+      "offline-range-minimum",
+      "disjoint-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own trolley track story and tests; the classic replacement paths idea for an undirected graph with two shortest path trees and offline range minimums.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 235
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines has three integers `u v w`: a track.",
+  "output_format": "Print one line with `m` integers: the answer for tracks `1 ... m` in order.",
+  "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ m ≤ 3·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ w ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one track, so m numbers are always printed. If bay n cannot be reached even with all tracks, every number is -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-candidate-for-all.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives every track of the route the cheapest detour of the whole graph, without checking which tracks it goes around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stretch-one-too-long.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets a detour also replace the route track just after the point where it comes back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-direction.py"
+      },
+      "expect": "WA",
+      "why": "Tries each outside track only from u to v, but the detour may cross it the other way."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-parallel-track-counted-as-route.cpp"
+      },
+      "expect": "WA",
+      "why": "Marks every track between two neighbouring bays of the route as part of the route, so a second track between them is never used as a detour."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-search-per-track.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a new shortest path search for every track of the route, which is about 600 million heap steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 1\n2 4 1\n1 3 2\n3 4 3\n2 3 1\n",
+          "expected": "4 5 2 2 2\n",
+          "explanation": "Normally the time is 2, by tracks 1 and 2. Without track 1 the way 1-3-2-4 takes 4. Without track 2 the best ways take 5. The other tracks are not needed."
+        },
+        {
+          "input": "3 2\n1 2 5\n2 3 5\n",
+          "expected": "-1 -1\n",
+          "explanation": "There is only one way, so shutting either track cuts bay 3 off."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 7\n",
+          "note": "one track"
+        },
+        {
+          "input": "2 2\n1 2 7\n2 1 7\n",
+          "note": "two equal tracks between the two bays"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n2 1 4\n",
+          "note": "bay n cannot be reached at all"
+        },
+        {
+          "input": "3 3\n1 2 1000000000\n2 3 1000000000\n1 3 1000000000\n",
+          "note": "the largest weights on a short chain with a bypass"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 1\n1 2 4\n2 3 1\n",
+          "note": "a second track between the same bays is the detour"
+        },
+        {
+          "input": "5 6\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n1 3 5\n3 5 9\n",
+          "note": "a detour that comes back in the middle of the route"
+        },
+        {
+          "input": "4 4\n1 2 1\n2 4 1\n1 3 1\n3 4 1\n",
+          "note": "two shortest routes"
+        },
+        {
+          "input": "4 4\n1 2 1\n2 4 1\n4 3 1\n3 1 9\n",
+          "note": "the detour crosses a track from v to u"
+        },
+        {
+          "input": "5 5\n1 2 2\n2 3 2\n2 4 1\n4 5 1\n1 3 10\n",
+          "note": "a side branch that leads nowhere"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 1\n2 3 1\n3 4 1\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "small"
+        ],
+        [
+          2,
+          5,
+          8,
+          "small"
+        ],
+        [
+          3,
+          6,
+          9,
+          "small"
+        ],
+        [
+          4,
+          6,
+          12,
+          "small"
+        ],
+        [
+          5,
+          7,
+          10,
+          "small"
+        ],
+        [
+          6,
+          7,
+          14,
+          "small"
+        ],
+        [
+          7,
+          8,
+          12,
+          "small"
+        ],
+        [
+          8,
+          8,
+          16,
+          "small"
+        ],
+        [
+          9,
+          3,
+          5,
+          "small"
+        ],
+        [
+          10,
+          4,
+          7,
+          "unit"
+        ],
+        [
+          11,
+          6,
+          10,
+          "unit"
+        ],
+        [
+          12,
+          7,
+          12,
+          "unit"
+        ],
+        [
+          13,
+          8,
+          14,
+          "unit"
+        ],
+        [
+          14,
+          5,
+          8,
+          "heavy"
+        ],
+        [
+          15,
+          7,
+          11,
+          "heavy"
+        ],
+        [
+          16,
+          6,
+          9,
+          "chord"
+        ],
+        [
+          17,
+          7,
+          11,
+          "chord"
+        ],
+        [
+          18,
+          8,
+          13,
+          "chord"
+        ],
+        [
+          19,
+          8,
+          12,
+          "chord"
+        ],
+        [
+          20,
+          6,
+          10,
+          "chordheavy"
+        ],
+        [
+          21,
+          8,
+          14,
+          "chordheavy"
+        ],
+        [
+          22,
+          6,
+          9,
+          "double"
+        ],
+        [
+          23,
+          5,
+          10,
+          "double"
+        ],
+        [
+          24,
+          7,
+          12,
+          "double"
+        ],
+        [
+          25,
+          7,
+          11,
+          "ladder"
+        ],
+        [
+          26,
+          8,
+          13,
+          "ladder"
+        ],
+        [
+          27,
+          6,
+          8,
+          "backbone"
+        ],
+        [
+          28,
+          8,
+          12,
+          "backbone"
+        ],
+        [
+          29,
+          5,
+          6,
+          "cut"
+        ],
+        [
+          30,
+          8,
+          10,
+          "small"
+        ],
+        [
+          31,
+          9,
+          14,
+          "chord"
+        ],
+        [
+          32,
+          9,
+          12,
+          "unit"
+        ],
+        [
+          33,
+          9,
+          15,
+          "ladder"
+        ],
+        [
+          34,
+          8,
+          11,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          30000,
+          "chord"
+        ],
+        [
+          42,
+          20000,
+          30000,
+          "chordheavy"
+        ],
+        [
+          43,
+          20000,
+          30000,
+          "small"
+        ],
+        [
+          44,
+          20000,
+          30000,
+          "unit"
+        ],
+        [
+          45,
+          20000,
+          30000,
+          "heavy"
+        ],
+        [
+          46,
+          10000,
+          30000,
+          "double"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          30000,
+          "backbone"
+        ],
+        [
+          52,
+          20000,
+          30000,
+          "backbone"
+        ],
+        [
+          53,
+          10000,
+          30000,
+          "ladder"
+        ],
+        [
+          54,
+          20000,
+          19999,
+          "chain"
+        ],
+        [
+          55,
+          20000,
+          20000,
+          "ring"
+        ],
+        [
+          56,
+          20000,
+          30000,
+          "double"
+        ],
+        [
+          57,
+          20000,
+          30000,
+          "backbone"
+        ],
+        [
+          58,
+          20000,
+          30000,
+          "cut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix one shortest route. What is the answer for a track that is not on it?",
+    "For a track on the route, a detour follows the shortest tree from bay 1, crosses one track outside the route, and then follows the shortest tree to bay n.",
+    "Each outside track, in each direction, covers a continuous stretch of the route. Give that stretch a candidate time and take the minimum per route track."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · n · m)",
+      "space": "O(n + m)",
+      "summary": "For every track, remove it and relax all the other tracks again and again until no time improves."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(n + m)",
+      "summary": "Two Dijkstra runs, one shortest route, and for every outside track a candidate time on the stretch of the route it bypasses. Fill the minimums with a DSU after sorting."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "trolley-time-when-one-track-fa-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two searches settle the bays from both ends, then the two tracks of the route get their cheapest detours.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "d",
+          "order",
+          "best",
+          "value",
+          "low",
+          "high",
+          "i"
+        ],
+        "steps": {
+          "settle": {
+            "caption": "Bay {x} is settled at time {d}.",
+            "focus": {
+              "layer": "order",
+              "at": "len(order) - 1"
+            }
+          },
+          "fill": {
+            "caption": "A detour of time {value} goes around this route track, and it is the cheapest one for it.",
+            "focus": {
+              "layer": "best",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one time for every shut track."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "bays in the order they are settled",
+            "value": "order"
+          },
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best detour time for each track of the route",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "value"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest 1→n distance when each single edge is removed (undirected, positive weights). One search per edge is too slow. What instead?",
+    "back": "Trees from 1 and from n around one shortest path. Each non-path edge gives d1[u]+w+dn[v] to the path edges from where u leaves to where v joins. Range min."
+  },
+  "related": [
+    "box-packing-line-weight-changes",
+    "serial-number-ranges-under-station"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jab ek track band ho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m`. Agli `m` lines me teen integers `u v w`: ek track.",
+      "output_format": "Ek line me `m` integers print karo: tracks `1 ... m` ke jawab kram se.",
+      "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ m ≤ 3·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ w ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek track hai, to hamesha m numbers print hote hain. Agar saare tracks ke saath bhi bay n tak nahi pahunch sakte, to har number -1 hai."
+      },
+      "hints": [
+        "Ek shortest route fix karo. Jo track us par nahi, uska jawab kya hai?",
+        "Route wale track ke liye detour bay 1 ke shortest tree par chalta hai, route ke bahar ka ek track paar karta hai, phir bay n wale shortest tree par.",
+        "Har bahar ka track, har direction me, route ke ek lagataar hisse ko cover karta hai. Us hisse ko candidate time do aur har route track ka minimum lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har track ke liye use hata kar baaki saare tracks baar-baar relax karo jab tak koi time na sudhre."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do Dijkstra, ek shortest route, aur har bahar wale track ke liye route ke bypass hue hisse par ek candidate time. Sort karke DSU se minimum bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aam time 2 hai, tracks 1 aur 2 se. Track 1 ke bina raasta 1-3-2-4 4 leta hai. Track 2 ke bina best raaste 5 lete hain. Baaki tracks ki zaroorat nahi."
+            },
+            {
+              "explanation": "Raasta ek hi hai, to koi bhi track band ho to bay 3 kat jati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trolley-time-when-one-track-fa-run",
+          "alt": "Pehla sample. Do searches dono ends se bays settle karti hain, phir route ke do tracks ko sabse sasta detour milta hai.",
+          "data": {
+            "steps": {
+              "settle": {
+                "caption": "Bay {x} time {d} par settle hui."
+              },
+              "fill": {
+                "caption": "Time {value} ka detour is route track ke bahar se jata hai, aur iske liye sabse sasta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har band track ke liye ek time."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har ek edge hatne par 1→n shortest distance (undirected, positive weights). Har edge ke liye search slow. Kya karein?",
+        "back": "Ek shortest path ke aas-paas 1 aur n se trees. Har non-path edge d1[u]+w+dn[v], u ke alag hone se v ke judne tak ke path edges ko. Range min."
+      }
+    }
+  }
+}

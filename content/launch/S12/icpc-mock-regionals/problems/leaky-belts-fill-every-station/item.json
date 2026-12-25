@@ -1,0 +1,676 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "leaky-belts-fill-every-station",
+  "version": 1,
+  "title": "Leaky belts between the stations",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "greedy"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "carry-surplus-and-debt",
+      "line-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own leaky conveyor story, numbers and tests; the classic idea of binary searching a minimum value and checking it by carrying surplus and need along a line.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 220
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the integer `n`. The second line has `n` integers `a_1 ... a_n`. The third line has `n − 1` integers `w_1 ... w_{n−1}` (empty when `n = 1`).",
+  "output_format": "Print one integer: the largest `T`.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ a_i ≤ 10^9`\n- `0 ≤ w_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The answer is at least 0, because using no belt is allowed. With one station the answer is a_1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-need-costs-nothing-extra.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the loss only from spare bolts and forgets that sending a needed amount also loses bolts."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-spare-becomes-debt.cpp"
+      },
+      "expect": "WA",
+      "why": "Charges the belt even when nothing needs to be sent, so a small spare turns into a need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-sends-to-the-right.py"
+      },
+      "expect": "WA",
+      "why": "Gives up as soon as a station is short, although the stations to its right can send bolts back."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-debt-in-32-bit.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the carried amount in a 32-bit integer, but a long run of needs grows far beyond it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-value.py"
+      },
+      "expect": "TLE",
+      "why": "Tries each T from the largest stock downwards, up to 10^9 sweeps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n12 1 5\n2 1\n",
+          "expected": "5\n",
+          "explanation": "Put 7 bolts on belt 1, so 5 arrive and station 2 has 6. It puts 1 on belt 2, which is swallowed. The stations have 5, 5 and 5. T = 6 is not possible."
+        },
+        {
+          "input": "2\n0 7\n3\n",
+          "expected": "2\n",
+          "explanation": "Station 2 puts 5 bolts on the belt and keeps 2. Station 1 gets 2. For T = 3 it would have to put 6 and keep only 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9\n",
+          "note": "one station"
+        },
+        {
+          "input": "2\n0 0\n0\n",
+          "note": "two empty stations"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000\n",
+          "note": "one station with the largest stock"
+        },
+        {
+          "input": "2\n0 1000000000\n1000000000\n",
+          "note": "a belt that swallows everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n30 0 0\n2 2\n",
+          "note": "the rich station is on the left"
+        },
+        {
+          "input": "3\n0 0 30\n2 2\n",
+          "note": "the rich station is on the right"
+        },
+        {
+          "input": "3\n5 7 5\n10 10\n",
+          "note": "a belt swallows a small spare but no debt follows"
+        },
+        {
+          "input": "3\n20 0 20\n3 4\n",
+          "note": "the middle station must be fed from both sides"
+        },
+        {
+          "input": "4\n10 0 0 3\n0 0 0\n",
+          "note": "free belts give the average rounded down"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 5 0 0\n7 7 7\n",
+          "note": "the answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "small"
+        ],
+        [
+          6,
+          4,
+          "small"
+        ],
+        [
+          7,
+          5,
+          "small"
+        ],
+        [
+          8,
+          3,
+          "small"
+        ],
+        [
+          9,
+          2,
+          "free"
+        ],
+        [
+          10,
+          5,
+          "free"
+        ],
+        [
+          11,
+          3,
+          "one"
+        ],
+        [
+          12,
+          4,
+          "one"
+        ],
+        [
+          13,
+          5,
+          "one"
+        ],
+        [
+          14,
+          4,
+          "two"
+        ],
+        [
+          15,
+          5,
+          "two"
+        ],
+        [
+          16,
+          3,
+          "two"
+        ],
+        [
+          17,
+          3,
+          "right"
+        ],
+        [
+          18,
+          4,
+          "right"
+        ],
+        [
+          19,
+          5,
+          "small"
+        ],
+        [
+          20,
+          4,
+          "small"
+        ],
+        [
+          21,
+          5,
+          "two"
+        ],
+        [
+          22,
+          3,
+          "small"
+        ],
+        [
+          23,
+          4,
+          "free"
+        ],
+        [
+          24,
+          5,
+          "right"
+        ],
+        [
+          25,
+          5,
+          "two"
+        ],
+        [
+          26,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "rand"
+        ],
+        [
+          42,
+          30000,
+          "rand"
+        ],
+        [
+          43,
+          30000,
+          "lossy"
+        ],
+        [
+          44,
+          30000,
+          "lossy"
+        ],
+        [
+          45,
+          20000,
+          "rand"
+        ],
+        [
+          46,
+          30000,
+          "dip"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "lastrich"
+        ],
+        [
+          52,
+          30000,
+          "firstrich"
+        ],
+        [
+          53,
+          30000,
+          "debt"
+        ],
+        [
+          54,
+          30000,
+          "debt"
+        ],
+        [
+          55,
+          30000,
+          "flat"
+        ],
+        [
+          56,
+          30000,
+          "dip"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If `T` bolts can be given to every station, can a smaller value also be given? What does that allow?",
+    "Fix `T` and walk from left to right. Each station either has spare bolts to send right or needs bolts from the right.",
+    "A spare `s` arrives as `max(0, s − w)`. A need `x` costs the sender `x + w`. Carry this signed number to the next station and check the last one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(T · n · S²), S is the number of bolts",
+      "space": "O(n + S)",
+      "summary": "For each T from high to low, try every signed amount on every belt and keep the amounts that leave all earlier stations with at least T."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log(max a))",
+      "space": "O(1) besides the input",
+      "summary": "Binary search T. For a fixed T, sweep left to right carrying a signed amount: spare bolts shrink by w, a need grows by w."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "leaky-belts-fill-every-station-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Binary search tests 6, 3, 4 and 5; 5 passes and 6 does not.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "low",
+          "high",
+          "mid",
+          "a",
+          "w"
+        ],
+        "steps": {
+          "try": {
+            "caption": "The answer is between {low} and {high}. Test T = {mid} with one sweep.",
+            "focus": {
+              "layer": "array3",
+              "at": "1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest T that passed."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "bolts at each station",
+            "value": "a"
+          },
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "most bolts each belt swallows",
+            "value": "w"
+          },
+          {
+            "id": "array3",
+            "layer": "array",
+            "label": "search range and tried value",
+            "value": "[low,mid,high]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Move items along a line with a loss on each link; make the smallest stock as large as possible. How to check a value T?",
+    "back": "One sweep with a signed carry: a spare s passes on max(0, s − w); a need x becomes x + w. The last station must reach T. Binary search T."
+  },
+  "related": [
+    "single-press-rush-fee-orders",
+    "serial-number-ranges-under-station"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Stations ke beech leak karte belts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me integer `n`. Doosri line me `n` integers `a_1 ... a_n`. Teesri line me `n − 1` integers `w_1 ... w_{n−1}` (`n = 1` ho to khali).",
+      "output_format": "Ek integer print karo: sabse bada `T`.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ a_i ≤ 10^9`\n- `0 ≤ w_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jawab kam se kam 0 hai, kyunki koi belt use na karna allowed hai. Ek station ho to jawab a_1 hai."
+      },
+      "hints": [
+        "Agar har station ko `T` bolts diye ja sakte hain, to chhoti value bhi di ja sakti hai? Isse kya fayda?",
+        "`T` fix karo aur left se right chalo. Har station ke paas ya to right bhejne ko extra bolts hain, ya use right se chahiye.",
+        "Extra `s` ban kar `max(0, s − w)` pahunchta hai. Zaroorat `x` ke liye bhejne wale ko `x + w` dena padta hai. Ye signed number agle station par le jao aur aakhri station check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har T (bade se chhota) ke liye har belt par har signed amount try karo, aur wahi rakho jinse pehle ke saare stations par kam se kam T bache."
+        },
+        {
+          "name": "optimal",
+          "summary": "T par binary search. Fix T ke liye left se right signed amount le kar chalo: extra bolts w se ghatte hain, zaroorat w se badhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Belt 1 par 7 bolts rakho, to 5 pahunchte hain aur station 2 par 6 hote hain. Wo belt 2 par 1 rakhta hai, jo nigal liya jata hai. Stations par 5, 5 aur 5. T = 6 possible nahi."
+            },
+            {
+              "explanation": "Station 2 belt par 5 bolts rakhta hai aur 2 rakh leta hai. Station 1 ko 2 milte hain. T = 3 ke liye 6 rakhne padte aur sirf 1 bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "leaky-belts-fill-every-station-run",
+          "alt": "Pehla sample. Binary search 6, 3, 4 aur 5 test karta hai; 5 pass hota hai, 6 nahi.",
+          "data": {
+            "steps": {
+              "try": {
+                "caption": "Jawab {low} aur {high} ke beech hai. T = {mid} ko ek sweep se test karo."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse bada T jo pass hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line me har link par loss ke saath saman bhejo; sabse chhota stock bada karo. Value T kaise check karein?",
+        "back": "Signed carry ke saath ek sweep: extra s se max(0, s − w) aage; zaroorat x, x + w ban jati hai. Aakhri station T tak pahunche. T par binary search."
+      }
+    }
+  }
+}
