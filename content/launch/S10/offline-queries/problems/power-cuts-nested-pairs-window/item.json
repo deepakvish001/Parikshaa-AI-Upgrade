@@ -1,0 +1,692 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "power-cuts-nested-pairs-window",
+  "version": 1,
+  "title": "Power cuts hidden inside other power cuts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "offline-queries",
+      "fenwick-tree",
+      "coordinate-compression"
+    ],
+    "patterns": [
+      "offline-sort-by-left",
+      "interval-containment",
+      "two-fenwick-trees"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a power cut log; counting pairs of nested intervals that lie inside a query window uses the classic sweep by left endpoint with two Fenwick trees.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 407
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `n` lines has `s` and `e` of one cut. Each of the next `q` lines has `L` and `R`.",
+  "output_format": "Print `q` lines, one count for each window.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ s_i < e_i ≤ 10^6`\n- all `s_i` are different, all `e_i` are different\n- `1 ≤ L ≤ R ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no cut in the window is hidden inside another one of the window.",
+    "ties": "A cut that ends exactly at R or starts exactly at L belongs to the window."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hidden-cuts-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Counts each hidden cut once, although it can be inside several cuts of the window."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-outer-need-not-fit.py"
+      },
+      "expect": "WA",
+      "why": "Lets the outer cut reach outside the window."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overlap-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Counts every overlapping pair, also when the second cut ends after the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pairs-per-window.py"
+      },
+      "expect": "TLE",
+      "why": "Tests all pairs again for every window."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n2 9\n1 12\n10 11\n3 5\n1 12\n2 10\n",
+          "expected": "4\n1\n",
+          "explanation": "The cut 1..12 hides 2..9, 3..5 and 10..11. The cut 2..9 hides 3..5. In window 2..10 only the pair (2..9, 3..5) remains."
+        },
+        {
+          "input": "3 2\n1 5\n2 7\n3 4\n1 7\n2 7\n",
+          "expected": "2\n1\n",
+          "explanation": "Cut 3..4 is inside both others. The cuts 1..5 and 2..7 only overlap. From minute 2 the cut 1..5 is outside the window."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 2\n1 2\n",
+          "note": "one cut"
+        },
+        {
+          "input": "2 1\n1 4\n2 3\n1 4\n",
+          "note": "two nested cuts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 1000000\n2 999999\n1 1000000\n2 1000000\n",
+          "note": "largest minutes"
+        },
+        {
+          "input": "2 2\n3 8\n4 5\n4 4\n3 8\n",
+          "note": "window is one minute"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 5\n2 6\n3 7\n4 8\n1 8\n2 7\n",
+          "note": "only overlapping cuts"
+        },
+        {
+          "input": "5 3\n1 10\n2 9\n3 8\n4 7\n5 6\n1 10\n2 9\n3 10\n",
+          "note": "a full chain of nesting"
+        },
+        {
+          "input": "3 2\n1 20\n2 4\n5 7\n1 10\n1 20\n",
+          "note": "outer cut ends beyond R"
+        },
+        {
+          "input": "3 2\n1 20\n5 8\n6 7\n2 20\n6 20\n",
+          "note": "outer cut starts before L"
+        },
+        {
+          "input": "3 2\n1 2\n3 4\n5 6\n1 6\n2 5\n",
+          "note": "disjoint cuts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 2\n3 4\n1 4\n2 3\n1 1\n",
+          "note": "no pairs at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "nest"
+        ],
+        [
+          3,
+          5,
+          "chain"
+        ],
+        [
+          4,
+          8,
+          "short"
+        ],
+        [
+          5,
+          12,
+          "edge"
+        ],
+        [
+          6,
+          3,
+          "random"
+        ],
+        [
+          7,
+          5,
+          "nest"
+        ],
+        [
+          8,
+          8,
+          "chain"
+        ],
+        [
+          9,
+          12,
+          "short"
+        ],
+        [
+          10,
+          2,
+          "edge"
+        ],
+        [
+          11,
+          5,
+          "random"
+        ],
+        [
+          12,
+          8,
+          "nest"
+        ],
+        [
+          13,
+          12,
+          "chain"
+        ],
+        [
+          14,
+          2,
+          "short"
+        ],
+        [
+          15,
+          3,
+          "edge"
+        ],
+        [
+          16,
+          8,
+          "random"
+        ],
+        [
+          17,
+          12,
+          "nest"
+        ],
+        [
+          18,
+          2,
+          "chain"
+        ],
+        [
+          19,
+          3,
+          "short"
+        ],
+        [
+          20,
+          5,
+          "edge"
+        ],
+        [
+          21,
+          12,
+          "random"
+        ],
+        [
+          22,
+          2,
+          "nest"
+        ],
+        [
+          23,
+          3,
+          "chain"
+        ],
+        [
+          24,
+          5,
+          "short"
+        ],
+        [
+          25,
+          8,
+          "edge"
+        ],
+        [
+          26,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "random"
+        ],
+        [
+          102,
+          30000,
+          "edge"
+        ],
+        [
+          103,
+          30000,
+          "short"
+        ],
+        [
+          104,
+          30000,
+          "random"
+        ],
+        [
+          105,
+          30000,
+          "edge"
+        ],
+        [
+          106,
+          30000,
+          "short"
+        ],
+        [
+          107,
+          30000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "nest"
+        ],
+        [
+          202,
+          30000,
+          "chain"
+        ],
+        [
+          203,
+          30000,
+          "nest"
+        ],
+        [
+          204,
+          30000,
+          "nest"
+        ],
+        [
+          205,
+          30000,
+          "chain"
+        ],
+        [
+          206,
+          30000,
+          "nest"
+        ],
+        [
+          207,
+          30000,
+          "nest"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If the outer cut A lies in the window, what can you say about B?",
+    "A pair counts exactly when A is in the window. So give each cut A the number of cuts hidden inside it, and add these numbers over the window.",
+    "Sweep the starts from right to left. When cut A enters, count the earlier ones with a smaller end (one Fenwick tree) and store that count at e_A (a second tree)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n²)",
+      "space": "O(n)",
+      "summary": "For every window, take the cuts inside it and test every ordered pair of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Sweep starts from large to small. Each new cut gets the number of already added cuts with a smaller end, stored at its end; a window asks a prefix of ends."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "power-cuts-nested-pairs-window-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Cuts enter from the latest start to the earliest; each records how many it covers. The counts are 3 and 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "cuts",
+          "used",
+          "inner",
+          "pos",
+          "pairs",
+          "answer",
+          "j",
+          "order_ends"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "Cut from {cuts[used][0]} to {cuts[used][1]} enters and already covers {inner} cuts.",
+            "focus": {
+              "layer": "order_ends",
+              "at": "pos - 1"
+            }
+          },
+          "ask": {
+            "caption": "The window of this question holds {answer[j]} nested pairs.",
+            "focus": {
+              "layer": "answer",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "The counts are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "order_ends",
+            "layer": "array",
+            "label": "cut ends, sorted",
+            "value": "order_ends"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "pair counts so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "used",
+              "inner"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count nested pairs of intervals that lie inside [L, R], many queries.",
+    "back": "A pair is inside iff its outer interval is inside. Sweep starts from large to small, give each interval its count of inner ones, store it at its end, and ask a prefix of ends."
+  },
+  "related": [
+    "kth-tall-enough-pole-ahead",
+    "first-to-last-complaint-span-sum"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek power cut ke andar chhupa doosra",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli `n` lines me se har ek me ek cut ka `s` aur `e`. Agli `q` lines me se har ek me `L` aur `R`.",
+      "output_format": "`q` lines print karo, har window ki ek ginti.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ s_i < e_i ≤ 10^6`\n- saare `s_i` alag hain, saare `e_i` alag hain\n- `1 ≤ L ≤ R ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Window ka koi cut kisi doosre ke andar chhupa na ho to 0 print karo.",
+        "ties": "Jo cut theek R par khatam ya theek L par shuru ho wo window ka hai."
+      },
+      "hints": [
+        "Agar bahar wala cut A window me hai, to B ke baare me kya keh sakte ho?",
+        "Pair theek tab gina jaata hai jab A window me ho. To har cut A ko uske andar chhupe cuts ki ginti do, aur window me ye numbers jodo.",
+        "Starts ko right se left sweep karo. Cut A aaye to pehle aaye chhote end wale gino (ek Fenwick tree) aur wo ginti e_A par rakho (doosra tree)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har window ke andar wale cuts lo aur unka har ordered pair check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Starts ko bade se chhote sweep karo. Har naye cut ko pehle jude chhote end wale cuts ki ginti milti hai, jo uske end par rakhi jaati hai; window ends ka prefix poochhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cut 1..12 ke andar 2..9, 3..5 aur 10..11 chhupe hain. Cut 2..9 ke andar 3..5. Window 2..10 me sirf pair (2..9, 3..5) bachta hai."
+            },
+            {
+              "explanation": "Cut 3..4 dono ke andar hai. 1..5 aur 2..7 sirf overlap karte hain. Minute 2 se cut 1..5 window ke bahar hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "power-cuts-nested-pairs-window-run",
+          "alt": "Pehla sample. Cuts sabse baad wale start se pehle wale ki taraf aate hain; har ek likhta hai ki wo kitne dhakta hai. Ginti 3 aur 1 hai.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "{cuts[used][0]} se {cuts[used][1]} wala cut aata hai aur pehle se {inner} cuts ko dhakta hai."
+              },
+              "ask": {
+                "caption": "Is sawaal ki window me {answer[j]} nested pairs hain."
+              }
+            },
+            "end": {
+              "caption": "Ginti hai {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "[L, R] ke andar wale nested interval pairs gino, kai queries.",
+        "back": "Pair andar hai tabhi jab bahar wala interval andar ho. Starts bade se chhote sweep karo, har interval ko andar walon ki ginti do, end par rakho, aur ends ka prefix poochho."
+      }
+    }
+  }
+}

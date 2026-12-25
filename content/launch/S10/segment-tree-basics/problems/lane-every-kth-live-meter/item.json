@@ -1,0 +1,752 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lane-every-kth-live-meter",
+  "version": 1,
+  "title": "Every k-th live meter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "data-structures"
+    ],
+    "patterns": [
+      "segment-tree",
+      "custom-merge",
+      "rank-shift",
+      "point-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an inspector who audits every k-th connected meter, with our own numbers and tests; keeping sums by rank modulo k in a segment tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 210
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `q` and `k`. The second line has `n` integers `r[1], ..., r[n]`. Each of the next `q` lines has three integers: `1 i 0`, `2 i x` or `3 l r`.",
+  "output_format": "For each event of type 3, print one integer on its own line.",
+  "constraints": "- `1 ≤ n, q ≤ 3 · 10^4`\n- `2 ≤ k ≤ 6`\n- `1 ≤ r[i], x ≤ 10^9`\n- `1 ≤ i ≤ n` and `1 ≤ l ≤ r ≤ n`\n- at least one event is of type 3",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If fewer than k connected meters lie from l to r, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the audited readings in a 32-bit int, which overflows with large readings."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ranks-from-first-meter.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the ranks from meter 1 of the lane instead of starting again at l."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reading-reconnects.py"
+      },
+      "expect": "WA",
+      "why": "A new reading for a cut meter connects it again by mistake."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-meter.py"
+      },
+      "expect": "TLE",
+      "why": "Walks from l to r for every event of type 3, about 900 million steps at the largest sizes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6 2\n5 3 8 2 7 4\n3 1 6\n1 2 0\n3 1 6\n2 3 10\n3 1 5\n1 6 0\n",
+          "expected": "9\n15\n17\n",
+          "explanation": "First he audits the readings 3, 2 and 4. With meter 2 cut he counts 5, 8, 2, 7, 4 and audits 8 and 7. After meter 3 shows 10, the walk to meter 5 counts 5, 10, 2, 7 and audits 10 and 7."
+        },
+        {
+          "input": "4 5 3\n4 6 9 2\n3 1 4\n1 3 0\n3 1 4\n1 3 0\n3 1 2\n",
+          "expected": "9\n2\n0\n",
+          "explanation": "The 3rd meter counted is first the meter with 9, then, with it cut, the meter with 2. The last walk counts only 2 meters."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2\n7\n3 1 1\n",
+          "note": "one meter, never reaches k"
+        },
+        {
+          "input": "2 1 2\n7 9\n3 1 2\n",
+          "note": "two meters, k is 2"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1 6\n1 2 3 4 5 6\n3 1 6\n",
+          "note": "k is 6 and exactly 6 meters"
+        },
+        {
+          "input": "6 2 6\n1 2 3 4 5 6\n1 4 0\n3 1 6\n",
+          "note": "k is 6, one meter cut leaves only 5"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2 2\n1 2 4 8 16 32 64\n3 2 6\n3 4 7\n",
+          "note": "the walk starts in the middle"
+        },
+        {
+          "input": "5 4 2\n3 1 4 1 5\n1 2 0\n2 2 100\n3 1 5\n3 2 4\n",
+          "note": "a new reading for a cut meter keeps it cut"
+        },
+        {
+          "input": "3 4 2\n5 5 5\n1 1 0\n1 2 0\n1 3 0\n3 1 3\n",
+          "note": "all meters cut"
+        },
+        {
+          "input": "4 4 2\n2 9 2 9\n1 1 0\n3 1 4\n1 1 0\n3 1 4\n",
+          "note": "cut and connect again"
+        },
+        {
+          "input": "4 3 3\n1 1 1 1\n2 3 50\n3 1 4\n3 2 4\n",
+          "note": "a reading changes before the walk"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1 2\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n3 1 8\n",
+          "note": "the largest total for 8 meters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          8,
+          2,
+          "small"
+        ],
+        [
+          2,
+          6,
+          10,
+          2,
+          "cuts"
+        ],
+        [
+          3,
+          7,
+          10,
+          3,
+          "small"
+        ],
+        [
+          4,
+          8,
+          12,
+          3,
+          "cuts"
+        ],
+        [
+          5,
+          9,
+          12,
+          2,
+          "small"
+        ],
+        [
+          6,
+          10,
+          15,
+          4,
+          "small"
+        ],
+        [
+          7,
+          12,
+          20,
+          5,
+          "small"
+        ],
+        [
+          8,
+          14,
+          20,
+          6,
+          "small"
+        ],
+        [
+          9,
+          6,
+          8,
+          6,
+          "cuts"
+        ],
+        [
+          10,
+          11,
+          14,
+          3,
+          "rand"
+        ],
+        [
+          11,
+          13,
+          16,
+          2,
+          "rand"
+        ],
+        [
+          12,
+          16,
+          20,
+          4,
+          "cuts"
+        ],
+        [
+          13,
+          17,
+          20,
+          2,
+          "small"
+        ],
+        [
+          14,
+          18,
+          25,
+          3,
+          "small"
+        ],
+        [
+          15,
+          20,
+          25,
+          5,
+          "cuts"
+        ],
+        [
+          16,
+          22,
+          30,
+          2,
+          "big"
+        ],
+        [
+          17,
+          25,
+          30,
+          3,
+          "big"
+        ],
+        [
+          18,
+          30,
+          30,
+          4,
+          "small"
+        ],
+        [
+          19,
+          33,
+          35,
+          3,
+          "cuts"
+        ],
+        [
+          20,
+          40,
+          40,
+          6,
+          "rand"
+        ],
+        [
+          21,
+          1,
+          4,
+          2,
+          "small"
+        ],
+        [
+          22,
+          2,
+          6,
+          2,
+          "cuts"
+        ],
+        [
+          23,
+          3,
+          8,
+          3,
+          "small"
+        ],
+        [
+          24,
+          4,
+          10,
+          2,
+          "cuts"
+        ],
+        [
+          25,
+          15,
+          20,
+          3,
+          "rand"
+        ],
+        [
+          26,
+          19,
+          20,
+          2,
+          "small"
+        ],
+        [
+          27,
+          24,
+          30,
+          4,
+          "cuts"
+        ],
+        [
+          28,
+          32,
+          40,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          2,
+          "rand"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          6,
+          "rand"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          3,
+          "cuts"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          4,
+          "small"
+        ],
+        [
+          45,
+          29999,
+          30000,
+          5,
+          "rand"
+        ],
+        [
+          46,
+          22000,
+          25000,
+          6,
+          "cuts"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          2,
+          "big"
+        ],
+        [
+          52,
+          30000,
+          30000,
+          6,
+          "big"
+        ],
+        [
+          53,
+          30000,
+          30000,
+          2,
+          "long"
+        ],
+        [
+          54,
+          30000,
+          30000,
+          3,
+          "long"
+        ],
+        [
+          55,
+          30000,
+          30000,
+          5,
+          "long"
+        ],
+        [
+          56,
+          16385,
+          30000,
+          4,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Whether a meter is audited depends on how many connected meters stand before it inside the walk, modulo `k`.",
+    "For a block of meters keep how many are connected, and for every remainder of the position the total of the readings there.",
+    "When two blocks are joined, every position of the right block moves forward by the number of connected meters in the left block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every walk, go meter by meter from l to r, count the connected ones and add every k-th reading."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q · log n) · k)",
+      "space": "O(n · k)",
+      "summary": "Each node of a segment tree keeps the number of connected meters and k sums, one for each rank modulo k. The right child's sums are rotated by the left child's count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lane-every-kth-live-meter-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each walk adds one block of the tree at a time, using the count of connected meters seen before that block.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "value",
+          "cnt",
+          "before",
+          "total",
+          "node"
+        ],
+        "steps": {
+          "take": {
+            "caption": "A block of {cnt[node]} live meters starts after {before} counted ones; its audited readings make the total {total}.",
+            "focus": {
+              "layer": "cnt",
+              "at": "node"
+            }
+          }
+        },
+        "end": {
+          "caption": "The three walks printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "cnt",
+            "layer": "array",
+            "label": "connected meters under each tree node (node 1 is the whole lane)",
+            "value": "cnt"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "before",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How does a segment tree keep the sum of every k-th live item, when items are switched off and on?",
+    "back": "A node keeps the live count and k sums by rank modulo k. Join: rotate the right child's sums by the left child's count, then add. A query reads one sum per block."
+  },
+  "related": [
+    "stock-days-queries",
+    "fair-removal-count",
+    "boss-chain-depths"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har k-wan chalu meter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `q` aur `k` hain. Doosri line me `n` integers `r[1], ..., r[n]` hain. Agli `q` lines me har ek me teen integers hain: `1 i 0`, `2 i x` ya `3 l r`.",
+      "output_format": "Har type 3 event ke liye ek alag line par ek integer print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 3 · 10^4`\n- `2 ≤ k ≤ 6`\n- `1 ≤ r[i], x ≤ 10^9`\n- `1 ≤ i ≤ n` and `1 ≤ l ≤ r ≤ n`\n- at least one event is of type 3",
+      "statement_rules": {
+        "output_when_empty": "Agar l se r tak k se kam connected meters hain, to 0 print karo."
+      },
+      "hints": [
+        "Kisi meter ka audit hoga ya nahi, ye is par tikta hai ki walk ke andar usse pehle kitne connected meters hain, modulo `k`.",
+        "Meters ke block ke liye rakho ki kitne connected hain, aur position ke har remainder ke liye wahan ki readings ka total.",
+        "Do blocks jodte waqt right block ki har position left block ke connected meters ki ginti jitni aage khisak jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har walk ke liye l se r tak meter-meter chalo, connected wale gino aur har k-wi reading jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree ka har node connected meters ki ginti aur k sums rakhta hai, har rank modulo k ke liye ek. Right child ke sums left child ki ginti se rotate hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle wo readings 3, 2 aur 4 audit karta hai. Meter 2 cut hone par wo 5, 8, 2, 7, 4 ginta hai aur 8 aur 7 audit karta hai. Meter 3 par 10 aane ke baad meter 5 tak ki walk me 5, 10, 2, 7 ginte hain aur 10 aur 7 audit hote hain."
+            },
+            {
+              "explanation": "Gina hua 3rd meter pehle 9 wala hai, phir uske cut hone par 2 wala. Aakhri walk me sirf 2 meters ginte hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lane-every-kth-live-meter-run",
+          "alt": "Pehla sample. Har walk tree ka ek-ek block jodti hai, us block se pehle dikhe connected meters ki ginti ke hisaab se.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "{cnt[node]} chalu meters ka block {before} gine hue meters ke baad shuru hota hai; uski audit readings se total {total} ho jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Teeno walks ne {join($out)} print kiya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Items on-off hote hain to segment tree har k-wen chalu item ka sum kaise rakhta hai?",
+        "back": "Node chalu ginti aur rank modulo k ke k sums rakhta hai. Jodna: right child ke sums left child ki ginti se rotate karo, phir add karo. Query har block se ek sum padhti hai."
+      }
+    }
+  }
+}

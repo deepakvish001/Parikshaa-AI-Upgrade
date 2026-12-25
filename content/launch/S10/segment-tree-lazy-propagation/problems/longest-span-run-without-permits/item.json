@@ -1,0 +1,672 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-span-run-without-permits",
+  "version": 1,
+  "title": "The longest stretch free of work permits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1890,
+  "tags": {
+    "topics": [
+      "arrays",
+      "segment-tree"
+    ],
+    "patterns": [
+      "lazy-propagation",
+      "minimum-positions",
+      "run-merging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of overlapping shutdown permits on a power line with our own numbers and tests; keeping statistics only for the positions at the minimum cover count is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `q` lines is `t l r` with `t` equal to 1, 2 or 3.",
+  "output_format": "For every entry of type 3, print the answer on its own line.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ l ≤ r ≤ n`\n- every entry of type 2 closes a permit that is open\n- at least one entry has type 3",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no span from l to r is free, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-permit-is-only-a-flag.py"
+      },
+      "expect": "WA",
+      "why": "Treats a span as blocked or free only, so closing one of two permits frees the span."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-run-across-the-middle.py"
+      },
+      "expect": "WA",
+      "why": "Joins two parts without the run that crosses from one into the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-left-run-stops-at-the-middle.py"
+      },
+      "expect": "WA",
+      "why": "Never lets the run at the left end continue into the second part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-span-by-span.py"
+      },
+      "expect": "TLE",
+      "why": "Changes and scans the spans one by one, about 3 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 8\n1 2 3\n1 5 5\n3 1 8\n1 3 6\n3 1 8\n2 2 3\n3 1 8\n3 1 3\n",
+          "expected": "3\n2\n2\n2\n",
+          "explanation": "First spans 2, 3 and 5 are covered, so 6 to 8 is free: 3. Then 2 to 6 are covered and 7, 8 give 2. After closing (2, 3), spans 1, 2 and 7, 8 are free. Inside 1 to 3 the answer is 2."
+        },
+        {
+          "input": "3 6\n1 1 3\n1 1 3\n2 1 3\n3 1 3\n2 1 3\n3 1 3\n",
+          "expected": "0\n3\n",
+          "explanation": "Two equal permits: after one is closed all spans are still covered."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 1 1\n",
+          "note": "one free span"
+        },
+        {
+          "input": "1 4\n1 1 1\n3 1 1\n2 1 1\n3 1 1\n",
+          "note": "one span covered and freed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3\n3 1 8\n3 2 7\n3 5 5\n",
+          "note": "nothing open"
+        },
+        {
+          "input": "8 3\n1 1 8\n3 1 8\n3 4 4\n",
+          "note": "the whole line covered"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3\n1 1 2\n1 7 8\n3 1 8\n",
+          "note": "run across the middle"
+        },
+        {
+          "input": "4 7\n1 2 2\n1 2 2\n1 2 2\n2 2 2\n2 2 2\n3 1 4\n3 2 2\n",
+          "note": "same span under three permits"
+        },
+        {
+          "input": "10 5\n1 5 5\n3 2 9\n3 3 6\n3 6 10\n3 4 4\n",
+          "note": "a question that cuts a run"
+        },
+        {
+          "input": "7 5\n1 2 2\n1 4 4\n1 6 6\n3 1 7\n3 2 6\n",
+          "note": "every second span"
+        },
+        {
+          "input": "8 7\n1 1 8\n1 3 4\n2 1 8\n3 1 8\n3 1 4\n2 3 4\n3 1 8\n",
+          "note": "permits inside a covered block"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 1 5\n3 1 5\n3 2 3\n3 5 5\n",
+          "note": "always zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "any",
+          1,
+          6
+        ],
+        [
+          2,
+          "short",
+          2,
+          10
+        ],
+        [
+          3,
+          "cycle",
+          3,
+          15
+        ],
+        [
+          4,
+          "full",
+          5,
+          20
+        ],
+        [
+          5,
+          "any",
+          8,
+          30
+        ],
+        [
+          6,
+          "any",
+          9,
+          6
+        ],
+        [
+          7,
+          "short",
+          16,
+          10
+        ],
+        [
+          8,
+          "cycle",
+          7,
+          15
+        ],
+        [
+          9,
+          "full",
+          1,
+          20
+        ],
+        [
+          10,
+          "any",
+          2,
+          30
+        ],
+        [
+          11,
+          "any",
+          3,
+          6
+        ],
+        [
+          12,
+          "short",
+          5,
+          10
+        ],
+        [
+          13,
+          "cycle",
+          8,
+          15
+        ],
+        [
+          14,
+          "full",
+          9,
+          20
+        ],
+        [
+          15,
+          "any",
+          16,
+          30
+        ],
+        [
+          16,
+          "any",
+          7,
+          6
+        ],
+        [
+          17,
+          "short",
+          1,
+          10
+        ],
+        [
+          18,
+          "cycle",
+          2,
+          15
+        ],
+        [
+          19,
+          "full",
+          3,
+          20
+        ],
+        [
+          20,
+          "any",
+          5,
+          30
+        ],
+        [
+          21,
+          "any",
+          8,
+          6
+        ],
+        [
+          22,
+          "short",
+          9,
+          10
+        ],
+        [
+          23,
+          "cycle",
+          16,
+          15
+        ],
+        [
+          24,
+          "full",
+          7,
+          20
+        ],
+        [
+          25,
+          "any",
+          1,
+          30
+        ],
+        [
+          26,
+          "any",
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "big"
+        ],
+        [
+          102,
+          "ends"
+        ],
+        [
+          103,
+          "any",
+          100000,
+          30000
+        ],
+        [
+          104,
+          "tiny"
+        ],
+        [
+          105,
+          "short",
+          100000,
+          30000
+        ],
+        [
+          106,
+          "toggle"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "big"
+        ],
+        [
+          202,
+          "ends"
+        ],
+        [
+          203,
+          "big"
+        ],
+        [
+          204,
+          "ends"
+        ],
+        [
+          205,
+          "big"
+        ],
+        [
+          206,
+          "ends"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count the open permits over each span. The count never goes below zero, so where do the free spans sit among the counts of a block?",
+    "Free spans are exactly the spans at the minimum, when that minimum is 0. Adding to a whole block does not move the minimum positions.",
+    "A node keeps its minimum and, for the spans at that minimum, the longest run at the left end, at the right end and anywhere. Children above the parent's minimum give no run."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the permit count of every span, change it span by span, and scan the asked range for the longest run of zeros."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "Each node keeps the smallest permit count and the runs of spans having that count. Adding one to the node shifts the minimum only, so it can wait as a lazy value. Two nodes merge by joining the middle runs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-span-run-without-permi-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Permits open and close, and the longest free run is asked in between.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "l",
+          "r",
+          "answers"
+        ],
+        "steps": {
+          "op": {
+            "caption": "Entry of type {t} on spans {l} to {r}: 1 opens a permit, 2 closes one, 3 asks for the longest free run.",
+            "focus": {
+              "layer": "vars",
+              "at": "'t'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "l",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range +1 / -1 (never below zero) and longest run of zeros in a range. What does a node keep?",
+    "back": "The minimum count, and prefix, suffix and best run of positions at that minimum. Lazy add only shifts the minimum. A child above the parent minimum gives no run."
+  },
+  "related": [
+    "min-flips-sorted-signal",
+    "fair-removal-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina permit wala sabse lamba hissa",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli `q` lines me se har ek `t l r` hai, jahan `t` 1, 2 ya 3 hai.",
+      "output_format": "Type 3 ki har entry ke liye jawab alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ l ≤ r ≤ n`\n- type 2 ki har entry kisi khule permit ko hi band karti hai\n- kam se kam ek entry type 3 ka hai",
+      "statement_rules": {
+        "output_when_empty": "Agar l se r tak koi span free nahi, to 0 print karo."
+      },
+      "hints": [
+        "Har span par khule permits gino. Ginti kabhi zero se neeche nahi jaati, to block ki gintiyon me free spans kahan hain?",
+        "Free spans theek wahi hain jo minimum par hain, jab minimum 0 ho. Poore block me jodne se minimum ki jagahein nahi badalti.",
+        "Node apna minimum rakhe, aur minimum wale spans ke liye left kinare, right kinare aur kahin bhi sabse lamba run. Parent ke minimum se upar wale bachche koi run nahi dete."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har span ki permit ginti rakho, span by span badlo, aur poochhi range me zeros ka sabse lamba run dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har node sabse chhoti permit ginti aur us ginti wale spans ke runs rakhta hai. Node me ek jodne se sirf minimum badalta hai, isliye wo lazy value ban kar ruk sakta hai. Do nodes beech ke runs jodkar milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle spans 2, 3 aur 5 cover hain, to 6 se 8 free: 3. Phir 2 se 6 cover hain aur 7, 8 se 2. (2, 3) band hone par spans 1, 2 aur 7, 8 free hain. 1 se 3 ke andar jawab 2 hai."
+            },
+            {
+              "explanation": "Do ek jaise permits: ek band hone ke baad bhi saare spans cover hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-span-run-without-permi-run",
+          "alt": "Pehla sample. Permits khulte aur band hote hain, aur beech me sabse lamba free run poocha jaata hai.",
+          "data": {
+            "steps": {
+              "op": {
+                "caption": "Type {t} ki entry spans {l} se {r} par: 1 permit kholta hai, 2 band karta hai, 3 sabse lamba free run poochta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hue jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range me +1 / -1 (zero se neeche nahi) aur range me zeros ka sabse lamba run. Node me kya?",
+        "back": "Minimum ginti, aur us minimum wali jagahon ka prefix, suffix aur best run. Lazy add sirf minimum khiskata hai. Parent ke minimum se upar wala bachcha run nahi deta."
+      }
+    }
+  }
+}

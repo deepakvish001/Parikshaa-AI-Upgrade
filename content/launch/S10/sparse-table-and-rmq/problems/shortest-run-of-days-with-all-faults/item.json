@@ -1,0 +1,710 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-run-of-days-with-all-faults",
+  "version": 1,
+  "title": "The shortest run of days with every fault",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "sparse-table",
+      "bit-manipulation",
+      "binary-search"
+    ],
+    "patterns": [
+      "minimal-right-end",
+      "monotone-prefix",
+      "range-min"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a meter lab's fault log, with our own numbers and tests; the shortest subarray whose OR covers a mask, asked inside query ranges, builds on a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `q` and `x`. The second line has `a[1..n]`. Each of the next `q` lines has `l` and `r`.",
+  "output_format": "Print `q` lines, the answer of each period.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ x < 2^30`\n- `0 ≤ a[i] < 2^30`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1073741823
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 when no run inside the period holds every fault type of x.",
+    "no_answer": "-1"
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-may-leave-the-period.py"
+      },
+      "expect": "WA",
+      "why": "Takes the shortest run over all starts in l..r, even one that ends after r, and only checks its length."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-first-finish.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the earliest day on which the period becomes complete and shrinks only that run."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-run-ending-at-r-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Uses a strict comparison, so a run that finishes exactly on day r is not counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-each-period.py"
+      },
+      "expect": "TLE",
+      "why": "Walks through every day of the period for every query."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 4 7\n3 0 4 1 2 4\n1 6\n2 6\n3 6\n4 5\n",
+          "expected": "3\n3\n3\n-1\n",
+          "explanation": "x = 7 means fault types 0, 1 and 2. Days 1 to 3 hold all of them. Days 4 and 5 never show type 2."
+        },
+        {
+          "input": "2 2 4\n4 1\n1 2\n2 2\n",
+          "expected": "1\n-1\n",
+          "explanation": "Day 1 alone has fault type 2. Day 2 does not have it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n1 1\n",
+          "note": "one day that is enough"
+        },
+        {
+          "input": "1 1 2\n1\n1 1\n",
+          "note": "one day that is not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 536870912\n0 536870912 0\n1 3\n3 3\n",
+          "note": "the highest bit"
+        },
+        {
+          "input": "3 2 1073741823\n1073741823 0 1073741823\n1 3\n2 2\n",
+          "note": "all thirty bits at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2 3\n1 0 0 2 0 2 1 0\n1 8\n1 5\n",
+          "note": "a shorter run comes after the first one"
+        },
+        {
+          "input": "6 2 3\n1 0 0 2 1 0\n1 4\n2 5\n",
+          "note": "a short run that sticks out past r"
+        },
+        {
+          "input": "4 2 2\n5 7 8 2\n1 3\n3 4\n",
+          "note": "fault types that are not asked"
+        },
+        {
+          "input": "5 2 7\n1 2 3 1 2\n1 5\n2 3\n",
+          "note": "one type missing everywhere"
+        },
+        {
+          "input": "4 10 3\n1 2 1 2\n1 1\n2 2\n3 3\n4 4\n1 2\n2 3\n3 4\n1 3\n2 4\n1 4\n",
+          "note": "every period of a short log"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 3\n1 0 0 0 2\n1 5\n",
+          "note": "the answer is the whole log"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "small"
+        ],
+        [
+          2,
+          3,
+          8,
+          "small"
+        ],
+        [
+          3,
+          5,
+          10,
+          "small"
+        ],
+        [
+          4,
+          6,
+          12,
+          "rare"
+        ],
+        [
+          5,
+          7,
+          12,
+          "drift"
+        ],
+        [
+          6,
+          8,
+          14,
+          "never"
+        ],
+        [
+          7,
+          10,
+          20,
+          "small"
+        ],
+        [
+          8,
+          12,
+          20,
+          "rare"
+        ],
+        [
+          9,
+          12,
+          20,
+          "drift"
+        ],
+        [
+          10,
+          15,
+          25,
+          "small"
+        ],
+        [
+          11,
+          18,
+          25,
+          "rare"
+        ],
+        [
+          12,
+          20,
+          30,
+          "drift"
+        ],
+        [
+          13,
+          25,
+          30,
+          "small"
+        ],
+        [
+          14,
+          30,
+          40,
+          "rare"
+        ],
+        [
+          15,
+          30,
+          40,
+          "drift"
+        ],
+        [
+          16,
+          16,
+          30,
+          "never"
+        ],
+        [
+          17,
+          17,
+          30,
+          "small"
+        ],
+        [
+          18,
+          31,
+          40,
+          "drift"
+        ],
+        [
+          19,
+          31,
+          40,
+          "wide"
+        ],
+        [
+          20,
+          40,
+          50,
+          "wide"
+        ],
+        [
+          21,
+          9,
+          20,
+          "many"
+        ],
+        [
+          22,
+          12,
+          30,
+          "rare"
+        ],
+        [
+          23,
+          14,
+          30,
+          "drift"
+        ],
+        [
+          24,
+          22,
+          40,
+          "small"
+        ],
+        [
+          25,
+          27,
+          40,
+          "rare"
+        ],
+        [
+          26,
+          35,
+          50,
+          "drift"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "rare"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "many"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          "drift"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          "small"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "never"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "many"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "many"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "rare"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "drift"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "drift"
+        ],
+        [
+          46,
+          16385,
+          30000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each start day, find the earliest end day that makes the run complete. It does not depend on the query.",
+    "When the start moves right, that earliest end never moves left.",
+    "The starts whose end is at most r form a prefix. Binary search its border and take the minimum run length from l up to it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · 30) per query",
+      "space": "O(30)",
+      "summary": "For each period, move the end day forward, remember the last day of each fault type, and take the latest possible start."
+    },
+    {
+      "name": "optimal",
+      "time": "O(30 n + (n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Precompute the earliest complete end of every start; the usable starts for a query are a prefix, and a sparse table gives their shortest length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shortest-run-of-days-with-all-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first three periods give 3 days and the last gives -1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "end",
+          "l",
+          "r",
+          "stop",
+          "ans"
+        ],
+        "steps": {
+          "ans": {
+            "caption": "Period {l} to {r}: the shortest complete run has {ans} days.",
+            "focus": {
+              "layer": "a",
+              "at": "l - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, where -1 means no complete run."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "faults of each day",
+            "value": "a"
+          },
+          {
+            "id": "end",
+            "layer": "array",
+            "label": "earliest complete end of each start (0-based)",
+            "value": "end"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "r",
+              "stop",
+              "ans"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest subarray inside [l, r] whose OR contains mask x?",
+    "back": "end[i] = earliest complete end of start i; it never decreases. Starts with end <= r form a prefix found by binary search. Answer = range minimum of end[i] - i + 1 from l to that border."
+  },
+  "related": [
+    "range-and-of-days",
+    "most-poles-one-transformer-powers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har fault wala sabse chhota daur",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `q` aur `x` hain. Doosri line me `a[1..n]` hain. Agli `q` lines me har ek me `l` aur `r` hain.",
+      "output_format": "`q` lines print karo, har period ka jawab.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ x < 2^30`\n- `0 ≤ a[i] < 2^30`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Jab period ke andar koi daur x ke saare fault types nahi rakhta, tab -1 print karo.",
+        "no_answer": "-1"
+      },
+      "hints": [
+        "Har shuruaati din ke liye sabse pehla aakhri din nikaalo jisse daur complete ho. Wo query par depend nahi karta.",
+        "Shuruaat daayin taraf badhe to wo sabse pehla end kabhi baayin taraf nahi jaata.",
+        "Jin starts ka end r tak hai wo ek prefix banate hain. Uski seema binary search karo aur l se wahan tak ki minimum length lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har period me aakhri din aage badhao, har fault type ka pichhla din yaad rakho, aur sabse der wala start lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har start ka sabse pehla complete end pehle nikaalo; query ke kaam ke starts ek prefix hote hain, aur sparse table unki sabse chhoti length deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "x = 7 matlab fault types 0, 1 aur 2. Din 1 se 3 me teeno hain. Din 4 aur 5 me type 2 kabhi nahi dikhta."
+            },
+            {
+              "explanation": "Akela din 1 fault type 2 rakhta hai. Din 2 me wo nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shortest-run-of-days-with-all-run",
+          "alt": "Pehla sample. Pehle teen periods 3 din dete hain aur aakhri -1 deta hai.",
+          "data": {
+            "steps": {
+              "ans": {
+                "caption": "Period {l} se {r}: sabse chhota complete daur {ans} din ka hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, jahan -1 matlab koi complete daur nahi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "[l, r] ke andar sabse chhota subarray jiske OR me mask x ho?",
+        "back": "end[i] = start i ka sabse pehla complete end; ye kabhi ghatta nahi. end <= r wale starts ek prefix hain, binary search se milta hai. Jawab = l se us seema tak end[i] - i + 1 ka range minimum."
+      }
+    }
+  }
+}
