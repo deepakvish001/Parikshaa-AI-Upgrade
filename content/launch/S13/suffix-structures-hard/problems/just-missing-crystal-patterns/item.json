@@ -1,0 +1,785 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "just-missing-crystal-patterns",
+  "version": 1,
+  "title": "Models of the just-missing patterns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "combinatorics"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "minimal-absent-words",
+      "amortised-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a growing crystal and models of the patterns it just misses, with our own numbers and tests; the shortest strings that do not occur in a text are the classic idea, changed to their total size after every added letter.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 210
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`, the number of layers and the number of types. The second line has the string `s` of `n` letters, all among the first `k` lowercase letters.",
+  "output_format": "Print `n` integers, one per line: the number of beads after 1, 2, ..., `n` layers.",
+  "constraints": "- `1 ≤ n ≤ 7 * 10^4`\n- `1 ≤ k ≤ 26`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 26
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 70000,
+      "note": "letters among the first k"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one just-missing string, so every number is at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-clone-has-no-kid.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets that the copied state already has one state linked to it, the old one, so later letters read by the copy change the sum by too little."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-moved-arrows-counted-again.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats an arrow that is moved from the old state to its copy as a new letter, although the state could read this letter before."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copy-loses-the-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the copied state as a new member of the sum, although it takes the place of the old state and the old state then gives nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-integer.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum in 32 bits, but many long blocks of one letter between different letters need more than 2^31 beads."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-formula-from-scratch.cpp"
+      },
+      "expect": "TLE",
+      "why": "Uses the right sum over the links but computes it again over all states after every layer, about 5 billion steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-patterns-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Collects every pattern of the crystal, which is billions of strings for a long crystal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\nabaab\n",
+          "expected": "3\n6\n7\n11\n12\n",
+          "explanation": "After 5 layers the just-missing strings are `bb`, `aaa`, `bab` and `aaba`. They need 2 + 3 + 3 + 4 = 12 beads."
+        },
+        {
+          "input": "4 3\naabc\n",
+          "expected": "4\n5\n8\n15\n",
+          "explanation": "After the first layer `b`, `c` and `aa` are just missing: 1 + 1 + 2 = 4 beads. After the last layer they are `ac`, `ba`, `bb`, `ca`, `cb`, `cc` and `aaa`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\n",
+          "note": "one layer and one type"
+        },
+        {
+          "input": "1 26\nz\n",
+          "note": "one layer of the last of all types"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 1\naaaaaaa\n",
+          "note": "one type only: the one missing string grows by one each time"
+        },
+        {
+          "input": "6 3\nababab\n",
+          "note": "a type that is never used"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\nabbabb\n",
+          "note": "the first copied state, and its link is used later"
+        },
+        {
+          "input": "26 26\nabcdefghijklmnopqrstuvwxyz\n",
+          "note": "all types once, in order"
+        },
+        {
+          "input": "9 2\naaaabaaaa\n",
+          "note": "a block, a different letter, and the same block again"
+        },
+        {
+          "input": "10 4\nabcbcabdbd\n",
+          "note": "the copy reads a new letter after it was made"
+        },
+        {
+          "input": "12 3\nabcacbabcacb\n",
+          "note": "the crystal is written twice"
+        },
+        {
+          "input": "9 2\naaaaaaaab\n",
+          "note": "only the last layer is different"
+        },
+        {
+          "input": "12 2\nabaababaabaa\n",
+          "note": "copied states in a chain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 4\nabacadbcbdcddaab\n",
+          "note": "every pair of letters is missing at some time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          "random"
+        ],
+        [
+          2,
+          8,
+          2,
+          "random"
+        ],
+        [
+          3,
+          10,
+          2,
+          "random"
+        ],
+        [
+          4,
+          12,
+          2,
+          "random"
+        ],
+        [
+          5,
+          14,
+          2,
+          "random"
+        ],
+        [
+          6,
+          20,
+          2,
+          "random"
+        ],
+        [
+          7,
+          30,
+          2,
+          "random"
+        ],
+        [
+          8,
+          9,
+          3,
+          "random"
+        ],
+        [
+          9,
+          14,
+          3,
+          "random"
+        ],
+        [
+          10,
+          24,
+          3,
+          "random"
+        ],
+        [
+          11,
+          34,
+          3,
+          "random"
+        ],
+        [
+          12,
+          16,
+          5,
+          "random"
+        ],
+        [
+          13,
+          30,
+          6,
+          "random"
+        ],
+        [
+          14,
+          30,
+          26,
+          "random"
+        ],
+        [
+          15,
+          12,
+          2,
+          "same"
+        ],
+        [
+          16,
+          15,
+          4,
+          "same"
+        ],
+        [
+          17,
+          18,
+          2,
+          "period"
+        ],
+        [
+          18,
+          24,
+          3,
+          "period"
+        ],
+        [
+          19,
+          30,
+          4,
+          "period"
+        ],
+        [
+          20,
+          16,
+          2,
+          "broken"
+        ],
+        [
+          21,
+          24,
+          2,
+          "broken"
+        ],
+        [
+          22,
+          30,
+          3,
+          "broken"
+        ],
+        [
+          23,
+          21,
+          2,
+          "fib"
+        ],
+        [
+          24,
+          34,
+          5,
+          "fib"
+        ],
+        [
+          25,
+          24,
+          4,
+          "blocks"
+        ],
+        [
+          26,
+          34,
+          6,
+          "blocks"
+        ],
+        [
+          27,
+          20,
+          2,
+          "steps"
+        ],
+        [
+          28,
+          30,
+          3,
+          "steps"
+        ],
+        [
+          29,
+          22,
+          3,
+          "twice"
+        ],
+        [
+          30,
+          30,
+          2,
+          "twice"
+        ],
+        [
+          31,
+          20,
+          3,
+          "tail"
+        ],
+        [
+          32,
+          32,
+          5,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          2,
+          "random"
+        ],
+        [
+          42,
+          70000,
+          3,
+          "random"
+        ],
+        [
+          43,
+          70000,
+          26,
+          "random"
+        ],
+        [
+          44,
+          69999,
+          5,
+          "twice"
+        ],
+        [
+          45,
+          70000,
+          4,
+          "broken"
+        ],
+        [
+          46,
+          70000,
+          26,
+          "period"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          70000,
+          26,
+          "blocks"
+        ],
+        [
+          52,
+          70000,
+          25,
+          "blocks"
+        ],
+        [
+          53,
+          70000,
+          1,
+          "same"
+        ],
+        [
+          54,
+          70000,
+          26,
+          "same"
+        ],
+        [
+          55,
+          70000,
+          2,
+          "fib"
+        ],
+        [
+          56,
+          70000,
+          2,
+          "steps"
+        ],
+        [
+          57,
+          70000,
+          26,
+          "steps"
+        ],
+        [
+          58,
+          70000,
+          26,
+          "tail"
+        ],
+        [
+          59,
+          70000,
+          2,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A string of two or more letters is just missing when it does not occur, but it occurs after you take away its first letter, and also after you take away its last letter.",
+    "Write such a string as `a + X + b`. In the suffix automaton, `a + X` is always the shortest string of its state, and `X` is the longest string of the state it links to. So each state gives one just-missing string for every letter that its link can read and it cannot.",
+    "The total is a sum over the links that uses only lengths and the number of letters each state can read. Follow how one new transition, a clone and a new link change this sum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3 · k)",
+      "space": "O(n^3)",
+      "summary": "After every layer collect all patterns, extend each of them by every letter, and keep the new string if it does not occur but it does without its first letter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "summary": "Build the suffix automaton layer by layer and keep the sum over all links of (letters read by the link minus letters read by the state) times (length of the link plus 2). Every change of the automaton changes the sum in O(1)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "just-missing-crystal-patterns-run",
+      "kind": "dry-run",
+      "alt": "The first sample, the crystal abaab with 2 types. After the layers the numbers of beads are 3, 6, 7, 11 and 12.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "total",
+          "length",
+          "kids",
+          "last",
+          "up",
+          "out"
+        ],
+        "steps": {
+          "layer": {
+            "caption": "The new layer has type {x}. Its state {last} links to state {up}. The sum over all links is now {total}, so {total} beads are needed.",
+            "focus": {
+              "layer": "length",
+              "at": "last"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one sum for each layer, and no string was ever listed."
+        },
+        "view": [
+          {
+            "id": "length",
+            "layer": "array",
+            "label": "longest string of each state",
+            "value": "length"
+          },
+          {
+            "id": "kids",
+            "layer": "array",
+            "label": "states that link to this one",
+            "value": "kids"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "last",
+              "up",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you read the shortest missing strings of a text from its suffix automaton?",
+    "back": "A missing string a + X + b with both a + X and X + b present: a + X is the shortest string of a state v, X the longest of link(v). So v gives one such string for each letter that link(v) reads and v does not. The sum over links can be updated while the automaton grows."
+  },
+  "related": [
+    "seed-block-forced-growth",
+    "one-bead-in-a-new-colour",
+    "strand-written-in-blocks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bas zara se missing patterns ke models",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain, layers ki ginti aur types ki ginti. Doosri line me `n` letters ki string `s` hai, saare letters pehle `k` lowercase letters me se hain.",
+      "output_format": "`n` integers print karo, har line me ek: 1, 2, ..., `n` layers ke baad beads ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 7 * 10^4`\n- `1 ≤ k ≤ 26`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek just-missing string hamesha hoti hai, isliye har number kam se kam 1 hai."
+      },
+      "hints": [
+        "Do ya zyada letters ki string tab just missing hai jab wo khud nahi aati, par pehla letter hatane par aati hai, aur aakhri letter hatane par bhi aati hai.",
+        "Aisi string ko `a + X + b` likho. Suffix automaton me `a + X` hamesha apne state ki sabse chhoti string hoti hai, aur `X` us state ki sabse lambi string jise wo link karta hai. To har state ek just-missing string deta hai har us letter ke liye jo uska link padh sakta hai aur wo khud nahi.",
+        "Total links par ek sum hai jisme sirf lengths aur har state ke padhe jaane wale letters ki ginti lagti hai. Dekho ki ek naya transition, ek clone aur ek naya link is sum ko kaise badalte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har layer ke baad saare patterns ikattha karo, har ek ko har letter se badhao, aur nayi string rakho agar wo nahi aati par pehle letter ke bina aati hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix automaton ko layer by layer banao aur saare links par ye sum rakho: (link ke padhe letters minus state ke padhe letters) times (link ki length plus 2). Automaton ka har change is sum ko O(1) me badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 layers ke baad just-missing strings `bb`, `aaa`, `bab` aur `aaba` hain. Unhe 2 + 3 + 3 + 4 = 12 beads chahiye."
+            },
+            {
+              "explanation": "Pehli layer ke baad `b`, `c` aur `aa` just missing hain: 1 + 1 + 2 = 4 beads. Aakhri layer ke baad ye `ac`, `ba`, `bb`, `ca`, `cb`, `cc` aur `aaa` hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "just-missing-crystal-patterns-run",
+          "alt": "Pehla sample, 2 types wala crystal abaab. Layers ke baad beads ki ginti 3, 6, 7, 11 aur 12 hai.",
+          "data": {
+            "steps": {
+              "layer": {
+                "caption": "Nayi layer ka type {x} hai. Uska state {last} state {up} ko link karta hai. Saare links ka sum ab {total} hai, to {total} beads chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har layer ka ek sum, aur koi string kabhi list nahi hui."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Text ki sabse chhoti missing strings suffix automaton se kaise padhoge?",
+        "back": "Missing string a + X + b, jisme a + X aur X + b dono aate hain: a + X state v ki sabse chhoti string hai, X link(v) ki sabse lambi. To v har us letter ke liye ek aisi string deta hai jise link(v) padhta hai aur v nahi. Links ka sum automaton ke badhte hue update ho sakta hai."
+      }
+    }
+  }
+}

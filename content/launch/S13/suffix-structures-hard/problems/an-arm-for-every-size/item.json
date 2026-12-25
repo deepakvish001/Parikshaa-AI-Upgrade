@@ -1,0 +1,828 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "an-arm-for-every-size",
+  "version": 1,
+  "title": "A gluing arm of every size",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2470,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "disjoint-set-union",
+      "greedy"
+    ],
+    "patterns": [
+      "matching-statistics",
+      "harmonic-sum",
+      "weighted-union-find",
+      "greedy-jump"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a robot arm that glues bead strands, with our own numbers and tests; covering a string greedily with substrings of another is the classic idea, changed to a length limit on the pieces and to all limits at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 213
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`, the second line has the string `t`. Both have only lowercase letters.",
+  "output_format": "Print `m` integers in one line: the answers for the sizes 1, 2, ..., `m`.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ m = |t| ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "lowercase letters"
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "m lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The design always has at least one bead, so there is at least one number to print.",
+    "no_answer": "Print -1 for every size with which the design cannot be built."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cut-the-free-plan.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the best plan without any limit and cuts each of its pieces into parts of L beads, but the last short part of a piece could often be longer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-larger-of-two-bounds.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints the larger of m / L rounded up and the best number without a limit; both are lower bounds, but neither has to be reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stop-when-nothing-changes.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops when two neighbouring sizes have the same number and repeats it, but the number can stay the same for a while and then fall again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-jumps-for-each-size.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks with every jump for every size. Many jumps of one bead before a long piece cost 50000 jumps for each of 50000 sizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-every-piece.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every piece for every size and searches it in the master strand, far too many steps for 100000 beads."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abac\nacaba\n",
+          "expected": "5 3 2 2 2\n",
+          "explanation": "Size 1 glues single beads. Size 2 can take `ac`, `ab`, `a`. From size 3 on, `ac` and `aba` are enough. The strand `abac` has no `aca`, so one piece is never enough."
+        },
+        {
+          "input": "ab\nabcab\n",
+          "expected": "-1 -1 -1 -1 -1\n",
+          "explanation": "The master strand has no bead `c`, so no arm can build the design."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\na\n",
+          "note": "one bead that exists"
+        },
+        {
+          "input": "b\na\n",
+          "note": "one bead that does not exist"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcde\nabcde\n",
+          "note": "the design is the master strand"
+        },
+        {
+          "input": "aaa\naaaaaaaaaa\n",
+          "note": "the design is longer than the master strand"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcab\nabcabc\n",
+          "note": "the free plan has pieces of 3 beads; for size 2 the third bead joins the next piece"
+        },
+        {
+          "input": "abcdefgh\nabcdefgh\n",
+          "note": "the number stays the same for some sizes and then falls"
+        },
+        {
+          "input": "azb\nzzzzzz\n",
+          "note": "only jumps of one bead"
+        },
+        {
+          "input": "abcdz\nzzabcdzz\n",
+          "note": "single beads before and after a long piece"
+        },
+        {
+          "input": "xyz\nxyzxyzxyz\n",
+          "note": "a piece may be used many times"
+        },
+        {
+          "input": "abc\ncbacba\n",
+          "note": "the master strand is read in one direction only"
+        },
+        {
+          "input": "abab\nababq\n",
+          "note": "only the last bead is impossible"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaa\n",
+          "note": "every size gives another number of pieces at first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "random",
+          2
+        ],
+        [
+          2,
+          6,
+          10,
+          "random",
+          2
+        ],
+        [
+          3,
+          8,
+          14,
+          "random",
+          2
+        ],
+        [
+          4,
+          12,
+          20,
+          "random",
+          2
+        ],
+        [
+          5,
+          20,
+          30,
+          "random",
+          2
+        ],
+        [
+          6,
+          10,
+          16,
+          "random",
+          3
+        ],
+        [
+          7,
+          20,
+          30,
+          "random",
+          3
+        ],
+        [
+          8,
+          25,
+          24,
+          "random",
+          4
+        ],
+        [
+          9,
+          7,
+          20,
+          "same",
+          1
+        ],
+        [
+          10,
+          20,
+          20,
+          "same",
+          1
+        ],
+        [
+          11,
+          10,
+          20,
+          "equal",
+          3
+        ],
+        [
+          12,
+          20,
+          30,
+          "equal",
+          2
+        ],
+        [
+          13,
+          20,
+          24,
+          "pieces",
+          2
+        ],
+        [
+          14,
+          30,
+          30,
+          "pieces",
+          3
+        ],
+        [
+          15,
+          30,
+          36,
+          "pieces",
+          5
+        ],
+        [
+          16,
+          20,
+          24,
+          "mixed",
+          3
+        ],
+        [
+          17,
+          30,
+          36,
+          "mixed",
+          4
+        ],
+        [
+          18,
+          30,
+          40,
+          "mixed",
+          2
+        ],
+        [
+          19,
+          20,
+          24,
+          "chain",
+          2
+        ],
+        [
+          20,
+          24,
+          30,
+          "chain",
+          3
+        ],
+        [
+          21,
+          24,
+          30,
+          "chain",
+          4
+        ],
+        [
+          22,
+          20,
+          24,
+          "chainends",
+          4
+        ],
+        [
+          23,
+          24,
+          30,
+          "chainends",
+          5
+        ],
+        [
+          24,
+          20,
+          20,
+          "missing",
+          3
+        ],
+        [
+          25,
+          12,
+          24,
+          "missing",
+          2
+        ],
+        [
+          26,
+          24,
+          30,
+          "period",
+          2
+        ],
+        [
+          27,
+          30,
+          40,
+          "period",
+          4
+        ],
+        [
+          28,
+          20,
+          36,
+          "steps",
+          1
+        ],
+        [
+          29,
+          24,
+          36,
+          "steps",
+          2
+        ],
+        [
+          30,
+          24,
+          34,
+          "fib",
+          1
+        ],
+        [
+          31,
+          10,
+          30,
+          "fib",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          100000,
+          "random",
+          2
+        ],
+        [
+          42,
+          100000,
+          100000,
+          "random",
+          26
+        ],
+        [
+          43,
+          100000,
+          100000,
+          "pieces",
+          50
+        ],
+        [
+          44,
+          100000,
+          100000,
+          "pieces",
+          2000
+        ],
+        [
+          45,
+          100000,
+          100000,
+          "mixed",
+          20
+        ],
+        [
+          46,
+          100000,
+          100000,
+          "period",
+          300
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          100000,
+          "same",
+          1
+        ],
+        [
+          52,
+          100000,
+          100000,
+          "chain",
+          2
+        ],
+        [
+          53,
+          50001,
+          100000,
+          "chain",
+          2
+        ],
+        [
+          54,
+          100000,
+          100000,
+          "chainends",
+          4
+        ],
+        [
+          55,
+          100000,
+          100000,
+          "equal",
+          2
+        ],
+        [
+          56,
+          1000,
+          100000,
+          "equal",
+          3
+        ],
+        [
+          57,
+          100000,
+          100000,
+          "steps",
+          1
+        ],
+        [
+          58,
+          100000,
+          100000,
+          "mixed",
+          4
+        ],
+        [
+          59,
+          100000,
+          100000,
+          "fib",
+          1
+        ],
+        [
+          60,
+          1,
+          100000,
+          "same",
+          1
+        ],
+        [
+          61,
+          100000,
+          100000,
+          "missing",
+          4
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed size, always taking the longest allowed piece is best. Let `reach[i]` be the length of the longest piece that fits at bead `i` of the design. The jump from `i` is the smaller of `L` and `reach[i]`.",
+    "Divide the jumps into two kinds. A jump of exactly `L` beads can happen at most `m / L` times. What do you know about a jump that is shorter than `L`, when `L` grows further?",
+    "A jump with `reach[i] < L` never changes again. Join such a position to its target, and remember the number of jumps on the way. Then each size needs only about `m / L` steps."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2) jumps, plus the search for the pieces",
+      "space": "O(|s| + m)",
+      "summary": "For every size walk through the design from the left and always take the longest allowed piece."
+    },
+    {
+      "name": "optimal",
+      "time": "O(|s| + m log m) jumps, times the small cost of a union-find step",
+      "space": "O(|s| + m)",
+      "summary": "Find the longest piece at every bead of the design. Go through the sizes upwards, join each position whose longest piece is shorter than the size to its target, and walk with jumps of exactly `L` between the others."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "an-arm-for-every-size-run",
+      "kind": "dry-run",
+      "alt": "The first sample, master abac and design acaba. Size 1 needs 5 pieces, size 2 needs 3, and from size 3 on 2 pieces are enough.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "reach",
+          "up",
+          "jumps",
+          "size",
+          "at",
+          "used",
+          "answer"
+        ],
+        "steps": {
+          "jump": {
+            "caption": "Size {size}: a full piece of {size} beads is glued, piece number {used}. The arm goes on from position {at}.",
+            "focus": {
+              "layer": "up",
+              "at": "at - size"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: for the larger sizes almost all jumps were joined already."
+        },
+        "view": [
+          {
+            "id": "reach",
+            "layer": "array",
+            "label": "longest piece at each position (from 0)",
+            "value": "reach"
+          },
+          {
+            "id": "up",
+            "layer": "array",
+            "label": "where the joined short jumps lead",
+            "value": "up"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "size",
+              "at",
+              "used"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A walk jumps min(L, reach[i]) from each position. How do you count the jumps for every L from 1 to m?",
+    "back": "At most m / L jumps have length exactly L. A jump with reach[i] < L never changes again, so join i to i + reach[i] in a union-find that keeps the number of jumps. In all about m ln m steps."
+  },
+  "related": [
+    "strand-from-turned-pieces",
+    "seed-block-forced-growth",
+    "just-missing-crystal-patterns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har size ka gluing arm",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai, doosri line me string `t`. Dono me sirf lowercase letters hain.",
+      "output_format": "Ek line me `m` integers print karo: size 1, 2, ..., `m` ke jawab.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ m = |t| ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Design me kam se kam ek bead hamesha hota hai, isliye kam se kam ek number print hota hai.",
+        "no_answer": "Jis size se design nahi ban sakta uske liye -1 print karo."
+      },
+      "hints": [
+        "Ek fixed size ke liye hamesha sabse lamba allowed piece lena best hai. Maano `reach[i]` us sabse lambe piece ki length hai jo design ke bead `i` par fit hota hai. `i` se jump `L` aur `reach[i]` me se chhota wala hai.",
+        "Jumps ko do tarah me baanto. Theek `L` beads ka jump zyada se zyada `m / L` baar ho sakta hai. Jo jump `L` se chhota hai, uske baare me kya pata hai jab `L` aur badhta hai?",
+        "`reach[i] < L` wala jump phir kabhi nahi badalta. Aisi position ko uske target se jod do, aur raaste ke jumps ki ginti yaad rakho. Tab har size ko sirf karib `m / L` steps chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har size ke liye design par left se chalo aur hamesha sabse lamba allowed piece lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Design ke har bead par sabse lamba piece nikaalo. Sizes par upar ki taraf chalo, jis position ka sabse lamba piece size se chhota hai use uske target se jodo, aur baaki positions par theek `L` ke jumps se chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Size 1 single beads chipkata hai. Size 2 `ac`, `ab`, `a` le sakta hai. Size 3 se aage `ac` aur `aba` kaafi hain. Strand `abac` me `aca` nahi hai, isliye ek piece kabhi kaafi nahi."
+            },
+            {
+              "explanation": "Master strand me bead `c` hai hi nahi, isliye koi arm design nahi bana sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "an-arm-for-every-size-run",
+          "alt": "Pehla sample, master abac aur design acaba. Size 1 ko 5 pieces chahiye, size 2 ko 3, aur size 3 se aage 2 pieces kaafi hain.",
+          "data": {
+            "steps": {
+              "jump": {
+                "caption": "Size {size}: {size} beads ka poora piece chipka, ye piece number {used} hai. Arm position {at} se aage badhta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: bade sizes ke liye lagbhag saare jumps pehle se jude the."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek walk har position se min(L, reach[i]) ka jump leta hai. 1 se m tak har L ke liye jumps kaise ginoge?",
+        "back": "Theek L length ke jumps zyada se zyada m / L hain. reach[i] < L wala jump phir kabhi nahi badalta, to i ko i + reach[i] se ek union-find me jodo jo jumps ki ginti rakhta hai. Kul karib m ln m steps."
+      }
+    }
+  }
+}
