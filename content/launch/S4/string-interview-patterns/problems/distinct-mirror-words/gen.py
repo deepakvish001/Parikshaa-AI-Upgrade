@@ -8,6 +8,7 @@
 #   mirror  - a random palindrome of length n (first half random among A letters, then mirrored)
 #   fib     - the Fibonacci word over a, b (a, ab, aba, abaab, ...): rich in palindromes
 #   zimin   - a, aba, abacaba, ... with A letters, cut to n: n distinct letters' worth of nested palindromes
+#   thue    - the Thue-Morse word over a, b (breaks string hashing that overflows modulo 2^64)
 #   cycle   - a b c ... (A letters) repeated: only the A single letters are mirror words when A >= 3
 #   spikes  - long runs of 'a' with 1 other letter between runs: many long palindromes that differ
 #   pals    - random palindromes of random length (up to k) glued together
@@ -51,6 +52,10 @@ elif mode == "zimin":
         w = w + pool[i % A] + w
         i += 1
     s = list(w[:n])
+elif mode == "thue":
+    # the Thue-Morse word abbabaab...: a block of 2^10 or more letters and its swapped copy get the same
+    # polynomial hash modulo 2^64, for every odd base
+    s = ["ab"[bin(i).count("1") % 2] for i in range(n)]
 elif mode == "cycle":
     s = [pool[i % A] for i in range(n)]
 elif mode == "spikes":

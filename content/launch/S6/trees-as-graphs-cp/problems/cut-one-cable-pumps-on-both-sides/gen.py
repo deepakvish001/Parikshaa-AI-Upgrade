@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n kind top chance [two|one]; kinds add broom, spider. top 1 gives many equal differences.
+# two: exactly two pump rooms; one: exactly one pump room (no cut is allowed).
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -13,6 +15,11 @@ def parents(n, kind="random"):
     # parent of node 2..n (node 1 is the root), every parent smaller than its child
     if kind == "path":
         return list(range(1, n))
+    if kind == "broom":
+        return [i - 1 if i <= n // 2 else max(1, n // 2) for i in range(2, n + 1)]
+    if kind == "spider":
+        k = max(1, int(n ** 0.5))
+        return [i - k if i > k + 1 else 1 for i in range(2, n + 1)]
     if kind == "star":
         return [1] * (n - 1)
     if kind == "binary":
@@ -36,6 +43,11 @@ def tree(n, kind):
 n, kind, top, chance = A[1], A[2], A[3], A[4]
 print(n)
 print(*arr(n, 1, top))
-print(*[1 if rng.randint(1, 100) <= chance else 0 for _ in range(n)])
+mode = A[5] if len(A) > 5 else ""
+if mode:
+    rooms = set(rng.sample(range(n), 2 if mode == "two" else 1))
+    print(*[1 if i in rooms else 0 for i in range(n)])
+else:
+    print(*[1 if rng.randint(1, 100) <= chance else 0 for _ in range(n)])
 for e in tree(n, kind):
     print(*e)
