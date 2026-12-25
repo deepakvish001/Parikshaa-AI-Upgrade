@@ -32,7 +32,7 @@ Take one court, mopping of 2 minutes. A group at minute 0 plays 4 minutes, so th
 
 ### Brute force
 
-Keep the ready minute of every court and scan all of them for each group. With 25000 groups and 25000 courts that is over 600 million steps.
+Keep the ready minute of every court and scan all of them for each group. With 100000 groups and 50000 courts that is over 5 billion steps.
 
 ### Optimal
 

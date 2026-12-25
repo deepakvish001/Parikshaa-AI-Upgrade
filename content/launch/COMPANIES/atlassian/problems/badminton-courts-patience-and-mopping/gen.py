@@ -16,6 +16,8 @@ elif kind == "nomop":
     c = 0
 elif kind == "full":
     c = 10**9
+elif kind == "rush":
+    c = 0
 for i in range(n):
     if kind == "same":
         t += rng.choice([0, 0, 0, 7])
@@ -35,6 +37,10 @@ for i in range(n):
     elif kind == "full":
         t += 0
         d, p = rng.randint(9 * 10**8, 10**9), rng.choice([0, 10**9])
+    elif kind == "rush":
+        # everybody at minute 1 with short numbers, so that 100000 lines stay small
+        t = 1
+        d, p = rng.randint(2, 9), 0
     elif kind == "churn":
         t += rng.randint(0, 3)
         d, p = rng.randint(1, 3 * k), rng.randint(0, 50)

@@ -32,7 +32,7 @@ Ek court lo, pochha 2 minute. Minute 0 wala group 4 minute khelta hai, to court 
 
 ### Brute force
 
-Har court ka ready minute rakho aur har group ke liye sab scan karo. 25000 groups aur 25000 courts par 600 million se zyada steps lagte hain.
+Har court ka ready minute rakho aur har group ke liye sab scan karo. 100000 groups aur 50000 courts par 5 billion se zyada steps lagte hain.
 
 ### Optimal
 

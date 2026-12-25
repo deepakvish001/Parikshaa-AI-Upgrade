@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-q = ints(1, 1, 30000)[0]
+q = ints(1, 1, 60000)[0]
 asks = 0
 for i in range(1, q + 1):
     p = line().split()

@@ -33,7 +33,7 @@ Key 5 ko 10 commands ke liye rakho, phir key 6 ko 10 ke liye, phir state 1 resto
 
 ### Brute force
 
-Har sawal ke liye states ki chain me peeche chalo. 15000 writes aur 15000 sawal ki lambi chain me do sau million se zyada steps hote hain.
+Har sawal ke liye states ki chain me peeche chalo. 30000 writes aur 30000 sawal ki lambi chain me lagbhag nau sau million steps hote hain.
 
 ### Optimal
 

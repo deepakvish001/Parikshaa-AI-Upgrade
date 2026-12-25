@@ -33,7 +33,7 @@ Store key 5 for 10 commands, then key 6 for 10, then restore state 1 and count. 
 
 ### Brute force
 
-Walk back through the chain of states for every question. A long chain of 15000 writes and 15000 questions is over two hundred million steps.
+Walk back through the chain of states for every question. A long chain of 30000 writes and 30000 questions is about nine hundred million steps.
 
 ### Optimal
 
