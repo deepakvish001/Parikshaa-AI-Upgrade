@@ -22,7 +22,7 @@
   "authoring": {
     "author": "Parikshaa content team",
     "generated_with": "ai+human",
-    "originality": "Our own story of autos on a one-way ring road with our own booking, choice and fare rules; an event simulation that jumps between times is a classic idea.",
+    "originality": "Our own story of autos on a one-way ring road with our own rules: busy autos can be booked ahead, the earliest pickup wins, and rides over the closing link cost more per link; an event simulation that jumps between times is a classic idea.",
     "review": {
       "state": "self-checked"
     }
@@ -62,7 +62,7 @@
   ],
   "statement_rules": {
     "output_when_empty": "Every command prints exactly one line. An auto with no rides answers EARN with 0 0.",
-    "ties": "Shortest drive first, then smallest earnings, then smallest auto number."
+    "ties": "Earliest pickup minute first, then the earlier free minute, then the smallest auto number."
   },
   "languages": [
     "c",
@@ -153,10 +153,28 @@
       "role": "wrong",
       "lang": "python",
       "src": {
-        "$file": "solutions/wrong-ignores-earnings.py"
+        "$file": "solutions/wrong-only-free-autos.py"
       },
       "expect": "WA",
-      "why": "Breaks a tie in the drive by the auto number only and forgets the earnings."
+      "why": "Books only an auto that is free at the minute of the command, never a busy one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-idle-time.py"
+      },
+      "expect": "WA",
+      "why": "Breaks a tie in the pickup minute by the auto number only and forgets the free minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-earnings-32-bit.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the earnings in 32 bits, which overflows after many long rides."
     },
     {
       "role": "wrong",
@@ -189,14 +207,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "10 3 5 4\n1 4 8\nBOOK 0 3 9\nBOOK 1 6 2\nWHERE 2 1\nEARN 1\n",
-          "expected": "BOOKED 1 1 51 2\nBOOKED 2 2 51 3\nBUSY 9 8\n1 51\n",
-          "explanation": "For the first ride auto 1 drives 2 links and auto 3 is 5 links away, so auto 1 goes; auto 2 would need 9. The ride has 6 links: 30 + 3 * 7 = 51. For the second ride auto 1 is busy and auto 2 is 2 links behind stop 6. Its ride has 6 links too."
+          "input": "10 3 8 4\n1 7 8\nBOOK 0 2 5\nBOOK 1 5 2\nWHERE 2 1\nEARN 1\n",
+          "expected": "BOOKED 1 1 30 1\nBOOKED 2 1 105 4\nBUSY 2 11\n2 135\n",
+          "explanation": "Auto 1 reaches stop 2 first and drops the rider at stop 5 at minute 4. The second rider waits at stop 5. Busy auto 1 is still the best and picks up at minute 4. Autos 2 and 3 need until minutes 9 and 8. The ride from 5 to 2 has 7 links. It uses the link from 10 to 1, so it costs 7 * 15 = 105."
         },
         {
           "input": "6 1 2 4\n2\nBOOK 0 5 6\nBOOK 0 3 3\nBOOK 0 3 5\nWHERE 7 1\n",
-          "expected": "NO AUTO\nSAME STOP\nBOOKED 1 1 30 1\nFREE 5\n",
-          "explanation": "Stop 5 is 3 links from the auto, more than 2. The ride from 3 to 3 is refused. The third booking takes 1 minute to reach and 2 to ride, so at minute 7 the auto is free at stop 5."
+          "expected": "NO AUTO\nSAME STOP\nBOOKED 1 1 20 1\nFREE 5\n",
+          "explanation": "Stop 5 is 3 links from the auto, so the pickup minute 3 is later than 0 + 2. The ride from 3 to 3 is refused. The third booking is picked up at minute 1 and rides 2 links, so at minute 7 the auto is free at stop 5."
         }
       ]
     },
@@ -223,8 +241,12 @@
           "note": "W is exactly the drive needed, then one short"
         },
         {
-          "input": "9 2 9 3\n1 1\nBOOK 0 1 4\nBOOK 0 1 5\nEARN 2\n",
-          "note": "fare steps at 3 and 4 links"
+          "input": "6 1 5 4\n1\nBOOK 0 1 6\nBOOK 0 6 1\nBOOK 0 1 2\nBOOK 1 1 2\n",
+          "note": "a busy auto: the wait is exactly W, or one more"
+        },
+        {
+          "input": "9 2 9 3\n1 1\nBOOK 0 8 9\nBOOK 0 9 1\nEARN 2\n",
+          "note": "ending at the last stop does not use the closing link, going on to stop 1 does"
         }
       ]
     },
@@ -237,8 +259,8 @@
           "note": "free exactly at the drop minute"
         },
         {
-          "input": "6 2 6 5\n1 2\nBOOK 0 1 6\nBOOK 0 2 3\nBOOK 20 6 1\nBOOK 30 1 6\nBOOK 60 1 6\n",
-          "note": "equal drive, earnings decide"
+          "input": "8 2 8 3\n1 3\nBOOK 0 1 5\nBOOK 0 3 5\nBOOK 10 5 7\n",
+          "note": "equal pickup minute, the auto idle longer wins although its number is larger"
         },
         {
           "input": "4 1 4 3\n2\nBOOK 0 9 9\nBOOK 0 0 1\nBOOK 0 2 2\n",
@@ -251,6 +273,10 @@
         {
           "input": "8 2 8 2\n4 2\nBOOK 0 3 5\nWHERE 0 1\n",
           "note": "one way ring: the auto just ahead is the farthest"
+        },
+        {
+          "input": "10 2 20 4\n1 6\nBOOK 0 1 4\nBOOK 0 4 8\nWHERE 5 1\nEARN 1\n",
+          "note": "a busy auto beats a free auto that is farther"
         }
       ]
     },
@@ -424,6 +450,18 @@
           35,
           "big",
           18000
+        ],
+        [
+          36,
+          "rich",
+          990,
+          1
+        ],
+        [
+          37,
+          "rich",
+          990,
+          2
         ]
       ]
     }
@@ -442,9 +480,9 @@
     "memory_mb": 256
   },
   "hints": [
-    "What is the drive from stop `p` to stop `f` when autos cannot turn back?",
-    "The drive is `(f - p + S) % S`. For each auto keep the minute it becomes free and the stop where it will be then.",
-    "Never move time forward minute by minute. An auto is free at `t` when its free minute is at most `t`; try all `K` autos and compare the triple (drive, earnings, number)."
+    "An auto that is busy now can still be booked. From which stop and minute would it start for the new rider?",
+    "Its pickup minute is `max(t, free) + (from - stop + S) % S`, where `free` and `stop` belong to its last drop. Keep those two numbers for each auto.",
+    "Never move time forward minute by minute. Try all `K` autos, take the smallest (pickup, free, number), and accept it only if `pickup - t ≤ W`. Keep earnings in 64 bits."
   ],
   "approaches": [
     {
@@ -457,7 +495,7 @@
       "name": "optimal",
       "time": "O(q · K)",
       "space": "O(K)",
-      "summary": "Store for every auto the stop and minute where it becomes free, its earnings and rides. A booking checks all autos once; time simply jumps to `t`."
+      "summary": "Store for every auto the stop and minute where it becomes free, its earnings and rides. A booking works out the pickup minute of all autos once; time simply jumps to `t`."
     }
   ],
   "editorial": {
@@ -471,7 +509,7 @@
     {
       "id": "one-way-ring-auto-booking-run",
       "kind": "dry-run",
-      "alt": "The first sample. Three autos are checked for each of the two bookings, and the shortest one-way drive wins.",
+      "alt": "The first sample. Three autos are checked for each of the two bookings, and in the second a busy auto still gives the earliest pickup.",
       "data": {
         "schema": "parikshaa.visual/trace@1",
         "input": {
@@ -480,7 +518,7 @@
         "watch": [
           "stop",
           "free",
-          "drive",
+          "pickup",
           "best",
           "t",
           "start",
@@ -488,7 +526,7 @@
         ],
         "steps": {
           "look": {
-            "caption": "Auto {i+1} at stop {stop[i]} needs {drive} minutes to reach stop {start}.",
+            "caption": "Auto {i+1}, free from minute {free[i]} at stop {stop[i]}, could reach stop {start} at minute {pickup}.",
             "focus": {
               "layer": "stop",
               "at": "i"
@@ -496,7 +534,7 @@
           }
         },
         "end": {
-          "caption": "Both bookings are done; the second one found the first auto still busy."
+          "caption": "Both rides went to auto 1; the second was booked while it was still busy."
         },
         "view": [
           {
@@ -511,7 +549,7 @@
             "names": [
               "t",
               "start",
-              "drive",
+              "pickup",
               "best"
             ]
           },
@@ -534,8 +572,8 @@
     }
   ],
   "revision_card": {
-    "front": "In a booking simulation with huge times, how do you know who is free?",
-    "back": "Store for each resource the time it becomes free and its place then. Compare with the command's time; never tick a clock."
+    "front": "In a booking simulation with huge times, how can a busy resource be booked ahead?",
+    "back": "Store when and where each resource becomes free. Earliest start = max(now, free) + travel. Compare these; never tick a clock."
   },
   "related": [
     "pharmacy-stock-register-with-trial-changes",
@@ -554,12 +592,12 @@
       "constraints": "- `2 ≤ S ≤ 10^6`, `1 ≤ K ≤ 100`, `0 ≤ W ≤ 10^6`, `1 ≤ q ≤ 2·10^4`\n- `0 ≤ t ≤ 10^9`, never smaller than the `t` of an earlier command\n- `0 ≤ from, to, a ≤ 10^7`, start stops are in `1..S`",
       "statement_rules": {
         "output_when_empty": "Har command theek ek line print karta hai. Bina ride wala auto EARN par 0 0 deta hai.",
-        "ties": "Pehle sabse chhota drive, phir sabse kam kamai, phir sabse chhota auto number."
+        "ties": "Pehle sabse jaldi pickup minute, phir pehle wala free minute, phir sabse chhota auto number."
       },
       "hints": [
-        "Jab auto peeche mud nahi sakta, to stop `p` se stop `f` tak drive kitna hai?",
-        "Drive `(f - p + S) % S` hai. Har auto ka wo minute rakho jab wo free hoga aur wo stop jahan tab hoga.",
-        "Time ko minute-minute aage mat badhao. Auto `t` par free hai jab uska free minute `t` se zyada nahi; saare `K` autos dekho aur (drive, kamai, number) compare karo."
+        "Jo auto abhi busy hai wo bhi book ho sakta hai. Naye rider ke liye wo kis stop aur minute se chalega?",
+        "Uska pickup minute `max(t, free) + (from - stop + S) % S` hai, jahan `free` aur `stop` uske aakhri drop ke hain. Har auto ke ye do numbers rakho.",
+        "Time ko minute-minute aage mat badhao. Saare `K` autos dekho, sabse chhota (pickup, free, number) lo, aur tabhi accept karo jab `pickup - t ≤ W` ho. Kamai 64 bits me rakho."
       ],
       "approaches": [
         {
@@ -568,7 +606,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Har auto ke liye wo stop aur minute rakho jahan wo free hoga, uski kamai aur rides. Booking saare autos ek baar dekhti hai; time seedha `t` par kood jaata hai."
+          "summary": "Har auto ke liye wo stop aur minute rakho jahan wo free hoga, uski kamai aur rides. Booking saare autos ka pickup minute ek baar nikalti hai; time seedha `t` par kood jaata hai."
         }
       ],
       "editorial": {
@@ -579,10 +617,10 @@
           "group": "samples",
           "tests": [
             {
-              "explanation": "Pehli ride ke liye auto 1 ko 2 link aur auto 3 ko 5 link jaana hai, to auto 1 jaata hai; auto 2 ko 9 lagte. Ride 6 link ki hai: 30 + 3 * 7 = 51. Doosri ride me auto 1 busy hai aur auto 2 stop 6 se 2 link peeche hai. Uski ride bhi 6 link ki hai."
+              "explanation": "Auto 1 stop 2 par sabse pehle pahunchta hai aur minute 4 par rider ko stop 5 par utaarta hai. Stop 5 wale doosre rider ke liye busy auto 1 hi sabse achha hai: wo minute 4 par pickup kar sakta hai, jabki auto 2 aur 3 minute 9 aur 8 tak pahunchte. 5 se 2 ki ride 7 link ki hai aur 10 se 1 wale link se jaati hai, to fare 7 * 15 = 105 hai."
             },
             {
-              "explanation": "Stop 5 auto se 3 link door hai, jo 2 se zyada hai. 3 se 3 wali ride mana hoti hai. Teesri booking me pahunchne me 1 aur ride me 2 minute lagte hain, to minute 7 par auto stop 5 par free hai."
+              "explanation": "Stop 5 auto se 3 link door hai, to pickup minute 3, 0 + 2 ke baad hai. 3 se 3 wali ride mana hoti hai. Teesri booking ka pickup minute 1 par hai aur ride 2 link ki, to minute 7 par auto stop 5 par free hai."
             }
           ]
         }
@@ -590,22 +628,22 @@
       "visuals": [
         {
           "id": "one-way-ring-auto-booking-run",
-          "alt": "Pehla sample. Dono bookings me teeno autos check hote hain, aur sabse chhota one-way drive jeetta hai.",
+          "alt": "Pehla sample. Dono bookings me teeno autos check hote hain, aur doosri me busy auto hi sabse jaldi pickup deta hai.",
           "data": {
             "steps": {
               "look": {
-                "caption": "Stop {stop[i]} wale auto {i+1} ko stop {start} tak {drive} minute lagenge."
+                "caption": "Auto {i+1}, jo minute {free[i]} se stop {stop[i]} par free hai, stop {start} par minute {pickup} ko pahunch sakta hai."
               }
             },
             "end": {
-              "caption": "Dono bookings ho gayi; doosri me pehla auto abhi busy tha."
+              "caption": "Dono rides auto 1 ko mili; doosri tab book hui jab wo abhi busy tha."
             }
           }
         }
       ],
       "revision_card": {
-        "front": "Bade times wali booking simulation me kaise pata chale kaun free hai?",
-        "back": "Har resource ka free hone ka time aur tab ki jagah rakho. Command ke time se compare karo; clock ko tick mat karo."
+        "front": "Bade times wali booking simulation me busy resource ko aage ke liye kaise book karein?",
+        "back": "Har resource kab aur kahan free hoga, ye rakho. Sabse jaldi start = max(now, free) + safar. Inhe compare karo; clock ko tick mat karo."
       }
     }
   }

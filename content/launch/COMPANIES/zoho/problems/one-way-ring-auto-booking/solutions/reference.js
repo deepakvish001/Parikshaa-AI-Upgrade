@@ -16,23 +16,23 @@ class AutoStand {
     if (start < 1 || start > s || end < 1 || end > s) return "BAD STOP";
     if (start === end) return "SAME STOP";
     let best = -1;
-    let bestDrive = 0;
+    let bestPickup = 0;
     for (let i = 0; i < this.stop.length; i++) {
-      const drive = (start - this.stop[i] + s) % s;
-      if (this.free[i] <= t && drive <= this.w && (best < 0 || drive < bestDrive || (drive === bestDrive && this.money[i] < this.money[best]))) {
+      const pickup = Math.max(t, this.free[i]) + ((start - this.stop[i] + s) % s);
+      if (pickup - t <= this.w && (best < 0 || pickup < bestPickup || (pickup === bestPickup && this.free[i] < this.free[best]))) {
         best = i;
-        bestDrive = drive;
+        bestPickup = pickup;
       }
     }
     if (best < 0) return "NO AUTO";
     const ride = (end - start + s) % s;
-    const fare = 30 + 7 * Math.max(0, ride - 3);
+    const fare = ride * (start > end ? 15 : 10);
     this.count++;
     this.rides[best]++;
     this.money[best] += fare;
-    this.free[best] = t + bestDrive + ride;
+    this.free[best] = bestPickup + ride;
     this.stop[best] = end;
-    return `BOOKED ${this.count} ${best + 1} ${fare} ${t + bestDrive}`;
+    return `BOOKED ${this.count} ${best + 1} ${fare} ${bestPickup}`;
   }
 
   where(t, a) {

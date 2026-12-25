@@ -16,23 +16,25 @@ void stand_init(int s, int k, int w, const int* stops) {
 void book(long long t, int start, int end, char* out) {
     if (start < 1 || start > S_ || end < 1 || end > S_) { strcpy(out, "BAD STOP"); return; }
     if (start == end) { strcpy(out, "SAME STOP"); return; }
-    int best = -1, best_drive = 0;
+    int best = -1;
+    long long best_pickup = 0;
     for (int i = 0; i < K_; i++) {
-        int drive = (start - stop_at[i] + S_) % S_;
-        if (free_at[i] <= t && drive <= W_ && (best < 0 || drive < best_drive || (drive == best_drive && money_of[i] < money_of[best]))) {
+        long long from_minute = free_at[i] > t ? free_at[i] : t;
+        long long pickup = from_minute + (start - stop_at[i] + S_) % S_;
+        if (pickup - t <= W_ && (best < 0 || pickup < best_pickup || (pickup == best_pickup && free_at[i] < free_at[best]))) {
             best = i;
-            best_drive = drive;
+            best_pickup = pickup;
         }
     }
     if (best < 0) { strcpy(out, "NO AUTO"); return; }
     int ride = (end - start + S_) % S_;
-    long long fare = 30 + 7LL * (ride > 3 ? ride - 3 : 0);
+    long long fare = (long long)ride * (start > end ? 15 : 10);
     taken++;
     rides_of[best]++;
     money_of[best] += fare;
-    free_at[best] = t + best_drive + ride;
+    free_at[best] = best_pickup + ride;
     stop_at[best] = end;
-    sprintf(out, "BOOKED %d %d %lld %lld", taken, best + 1, fare, t + best_drive);
+    sprintf(out, "BOOKED %d %d %lld %lld", taken, best + 1, fare, best_pickup);
 }
 
 void where_is(long long t, int a, char* out) {
