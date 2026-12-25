@@ -1,0 +1,759 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "junction-jam-record-wipes",
+  "version": 1,
+  "title": "Jam records on wiped boards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "data-structures"
+    ],
+    "patterns": [
+      "lazy-propagation",
+      "history-max",
+      "tag-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of jam scores and record boards at city junctions, with our own numbers and tests; the maximum over all past values with lazy tags is a classic idea, and range wipes of the record change how the tags combine.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `s_1, ..., s_n`. Each of the next `q` lines has one event: `1 l r v`, `2 l r` or `3 l r`. There is at least one event of type 3.",
+  "output_format": "For each event of type 3, print the answer on its own line.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 2.5·10^4`\n- `-10^5 ≤ s_i, v ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "s_i",
+      "type": "int",
+      "min": -100000,
+      "max": 100000,
+      "note": "the first score of a junction"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -100000,
+      "max": 100000,
+      "note": "the change of a score"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event of type 3, so the output is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-wipe-compares-instead.cpp"
+      },
+      "expect": "WA",
+      "why": "Remembers that a wipe waits, but lets the running totals from before the wipe still count in the waiting tag."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-waiting-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins two groups of changes by taking the larger peak, and forgets that the later group starts from the total that already waits."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wipe-lost-in-merge.java"
+      },
+      "expect": "WA",
+      "why": "Lets a later normal change overwrite the wiped mark, so a wipe that waits is forgotten as soon as a score changes again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-final-total.js"
+      },
+      "expect": "WA",
+      "why": "Sends down only the total of the waiting changes, so a jump that went up and came down again never reaches the boards below."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-every-junction.py"
+      },
+      "expect": "TLE",
+      "why": "Touches every junction from l to r in each event, about 1.25 billion steps when the ranges are long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n3 5 2 4\n1 1 3 4\n1 2 4 -6\n3 1 4\n2 2 3\n3 2 4\n",
+          "expected": "9\n4\n",
+          "explanation": "The scores become 7, 9, 6, 4 and then 7, 3, 0, -2. The boards show 7, 9, 6, 4, so the first answer is 9. The wipe turns boards 2 and 3 into 3 and 0. Board 4 still shows 4."
+        },
+        {
+          "input": "2 4\n-5 -8\n3 1 2\n1 1 1 -2\n2 1 2\n3 1 2\n",
+          "expected": "-5\n-7\n",
+          "explanation": "Scores may be negative. At first the boards show -5 and -8. The score of junction 1 falls to -7, and the wipe puts -7 on its board."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n3 1 1\n",
+          "note": "one junction, one question"
+        },
+        {
+          "input": "1 5\n0\n1 1 1 5\n1 1 1 -9\n3 1 1\n2 1 1\n3 1 1\n",
+          "note": "one junction: up, down, wipe"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n100000 -100000\n1 1 2 100000\n1 1 2 -100000\n3 1 1\n3 2 2\n",
+          "note": "largest values both ways"
+        },
+        {
+          "input": "3 5\n-1 -2 -3\n1 3 3 1\n1 1 3 -5\n2 1 2\n3 1 3\n3 1 2\n",
+          "note": "three junctions: the tree has an unused leaf"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 6\n1 2 3 4\n1 1 4 10\n1 1 4 -8\n2 1 4\n1 1 4 1\n3 1 1\n3 4 4\n",
+          "note": "up, wipe, up again on the whole road before anything goes down the tree"
+        },
+        {
+          "input": "4 7\n0 0 0 0\n1 1 4 100\n2 1 4\n1 1 4 -100\n1 1 4 3\n3 2 2\n2 2 2\n3 1 2\n",
+          "note": "the peak before the wipe must not come back"
+        },
+        {
+          "input": "4 5\n0 0 0 0\n1 1 4 6\n1 1 4 -2\n1 1 4 5\n1 1 4 -9\n3 3 3\n",
+          "note": "a second peak that is higher only because of the waiting total"
+        },
+        {
+          "input": "4 6\n5 1 5 1\n1 1 4 -3\n2 1 4\n2 1 4\n1 1 4 -7\n3 2 2\n3 1 4\n",
+          "note": "two wipes in a row, then a fall"
+        },
+        {
+          "input": "2 4\n4 -4\n1 1 2 0\n3 1 2\n2 1 2\n3 2 2\n",
+          "note": "a change of zero does nothing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n-100000 0 100000\n3 1 1\n3 1 2\n3 1 3\n",
+          "note": "every event is a question"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          4,
+          "blocks"
+        ],
+        [
+          2,
+          4,
+          20,
+          5,
+          "blocks"
+        ],
+        [
+          3,
+          8,
+          20,
+          5,
+          "blocks"
+        ],
+        [
+          4,
+          8,
+          30,
+          3,
+          "blocks"
+        ],
+        [
+          5,
+          8,
+          40,
+          6,
+          "blocks"
+        ],
+        [
+          6,
+          6,
+          20,
+          5,
+          "any"
+        ],
+        [
+          7,
+          7,
+          25,
+          9,
+          "any"
+        ],
+        [
+          8,
+          10,
+          40,
+          4,
+          "any"
+        ],
+        [
+          9,
+          5,
+          15,
+          2,
+          "any"
+        ],
+        [
+          10,
+          8,
+          30,
+          5,
+          "wipes"
+        ],
+        [
+          11,
+          9,
+          30,
+          4,
+          "wipes"
+        ],
+        [
+          12,
+          16,
+          40,
+          6,
+          "wipes"
+        ],
+        [
+          13,
+          8,
+          25,
+          5,
+          "wide"
+        ],
+        [
+          14,
+          8,
+          40,
+          7,
+          "wide"
+        ],
+        [
+          15,
+          16,
+          40,
+          3,
+          "wide"
+        ],
+        [
+          16,
+          8,
+          25,
+          4,
+          "waves"
+        ],
+        [
+          17,
+          12,
+          40,
+          5,
+          "waves"
+        ],
+        [
+          18,
+          8,
+          25,
+          5,
+          "sink"
+        ],
+        [
+          19,
+          11,
+          40,
+          9,
+          "sink"
+        ],
+        [
+          20,
+          8,
+          25,
+          3,
+          "climb"
+        ],
+        [
+          21,
+          1,
+          20,
+          5,
+          "any"
+        ],
+        [
+          22,
+          2,
+          30,
+          5,
+          "any"
+        ],
+        [
+          23,
+          5,
+          30,
+          6,
+          "points"
+        ],
+        [
+          24,
+          16,
+          60,
+          8,
+          "blocks"
+        ],
+        [
+          25,
+          32,
+          60,
+          9,
+          "blocks"
+        ],
+        [
+          26,
+          30,
+          80,
+          100000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          25000,
+          100000,
+          "any"
+        ],
+        [
+          32,
+          49999,
+          25000,
+          100000,
+          "wipes"
+        ],
+        [
+          33,
+          32768,
+          25000,
+          1000,
+          "blocks"
+        ],
+        [
+          34,
+          50000,
+          25000,
+          1000,
+          "waves"
+        ],
+        [
+          35,
+          40000,
+          25000,
+          100000,
+          "points"
+        ],
+        [
+          36,
+          50000,
+          25000,
+          100,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          25000,
+          100000,
+          "wide"
+        ],
+        [
+          42,
+          50000,
+          25000,
+          100000,
+          "climb"
+        ],
+        [
+          43,
+          50000,
+          25000,
+          100000,
+          "waves"
+        ],
+        [
+          44,
+          50000,
+          25000,
+          100000,
+          "sink"
+        ],
+        [
+          45,
+          50000,
+          25000,
+          100000,
+          "blocks"
+        ],
+        [
+          46,
+          32769,
+          25000,
+          5,
+          "wide"
+        ],
+        [
+          47,
+          1,
+          25000,
+          100000,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget the wipes first. If a whole block waits for several changes, which two numbers about those changes are enough to fix every record inside the block later?",
+    "Keep the total of the waiting changes and the highest running total among them. When a later group of changes joins, its running totals start from the total that already waits.",
+    "A wipe makes the older part of the waiting list useless for the record. Keep one more mark, \"wiped\", and count the highest running total only from the last wipe on. When the mark reaches a child, its record is replaced, not compared."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the score and the board of every junction, and walk over all junctions from l to r in every event."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "A segment tree keeps the largest score and the largest record of each block, with a waiting tag of three parts: the total change, the highest running total since the last wipe, and whether a wipe waits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "junction-jam-record-wipes-run",
+      "kind": "dry-run",
+      "alt": "The first sample, event by event. The largest score falls from 9 to 7 while the boards still show 9. After the wipe of junctions 2 and 3, junction 4 keeps its old 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "event",
+          "cur",
+          "best",
+          "out"
+        ],
+        "steps": {
+          "event": {
+            "caption": "Before event {event}: the largest score on the road is {cur[1]}, and the largest number on a board is {best[1]}.",
+            "focus": {
+              "layer": "best",
+              "at": "1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "cur",
+            "layer": "array",
+            "label": "largest score of each block (index 1 is the whole road)",
+            "value": "cur"
+          },
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "largest board number of each block (index 1 is the whole road)",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "event"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A lazy tag for \"largest value so far\" must also carry range wipes of the record. What does the tag hold, and how do two tags join?",
+    "back": "(total, high, wiped). A later tag's high starts from the waiting total: high = max(high, total + high2). If the later tag has a wipe, drop the old high: high = total + high2, wiped = true. Then add the totals."
+  },
+  "related": [
+    "stock-days-queries",
+    "one-barrier-minutes",
+    "speed-boards-after-caps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mitaye gaye boards par jam ke record",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `s_1, ..., s_n` hain. Agli `q` lines me se har ek me ek event hai: `1 l r v`, `2 l r` ya `3 l r`. Type 3 ka kam se kam ek event hota hai.",
+      "output_format": "Type 3 ke har event ke liye jawab alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 2.5·10^4`\n- `-10^5 ≤ s_i, v ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Type 3 ka kam se kam ek event hamesha hota hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Pehle wipes ko bhool jao. Agar poore block par kai changes ruke hue hain, to un changes ke kaunse do number baad me andar ke har record ko theek karne ke liye kaafi hain?",
+        "Ruke hue changes ka total aur unke beech ka sabse uncha running total rakho. Jab baad ka group judta hai, to uske running totals pehle se ruke total se shuru hote hain.",
+        "Wipe ke baad ruki list ka purana hissa record ke liye bekaar hai. Ek aur nishaan rakho, \"wiped\", aur sabse uncha running total sirf aakhri wipe se gino. Jab ye nishaan child tak pahunche, to uska record badal do, compare mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har junction ka score aur board rakho, aur har event me l se r tak ke saare junctions par chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree har block ka sabse bada score aur sabse bada record rakhta hai, aur teen hisson ka ruka hua tag: total change, aakhri wipe ke baad ka sabse uncha running total, aur wipe ruka hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Scores 7, 9, 6, 4 aur phir 7, 3, 0, -2 hote hain. Boards 7, 9, 6, 4 dikhate hain, to pehla jawab 9 hai. Wipe se board 2 aur 3 par 3 aur 0 aa jaate hain. Board 4 abhi bhi 4 dikhata hai."
+            },
+            {
+              "explanation": "Scores negative ho sakte hain. Pehle boards -5 aur -8 dikhate hain. Junction 1 ka score -7 ho jaata hai, aur wipe uske board par -7 likh deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "junction-jam-record-wipes-run",
+          "alt": "Pehla sample, ek ek event. Sabse bada score 9 se 7 hota hai par boards abhi bhi 9 dikhate hain. Junction 2 aur 3 ke wipe ke baad junction 4 apna purana 4 rakhta hai.",
+          "data": {
+            "steps": {
+              "event": {
+                "caption": "Event {event} se pehle: road par sabse bada score {cur[1]} hai, aur board par sabse bada number {best[1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "\"Ab tak ka sabse bada value\" wale lazy tag ko record ke range wipes bhi le jaane hain. Tag me kya hoga, aur do tags kaise judenge?",
+        "back": "(total, high, wiped). Baad wale tag ka high ruke total se shuru hota hai: high = max(high, total + high2). Agar baad wale tag me wipe hai, to purana high hatao: high = total + high2, wiped = true. Phir totals jodo."
+      }
+    }
+  }
+}
