@@ -1,0 +1,637 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fewest-crews-to-film-every-lane",
+  "version": 1,
+  "title": "Camera crews for every lane",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2280,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow"
+    ],
+    "patterns": [
+      "flow-lower-bounds",
+      "min-flow",
+      "circulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of camera crews walking through a film set, with our own numbers and tests; it uses the classic minimum flow with lower and upper bounds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines has `u v lo hi`, one lane.",
+  "output_format": "Print one integer: the smallest number of crews, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 200`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ u < v ≤ n`\n- `0 ≤ lo ≤ hi ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no lane has lo above 0, print 0: no crew is needed.",
+    "no_answer": "Print -1 if the limits cannot all be met."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-feasible-flow.py"
+      },
+      "expect": "WA",
+      "why": "Stops at the first flow that meets the limits, which may use far more crews than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-upper-limit.cpp"
+      },
+      "expect": "WA",
+      "why": "Ignores how narrow the lanes are, so it reports crews even when the upper limits forbid them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busiest-spot.py"
+      },
+      "expect": "WA",
+      "why": "Answers with the largest sum of lower limits into or out of one spot, although lanes far apart may need different crews."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-count.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every count on every lane, which is hopeless for a thousand lanes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 2 5\n1 3 1 4\n2 4 0 5\n3 4 3 4\n2 3 0 2\n",
+          "expected": "3\n",
+          "explanation": "Send two crews along 1, 2, 3, 4 and one along 1, 3, 4. Lane 3 to 4 gets 3 crews, and every other limit holds. Two crews are not enough, because lane 1 to 2 needs 2 and lane 1 to 3 needs 1."
+        },
+        {
+          "input": "3 2\n1 2 2 2\n2 3 0 1\n",
+          "expected": "-1\n",
+          "explanation": "Two crews must walk to spot 2, but only one may leave it, and no crew may stop there."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n",
+          "note": "no lane at all"
+        },
+        {
+          "input": "2 1\n1 2 0 0\n",
+          "note": "one lane that needs nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 1000000 1000000\n",
+          "note": "one lane with the largest numbers"
+        },
+        {
+          "input": "3 1\n1 2 1 5\n",
+          "note": "a needed lane that leads nowhere"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2 3 9\n2 4 0 9\n1 3 4 9\n3 4 0 9\n",
+          "note": "two separate routes add up"
+        },
+        {
+          "input": "4 4\n1 2 5 9\n2 3 0 9\n3 4 5 9\n1 4 0 9\n",
+          "note": "one crew route serves two needs one after the other"
+        },
+        {
+          "input": "4 5\n1 2 4 9\n2 3 0 2\n3 4 0 9\n2 4 0 2\n1 4 0 9\n",
+          "note": "the narrow lane forces a second route"
+        },
+        {
+          "input": "2 3\n1 2 1 1\n1 2 2 4\n1 2 0 7\n",
+          "note": "parallel lanes between the same spots"
+        },
+        {
+          "input": "4 2\n2 3 1 2\n1 4 0 5\n",
+          "note": "a needed lane that cannot be reached"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 5 1000000 1000000\n1 5 1000000 1000000\n1 5 1000000 1000000\n1 5 1000000 1000000\n",
+          "note": "the answer adds many large lanes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random"
+        ],
+        [
+          2,
+          "random"
+        ],
+        [
+          3,
+          "random"
+        ],
+        [
+          4,
+          "random"
+        ],
+        [
+          5,
+          "random"
+        ],
+        [
+          6,
+          "random"
+        ],
+        [
+          7,
+          "random"
+        ],
+        [
+          8,
+          "random"
+        ],
+        [
+          9,
+          "zero"
+        ],
+        [
+          10,
+          "zero"
+        ],
+        [
+          11,
+          "tight"
+        ],
+        [
+          12,
+          "tight"
+        ],
+        [
+          13,
+          "tight"
+        ],
+        [
+          14,
+          "loose"
+        ],
+        [
+          15,
+          "loose"
+        ],
+        [
+          16,
+          "loose"
+        ],
+        [
+          17,
+          "loose"
+        ],
+        [
+          18,
+          "loose"
+        ],
+        [
+          19,
+          "split"
+        ],
+        [
+          20,
+          "split"
+        ],
+        [
+          21,
+          "split"
+        ],
+        [
+          22,
+          "split"
+        ],
+        [
+          23,
+          "split"
+        ],
+        [
+          24,
+          "split"
+        ],
+        [
+          25,
+          "broken"
+        ],
+        [
+          26,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "loose"
+        ],
+        [
+          102,
+          "tight"
+        ],
+        [
+          103,
+          "narrow"
+        ],
+        [
+          104,
+          "sparse"
+        ],
+        [
+          105,
+          "long"
+        ],
+        [
+          106,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "loose"
+        ],
+        [
+          202,
+          "narrow"
+        ],
+        [
+          203,
+          "sparse"
+        ],
+        [
+          204,
+          "long"
+        ],
+        [
+          205,
+          "broken"
+        ],
+        [
+          206,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not think about single crews. Count how many crews walk each lane: what goes into a middle spot must come out.",
+    "First find any count that respects both limits: force lo on every lane and balance the leftovers with a flow, with an extra edge from n back to 1.",
+    "Then remove the extra edge and push as much flow as possible from n to 1. Each unit is one crew saved."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((hi + 1)^m · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try every number of walks on every lane within its limits, keep the choices where each middle spot has as much in as out, and take the smallest number leaving spot 1."
+    },
+    {
+      "name": "optimal",
+      "time": "two maximum flows",
+      "space": "O(n + m)",
+      "summary": "Force lo on every lane and find a feasible flow with a source, a sink and an edge from n to 1. Then remove that edge and send back as much flow as possible from n to 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fewest-crews-to-film-every-lan-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each lane forces its lower number onto the two spots. The balances are settled by a flow, then crews that are not needed are removed. The answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "lo",
+          "hi",
+          "owe",
+          "n"
+        ],
+        "steps": {
+          "owe": {
+            "caption": "Lane {u} to {v} forces {lo} crews: spot {v} now has a balance of {owe[v]}.",
+            "focus": {
+              "layer": "owe",
+              "at": "v"
+            }
+          },
+          "less": {
+            "caption": "The limits can be met. The extra flow from n back to 1 is taken away, which leaves the answer.",
+            "focus": {
+              "layer": "owe",
+              "at": "n"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: three crews cover every lane."
+        },
+        "view": [
+          {
+            "id": "owe",
+            "layer": "array",
+            "label": "what each spot still has to pass on (index 0 and the last are the helpers)",
+            "value": "owe"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every lane needs at least lo and at most hi units from 1 to n. How do you find the minimum flow?",
+    "back": "Force lo, balance with super source and sink plus an edge n to 1. If all saturate, remove that edge and subtract maxflow(n, 1) from the flow it carried."
+  },
+  "related": [
+    "one-way-boat-lines-fewest-boardings",
+    "whole-troupe-reaches-the-stage"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har lane ke liye camera crew",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `m` lines me se har ek me `u v lo hi` hai, yaani ek lane.",
+      "output_format": "Ek integer print karo: sabse kam crews, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 200`\n- `0 ≤ m ≤ 1000`\n- `1 ≤ u < v ≤ n`\n- `0 ≤ lo ≤ hi ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi lane ka lo 0 se bada nahi, to 0 print karo: koi crew nahi chahiye.",
+        "no_answer": "Agar saari limits ek saath poori nahi ho sakti, to -1 print karo."
+      },
+      "hints": [
+        "Ek ek crew ke baare me mat socho. Gino ki har lane par kitni crews chalti hain: beech ke spot me jitni aati hain utni nikalti hain.",
+        "Pehle koi bhi aisi ginti dhoondo jo dono limits maane: har lane par lo zabardasti daalo aur bacha hisaab ek flow se barabar karo, n se 1 wali extra edge ke saath.",
+        "Phir extra edge hatao aur n se 1 ki taraf jitna ho sake flow bhejo. Har unit ek crew bachati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lane par limits ke andar har ginti try karo, wahi rakho jahan har beech wale spot me andar aur bahar barabar ho, aur spot 1 se nikalne wali sabse chhoti ginti lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har lane par lo force karo aur source, sink aur n se 1 wali edge se ek feasible flow nikalo. Phir wo edge hatao aur n se 1 ki taraf jitna ho sake flow wapas bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do crews 1, 2, 3, 4 par aur ek 1, 3, 4 par bhejo. Lane 3 se 4 ko 3 crews milti hain aur har limit sahi hai. Do crews kaafi nahi, kyunki lane 1 se 2 ko 2 chahiye aur lane 1 se 3 ko 1."
+            },
+            {
+              "explanation": "Do crews ko spot 2 tak aana hai, par wahan se sirf ek nikal sakti hai, aur koi crew wahan ruk nahi sakti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fewest-crews-to-film-every-lan-run",
+          "alt": "Pehla sample. Har lane apna chhota number dono spots par daalti hai. Balance ek flow se barabar hota hai, phir bekaar crews hatti hain. Jawab 3 hai.",
+          "data": {
+            "steps": {
+              "owe": {
+                "caption": "Lane {u} se {v} par {lo} crews force hoti hain: spot {v} ka balance ab {owe[v]} hai."
+              },
+              "less": {
+                "caption": "Limits poori ho sakti hain. n se 1 wala extra flow ghata diya, jo bacha wahi jawab hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teen crews har lane ko cover karti hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har lane ko kam se kam lo aur zyada se zyada hi unit chahiye. 1 se n ka minimum flow kaise?",
+        "back": "lo force karo, super source-sink aur n se 1 ki edge se balance karo. Sab saturate ho to edge hatao aur uske flow se maxflow(n, 1) ghatao."
+      }
+    }
+  }
+}

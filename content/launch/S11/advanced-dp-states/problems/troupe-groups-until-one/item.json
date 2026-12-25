@@ -1,0 +1,649 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "troupe-groups-until-one",
+  "version": 1,
+  "title": "Evenings until the troupe is one group",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "probability",
+      "combinatorics"
+    ],
+    "patterns": [
+      "expected-value",
+      "partition-state",
+      "memoization",
+      "symmetry-reduction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a drama troupe whose cliques merge, with our own numbers and tests; expected value over a shrinking state is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 510
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `k`, the number of groups. The second line has `k` integers: the group sizes.",
+  "output_format": "Print the expected number of evenings. An absolute or relative error up to `0.000001` is accepted.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 40`, where `n` is the sum of all sizes\n- `1 ≤ s[i] ≤ 40`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 40,
+      "note": "the sizes add up to at most 40"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With a single group no evening is needed, so print 0.",
+    "floating": "An error up to 0.000001, absolute or relative, is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-groups-picked-evenly.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the two merging groups with equal chance, but big groups are picked more often."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-likeliest-merge.py"
+      },
+      "expect": "WA",
+      "why": "Follows only the most likely merge from every state instead of averaging over all of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-memo-on-count-and-largest.py"
+      },
+      "expect": "WA",
+      "why": "Remembers a state only by the number of groups and the largest size, so different states share one value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-memo.py"
+      },
+      "expect": "TLE",
+      "why": "Never reuses a state, so the same multiset of sizes is solved millions of times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 1 1\n",
+          "expected": "2.500000000\n",
+          "explanation": "The first evening surely merges two actors. Now sizes are 2 and 1, and 2 of the 3 pairs are useful, so 1.5 more evenings are expected."
+        },
+        {
+          "input": "3\n2 2 2\n",
+          "expected": "3.125000000\n",
+          "explanation": "12 of the 15 pairs are useful, so the first merge takes 1.25 evenings. Then the sizes are 4 and 2, with 8 useful pairs, which takes 1.875 evenings."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one actor"
+        },
+        {
+          "input": "1\n5\n",
+          "note": "one group already"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\n",
+          "note": "two single actors"
+        },
+        {
+          "input": "1\n40\n",
+          "note": "the largest single group"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n20 20\n",
+          "note": "two big groups, only one merge is needed"
+        },
+        {
+          "input": "2\n1 39\n",
+          "note": "one loner and everyone else together"
+        },
+        {
+          "input": "3\n3 1 1\n",
+          "note": "the order of the sizes must not matter"
+        },
+        {
+          "input": "4\n1 1 1 1\n",
+          "note": "four singles, where the merge choice matters"
+        },
+        {
+          "input": "3\n5 1 1\n",
+          "note": "unequal groups where bigger ones meet more often"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 1 1 1 1 1 1\n",
+          "note": "seven single actors, the longest wait for seven"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "small"
+        ],
+        [
+          9,
+          "small"
+        ],
+        [
+          10,
+          "small"
+        ],
+        [
+          11,
+          "small"
+        ],
+        [
+          12,
+          "small"
+        ],
+        [
+          13,
+          "small"
+        ],
+        [
+          14,
+          "small"
+        ],
+        [
+          15,
+          "small"
+        ],
+        [
+          16,
+          "small"
+        ],
+        [
+          17,
+          "small"
+        ],
+        [
+          18,
+          "small"
+        ],
+        [
+          19,
+          "small"
+        ],
+        [
+          20,
+          "small"
+        ],
+        [
+          21,
+          "small"
+        ],
+        [
+          22,
+          "small"
+        ],
+        [
+          23,
+          "small"
+        ],
+        [
+          24,
+          "small"
+        ],
+        [
+          25,
+          "small"
+        ],
+        [
+          26,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          25
+        ],
+        [
+          32,
+          "random",
+          30
+        ],
+        [
+          33,
+          "random",
+          34
+        ],
+        [
+          34,
+          "random",
+          36
+        ],
+        [
+          35,
+          "random",
+          38
+        ],
+        [
+          36,
+          "random",
+          40
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "ones",
+          40
+        ],
+        [
+          42,
+          "ones",
+          39
+        ],
+        [
+          43,
+          "star",
+          2
+        ],
+        [
+          44,
+          "star",
+          5
+        ],
+        [
+          45,
+          "star",
+          20
+        ],
+        [
+          46,
+          "equal",
+          2
+        ],
+        [
+          47,
+          "equal",
+          5
+        ],
+        [
+          48,
+          "random",
+          40
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do two troupes with group sizes 3, 1, 1 and 1, 3, 1 behave differently? What does the future really depend on?",
+    "Only the multiset of group sizes matters, and there are few such multisets for 40 actors. Evenings that change nothing can be counted together.",
+    "From a state, a useful evening comes with probability M / (n(n−1)/2), where M counts actor pairs in different groups. It merges sizes x and y in proportion to the number of such actor pairs. Memoize on the sorted sizes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(B(n) · n²), B(n) is the number of ways to split n actors into groups",
+      "space": "O(B(n) · n)",
+      "summary": "Remember which actor is in which group, try all pairs of actors from every such split, and solve the equation for the split."
+    },
+    {
+      "name": "optimal",
+      "time": "O(P · n²), P is the number of partitions of n (37338 for 40)",
+      "space": "O(P · n)",
+      "summary": "The state is the sorted list of group sizes; wait for the next useful evening and branch on which two sizes merge."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "troupe-groups-until-one-run",
+      "kind": "dry-run",
+      "alt": "The first sample. From three single actors every evening merges two of them. Then 2 of the 3 pairs are useful, which takes 1.5 evenings on average.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "state",
+          "x",
+          "y",
+          "ways",
+          "useful",
+          "later",
+          "result"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "Sizes {x} and {y} can merge through {ways * x * y} actor pairs.",
+            "focus": {
+              "layer": "state",
+              "at": "0"
+            }
+          },
+          "done": {
+            "caption": "From here {useful} pairs are useful, so the expected evenings are {result}.",
+            "focus": {
+              "layer": "state",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 1 evening for the first merge and 1.5 for the second."
+        },
+        "view": [
+          {
+            "id": "state",
+            "layer": "array",
+            "label": "the group sizes, smallest first",
+            "value": "state"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "state",
+              "useful"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Groups of actors merge when a random pair of actors falls in two of them. What is the state?",
+    "back": "The multiset of group sizes (partitions of n). E = (all pairs + Σ pairs across two groups · E(after merge)) / useful pairs. Memoize on the sorted sizes."
+  },
+  "related": [
+    "exam-days-hall-rent-longest",
+    "fishing-boats-in-queue-crates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Troupe ek group banne me kitni shaamein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `k` hai, groups ki ginti. Doosri line me `k` integers hain: group sizes.",
+      "output_format": "Expected shaamon ki ginti print karo. `0.000001` tak ka absolute ya relative error chalega.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 40`, jahan `n` saare sizes ka sum hai\n- `1 ≤ s[i] ≤ 40`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi group ho to koi shaam nahi chahiye, isliye 0 print karo.",
+        "floating": "0.000001 tak ka absolute ya relative error chalega."
+      },
+      "hints": [
+        "Kya group sizes 3, 1, 1 aur 1, 3, 1 wali troupes alag behave karti hain? Aage kya hoga, ye asal me kis par depend karta hai?",
+        "Sirf group sizes ka multiset matter karta hai, aur 40 actors ke aise multisets kam hain. Kuch na badalne wali shaamein ek saath gini ja sakti hain.",
+        "Kisi state se kaam ki shaam M / (n(n−1)/2) probability se aati hai, jahan M alag groups wale actor pairs ginta hai. Wo sizes x aur y ko aise actor pairs ki ginti ke hisaab se merge karti hai. Sorted sizes par memoize karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Yaad rakho kaun sa actor kis group me hai, har aise split se saare actor pairs try karo, aur us split ka equation solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "State group sizes ki sorted list hai; agli kaam ki shaam ka wait karo aur dekho kaun se do sizes merge hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli shaam pakka do actors ko jodti hai. Ab sizes 2 aur 1 hain, aur 3 me se 2 pairs kaam ke hain, to 1.5 shaam aur expected hain."
+            },
+            {
+              "explanation": "15 me se 12 pairs kaam ke hain, to pehla merge 1.25 shaam leta hai. Phir sizes 4 aur 2 hain, 8 pairs kaam ke, jisme 1.875 shaam lagti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "troupe-groups-until-one-run",
+          "alt": "Pehla sample. Teen akele actors me har shaam do ko jodti hai. Phir 3 me se 2 pairs kaam ke hain, jisme average 1.5 shaamein lagti hain.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Sizes {x} aur {y} {ways * x * y} actor pairs se merge ho sakte hain."
+              },
+              "done": {
+                "caption": "Yahan se {useful} pairs kaam ke hain, to expected shaamein {result} hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pehle merge ki 1 shaam aur doosre ki 1.5."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Random actor pair do groups me pade to wo groups merge hote hain. State kya hai?",
+        "back": "Group sizes ka multiset (n ke partitions). E = (saare pairs + Σ do groups ke beech ke pairs · E(merge ke baad)) / kaam ke pairs. Sorted sizes par memoize karo."
+      }
+    }
+  }
+}

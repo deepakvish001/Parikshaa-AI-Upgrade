@@ -1,0 +1,825 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rehearsal-call-slots-with-gap-costs",
+  "version": 1,
+  "title": "Call times for the rehearsal",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "graphs",
+      "flows"
+    ],
+    "patterns": [
+      "min-cut",
+      "chain-per-variable"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a drama troupe giving every actor a call slot, with our own numbers and tests; ordered labels with a cost per step of difference solved by one minimum cut is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `K` and `m`. Each of the next `n` lines has the `K` costs of one actor, for slots `1` to `K`. Each of the next `m` lines has `u`, `v` and `w`: one pair.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 80`\n- `2 ≤ K ≤ 10`\n- `0 ≤ m ≤ 300`\n- `0 ≤ cost[i][t] ≤ 10^6`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `0 ≤ w ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "pairs",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one actor; with no pairs, each actor takes his cheapest slot."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-move-one-actor-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Starts from every actor's cheapest slot and changes one actor at a time while the total drops."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-together-or-all-alone.py"
+      },
+      "expect": "WA",
+      "why": "Compares only two kinds of plans, everybody in one common slot or everybody in their own cheapest slot."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pair-edges-one-way.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins two actors in one direction only, so a gap is charged only when the first one comes later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-assignment.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all K^n assignments."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 1\n9 5 0\n0 5 9\n1 2 1\n",
+          "expected": "2\n",
+          "explanation": "The first actor takes slot 3 and the second slot 1, both free. Their gap is 2, so they pay 2."
+        },
+        {
+          "input": "2 3 1\n9 5 0\n0 5 9\n1 2 10\n",
+          "expected": "9\n",
+          "explanation": "Now a gap is expensive. Both take slot 3 or both take slot 1, which costs 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 0\n7 3\n",
+          "note": "one actor"
+        },
+        {
+          "input": "1 10 0\n9 8 7 6 5 4 3 2 1 0\n",
+          "note": "one actor, ten slots"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1\n0 1000000\n1000000 0\n1 2 100000\n",
+          "note": "two slots, pair cheaper to split"
+        },
+        {
+          "input": "2 2 1\n4 6\n6 4\n1 2 0\n",
+          "note": "weight zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3 0\n0 1000000 0\n",
+          "note": "the middle is expensive, the ends are free"
+        },
+        {
+          "input": "2 4 1\n0 50 50 9\n9 50 50 0\n1 2 10\n",
+          "note": "two friends and two dear middle slots"
+        },
+        {
+          "input": "2 3 2\n0 5 9\n9 5 0\n1 2 2\n2 1 2\n",
+          "note": "the same pair listed twice"
+        },
+        {
+          "input": "4 2 3\n0 6\n0 6\n0 6\n20 0\n1 4 5\n2 4 5\n3 4 5\n",
+          "note": "a group must move together"
+        },
+        {
+          "input": "3 3 2\n0 9 9\n9 0 9\n9 9 0\n3 2 3\n2 1 3\n",
+          "note": "a pair listed from the later actor to the earlier one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\n1000000 1000000 1000000\n1000000 1000000 1000000\n1000000 1000000 1000000\n1 2 100000\n2 3 100000\n1 3 100000\n",
+          "note": "every actor pays the largest cost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          0,
+          9,
+          5,
+          "random"
+        ],
+        [
+          2,
+          2,
+          2,
+          1,
+          9,
+          9,
+          "random"
+        ],
+        [
+          3,
+          2,
+          3,
+          1,
+          20,
+          5,
+          "random"
+        ],
+        [
+          4,
+          3,
+          3,
+          3,
+          12,
+          4,
+          "random"
+        ],
+        [
+          5,
+          3,
+          4,
+          3,
+          15,
+          6,
+          "random"
+        ],
+        [
+          6,
+          4,
+          3,
+          5,
+          10,
+          5,
+          "random"
+        ],
+        [
+          7,
+          4,
+          4,
+          6,
+          20,
+          7,
+          "random"
+        ],
+        [
+          8,
+          5,
+          3,
+          8,
+          15,
+          5,
+          "random"
+        ],
+        [
+          9,
+          5,
+          4,
+          8,
+          30,
+          8,
+          "random"
+        ],
+        [
+          10,
+          5,
+          2,
+          9,
+          10,
+          8,
+          "random"
+        ],
+        [
+          11,
+          3,
+          4,
+          3,
+          20,
+          4,
+          "ends"
+        ],
+        [
+          12,
+          4,
+          4,
+          6,
+          20,
+          5,
+          "ends"
+        ],
+        [
+          13,
+          5,
+          3,
+          8,
+          12,
+          4,
+          "ends"
+        ],
+        [
+          14,
+          3,
+          4,
+          2,
+          30,
+          9,
+          "valley"
+        ],
+        [
+          15,
+          4,
+          4,
+          4,
+          20,
+          8,
+          "valley"
+        ],
+        [
+          16,
+          5,
+          4,
+          7,
+          25,
+          6,
+          "valley"
+        ],
+        [
+          17,
+          4,
+          4,
+          3,
+          30,
+          9,
+          "path"
+        ],
+        [
+          18,
+          5,
+          4,
+          4,
+          20,
+          7,
+          "path"
+        ],
+        [
+          19,
+          5,
+          4,
+          6,
+          20,
+          6,
+          "star"
+        ],
+        [
+          20,
+          4,
+          3,
+          5,
+          12,
+          6,
+          "star"
+        ],
+        [
+          21,
+          5,
+          3,
+          6,
+          9,
+          1,
+          "random"
+        ],
+        [
+          22,
+          5,
+          4,
+          10,
+          9,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80,
+          10,
+          300,
+          1000000,
+          100000,
+          "random"
+        ],
+        [
+          42,
+          80,
+          10,
+          300,
+          1000000,
+          20000,
+          "random"
+        ],
+        [
+          43,
+          80,
+          10,
+          300,
+          1000000,
+          100000,
+          "ends"
+        ],
+        [
+          44,
+          80,
+          10,
+          100,
+          1000000,
+          100000,
+          "path"
+        ],
+        [
+          45,
+          80,
+          2,
+          300,
+          1000,
+          100,
+          "random"
+        ],
+        [
+          46,
+          60,
+          7,
+          200,
+          100,
+          10,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          80,
+          10,
+          300,
+          999998,
+          100000,
+          "valley"
+        ],
+        [
+          52,
+          80,
+          10,
+          300,
+          999998,
+          1000,
+          "valley"
+        ],
+        [
+          53,
+          80,
+          10,
+          300,
+          1000000,
+          30000,
+          "ends"
+        ],
+        [
+          54,
+          80,
+          10,
+          300,
+          1000000,
+          100000,
+          "star"
+        ],
+        [
+          55,
+          80,
+          10,
+          79,
+          1000000,
+          100000,
+          "path"
+        ],
+        [
+          56,
+          80,
+          10,
+          300,
+          1000000,
+          100000,
+          "full"
+        ],
+        [
+          57,
+          80,
+          10,
+          300,
+          100,
+          100000,
+          "random"
+        ],
+        [
+          58,
+          80,
+          10,
+          0,
+          1000000,
+          0,
+          "random"
+        ],
+        [
+          59,
+          80,
+          3,
+          300,
+          1000000,
+          100000,
+          "random"
+        ],
+        [
+          60,
+          80,
+          10,
+          200,
+          1000000,
+          50000,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With K = 2 and the pair cost paid when slots differ, this is a plain minimum cut. How could one actor take K ordered values?",
+    "Give each actor a chain of K edges from source to sink. Cutting the t-th edge means slot t. The chain must be cut only once.",
+    "Put huge capacities backwards along the chain, and join the same positions of two paired actors with capacity w both ways."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K^n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try every assignment of slots and add up its costs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(max flow on n · K nodes)",
+      "space": "O(K · (n + m))",
+      "summary": "Each actor is a chain from source to sink that the cut crosses once; pairs are joined level by level, so their edges cut count the gap between the slots."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rehearsal-call-slots-with-gap-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The chain of each actor is built edge by edge.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "t",
+          "row"
+        ],
+        "steps": {
+          "chain": {
+            "caption": "Actor {i + 1}: the first edge of the chain costs {row[0]}. Cutting it means slot 1.",
+            "focus": {
+              "layer": "row",
+              "at": "0"
+            }
+          },
+          "next": {
+            "caption": "The next edge costs {row[t]}. Cutting it means slot {t + 1}, and a huge edge runs backwards.",
+            "focus": {
+              "layer": "row",
+              "at": "t"
+            }
+          }
+        },
+        "end": {
+          "caption": "After the chains, the pair is joined level by level. The minimum cut is 2."
+        },
+        "view": [
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "own costs of this actor, one for every slot",
+            "value": "row"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each item picks one of K ordered values; neighbours pay w times the difference. How to solve exactly?",
+    "back": "A chain per item from source to sink with infinite reverse arcs; arcs of weight w between equal levels of neighbours. Min cut."
+  },
+  "related": [
+    "plays-and-props-buy-or-hire",
+    "fewest-doors-at-least-guard-wages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rehearsal ke call times",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `K` aur `m` hain. Agli `n` lines me har actor ke `K` kharche, slots `1` se `K` ke. Agli `m` lines me har ek me `u`, `v` aur `w`: ek pair.",
+      "output_format": "Ek integer print karo: sabse kam total kharcha.",
+      "constraints": "- `1 ≤ n ≤ 80`\n- `2 ≤ K ≤ 10`\n- `0 ≤ m ≤ 300`\n- `0 ≤ cost[i][t] ≤ 10^6`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `0 ≤ w ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek actor hota hai; pairs na ho to har actor apna sabse sasta slot leta hai."
+      },
+      "hints": [
+        "K = 2 ho aur slots alag hone par pair ka kharcha lage, to ye saada minimum cut hai. Ek actor K kram wali values kaise le?",
+        "Har actor ko source se sink tak K edges ki chain do. t-vi edge kaatna matlab slot t. Chain sirf ek baar katni chahiye.",
+        "Chain me ulti taraf bahut badi capacity lagao, aur paired actors ki same positions ko dono taraf capacity w se jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slots ka har assignment try karo aur uske kharche jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har actor source se sink tak ek chain hai jise cut ek baar kaatta hai; pairs har level par jude hain, to unki kati edges slots ka fark ginti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla actor slot 3 aur doosra slot 1 leta hai, dono free. Unka fark 2 hai, to 2 lagte hain."
+            },
+            {
+              "explanation": "Ab fark mehnga hai. Dono slot 3 lein ya dono slot 1, kharcha 9 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rehearsal-call-slots-with-gap-run",
+          "alt": "Pehla sample. Har actor ki chain ek-ek edge karke banti hai.",
+          "data": {
+            "steps": {
+              "chain": {
+                "caption": "Actor {i + 1}: chain ki pehli edge ka kharcha {row[0]} hai. Use kaatna matlab slot 1."
+              },
+              "next": {
+                "caption": "Agli edge ka kharcha {row[t]} hai. Use kaatna matlab slot {t + 1}, aur ulti taraf bahut badi edge hai."
+              }
+            },
+            "end": {
+              "caption": "Chains ke baad pair har level par judta hai. Minimum cut 2 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har item K kram wali values me se ek leta hai; neighbours w guna fark dete hain. Exact kaise solve karein?",
+        "back": "Har item ki source se sink tak chain, ulte infinite arcs; neighbours ke same level ke beech w wale arcs. Min cut."
+      }
+    }
+  }
+}

@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "finish-the-half-shot-colour-strip",
+  "version": 1,
+  "title": "Finish the half-shot colour strip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "graphs",
+      "euler-tour",
+      "strings",
+      "depth-first-search"
+    ],
+    "patterns": [
+      "de-bruijn-graph",
+      "euler-path",
+      "hierholzer",
+      "lexicographic-smallest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a film crew shooting a strip of lamp colours, with our own numbers and tests; De Bruijn sequences through Euler paths are the classic idea, here with a fixed beginning.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 505
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `k` and `L`. The second line has the string `shot`.",
+  "output_format": "Print one line: the finished strip, or `-1`.",
+  "constraints": "- `2 ≤ k ≤ 10`\n- `1 ≤ L ≤ 16` and `k^L ≤ 10^5`\n- `L ≤ |shot| ≤ k^L + L − 1`\n- every character of `shot` is a digit from `0` to `k−1`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 16,
+      "note": "k^L is at most 1e5"
+    },
+    {
+      "name": "shot",
+      "type": "string",
+      "min": 1,
+      "max": 100015,
+      "note": "digits below k"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 when no finished strip exists.",
+    "no_answer": "Print -1 if shot repeats a take, or if the strip cannot be completed.",
+    "ties": "Among all finished strips that begin with shot, print the lexicographically smallest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-greedy-until-stuck.py"
+      },
+      "expect": "WA",
+      "why": "Keeps adding the smallest digit that gives a new take and gives up when stuck, without ever going back to insert a side loop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-leftover-check.py"
+      },
+      "expect": "WA",
+      "why": "Trusts that the degree counts are enough and never checks that every unused take was reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-not-checked.py"
+      },
+      "expect": "WA",
+      "why": "Does not notice that the frames already shot contain the same take twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-after-every-frame.py"
+      },
+      "expect": "TLE",
+      "why": "Picks each frame only after searching the whole graph again, which is about the square of the number of takes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n111\n",
+          "expected": "1110001011\n",
+          "explanation": "The takes are 111, 110, 100, 000, 001, 010, 101 and 011: all 8 strings, once each. No smaller continuation does this."
+        },
+        {
+          "input": "3 1\n2\n",
+          "expected": "201\n",
+          "explanation": "A take is one frame here. Colour 2 is used, so 0 and 1 follow, the smaller one first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n0\n",
+          "note": "one frame shot, two colours"
+        },
+        {
+          "input": "2 1\n10\n",
+          "note": "the strip is already complete"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 16\n1111111111111111\n",
+          "note": "largest window with two colours, only one take shot"
+        },
+        {
+          "input": "10 5\n00000\n",
+          "note": "ten colours, window five"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n010\n",
+          "note": "a self loop is left unreachable"
+        },
+        {
+          "input": "2 2\n000\n",
+          "note": "the shot frames repeat a take"
+        },
+        {
+          "input": "2 3\n000\n",
+          "note": "greedy from all zeros gets stuck"
+        },
+        {
+          "input": "2 5\n011110\n",
+          "note": "island in a bigger graph"
+        },
+        {
+          "input": "3 2\n01\n",
+          "note": "start and end groups differ"
+        },
+        {
+          "input": "3 2\n012101\n",
+          "note": "repeat only at the very end"
+        },
+        {
+          "input": "4 1\n3120\n",
+          "note": "window one with all colours shot"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0001011100\n",
+          "note": "nothing left to add"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "walk"
+        ],
+        [
+          2,
+          2,
+          3,
+          "walk"
+        ],
+        [
+          3,
+          2,
+          4,
+          "walk"
+        ],
+        [
+          4,
+          3,
+          2,
+          "walk"
+        ],
+        [
+          5,
+          4,
+          2,
+          "walk"
+        ],
+        [
+          6,
+          2,
+          3,
+          "zeros"
+        ],
+        [
+          7,
+          3,
+          3,
+          "zeros"
+        ],
+        [
+          8,
+          2,
+          4,
+          "one"
+        ],
+        [
+          9,
+          3,
+          2,
+          "one"
+        ],
+        [
+          10,
+          2,
+          4,
+          "cut"
+        ],
+        [
+          11,
+          3,
+          3,
+          "cut"
+        ],
+        [
+          12,
+          2,
+          3,
+          "greedy"
+        ],
+        [
+          13,
+          3,
+          2,
+          "greedy"
+        ],
+        [
+          14,
+          2,
+          4,
+          "repeat"
+        ],
+        [
+          15,
+          3,
+          3,
+          "repeat"
+        ],
+        [
+          16,
+          2,
+          4,
+          "island"
+        ],
+        [
+          17,
+          2,
+          3,
+          "whole"
+        ],
+        [
+          18,
+          5,
+          1,
+          "walk"
+        ],
+        [
+          19,
+          4,
+          2,
+          "short"
+        ],
+        [
+          20,
+          2,
+          5,
+          "short"
+        ],
+        [
+          21,
+          3,
+          3,
+          "walk"
+        ],
+        [
+          22,
+          2,
+          4,
+          "top"
+        ],
+        [
+          23,
+          3,
+          2,
+          "cut"
+        ],
+        [
+          24,
+          2,
+          5,
+          "cut"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2,
+          16,
+          "early"
+        ],
+        [
+          42,
+          3,
+          10,
+          "cut"
+        ],
+        [
+          43,
+          10,
+          5,
+          "walk"
+        ],
+        [
+          44,
+          4,
+          8,
+          "short"
+        ],
+        [
+          45,
+          2,
+          16,
+          "whole"
+        ],
+        [
+          46,
+          6,
+          6,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2,
+          16,
+          "zeros"
+        ],
+        [
+          52,
+          10,
+          5,
+          "zeros"
+        ],
+        [
+          53,
+          2,
+          16,
+          "island"
+        ],
+        [
+          54,
+          10,
+          5,
+          "top"
+        ],
+        [
+          55,
+          3,
+          10,
+          "one"
+        ],
+        [
+          56,
+          2,
+          16,
+          "greedy"
+        ],
+        [
+          57,
+          5,
+          7,
+          "early"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the last `L−1` frames as the place where you stand. What does adding one more frame do?",
+    "Each take is a one-way road from one group of `L−1` frames to the next. You must use every road not yet used, exactly once.",
+    "The roads already used form one walk, so the counts of the rest always fit. Walk smallest digit first, record a road only when you back out of it, and check that no road was left over."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^(2L))",
+      "space": "O(k^L)",
+      "summary": "Add one frame at a time, always the smallest digit after which every unused take can still be reached."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k^L + L · length of shot)",
+      "space": "O(k^L)",
+      "summary": "Takes are edges between groups of L−1 digits. Run an iterative Euler path from the last group, smallest digit first; if it misses an edge, print -1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "finish-the-half-shot-colour-st-run",
+      "kind": "dry-run",
+      "alt": "The second sample. From the empty group the unused digits 0 and 1 are taken as loops, then written in reverse order while backing out.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "node",
+          "d",
+          "digits",
+          "left"
+        ],
+        "steps": {
+          "go": {
+            "caption": "From group {node} add digit {d}: this take is now used.",
+            "focus": {
+              "layer": "vars",
+              "at": "'node'"
+            }
+          },
+          "back": {
+            "caption": "No unused take here, so step back and write digit {came}.",
+            "focus": {
+              "layer": "digits",
+              "at": "len(digits)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Read the written digits backwards and put them after the shot frames."
+        },
+        "view": [
+          {
+            "id": "digits",
+            "layer": "array",
+            "label": "digits written while backing out",
+            "value": "digits"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node",
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A strip must hold every string of length L once, and its start is fixed. How do you finish it, smallest first?",
+    "back": "Nodes are groups of L−1 digits, takes are edges. Used edges form one walk, so balance holds. Hierholzer from the last group, smallest digit first; answer -1 if an edge is missed."
+  },
+  "related": [
+    "fewest-rounds-to-sweep-one-way-aisles",
+    "parade-round-with-turning-ribbon-colours",
+    "one-way-backstage-corridors-in-balance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aadhi shoot hui rang ki patti poori karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `k` aur `L` hain. Doosri line me string `shot` hai.",
+      "output_format": "Ek line print karo: poori patti, ya `-1`.",
+      "constraints": "- `2 ≤ k ≤ 10`\n- `1 ≤ L ≤ 16` aur `k^L ≤ 10^5`\n- `L ≤ |shot| ≤ k^L + L − 1`\n- `shot` ka har character `0` se `k−1` tak ka digit hai",
+      "statement_rules": {
+        "output_when_empty": "Koi poori patti na ban sake to -1 print karo.",
+        "no_answer": "Agar shot me koi take do baar hai, ya patti poori nahi ho sakti, to -1 print karo.",
+        "ties": "shot se shuru hone wali saari poori pattiyon me lexicographically sabse chhoti print karo."
+      },
+      "hints": [
+        "Aakhri `L−1` frames ko wo jagah maano jahan tum khade ho. Ek aur frame jodne se kya hota hai?",
+        "Har take `L−1` frames ke ek group se agle group tak ek one-way sadak hai. Har bachi hui sadak theek ek baar use karni hai.",
+        "Use ho chuki sadkein ek hi walk hain, isliye baaki ki ginti hamesha sahi baithti hai. Sabse chhota digit pehle chalo, sadak ko wapas lautte waqt likho, aur dekho ki koi sadak bachi to nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek frame jodo, hamesha wo sabse chhota digit jiske baad har bacha hua take abhi bhi pahunch me rahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Takes L−1 digits ke groups ke beech edges hain. Aakhri group se iterative Euler path chalao, sabse chhota digit pehle; koi edge chhoot jaye to -1."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Takes hain 111, 110, 100, 000, 001, 010, 101 aur 011: saari 8 strings, ek ek baar. Isse chhoti patti nahi banti."
+            },
+            {
+              "explanation": "Yahan ek take ek hi frame hai. Rang 2 use ho gaya, to 0 aur 1 aate hain, chhota pehle."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "finish-the-half-shot-colour-st-run",
+          "alt": "Doosra sample. Khaali group se bache digits 0 aur 1 loops ki tarah liye jaate hain, phir lautte waqt ulte order me likhe jaate hain.",
+          "data": {
+            "steps": {
+              "go": {
+                "caption": "Group {node} se digit {d} joda: ye take ab use ho gaya."
+              },
+              "back": {
+                "caption": "Yahan koi naya take nahi, to wapas lauto aur digit {came} likho."
+              }
+            },
+            "end": {
+              "caption": "Likhe hue digits ulte padho aur shot frames ke baad laga do."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Patti me length L ki har string ek baar chahiye aur shuruaat tay hai. Sabse chhoti poori patti kaise?",
+        "back": "L−1 digits ke groups nodes hain, takes edges. Use hue edges ek walk hain, to balance theek hai. Aakhri group se Hierholzer, chhota digit pehle; koi edge chhoote to -1."
+      }
+    }
+  }
+}

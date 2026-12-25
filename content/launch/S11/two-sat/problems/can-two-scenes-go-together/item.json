@@ -1,0 +1,777 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "can-two-scenes-go-together",
+  "version": 1,
+  "title": "Can the director have both",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2120,
+  "tags": {
+    "topics": [
+      "graphs",
+      "strongly-connected-components",
+      "two-sat",
+      "bitset"
+    ],
+    "patterns": [
+      "two-sat",
+      "implication-closure",
+      "bitset-reachability",
+      "offline-assumptions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a film director and shooting notes, with our own tests; it uses the classic idea that implications in a 2-SAT graph decide which assumptions can be extended.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 303
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `q`. Each of the next `m` lines has a note `a x b y`. Each of the next `q` lines has a question `a x b y`.",
+  "output_format": "Print one string of `q` letters `Y` and `N`.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ m ≤ 6000`\n- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ a, b ≤ n`, `x` and `y` are `I` or `O`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 6000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "notes",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "asks",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question. If the notes cannot be followed, print N for each."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-direct-notes.py"
+      },
+      "expect": "WA",
+      "why": "Says no only when the two wishes break one note by themselves, and misses chains of forced choices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wish-never-blocks-itself.py"
+      },
+      "expect": "WA",
+      "why": "Checks the two wishes against each other but not whether one wish alone forces its own opposite."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-impossible-notes.py"
+      },
+      "expect": "WA",
+      "why": "Never checks that the notes can be followed at all, so a question about untouched scenes gets Y."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-solve-again-per-question.py"
+      },
+      "expect": "TLE",
+      "why": "Adds the two wishes as notes and solves the whole thing again for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 4\n1 I 2 I\n2 O 3 I\n1 O 2 O\n1 O 3 I\n1 O 3 O\n2 I 3 I\n",
+          "expected": "NYNY\n",
+          "explanation": "The first wish breaks the first note. The second works with scene 2 indoors. In the third, scene 1 outdoors forces scene 2 indoors, which forces scene 3 indoors, against the wish. The fourth holds with scenes 2 and 3 both indoors."
+        },
+        {
+          "input": "2 2 1\n1 I 1 I\n1 O 1 O\n2 I 2 I\n",
+          "expected": "N\n",
+          "explanation": "The notes want scene 1 both indoors and outdoors, so no plan exists at all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 3\n1 I 1 I\n1 I 1 O\n1 O 1 O\n",
+          "note": "one scene, no note"
+        },
+        {
+          "input": "1 1 2\n1 O 1 O\n1 I 1 I\n1 O 1 O\n",
+          "note": "one scene forced"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 4\n1 I 1 O\n1 I 2 I\n1 O 2 O\n1 I 1 O\n2 I 2 I\n",
+          "note": "same scene written twice in a note that is always true"
+        },
+        {
+          "input": "3 4 2\n1 I 2 I\n1 I 2 O\n1 O 2 I\n1 O 2 O\n3 I 3 I\n3 O 3 O\n",
+          "note": "broken notes, question about another scene"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 4\n1 O 2 I\n1 O 2 O\n1 I 1 I\n1 I 3 O\n3 I 3 I\n1 O 1 O\n",
+          "note": "a wish that blocks itself through a chain"
+        },
+        {
+          "input": "2 2 4\n1 I 2 O\n1 O 2 I\n1 I 2 I\n1 I 2 O\n1 O 2 O\n1 O 2 I\n",
+          "note": "equal scenes through two notes"
+        },
+        {
+          "input": "5 4 4\n1 O 2 I\n2 O 3 I\n3 O 4 I\n4 O 5 I\n1 I 5 O\n1 O 5 O\n5 I 1 O\n5 O 1 I\n",
+          "note": "a long forced chain, ask both ends"
+        },
+        {
+          "input": "4 3 3\n1 O 2 I\n2 O 3 I\n3 O 4 I\n4 O 1 I\n4 O 1 O\n2 O 4 I\n",
+          "note": "a chain works backwards too"
+        },
+        {
+          "input": "3 3 3\n1 I 1 I\n2 O 2 O\n3 I 3 I\n1 I 2 O\n3 I 3 I\n2 I 1 I\n",
+          "note": "notes that fix every scene"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 4\n1 I 2 I\n1 O 2 O\n3 I 1 O\n2 I 3 O\n",
+          "note": "every answer is yes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          8,
+          "random"
+        ],
+        [
+          2,
+          2,
+          3,
+          12,
+          "random"
+        ],
+        [
+          3,
+          3,
+          4,
+          15,
+          "random"
+        ],
+        [
+          4,
+          4,
+          6,
+          20,
+          "random"
+        ],
+        [
+          5,
+          5,
+          8,
+          20,
+          "random"
+        ],
+        [
+          6,
+          4,
+          3,
+          20,
+          "planted"
+        ],
+        [
+          7,
+          5,
+          7,
+          25,
+          "planted"
+        ],
+        [
+          8,
+          6,
+          9,
+          25,
+          "planted"
+        ],
+        [
+          9,
+          7,
+          12,
+          30,
+          "planted"
+        ],
+        [
+          10,
+          8,
+          14,
+          30,
+          "planted"
+        ],
+        [
+          11,
+          4,
+          4,
+          20,
+          "chain"
+        ],
+        [
+          12,
+          6,
+          6,
+          30,
+          "chain"
+        ],
+        [
+          13,
+          8,
+          9,
+          30,
+          "chain"
+        ],
+        [
+          14,
+          5,
+          5,
+          20,
+          "ring"
+        ],
+        [
+          15,
+          7,
+          9,
+          30,
+          "ring"
+        ],
+        [
+          16,
+          4,
+          3,
+          20,
+          "forced"
+        ],
+        [
+          17,
+          6,
+          7,
+          25,
+          "forced"
+        ],
+        [
+          18,
+          8,
+          10,
+          30,
+          "forced"
+        ],
+        [
+          19,
+          3,
+          4,
+          12,
+          "broken"
+        ],
+        [
+          20,
+          5,
+          6,
+          20,
+          "broken"
+        ],
+        [
+          21,
+          7,
+          9,
+          25,
+          "broken"
+        ],
+        [
+          22,
+          9,
+          10,
+          40,
+          "planted"
+        ],
+        [
+          23,
+          10,
+          12,
+          40,
+          "random"
+        ],
+        [
+          24,
+          6,
+          5,
+          30,
+          "planted"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          2000,
+          6000,
+          40000,
+          "planted",
+          "nobrute"
+        ],
+        [
+          26,
+          2000,
+          2000,
+          40000,
+          "planted",
+          "nobrute"
+        ],
+        [
+          27,
+          2000,
+          1500,
+          40000,
+          "random",
+          "nobrute"
+        ],
+        [
+          28,
+          2000,
+          3000,
+          40000,
+          "forced",
+          "nobrute"
+        ],
+        [
+          29,
+          500,
+          6000,
+          40000,
+          "planted",
+          "nobrute"
+        ],
+        [
+          30,
+          2000,
+          1000,
+          40000,
+          "planted",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          1999,
+          40000,
+          "chain",
+          "nobrute"
+        ],
+        [
+          32,
+          2000,
+          6000,
+          40000,
+          "chain",
+          "nobrute"
+        ],
+        [
+          33,
+          2000,
+          2000,
+          40000,
+          "ring",
+          "nobrute"
+        ],
+        [
+          34,
+          2000,
+          6000,
+          40000,
+          "forced",
+          "nobrute"
+        ],
+        [
+          35,
+          2000,
+          6000,
+          40000,
+          "broken",
+          "nobrute"
+        ],
+        [
+          36,
+          2000,
+          0,
+          40000,
+          "planted",
+          "nobrute"
+        ],
+        [
+          37,
+          1500,
+          1700,
+          40000,
+          "chain",
+          "nobrute"
+        ],
+        [
+          38,
+          2000,
+          2500,
+          40000,
+          "ring",
+          "nobrute"
+        ],
+        [
+          39,
+          40,
+          45,
+          2000,
+          "chain",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A note \"at least one of P or Q\" tells you what follows when P is false. Draw those arrows.",
+    "Once you assume something, everything reachable from it is forced. When can two forced sets clash?",
+    "Given the notes can be followed, the wish fails only if some assumed choice reaches the opposite of an assumed choice. Precompute reachability on the condensed graph with bitsets."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · (m + q))",
+      "space": "O(n + m)",
+      "summary": "List every plan that follows the notes, then for each question look for a plan that has both wishes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m + (n + m) · n / 64 + q)",
+      "space": "O(n^2 / 64)",
+      "summary": "Build the implication graph and its components. Keep for each component the set of components it reaches, as bits. A question needs three bit tests."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "can-two-scenes-go-together-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The notes give the components, then each of the four wishes is tested with bit lookups.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "x",
+          "b",
+          "y",
+          "comp",
+          "answers",
+          "clash"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Wish: scene {a} in {x} and scene {b} in {y}. Clash = {clash}.",
+            "focus": {
+              "layer": "comp",
+              "at": "2*a-2"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "comp",
+            "layer": "array",
+            "label": "component of each choice (scene 1 I, scene 1 O, scene 2 I, ...)",
+            "value": "comp"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "x",
+              "b",
+              "y",
+              "clash"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A 2-SAT instance and many questions \"can both of these literals be true?\". How do you answer each fast?",
+    "back": "If the formula is satisfiable, the pair fails only if one literal reaches its own negation or the other's. Precompute reachability with bitsets on the SCC graph."
+  },
+  "related": [
+    "earliest-and-latest-gate-turn",
+    "longest-rule-list-that-works",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya director ko dono mil sakte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `q` hain. Agli `m` lines me ek-ek note `a x b y` hai. Uske baad `q` lines me ek-ek sawaal `a x b y` hai.",
+      "output_format": "`Y` aur `N` ke `q` letters wali ek string print karo.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `0 ≤ m ≤ 6000`\n- `1 ≤ q ≤ 4·10^4`\n- `1 ≤ a, b ≤ n`, `x` aur `y` `I` ya `O` hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai. Agar notes maane hi nahi ja sakte, to har ek ke liye N print karo."
+      },
+      "hints": [
+        "Note \"P ya Q me se kam se kam ek\" batata hai ki P galat ho to kya hona chahiye. Wahi arrows banao.",
+        "Ek baar kuch maan lo to usse reachable sab kuch majboor ho jata hai. Do majboor sets kab takrate hain?",
+        "Agar notes maane ja sakte hain, to wish tabhi fail hoti hai jab koi maana hua choice kisi maane hue choice ke ulte tak pahunche. Condensed graph par bitsets se reachability pehle nikal lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Notes maanne wale saare plans likho, phir har sawaal ke liye dono wishes wala plan dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Implication graph aur uske components banao. Har component ke liye reachable components ko bits me rakho. Har sawaal bas teen bit tests hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli wish pehla note todti hai. Doosri scene 2 ko indoor rakhne se chal jati hai. Teesri me scene 1 outdoor hone se scene 2 indoor hota hai, usse scene 3 indoor, jo wish ke khilaf hai. Chauthi scene 2 aur 3 dono indoor rakhne se chal jati hai."
+            },
+            {
+              "explanation": "Notes scene 1 ko indoor aur outdoor dono chahte hain, to koi plan hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "can-two-scenes-go-together-run",
+          "alt": "Pehla sample. Notes se components bante hain, phir chaaron wishes bit lookups se check hoti hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Wish: scene {a} {x} me aur scene {b} {y} me. Clash = {clash}."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek 2-SAT instance aur bahut saare sawaal \"kya ye dono literals saath sach ho sakte hain?\". Har ek jaldi kaise?",
+        "back": "Formula satisfiable ho to jodi tabhi fail hai jab koi literal apne ya doosre ke negation tak pahunche. SCC graph par bitsets se reachability pehle nikalo."
+      }
+    }
+  }
+}
