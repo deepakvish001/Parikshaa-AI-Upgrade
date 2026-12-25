@@ -1,0 +1,727 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "relay-transfer-limit-with-one-boost",
+  "version": 1,
+  "title": "The largest transfer through the relays",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "binary-search"
+    ],
+    "patterns": [
+      "binary-search-on-answer",
+      "bfs-with-state",
+      "hop-limit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of money moving through relay banks, with our own numbers and tests; the bottleneck path is a classic idea, here with a hop limit and one raised link.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n m k b`. Each of the next `m` lines has `from to limit`. There may be several links between the same banks.",
+  "output_format": "One line: the amount and the number of links, or `-1`.",
+  "constraints": "- `2 <= n <= 20000`\n- `0 <= m <= 30000`\n- `1 <= k <= 20000`\n- `0 <= b <= 1000000000`\n- `1 <= from[i], to[i] <= n`, `from[i] != to[i]`\n- `1 <= limit[i] <= 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "from",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "to",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no route of at most `k` links exists, print `-1`.",
+    "ties": "Among routes that send the largest amount, report the fewest links.",
+    "no_answer": "Print `-1`."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-state-per-bank.py"
+      },
+      "expect": "WA",
+      "why": "Marks a bank as visited without remembering whether the voucher is used, so a better state is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-voucher-added-at-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Finds the best route without the voucher and then adds b, though only one link is raised."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hop-limit-ignored.cpp"
+      },
+      "expect": "WA",
+      "why": "Never stops at k links, so it accepts routes that are too long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-voucher-on-every-link.py"
+      },
+      "expect": "WA",
+      "why": "Lets every link use the voucher instead of only one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-round-by-round-over-hops.py"
+      },
+      "expect": "TLE",
+      "why": "Relaxes every link once per allowed hop inside the binary search, about 600 million steps a check on a long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 2 5\n1 2 3\n2 4 6\n1 3 7\n3 4 1\n",
+          "expected": "6 2\n",
+          "explanation": "Route 1, 2, 4 with the voucher on the first link carries `min(3 + 5, 6) = 6`. Route 1, 3, 4 carries `min(7, 1 + 5) = 6` too. Nothing carries more."
+        },
+        {
+          "input": "3 2 1 10\n1 2 50\n2 3 50\n",
+          "expected": "-1\n",
+          "explanation": "Bank 3 is two links away, and only one link is allowed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 1 5\n",
+          "note": "no links at all"
+        },
+        {
+          "input": "2 1 1 5\n1 2 7\n",
+          "note": "one direct link with the voucher"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2 0\n1 2 4\n2 3 9\n",
+          "note": "exactly k links"
+        },
+        {
+          "input": "2 1 5 100\n2 1 8\n",
+          "note": "links point the wrong way"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 2 0\n1 4 2\n1 2 9\n2 3 9\n3 4 9\n",
+          "note": "a longer route carries more but breaks the hop limit"
+        },
+        {
+          "input": "3 2 2 100\n1 2 1\n2 3 2\n",
+          "note": "the voucher helps only one of two weak links"
+        },
+        {
+          "input": "4 4 3 0\n1 2 5\n2 3 5\n3 4 5\n1 4 5\n",
+          "note": "equal amount, fewer links wins"
+        },
+        {
+          "input": "2 3 1 2\n1 2 3\n1 2 8\n1 2 8\n",
+          "note": "several links between the same banks"
+        },
+        {
+          "input": "4 4 3 10\n1 2 1\n1 3 20\n3 2 20\n2 4 1\n",
+          "note": "the voucher state matters at a shared bank"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1 1000000000\n1 2 1000000000\n",
+          "note": "an amount near two billion"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          3
+        ],
+        [
+          2,
+          "random",
+          4
+        ],
+        [
+          3,
+          "random",
+          5
+        ],
+        [
+          4,
+          "random",
+          6
+        ],
+        [
+          5,
+          "random",
+          7
+        ],
+        [
+          6,
+          "random",
+          8
+        ],
+        [
+          7,
+          "tight",
+          4
+        ],
+        [
+          8,
+          "tight",
+          5
+        ],
+        [
+          9,
+          "tight",
+          6
+        ],
+        [
+          10,
+          "tight",
+          7
+        ],
+        [
+          11,
+          "tight",
+          8
+        ],
+        [
+          12,
+          "tight",
+          9
+        ],
+        [
+          13,
+          "twoways",
+          4
+        ],
+        [
+          14,
+          "twoways",
+          5
+        ],
+        [
+          15,
+          "twoways",
+          6
+        ],
+        [
+          16,
+          "twoways",
+          7
+        ],
+        [
+          17,
+          "twoways",
+          8
+        ],
+        [
+          18,
+          "twoways",
+          9
+        ],
+        [
+          19,
+          "random",
+          2
+        ],
+        [
+          20,
+          "random",
+          8
+        ],
+        [
+          21,
+          "tight",
+          8
+        ],
+        [
+          22,
+          "twoways",
+          8
+        ],
+        [
+          23,
+          "random",
+          6
+        ],
+        [
+          24,
+          "twoways",
+          6
+        ],
+        [
+          25,
+          "tight",
+          6
+        ],
+        [
+          26,
+          "random",
+          7
+        ],
+        [
+          27,
+          "twoways",
+          7
+        ],
+        [
+          28,
+          "tight",
+          7
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "large",
+          20000
+        ],
+        [
+          42,
+          "large",
+          15000
+        ],
+        [
+          43,
+          "large",
+          10000
+        ],
+        [
+          44,
+          "large",
+          5000
+        ],
+        [
+          45,
+          "large",
+          20000
+        ],
+        [
+          46,
+          "large",
+          18000
+        ],
+        [
+          47,
+          "dense",
+          20000
+        ],
+        [
+          48,
+          "dense",
+          10000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "chain",
+          20000
+        ],
+        [
+          52,
+          "shortchain",
+          20000
+        ],
+        [
+          53,
+          "dense",
+          20000
+        ],
+        [
+          54,
+          "chain",
+          19999
+        ],
+        [
+          55,
+          "ends",
+          20000
+        ],
+        [
+          56,
+          "chain",
+          15000
+        ],
+        [
+          57,
+          "shortchain",
+          19000
+        ],
+        [
+          58,
+          "large",
+          20000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can you test one fixed amount `x`? Which links can carry it as they are, and which only with the voucher?",
+    "Search on `x`. For one `x`, a route is good if at most one of its links needs the voucher.",
+    "Run a BFS over (bank, voucher used). The first time you reach bank `n` gives the fewest links; compare it with `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "O(n)",
+      "summary": "Walk every simple route of at most k links and try the voucher on each of its links."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log C)",
+      "space": "O(n + m)",
+      "summary": "Binary search on the amount; each check is a BFS over banks with a flag for the used voucher."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "relay-transfer-limit-with-one-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The range of possible amounts halves until one amount is left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "mid",
+          "low",
+          "high",
+          "found"
+        ],
+        "steps": {
+          "yes": {
+            "caption": "An amount of {mid} works with {found} links, so the answer is at least {low}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'low'"
+            }
+          },
+          "no": {
+            "caption": "An amount of {mid} has no short route, so the answer is at most {high}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'high'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest amount and its fewest links."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the smallest and largest amount still possible",
+            "value": "[low, high]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest bottleneck with at most k links and one link raised by b. How?",
+    "back": "Binary search on the amount x. For each x, BFS over (bank, voucher used): a link with limit >= x keeps the state, one with limit + b >= x uses the voucher."
+  },
+  "related": [
+    "kth-in-sorted-price-grid",
+    "ferry-companies-two-friends-meet",
+    "letters-erased-still-hidden",
+    "roll-the-treasure-box-lid-up"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Relays se sabse bada transfer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n m k b`. Agli `m` lines me har ek me `from to limit`. Ek hi do banks ke beech kai links ho sakte hain.",
+      "output_format": "Ek line: amount aur links ki ginti, ya `-1`.",
+      "constraints": "- `2 <= n <= 20000`\n- `0 <= m <= 30000`\n- `1 <= k <= 20000`\n- `0 <= b <= 1000000000`\n- `1 <= from[i], to[i] <= n`, `from[i] != to[i]`\n- `1 <= limit[i] <= 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "`k` links tak ka koi route na ho to `-1` print karo.",
+        "ties": "Sabse bada amount bhejne wale routes me sabse kam links batao.",
+        "no_answer": "`-1` print karo."
+      },
+      "hints": [
+        "Kya tum ek tay amount `x` ko parakh sakte ho? Kaunse links use seedha le jaate hain, aur kaunse sirf voucher se?",
+        "`x` par binary search karo. Ek `x` ke liye route tab theek hai jab uske zyada se zyada ek link ko voucher chahiye.",
+        "(bank, voucher laga ya nahi) par BFS chalao. Bank `n` pehli baar milna sabse kam links deta hai; use `k` se milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k links tak ka har simple route chalo aur uske har link par voucher aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Amount par binary search; har check ek BFS hai banks aur voucher flag par."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Route 1, 2, 4 me pehle link par voucher lagane se `min(3 + 5, 6) = 6` jaata hai. Route 1, 3, 4 bhi `min(7, 1 + 5) = 6` leta hai. Isse zyada koi nahi."
+            },
+            {
+              "explanation": "Bank 3 do links door hai, aur sirf ek link allowed hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "relay-transfer-limit-with-one-run",
+          "alt": "Pehla sample. Possible amounts ka range aadha hota hai jab tak ek amount na bache.",
+          "data": {
+            "steps": {
+              "yes": {
+                "caption": "Amount {mid} {found} links se chal jaata hai, to jawab kam se kam {low} hai."
+              },
+              "no": {
+                "caption": "Amount {mid} ke liye koi chhota route nahi, to jawab zyada se zyada {high} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse bada amount aur uske sabse kam links."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Zyada se zyada k links aur ek link b se badha sakte ho, sabse bada bottleneck kaise?",
+        "back": "Amount x par binary search. Har x ke liye (bank, voucher laga) par BFS: limit >= x wala link state rakhta hai, limit + b >= x wala voucher kharch karta hai."
+      }
+    }
+  }
+}

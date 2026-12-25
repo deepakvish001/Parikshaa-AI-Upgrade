@@ -1,0 +1,645 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shop-ranking-without-double-taps",
+  "version": 1,
+  "title": "The bazaar board and the double taps",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "hashing",
+      "sorting"
+    ],
+    "patterns": [
+      "group-by-key",
+      "last-accepted-time",
+      "custom-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a bazaar payment log, with our own numbers and tests; grouping records by a key and ranking the groups is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n k w`. Each of the next `n` lines has `time payer shop amount`, with times never decreasing.",
+  "output_format": "One line for each returned shop, in rank order: `shop total customers`.",
+  "constraints": "- `1 <= n <= 30000`\n- `1 <= k <= 100000`\n- `0 <= w <= 1000000`\n- `0 <= time <= 1000000`, never decreasing\n- `1 <= payer, shop, amount <= 100000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "payer",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "shop",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one shop, so there is always at least one line.",
+    "ties": "Larger total first, then more customers, then smaller shop number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-slides-on-taps.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the time of every payment, even a thrown one, so a chain of taps blocks payments that should count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-edge-of-window.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts a payment made exactly w seconds after the counted one, though it is still a double tap."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the shop total in a 32-bit int, which overflows for a busy shop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-customer-tie.py"
+      },
+      "expect": "WA",
+      "why": "Ranks by total and then shop number, and forgets the number of customers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-earlier.py"
+      },
+      "expect": "TLE",
+      "why": "Looks through all counted payments for each new one, about 450 million checks at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 2 10\n0 1 5 40\n6 1 5 40\n12 1 5 40\n13 2 8 40\n20 2 8 40\n21 4 8 40\n30 3 9 30\n",
+          "expected": "8 80 2\n5 80 1\n",
+          "explanation": "Seconds 6 and 20 are double taps. Second 12 counts, because it is 12 seconds after the counted one. Shops 8 and 5 both total 80, and shop 8 has more customers."
+        },
+        {
+          "input": "3 5 0\n4 2 6 15\n4 2 6 15\n5 2 6 15\n",
+          "expected": "6 30 1\n",
+          "explanation": "With `w = 0` only a second tap in the same second is thrown, so two payments count. Only one shop exists."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n0 1 1 1\n",
+          "note": "one payment"
+        },
+        {
+          "input": "2 1 0\n7 3 4 9\n7 3 4 9\n",
+          "note": "two taps in the same second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 5\n10 1 2 50\n15 1 2 50\n",
+          "note": "exactly w apart is a double tap"
+        },
+        {
+          "input": "2 3 5\n10 1 2 50\n16 1 2 50\n",
+          "note": "w plus one apart counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 5\n0 1 1 10\n5 1 1 10\n10 1 1 10\n",
+          "note": "a chain of taps: the third counts"
+        },
+        {
+          "input": "4 10 100\n1 1 1 10\n1 1 1 11\n1 2 1 10\n1 1 2 10\n",
+          "note": "other amount, other customer, other shop all count"
+        },
+        {
+          "input": "3 2 0\n1 1 1 20\n2 2 9 10\n3 3 9 10\n",
+          "note": "equal totals, more customers wins over smaller number"
+        },
+        {
+          "input": "3 2 0\n1 1 30 5\n2 1 20 5\n3 1 10 5\n",
+          "note": "all equal, shop number decides"
+        },
+        {
+          "input": "4 5 1\n0 8 3 7\n10 8 3 7\n20 8 3 7\n20 9 4 21\n",
+          "note": "a repeat customer is counted once"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100000 1000000\n0 100000 100000 100000\n1000000 99999 100000 100000\n1000000 100000 99999 100000\n",
+          "note": "k larger than the number of shops"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          5
+        ],
+        [
+          2,
+          "random",
+          8
+        ],
+        [
+          3,
+          "random",
+          10
+        ],
+        [
+          4,
+          "random",
+          12
+        ],
+        [
+          5,
+          "random",
+          15
+        ],
+        [
+          6,
+          "random",
+          20
+        ],
+        [
+          7,
+          "chain",
+          6
+        ],
+        [
+          8,
+          "chain",
+          9
+        ],
+        [
+          9,
+          "chain",
+          12
+        ],
+        [
+          10,
+          "chain",
+          20
+        ],
+        [
+          11,
+          "ties",
+          4
+        ],
+        [
+          12,
+          "ties",
+          6
+        ],
+        [
+          13,
+          "ties",
+          9
+        ],
+        [
+          14,
+          "ties",
+          12
+        ],
+        [
+          15,
+          "random",
+          2
+        ],
+        [
+          16,
+          "random",
+          30
+        ],
+        [
+          17,
+          "chain",
+          30
+        ],
+        [
+          18,
+          "ties",
+          30
+        ],
+        [
+          19,
+          "random",
+          25
+        ],
+        [
+          20,
+          "chain",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "large",
+          20000
+        ],
+        [
+          22,
+          "large",
+          30000
+        ],
+        [
+          23,
+          "large",
+          25000
+        ],
+        [
+          24,
+          "ordered",
+          30000
+        ],
+        [
+          25,
+          "large",
+          15000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "distinct",
+          30000
+        ],
+        [
+          32,
+          "rich",
+          30000
+        ],
+        [
+          33,
+          "taps",
+          30000
+        ],
+        [
+          34,
+          "ordered",
+          30000
+        ],
+        [
+          35,
+          "rich",
+          29999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "To judge one payment you only need one fact about its (customer, shop, amount).",
+    "Keep a map from that triple to the time of the last counted payment. Do not update it on a double tap.",
+    "Add counted amounts per shop, keep a set of customers per shop, then sort with the three rules."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "For every payment, look through all counted payments so far for a matching one inside the window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "One pass with a map of the last counted time per triple, totals and customer sets per shop, then one sort."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shop-ranking-without-double-ta-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Counted payments add to shop totals one by one. Double taps are skipped.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "total",
+          "shop",
+          "amount",
+          "time",
+          "payer"
+        ],
+        "steps": {
+          "count": {
+            "caption": "Customer {payer[i]} pays {amount[i]} to shop {shop[i]} at second {time[i]}. It counts, so the total of this shop is {total[shop[i]]}.",
+            "focus": {
+              "layer": "total",
+              "at": "shop[i]"
+            }
+          }
+        },
+        "end": {
+          "caption": "The double taps never appear as steps. The ranked lines are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "map",
+            "label": "counted total of each shop",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A repeat payment within `w` seconds of a counted one is thrown away. What do you store?",
+    "back": "A map from (customer, shop, amount) to the time of the last counted payment. Update it only when you count. Keep totals in 64-bit."
+  },
+  "related": [
+    "aligned-lamp-posts-pairs",
+    "book-fair-stamp-a-day",
+    "best-pair-same-digit-sum",
+    "clerk-shortest-left-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bazaar board aur double tap",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n k w`. Agli `n` lines me har ek me `time payer shop amount`, aur time kabhi ghatta nahi.",
+      "output_format": "Har lautayi gayi shop ke liye ek line, rank order me: `shop total customers`.",
+      "constraints": "- `1 <= n <= 30000`\n- `1 <= k <= 100000`\n- `0 <= w <= 1000000`\n- `0 <= time <= 1000000`, never decreasing\n- `1 <= payer, shop, amount <= 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek shop hoti hai, isliye kam se kam ek line hamesha aati hai.",
+        "ties": "Pehle bada total, phir zyada customers, phir chhota shop number."
+      },
+      "hints": [
+        "Ek payment ko parakhne ke liye uske (customer, shop, amount) ki sirf ek baat chahiye.",
+        "Us triple se aakhri counted payment ke time ka map rakho. Double tap par use mat badlo.",
+        "Har shop ka total jodo, customers ka set rakho, phir teen niyamon se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har payment ke liye ab tak ke saare counted payments me window ke andar wala matching payment dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har triple ke aakhri counted time ke map ke saath ek pass, har shop ka total aur customer set, phir ek sort."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Second 6 aur 20 double tap hain. Second 12 count hota hai, kyunki wo counted payment ke 12 second baad hai. Shop 8 aur 5 dono ka total 80 hai, aur shop 8 ke customers zyada hain."
+            },
+            {
+              "explanation": "`w = 0` par sirf usi second ka doosra tap hatta hai, to do payments count hote hain. Shop ek hi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shop-ranking-without-double-ta-run",
+          "alt": "Pehla sample. Counted payments shop ke total me ek ek karke judte hain. Double tap chhod diye jaate hain.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Customer {payer[i]} ne second {time[i]} par shop {shop[i]} ko {amount[i]} diye. Ye count hota hai, to is shop ka total {total[shop[i]]} hai."
+              }
+            },
+            "end": {
+              "caption": "Double tap kabhi step nahi bante. Rank wali lines {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Counted payment ke `w` second ke andar wala repeat hataya jaata hai. Kya store karoge?",
+        "back": "(customer, shop, amount) se aakhri counted payment ke time ka map. Sirf count karte waqt badlo. Totals 64-bit me rakho."
+      }
+    }
+  }
+}
