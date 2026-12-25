@@ -1,6 +1,9 @@
 import random
 import sys
 
+# Args: seed n kind m. kind: tiny, big, loose (random legs), ladder (parallel flat legs),
+# detour (the shortest way in is steep, a longer flat way is needed), twin (a flat and a steep
+# leg of equal length each step), long (one line of 10^6 metre legs, deep and past 32 bits).
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -11,6 +14,16 @@ if kind == "ladder":
     for i in range(n - 1):
         legs += [(i, i + 1, 5, 0), (i, i + 1, 5, 0)]
     legs = legs[:100000]
+elif kind == "detour":
+    for i in range(0, n - 2, 2):
+        legs += [(i, i + 1, 1, 1), (i, i + 1, 2, 0), (i + 1, i + 2, 1, 1), (i + 1, i + 2, 10, 0)]
+    if n % 2 == 0:
+        legs.append((n - 2, n - 1, 1, 0))
+elif kind == "twin":
+    for i in range(n - 1):
+        legs += [(i, i + 1, 5, 0), (i, i + 1, 5, 1)]
+elif kind == "long":
+    legs = [(i, i + 1, 10**6, i % 2) for i in range(n - 1)]
 else:
     top = 3 if kind == "tiny" else 10**6
     if kind != "loose":
