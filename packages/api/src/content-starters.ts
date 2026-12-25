@@ -2,7 +2,7 @@
  * What a DSA problem's starter code must be before a learner opens it (gate 2,
  * from content-rules.ts), read without running it. A compiled language's
  * starter is compiled by scripts/content-validate.mjs; Python's and
- * JavaScript's only fail once someone runs them, and on 25 December 2026 26 of
+ * JavaScript's only fail once someone runs them, and on 25 December 2026 39 of
  * them did:
  *
  * - the writers' own mark for the learner's part, `~`, left on a line;
