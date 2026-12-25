@@ -1,0 +1,663 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "round-trips-cheapest-within-stay-window",
+  "version": 1,
+  "title": "The cheapest round trips on the fare board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "heap",
+      "priority-queue",
+      "sparse-table"
+    ],
+    "patterns": [
+      "k-smallest-by-splitting",
+      "range-minimum",
+      "max-heap-over-intervals"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an airline fare board with a minimum and maximum stay, with our own numbers and tests; listing the k best pairs by splitting ranges in a heap is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S6 ladder",
+      "position": 30
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `K`, `lo` and `hi`. The second line has `a[1], ..., a[n]`. The third line has `b[1], ..., b[n]`.",
+  "output_format": "Print the prices in one line, in non-decreasing order, or `-1` if there is no trip.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ K ≤ 5 · 10^4`\n- `1 ≤ lo ≤ hi ≤ n`\n- `1 ≤ a[i], b[j] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "not less than lo"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no pair of days fits the stay rule, print -1.",
+    "ties": "Equal prices of different trips are each printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-trip-per-day.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the cheapest return of each outbound day and never offers the next ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drops-the-left-part.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps only the return days after the used one and loses the cheaper days before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-look-at-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every allowed pair one by one and keeps the K best, more than a billion pairs at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 1 2\n5 2 9 4\n7 8 1 6\n",
+          "expected": "3 6 8 13\n",
+          "explanation": "The allowed trips cost 13 (days 1, 2), 6 (days 1, 3), 3 (days 2, 3), 8 (days 2, 4) and 15 (days 3, 4). The four smallest are 3, 6, 8 and 13."
+        },
+        {
+          "input": "3 5 2 2\n1 1 1\n2 2 2\n",
+          "expected": "3\n",
+          "explanation": "Only days 1 and 3 are exactly 2 days apart, so there is one trip."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 1\n5\n5\n",
+          "note": "one day, no trip possible"
+        },
+        {
+          "input": "2 1 1 1\n3 9\n8 4\n",
+          "note": "two days, one trip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 1 3\n1000000 1000000 1000000\n1000000 1000000 1000000\n",
+          "note": "largest prices"
+        },
+        {
+          "input": "4 50 1 4\n4 3 2 1\n1 2 3 4\n",
+          "note": "stay range up to n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 6 1 3\n2 2 2 2\n5 5 5 5\n",
+          "note": "equal prices repeat"
+        },
+        {
+          "input": "6 4 1 5\n1 90 90 90 90 90\n50 3 2 1 4 5\n",
+          "note": "the best returns lie on both sides"
+        },
+        {
+          "input": "6 3 3 3\n9 1 8 2 7 3\n1 1 6 5 4 3\n",
+          "note": "a narrow stay"
+        },
+        {
+          "input": "3 3 1 2\n100 100 1\n1 100 100\n",
+          "note": "cheap return before the outbound day does not count"
+        },
+        {
+          "input": "5 10 2 4\n1 2 3 4 5\n9 8 7 6 5\n",
+          "note": "minimum stay rules out neighbours"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4 3 3\n1 2 3\n4 5 6\n",
+          "note": "no pair fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          2,
+          3
+        ],
+        [
+          2,
+          "random",
+          4,
+          4
+        ],
+        [
+          3,
+          "random",
+          5,
+          8
+        ],
+        [
+          4,
+          "random",
+          6,
+          20
+        ],
+        [
+          5,
+          "narrow",
+          6,
+          4
+        ],
+        [
+          6,
+          "random",
+          8,
+          10
+        ],
+        [
+          7,
+          "wide",
+          8,
+          40
+        ],
+        [
+          8,
+          "random",
+          10,
+          15
+        ],
+        [
+          9,
+          "narrow",
+          10,
+          20
+        ],
+        [
+          10,
+          "random",
+          12,
+          30
+        ],
+        [
+          11,
+          "random",
+          15,
+          7
+        ],
+        [
+          12,
+          "wide",
+          15,
+          60
+        ],
+        [
+          13,
+          "random",
+          20,
+          50
+        ],
+        [
+          14,
+          "narrow",
+          20,
+          5
+        ],
+        [
+          15,
+          "wide",
+          3,
+          10
+        ],
+        [
+          16,
+          "random",
+          25,
+          100
+        ],
+        [
+          17,
+          "random",
+          30,
+          1
+        ],
+        [
+          18,
+          "wide",
+          30,
+          200
+        ],
+        [
+          19,
+          "narrow",
+          8,
+          8
+        ],
+        [
+          20,
+          "random",
+          7,
+          7
+        ],
+        [
+          21,
+          "random",
+          9,
+          45
+        ],
+        [
+          22,
+          "wide",
+          12,
+          12
+        ],
+        [
+          23,
+          "random",
+          40,
+          80
+        ],
+        [
+          24,
+          "random",
+          3,
+          3
+        ],
+        [
+          25,
+          "wide",
+          5,
+          5
+        ],
+        [
+          26,
+          "random",
+          50,
+          300
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "random",
+          50000,
+          50000
+        ],
+        [
+          42,
+          "narrow",
+          50000,
+          50000
+        ],
+        [
+          43,
+          "wide",
+          50000,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "wide",
+          50000,
+          50000
+        ],
+        [
+          52,
+          "wide",
+          49000,
+          50000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one outbound day, the return days form one block. What is the cheapest trip inside that block?",
+    "Put that best trip of every outbound day into a min-heap. After you take one, which trips of the same day can come next?",
+    "Split the block around the used return day into a left part and a right part, and push the best of each. Find the cheapest return in a part with a sparse table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · hi · log(n · hi))",
+      "space": "O(n · hi)",
+      "summary": "List the price of every allowed pair, sort and take the first K."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + K) log n)",
+      "space": "O(n log n)",
+      "summary": "A sparse table finds the cheapest return in any block, and a heap of blocks hands out trips one by one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "round-trips-cheapest-within-st-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The heap gives 3, 6, 8 and 13, one at a time.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "price",
+          "i",
+          "j",
+          "prices"
+        ],
+        "steps": {
+          "take": {
+            "caption": "The cheapest waiting trip costs {price}; its day block is then split around the return used.",
+            "focus": {
+              "layer": "prices",
+              "at": "len(prices)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the four cheapest trips."
+        },
+        "view": [
+          {
+            "id": "prices",
+            "layer": "array",
+            "label": "prices listed so far",
+            "value": "prices"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "price",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "List the K cheapest a[i] + b[j] with lo ≤ j - i ≤ hi. Too many pairs to sort. What now?",
+    "back": "Heap of (best price, i, block, chosen j), one block per i. After popping, split the block around j and push the best of each half, using a range-minimum sparse table. O((n + K) log n)."
+  },
+  "related": [
+    "grid-battery-buy-sell-with-loss",
+    "kitchen-orders-smallest-free-rider"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fare board ke sabse saste round trips",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `K`, `lo` aur `hi` hain. Doosri line me `a[1], ..., a[n]` hain. Teesri line me `b[1], ..., b[n]` hain.",
+      "output_format": "Daam ek line me non-decreasing kram me print karo, ya koi trip na ho to `-1`.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ K ≤ 5 · 10^4`\n- `1 ≤ lo ≤ hi ≤ n`\n- `1 ≤ a[i], b[j] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jab dino ka koi pair rukne ke niyam me na aaye to -1 print karo.",
+        "ties": "Alag trips ke barabar daam alag-alag print hote hain."
+      },
+      "hints": [
+        "Ek jaane wale din ke liye wapsi ke din ek block banate hain. Us block me sabse sasta trip kaun sa hai?",
+        "Har jaane wale din ka best trip min-heap me daalo. Ek nikalne ke baad usi din ke kaun se trips aa sakte hain?",
+        "Use kiye wapsi din ke aas-paas block ko left aur right hisse me todo, aur dono ka best push karo. Hisse ki sabse sasti wapsi sparse table se nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har allowed pair ka daam likho, sort karo aur pehle K lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sparse table kisi bhi block ki sabse sasti wapsi batati hai, aur blocks ka heap ek-ek trip deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Allowed trips ke daam 13 (din 1, 2), 6 (din 1, 3), 3 (din 2, 3), 8 (din 2, 4) aur 15 (din 3, 4) hain. Chaar sabse chhote 3, 6, 8 aur 13 hain."
+            },
+            {
+              "explanation": "Sirf din 1 aur 3 theek 2 din door hain, to ek hi trip hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "round-trips-cheapest-within-st-run",
+          "alt": "Pehla sample. Heap ek-ek karke 3, 6, 8 aur 13 deta hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Sabse sasta waiting trip {price} ka hai; phir uska din wala block use hui wapsi ke aas-paas toot jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: chaar sabse saste trips."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "lo ≤ j - i ≤ hi wale K sabse saste a[i] + b[j] batao. Pairs sort karne ke liye bahut hain. Ab?",
+        "back": "(best price, i, block, chosen j) ka heap, har i ka ek block. Pop ke baad block ko j par todo aur dono hisson ka best push karo, range-minimum sparse table se. O((n + K) log n)."
+      }
+    }
+  }
+}

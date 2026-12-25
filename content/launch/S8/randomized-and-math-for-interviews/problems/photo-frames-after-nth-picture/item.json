@@ -1,0 +1,642 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "photo-frames-after-nth-picture",
+  "version": 1,
+  "title": "Which photo was in the frame at that moment?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1440,
+  "tags": {
+    "topics": [
+      "arrays",
+      "binary-search"
+    ],
+    "patterns": [
+      "reservoir-sampling",
+      "per-slot-history",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a phone home screen with a few photo frames fed by incoming pictures; the keep-k-from-a-stream rule is a classic idea, asked here as questions about the past.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 405
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `k` and `q`. The second line has the `n - k` numbers `r_(k+1), ..., r_n` (the line is empty when `n = k`). Each of the next `q` lines has `t f`.",
+  "output_format": "Print `q` integers, one on each line.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `0 ≤ r_i ≤ 10^9`\n- `1 ≤ t ≤ n` and `1 ≤ f ≤ k`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "draws",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If frame f has no photo after photo t, which happens when t < f, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-the-newest.py"
+      },
+      "expect": "WA",
+      "why": "Searches for photos strictly before t, so the photo that arrives at moment t is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-always-replaces.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses r_i % k to choose the frame, so every new photo is shown."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-per-question.py"
+      },
+      "expect": "TLE",
+      "why": "Runs the stream again from photo 1 for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 2 4\n0 5 7 12 4\n5 1\n7 2\n1 2\n7 1\n",
+          "expected": "3\n4\n0\n6\n",
+          "explanation": "The places of photos 3 to 7 are 1, 2, 3, 1 and 5. So frame 1 gets photos 1, 3, 6 and frame 2 gets 2, 4. After photo 1, frame 2 is still empty."
+        },
+        {
+          "input": "3 3 2\n\n3 2\n2 3\n",
+          "expected": "2\n0\n",
+          "explanation": "All three photos fill the frames in order. After photo 2, frame 3 is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n\n1 1\n",
+          "note": "one photo, one frame"
+        },
+        {
+          "input": "2 1 2\n0\n1 1\n2 1\n",
+          "note": "two photos, the second replaces"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 2\n1 1 1 1\n5 1\n3 1\n",
+          "note": "every later photo is rejected"
+        },
+        {
+          "input": "4 4 3\n\n4 4\n3 4\n1 1\n",
+          "note": "as many frames as photos"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 3\n0 0\n3 1\n2 1\n4 1\n",
+          "note": "the asked moment is the replacing photo"
+        },
+        {
+          "input": "5 2 3\n1000000000 999999999 1000000000\n5 1\n5 2\n4 2\n",
+          "note": "the largest draws"
+        },
+        {
+          "input": "6 1 3\n0 0 0 0 0\n6 1\n3 1\n1 1\n",
+          "note": "one frame replaced by every photo"
+        },
+        {
+          "input": "6 5 3\n4\n1 5\n4 5\n6 5\n",
+          "note": "empty frames asked early"
+        },
+        {
+          "input": "5 2 4\n1 1 4\n4 2\n4 2\n5 2\n2 2\n",
+          "note": "the same question twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 3\n\n1 2\n1 3\n2 4\n",
+          "note": "every answer is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          3,
+          "any"
+        ],
+        [
+          2,
+          3,
+          2,
+          4,
+          "any"
+        ],
+        [
+          3,
+          4,
+          1,
+          5,
+          "any"
+        ],
+        [
+          4,
+          5,
+          3,
+          6,
+          "any"
+        ],
+        [
+          5,
+          6,
+          2,
+          8,
+          "any"
+        ],
+        [
+          6,
+          7,
+          4,
+          10,
+          "any"
+        ],
+        [
+          7,
+          8,
+          8,
+          8,
+          "any"
+        ],
+        [
+          8,
+          9,
+          3,
+          12,
+          "any"
+        ],
+        [
+          9,
+          10,
+          5,
+          15,
+          "any"
+        ],
+        [
+          10,
+          12,
+          2,
+          15,
+          "late"
+        ],
+        [
+          11,
+          15,
+          7,
+          20,
+          "any"
+        ],
+        [
+          12,
+          20,
+          4,
+          20,
+          "any"
+        ],
+        [
+          13,
+          25,
+          10,
+          25,
+          "late"
+        ],
+        [
+          14,
+          30,
+          3,
+          30,
+          "hot"
+        ],
+        [
+          15,
+          40,
+          12,
+          40,
+          "any"
+        ],
+        [
+          16,
+          60,
+          6,
+          50,
+          "hot"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          100,
+          20000,
+          "any"
+        ],
+        [
+          22,
+          50000,
+          50000,
+          20000,
+          "any"
+        ],
+        [
+          23,
+          50000,
+          1,
+          20000,
+          "hot"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          10,
+          50000,
+          "late"
+        ],
+        [
+          32,
+          50000,
+          500,
+          50000,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The questions look at the past. Can you keep more than the photos that are in the frames now?",
+    "For every frame, write down the photos that ever entered it, in the order they came. Each arriving photo goes into at most one list.",
+    "The list of a frame is increasing. The answer is its last photo that is not larger than `t`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(k)",
+      "summary": "For every question, run the whole stream again up to photo t and look at frame f."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "Replay the stream once and keep one growing list per frame, then search the list of the asked frame."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "photo-frames-after-nth-picture-run",
+      "kind": "dry-run",
+      "alt": "Photos 3 to 7 draw places. Photos 3, 4 and 6 are shown and join the lists of the two frames.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "p",
+          "k",
+          "history",
+          "draws"
+        ],
+        "steps": {
+          "arrive": {
+            "caption": "Photo {i} turns random number {draws[i - k - 1]} into place {p}. There are only {k} frames, so a place above {k} changes nothing.",
+            "focus": {
+              "layer": "draws",
+              "at": "i - k - 1"
+            }
+          },
+          "show": {
+            "caption": "Place {p} is a frame, so frame {p} changes from photo {history[p][-2]} to photo {i}.",
+            "focus": {
+              "layer": "draws",
+              "at": "i - k - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: for each question, the last photo of the frame's list up to that moment."
+        },
+        "view": [
+          {
+            "id": "draws",
+            "layer": "array",
+            "label": "random numbers of photos k+1 to n",
+            "value": "draws"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "photos that entered frame 1",
+            "value": "history[1]"
+          },
+          {
+            "id": "array3",
+            "layer": "array",
+            "label": "photos that entered frame 2",
+            "value": "history[2]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Keep k items from a stream, and later answer what a slot held at an earlier moment. How?",
+    "back": "Item i takes slot r % i + 1 only if it is at most k. Keep an increasing list per slot and binary search the time."
+  },
+  "related": [
+    "rotated-shelf-search",
+    "contest-hall-same-draws-every-round"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Us waqt frame me kaunsi photo thi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `k` aur `q` hain. Doosri line me `n - k` numbers `r_(k+1), ..., r_n` hain (`n = k` ho to line khaali hai). Agli `q` lines me har ek par `t f` hai.",
+      "output_format": "`q` integers print karo, har line par ek.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 5·10^4`\n- `0 ≤ r_i ≤ 10^9`\n- `1 ≤ t ≤ n` aur `1 ≤ f ≤ k`",
+      "statement_rules": {
+        "output_when_empty": "Agar photo t ke baad frame f me koi photo nahi hai, jo t < f hone par hota hai, to 0 print karo."
+      },
+      "hints": [
+        "Sawaal beete hue waqt ke hain. Kya tum frames me abhi wali photos se zyada kuch rakh sakte ho?",
+        "Har frame ke liye wo photos likho jo kabhi usme aayi, aane ke order me. Har aane wali photo zyada se zyada ek list me jaati hai.",
+        "Frame ki list badhti hui hai. Jawab uski aakhri photo hai jo `t` se badi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye stream ko shuru se photo t tak dobara chalao aur frame f dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stream ek baar chalao aur har frame ki ek badhti list rakho, phir pooche gaye frame ki list me dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Photos 3 se 7 ki places 1, 2, 3, 1 aur 5 hain. To frame 1 me photos 1, 3, 6 aur frame 2 me 2, 4 aati hain. Photo 1 ke baad frame 2 abhi khaali hai."
+            },
+            {
+              "explanation": "Teeno photos order me frames bharti hain. Photo 2 ke baad frame 3 khaali hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "photo-frames-after-nth-picture-run",
+          "alt": "Photos 3 se 7 tak places nikalti hain. Photos 3, 4 aur 6 dikhti hain aur dono frames ki lists me judti hain.",
+          "data": {
+            "steps": {
+              "arrive": {
+                "caption": "Photo {i} ka random number {draws[i - k - 1]} place {p} banata hai. Frames sirf {k} hain, to {k} se badi place par kuch nahi badalta."
+              },
+              "show": {
+                "caption": "Place {p} ek frame hai, to frame {p} me photo {history[p][-2]} ki jagah photo {i} aa gayi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawaal ke liye frame ki list ki us waqt tak ki aakhri photo."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Stream se k items rakhne hain, aur baad me batana hai ki kisi pehle waqt slot me kya tha. Kaise?",
+        "back": "Item i slot r % i + 1 tabhi leta hai jab wo k tak ho. Har slot ki badhti list rakho aur time par binary search karo."
+      }
+    }
+  }
+}

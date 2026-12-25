@@ -1,0 +1,590 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "office-attendance-wipe-each-morning",
+  "version": 1,
+  "title": "The attendance sheet that wipes itself",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "design",
+      "hashing"
+    ],
+    "patterns": [
+      "lazy-reset",
+      "version-stamp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an office attendance app that starts a fresh sheet every morning, with our own numbers and tests; clearing a table in constant time is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 604
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines is `punch id minute`, `when id`, `present` or `newday`.",
+  "output_format": "For every `punch`, `when` and `present`, print the returned number on its own line.",
+  "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ id ≤ 10^6`\n- `0 ≤ minute ≤ 1439`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "minute",
+      "type": "int",
+      "min": 0,
+      "max": 1439
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one operation prints, so the output is never empty.",
+    "no_answer": "when(id) gives -1 for an employee who has not punched today."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-never-reset.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts a new day but keeps yesterday's count of people present."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-the-sheet.py"
+      },
+      "expect": "TLE",
+      "why": "Makes a fresh array of a million boxes every morning, which is tens of billions of writes over many short days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-latest-punch-wins.py"
+      },
+      "expect": "WA",
+      "why": "Lets a later punch of the same day replace the first one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\npunch 7 540\npunch 3 555\npunch 7 600\npresent\nnewday\nwhen 7\npunch 7 610\npresent\n",
+          "expected": "540\n555\n540\n2\n-1\n610\n1\n",
+          "explanation": "The second punch of 7 changes nothing, so 540 is returned. After the new day, 7 is absent until the punch at 610."
+        },
+        {
+          "input": "4\nwhen 1000000\nnewday\npunch 1000000 0\nwhen 1000000\n",
+          "expected": "-1\n0\n0\n",
+          "explanation": "Minute 0 is a real minute, not a missing entry."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\npresent\n",
+          "note": "only a head count"
+        },
+        {
+          "input": "1\nwhen 1\n",
+          "note": "one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npunch 1000000 1439\nwhen 1000000\npresent\n",
+          "note": "the largest id and minute"
+        },
+        {
+          "input": "5\nnewday\nnewday\npunch 1 0\nnewday\npresent\n",
+          "note": "several empty days"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\npunch 4 10\nnewday\npunch 4 20\nwhen 4\npresent\n",
+          "note": "the same id on two days"
+        },
+        {
+          "input": "4\npunch 2 300\nnewday\nwhen 2\npresent\n",
+          "note": "asked after the wipe"
+        },
+        {
+          "input": "4\npunch 9 700\npunch 9 100\nwhen 9\npresent\n",
+          "note": "repeated punches, earlier minute later"
+        },
+        {
+          "input": "6\npunch 5 50\nnewday\nnewday\nwhen 5\npunch 6 60\npresent\n",
+          "note": "day three remembers nothing of day one"
+        },
+        {
+          "input": "6\npunch 1 1\npunch 2 2\npunch 3 3\npunch 4 4\npresent\nwhen 3\n",
+          "note": "many employees one day"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nwhen 3\nnewday\nwhen 3\npresent\n",
+          "note": "every answer is missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          16,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          8,
+          40,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          45,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          50,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          18,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          45,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          35000,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          35000,
+          20000,
+          "mix"
+        ],
+        [
+          23,
+          35000,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          2,
+          "days"
+        ],
+        [
+          32,
+          99999,
+          2,
+          "days"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Wiping a million boxes every morning is wasted work. Can an old entry simply look old?",
+    "Number the days. Next to each id, store the day on which it was written.",
+    "An entry is alive only if its day equals today's number. The count of people present is one variable."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) for each operation in the worst case",
+      "space": "O(q)",
+      "summary": "Keep today's punches in a list and search it for every question, emptying it each morning."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) for each operation",
+      "space": "O(largest id)",
+      "summary": "Stamp every entry with its day number, so starting a new day is only day = day + 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "office-attendance-wipe-each-mo-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two employees punch, one punches again without effect, a new day empties the sheet, and one comes back.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "id",
+          "minute",
+          "kept",
+          "found"
+        ],
+        "steps": {
+          "punch": {
+            "caption": "Punch of id {id} at minute {minute}: the recorded minute is {kept}.",
+            "focus": {
+              "layer": "map1",
+              "at": "id"
+            }
+          },
+          "wipe": {
+            "caption": "A new day starts. Old entries stay in memory but no longer count.",
+            "focus": {
+              "layer": "map1",
+              "at": "7"
+            }
+          },
+          "ask": {
+            "caption": "Today's minute for id {id} is {found}.",
+            "focus": {
+              "layer": "map1",
+              "at": "id"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the answers of punch, when and present."
+        },
+        "view": [
+          {
+            "id": "map1",
+            "layer": "map",
+            "label": "id and the minute last written (old days are not erased)",
+            "value": "self.first"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "id",
+              "kept"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you empty a big table in O(1)?",
+    "back": "Keep a day (version) number. Stamp each entry with it. An entry counts only if its stamp is the current number. Clearing is version += 1 and count = 0."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "washing-machine-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Attendance sheet jo roz saaf hoti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me `punch id minute`, `when id`, `present` ya `newday` hai.",
+      "output_format": "Har `punch`, `when` aur `present` ka lautaya number alag line par print karo.",
+      "constraints": "- `1 ≤ q ≤ 10^5`\n- `1 ≤ id ≤ 10^6`\n- `0 ≤ minute ≤ 1439`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation print karta hai, to output khaali nahi hota.",
+        "no_answer": "Jis employee ne aaj punch nahi kiya, uske liye when(id) -1 deta hai."
+      },
+      "hints": [
+        "Har subah das lakh boxes saaf karna bekaar mehnat hai. Kya purani entry khud purani dikh sakti hai?",
+        "Dino ko number do. Har id ke saath wo din rakho jab use likha gaya tha.",
+        "Entry tabhi zinda hai jab uska din aaj ke number ke barabar ho. Present logon ki ginti ek variable hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aaj ke punches ek list me rakho, har sawaal par use dhoondho aur har subah khaali karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har entry par din ka number lagao, to naya din bas day = day + 1 hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "7 ka doosra punch kuch nahi badalta, to 540 lautta hai. Naye din ke baad 610 wale punch tak 7 gayab hai."
+            },
+            {
+              "explanation": "Minute 0 asli minute hai, gayab entry nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "office-attendance-wipe-each-mo-run",
+          "alt": "Pehla sample. Do employees punch karte hain, ek dobara punch karta hai jiska asar nahi, naya din sheet khaali karta hai, aur ek wapas aata hai.",
+          "data": {
+            "steps": {
+              "punch": {
+                "caption": "Id {id} ka punch minute {minute} par: likha hua minute {kept} hai."
+              },
+              "wipe": {
+                "caption": "Naya din shuru. Purani entries memory me hain par ab gini nahi jaati."
+              },
+              "ask": {
+                "caption": "Id {id} ka aaj ka minute {found} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: punch, when aur present ke jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Badi table ko O(1) me khaali kaise karoge?",
+        "back": "Ek day (version) number rakho. Har entry par uska stamp lagao. Entry tabhi ginti hai jab stamp current ho. Clear matlab version += 1 aur count = 0."
+      }
+    }
+  }
+}

@@ -1,0 +1,717 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smallest-cost-spread-road-plan",
+  "version": 1,
+  "title": "A road plan with the most even costs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "greedy",
+      "union-find"
+    ],
+    "patterns": [
+      "kruskal",
+      "sliding-window",
+      "dsu"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of villages that ask for road works of similar size, with our own numbers and tests; a spanning tree with the smallest gap between its largest and smallest edge is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 410
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has three integers `u v c`: a road and its repair cost.",
+  "output_format": "Print two integers: the smallest spread and the smallest total with that spread. If it is impossible, print `-1`.",
+  "constraints": "- `1 ≤ n ≤ 200`\n- `0 ≤ m ≤ 1500`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1500
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one village no road is chosen: print 0 0.",
+    "no_answer": "Print only -1 when the villages cannot all be connected.",
+    "ties": "Spread is compared first; total cost decides only between plans with the same spread."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-plan-only.py"
+      },
+      "expect": "WA",
+      "why": "Only looks at the plan that starts from the cheapest road, which is the usual cheapest plan."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-window-wins.cpp"
+      },
+      "expect": "WA",
+      "why": "Replaces the answer whenever the spread is not worse, so a costlier total of the same spread wins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-window.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every pair of costs as a window, which is more than a billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 1\n2 3 5\n3 4 6\n1 4 7\n1 3 4\n",
+          "expected": "2 15\n",
+          "explanation": "The cheapest plan uses costs 1, 4 and 6, with spread 5. Roads 1-3 (4), 2-3 (5) and 3-4 (6) have spread 2 and total 15. Costs 5, 6, 7 also give spread 2 but total 18."
+        },
+        {
+          "input": "3 3\n1 2 4\n2 3 4\n1 3 9\n",
+          "expected": "0 8\n",
+          "explanation": "The two roads of cost 4 connect everything with spread 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 1\n1 2 5\n",
+          "note": "two villages, one road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\n",
+          "note": "no road"
+        },
+        {
+          "input": "2 3\n1 2 9\n1 2 3\n1 2 6\n",
+          "note": "a single road of two villages chosen among many"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 1\n2 3 1\n1 3 1\n",
+          "note": "one village is cut off"
+        },
+        {
+          "input": "3 4\n1 2 1\n2 3 3\n1 2 10\n1 3 12\n",
+          "note": "equal spread, cheaper window comes first"
+        },
+        {
+          "input": "4 6\n1 2 2\n2 3 3\n3 4 4\n1 2 20\n2 3 21\n3 4 22\n",
+          "note": "equal spread, cheaper window needs a different pair"
+        },
+        {
+          "input": "4 6\n1 2 1\n1 3 500\n1 4 1000\n2 3 700\n3 4 700\n2 4 700\n",
+          "note": "only the costly roads are even"
+        },
+        {
+          "input": "5 6\n1 2 8\n2 3 8\n3 4 8\n4 5 8\n5 1 8\n1 3 8\n",
+          "note": "all costs equal"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 1\n2 3 1000000\n",
+          "note": "the largest spread"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          1,
+          20
+        ],
+        [
+          2,
+          4,
+          6,
+          1,
+          20
+        ],
+        [
+          3,
+          4,
+          8,
+          1,
+          9
+        ],
+        [
+          4,
+          5,
+          8,
+          1,
+          50
+        ],
+        [
+          5,
+          5,
+          9,
+          1,
+          5
+        ],
+        [
+          6,
+          6,
+          10,
+          1,
+          100
+        ],
+        [
+          7,
+          6,
+          11,
+          1,
+          12
+        ],
+        [
+          8,
+          7,
+          12,
+          1,
+          30
+        ],
+        [
+          9,
+          4,
+          5,
+          0,
+          9
+        ],
+        [
+          10,
+          8,
+          14,
+          1,
+          1000
+        ],
+        [
+          11,
+          2,
+          4,
+          1,
+          5
+        ],
+        [
+          12,
+          3,
+          6,
+          1,
+          3
+        ],
+        [
+          13,
+          5,
+          10,
+          1,
+          1000
+        ],
+        [
+          14,
+          6,
+          12,
+          1,
+          4
+        ],
+        [
+          15,
+          7,
+          10,
+          1,
+          60
+        ],
+        [
+          16,
+          8,
+          12,
+          1,
+          8
+        ],
+        [
+          17,
+          5,
+          7,
+          0,
+          30
+        ],
+        [
+          18,
+          3,
+          5,
+          1,
+          100
+        ],
+        [
+          19,
+          6,
+          8,
+          1,
+          15
+        ],
+        [
+          20,
+          7,
+          14,
+          1,
+          25
+        ],
+        [
+          21,
+          4,
+          9,
+          1,
+          7
+        ],
+        [
+          22,
+          5,
+          12,
+          1,
+          40
+        ],
+        [
+          23,
+          8,
+          9,
+          1,
+          10
+        ],
+        [
+          24,
+          6,
+          14,
+          1,
+          200
+        ],
+        [
+          25,
+          9,
+          15,
+          1,
+          30
+        ],
+        [
+          26,
+          4,
+          4,
+          1,
+          3
+        ],
+        [
+          27,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          28,
+          2,
+          1,
+          0,
+          9
+        ],
+        [
+          29,
+          7,
+          13,
+          1,
+          1000000
+        ],
+        [
+          30,
+          5,
+          6,
+          1,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200,
+          1500,
+          1,
+          1000000
+        ],
+        [
+          42,
+          200,
+          1500,
+          1,
+          20
+        ],
+        [
+          43,
+          100,
+          1500,
+          0,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          200,
+          1500,
+          0,
+          1000000
+        ],
+        [
+          52,
+          190,
+          1500,
+          1,
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix which road is the cheapest one in your plan. What should the other roads look like?",
+    "With the cheapest road fixed, you want the largest road to be as small as possible, using only roads that are not cheaper.",
+    "Sort once. For each starting road, run the greedy forward until everything is connected; its last road gives the spread. There are at most 1500 starts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m³)",
+      "space": "O(n + m)",
+      "summary": "Try every pair of costs as the smallest and largest allowed, and build the cheapest plan using only roads inside that window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m²)",
+      "space": "O(n + m)",
+      "summary": "Sort the roads; from every distinct starting cost run the greedy over the later roads until connected, and keep the best (spread, total)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "smallest-cost-spread-road-plan-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every sorted road is tried as the cheapest one of the plan. Starting at cost 4 gives spread 2 and total 15, the best.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "start",
+          "low",
+          "best",
+          "ordered"
+        ],
+        "steps": {
+          "start": {
+            "caption": "Now the cheapest road of the plan costs {low}; the greedy runs from here to the right.",
+            "focus": {
+              "layer": "ordered",
+              "at": "start"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the window of costs 4 to 6 wins."
+        },
+        "view": [
+          {
+            "id": "ordered",
+            "layer": "array",
+            "label": "roads after sorting, each as cost and two villages",
+            "value": "ordered"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "low"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Spanning plan with the smallest gap between its dearest and cheapest edge. How?",
+    "back": "Sort edges. For each starting edge run Kruskal forward until connected; the last edge is the smallest possible maximum. Keep the best (gap, total). O(m²)."
+  },
+  "related": [
+    "cheapest-repair-fewest-private-crews",
+    "cheapest-plan-after-every-survey",
+    "worst-road-count-on-tanker-route"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse barabar kharche wala road plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me teen integers `u v c` hain: ek sadak aur uska repair kharcha.",
+      "output_format": "Do integers print karo: sabse chhota spread aur us spread ke saath sabse chhota total. Namumkin ho to `-1` print karo.",
+      "constraints": "- `1 ≤ n ≤ 200`\n- `0 ≤ m ≤ 1500`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi gaon ho to koi sadak nahi chunte: 0 0 print karo.",
+        "no_answer": "Saare gaon jud na sakein to sirf -1 print karo.",
+        "ties": "Pehle spread milaya jaata hai; total sirf barabar spread wale plans me faisla karta hai."
+      },
+      "hints": [
+        "Ye tay kar lo ki plan ki sabse sasti sadak kaunsi hai. Baaki sadkein kaisi honi chahiye?",
+        "Sabse sasti sadak tay ho to sabse badi sadak jitni ho sake chhoti chahiye, sirf unse jo usse sasti nahi.",
+        "Ek baar sort karo. Har shuru wali sadak se aage greedy chalao jab tak sab jud na jaaye; aakhri sadak se spread milta hai. Zyada se zyada 1500 starts hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har do kharchon ko sabse chhota aur sabse bada maan kar, us window ki sadkon se sabse sasta plan banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sadkein sort karo; har alag shuru wale kharche se aage ki sadkon par greedy chalao jab tak sab jud na jaaye, aur best (spread, total) rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse sasta plan 1, 4 aur 6 use karta hai, spread 5. Sadkein 1-3 (4), 2-3 (5) aur 3-4 (6) ka spread 2 aur total 15 hai. 5, 6, 7 ka bhi spread 2 hai par total 18."
+            },
+            {
+              "explanation": "4 wali do sadkein spread 0 ke saath sabko jod deti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smallest-cost-spread-road-plan-run",
+          "alt": "Pehla sample. Har sorted sadak ko plan ki sabse sasti maan kar dekha jaata hai. Kharche 4 se shuru karne par spread 2 aur total 15 milta hai, jo best hai.",
+          "data": {
+            "steps": {
+              "start": {
+                "caption": "Ab plan ki sabse sasti sadak {low} ki hai; greedy yahin se daayein chalta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: kharche 4 se 6 wali window jeetti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aisa spanning plan jisme sabse mehngi aur sasti edge ka farq sabse kam ho. Kaise?",
+        "back": "Edges sort karo. Har shuru edge se aage Kruskal chalao jab tak sab jude; aakhri edge sabse chhota possible maximum hai. Best (gap, total) rakho. O(m²)."
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+import random
+import sys
+
+A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
+rng = random.Random(A[0])
+
+most, top = A[1], A[2]
+n = rng.randint(1, most)
+cap = rng.randint(1, top)
+if A[0] >= 40:
+    n, cap = most, top
+print(n, cap)
+for _ in range(n):
+    if A[0] >= 50:
+        print(rng.randint(1, 3), rng.randint(1, 1000), 10000, rng.randint(0, 5))
+    else:
+        w = rng.randint(1, max(1, cap // 3))
+        q = rng.randint(0, max(1, cap // 3))
+        print(w, rng.randint(1, 30), rng.randint(1, 5 if A[0] < 40 else 200), q)

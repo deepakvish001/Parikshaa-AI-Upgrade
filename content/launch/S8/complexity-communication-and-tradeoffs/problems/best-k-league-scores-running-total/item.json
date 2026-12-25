@@ -1,0 +1,574 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "best-k-league-scores-running-total",
+  "version": 1,
+  "title": "The season rating on a small phone",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "heaps",
+      "streams",
+      "complexity"
+    ],
+    "patterns": [
+      "min-heap",
+      "top-k-stream",
+      "running-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a league app that rates a player by the best scores so far, with our own numbers and tests; keeping the largest values of a stream in a heap is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The interview method",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. The second line has `n` integers, the scores in the order of the matches.",
+  "output_format": "Print `n` integers on one line: the season rating after match 1, 2, ..., n.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ score ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "scores",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one match, so there is at least one rating.",
+    "ties": "Equal scores are separate matches. Each of them can be among the k highest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sum.java"
+      },
+      "expect": "WA",
+      "why": "Keeps the running sum in an int, which overflows with large scores."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-replace.py"
+      },
+      "expect": "WA",
+      "why": "Puts every new score in place of the smallest one, even when the new score is lower."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sort-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Sorts all scores again after every match, which grows to billions of steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n5 2 8 1 9 7\n",
+          "expected": "5 7 15 15 22 24\n",
+          "explanation": "The first three ratings add all scores. The score 1 is too low to count. Then 9 pushes out 2, and 7 pushes out 5, giving 8 + 9 + 7 = 24."
+        },
+        {
+          "input": "3 1\n4 1 6\n",
+          "expected": "4 4 6\n",
+          "explanation": "With `k = 1` the rating is the highest score so far."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n",
+          "note": "one match"
+        },
+        {
+          "input": "2 1\n3 9\n",
+          "note": "two matches, best one only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n4 3 2 1\n",
+          "note": "k equals n"
+        },
+        {
+          "input": "3 3\n1000000000 1000000000 1000000000\n",
+          "note": "the largest scores, all counted"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n5 5 5 5 5 5\n",
+          "note": "all scores equal"
+        },
+        {
+          "input": "6 2\n1 2 3 4 5 6\n",
+          "note": "scores only rise"
+        },
+        {
+          "input": "6 3\n9 8 7 6 5 4\n",
+          "note": "scores only fall"
+        },
+        {
+          "input": "5 2\n4 6 4 4 6\n",
+          "note": "a tie with the smallest kept score"
+        },
+        {
+          "input": "7 3\n2 2 2 2 2 2 100\n",
+          "note": "a late large score"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n999999999 999999999 999999999 999999999 999999999\n",
+          "note": "the sum passes the 32-bit limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          "small"
+        ],
+        [
+          2,
+          8,
+          3,
+          "small"
+        ],
+        [
+          3,
+          10,
+          1,
+          "small"
+        ],
+        [
+          4,
+          12,
+          5,
+          "small"
+        ],
+        [
+          5,
+          15,
+          4,
+          "any"
+        ],
+        [
+          6,
+          18,
+          6,
+          "small"
+        ],
+        [
+          7,
+          20,
+          10,
+          "any"
+        ],
+        [
+          8,
+          25,
+          7,
+          "big"
+        ],
+        [
+          9,
+          30,
+          30,
+          "small"
+        ],
+        [
+          10,
+          40,
+          9,
+          "any"
+        ],
+        [
+          11,
+          50,
+          7,
+          "any"
+        ],
+        [
+          12,
+          60,
+          20,
+          "small"
+        ],
+        [
+          13,
+          70,
+          3,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          10,
+          "any"
+        ],
+        [
+          22,
+          50000,
+          25000,
+          "big"
+        ],
+        [
+          23,
+          50000,
+          50000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          25000,
+          "any"
+        ],
+        [
+          32,
+          49999,
+          49999,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When a new score arrives, which old score can drop out of the best `k`?",
+    "Only the smallest of the current best `k` can leave. You never need the others that already left.",
+    "Keep the best `k` in a min-heap and their sum in one variable."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "After each match, sort all scores so far and add up the `k` largest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "summary": "Keep the `k` largest scores in a min-heap with their sum; a new score replaces the smallest only when it is larger."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "best-k-league-scores-running-t-run",
+      "kind": "dry-run",
+      "alt": "The first sample with k = 3. The phone never keeps more than three scores, and a new higher score pushes out the lowest one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "scores",
+          "score",
+          "k",
+          "heap",
+          "total",
+          "out"
+        ],
+        "steps": {
+          "rate": {
+            "caption": "Score {score} is handled: the best scores kept are {heap}, so the rating is {total}.",
+            "focus": {
+              "layer": "heap",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the rating after each match."
+        },
+        "view": [
+          {
+            "id": "scores",
+            "layer": "array",
+            "label": "scores in match order",
+            "value": "scores"
+          },
+          {
+            "id": "heap",
+            "layer": "array",
+            "label": "the best scores kept, smallest at the front",
+            "value": "heap"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "score",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Scores arrive one by one. How do you keep the sum of the k largest so far?",
+    "back": "A min-heap of at most k scores and their sum. A new score replaces the top only if it is larger. O(log k) per score, O(k) memory."
+  },
+  "related": [
+    "dabba-queue-bulk-moves",
+    "draft-saver-copied-letters",
+    "league-kth-win-from-match"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote phone par season rating",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Doosri line me `n` integers hain, matches ke kram me scores.",
+      "output_format": "Ek line me `n` integers print karo: match 1, 2, ..., n ke baad ki season rating.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ score ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek match hai, to kam se kam ek rating hai.",
+        "ties": "Barabar scores alag matches hain. Har ek k sabse bade me ho sakta hai."
+      },
+      "hints": [
+        "Jab naya score aata hai, to best `k` me se kaun sa purana score bahar ja sakta hai?",
+        "Sirf maujooda best `k` ka sabse chhota bahar ja sakta hai. Jo pehle bahar ho gaye, unki zaroorat kabhi nahi padti.",
+        "Best `k` ko min-heap me rakho aur unka jod ek variable me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har match ke baad ab tak ke saare scores sort karo aur `k` sabse bade jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`k` sabse bade scores min-heap me aur unka jod rakho; naya score sabse chhote ko tabhi hataye jab wo usse bada ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli teen rating me saare scores judte hain. Score 1 ginne layak nahi. Phir 9, 2 ko bahar karta hai, aur 7, 5 ko, to 8 + 9 + 7 = 24."
+            },
+            {
+              "explanation": "`k = 1` par rating ab tak ka sabse bada score hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "best-k-league-scores-running-t-run",
+          "alt": "Pehla sample, k = 3. Phone kabhi teen se zyada score nahi rakhta, aur bada naya score sabse chhote ko bahar karta hai.",
+          "data": {
+            "steps": {
+              "rate": {
+                "caption": "Score {score} ho gaya: rakhe hue best scores {heap} hain, to rating {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har match ke baad ki rating."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Scores ek-ek karke aate hain. Ab tak ke k sabse bade ka jod kaise rakhoge?",
+        "back": "Zyada se zyada k scores ka min-heap aur unka jod. Naya score top ko tabhi hataye jab bada ho. Har score O(log k), memory O(k)."
+      }
+    }
+  }
+}

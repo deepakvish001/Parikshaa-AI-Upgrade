@@ -1,0 +1,587 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-online-stretch-server-reports",
+  "version": 1,
+  "title": "The longest online stretch across servers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "arrays",
+      "streams",
+      "complexity"
+    ],
+    "patterns": [
+      "segment-summary",
+      "merge-summaries",
+      "running-run-length"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an app whose log is split over many servers that each send a short report, with our own numbers and tests; joining the summaries of neighbouring blocks is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The interview method",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `m`. Each of the next `m` lines has `len`, `start`, `end` and `best` of one server, from server 1 to server `m`.",
+  "output_format": "Print one integer: the length of the longest online run.",
+  "constraints": "- `1 ≤ m ≤ 2·10^4`\n- `1 ≤ len ≤ 10^9`\n- `0 ≤ start, end ≤ best ≤ len`\n- every report matches some real block of minutes",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "best",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no minute is online anywhere, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-run.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running length in an int, which overflows when many full blocks join."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-long-run.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the end of a fully online block and drops the run that came into it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-from-each-server.py"
+      },
+      "expect": "TLE",
+      "why": "Starts a new walk at every server, which is about 200 million steps when all blocks are fully online."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n5 2 1 2\n3 3 3 3\n4 2 0 2\n6 0 4 4\n",
+          "expected": "6\n",
+          "explanation": "The last 1 minute of server 1, all 3 minutes of server 2 and the first 2 of server 3 are one run of 6. Server 4 has only 4."
+        },
+        {
+          "input": "2\n4 4 4 4\n5 5 5 5\n",
+          "expected": "9\n",
+          "explanation": "Both blocks are online all the time, so they join into one run of 9 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0 0\n",
+          "note": "one offline minute"
+        },
+        {
+          "input": "1\n1 1 1 1\n",
+          "note": "one online minute"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the longest block, fully online"
+        },
+        {
+          "input": "3\n1000000000 1000000000 1000000000 1000000000\n1000000000 1000000000 1000000000 1000000000\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the sum passes the 32-bit limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n10 1 1 6\n10 1 1 2\n",
+          "note": "the best run is inside one block"
+        },
+        {
+          "input": "2\n6 0 3 3\n6 4 0 4\n",
+          "note": "a run across one border"
+        },
+        {
+          "input": "3\n4 4 4 4\n2 0 0 0\n3 3 3 3\n",
+          "note": "an offline block stops the run"
+        },
+        {
+          "input": "5\n5 0 2 2\n3 3 3 3\n3 3 3 3\n3 3 3 3\n5 1 0 1\n",
+          "note": "full blocks in the middle of a long run"
+        },
+        {
+          "input": "3\n4 4 4 4\n6 1 4 4\n4 4 4 4\n",
+          "note": "the run restarts from the end of a partly online block"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 0 0 0\n1 0 0 0\n9 0 0 0\n2 0 0 0\n",
+          "note": "nothing is online"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          40
+        ],
+        [
+          2,
+          4,
+          8,
+          30
+        ],
+        [
+          3,
+          5,
+          10,
+          50
+        ],
+        [
+          4,
+          6,
+          12,
+          60
+        ],
+        [
+          5,
+          8,
+          9,
+          40
+        ],
+        [
+          6,
+          10,
+          15,
+          70
+        ],
+        [
+          7,
+          12,
+          7,
+          80
+        ],
+        [
+          8,
+          15,
+          20,
+          30
+        ],
+        [
+          9,
+          20,
+          10,
+          90
+        ],
+        [
+          10,
+          25,
+          12,
+          50
+        ],
+        [
+          11,
+          30,
+          8,
+          60
+        ],
+        [
+          12,
+          40,
+          10,
+          85
+        ],
+        [
+          13,
+          50,
+          100,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          1000000000,
+          30
+        ],
+        [
+          22,
+          20000,
+          1000000000,
+          95
+        ],
+        [
+          23,
+          20000,
+          1000,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          1000000000,
+          100
+        ],
+        [
+          32,
+          19999,
+          999999999,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where can the longest run be: inside one block, or across the border of blocks?",
+    "While reading blocks in order, remember how long the online run is that ends where you are now.",
+    "That run plus `start` of the next block is a candidate. It keeps growing only if the block is online from first to last minute."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total minutes)",
+      "space": "O(total minutes)",
+      "summary": "Build a possible log minute by minute from the reports, join all blocks and find the longest run of ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(1)",
+      "summary": "Keep the length of the online run that ends at the current border and join each report to it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-online-stretch-server-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Server 2 is fully online, so the run from the end of server 1 grows through it and into server 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "reports",
+          "size",
+          "start",
+          "end",
+          "best",
+          "run",
+          "answer"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Run coming in is {run}. With start {start} it makes {run + start}, and inside this block best is {best}: answer is now {answer}.",
+            "focus": {
+              "layer": "array2",
+              "at": "1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the longest run crosses the borders of the first three blocks."
+        },
+        "view": [
+          {
+            "id": "reports",
+            "layer": "grid",
+            "label": "each row: len, start, end, best of one server",
+            "value": "reports"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "run coming in, answer",
+            "value": "[run,answer]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "run",
+              "start",
+              "best",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A long log is split over many machines. What should each send so you can find the longest run?",
+    "back": "Length, run at the start, run at the end, best inside. Join in order: best of answer, carry + start, best; carry grows only through a full block. O(m)."
+  },
+  "related": [
+    "piggy-bank-fair-fee",
+    "best-k-league-scores-running-total",
+    "merge-and-distinct-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saare servers me sabse lamba online stretch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `m` hai. Agli `m` lines me har ek server ke `len`, `start`, `end` aur `best` hain, server 1 se server `m` tak.",
+      "output_format": "Ek integer print karo: sabse lambe online run ki length.",
+      "constraints": "- `1 ≤ m ≤ 2·10^4`\n- `1 ≤ len ≤ 10^9`\n- `0 ≤ start, end ≤ best ≤ len`\n- har report kisi asli block se milti hai",
+      "statement_rules": {
+        "output_when_empty": "Agar kahin bhi koi minute online nahi, to 0 print karo."
+      },
+      "hints": [
+        "Sabse lamba run kahan ho sakta hai: ek block ke andar, ya blocks ki seema ke paar?",
+        "Blocks ko kram se padhte hue yaad rakho ki jahan tum ho wahan khatam hone wala online run kitna lamba hai.",
+        "Wo run aur agle block ka `start` milkar ek candidate hai. Run tabhi badhta rehta hai jab block pehle se aakhri minute tak online ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Reports se har minute wala ek sambhav log banao, saare blocks jodo aur ones ka sabse lamba run dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maujooda seema par khatam hone wale online run ki length rakho aur har report ko usse jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Server 1 ka aakhri 1 minute, server 2 ke saare 3 minutes aur server 3 ke pehle 2 milkar 6 ka ek run hain. Server 4 me sirf 4 hai."
+            },
+            {
+              "explanation": "Dono blocks poore time online hain, to milkar 9 minutes ka ek run banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-online-stretch-server-run",
+          "alt": "Pehla sample. Server 2 poora online hai, to server 1 ke aakhir ka run usme se hota hua server 3 tak badhta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Andar aane wala run {run} hai. start {start} jodkar {run + start} banta hai, aur block ke andar best {best} hai: ab answer {answer} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse lamba run pehle teen blocks ki seema paar karta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lamba log kai machines par bata hai. Har machine kya bheje ki sabse lamba run nikal sake?",
+        "back": "Length, shuru ka run, aakhir ka run, andar ka best. Kram se jodo: answer, carry + start, best me max; carry sirf poore block me badhta hai. O(m)."
+      }
+    }
+  }
+}

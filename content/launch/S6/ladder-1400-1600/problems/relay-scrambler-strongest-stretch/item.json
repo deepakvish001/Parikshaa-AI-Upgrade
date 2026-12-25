@@ -1,0 +1,671 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "relay-scrambler-strongest-stretch",
+  "version": 1,
+  "title": "The strongest short stretch above every tower",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "trie",
+      "bit-manipulation",
+      "trees",
+      "dfs"
+    ],
+    "patterns": [
+      "binary-trie",
+      "path-xor-prefix",
+      "sliding-window-on-root-path",
+      "iterative-dfs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of relay towers that flip signal bits, with our own numbers and tests; maximum XOR with a binary trie on a tree path is a classic idea, with our own limit on the number of links.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S6 ladder",
+      "position": 31
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `L`. Then `n - 1` lines follow, one for each tower `i = 2..n`, with `p[i]` and `m[i]`.",
+  "output_format": "Print `n - 1` integers in one line, for towers `2` to `n`.",
+  "constraints": "- `2 ≤ n ≤ 5 × 10^4`\n- `1 ≤ L < n`\n- `1 ≤ p[i] < i`\n- `0 ≤ m[i] < 2^20`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 49999
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the tower"
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1048575
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tower after the main station. A tower next to tower 1 has only one stretch."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-length.py"
+      },
+      "expect": "WA",
+      "why": "Never removes old ancestors, so stretches longer than L links are allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-link-too-many.py"
+      },
+      "expect": "WA",
+      "why": "Allows L + 1 links because the old ancestor is removed one step late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-put-back.py"
+      },
+      "expect": "WA",
+      "why": "Removes the far ancestor on the way down but does not restore it on the way back, so a sibling branch loses it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-up-every-tower.py"
+      },
+      "expect": "TLE",
+      "why": "Walks up to L links from every tower, which is over a billion steps on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n1 5\n2 2\n3 4\n1 4\n",
+          "expected": "5 7 6 4\n",
+          "explanation": "Tower 3 takes both links: 2 XOR 5 = 7. Tower 4 may take links 4 and 2 only: 4 or 4 XOR 2 = 6. It cannot reach the link of 5."
+        },
+        {
+          "input": "3 1\n1 9\n2 6\n",
+          "expected": "9 6\n",
+          "explanation": "With L = 1 each tower has only its own link."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 7\n",
+          "note": "two towers"
+        },
+        {
+          "input": "2 1\n1 0\n",
+          "note": "a link with zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 3\n2 3\n",
+          "note": "L is n - 1"
+        },
+        {
+          "input": "4 1\n1 1\n2 2\n3 3\n",
+          "note": "L is 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 6\n2 6\n3 6\n4 6\n",
+          "note": "equal masks cancel"
+        },
+        {
+          "input": "7 2\n1 8\n2 4\n3 2\n2 1\n1 3\n6 5\n",
+          "note": "siblings after a deep branch"
+        },
+        {
+          "input": "4 3\n1 1048575\n2 524288\n3 524287\n",
+          "note": "the largest masks"
+        },
+        {
+          "input": "5 3\n1 0\n2 0\n3 0\n4 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "5 2\n1 9\n1 8\n1 7\n1 6\n",
+          "note": "a star"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 524288\n2 524287\n",
+          "note": "the power reaches the top value"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "any",
+          "random",
+          15
+        ],
+        [
+          2,
+          6,
+          "half",
+          "deep",
+          7
+        ],
+        [
+          3,
+          8,
+          "any",
+          "deep",
+          31
+        ],
+        [
+          4,
+          10,
+          "half",
+          "binary",
+          15
+        ],
+        [
+          5,
+          12,
+          "any",
+          "random",
+          63
+        ],
+        [
+          6,
+          7,
+          "all",
+          "star",
+          10
+        ],
+        [
+          7,
+          14,
+          "half",
+          "deep",
+          100
+        ],
+        [
+          8,
+          20,
+          "any",
+          "deep",
+          1000
+        ],
+        [
+          9,
+          25,
+          "one",
+          "binary",
+          6
+        ],
+        [
+          10,
+          30,
+          "any",
+          "random",
+          1048575
+        ],
+        [
+          11,
+          16,
+          "any",
+          "random",
+          15
+        ],
+        [
+          12,
+          18,
+          "half",
+          "binary",
+          20
+        ],
+        [
+          13,
+          40,
+          "any",
+          "random",
+          63
+        ],
+        [
+          14,
+          12,
+          "half",
+          "deep",
+          3
+        ],
+        [
+          15,
+          9,
+          "any",
+          "star",
+          31
+        ],
+        [
+          16,
+          33,
+          "all",
+          "random",
+          7
+        ],
+        [
+          17,
+          24,
+          "one",
+          "deep",
+          15
+        ],
+        [
+          18,
+          28,
+          "any",
+          "random",
+          255
+        ],
+        [
+          19,
+          36,
+          "half",
+          "binary",
+          5
+        ],
+        [
+          20,
+          14,
+          "all",
+          "deep",
+          100
+        ],
+        [
+          21,
+          22,
+          "any",
+          "random",
+          9
+        ],
+        [
+          22,
+          31,
+          "half",
+          "random",
+          500
+        ],
+        [
+          23,
+          45,
+          "any",
+          "deep",
+          1048575
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          "half",
+          "random",
+          1048575
+        ],
+        [
+          22,
+          50000,
+          "any",
+          "binary",
+          1048575
+        ],
+        [
+          23,
+          50000,
+          "half",
+          "deep",
+          1048575
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "half",
+          "path",
+          1048575
+        ],
+        [
+          32,
+          50000,
+          "all",
+          "path",
+          1048575
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `x[v]` be the XOR from tower 1 down to `v`. What is the XOR of a stretch from `v` up to an ancestor `u`?",
+    "It is `x[v] XOR x[u]`. So you need the ancestor, at most `L` links up, whose value differs from `x[v]` in the highest bits.",
+    "Walk the tree depth first with a binary trie of counts. Add the parent's value, remove the one that is `L + 1` links up, and undo both when you leave."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · L)",
+      "space": "O(n)",
+      "summary": "From every tower walk up at most L links, XOR as you go, and keep the largest value."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · 20)",
+      "space": "O(n · 20)",
+      "summary": "Turn stretches into XOR of two root values. Keep exactly the allowed ancestors in a binary trie during a depth first walk and ask for the best partner."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "relay-scrambler-strongest-stre-run",
+      "kind": "dry-run",
+      "alt": "The first sample with L = 2. The values are 0, 5, 7, 3 and 4. The answers for towers 2 to 5 are 5, 7, 6 and 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "d",
+          "answer",
+          "value",
+          "L"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Tower {v} has value {value[v]}. The best allowed ancestor gives power {answer[v]}.",
+            "focus": {
+              "layer": "value",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best power for towers 2 to n."
+        },
+        "view": [
+          {
+            "id": "value",
+            "layer": "array",
+            "label": "XOR from tower 1 down to each tower (index 0 unused)",
+            "value": "value"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Largest XOR of an upward path of at most L edges in a rooted tree?",
+    "back": "Path XOR = x[v] ^ x[u]. DFS with a binary trie of counts: add the parent, remove the ancestor that falls out of the window, undo on exit. O(n · bits)."
+  },
+  "related": [
+    "grid-wire-cut-balance-houses",
+    "flight-code-shortest-announcement",
+    "zero-and-max-sum-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har tower ke upar sabse strong chhota stretch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `L` hain. Phir `n - 1` lines, har tower `i = 2..n` ke liye `p[i]` aur `m[i]`.",
+      "output_format": "Ek line me `n - 1` integers print karo, towers `2` se `n` ke liye.",
+      "constraints": "- `2 ≤ n ≤ 5 × 10^4`\n- `1 ≤ L < n`\n- `1 ≤ p[i] < i`\n- `0 ≤ m[i] < 2^20`",
+      "statement_rules": {
+        "output_when_empty": "Main station ke baad kam se kam ek tower hamesha hota hai. Tower 1 ke padosi ka sirf ek stretch hai."
+      },
+      "hints": [
+        "`x[v]` ko tower 1 se `v` tak ka XOR maano. `v` se ancestor `u` tak ke stretch ka XOR kya hoga?",
+        "Wo `x[v] XOR x[u]` hai. To `L` links ke andar aisa ancestor chahiye jiski value `x[v]` se sabse upar ke bits me alag ho.",
+        "Binary trie (counts ke saath) lekar tree par depth first chalo. Parent ki value jodo, `L + 1` links upar wali hatao, aur wapas jaate waqt dono undo karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tower se zyada se zyada L links upar chalo, XOR karte jao, aur sabse badi value rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stretch ko do root values ke XOR me badlo. Depth first walk me sirf allowed ancestors ko binary trie me rakho aur best partner poochho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tower 3 dono links leta hai: 2 XOR 5 = 7. Tower 4 sirf links 4 aur 2 le sakta hai: 4 ya 4 XOR 2 = 6. 5 wale link tak nahi ja sakta."
+            },
+            {
+              "explanation": "L = 1 me har tower ke paas sirf apna link hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "relay-scrambler-strongest-stre-run",
+          "alt": "Pehla sample, L = 2. Values 0, 5, 7, 3 aur 4 hain. Towers 2 se 5 ke jawab 5, 7, 6 aur 4 hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Tower {v} ki value {value[v]} hai. Best allowed ancestor se power {answer[v]} milti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: towers 2 se n tak ki best power."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rooted tree me zyada se zyada L edges wale upward path ka sabse bada XOR?",
+        "back": "Path XOR = x[v] ^ x[u]. Counts wale binary trie ke saath DFS: parent jodo, window se bahar wala ancestor hatao, exit par undo. O(n · bits)."
+      }
+    }
+  }
+}

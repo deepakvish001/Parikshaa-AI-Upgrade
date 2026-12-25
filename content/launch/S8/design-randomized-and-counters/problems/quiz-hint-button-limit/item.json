@@ -1,0 +1,615 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "quiz-hint-button-limit",
+  "version": 1,
+  "title": "The hint button that says no",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "design",
+      "hashing",
+      "queue"
+    ],
+    "patterns": [
+      "rate-limiter",
+      "sliding-window-log",
+      "hash-map-of-queues"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a quiz app that limits how often a player may take a hint, with our own numbers and tests; a sliding log rate limiter is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The data structure design round",
+      "position": 302
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `k`, `window` and `q`. Each of the next `q` lines has two integers `player` and `t`: one tap.",
+  "output_format": "For every tap print `1` or `0`, one per line.",
+  "constraints": "- `1 ≤ k ≤ 5·10^4`\n- `1 ≤ window ≤ 10^9`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ player ≤ 10^5`\n- `1 ≤ t ≤ 10^9`, never going down",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "window",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "player",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A player with no earlier hint always gets one.",
+    "ties": "A hint given exactly window seconds ago (s = t - window) no longer counts."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-refused-taps-count.py"
+      },
+      "expect": "WA",
+      "why": "Records the time of every tap, so refused taps also use up the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-edge-hint-still-counts.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps a hint that is exactly window seconds old."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-whole-history.py"
+      },
+      "expect": "TLE",
+      "why": "Looks through every hint ever given at each tap."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 10 5\n7 1\n7 3\n7 5\n4 5\n7 11\n",
+          "expected": "1\n1\n0\n1\n1\n",
+          "explanation": "Player 7 gets hints at seconds 1 and 3. At second 5 both still count, so no. Player 4 has a separate limit. At second 11 the hint of second 1 is 10 seconds old, so player 7 gets one."
+        },
+        {
+          "input": "1 5 4\n2 4\n2 6\n2 8\n2 9\n",
+          "expected": "1\n0\n0\n1\n",
+          "explanation": "The hint of second 4 counts until second 8. The refused taps add nothing, so at second 9 the player gets a hint again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1 1\n",
+          "note": "one tap"
+        },
+        {
+          "input": "1 1 2\n3 5\n3 5\n",
+          "note": "two taps at the same second, one hint allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000000000 3\n100000 1\n100000 1000000000\n1 1000000000\n",
+          "note": "largest window"
+        },
+        {
+          "input": "1 1 4\n9 1\n9 2\n9 2\n9 3\n",
+          "note": "window of one second"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 7\n1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n",
+          "note": "refused taps must not count"
+        },
+        {
+          "input": "3 6 6\n5 2\n5 2\n5 2\n5 7\n5 8\n5 8\n",
+          "note": "exactly window seconds later"
+        },
+        {
+          "input": "1 100 6\n1 1\n2 1\n3 1\n1 2\n2 2\n4 2\n",
+          "note": "players do not share a limit"
+        },
+        {
+          "input": "2 3 6\n8 1\n8 1\n8 1\n8 50\n8 50\n8 50\n",
+          "note": "a long quiet gap clears everything"
+        },
+        {
+          "input": "9 2 4\n6 1\n6 1\n6 1\n6 1\n",
+          "note": "the limit is larger than the taps"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 4\n2 1\n2 2\n2 3\n2 4\n",
+          "note": "every tap is allowed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          1,
+          3,
+          1,
+          1
+        ],
+        [
+          2,
+          10,
+          2,
+          5,
+          2,
+          2
+        ],
+        [
+          3,
+          12,
+          1,
+          4,
+          3,
+          1
+        ],
+        [
+          4,
+          15,
+          3,
+          10,
+          1,
+          2
+        ],
+        [
+          5,
+          20,
+          2,
+          8,
+          4,
+          1
+        ],
+        [
+          6,
+          25,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          7,
+          30,
+          4,
+          20,
+          2,
+          2
+        ],
+        [
+          8,
+          40,
+          2,
+          6,
+          5,
+          1
+        ],
+        [
+          9,
+          40,
+          5,
+          50,
+          1,
+          3
+        ],
+        [
+          10,
+          14,
+          3,
+          2,
+          1,
+          1
+        ],
+        [
+          11,
+          18,
+          2,
+          100,
+          3,
+          5
+        ],
+        [
+          12,
+          35,
+          1,
+          7,
+          6,
+          2
+        ],
+        [
+          13,
+          50,
+          3,
+          12,
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          3,
+          50,
+          200,
+          2
+        ],
+        [
+          22,
+          50000,
+          100,
+          1000000,
+          100000,
+          20
+        ],
+        [
+          23,
+          50000,
+          5,
+          10,
+          10,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          50000,
+          1000000000,
+          1,
+          1
+        ],
+        [
+          32,
+          50000,
+          49999,
+          1000000000,
+          100000,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you need to remember about one player to answer the next tap?",
+    "Keep, for every player, only the times of the hints given, oldest first.",
+    "At a tap, drop the player's old times from the front, then compare how many are left with k. Add t only when you say yes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep one long list of all hints given. At each tap, count the entries of this player that are inside the window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) amortised per tap",
+      "space": "O(q)",
+      "summary": "A map gives each player a queue of hint times. Drop old times from the front and allow the tap if fewer than k are left."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "quiz-hint-button-limit-run",
+      "kind": "dry-run",
+      "alt": "The first sample with two hints in 10 seconds. The third tap of player 7 is refused, and the tap at second 11 succeeds.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "times",
+          "player",
+          "t",
+          "ok"
+        ],
+        "steps": {
+          "tap": {
+            "caption": "Player {player} taps at second {t}. Answer {ok}, and {len(times)} hints are inside the window now.",
+            "focus": {
+              "layer": "times",
+              "at": "t"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, one answer for every tap."
+        },
+        "view": [
+          {
+            "id": "times",
+            "layer": "queue",
+            "label": "hint times of the player who tapped",
+            "value": "times"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "player",
+              "t",
+              "ok"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "At most k actions per user in any W seconds. What do you store?",
+    "back": "map user -> queue of accepted times. At a request pop times <= t - W, allow if size < k and push t. Refused requests are not stored."
+  },
+  "related": [
+    "washing-machine-turns",
+    "mess-line-about-turn",
+    "gym-gate-crowd-last-minutes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hint button jo mana kar deta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `k`, `window` aur `q` hain. Agli `q` lines me har line me do integers `player` aur `t` hain: ek tap.",
+      "output_format": "Har tap ke liye `1` ya `0` print karo, ek line me ek.",
+      "constraints": "- `1 ≤ k ≤ 5·10^4`\n- `1 ≤ window ≤ 10^9`\n- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ player ≤ 10^5`\n- `1 ≤ t ≤ 10^9`, never going down",
+      "statement_rules": {
+        "output_when_empty": "Jis player ko pehle koi hint nahi mila, use hamesha milta hai.",
+        "ties": "Theek window seconds pehle diya gaya hint (s = t - window) ab nahi gina jaata."
+      },
+      "hints": [
+        "Agle tap ka jawab dene ke liye ek player ke baare me kya yaad rakhna padega?",
+        "Har player ke liye sirf diye gaye hints ke times rakho, sabse purana pehle.",
+        "Tap par player ke purane times aage se hatao, phir bache hue ko k se milao. t tabhi jodo jab haan bolo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Diye gaye saare hints ki ek lambi list rakho. Har tap par is player ki wo entries gino jo window ke andar hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map har player ko uske hint times ki queue deta hai. Aage se purane times hatao aur k se kam bache ho to tap allow karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Player 7 ko second 1 aur 3 par hint milta hai. Second 5 par dono gine jaate hain, to mana. Player 4 ki limit alag hai. Second 11 par second 1 wala hint 10 seconds purana hai, to player 7 ko milta hai."
+            },
+            {
+              "explanation": "Second 4 wala hint second 8 tak gina jaata hai. Mana hue taps kuch nahi jodte, to second 9 par player ko phir hint milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "quiz-hint-button-limit-run",
+          "alt": "Pehla sample, 10 seconds me do hints. Player 7 ka teesra tap mana hota hai, aur second 11 wala tap chal jaata hai.",
+          "data": {
+            "steps": {
+              "tap": {
+                "caption": "Player {player} second {t} par tap karta hai. Jawab {ok}, aur window me ab {len(times)} hints hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, har tap ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har user ko kisi bhi W seconds me k se zyada actions nahi. Kya store karoge?",
+        "back": "map user -> accepted times ki queue. Request par <= t - W wale times pop karo, size < k ho to allow karke t push karo. Mana hui requests store nahi hoti."
+      }
+    }
+  }
+}

@@ -1,0 +1,602 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fewest-flights-within-budget",
+  "version": 1,
+  "title": "The fewest flights that fit the budget",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1360,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "bellman-ford",
+      "edge-limited-shortest-path"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a traveller with a fixed budget and tiring layovers, with our own numbers and tests; shortest path by number of edges is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `m`, `budget` and `k`. Each of the next `m` lines has `u v w`: a flight from `u` to `v` with net fare `w`.",
+  "output_format": "Print the smallest number of flights, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ k ≤ 500`\n- `-10^9 ≤ budget ≤ 10^9`\n- `-10^6 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 when no route of at most k flights reaches airport n within the budget.",
+    "no_answer": "-1"
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-updates-the-same-list.py"
+      },
+      "expect": "WA",
+      "why": "Reads and writes the same list, so one pass can chain several flights and the count comes out too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tries-every-route.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every route of every length one by one, and their number explodes on a dense network."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 8 3\n1 2 4\n2 4 5\n1 3 6\n3 2 -3\n",
+          "expected": "3\n",
+          "explanation": "With 2 flights the only route is 1, 2, 4 for 9. With 3 flights, 1, 3, 2, 4 costs 6 - 3 + 5 = 8, which fits the budget."
+        },
+        {
+          "input": "3 2 5 4\n1 2 3\n2 3 3\n",
+          "expected": "-1\n",
+          "explanation": "The only route to airport 3 costs 6, more than the budget of 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 5 1\n1 2 5\n",
+          "note": "one flight within the budget"
+        },
+        {
+          "input": "2 1 4 1\n1 2 5\n",
+          "note": "one flight just over the budget"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 3 3\n1 2 1\n2 3 1\n3 4 1\n",
+          "note": "the answer equals k"
+        },
+        {
+          "input": "4 3 3 2\n1 2 1\n2 3 1\n3 4 1\n",
+          "note": "one flight too few"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 -4 20\n1 2 5\n2 2 -2\n2 3 5\n",
+          "note": "flying a paying loop again and again brings the fare down"
+        },
+        {
+          "input": "5 4 10 4\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n",
+          "note": "flights listed so that a careless pass chains them"
+        },
+        {
+          "input": "2 2 -3 5\n1 2 -3\n1 2 7\n",
+          "note": "a negative budget met directly"
+        },
+        {
+          "input": "3 2 1000000000 500\n1 2 -5\n2 1 -5\n",
+          "note": "airport n cannot be reached"
+        },
+        {
+          "input": "3 3 0 10\n1 3 3\n3 2 -2\n2 3 -2\n",
+          "note": "leaving airport n and coming back pays"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 -498000000 500\n1 1 -1000000\n1 2 1000000\n",
+          "note": "a paying loop needs all 500 flights"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          4,
+          7,
+          "small",
+          5
+        ],
+        [
+          102,
+          4,
+          7,
+          "small",
+          5
+        ],
+        [
+          103,
+          4,
+          7,
+          "small",
+          5
+        ],
+        [
+          104,
+          4,
+          7,
+          "small",
+          5
+        ],
+        [
+          105,
+          4,
+          7,
+          "small",
+          5
+        ],
+        [
+          106,
+          4,
+          7,
+          "small",
+          5
+        ],
+        [
+          107,
+          5,
+          9,
+          "small",
+          6
+        ],
+        [
+          108,
+          5,
+          9,
+          "small",
+          6
+        ],
+        [
+          109,
+          5,
+          9,
+          "small",
+          6
+        ],
+        [
+          110,
+          5,
+          9,
+          "small",
+          6
+        ],
+        [
+          111,
+          5,
+          9,
+          "small",
+          6
+        ],
+        [
+          112,
+          6,
+          8,
+          "small",
+          4
+        ],
+        [
+          113,
+          6,
+          8,
+          "small",
+          4
+        ],
+        [
+          114,
+          6,
+          8,
+          "small",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          115,
+          500,
+          2000,
+          "small",
+          500
+        ],
+        [
+          116,
+          500,
+          2000,
+          "small",
+          500
+        ],
+        [
+          117,
+          500,
+          2000,
+          "chain",
+          500
+        ],
+        [
+          118,
+          500,
+          2000,
+          "chain",
+          500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          119,
+          30,
+          900,
+          "dense",
+          500
+        ],
+        [
+          120,
+          500,
+          2000,
+          "chain",
+          500
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The cheapest route overall is not enough: it may use too many flights. You need the cheapest fare for each number of flights.",
+    "From the cheapest fares with exactly or at most `j - 1` flights, one pass over all flights gives those with at most `j`.",
+    "Build the new list from a copy of the old one, never from itself. Stop at the first `j` whose fare to `n` fits the budget."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d^k), d flights leave an airport",
+      "space": "O(k)",
+      "summary": "Try every route of 1 flight, then 2, and so on up to k, and stop at the first length that has a route within the budget."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · m)",
+      "space": "O(n + m)",
+      "summary": "Do one pass over the flights per allowed flight, always reading from the previous pass, and stop at the first pass that reaches n within the budget."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fewest-flights-within-budget-run",
+      "kind": "dry-run",
+      "alt": "The first sample. With 2 flights the best fare to airport 4 is 9, which is too high. With 3 flights it is 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "w",
+          "used",
+          "now"
+        ],
+        "steps": {
+          "better": {
+            "caption": "With {used} flights, the flight from {u} to {v} gives airport {v} the fare {now[v]}.",
+            "focus": {
+              "layer": "now",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only with 3 flights does the fare to airport 4 fit the budget of 8."
+        },
+        "view": [
+          {
+            "id": "now",
+            "layer": "map",
+            "label": "cheapest fare to each airport with at most that many flights",
+            "value": "now"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "used",
+              "u",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cheapest fare using at most j edges, for j = 1, 2, 3, ... How?",
+    "back": "Bellman-Ford rounds: copy the old list, relax every edge reading from the old one. After round j you have the answers for at most j edges. O(k·m)."
+  },
+  "related": [
+    "cashback-fares-to-last-airport",
+    "shortest-profit-streak",
+    "mela-stall-hops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Budget me aane wali sabse kam flights",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `m`, `budget` aur `k` hain. Agli `m` lines me `u v w` hai: `u` se `v` ki flight, net fare `w`.",
+      "output_format": "Sabse kam flights ki ginti print karo, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ k ≤ 500`\n- `-10^9 ≤ budget ≤ 10^9`\n- `-10^6 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jab k ya usse kam flights wala koi route budget me airport n tak na pahunche to -1 print karo.",
+        "no_answer": "-1"
+      },
+      "hints": [
+        "Sirf sabse sasta route kaafi nahi: usme flights zyada ho sakti hain. Har flights ki ginti ke liye sabse sasta fare chahiye.",
+        "`j - 1` tak flights wale sabse saste fares se, saari flights par ek pass `j` tak wale de deta hai.",
+        "Nayi list purani ki copy se banao, khud se kabhi nahi. Jis pehle `j` par `n` ka fare budget me aaye wahin ruko."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1 flight wale saare routes try karo, phir 2 wale, aise k tak, aur jis pehli length me budget wala route mile wahin ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har allowed flight ke liye flights par ek pass karo, hamesha pichhle pass se padho, aur jis pehle pass me n budget ke andar mil jaaye wahin ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 flights me ek hi route 1, 2, 4 hai jo 9 ka hai. 3 flights me 1, 3, 2, 4 ka kharcha 6 - 3 + 5 = 8 hai, jo budget me hai."
+            },
+            {
+              "explanation": "Airport 3 ka ek hi route 6 ka hai, jo 5 ke budget se zyada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fewest-flights-within-budget-run",
+          "alt": "Pehla sample. 2 flights me airport 4 ka best fare 9 hai, jo zyada hai. 3 flights me wo 8 ho jaata hai.",
+          "data": {
+            "steps": {
+              "better": {
+                "caption": "{used} flights me, {u} se {v} wali flight airport {v} ko fare {now[v]} deti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 3 flights par hi airport 4 ka fare 8 ke budget me aata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "j = 1, 2, 3, ... ke liye zyada se zyada j edges wala sabse sasta fare kaise?",
+        "back": "Bellman-Ford rounds: purani list copy karo, har edge purani list se padhkar relax karo. Round j ke baad j tak edges ke jawab milte hain. O(k·m)."
+      }
+    }
+  }
+}

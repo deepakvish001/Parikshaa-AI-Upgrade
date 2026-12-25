@@ -1,0 +1,632 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cheapest-repair-fewest-private-crews",
+  "version": 1,
+  "title": "Cheapest plan with the fewest private crews",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "graphs",
+      "greedy",
+      "sorting"
+    ],
+    "patterns": [
+      "kruskal",
+      "tie-breaking",
+      "dsu"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of panchayat and private road crews quoting for repairs, with our own numbers and tests; a second rule among equally cheap spanning trees is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 406
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has four integers `u v c t`: a road between `u` and `v`, its cost and who does it.",
+  "output_format": "Print two integers: the smallest total cost and the number of private roads in it. If it is impossible, print `-1`.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`\n- `t` is `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one village, print 0 0.",
+    "no_answer": "Print only -1 when the villages cannot all be connected.",
+    "ties": "A smaller total always comes first; the private count is compared only between plans of equal total."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-in-input-order.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by cost only, so a private road listed earlier beats a panchayat road of the same cost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-panchayat-before-price.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes all panchayat roads before any private road, which can raise the total cost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-each-step.py"
+      },
+      "expect": "TLE",
+      "why": "Scans every road for every village it adds, more than a billion steps at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 3 1\n1 2 3 0\n2 3 5 1\n3 4 2 1\n1 3 5 0\n",
+          "expected": "10 1\n",
+          "explanation": "Road 3-4 (cost 2, private) is needed. For villages 1 and 2 take the panchayat road of cost 3, and then the panchayat road 1-3 of cost 5. Total 10, one private road."
+        },
+        {
+          "input": "3 1\n1 2 4 0\n",
+          "expected": "-1\n",
+          "explanation": "Village 3 has no road."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 1\n1 2 7 1\n",
+          "note": "one private road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n",
+          "note": "no road"
+        },
+        {
+          "input": "2 2\n1 2 5 1\n1 2 5 0\n",
+          "note": "same cost, private listed first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2 9 0\n1 2 8 1\n",
+          "note": "a cheaper private road beats a panchayat road"
+        },
+        {
+          "input": "4 5\n1 2 4 0\n2 3 4 0\n1 3 4 0\n3 4 4 1\n2 4 4 1\n",
+          "note": "all equal costs, panchayat roads form a loop"
+        },
+        {
+          "input": "3 3\n1 2 1 1\n2 3 1 1\n1 3 50 0\n",
+          "note": "private roads are the only cheap ones"
+        },
+        {
+          "input": "4 3\n1 2 3 1\n2 3 3 0\n1 3 3 0\n",
+          "note": "some ties and a cut off village"
+        },
+        {
+          "input": "5 6\n1 2 6 0\n2 3 6 1\n3 4 6 0\n4 5 6 1\n5 1 6 0\n2 5 6 0\n",
+          "note": "a panchayat triangle and private spokes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 2 1000000 1\n2 3 1000000 1\n3 4 1000000 1\n4 5 1000000 1\n",
+          "note": "every road private at the largest cost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          1,
+          3
+        ],
+        [
+          2,
+          5,
+          8,
+          1,
+          2
+        ],
+        [
+          3,
+          6,
+          9,
+          1,
+          4
+        ],
+        [
+          4,
+          6,
+          5,
+          0,
+          3
+        ],
+        [
+          5,
+          7,
+          12,
+          1,
+          3
+        ],
+        [
+          6,
+          8,
+          14,
+          1,
+          5
+        ],
+        [
+          7,
+          5,
+          10,
+          1,
+          1
+        ],
+        [
+          8,
+          9,
+          14,
+          1,
+          3
+        ],
+        [
+          9,
+          4,
+          2,
+          0,
+          9
+        ],
+        [
+          10,
+          10,
+          18,
+          1,
+          100
+        ],
+        [
+          11,
+          7,
+          12,
+          1,
+          2
+        ],
+        [
+          12,
+          8,
+          16,
+          1,
+          2
+        ],
+        [
+          13,
+          3,
+          3,
+          1,
+          2
+        ],
+        [
+          14,
+          9,
+          12,
+          0,
+          4
+        ],
+        [
+          15,
+          10,
+          15,
+          1,
+          3
+        ],
+        [
+          16,
+          6,
+          15,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          40000,
+          1,
+          1000000
+        ],
+        [
+          22,
+          40000,
+          40000,
+          0,
+          50
+        ],
+        [
+          23,
+          1000,
+          40000,
+          1,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          39999,
+          40000,
+          1,
+          1000000
+        ],
+        [
+          32,
+          40000,
+          40000,
+          1,
+          4
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Among roads of the same cost, does the order in which you look at them change the total?",
+    "It does not change the total, but it changes which roads you keep.",
+    "Sort by cost, and for equal costs put panchayat roads first. Then run the usual greedy and count the private roads you keep."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Grow a connected part from village 1, each time picking the outgoing road with the smallest pair of cost and type."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(n + m)",
+      "summary": "Kruskal on the roads sorted by (cost, type), so a panchayat road wins every tie in cost."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cheapest-repair-fewest-private-run",
+      "kind": "dry-run",
+      "alt": "The first sample. At cost 2 the only road is private and is needed. At cost 3 the panchayat road comes first and the private one is skipped.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "c",
+          "t",
+          "total",
+          "private",
+          "parent"
+        ],
+        "steps": {
+          "road": {
+            "caption": "Road {u}-{v}, cost {c}, type {t}. So far total {total} with {private} private roads; it is kept only if the groups differ.",
+            "focus": {
+              "layer": "parent",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: total 10 with one private road."
+        },
+        "view": [
+          {
+            "id": "parent",
+            "layer": "array",
+            "label": "group link of each village (index 0 is not used)",
+            "value": "parent"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "c",
+              "t",
+              "total",
+              "private"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cheapest spanning plan, then as few edges of one kind as possible. How?",
+    "back": "Sort by (cost, kind) with the unwanted kind last, then run Kruskal. The total is unchanged; only ties are decided. O(m log m)."
+  },
+  "related": [
+    "flood-roads-cheapest-reconnect",
+    "keep-roads-largest-grant",
+    "smallest-cost-spread-road-plan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse sasta plan, private crew sabse kam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me chaar integers `u v c t` hain: `u` aur `v` ke beech sadak, uska kharcha aur kaam karne wala.",
+      "output_format": "Do integers print karo: sabse chhota total kharcha aur usme private sadkon ki ginti. Namumkin ho to `-1` print karo.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`\n- `t` is `0` or `1`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi gaon ho to 0 0 print karo.",
+        "no_answer": "Saare gaon na jud sakein to sirf -1 print karo.",
+        "ties": "Chhota total hamesha pehle aata hai; private ginti sirf barabar total wale plans me milayi jaati hai."
+      },
+      "hints": [
+        "Same kharche wali sadkon ko dekhne ka kram badalne se kya total badalta hai?",
+        "Total nahi badalta, par rakhi jaane wali sadkein badal jaati hain.",
+        "Kharche se sort karo, aur barabar kharche me panchayat wali pehle. Phir normal greedy chalao aur rakhi private sadkein gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gaon 1 se juda hissa badhao, har baar (kharcha, type) ke sabse chhote pair wali bahar jaati sadak chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "(kharcha, type) se sort ki hui sadkon par Kruskal, taaki barabar kharche me panchayat wali sadak jeete."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sadak 3-4 (kharcha 2, private) zaroori hai. Gaon 1 aur 2 ke liye panchayat wali 3 ki sadak lo, phir panchayat wali 1-3 jo 5 ki hai. Total 10, ek private sadak."
+            },
+            {
+              "explanation": "Gaon 3 ki koi sadak nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cheapest-repair-fewest-private-run",
+          "alt": "Pehla sample. Kharche 2 par ek hi sadak hai, private, aur zaroori hai. Kharche 3 par panchayat wali pehle aati hai aur private chhoot jaati hai.",
+          "data": {
+            "steps": {
+              "road": {
+                "caption": "Sadak {u}-{v}, kharcha {c}, type {t}. Abhi total {total}, private {private}: rakhenge tabhi jab groups alag hon."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: total 10 aur ek private sadak."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse sasta juda plan, phir ek type ki edges kam se kam. Kaise?",
+        "back": "(kharcha, type) se sort karo, unwanted type baad me, phir Kruskal. Total wahi rehta hai; sirf ties tay hote hain. O(m log m)."
+      }
+    }
+  }
+}

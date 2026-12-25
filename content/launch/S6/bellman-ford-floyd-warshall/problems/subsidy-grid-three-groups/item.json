@@ -1,0 +1,576 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "subsidy-grid-three-groups",
+  "version": 1,
+  "title": "Which substations have a real price?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths"
+    ],
+    "patterns": [
+      "bellman-ford",
+      "negative-cycle-detection",
+      "graph-reachability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a power grid where some lines carry a subsidy, with our own numbers and tests; finding the nodes affected by a negative cycle is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has `u v w`: a line from substation `u` to substation `v` with cost `w`.",
+  "output_format": "Print four integers: dark, broken, priced, and the sum of the cheapest costs of the priced substations.",
+  "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ u, v ≤ n`\n- `-10^6 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no substation is priced, the sum is 0.",
+    "ties": "The plant is priced with cost 0, unless a loop with a total below zero can be used on a route back to it; then it is broken."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-does-not-spread.py"
+      },
+      "expect": "WA",
+      "why": "Calls broken only the ends of lines that can still be lowered, not the substations that lie after them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-pairs-table.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the table for every pair, about 125 million steps for 500 substations."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 6\n1 2 3\n2 3 -4\n3 2 2\n3 4 7\n4 5 1\n1 6 6\n",
+          "expected": "1 4 2 6\n",
+          "explanation": "The loop 2, 3 totals -2, so 2, 3, 4 and 5 are broken. Substation 7 is dark. Substations 1 and 6 are priced with costs 0 and 6."
+        },
+        {
+          "input": "3 2\n1 2 -8\n3 2 1\n",
+          "expected": "1 0 2 -8\n",
+          "explanation": "Substation 3 cannot be reached. The plant costs 0 and substation 2 costs -8, and there is no loop."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 4\n",
+          "note": "one line out of the plant"
+        },
+        {
+          "input": "2 1\n2 1 -4\n",
+          "note": "the plant has no line out"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 1000000\n2 3 -1000000\n3 2 1000000\n",
+          "note": "a loop of total zero breaks nothing"
+        },
+        {
+          "input": "3 3\n1 2 1000000\n2 3 -1000000\n3 2 999999\n",
+          "note": "a loop of total minus one breaks it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 1\n2 1 -2\n2 3 9\n",
+          "note": "the plant itself is on a paying loop"
+        },
+        {
+          "input": "5 4\n1 2 3\n3 4 -5\n4 3 1\n4 2 1\n",
+          "note": "a paying loop that the plant cannot reach changes nothing"
+        },
+        {
+          "input": "6 6\n5 6 100\n4 5 100\n3 4 100\n2 3 100\n2 2 -1\n1 2 100\n",
+          "note": "a long tail after the broken part, listed backwards"
+        },
+        {
+          "input": "4 4\n1 2 -5\n1 3 -2\n2 3 -5\n3 4 -5\n",
+          "note": "a flight of subsidies but no loop"
+        },
+        {
+          "input": "6 7\n1 2 1\n2 3 1\n3 4 1\n4 2 -3\n1 5 2\n3 6 50\n5 6 2\n",
+          "note": "the loop is entered from the side and left again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 1 -1\n1 2 0\n2 3 0\n",
+          "note": "every substation is broken and the sum is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          5,
+          7,
+          "mixed"
+        ],
+        [
+          102,
+          5,
+          7,
+          "mixed"
+        ],
+        [
+          103,
+          5,
+          7,
+          "mixed"
+        ],
+        [
+          104,
+          5,
+          7,
+          "mixed"
+        ],
+        [
+          105,
+          5,
+          7,
+          "mixed"
+        ],
+        [
+          106,
+          7,
+          10,
+          "mixed"
+        ],
+        [
+          107,
+          7,
+          10,
+          "mixed"
+        ],
+        [
+          108,
+          7,
+          10,
+          "mixed"
+        ],
+        [
+          109,
+          7,
+          10,
+          "mixed"
+        ],
+        [
+          110,
+          7,
+          10,
+          "mixed"
+        ],
+        [
+          111,
+          8,
+          12,
+          "any"
+        ],
+        [
+          112,
+          8,
+          12,
+          "any"
+        ],
+        [
+          113,
+          8,
+          12,
+          "any"
+        ],
+        [
+          114,
+          8,
+          12,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          115,
+          500,
+          2000,
+          "mixed"
+        ],
+        [
+          116,
+          500,
+          2000,
+          "mixed"
+        ],
+        [
+          117,
+          500,
+          2000,
+          "any"
+        ],
+        [
+          118,
+          500,
+          2000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          119,
+          500,
+          2000,
+          "tail"
+        ],
+        [
+          120,
+          500,
+          2000,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A substation is broken when some route to it goes through a loop with a negative total.",
+    "Run the passes from the plant `n - 1` times. A line that can still lower its end after that points to trouble.",
+    "The trouble spreads: every substation reachable from such an end is broken too, even far away."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³)",
+      "space": "O(n²)",
+      "summary": "Build the all-pairs table, find every substation that lies on a negative loop, and call broken whatever the plant reaches through one of them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Relax all lines n - 1 times from the plant, mark the end of every line that can still be lowered, and spread the mark along the lines."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "subsidy-grid-three-groups-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The loop between substations 2 and 3 marks substation 3, and the mark spreads to 2, 4 and 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "y",
+          "bad"
+        ],
+        "steps": {
+          "seed": {
+            "caption": "A line into substation {v} can still be lowered, so {v} is broken.",
+            "focus": {
+              "layer": "bad",
+              "at": "v"
+            }
+          },
+          "spread": {
+            "caption": "Substation {y} lies after a broken one, so it is broken too.",
+            "focus": {
+              "layer": "bad",
+              "at": "y"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one dark, four broken, two priced with total 6."
+        },
+        "view": [
+          {
+            "id": "bad",
+            "layer": "array",
+            "label": "is this substation broken? (index 0 is not used)",
+            "value": "bad"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "y"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Which nodes have no shortest distance from node 1 because of a negative cycle?",
+    "back": "Run n - 1 Bellman-Ford passes. Every edge that can still relax marks its end; then everything reachable from a marked node is marked. O(n·m)."
+  },
+  "related": [
+    "fare-loop-that-pays-you",
+    "cashback-fares-to-last-airport"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis substation ka asli daam hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me `u v w` hai: substation `u` se `v` ki line, cost `w`.",
+      "output_format": "Chaar integers print karo: dark, broken, priced, aur priced substations ki sabse sasti costs ka jod.",
+      "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ u, v ≤ n`\n- `-10^6 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi substation priced nahi hai to jod 0 hai.",
+        "ties": "Plant 0 cost ke saath priced hai, jab tak zero se kam total wala loop use karke wapas us tak na aa sakein; tab wo broken hai."
+      },
+      "hints": [
+        "Substation tab broken hota hai jab uska koi route negative total wale loop se guzarta hai.",
+        "Plant se `n - 1` passes chalao. Uske baad bhi jo line apne end ko kam kar sake, wo gadbad batati hai.",
+        "Gadbad phailti hai: aise end se pahunchne wale saare substations bhi broken hain, chahe door hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "All-pairs table banao, negative loop par pade har substation ko dhoondho, aur jahan plant unse hokar pahunchta hai use broken kaho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Plant se saari lines n - 1 baar relax karo, jo line ab bhi kam kar sake uske end ko mark karo, aur mark ko lines ke saath phailao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loop 2, 3 ka total -2 hai, to 2, 3, 4 aur 5 broken hain. Substation 7 dark hai. Substations 1 aur 6 priced hain, costs 0 aur 6."
+            },
+            {
+              "explanation": "Substation 3 tak pahunch nahi sakte. Plant ki cost 0 aur substation 2 ki -8 hai, aur koi loop nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "subsidy-grid-three-groups-run",
+          "alt": "Pehla sample. Substations 2 aur 3 ke beech ka loop substation 3 ko mark karta hai, aur mark 2, 4 aur 5 tak phailta hai.",
+          "data": {
+            "steps": {
+              "seed": {
+                "caption": "Substation {v} me aane wali line ab bhi kam kar sakti hai, to {v} broken hai."
+              },
+              "spread": {
+                "caption": "Substation {y} ek broken wale ke aage hai, to wo bhi broken hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ek dark, chaar broken, do priced jinka jod 6."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Negative cycle ki wajah se kin nodes ki node 1 se koi shortest distance nahi hai?",
+        "back": "n - 1 Bellman-Ford passes chalao. Jo edge ab bhi relax ho uska end mark karo; phir marked node se pahunchne wale sab mark. O(n·m)."
+      }
+    }
+  }
+}

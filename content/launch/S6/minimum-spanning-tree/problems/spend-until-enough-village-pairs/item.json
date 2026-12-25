@@ -1,0 +1,652 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "spend-until-enough-village-pairs",
+  "version": 1,
+  "title": "Money spent until enough villages can meet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "graphs",
+      "greedy",
+      "union-find"
+    ],
+    "patterns": [
+      "kruskal",
+      "dsu-size",
+      "pair-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a block engineer who stops repairing once enough pairs of villages are linked, with our own numbers and tests; Kruskal's order with component sizes is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Shortest paths, DSU and MST",
+      "position": 407
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `P`. Each of the next `m` lines has three integers `u v c`: a damaged road and its repair cost.",
+  "output_format": "Print two integers: the number of roads repaired and the money spent. If `P` linked pairs are never reached, print `-1`.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ P ≤ 10^9`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no road there is no linked pair, so the answer is -1.",
+    "no_answer": "Print -1 when fewer than P pairs are linked even after all useful repairs.",
+    "ties": "Roads of equal cost are taken in the order of their numbers."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-adds-whole-group.py"
+      },
+      "expect": "WA",
+      "why": "Adds all pairs inside the new group at every repair, counting old pairs again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pays-skipped-roads.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the cost of every road it looks at, also those it skips."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recount-after-each.py"
+      },
+      "expect": "TLE",
+      "why": "Relabels and recounts all villages after every repair, about a billion steps at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5 7\n1 2 3\n3 4 1\n2 3 5\n4 5 4\n1 5 8\n",
+          "expected": "4 13\n",
+          "explanation": "Roads of cost 1 and 3 give 1 and 2 pairs. Cost 4 adds village 5 to {3, 4}: 4 pairs. Cost 5 joins groups of 2 and 3: 6 more, so 10 pairs. Spent 1 + 3 + 4 + 5 = 13."
+        },
+        {
+          "input": "3 1 3\n1 2 7\n",
+          "expected": "-1\n",
+          "explanation": "Only 1 pair can ever be linked, but 3 are asked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 1 1\n1 2 4\n",
+          "note": "two villages"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 1\n",
+          "note": "no road"
+        },
+        {
+          "input": "3 3 3\n1 2 5\n2 3 5\n1 3 5\n",
+          "note": "exactly all pairs needed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 4 4\n1 2 5\n3 4 5\n2 3 5\n5 6 5\n",
+          "note": "equal costs where the order of numbers changes the count"
+        },
+        {
+          "input": "4 5 6\n1 2 1\n2 1 2\n1 2 3\n2 3 4\n3 4 9\n",
+          "note": "skipped roads must cost nothing"
+        },
+        {
+          "input": "4 2 3\n1 2 1\n3 4 1\n",
+          "note": "one pair more than possible"
+        },
+        {
+          "input": "5 4 3\n1 2 2\n2 3 3\n4 5 9\n3 4 10\n",
+          "note": "P reached exactly"
+        },
+        {
+          "input": "4 3 2\n1 2 30\n2 3 20\n3 4 10\n",
+          "note": "the roads are listed from costly to cheap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5 15\n1 2 1000000\n2 3 1000000\n3 4 1000000\n4 5 1000000\n5 6 1000000\n",
+          "note": "the largest costs on a line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          1,
+          50,
+          9
+        ],
+        [
+          2,
+          5,
+          8,
+          1,
+          100,
+          3
+        ],
+        [
+          3,
+          6,
+          9,
+          1,
+          40,
+          5
+        ],
+        [
+          4,
+          6,
+          5,
+          0,
+          60,
+          9
+        ],
+        [
+          5,
+          7,
+          12,
+          1,
+          30,
+          4
+        ],
+        [
+          6,
+          8,
+          10,
+          0,
+          20,
+          30
+        ],
+        [
+          7,
+          5,
+          10,
+          1,
+          70,
+          2
+        ],
+        [
+          8,
+          9,
+          14,
+          1,
+          100,
+          6
+        ],
+        [
+          9,
+          4,
+          2,
+          0,
+          30,
+          9
+        ],
+        [
+          10,
+          10,
+          18,
+          1,
+          50,
+          1000
+        ],
+        [
+          11,
+          8,
+          12,
+          1,
+          80,
+          3
+        ],
+        [
+          12,
+          12,
+          20,
+          1,
+          35,
+          5
+        ],
+        [
+          13,
+          7,
+          7,
+          0,
+          25,
+          2
+        ],
+        [
+          14,
+          9,
+          16,
+          1,
+          60,
+          100
+        ],
+        [
+          15,
+          11,
+          15,
+          1,
+          45,
+          4
+        ],
+        [
+          16,
+          6,
+          15,
+          1,
+          90,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          40000,
+          1,
+          100,
+          1000000
+        ],
+        [
+          22,
+          40000,
+          40000,
+          0,
+          2,
+          1000000
+        ],
+        [
+          23,
+          1000,
+          40000,
+          1,
+          50,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          39999,
+          40000,
+          1,
+          100,
+          1000000
+        ],
+        [
+          32,
+          40000,
+          40000,
+          1,
+          90,
+          4
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The order of the roads is fixed. What is left is to know the number of linked pairs after each repair.",
+    "When a group of `a` villages joins a group of `b` villages, how many new linked pairs appear?",
+    "Keep the size of every group in a disjoint set and add `a * b` at each repair; stop as soon as the total reaches `P`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "After every repair relabel the joined group and count the linked pairs again from the sizes of all labels."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(n + m)",
+      "summary": "Sort the roads, unite groups with a disjoint set that stores sizes, and grow the pair count by the product of the two sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "spend-until-enough-village-pai-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The pairs go 1, 2, 4 and then 10, which is the first value that is at least 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "c",
+          "b",
+          "pairs",
+          "done",
+          "spent",
+          "size"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Road {u}-{v} with cost {c}: linked pairs now {pairs}, spent {spent}. It adds pairs only if the groups differ.",
+            "focus": {
+              "layer": "size",
+              "at": "b"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 4 repairs and 13 rupees."
+        },
+        "view": [
+          {
+            "id": "size",
+            "layer": "array",
+            "label": "size stored at each village (right only at a group's leader; index 0 is not used)",
+            "value": "size"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "c",
+              "pairs",
+              "spent"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "While uniting groups in cost order, how do you track the number of connected pairs?",
+    "back": "Keep group sizes in the disjoint set. Merging sizes a and b adds a * b new pairs. Use 64-bit. Stop at the first merge that reaches the target."
+  },
+  "related": [
+    "flood-roads-cheapest-reconnect",
+    "crew-order-of-reconnected-villages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaafi gaon-jode judne tak kitna kharcha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `P` hain. Agli `m` lines me se har ek me teen integers `u v c` hain: ek tooti sadak aur uska repair kharcha.",
+      "output_format": "Do integers print karo: repair hui sadkon ki ginti aur kharch hua paisa. `P` linked pairs kabhi na banein to `-1` print karo.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ P ≤ 10^9`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Koi sadak na ho to koi linked pair nahi, isliye jawab -1 hai.",
+        "no_answer": "Saari kaam ki repairs ke baad bhi P se kam pairs hon to -1 print karo.",
+        "ties": "Barabar kharche wali sadkein unke number ke kram me li jaati hain."
+      },
+      "hints": [
+        "Sadkon ka kram tay hai. Bas har repair ke baad linked pairs ki ginti pata honi chahiye.",
+        "Jab `a` gaon ka group `b` gaon ke group se judta hai, to kitne naye linked pairs bante hain?",
+        "Disjoint set me har group ka size rakho, har repair par `a * b` jodo, aur total `P` tak pahunchte hi ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har repair ke baad jude group ka label badlo aur saare labels ke size se linked pairs dobara gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sadkein sort karo, size wale disjoint set se groups jodo, aur pair ginti dono sizes ke guna se badhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 aur 3 wali sadkein 1 aur 2 pairs deti hain. 4 wali gaon 5 ko {3, 4} se jodti hai: 4 pairs. 5 wali 2 aur 3 size ke groups jodti hai: 6 aur, yaani 10 pairs. Kharch 1 + 3 + 4 + 5 = 13."
+            },
+            {
+              "explanation": "Sirf 1 pair hi jud sakta hai, par 3 maange gaye hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "spend-until-enough-village-pai-run",
+          "alt": "Pehla sample. Pairs 1, 2, 4 aur phir 10 hote hain, jo pehli baar 7 ya usse zyada hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Sadak {u}-{v}, kharcha {c}: abhi linked pairs {pairs}, kharch {spent}. Pairs tabhi badhenge jab groups alag hon."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 4 repairs aur 13 rupaye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kharche ke kram me groups jodte hue connected pairs ki ginti kaise rakhoge?",
+        "back": "Disjoint set me group size rakho. a aur b size jodne par a * b naye pairs. 64-bit lo. Target tak pahunchne wale pehle merge par ruko."
+      }
+    }
+  }
+}
