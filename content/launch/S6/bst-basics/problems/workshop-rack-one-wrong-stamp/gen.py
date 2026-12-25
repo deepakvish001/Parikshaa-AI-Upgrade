@@ -1,3 +1,5 @@
+# Modes also: tight = numbers 1..n with two neighbours swapped (no room, -1 -1); ends = the leftmost hook
+# carries 10^9; far = two distant stamps swapped (no single change helps).
 import random
 import sys
 
@@ -43,6 +45,8 @@ def show(val, left, right):
 n, kind, mode = A[1], A[2], A[3]
 top = max(30, 3 * n)
 keys = sorted(rng.sample(range(1, top), n))
+if mode == "tight":
+    keys = list(range(1, n + 1))
 val, left, right = build(keys, kind)
 if mode == "one":
     val[rng.randint(1, n)] = rng.randint(1, top)
@@ -55,4 +59,13 @@ elif mode == "many":
         val[rng.randint(1, n)] = rng.randint(1, top)
 elif mode == "copy" and n > 1:
     val[rng.randint(1, n)] = val[rng.randint(1, n)]
+elif mode == "tight":
+    i = rng.randrange(1, n - 2)
+    u, v = val.index(keys[i]), val.index(keys[i + 1])
+    val[u], val[v] = val[v], val[u]
+elif mode == "ends":
+    val[val.index(keys[0])] = 10**9
+elif mode == "far":
+    u, v = val.index(keys[n // 4]), val.index(keys[3 * n // 4])
+    val[u], val[v] = val[v], val[u]
 show(val, left, right)

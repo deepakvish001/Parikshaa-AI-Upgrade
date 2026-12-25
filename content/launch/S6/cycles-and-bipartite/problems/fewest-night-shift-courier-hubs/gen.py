@@ -1,3 +1,5 @@
+# Args: seed n m kind. kind: random, bip, path, star, ring, stars,
+# lateodd (bipartite network, one triangle in the last group), lean (stars whose colours lean both ways).
 import random
 import sys
 
@@ -55,6 +57,18 @@ elif kind == "stars":
     es = []
     for i in range(1, n - 3, 4):
         es += [(i + 3, i), (i + 3, i + 1), (i + 3, i + 2)]
+elif kind == "lateodd":
+    half = (n - 3) // 2
+    seen = set((rng.randint(1, half), rng.randint(half + 1, n - 3)) for _ in range(m - 3))
+    es = sorted(seen)
+    rng.shuffle(es)
+    es += [(n - 2, n - 1), (n - 1, n), (n, n - 2)]
+elif kind == "lean":
+    es = []
+    for i in range(1, n - 2, 4):
+        c = i if (i // 4) % 2 else i + 3
+        es += [(c, x) for x in range(i, i + 4) if x != c]
+    rng.shuffle(es)
 else:
     es = edges(n, m)
 es = es[:60000]

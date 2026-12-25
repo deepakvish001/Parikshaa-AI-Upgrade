@@ -29,7 +29,20 @@ def edges(n, m, connected=False, directed=False):
 
 
 n, m, kind, k, top = A[1], A[2], A[3], A[4], A[5]
-if kind == "path":
+if kind == "trap":
+    # A: m unused, k = length of the cheap tail, top = level of the one direct ferry to island x.
+    # A cheap long way also reaches x, but then the tail to n no longer fits in the limit.
+    p = list(range(2, n))
+    rng.shuffle(p)
+    x, rest = p[0], p[1:]
+    tail = k
+    mid, end = rest[tail - 1 :], rest[: tail - 1]
+    es = [(1, x, top)]
+    for chain in ([1] + mid + [x], [x] + end + [n]):
+        es += [(chain[i], chain[i + 1], 1) for i in range(len(chain) - 1)]
+    rng.shuffle(es)
+    k = tail + 1
+elif kind == "path":
     p = list(range(2, n))
     rng.shuffle(p)
     p = [1] + p + [n]

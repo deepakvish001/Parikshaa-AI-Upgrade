@@ -1,3 +1,5 @@
+# Args: seed n m kind. kind: random, dag, ringlast, tworings, longring, shared,
+# island (the only loop cannot be reached from point 1), triple (three loops share lanes pairwise, none in all).
 import random
 import sys
 
@@ -69,6 +71,19 @@ elif kind == "shared":
         if (u, v) not in seen:
             seen.add((u, v))
             es.append((u, v))
+    rng.shuffle(es)
+elif kind == "island":
+    base = n - 60
+    es = edges(base, m, False, True)
+    es = list(dict.fromkeys((min(u, v), max(u, v)) for u, v in es))[: m - 90]
+    es += [(base + i, base + i % 60 + 1) for i in range(1, 61)]
+    es += [(base + i, rng.randint(1, base)) for i in range(1, 31)]
+    rng.shuffle(es)
+elif kind == "triple":
+    p = perm(n)
+    s = n // 10
+    es = [(p[i], p[(i + 1) % n]) for i in range(n)]
+    es += [(p[4 * s], p[0]), (p[8 * s], p[3 * s]), (p[s], p[6 * s])]
     rng.shuffle(es)
 else:
     es = edges(n, m, False, True)

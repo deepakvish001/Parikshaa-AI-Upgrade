@@ -28,6 +28,29 @@ def edges(n, m, connected=False, directed=False):
     return out
 
 
+# Args: seed then the sizes read below; kind (A[4]) may also be one of
+#   lanes: a long line and the most lanes, one search per lane is too slow
+#   big: a long line of largest tolls with tiny cashbacks, the cost passes 32 bits
+#   rich: cashbacks far above every toll, the answer is well below zero
+#   bridge: two lines with no highway between them, only a lane joins them
+if A[4] in ('lanes', 'big', 'rich', 'bridge'):
+    n, m, kind = A[1], A[2], A[4]
+    q = A[3]
+    es = [(i, i + 1, 10**6 if kind == "big" else rng.randint(1, 1000)) for i in range(1, n)]
+    if kind == "bridge":
+        del es[n // 2 - 1]
+    lanes = []
+    for _ in range(q):
+        a, b = rng.sample(range(1, n + 1), 2)
+        c = rng.randint(10**8, 10**9) if kind == "rich" else rng.randint(1, 1000)
+        lanes.append((a, b, c))
+    rng.shuffle(es)
+    print(n, len(es), q)
+    for e in es + lanes:
+        print(*e)
+    sys.exit()
+
+
 n, m, q, kind, top, pay = A[1], A[2], A[3], A[4], A[5], A[6]
 if kind == "path":
     es = [(i, i + 1) for i in range(n - 1, 0, -1)]

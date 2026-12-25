@@ -1,3 +1,5 @@
+# Args: seed n m q kind top. kind: random, path, oddend, closed, tree, bip,
+# split (rooms of another group are never reached), exact (far odd loop, bells at the first possible minute or 2 away).
 import random
 import sys
 
@@ -53,12 +55,34 @@ elif kind == "tree":
     es = [(p, i + 2) for i, p in enumerate(parents(n, "random"))]
 elif kind == "bip":
     es = sorted({(rng.randrange(1, n + 1, 2), rng.randrange(2, n + 1, 2)) for _ in range(m)})
+elif kind == "split":
+    half = n // 2
+    es = [(i, i + 1) for i in range(1, half)]
+    es += [(i, i + 1) for i in range(half + 1, n)] + [(half + 1, half + 3)]
+elif kind == "exact":
+    es = [(i, i + 1) for i in range(1, n)] + [(n - 2, n)]
 else:
     es = edges(n, m)
 es = es[:30000]
 print(n, len(es), q)
 for u, v in es:
     print(u, v)
+if kind == "exact":
+    adj = [[] for _ in range(n + 1)]
+    for u, v in es:
+        adj[u].append(v)
+        adj[v].append(u)
+    best = {(1, 0): 0}
+    order = [(1, 0)]
+    for u, p in order:
+        for v in adj[u]:
+            if (v, 1 - p) not in best:
+                best[(v, 1 - p)] = best[(u, p)] + 1
+                order.append((v, 1 - p))
+    for _ in range(q):
+        r, p = rng.choice(order)
+        print(r, max(0, best[(r, p)] + rng.choice([-2, 0, 2])))
+    q = 0
 for _ in range(q):
     r = rng.choice([1, rng.randint(1, n), rng.randint(1, n)])
     t = rng.choice([0, rng.randint(0, min(top, 2 * n)), rng.randint(0, top)])

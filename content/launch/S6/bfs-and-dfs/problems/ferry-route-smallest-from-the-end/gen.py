@@ -35,6 +35,39 @@ if kind == "path":
     p = [1] + p + ([n] if n > 1 else [])
     es = [(p[i], p[i + 1]) for i in range(min(m, n - 1))]
     rng.shuffle(es)
+elif kind == "ropes":
+    # W separate routes of the same length between island 1 and island n
+    W = A[4]
+    inner = list(range(2, n))
+    rng.shuffle(inner)
+    size = len(inner) // W
+    es = []
+    for r in range(W):
+        row = [1] + inner[r * size : (r + 1) * size] + [n]
+        es += list(zip(row, row[1:]))
+    rng.shuffle(es)
+    es = es[:m]
+elif kind == "decoy":
+    # a route through small numbers is one ride longer than the route through large numbers
+    half = (n - 3) // 2
+    small = list(range(2, half + 3))
+    large = list(range(n - half, n))
+    rng.shuffle(small)
+    rng.shuffle(large)
+    es = []
+    for row in ([1] + small + [n], [1] + large + [n]):
+        es += list(zip(row, row[1:]))
+    rng.shuffle(es)
+elif kind == "split":
+    # two networks, island 1 in one and island n in the other
+    p = list(range(2, n))
+    rng.shuffle(p)
+    h = len(p) // 2
+    es = []
+    for part in ([1] + p[:h], p[h:] + [n]):
+        es += [(part[i], part[rng.randint(0, i - 1)]) for i in range(1, len(part))]
+    es = es[:m]
+    rng.shuffle(es)
 elif kind == "layers":
     # layers of width W between island 1 and island n: many shortest routes
     W = A[4]
