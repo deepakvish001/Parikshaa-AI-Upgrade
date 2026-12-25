@@ -1,0 +1,435 @@
+=== meta
+n: 3
+slug: classic-three-phase-run-split
+title: Three phases that never slow down
+title_hg: Teen phase jo kabhi dheeme nahi padte
+level: L2
+rating: 1600
+topics: arrays, prefix-sums
+patterns: prefix-sums, two-pointers
+fn: countCuts
+related: classic-net-queue-alternate-hands, classic-hostel-duty-roles-balance
+origin: Our own story of a hostel cricket innings cut into three phases, with our own numbers and tests; counting splits of an array into three parts with non-decreasing sums is a classic interview idea.
+=== statement.en
+In the hostel cricket final, the scorer noted the runs of every over in a list `runs`.
+
+The captain wants to cut the innings into **three phases**: the opening, the middle and the finish. Each phase is a block of one or more overs, in order, and every over belongs to exactly one phase.
+
+A cut is **good** when the opening scored no more runs than the middle, and the middle scored no more runs than the finish.
+
+**Count the good ways to cut the innings.** Two ways differ when some over falls in a different phase. Equal totals are allowed.
+
+Write the function `countCuts(runs)` (in Python and C: `count_cuts`) that returns this count.
+=== statement.hg
+Hostel cricket final me scorer ne har over ke runs ek list `runs` me likhe.
+
+Captain innings ko **teen phase** me kaatna chahta hai: opening, middle aur finish. Har phase ek ya zyada overs ka lagataar block hai, kram me, aur har over theek ek phase me aata hai.
+
+Cut **accha** tab hai jab opening ke runs middle se zyada na ho, aur middle ke runs finish se zyada na ho.
+
+**Innings kaatne ke acche tareeke gino.** Do tareeke alag hain jab koi over alag phase me pade. Barabar totals allowed hain.
+
+Function `countCuts(runs)` likho (Python aur C me: `count_cuts`) jo ye count lautaye.
+=== input.en
+The first line has `n`, the number of overs. The second line has `n` integers, the runs of each over.
+=== input.hg
+Pehli line me `n`, overs ki ginti. Doosri line me `n` integers, har over ke runs.
+=== output.en
+Print one integer: the number of good ways. It can be larger than 32-bit range.
+=== output.hg
+Ek integer print karo: acche tareekon ki ginti. Ye 32-bit range se badi ho sakti hai.
+=== constraints
+- `3 ≤ n ≤ 10^5`
+- `0 ≤ runs[i] ≤ 10^4`
+=== vars
+n int 3 1e5
+runs int 0 1e4
+=== rules.en
+output_when_empty: If no cut is good, print 0.
+ties: Phases with equal totals are allowed.
+=== rules.hg
+output_when_empty: Koi cut accha na ho to 0 print karo.
+ties: Barabar totals wale phase allowed hain.
+=== hints.en
+- Write the totals of the first 0, 1, 2, ... overs. Any phase total is a difference of two of them.
+- Fix where the opening ends. The places where the middle may end then form one unbroken range.
+- Both ends of that range only move forward as the opening grows, so two pointers find them.
+=== hints.hg
+- Pehle 0, 1, 2, ... overs ke totals likho. Har phase ka total inme se do ka difference hai.
+- Tay karo opening kahan khatam hoti hai. Tab middle ke khatam hone ki jagahein ek lagataar range banati hain.
+- Opening badhne par us range ke dono sire sirf aage badhte hain, to two pointers unhe dhoond lete hain.
+=== brute
+time: O(n²)
+space: O(n)
+en: Try every pair of cut places and compare the three totals with prefix sums.
+hg: Cut ki har jodi try karo aur prefix sums se teeno totals milao.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    p = [0]
+    for x in data[1:n + 1]:
+        p.append(p[-1] + int(x))
+    total = 0
+    for i in range(1, n - 1):
+        for j in range(i + 1, n):
+            if p[i] <= p[j] - p[i] <= p[n] - p[j]:
+                total += 1
+    print(total)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(n)
+en: For each end of the opening, keep two pointers that mark the range of good ends of the middle.
+hg: Opening ke har end ke liye do pointers se middle ke acche ends ki range rakho.
+=== py
+def count_cuts(runs):
+    # runs has one number per over. Return the number of good ways.
+    #> # TODO: your code here ~ return 0
+    n = len(runs)
+    p = [0] * (n + 1)
+    for k in range(n):
+        p[k + 1] = p[k] + runs[k]
+    total = 0
+    lo = 0
+    hi = 0
+    for i in range(1, n - 1):
+        lo = max(lo, i + 1)
+        while lo < n and p[lo] < 2 * p[i]:
+            lo += 1
+        hi = max(hi, lo)
+        while hi < n and 2 * p[hi] <= p[n] + p[i]:
+            hi += 1
+        total += hi - lo  # viz: add
+    return total
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    print(count_cuts([int(x) for x in data[1:n + 1]]))
+    #<
+
+
+main()
+=== cpp
+// runs has one number per over. Return the number of good ways.
+long long countCuts(const vector<int>& runs) {
+    //> // TODO: your code here ~ return 0;
+    int n = runs.size();
+    vector<int> p(n + 1, 0);
+    for (int k = 0; k < n; k++) p[k + 1] = p[k] + runs[k];
+    long long total = 0;
+    int lo = 0, hi = 0;
+    for (int i = 1; i < n - 1; i++) {
+        lo = std::max(lo, i + 1);
+        while (lo < n && p[lo] < 2 * p[i]) lo++;
+        hi = std::max(hi, lo);
+        while (hi < n && 2 * p[hi] <= p[n] + p[i]) hi++;
+        total += hi - lo;  // viz: add
+    }
+    return total;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    vector<int> runs(n);
+    for (int& x : runs) cin >> x;
+    cout << countCuts(runs) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // runs has one number per over. Return the number of good ways.
+    static long countCuts(int[] runs) {
+        //> // TODO: your code here ~ return 0;
+        int n = runs.length;
+        int[] p = new int[n + 1];
+        for (int k = 0; k < n; k++) p[k + 1] = p[k] + runs[k];
+        long total = 0;
+        int lo = 0, hi = 0;
+        for (int i = 1; i < n - 1; i++) {
+            lo = Math.max(lo, i + 1);
+            while (lo < n && p[lo] < 2 * p[i]) lo++;
+            hi = Math.max(hi, lo);
+            while (hi < n && 2 * p[hi] <= p[n] + p[i]) hi++;
+            total += hi - lo;  // viz: add
+        }
+        return total;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int[] runs = new int[n];
+        for (int i = 0; i < n; i++) runs[i] = in.nextInt();
+        System.out.println(countCuts(runs));
+        //<
+    }
+}
+=== c
+/* runs has one number per over. Return the number of good ways. */
+long long count_cuts(int n, const int* runs) {
+    //> /* TODO: your code here */ ~ return 0;
+    int* p = (int*)calloc(n + 1, sizeof(int));
+    for (int k = 0; k < n; k++) p[k + 1] = p[k] + runs[k];
+    long long total = 0;
+    int lo = 0, hi = 0;
+    for (int i = 1; i < n - 1; i++) {
+        if (lo < i + 1) lo = i + 1;
+        while (lo < n && p[lo] < 2 * p[i]) lo++;
+        if (hi < lo) hi = lo;
+        while (hi < n && 2 * p[hi] <= p[n] + p[i]) hi++;
+        total += hi - lo;
+    }
+    free(p);
+    return total;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    int* runs = (int*)calloc(n, sizeof(int));
+    for (int i = 0; i < n; i++) scanf("%d", &runs[i]);
+    printf("%lld\n", count_cuts(n, runs));
+    free(runs);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// runs has one number per over. Return the number of good ways.
+function countCuts(runs) {
+  //> // TODO: your code here ~ return 0;
+  const n = runs.length;
+  const p = new Array(n + 1).fill(0);
+  for (let k = 0; k < n; k++) p[k + 1] = p[k] + runs[k];
+  let total = 0;
+  let lo = 0;
+  let hi = 0;
+  for (let i = 1; i < n - 1; i++) {
+    lo = Math.max(lo, i + 1);
+    while (lo < n && p[lo] < 2 * p[i]) lo++;
+    hi = Math.max(hi, lo);
+    while (hi < n && 2 * p[hi] <= p[n] + p[i]) hi++;
+    total += hi - lo;
+  }
+  return total;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(String(countCuts(data.slice(1, data[0] + 1))));
+//<
+=== wrong strict-totals cpp WA
+why: Demands strictly larger totals, so cuts with equal phases are lost.
+<<<
+p[lo] < 2 * p[i]
+---
+p[lo] <= 2 * p[i]
+>>>
+<<<
+2 * p[hi] <= p[n] + p[i]
+---
+2 * p[hi] < p[n] + p[i]
+>>>
+=== wrong empty-middle py WA
+why: Lets the lower pointer stay on the end of the opening, which counts an empty middle phase.
+<<<
+        lo = max(lo, i + 1)
+---
+        lo = max(lo, i)
+>>>
+=== wrong small-counter cpp WA
+why: Keeps the answer in a 32-bit integer, which overflows when there are billions of ways.
+<<<
+    long long total = 0;
+---
+    int total = 0;
+>>>
+=== wrong every-pair py TLE
+why: Tries every pair of cuts, about 5 billion pairs.
+from: brute
+=== gen
+n, kind = A[1], A[2]
+if kind == "random":
+    a = arr(n, 0, 9)
+elif kind == "small":
+    a = arr(n, 0, 2)
+elif kind == "zero":
+    a = [0] * n
+elif kind == "equal":
+    a = [rng.randint(1, 10**4)] * n
+elif kind == "max":
+    a = [10**4] * n
+elif kind == "up":
+    a = sorted(arr(n, 0, 10**4))
+elif kind == "down":
+    a = sorted(arr(n, 0, 10**4), reverse=True)
+elif kind == "zstart":
+    a = [0] * (n // 2) + arr(n - n // 2, 0, 3)
+elif kind == "zend":
+    a = arr(n // 2, 0, 3) + [0] * (n - n // 2)
+elif kind == "sparse":
+    a = [0] * n
+    for _ in range(rng.randint(1, 4)):
+        a[rng.randrange(n)] = rng.choice((1, 2, 4))
+elif kind == "bigfirst":
+    a = [10**4] + [0] * (n - 1)
+elif kind == "biglast":
+    a = [0] * (n - 1) + [10**4]
+else:
+    a = arr(n, 0, 10**4)
+print(n)
+print(*a)
+=== valid
+n = ints(1, 3, 10**5)[0]
+ints(n, 0, 10**4)
+=== dry
+watch: runs, p, n, i, lo, hi, total
+vars: lo, hi, total
+array: runs | runs of each over
+step: add | runs @ i - 1 | The opening is the first {i} overs with {p[i]} runs. Good ends of the middle start at {lo} overs and stop before {hi}. | Opening pehle {i} overs hain, {p[i]} runs. Middle ke acche ends {lo} overs se shuru aur {hi} se pehle tak hain.
+end_en: Printed {join($out)}: three cuts keep the totals from falling.
+end_hg: Print hua {join($out)}: teen cuts me totals kabhi nahi girte.
+alt_en: For each end of the opening, two pointers mark the good ends of the middle. In total there are 3 good cuts.
+alt_hg: Opening ke har end par do pointers middle ke acche ends batate hain. Kul 3 acche cuts hain.
+=== sample
+6
+1 5 3 5 4 5
+->
+3
+en: The good cuts have totals 1, 5, 17 and 1, 8, 14 and 6, 8, 9.
+hg: Acche cuts ke totals 1, 5, 17 aur 1, 8, 14 aur 6, 8, 9 hain.
+=== sample
+3
+5 1 1
+->
+0
+en: The only cut gives 5, 1 and 1, and the opening is larger than the middle.
+hg: Ek hi cut hai: 5, 1 aur 1, aur opening middle se badi hai.
+=== tests minimal
+# three equal overs
+3
+2 2 2
+---
+# three scoreless overs
+3
+0 0 0
+=== tests boundary
+# rising totals
+3
+1 2 3
+---
+# falling finish
+3
+1 3 2
+=== tests edge
+# all zeros, every cut is good
+6
+0 0 0 0 0 0
+---
+# equal halves and quarters
+4
+1 1 1 1
+---
+# zeros in front
+6
+0 0 0 1 1 1
+---
+# one big over at the end
+5
+0 0 0 0 9
+---
+# one big over at the start
+5
+9 0 0 0 0
+=== tests output_edge
+# many ways from zeros
+20
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+=== args random_small
+1 3 random
+2 4 small
+3 5 small
+4 6 random
+5 7 small
+6 8 equal
+7 9 zero
+8 10 zstart
+9 10 zend
+10 11 sparse
+11 12 sparse
+12 12 up
+13 13 down
+14 14 small
+15 15 random
+16 16 equal
+17 18 bigfirst
+18 18 biglast
+19 20 sparse
+20 25 small
+21 30 zstart
+=== args random_large nobrute
+101 100000 random
+102 100000 big
+103 100000 up
+104 99999 small
+105 100000 sparse
+=== args anti nobrute
+201 100000 zero
+202 100000 max
+203 100000 equal
+204 100000 zstart
+205 100000 zend
+206 99999 biglast
+207 100000 down
+=== card.en
+front: Count cuts of a non-negative array into three parts with non-decreasing sums. How?
+back: Use prefix sums. Fix the first cut i; the second cut j needs p[j] >= 2p[i] and 2p[j] <= total + p[i]. Both limits move forward. O(n).
+=== card.hg
+front: Non-negative array ko teen non-decreasing sum wale parts me kaatne ke tareeke kaise ginoge?
+back: Prefix sums lo. Pehla cut i tay karo; doosre cut j ko p[j] >= 2p[i] aur 2p[j] <= total + p[i] chahiye. Dono seemayein aage badhti hain. O(n).
+=== editorial.en
+task: Count the ways to cut the overs into three blocks whose run totals never fall.
+sample: For runs 1 5 3 5 4 5 the three good cuts give the totals 1, 5, 17, then 1, 8, 14, then 6, 8, 9.
+points: - All three blocks have at least one over.
+- Equal totals are allowed.
+- The answer can reach about 5 billion, so use a 64-bit number.
+note: Runs are never negative, so prefix totals never fall. This is what makes the good places one unbroken range.
+example: a quiet start
+walk: Take 0 0 2 2. The cuts after overs 1 and 2 give 0, 0, 4. The cuts after 1 and 3 give 0, 2, 2. The cuts after 2 and 3 give 0, 2, 2. All three are good, so the answer is 3.
+why: Zeros make many ties and show that an empty block must still never be counted.
+brute: Try every pair of cut places. With 100000 overs that is about 5 billion pairs.
+optimal: Let `p[k]` be the runs of the first k overs. Fix the opening as the first i overs. A middle that ends after j overs needs `p[j] >= 2 * p[i]`, and a finish not smaller than it needs `2 * p[j] <= p[n] + p[i]`. The first condition is true from some j onward and the second is true up to some j, so the good j form a range. When i grows, `p[i]` does not fall, so both ends only move right. Keep `lo` and `hi` as pointers, with `lo` at least `i + 1` and `hi` at most `n`, and add `hi - lo`.
+mistake: forgetting that lo must be after i. With zeros at the start this counts an empty middle.
+last: Fix one cut and count the range for the other.
+=== editorial.hg
+task: Overs ko teen blocks me kaatne ke tareeke gino jinke run totals kabhi na giren.
+sample: Runs 1 5 3 5 4 5 ke liye teen acche cuts ke totals 1, 5, 17, phir 1, 8, 14, phir 6, 8, 9 hain.
+points: - Teeno blocks me kam se kam ek over hai.
+- Barabar totals allowed hain.
+- Jawab karib 5 billion tak ja sakta hai, to 64-bit number use karo.
+note: Runs kabhi negative nahi, to prefix totals kabhi nahi girte. Isi se acchi jagahein ek lagataar range banti hain.
+example: shaant shuruaat
+walk: 0 0 2 2 lo. Overs 1 aur 2 ke baad cut karne par 0, 0, 4 milta hai. 1 aur 3 ke baad 0, 2, 2. 2 aur 3 ke baad 0, 2, 2. Teeno acche hain, to jawab 3 hai.
+why: Zeros se bahut ties bante hain aur dikhta hai ki khaali block kabhi nahi ginna.
+brute: Cut ki har jodi try karo. 100000 overs me ye karib 5 billion jodiyan hain.
+optimal: Maano `p[k]` pehle k overs ke runs hain. Opening pehle i overs tay karo. j overs ke baad khatam hone wale middle ko `p[j] >= 2 * p[i]` chahiye, aur finish usse chhota na ho iske liye `2 * p[j] <= p[n] + p[i]` chahiye. Pehli shart kisi j se aage sach hai aur doosri kisi j tak, to acche j ek range banate hain. i badhne par `p[i]` girta nahi, to dono sire sirf daayein jaate hain. `lo` aur `hi` pointers rakho, `lo` kam se kam `i + 1` aur `hi` zyada se zyada `n`, aur `hi - lo` jodo.
+mistake: ye bhool jaana ki lo, i ke baad hona chahiye. Shuru me zeros hon to khaali middle gin liya jaata hai.
+last: Ek cut tay karo aur doosre ki range gino.

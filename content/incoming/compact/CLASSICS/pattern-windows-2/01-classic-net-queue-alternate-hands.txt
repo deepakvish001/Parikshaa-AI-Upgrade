@@ -1,0 +1,388 @@
+=== meta
+n: 1
+slug: classic-net-queue-alternate-hands
+title: Left and right hands in the net queue
+title_hg: Net ki line me left aur right haath
+level: L2
+rating: 1400
+topics: strings, sliding-window
+patterns: rotation-as-window, sliding-window
+fn: minSwaps
+related: classic-hostel-duty-roles-balance, classic-three-phase-run-split
+origin: Our own story of a hostel cricket net queue, with our own numbers and tests; rotating a binary string and flipping characters until it alternates is a classic interview idea.
+=== statement.en
+The hostel team waits in one line for net practice. The line is a string `line`: `0` is a left-hand batter and `1` is a right-hand batter.
+
+The coach wants the hands to **alternate**: no two neighbours in the line are alike. He may do two things, in any order and any number of times:
+
+- Send the player at the front to the back of the line. This is free.
+- Replace one player with a substitute of the other hand. This costs `1`.
+
+**Find the smallest total cost to make the line alternate.** The first and the last player are not neighbours.
+
+Write the function `minSwaps(line)` (in Python and C: `min_swaps`) that returns this cost.
+=== statement.hg
+Hostel team net practice ke liye ek line me khadi hai. Line ek string `line` hai: `0` matlab left-hand batter aur `1` matlab right-hand batter.
+
+Coach chahta hai ki haath **alternate** hon: line me koi do padosi ek jaise na hon. Wo do kaam kar sakta hai, kisi bhi kram me aur jitni baar chahe:
+
+- Aage wale player ko line ke peeche bhej do. Ye free hai.
+- Kisi ek player ki jagah doosre haath wala substitute le aao. Iska cost `1` hai.
+
+**Line ko alternate banane ka sabse kam total cost batao.** Pehla aur aakhri player padosi nahi mane jaate.
+
+Function `minSwaps(line)` likho (Python aur C me: `min_swaps`) jo ye cost lautaye.
+=== input.en
+One line with the string `line`, made of the characters `0` and `1`.
+=== input.hg
+Ek line me string `line`, jo `0` aur `1` characters se bani hai.
+=== output.en
+Print one integer: the smallest cost.
+=== output.hg
+Ek integer print karo: sabse kam cost.
+=== constraints
+- `1 ≤ |line| ≤ 10^5`
+- `line[i] ∈ {0, 1}`
+=== vars
+line string 1 1e5
+=== rules.en
+output_when_empty: A line of one player already alternates, so print 0.
+=== rules.hg
+output_when_empty: Ek player wali line pehle se alternate hai, to 0 print karo.
+=== hints.en
+- After some free moves, the line is a piece of the line written twice in a row.
+- There are only two alternating lines of a given length. For one window, the cost to reach one is `d` and the other is `n - d`.
+- Slide a window of length n over the doubled line and update the count of wrong places when a character enters and when one leaves.
+=== hints.hg
+- Kuch free moves ke baad line, do baar likhi hui line ka ek tukda hoti hai.
+- Kisi length ki sirf do alternating lines hoti hain. Ek window ke liye ek tak cost `d` hai aur doosri tak `n - d`.
+- Doubled line par length n ki window khiskao aur galat jagahon ki ginti tab badlo jab koi character andar aaye ya bahar jaye.
+=== brute
+time: O(n²)
+space: O(n)
+en: Try every number of free moves, and count the wrong places against both alternating lines.
+hg: Har number of free moves try karo, aur dono alternating lines ke saamne galat jagahein gino.
+code:
+def main():
+    line = sys.stdin.read().split()[0]
+    n = len(line)
+    best = n
+    for moves in range(n):
+        now = line[moves:] + line[:moves]
+        wrong = 0
+        for i in range(n):
+            if now[i] != "01"[i % 2]:
+                wrong += 1
+        best = min(best, wrong, n - wrong)
+    print(best)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: Slide a window of length n over the line written twice, and keep the count of places that differ from the pattern.
+hg: Do baar likhi line par length n ki window khiskao, aur pattern se alag jagahon ki ginti rakho.
+=== py
+def min_swaps(line):
+    # line is a string of '0' and '1'. Return the smallest cost.
+    #> # TODO: your code here ~ return 0
+    n = len(line)
+    wrong = 0
+    best = n
+    for i in range(2 * n):
+        if line[i % n] != "01"[i % 2]:  # viz: enter
+            wrong += 1
+        if i >= n and line[i - n] != "01"[(i - n) % 2]:
+            wrong -= 1
+        if i >= n - 1:
+            best = min(best, wrong, n - wrong)
+    return best
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    line = sys.stdin.read().split()[0]
+    print(min_swaps(line))
+    #<
+
+
+main()
+=== cpp
+// line is a string of '0' and '1'. Return the smallest cost.
+int minSwaps(const string& line) {
+    //> // TODO: your code here ~ return 0;
+    int n = line.size();
+    int wrong = 0, best = n;
+    for (int i = 0; i < 2 * n; i++) {
+        if (line[i % n] != "01"[i % 2]) wrong++;  // viz: enter
+        if (i >= n && line[i - n] != "01"[(i - n) % 2]) wrong--;
+        if (i >= n - 1) best = std::min(best, std::min(wrong, n - wrong));
+    }
+    return best;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string line;
+    cin >> line;
+    cout << minSwaps(line) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // line is a string of '0' and '1'. Return the smallest cost.
+    static int minSwaps(String line) {
+        //> // TODO: your code here ~ return 0;
+        int n = line.length();
+        int wrong = 0, best = n;
+        for (int i = 0; i < 2 * n; i++) {
+            if (line.charAt(i % n) - '0' != i % 2) wrong++;  // viz: enter
+            if (i >= n && line.charAt(i - n) - '0' != (i - n) % 2) wrong--;
+            if (i >= n - 1) best = Math.min(best, Math.min(wrong, n - wrong));
+        }
+        return best;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        String line = in.next();
+        System.out.println(minSwaps(line));
+        //<
+    }
+}
+=== c
+/* line is a string of '0' and '1'. Return the smallest cost. */
+int min_swaps(const char* line) {
+    //> /* TODO: your code here */ ~ return 0;
+    int n = (int)strlen(line);
+    int wrong = 0, best = n;
+    for (int i = 0; i < 2 * n; i++) {
+        if (line[i % n] - '0' != i % 2) wrong++;
+        if (i >= n && line[i - n] - '0' != (i - n) % 2) wrong--;
+        if (i >= n - 1) {
+            if (wrong < best) best = wrong;
+            if (n - wrong < best) best = n - wrong;
+        }
+    }
+    return best;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    static char line[100005];
+    if (scanf("%100000s", line) != 1) return 0;
+    printf("%d\n", min_swaps(line));
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+// line is a string of '0' and '1'. Return the smallest cost.
+function minSwaps(line) {
+  //> // TODO: your code here ~ return 0;
+  const n = line.length;
+  let wrong = 0;
+  let best = n;
+  for (let i = 0; i < 2 * n; i++) {
+    if (line.charCodeAt(i % n) - 48 !== i % 2) wrong++;
+    if (i >= n && line.charCodeAt(i - n) - 48 !== (i - n) % 2) wrong--;
+    if (i >= n - 1) best = Math.min(best, wrong, n - wrong);
+  }
+  return best;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(minSwaps(data[0]));
+//<
+=== wrong half-the-moves cpp WA
+why: Tries only about half of the possible free moves.
+<<<
+i < 2 * n; i++
+---
+i < n + n / 2 + 1; i++
+>>>
+=== wrong count-equal-neighbours py WA
+why: Treats the line as a circle and takes half of the equal neighbour pairs.
+def main():
+    line = sys.stdin.read().split()[0]
+    n = len(line)
+    if n == 1:
+        print(0)
+        return
+    print(sum(line[i] == line[i - 1] for i in range(n)) // 2)
+
+
+main()
+=== wrong rotate-and-recount py TLE
+why: Builds every rotation and counts again from the start, about 10^10 steps.
+from: brute
+=== gen
+n, kind = A[1], A[2]
+if kind == "random":
+    s = "".join(rng.choice("01") for _ in range(n))
+elif kind == "same":
+    s = rng.choice("01") * n
+elif kind == "half":
+    s = "0" * (n // 2) + "1" * (n - n // 2)
+elif kind == "alt":
+    s = ("01" * n)[:n]
+elif kind == "cut":
+    base = ("01" * n)[:n]
+    k = rng.randrange(n)
+    s = base[k:] + base[:k]
+elif kind == "late":
+    k = rng.randrange(3 * n // 4, n) if n > 3 else 0
+    base = ("01" * n)[:n]
+    s = base[n - k:] + base[:n - k]
+elif kind == "noisy":
+    base = list(("01" * n)[:n])
+    k = rng.randrange(n)
+    base = base[k:] + base[:k]
+    for _ in range(max(1, n // 20)):
+        i = rng.randrange(n)
+        base[i] = "1" if base[i] == "0" else "0"
+    s = "".join(base)
+else:
+    t = []
+    c = 0
+    while len(t) < n:
+        t += [str(c)] * rng.randrange(1, 6)
+        c ^= 1
+    s = "".join(t[:n])
+print(s)
+=== valid
+s = line().strip()
+need(1 <= len(s) <= 10**5, "length out of range")
+need(set(s) <= {"0", "1"}, "only 0 and 1")
+=== dry
+watch: line, i, n, wrong, best
+vars: i, wrong, best
+array: line | the line, read twice in a row
+step: enter | line @ i % n | Step {i}: player {i % n} enters the window. Wrong places before this step: {wrong}, best so far: {best}. | Step {i}: player {i % n} window me aata hai. Is step se pehle galat jagahein: {wrong}, ab tak best: {best}.
+end_en: Printed {join($out)}: after one free move only one player must be replaced.
+end_hg: Print hua {join($out)}: ek free move ke baad sirf ek player badalna padta hai.
+alt_en: A window of five players slides over the line read twice and counts places that differ from the pattern. The smallest cost is 1.
+alt_hg: Paanch players ki window do baar padhi line par khisakti hai aur pattern se alag jagahein ginti hai. Sabse kam cost 1 hai.
+=== sample
+00111
+->
+1
+en: Move the front player to the back to get 01110. Replacing the middle 1 with a 0 gives 01010, so the cost is 1.
+hg: Aage wale player ko peeche bhejo to 01110 milta hai. Beech wale 1 ko 0 se badlo to 01010 banta hai, cost 1.
+=== sample
+00101
+->
+0
+en: One free move gives 01010, which already alternates, so nothing is replaced.
+hg: Ek free move se 01010 milta hai, jo pehle se alternate hai, to kisi ko badalna nahi padta.
+=== tests minimal
+# one player, left hand
+0
+---
+# two players alike
+11
+=== tests boundary
+# three players alike
+000
+---
+# two players already alternating
+10
+=== tests edge
+# moving helps only with odd length
+01001
+---
+# even length where moving changes nothing
+000111
+---
+# all right hand, odd length
+1111111
+---
+# best move is the last one
+1101010
+---
+# two double pairs
+00110011
+=== tests output_edge
+# the largest cost for eight players
+00000000
+=== args random_small
+1 1 random
+2 2 random
+3 3 random
+4 4 random
+5 5 random
+6 6 random
+7 7 random
+8 8 random
+9 9 random
+10 10 random
+11 11 cut
+12 13 late
+13 15 late
+14 9 noisy
+15 12 noisy
+16 11 runs
+17 14 runs
+18 7 half
+19 8 same
+20 9 alt
+21 17 noisy
+=== args random_large nobrute
+101 100000 random
+102 99999 random
+103 100000 runs
+104 99999 noisy
+105 100000 noisy
+=== args anti nobrute
+201 99999 late
+202 99999 cut
+203 99999 late
+204 100000 same
+205 99999 same
+206 100000 half
+207 99999 half
+=== card.en
+front: You may rotate a binary string for free. How do you find the fewest flips to make it alternate?
+back: Every rotation is a window of length n in s+s. Keep the count d of places that differ from 0101...; the cost of a window is min(d, n-d). O(n).
+=== card.hg
+front: Binary string ko free me rotate kar sakte ho. Alternate banane ke kam se kam flips kaise nikaaloge?
+back: Har rotation s+s me length n ki ek window hai. 0101... se alag jagahon ki ginti d rakho; window ka cost min(d, n-d) hai. O(n).
+=== editorial.en
+task: Find the smallest number of replacements that makes the line alternate, when moving the front player to the back is free.
+sample: One free move turns 00111 into 01110. Only its middle player is wrong, so the cost is 1.
+points: - A free move is a rotation of the string.
+- A replacement flips one character.
+- The two ends of the line are not neighbours, so for odd length the place where you cut matters.
+note: Free moves and replacements can be done in any order. So choose the rotation first and count its flips after.
+example: an odd line that becomes perfect
+walk: Take 01001. It has one pair of equal neighbours. Move three players to the back and read 01010. That line already alternates, so the cost is 0.
+why: It shows that for odd length a rotation can push the bad pair to the ends, where it no longer counts.
+brute: Try all n rotations and count the wrong places each time. At n equal to 100000 this is about 10 billion steps.
+optimal: Write the line twice. Every rotation is a window of length n in it. There are only two alternating lines, `0101...` and `1010...`. Fix one pattern by the position in the doubled line and keep `d`, the number of places that differ. The other pattern differs in exactly the remaining `n - d` places, so the window costs `min(d, n - d)`. When the window moves, add the entering character and remove the leaving one, using the same position rule for both.
+mistake: removing the leaving character with the parity of the current position. For odd n it is different.
+last: A rotation is a window in the doubled string.
+=== editorial.hg
+task: Line ko alternate banane ke liye sabse kam kitne replacement chahiye, jab aage wale player ko peeche bhejna free hai.
+sample: Ek free move se 00111, 01110 ban jaata hai. Sirf beech wala player galat hai, to cost 1 hai.
+points: - Free move matlab string ka rotation.
+- Replacement ek character ko palat deta hai.
+- Line ke dono sire padosi nahi hain, isliye odd length me kahan se kaatte ho ye matter karta hai.
+note: Free moves aur replacements kisi bhi kram me ho sakte hain. To pehle rotation chuno aur phir uske flips gino.
+example: ek odd line jo perfect ban jaati hai
+walk: 01001 lo. Isme padosiyon ka ek barabar pair hai. Teen players ko peeche bhejo aur 01010 padho. Ye line pehle se alternate hai, to cost 0 hai.
+why: Isse dikhta hai ki odd length me rotation kharab pair ko siron par pahunchaa sakta hai, jahan wo ginti me nahi aata.
+brute: Saare n rotations try karo aur har baar galat jagahein gino. n 100000 ho to ye karib 10 billion steps hain.
+optimal: Line ko do baar likho. Har rotation usme length n ki ek window hai. Sirf do alternating lines hoti hain, `0101...` aur `1010...`. Ek pattern ko doubled line ki position se tay karo aur `d` rakho, yaani alag jagahon ki ginti. Doosra pattern theek baaki `n - d` jagahon par alag hoga, to window ka cost `min(d, n - d)` hai. Window khisakne par aane wala character jodo aur jaane wala ghatao, dono me same position rule lagao.
+mistake: jaane wale character ko current position ki parity se ghataana. Odd n me wo alag hoti hai.
+last: Rotation doubled string ki ek window hai.
