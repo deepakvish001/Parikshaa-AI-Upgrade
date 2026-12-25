@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-scoreboard-hoare-signal-order",
+  "version": 1,
+  "title": "Who updates the scoreboard first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "monitor",
+      "hoare",
+      "mesa"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`x` is 0 inside a monitor that uses Hoare semantics. A calls `waiter()` and blocks; later B calls `signaller()`. No other thread enters.\n\n```\nwaiter():    wait(c);\n             x = x + 5;\n             print(\"A\", x);\nsignaller(): x = 1;\n             signal(c);\n             x = x * 10;\n             print(\"B\", x);\n```\n\nWhat is printed?",
+  "options": [
+    "B 10, then A 15",
+    "A 6, then B 60",
+    "A 6, then B 10",
+    "B 60, then A 65"
+  ],
+  "correct": 1,
+  "explanation": "Under Hoare semantics, `signal` hands the monitor to the waiter at once, and the signaller pauses until the waiter leaves or waits again. So right after `x = 1`, A runs: `x = 6`, and it prints A 6. B then resumes on the same shared `x`: 6 × 10 = 60.\n\n\"B 10, then A 15\" is the Mesa result, where B continues first and A runs after B leaves. \"A 6, then B 10\" forgets that B resumes with the new value of `x`. \"B 60, then A 65\" lets B finish first yet still multiplies 6.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "used Mesa order, where the signaller continues first"
+    },
+    {
+      "option": 2,
+      "mistake": "forgot that B resumes with the new x"
+    },
+    {
+      "option": 3,
+      "mistake": "let the signaller finish first but used the old value for A"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nx, out = 0, []\ndef waiter():\n    global x\n    yield \"wait\"\n    x += 5\n    out.append(f\"A {x}\")\ndef signaller():\n    global x\n    x = 1\n    yield \"signal\"\n    x *= 10\n    out.append(f\"B {x}\")\na, b = waiter(), signaller()\nassert next(a) == \"wait\"\nassert next(b) == \"signal\"\nfor g in (a, b):  # Hoare: the woken waiter runs to the end before the signaller resumes\n    next(g, None)\nprint(json.dumps({\"answer\": f\"{out[0]}, then {out[1]}\"}))\n",
+  "revision_card": {
+    "front": "Hoare versus Mesa signal?",
+    "back": "Hoare runs the waiter at once; Mesa lets the signaller continue and only makes the waiter ready."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scoreboard pehle kaun badalta hai",
+      "stem": "Ek monitor me `x` 0 hai aur monitor Hoare semantics use karta hai. A `waiter()` call karke block hota hai; baad me B `signaller()` call karta hai. Koi aur thread andar nahi aata.\n\n```\nwaiter():    wait(c);\n             x = x + 5;\n             print(\"A\", x);\nsignaller(): x = 1;\n             signal(c);\n             x = x * 10;\n             print(\"B\", x);\n```\n\nKya print hota hai?",
+      "options": [
+        "B 10, phir A 15",
+        "A 6, phir B 60",
+        "A 6, phir B 10",
+        "B 60, phir A 65"
+      ],
+      "explanation": "Hoare semantics me `signal` monitor turant waiter ko de deta hai, aur signaller tab tak rukta hai jab tak waiter nikle ya dobara wait kare. To `x = 1` ke turant baad A chalta hai: `x = 6`, aur A 6 print hota hai. Phir B usi shared `x` par aage badhta hai: 6 × 10 = 60.\n\n\"B 10, phir A 15\" Mesa ka result hai, jahan B pehle chalta rehta hai aur A uske nikalne ke baad chalta hai. \"A 6, phir B 10\" bhoolta hai ki B ko `x` ki nayi value milti hai. \"B 60, phir A 65\" B ko pehle khatam karta hai par phir bhi 6 ko guna karta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Mesa order lagaya, jahan signaller pehle chalta rehta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "bhool gaye ki B nayi x ke saath aage badhta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "signaller ko pehle khatam kiya par A ke liye purani value li"
+        }
+      ],
+      "revision_card": {
+        "front": "Hoare aur Mesa signal me farak?",
+        "back": "Hoare waiter ko turant chalata hai; Mesa signaller ko chalne deta hai aur waiter sirf ready hota hai."
+      }
+    }
+  }
+}

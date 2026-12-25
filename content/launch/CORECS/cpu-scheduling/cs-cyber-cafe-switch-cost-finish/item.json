@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-cyber-cafe-switch-cost-finish",
+  "version": 1,
+  "title": "Round robin with a costly switch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "round-robin",
+      "context-switch-overhead"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A cyber cafe server runs round robin with a **4 ms** quantum.\n\n| Process | Arrival (ms) | CPU burst (ms) |\n| --- | --- | --- |\n| P1 | 0 | 9 |\n| P2 | 2 | 6 |\n| P3 | 5 | 3 |\n| P4 | 9 | 4 |\n\nRules:\n- Every switch from one process to a different one takes **1 ms**; starting the first process costs nothing.\n- A process arriving at any time joins the tail of the ready queue; if it arrives at the very instant a quantum ends, it joins **before** the preempted process.\n- The next process is taken from the head when the CPU is given up; a process that finishes early gives it up at once.\n\nAt what time does P2 finish?",
+  "options": [
+    "26 ms",
+    "21 ms",
+    "17 ms",
+    "27 ms"
+  ],
+  "correct": 0,
+  "explanation": "| Time | Runs | Ready queue after the slice |\n| --- | --- | --- |\n| 0-4 | P1 (5 left) | P2, P1 |\n| 5-9 | P2 (2 left) | P1, P3, P4, P2 |\n| 10-14 | P1 (1 left) | P3, P4, P2, P1 |\n| 15-18 | P3 done | P4, P2, P1 |\n| 19-23 | P4 done | P2, P1 |\n| 24-26 | P2 done | P1 |\n\nThe gaps between rows are the 1 ms switches. The key moment is time 9: P4 arrives as P2's quantum ends, so P4 is queued before P2. P2 therefore waits behind P1, P3 and P4 and finishes at **26 ms**.\n\nPutting P2 ahead of P4 gives \"21 ms\". Ignoring switches gives \"17 ms\". \"27 ms\" adds a switch at time 0, which the rules exclude.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "queued preempted P2 ahead of P4, which arrives at that instant"
+    },
+    {
+      "option": 2,
+      "mistake": "left the 1 ms switching time out of the schedule"
+    },
+    {
+      "option": 3,
+      "mistake": "charged a switch before the very first process too"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\ndef rr(jobs, q, cs=0, arrivals_first=True):\n    left = {n: b for n, a, b in jobs}\n    due = sorted(jobs, key=lambda j: j[1])\n    queue, done, t, last = [], {}, 0, None\n    def tick():\n        nonlocal t\n        t += 1\n    def admit():\n        while due and due[0][1] <= t:\n            queue.append(due.pop(0)[0])\n    admit()\n    while len(done) < len(jobs):\n        if not queue:\n            tick(); admit(); continue\n        n = queue.pop(0)\n        if last not in (None, n):\n            for _ in range(cs):\n                tick(); admit()\n        run = min(q, left[n])\n        for i in range(run):\n            tick()\n            if i < run - 1:\n                admit()\n        left[n] -= run\n        last = n\n        if left[n] == 0:\n            done[n] = t; admit()\n        elif arrivals_first:\n            admit(); queue.append(n)\n        else:\n            queue.append(n); admit()\n    return done\njobs = [(\"P1\", 0, 9), (\"P2\", 2, 6), (\"P3\", 5, 3), (\"P4\", 9, 4)]\nt = rr(jobs, 4, 1)[\"P2\"]\nassert rr(jobs, 4, 1, False)[\"P2\"] == 21 and rr(jobs, 4, 0)[\"P2\"] == 17\nprint(json.dumps({\"answer\": f\"{t} ms\"}))\n",
+  "revision_card": {
+    "front": "Round robin: what two rules must be fixed before drawing the Gantt chart?",
+    "back": "The order of a new arrival against the preempted process, and the context switch cost."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mehange switch wala round robin",
+      "stem": "Ek cyber cafe server **4 ms** quantum wala round robin chalata hai.\n\n| Process | Arrival (ms) | CPU burst (ms) |\n| --- | --- | --- |\n| P1 | 0 | 9 |\n| P2 | 2 | 6 |\n| P3 | 5 | 3 |\n| P4 | 9 | 4 |\n\nRules:\n- Ek process se doosre process par har switch me **1 ms** lagta hai; pehla process shuru karne ka koi kharch nahi.\n- Jo process kabhi bhi aaye, ready queue ke tail me lagta hai; agar theek quantum khatam hone ke pal aaye to preempted process se **pehle** lagta hai.\n- CPU chhodte hi queue ke head se agla process liya jaata hai; jo process jaldi khatam ho, woh turant CPU chhodta hai.\n\nP2 kis time par khatam hota hai?",
+      "options": [
+        "26 ms",
+        "21 ms",
+        "17 ms",
+        "27 ms"
+      ],
+      "explanation": "| Time | Chalta hai | Slice ke baad ready queue |\n| --- | --- | --- |\n| 0-4 | P1 (5 bacha) | P2, P1 |\n| 5-9 | P2 (2 bacha) | P1, P3, P4, P2 |\n| 10-14 | P1 (1 bacha) | P3, P4, P2, P1 |\n| 15-18 | P3 khatam | P4, P2, P1 |\n| 19-23 | P4 khatam | P2, P1 |\n| 24-26 | P2 khatam | P1 |\n\nRows ke beech ke gap 1 ms ke switches hain. Asli mod time 9 par hai: P2 ka quantum khatam hote hi P4 aata hai, isliye P4 queue me P2 se pehle lagta hai. To P2 ko P1, P3 aur P4 ke peeche wait karna padta hai aur woh **26 ms** par khatam hota hai.\n\nP2 ko P4 se aage rakho to \"21 ms\" aata hai. Switches chhodo to \"17 ms\". \"27 ms\" time 0 par bhi switch jodta hai, jo rules me nahi hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "usi pal aaye P4 se pehle preempted P2 ko queue me laga diya"
+        },
+        {
+          "option": 2,
+          "mistake": "schedule me 1 ms ka switching time joda hi nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "sabse pehle process se pehle bhi switch ka time jod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Round robin ka Gantt chart banane se pehle kaunse do rules pakke karne hain?",
+        "back": "Naye arrival aur preempted process ka order, aur context switch ka kharch."
+      }
+    }
+  }
+}

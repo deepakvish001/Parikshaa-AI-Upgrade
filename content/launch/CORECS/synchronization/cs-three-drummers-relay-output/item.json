@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-three-drummers-relay-output",
+  "version": 1,
+  "title": "Three drummers pass the beat",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "semaphore-signalling",
+      "ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Semaphores start as `a = 0`, `b = 1`, `c = 0`. Three threads start in any order, and each runs its line twice. `print` writes its letter at once.\n\n```\nT1: repeat 2: wait(a); print(\"D\"); signal(b);\nT2: repeat 2: wait(b); print(\"T\"); signal(c);\nT3: repeat 2: wait(c); print(\"K\"); signal(a);\n```\n\nWhat is the output?",
+  "options": [
+    "DTKDTK",
+    "TTKKDD",
+    "TKDTKD",
+    "It depends on which thread starts first"
+  ],
+  "correct": 2,
+  "explanation": "Only `b` starts at 1, so only T2 can move, whatever the start order. It prints T and signals `c`. T3 wakes, prints K and signals `a`. T1 wakes, prints D and signals `b`. The same chain runs once more, giving TKDTKD.\n\n\"DTKDTK\" assumes T1 goes first because it is listed first, but `a` is 0. \"TTKKDD\" assumes a thread does both rounds together; T2 cannot repeat until `b` is signalled again by T1. Start order does not matter, since at every moment exactly one semaphore is 1.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "ran the threads in the order they are listed"
+    },
+    {
+      "option": 1,
+      "mistake": "ran both rounds of a thread together"
+    },
+    {
+      "option": 3,
+      "mistake": "thought start order decides the output"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, threading\nsem = {\"a\": threading.Semaphore(0), \"b\": threading.Semaphore(1), \"c\": threading.Semaphore(0)}\nout = []\ndef run(w, ch, s):\n    for _ in range(2):\n        assert sem[w].acquire(timeout=2)\n        out.append(ch)\n        sem[s].release()\nts = [threading.Thread(target=run, args=x) for x in ((\"a\", \"D\", \"b\"), (\"b\", \"T\", \"c\"), (\"c\", \"K\", \"a\"))]\nfor t in ts: t.start()\nfor t in ts: t.join()\nprint(json.dumps({\"answer\": \"\".join(out)}))\n",
+  "revision_card": {
+    "front": "How to read a semaphore relay?",
+    "back": "Find which semaphore starts above 0, then follow each signal to the thread it frees."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen drummer beat aage badhate hain",
+      "stem": "Semaphores shuru me `a = 0`, `b = 1`, `c = 0` hain. Teen threads kisi bhi order me start hote hain, aur har ek apni line do baar chalata hai. `print` apna letter turant likhta hai.\n\n```\nT1: repeat 2: wait(a); print(\"D\"); signal(b);\nT2: repeat 2: wait(b); print(\"T\"); signal(c);\nT3: repeat 2: wait(c); print(\"K\"); signal(a);\n```\n\nOutput kya hoga?",
+      "options": [
+        "DTKDTK",
+        "TTKKDD",
+        "TKDTKD",
+        "Is par depend karta hai ki kaun sa thread pehle start hua"
+      ],
+      "explanation": "Sirf `b` 1 se shuru hota hai, to start order kuch bhi ho, sirf T2 chal sakta hai. Woh T print karke `c` signal karta hai. T3 jaagta hai, K print karke `a` signal karta hai. T1 jaagta hai, D print karke `b` signal karta hai. Yahi chain ek baar aur chalti hai: TKDTKD.\n\n\"DTKDTK\" maanta hai ki T1 pehle likha hai to pehle chalega, par `a` 0 hai. \"TTKKDD\" maanta hai ki thread dono round ek saath karta hai; T2 tab tak repeat nahi kar sakta jab tak T1 `b` dobara signal na kare. Start order se farak nahi padta, kyunki har pal theek ek semaphore 1 hota hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "threads ko likhe hue order me chalaya"
+        },
+        {
+          "option": 1,
+          "mistake": "ek thread ke dono round ek saath chala diye"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki start order output tay karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Semaphore relay kaise padhein?",
+        "back": "Dekho kaun sa semaphore 0 se upar shuru hai, phir har signal se chhootne wale thread ko follow karo."
+      }
+    }
+  }
+}
