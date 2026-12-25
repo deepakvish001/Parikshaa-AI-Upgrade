@@ -23,6 +23,19 @@ elif kind in ("near", "spoiled"):
             out[i] = "z" if kind == "spoiled" else rng.choice("abcd")
         i += 2 + rng.randrange(3)
     s = "".join(out)
+elif kind == "sparse":
+    # a palindrome with single random beads put in, never two side by side: always possible
+    k = n * 7 // 10
+    half = [rng.choice("abcd") for _ in range(k // 2)]
+    base = half + [rng.choice("abcd")] * (k % 2) + half[::-1]
+    gaps = set(rng.sample(range(k + 1), n - k))
+    out = []
+    for i in range(k + 1):
+        if i in gaps:
+            out.append(rng.choice("abcd"))
+        if i < k:
+            out.append(base[i])
+    s = "".join(out)
 elif kind == "tail":
     s = "a" * (n - 3) + "bcd"
 elif kind == "head":
