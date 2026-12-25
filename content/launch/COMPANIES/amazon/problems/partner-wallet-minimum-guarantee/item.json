@@ -1,0 +1,722 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "partner-wallet-minimum-guarantee",
+  "version": 1,
+  "title": "Partner wallets with a minimum guarantee",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "design",
+      "data-structures"
+    ],
+    "patterns": [
+      "merge-equal-groups",
+      "lazy-offset",
+      "min-heap",
+      "amortized-analysis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a delivery app's partner wallets with our own numbers and tests; a shared lazy offset and merging of equal values are classic ideas, combined here with a floor command that must report what it did.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`, the number of commands. Each of the next `q` lines has one command in the form shown in the table.",
+  "output_format": "Print one line for every command, as the table and the error list say.",
+  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ id ≤ 10^5`\n- `0 ≤ x ≤ 10^6` in `OPEN`\n- `-10^9 ≤ x ≤ 10^9`, `x ≠ 0` in `PAY`\n- `1 ≤ v ≤ 10^5`\n- `0 ≤ f ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no open wallet, BONUS prints 0, FLOOR prints 0 0 and TOTAL prints 0.",
+    "no_answer": "A failed command prints EXISTS, UNKNOWN or LOW and changes nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stays-in-the-group.py"
+      },
+      "expect": "WA",
+      "why": "After PAY the wallet leaves its group, but the group size is not reduced, so a later FLOOR counts it twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-open-gets-old-bonus.py"
+      },
+      "expect": "WA",
+      "why": "Stores a new wallet without removing the bonus total, so it also receives the bonuses given before it was opened."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-floor-forgets-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Raises the wallets but never adds the money to the running total."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-money.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total and the money added in 32-bit integers, which overflow."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-raise-one-by-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "Puts every raised wallet back into the heap on its own, so the same wallets are popped again by every later FLOOR."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nOPEN 7 20\nOPEN 3 50\nBONUS 5\nFLOOR 40\nBAL 7\nOPEN 9 10\nFLOOR 45\nTOTAL\n",
+          "expected": "OK\nOK\n2\n1 15\n40\nOK\n2 40\n145\n",
+          "explanation": "After the bonus the balances are 25 and 55. FLOOR 40 raises wallet 7 by 15. Wallet 9 then opens with 10, and FLOOR 45 raises wallets 7 and 9 by 5 and 35."
+        },
+        {
+          "input": "7\nOPEN 1 5\nOPEN 1 8\nPAY 1 -6\nPAY 2 4\nPAY 1 -5\nCLOSE 1\nFLOOR 10\n",
+          "expected": "OK\nEXISTS\nLOW\nUNKNOWN\n0\n0\n0 0\n",
+          "explanation": "Wallet 1 keeps 5 after the two failed commands. Taking all 5 is allowed. After CLOSE there is no wallet, so FLOOR raises nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nTOTAL\n",
+          "note": "a single command with no wallet"
+        },
+        {
+          "input": "2\nFLOOR 1000000000\nBONUS 100000\n",
+          "note": "floor and bonus with no wallet"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nOPEN 100000 1000000\nFLOOR 1000000000\nBONUS 100000\nTOTAL\n",
+          "note": "largest open amount and floor"
+        },
+        {
+          "input": "4\nOPEN 1 10\nOPEN 2 9\nFLOOR 10\nBAL 1\n",
+          "note": "a wallet at exactly the floor is not raised"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nOPEN 1 1\nOPEN 2 2\nOPEN 3 3\nFLOOR 10\nPAY 2 7\nFLOOR 20\nTOTAL\nBAL 2\n",
+          "note": "one wallet leaves a floored group by paying"
+        },
+        {
+          "input": "7\nOPEN 4 5\nBONUS 100\nFLOOR 500\nCLOSE 4\nOPEN 4 1\nBAL 4\nTOTAL\n",
+          "note": "a closed id opened again gets no old bonus"
+        },
+        {
+          "input": "8\nBAL 1\nCLOSE 1\nPAY 1 5\nOPEN 1 0\nOPEN 1 3\nPAY 1 -1\nBAL 1\nTOTAL\n",
+          "note": "every error"
+        },
+        {
+          "input": "7\nOPEN 1 2\nOPEN 2 2\nFLOOR 9\nCLOSE 1\nCLOSE 2\nFLOOR 50\nTOTAL\n",
+          "note": "the whole group closes, then a floor"
+        },
+        {
+          "input": "9\nOPEN 1 1\nFLOOR 3\nOPEN 2 2\nFLOOR 5\nOPEN 3 4\nBONUS 2\nFLOOR 8\nBAL 1\nBAL 3\n",
+          "note": "groups merged many times, then read the first wallet"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nOPEN 1 0\nOPEN 2 0\nOPEN 3 0\nFLOOR 1000000000\nFLOOR 1000000000\nTOTAL\n",
+          "note": "money added past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          "tiny"
+        ],
+        [
+          2,
+          15,
+          "small"
+        ],
+        [
+          3,
+          20,
+          "split"
+        ],
+        [
+          4,
+          25,
+          "open"
+        ],
+        [
+          5,
+          20,
+          "errors"
+        ],
+        [
+          6,
+          25,
+          "bonus"
+        ],
+        [
+          7,
+          30,
+          "small"
+        ],
+        [
+          8,
+          35,
+          "split"
+        ],
+        [
+          9,
+          40,
+          "open"
+        ],
+        [
+          10,
+          12,
+          "tiny"
+        ],
+        [
+          11,
+          30,
+          "errors"
+        ],
+        [
+          12,
+          40,
+          "bonus"
+        ],
+        [
+          13,
+          40,
+          "small"
+        ],
+        [
+          14,
+          30,
+          "split"
+        ],
+        [
+          15,
+          25,
+          "open"
+        ],
+        [
+          16,
+          40,
+          "split"
+        ],
+        [
+          17,
+          15,
+          "errors"
+        ],
+        [
+          18,
+          20,
+          "bonus"
+        ],
+        [
+          19,
+          35,
+          "tiny"
+        ],
+        [
+          20,
+          30,
+          "small"
+        ],
+        [
+          21,
+          40,
+          "open"
+        ],
+        [
+          22,
+          40,
+          "split"
+        ],
+        [
+          23,
+          40,
+          "churn"
+        ],
+        [
+          24,
+          30,
+          "mix"
+        ],
+        [
+          25,
+          40,
+          "bonus"
+        ],
+        [
+          26,
+          40,
+          "errors"
+        ],
+        [
+          27,
+          40,
+          "open"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "mix"
+        ],
+        [
+          32,
+          50000,
+          "wide"
+        ],
+        [
+          33,
+          50000,
+          "churn"
+        ],
+        [
+          34,
+          50000,
+          "mix"
+        ],
+        [
+          35,
+          30000,
+          "wide"
+        ],
+        [
+          36,
+          50000,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "climb"
+        ],
+        [
+          42,
+          50000,
+          "climbbonus"
+        ],
+        [
+          43,
+          50000,
+          "huge"
+        ],
+        [
+          44,
+          49999,
+          "climb"
+        ],
+        [
+          45,
+          48000,
+          "climbbonus"
+        ],
+        [
+          46,
+          40000,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "BONUS does not have to visit any wallet. Think about storing each balance relative to one shared number.",
+    "After FLOOR f, all raised wallets have the same balance, and they stay equal under later bonuses until someone touches one of them.",
+    "Keep groups of equal balance with a size, in a min-heap. FLOOR pops every group below f and joins them into one new group; a union-find link lets each wallet find its group."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep a plain list of balances and visit every open wallet for BONUS, FLOOR and TOTAL."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Store balances minus the bonus total, in groups of equal value kept in a min-heap. FLOOR merges all lower groups into one, so each group is removed only once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "partner-wallet-minimum-guarant-run",
+      "kind": "dry-run",
+      "alt": "Wallets open in their own groups, a bonus changes one shared number, and a floor joins low groups into one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "self",
+          "key",
+          "count",
+          "added",
+          "target"
+        ],
+        "steps": {
+          "open": {
+            "caption": "Wallet {key} opens in a new group of its own.",
+            "focus": {
+              "layer": "array3",
+              "at": "len(self.size) - 1"
+            }
+          },
+          "bonus": {
+            "caption": "The bonus total is now {self.extra}; no wallet is visited.",
+            "focus": {
+              "layer": "array2",
+              "at": "0"
+            }
+          },
+          "floor": {
+            "caption": "{count} wallets below the floor become one group; {added} rupees added.",
+            "focus": {
+              "layer": "array3",
+              "at": "len(self.size) - 1"
+            }
+          },
+          "bal": {
+            "caption": "The balance of wallet {key} is its group value plus {self.extra}.",
+            "focus": {
+              "layer": "array2",
+              "at": "self.where[key]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Every wallet was found through its group."
+        },
+        "view": [
+          {
+            "id": "map1",
+            "layer": "map",
+            "label": "wallet to group",
+            "value": "self.where"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "value of each group (balance minus bonus)",
+            "value": "self.value"
+          },
+          {
+            "id": "array3",
+            "layer": "array",
+            "label": "wallets in each group",
+            "value": "self.size"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "target",
+              "count",
+              "added"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Raise every value below f to f, again and again, with counts. How do you stay fast?",
+    "back": "Raised values are equal from then on. Keep groups with sizes in a min-heap, merge all groups below f into one (union-find), and handle add-to-all with one offset. Amortized O(log q)."
+  },
+  "related": [
+    "dish-counter-most-and-least",
+    "bank-flow-window-median",
+    "fest-teams-from-rumours",
+    "ride-search-three-places"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Minimum guarantee wale partner wallets",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai, commands ki ginti. Agli `q` lines me se har ek me table wale form me ek command hai.",
+      "output_format": "Har command ke liye ek line print karo, jaisa table aur error list me likha hai.",
+      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ id ≤ 10^5`\n- `OPEN` me `0 ≤ x ≤ 10^6`\n- `PAY` me `-10^9 ≤ x ≤ 10^9`, `x ≠ 0`\n- `1 ≤ v ≤ 10^5`\n- `0 ≤ f ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi wallet open na ho to BONUS 0, FLOOR 0 0 aur TOTAL 0 print karta hai.",
+        "no_answer": "Fail hui command EXISTS, UNKNOWN ya LOW print karti hai aur kuch nahi badalti."
+      },
+      "hints": [
+        "BONUS ko kisi wallet par jaane ki zaroorat nahi. Har balance ko ek common number ke hisaab se store karne ka socho.",
+        "FLOOR f ke baad saare uthaye gaye wallets ka balance ek jaisa hai, aur baad ke bonus me bhi wo barabar rehte hain jab tak kisi ek ko na chheda jaaye.",
+        "Barabar balance ke groups size ke saath min-heap me rakho. FLOOR f se neeche wale saare groups nikaal kar ek naya group banata hai; union-find link se har wallet apna group dhoondta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Balances ki seedhi list rakho aur BONUS, FLOOR aur TOTAL ke liye har open wallet par jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Balance me se bonus ka total ghata kar barabar value wale groups min-heap me rakho. FLOOR neeche ke saare groups ko ek bana deta hai, to har group sirf ek baar hatta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bonus ke baad balances 25 aur 55 hain. FLOOR 40 wallet 7 ko 15 se uthata hai. Phir wallet 9, 10 se khulta hai, aur FLOOR 45 wallets 7 aur 9 ko 5 aur 35 se uthata hai."
+            },
+            {
+              "explanation": "Do fail commands ke baad wallet 1 me 5 hi hain. Poore 5 nikaalna allowed hai. CLOSE ke baad koi wallet nahi, to FLOOR kisi ko nahi uthata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "partner-wallet-minimum-guarant-run",
+          "alt": "Wallets apne groups me khulte hain, bonus ek common number badalta hai, aur floor neeche ke groups ko ek karta hai.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "Wallet {key} apne naye group me khulta hai."
+              },
+              "bonus": {
+                "caption": "Bonus total ab {self.extra} hai; kisi wallet par nahi gaye."
+              },
+              "floor": {
+                "caption": "Floor se neeche ke {count} wallets ek group ban gaye; {added} rupees jude."
+              },
+              "bal": {
+                "caption": "Wallet {key} ka balance uske group ki value aur {self.extra} ka jod hai."
+              }
+            },
+            "end": {
+              "caption": "Har wallet apne group se mila."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "f se neeche ki har value ko f tak baar baar uthana hai, ginti ke saath. Tez kaise rahoge?",
+        "back": "Uthayi gayi values aage se barabar rehti hain. Sizes wale groups min-heap me rakho, f se neeche ke saare groups ko ek karo (union-find), aur sab me jodne ke liye ek offset rakho. Amortized O(log q)."
+      }
+    }
+  }
+}
