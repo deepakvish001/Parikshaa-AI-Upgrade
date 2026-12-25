@@ -1,0 +1,707 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "snake-hiss-patterns-on-a-rhythm",
+  "version": 1,
+  "title": "Hiss patterns that keep a rhythm",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "number-theory"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "gcd-merge",
+      "divisor-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a snake recording in a night reptile house, with our own numbers and tests; merging end positions up a suffix automaton is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has one integer `q`. The third line has `q` integers `k`.",
+  "output_format": "Print `q` lines: the count for each `k`, in the given order.",
+  "constraints": "- `1 ≤ |s| ≤ 5·10^4`\n- `s` has only lowercase letters\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ k ≤ 5·10^4`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pattern keeps rhythm k, the count for it is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-gap-between-children.py"
+      },
+      "expect": "WA",
+      "why": "Takes the gcd of the child gcds only and forgets the distance between places that come from different children."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-exact-gcd.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only patterns whose gcd equals k, not every multiple of k."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-string-per-state.py"
+      },
+      "expect": "WA",
+      "why": "Adds one pattern for a state, but a state holds length minus link length different strings."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-two-places.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses only the distance between the first two places it meets as the rhythm of a pattern."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-up-from-every-end.py"
+      },
+      "expect": "TLE",
+      "why": "Sends every position up all of its suffix links, a quadratic walk on a string like aaaa."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abaaba\n3\n1 3 2\n",
+          "expected": "5\n4\n0\n",
+          "explanation": "The patterns are a, b, ab, ba and aba. All keep rhythm 1. The pattern a starts at 1, 3, 4, 6, so its gcd is 1; the other four start 3 apart. None keeps rhythm 2."
+        },
+        {
+          "input": "ababab\n2\n2 4\n",
+          "expected": "7\n0\n",
+          "explanation": "The patterns a, b, ab, ba, aba, bab and abab all have their places a multiple of 2 apart. Each of them also has two places exactly 2 apart, so none keeps rhythm 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "z\n1\n1\n",
+          "note": "one letter"
+        },
+        {
+          "input": "aa\n3\n1 2 3\n",
+          "note": "two equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefg\n2\n1 2\n",
+          "note": "no repeated pattern"
+        },
+        {
+          "input": "aaaa\n3\n4 5 50000\n",
+          "note": "k larger than the string"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaa\n4\n1 2 3 4\n",
+          "note": "overlapping appearances"
+        },
+        {
+          "input": "abxxxxabxabxxxxxab\n4\n1 2 3 4\n",
+          "note": "the gcd drops only when two groups meet"
+        },
+        {
+          "input": "abzzabzzzzabzzzz\n3\n1 2 4\n",
+          "note": "places 4 and 6 apart give gcd 2"
+        },
+        {
+          "input": "qrstuqrstuwqrstu\n4\n5 6 1 11\n",
+          "note": "same letter far apart"
+        },
+        {
+          "input": "xyzzxyzzxy\n4\n1 2 4 8\n",
+          "note": "first two places mislead"
+        },
+        {
+          "input": "abcabcabcabc\n5\n3 3 6 9 3\n",
+          "note": "repeated query"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcde\n3\n1 2 3\n",
+          "note": "every count is zero"
+        },
+        {
+          "input": "aabaabaabaabaab\n3\n1 3 2\n",
+          "note": "a big count for rhythm one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "all",
+          "a"
+        ],
+        [
+          2,
+          6,
+          "all",
+          "ab"
+        ],
+        [
+          3,
+          8,
+          "all",
+          "ab"
+        ],
+        [
+          4,
+          10,
+          "all",
+          "abc"
+        ],
+        [
+          5,
+          12,
+          "all",
+          "period"
+        ],
+        [
+          6,
+          14,
+          "all",
+          "period"
+        ],
+        [
+          7,
+          16,
+          "all",
+          "broken"
+        ],
+        [
+          8,
+          18,
+          "all",
+          "broken"
+        ],
+        [
+          9,
+          20,
+          "all",
+          "blocks"
+        ],
+        [
+          10,
+          22,
+          "all",
+          "blocks"
+        ],
+        [
+          11,
+          24,
+          "all",
+          "two"
+        ],
+        [
+          12,
+          25,
+          "all",
+          "ab"
+        ],
+        [
+          13,
+          30,
+          "all",
+          "abc"
+        ],
+        [
+          14,
+          35,
+          "all",
+          "broken"
+        ],
+        [
+          15,
+          40,
+          "all",
+          "blocks"
+        ],
+        [
+          16,
+          40,
+          "all",
+          "period"
+        ],
+        [
+          17,
+          15,
+          "all",
+          "a"
+        ],
+        [
+          18,
+          28,
+          "all",
+          "abc"
+        ],
+        [
+          19,
+          32,
+          "all",
+          "broken"
+        ],
+        [
+          20,
+          36,
+          "all",
+          "ab"
+        ],
+        [
+          21,
+          9,
+          "all",
+          "all"
+        ],
+        [
+          22,
+          50,
+          "all",
+          "blocks"
+        ],
+        [
+          23,
+          45,
+          "all",
+          "broken"
+        ],
+        [
+          24,
+          33,
+          "all",
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "all",
+          "ab"
+        ],
+        [
+          32,
+          50000,
+          "some",
+          "abc"
+        ],
+        [
+          33,
+          50000,
+          "all",
+          "all"
+        ],
+        [
+          34,
+          50000,
+          "some",
+          "period"
+        ],
+        [
+          35,
+          50000,
+          "all",
+          "broken"
+        ],
+        [
+          36,
+          49999,
+          "some",
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "all",
+          "a"
+        ],
+        [
+          42,
+          50000,
+          "some",
+          "a"
+        ],
+        [
+          43,
+          50000,
+          "all",
+          "two"
+        ],
+        [
+          44,
+          50000,
+          "some",
+          "two"
+        ],
+        [
+          45,
+          50000,
+          "all",
+          "period"
+        ],
+        [
+          46,
+          50000,
+          "all",
+          "blocks"
+        ],
+        [
+          47,
+          50000,
+          "some",
+          "broken"
+        ],
+        [
+          48,
+          49999,
+          "all",
+          "a"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pattern keeps rhythm `k` exactly when `k` divides the greatest common divisor of the distances between its places.",
+    "A suffix automaton groups all substrings that end at the same set of places, so each group has one common divisor and a known number of strings.",
+    "Pass one position, the gcd and the number of places from every state to its suffix link, longest states first. Add each group to a table by its gcd, then sum the multiples of `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · n)",
+      "space": "O(n^2)",
+      "summary": "List every substring with all the places it starts at, and test each pattern for each k."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q · n / k)",
+      "space": "O(n)",
+      "summary": "Merge one position, the gcd of differences and the size up the suffix links, then add state lengths into a table and sum multiples."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "snake-hiss-patterns-on-a-rhyth-run",
+      "kind": "dry-run",
+      "alt": "The first sample. States that appear at least twice add their strings to the entry of their gcd.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "up",
+          "common",
+          "times",
+          "total",
+          "length",
+          "link"
+        ],
+        "steps": {
+          "state": {
+            "caption": "State {v} appears {times[v]} times with gcd {common[v]}: it adds {length[v] - length[up]} patterns.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: for each k, the sum over the multiples of k."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "patterns counted by their gcd",
+            "value": "total[1:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "up"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count substrings whose occurrences all differ by multiples of k. How do you get the gcd of occurrences for every substring?",
+    "back": "Suffix automaton. Up the suffix links, merge (one position, gcd, count): g = gcd(g1, g2, |p1 - p2|). A state adds len - len(link) strings under its gcd; answer k by summing multiples."
+  },
+  "related": [
+    "bus-crews-driver-two-conductors",
+    "village-name-one-smudged-letter",
+    "office-title-longest-rank-ladder",
+    "laddoo-for-children"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lay me aane wale phunkaar pattern",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai. Doosri line me ek integer `q` hai. Teesri line me `q` integers `k` hain.",
+      "output_format": "`q` lines print karo: har `k` ka count, diye gaye kram me.",
+      "constraints": "- `1 ≤ |s| ≤ 5·10^4`\n- `s` me sirf chhote English letters hain\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ k ≤ 5·10^4`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi pattern rhythm k nahi rakhta to uska count 0 hai."
+      },
+      "hints": [
+        "Pattern rhythm `k` tabhi rakhta hai jab `k` uski jagahon ke beech ki dooriyon ke gcd ko divide kare.",
+        "Suffix automaton un saare substrings ko ek group me rakhta hai jo same jagahon par khatam hote hain, to har group ka ek gcd aur strings ki pata ginti hai.",
+        "Har state se uske suffix link ko ek position, gcd aur jagahon ki ginti bhejo, sabse lambi states pehle. Har group ko uske gcd ki table me jodo, phir `k` ke multiples ka sum lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har substring ko uski saari starting jagahon ke saath likho aur har k ke liye har pattern test karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix links par upar ek position, dooriyon ka gcd aur size merge karo, phir states ki lengths table me jodo aur multiples ka sum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patterns a, b, ab, ba aur aba hain. Sab rhythm 1 rakhte hain. a, positions 1, 3, 4, 6 se shuru hota hai, to gcd 1; baaki chaar 3 ki doori par shuru hote hain. Koi rhythm 2 nahi rakhta."
+            },
+            {
+              "explanation": "Patterns a, b, ab, ba, aba, bab aur abab ki jagahein 2 ke multiple par hain. Har ek ki do jagahein theek 2 door bhi hain, to koi rhythm 4 nahi rakhta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "snake-hiss-patterns-on-a-rhyth-run",
+          "alt": "Pehla sample. Jo states kam se kam do baar aati hain wo apni strings apne gcd wali jagah me jodti hain.",
+          "data": {
+            "steps": {
+              "state": {
+                "caption": "State {v}, {times[v]} baar aati hai, gcd {common[v]}: {length[v] - length[up]} patterns judte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har k ke liye uske multiples ka sum."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo substrings gino jinki saari occurrences k ke multiple par hain. Har substring ki occurrences ka gcd kaise nikaalein?",
+        "back": "Suffix automaton. Suffix links par upar (ek position, gcd, count) merge karo: g = gcd(g1, g2, |p1 - p2|). State len - len(link) strings apne gcd me jodti hai; k ke liye multiples ka sum lo."
+      }
+    }
+  }
+}
