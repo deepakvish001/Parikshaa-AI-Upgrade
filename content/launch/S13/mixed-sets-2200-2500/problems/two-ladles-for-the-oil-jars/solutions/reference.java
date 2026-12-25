@@ -12,48 +12,40 @@ public class Main {
     }
 
     static long bestLadles(int n, long[] a) {
-        List<long[]> primes = new ArrayList<>();
+        final long MOD = 998244353;
         long x = a[0];
-        for (long p = 2; p * p <= x; p++) {
+        // one entry for each divisor g built so far: the gcd of the jars that g does not divide, 0 when there are none
+        long[] forced = {0};
+        for (long p = 2; p <= 1000; p++) {
             int e = 0;
             while (x % p == 0) {
                 x /= p;
                 e++;
             }
-            if (e > 0) primes.add(new long[] {p, e});
-        }
-        if (x > 1) primes.add(new long[] {x, 1});
-        long best = 0;
-        for (long y : a) best = common(best, y);
-        // {g, gcd of the jars that g does not divide; 0 when there are none}
-        List<long[]> choices = new ArrayList<>();
-        choices.add(new long[] {1, 0});
-        for (long[] f : primes) {
-            long p = f[0];
-            int e = (int) f[1];
-            long[] low = new long[e + 1];
-            for (long y : a) {
+            if (e == 0) continue;
+            long[] low = new long[e + 1];  // low[t]: gcd of the jars with exactly t factors p; low[e]: with e or more
+            for (int i = 1; i < n; i++) {
+                long y = a[i], rest = y;
                 int t = 0;
-                long rest = y;
                 while (t < e && rest % p == 0) {
                     rest /= p;
                     t++;
                 }
                 low[t] = common(low[t], y);  // viz: jar
             }
-            int old = choices.size();
-            long power = 1, away = 0;
+            int old = forced.length, total = old;
+            forced = Arrays.copyOf(forced, old * (e + 1));
+            long away = 0;
             for (int t = 0; t < e; t++) {
-                power *= p;
                 away = common(away, low[t]);
-                for (int i = 0; i < old; i++) {
-                    long[] c = choices.get(i);
-                    choices.add(new long[] {c[0] * power, common(c[1], away)});
-                }
+                for (int i = 0; i < old; i++) forced[total++] = common(forced[i], away);
             }
         }
-        for (long[] c : choices) if (c[1] > 0) best = Math.max(best, Math.min(c[0], c[1]));
-        return best;
+        long biggest = 0;
+        for (int i = 1; i < n; i++) biggest = Math.max(biggest, a[i]);
+        long sum = 0;
+        for (long h : forced) sum = (sum + (h > 0 ? h : biggest)) % MOD;
+        return sum;
     }
 
     public static void main(String[] args) throws IOException {

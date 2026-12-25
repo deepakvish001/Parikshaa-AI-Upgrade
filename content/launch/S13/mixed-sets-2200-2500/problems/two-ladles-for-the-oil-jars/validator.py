@@ -32,7 +32,12 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n = ints(1, 2, 6 * 10**4)[0]
-ints(n, 1, 10**12)
+n = ints(1, 2, 4 * 10**4)[0]
+a = ints(n, 1, 10**18)
+x = a[0]
+for p in range(2, 1001):
+    while x % p == 0:
+        x //= p
+need(x == 1, "every prime factor of a_1 must be at most 1000")
 
 need(AT == len(DATA), "extra lines at the end")

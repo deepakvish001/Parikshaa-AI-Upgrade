@@ -1,38 +1,38 @@
 ## Problem
 
-**Split the jars into two parts so that the smaller of the two gcds is as large as possible.**
+**For every divisor g of a_1, find the largest gcd the second caravan can have, and add these up.**
 
 ```text
 Input         Output
-4             6
-12 35 18 70
+4             240
+12 63 28 72
 ```
 
-The first jar holds 12, so its ladle is 1, 2, 3, 4, 6 or 12. With 12 the jars 35, 18 and 70 are forced away, gcd 1. With 6 only 35 and 70 are, gcd 35, and min(6, 35) = 6.
+The divisors of 12 are 1, 2, 3, 4, 6 and 12. Jar 63 is odd and jar 28 has no factor 3. So F is 72 for g = 1, 63 for 2 and 4, 28 for 3, and gcd(63, 28) = 7 for 6 and 12. The sum is 240.
 
 ## Understand The Problem
 
-- The largest right ladle of a caravan is the gcd of its jars.
-- If one ladle g divides all jars, any split gives at least g.
-- Values go up to 10^12.
+- The best ladle of a caravan is the gcd of its jars.
+- The jars that g does not divide are forced to the second caravan. Any other jar there can only lower the gcd.
+- a_1 can have 103680 divisors, and the sum can pass 64 bits.
 
-> **Note:** The two caravans are alike, so jar 1 can be put in the first one.
+> **Note:** If g divides all jars, nothing is forced, but the second caravan still needs one jar.
 
 ## Coming Up With The Solution
 
 ### Example 1: part of a power
 
-Jars 16, 4, 27, 81. For g = 4 the jars 27 and 81 lack the factors of 2, and their gcd is 27, so we get 4. For g = 8 also jar 4 is forced away, and the gcd drops to 1.
+Jars 9, 3, 6, 54, 10. For g = 3 only jar 10 is forced, so F = 10. For g = 9 jars 3 and 6 are forced too, so F = 1. For g = 1 the fullest jar goes alone, F = 54. The sum is 65.
 
-**Why this example?** The full power 16 is a bad choice here, so all exponents matter.
+**Why this example?** Jars 3 and 6 have the prime 3, but not often enough for g = 9.
 
 ### Brute force
 
-There are 2^(n-1) splits. Trying only the divisors of jar 1 and reading all jars for each is still 6720 · 60000 steps.
+There are 2^(n-1) splits. Reading the jars for each g is still 103680 · 40000 steps. Grouping them by their gcd with a_1 does not help: there can be 40000 groups.
 
 ### Optimal
 
-Fix g, a divisor of a_1. Jars that g does not divide must go away. The others may stay, because they only help. For g = p^t · q^u · ... a jar is forced away if it has fewer than t factors p, or fewer than u factors q, and so on. The gcd of a union is the gcd of the gcds. So for each prime p of a_1 sort the jars by their number of factors p and take running gcds. Build the divisors prime by prime and merge.
+A jar is forced by g = p^t · q^u · ... if it has fewer than t factors p, or fewer than u factors q, and so on. The gcd of a union is the gcd of the gcds. So for each prime p of a_1 put the jars into boxes by their number of factors p and take running gcds. Then build the divisors prime by prime, with one gcd for each.
 
 ## Writing The Solution
 
@@ -44,8 +44,8 @@ Read the input, call `bestLadles`, and print what it returns.
 
 [[visual:two-ladles-for-the-oil-jars-run]]
 
-The time complexity is O(sqrt(a_1) + n · w · log + D · w · log), w primes and D divisors of a_1 and the extra space is O(n + D).
+The time complexity is O(n · w · log a + D · log a), w primes and D divisors of a_1 and the extra space is O(n + D).
 
-Common mistake: forgetting the case in which no jar is forced away. Then the gcd of all jars is the answer of this case.
+Common mistake: counting jar 1 as well when g divides everything. The right value is the maximum of a_2 to a_n.
 
-**When one choice forces the rest, describe the forced set by few ready pieces.**
+**When one choice forces the rest, describe the forced set by a few ready pieces.**

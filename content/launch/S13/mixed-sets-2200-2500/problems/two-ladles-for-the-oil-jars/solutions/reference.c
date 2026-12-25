@@ -11,36 +11,25 @@ static long long common(long long a, long long b) {
     return a;
 }
 
-static long long part[7000], other[7000];
+/* one entry for each divisor g built so far: the gcd of the jars that g does not divide, 0 when there are none */
+static long long forced[110000];
 
 long long best_ladles(int n, const long long* a) {
-    long long prime[20], x = a[0], best = 0;
-    int power_of[20], count = 0;
-    for (long long p = 2; p * p <= x; p++) {
+    const long long MOD = 998244353;
+    long long x = a[0], biggest = 0, sum = 0;
+    int total = 1;
+    forced[0] = 0;
+    for (long long p = 2; p <= 1000; p++) {
         int e = 0;
         while (x % p == 0) {
             x /= p;
             e++;
         }
-        if (e > 0) {
-            prime[count] = p;
-            power_of[count++] = e;
-        }
-    }
-    if (x > 1) {
-        prime[count] = x;
-        power_of[count++] = 1;
-    }
-    for (int i = 0; i < n; i++) best = common(best, a[i]);
-    int total = 1;
-    part[0] = 1; /* the ladle g */
-    other[0] = 0; /* gcd of the jars that g does not divide, 0 when there are none */
-    for (int f = 0; f < count; f++) {
-        long long p = prime[f], low[50] = {0};
-        int e = power_of[f];
-        for (int i = 0; i < n; i++) {
-            int t = 0;
+        if (e == 0) continue;
+        long long low[64] = {0}; /* low[t]: gcd of the jars with exactly t factors p; low[e]: with e or more */
+        for (int i = 1; i < n; i++) {
             long long rest = a[i];
+            int t = 0;
             while (t < e && rest % p == 0) {
                 rest /= p;
                 t++;
@@ -48,21 +37,16 @@ long long best_ladles(int n, const long long* a) {
             low[t] = common(low[t], a[i]);
         }
         int old = total;
-        long long power = 1, away = 0;
+        long long away = 0;
         for (int t = 0; t < e; t++) {
-            power *= p;
             away = common(away, low[t]);
-            for (int i = 0; i < old; i++) {
-                part[total] = part[i] * power;
-                other[total++] = common(other[i], away);
-            }
+            for (int i = 0; i < old; i++) forced[total++] = common(forced[i], away);
         }
     }
-    for (int i = 0; i < total; i++) {
-        long long small = part[i] < other[i] ? part[i] : other[i];
-        if (small > best) best = small;
-    }
-    return best;
+    for (int i = 1; i < n; i++)
+        if (a[i] > biggest) biggest = a[i];
+    for (int i = 0; i < total; i++) sum = (sum + (forced[i] > 0 ? forced[i] : biggest)) % MOD;
+    return sum;
 }
 
 int main(void) {

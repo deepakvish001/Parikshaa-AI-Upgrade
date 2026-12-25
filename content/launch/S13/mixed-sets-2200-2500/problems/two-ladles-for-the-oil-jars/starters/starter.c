@@ -4,7 +4,7 @@
 
 long long best_ladles(int n, const long long* a) {
     /* TODO: your code here */
-    return 1;
+    return 0;
 }
 
 int main(void) {

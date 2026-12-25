@@ -1,44 +1,36 @@
 import sys
 from math import gcd
 
+MOD = 998244353
+
 
 def best_ladles(n, a):
-    primes = []
-    x, p = a[0], 2
-    while p * p <= x:
-        if x % p == 0:
-            e = 0
-            while x % p == 0:
-                x //= p
-                e += 1
-            primes.append((p, e))
-        p += 1
-    if x > 1:
-        primes.append((x, 1))
-    best = 0
-    for y in a:
-        best = gcd(best, y)
-    # (g, gcd of the jars that g does not divide; 0 when there are none)
-    choices = [(1, 0)]
-    for p, e in primes:
-        low = [0] * (e + 1)  # low[t]: gcd of the jars with exactly t factors p, t < e
-        for y in a:
+    x = a[0]
+    # one entry for each divisor g built so far: the gcd of the jars that g does not divide, 0 when there are none
+    forced = [0]
+    for p in range(2, 1001):
+        e = 0
+        while x % p == 0:
+            x //= p
+            e += 1
+        if e == 0:
+            continue
+        low = [0] * (e + 1)  # low[t]: gcd of the jars with exactly t factors p; low[e]: with e or more
+        for i in range(1, n):
+            y = a[i]
             t, rest = 0, y
             while t < e and rest % p == 0:
                 rest //= p
                 t += 1
             low[t] = gcd(low[t], y)  # viz: jar
-        power, away = 1, 0
-        options = [(1, 0)]
+        away = 0
+        lacking = [0]  # lacking[t]: gcd of the jars with fewer than t factors p
         for t in range(e):
-            power *= p
             away = gcd(away, low[t])
-            options.append((power, away))
-        choices = [(g * q, gcd(h, k)) for g, h in choices for q, k in options]
-    for g, h in choices:
-        if h:
-            best = max(best, min(g, h))
-    return best
+            lacking.append(away)
+        forced = [gcd(h, k) for k in lacking for h in forced]
+    biggest = max(a[1:])
+    return sum(h if h else biggest for h in forced) % MOD
 
 
 def main():

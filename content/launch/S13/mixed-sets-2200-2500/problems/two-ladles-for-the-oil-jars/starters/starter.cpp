@@ -3,7 +3,7 @@ using namespace std;
 
 long long bestLadles(int n, const vector<long long>& a) {
     // TODO: your code here
-    return 1;
+    return 0;
 }
 
 int main() {

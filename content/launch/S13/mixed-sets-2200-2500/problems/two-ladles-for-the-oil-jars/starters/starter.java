@@ -5,7 +5,7 @@ public class Main {
 
     static long bestLadles(int n, long[] a) {
         // TODO: your code here
-        return 1;
+        return 0;
     }
 
     public static void main(String[] args) throws IOException {

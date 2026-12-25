@@ -1,49 +1,49 @@
-const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+const words = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
 
+// a is an array of BigInt; return a BigInt or a number
 function bestLadles(n, a) {
+  const MOD = 998244353n;
   const common = (x, y) => {
-    while (y !== 0) {
+    while (y !== 0n) {
       const t = x % y;
       x = y;
       y = t;
     }
     return x;
   };
-  const primes = [];
   let x = a[0];
-  for (let p = 2; p * p <= x; p++) {
+  // one entry for each divisor g built so far: the gcd of the jars that g does not divide, 0 when there are none
+  const forced = [0n];
+  for (let p = 2n; p <= 1000n; p++) {
     let e = 0;
-    while (x % p === 0) {
+    while (x % p === 0n) {
       x /= p;
       e++;
     }
-    if (e > 0) primes.push([p, e]);
-  }
-  if (x > 1) primes.push([x, 1]);
-  let best = 0;
-  for (const y of a) best = common(best, y);
-  // [g, gcd of the jars that g does not divide; 0 when there are none]
-  const choices = [[1, 0]];
-  for (const [p, e] of primes) {
-    const low = new Array(e + 1).fill(0);
-    for (const y of a) {
-      let t = 0, rest = y;
-      while (t < e && rest % p === 0) {
+    if (e === 0) continue;
+    const low = new Array(e + 1).fill(0n); // low[t]: gcd of the jars with exactly t factors p; low[e]: with e or more
+    for (let i = 1; i < n; i++) {
+      let t = 0, rest = a[i];
+      while (t < e && rest % p === 0n) {
         rest /= p;
         t++;
       }
-      low[t] = common(low[t], y);
+      low[t] = common(low[t], a[i]);
     }
-    const old = choices.length;
-    let power = 1, away = 0;
+    const old = forced.length;
+    let away = 0n;
     for (let t = 0; t < e; t++) {
-      power *= p;
       away = common(away, low[t]);
-      for (let i = 0; i < old; i++) choices.push([choices[i][0] * power, common(choices[i][1], away)]);
+      for (let i = 0; i < old; i++) forced.push(common(forced[i], away));
     }
   }
-  for (const [g, h] of choices) if (h > 0) best = Math.max(best, Math.min(g, h));
-  return best;
+  let biggest = 0n;
+  for (let i = 1; i < n; i++) if (a[i] > biggest) biggest = a[i];
+  let sum = 0n;
+  for (const h of forced) sum += h > 0n ? h : biggest;
+  return sum % MOD;
 }
 
-console.log(String(bestLadles(data[0], data.slice(1, data[0] + 1))));
+const n = Number(words[0]);
+const a = words.slice(1, n + 1).map((w) => BigInt(w));
+console.log(String(bestLadles(n, a)));
