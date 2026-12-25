@@ -1,0 +1,612 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "quote-blocks-under-depth-limit",
+  "version": 1,
+  "title": "Quote blocks on a small screen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "strings",
+      "stack"
+    ],
+    "patterns": [
+      "bracket-depth",
+      "greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a college chat app with our own tests; bracket matching is a classic idea, changed here by a limit on the nesting depth.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has the message `s` of length `n`, made of `(`, `)` and lowercase letters, without spaces.",
+  "output_format": "Print one integer: the fewest deletions.",
+  "constraints": "- `1 ≤ n ≤ 2·10^5`\n- `0 ≤ k ≤ 2·10^5`\n- `s` has only `(`, `)` and `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the message can already be shown, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-limit.py"
+      },
+      "expect": "WA",
+      "why": "Solves only the usual matching question and forgets that at most k blocks may be open."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-deep-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Matches the brackets first and then deletes every pair that sits deeper than k, which throws away pairs that could be re-matched."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-open-blocks.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the brackets dropped during the pass but not the openings that are still open at the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-over-depth.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps a table over every possible depth, which is billions of steps when k and n are both large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 1\n(()())\n",
+          "expected": "2\n",
+          "explanation": "Delete the second and the last character. What stays is `()()`, which never has more than 1 block open."
+        },
+        {
+          "input": "8 2\n)a((b(c)\n",
+          "expected": "3\n",
+          "explanation": "The first `)` has no opening. One `(` would be a third level, and one `(` never gets a closing. So 3 deletions."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "1 1\n)\n",
+          "note": "one closing bracket"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n()\n",
+          "note": "a good pair but the limit is zero"
+        },
+        {
+          "input": "2 1\n()\n",
+          "note": "a good pair with limit one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n)(\n",
+          "note": "wrong order of a pair"
+        },
+        {
+          "input": "5 2\n(((((\n",
+          "note": "only openings"
+        },
+        {
+          "input": "10 1\n(()()()())\n",
+          "note": "deep nesting where re-matching helps"
+        },
+        {
+          "input": "10 2\n((((()))))\n",
+          "note": "fully nested, limit two"
+        },
+        {
+          "input": "9 0\na(b)c(d)e\n",
+          "note": "letters and zero limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n)))(((\n",
+          "note": "every character must be deleted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          8,
+          "brackets"
+        ],
+        [
+          3,
+          10,
+          "openheavy"
+        ],
+        [
+          4,
+          10,
+          "closeheavy"
+        ],
+        [
+          5,
+          6,
+          "letters"
+        ],
+        [
+          6,
+          10,
+          "nested"
+        ],
+        [
+          7,
+          20,
+          "comb"
+        ],
+        [
+          8,
+          12,
+          "zero"
+        ],
+        [
+          9,
+          12,
+          "big"
+        ],
+        [
+          10,
+          14,
+          "random"
+        ],
+        [
+          11,
+          14,
+          "brackets"
+        ],
+        [
+          12,
+          14,
+          "openheavy"
+        ],
+        [
+          13,
+          9,
+          "closeheavy"
+        ],
+        [
+          14,
+          12,
+          "nested"
+        ],
+        [
+          15,
+          30,
+          "comb"
+        ],
+        [
+          16,
+          7,
+          "random"
+        ],
+        [
+          17,
+          11,
+          "big"
+        ],
+        [
+          18,
+          13,
+          "brackets"
+        ],
+        [
+          19,
+          15,
+          "random"
+        ],
+        [
+          20,
+          2,
+          "brackets"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200000,
+          "random"
+        ],
+        [
+          22,
+          200000,
+          "brackets"
+        ],
+        [
+          23,
+          199999,
+          "openheavy"
+        ],
+        [
+          24,
+          200000,
+          "closeheavy"
+        ],
+        [
+          25,
+          200000,
+          "comb"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200000,
+          "nested"
+        ],
+        [
+          32,
+          200000,
+          "big"
+        ],
+        [
+          33,
+          199998,
+          "nested"
+        ],
+        [
+          34,
+          200000,
+          "zero"
+        ],
+        [
+          35,
+          200000,
+          "letters"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Letters never cause trouble. Only the brackets matter.",
+    "Read from left to right and keep the number of blocks that are open and kept. When is a `(` or a `)` useless?",
+    "Drop a `)` when nothing is open and a `(` when `k` blocks are open. At the end, drop the blocks still open."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · min(n, k))",
+      "space": "O(min(n, k))",
+      "summary": "For every possible number of open blocks, remember the fewest deletions so far, trying both keep and delete for each bracket."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "One pass with a counter: delete a bracket only when it cannot be used, and at the end delete the openings that never closed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "quote-blocks-under-depth-limit-run",
+      "kind": "dry-run",
+      "alt": "The first sample with limit 1. The second opening is dropped, the pair is closed early, a new pair follows and the last closing is dropped. The answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "c",
+          "open_blocks",
+          "removed",
+          "k"
+        ],
+        "steps": {
+          "look": {
+            "caption": "Read `{c}`. Before it: {open_blocks} block open, {removed} deleted. The limit is {k}.",
+            "focus": {
+              "layer": "list(s)",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only two characters had to go."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the message",
+            "value": "list(s)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "c",
+              "open_blocks",
+              "removed"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Brackets may be open at most k deep. How do you delete as few characters as possible?",
+    "back": "One pass with a counter: drop `)` when it is 0, drop `(` when it is k, and at the end drop what is still open."
+  },
+  "related": [
+    "cyber-cafe-undo-redo",
+    "distinct-count-sweets-box",
+    "lab-terminal-cd-back",
+    "fewest-hops-to-shore"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti screen par quote blocks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me length `n` ka message `s` hai, jisme `(`, `)` aur lowercase letters hain, bina space ke.",
+      "output_format": "Ek integer print karo: kam se kam deletions.",
+      "constraints": "- `1 ≤ n ≤ 2·10^5`\n- `0 ≤ k ≤ 2·10^5`\n- `s` has only `(`, `)` and `a` to `z`",
+      "statement_rules": {
+        "output_when_empty": "Agar message pehle se dikh sakta hai, to 0 print karo."
+      },
+      "hints": [
+        "Letters se koi dikkat nahi hoti. Sirf brackets matter karte hain.",
+        "Left se right padho aur rakhe hue khule blocks ki ginti rakho. `(` ya `)` kab bekaar hai?",
+        "Jab kuch khula na ho to `)` chhodo, aur jab `k` blocks khule hon to `(` chhodo. Aakhir me jo khule bache unhe bhi hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khule blocks ki har ginti ke liye ab tak ke kam se kam deletions yaad rakho, har bracket ko rakh kar aur hata kar dono try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek counter ke saath ek pass: bracket tabhi hatao jab wo use ho hi nahi sakta, aur aakhir me jo opening band nahi hui unhe hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra aur aakhri character hatao. Bachta hai `()()`, jisme kabhi 1 se zyada block khula nahi hota."
+            },
+            {
+              "explanation": "Pehle `)` ki koi opening nahi. Ek `(` teesra level banata, aur ek `(` ko closing nahi milti. To 3 deletions."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "quote-blocks-under-depth-limit-run",
+          "alt": "Pehla sample, limit 1. Doosri opening hatti hai, pehla pair jaldi band hota hai, ek naya pair banta hai aur aakhri closing hatti hai. Jawab 2 hai.",
+          "data": {
+            "steps": {
+              "look": {
+                "caption": "`{c}` padha. Isse pehle: {open_blocks} block khula, {removed} delete hue. Limit {k} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf do characters hataane pade."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Brackets ek saath zyada se zyada k khule ho sakte hain. Kam se kam characters kaise hataoge?",
+        "back": "Counter ke saath ek pass: counter 0 ho to `)` chhodo, k ho to `(` chhodo, aur aakhir me jo khula bacha use hatao."
+      }
+    }
+  }
+}
