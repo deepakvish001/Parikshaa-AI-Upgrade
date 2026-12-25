@@ -3,12 +3,12 @@
 **Jab har wing ko apne kamre chahiye, tab kamre aur khaali bed gino.**
 
 ```text
-Input     Output
-4 4       6 6
-9 8 1 0
+Input       Output
+4 10        7 5
+9 19 29 8
 ```
 
-9 students wali wing ko 4 wale 3 kamre, 8 wali ko 2, 1 wali ko 1 aur khaali wing ko koi nahi chahiye. Kul 6 kamre aur 18 students ke liye 24 bed.
+10 wale kamron me 9, 19, 29 aur 8 students wali wings ko 1, 2, 3 aur 1 kamre chahiye. Kul 7 kamre aur 65 students ke liye 70 bed.
 
 ## Samasya samjho
 

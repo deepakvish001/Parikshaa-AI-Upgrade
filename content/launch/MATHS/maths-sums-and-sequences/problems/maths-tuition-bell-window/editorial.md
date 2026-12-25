@@ -5,10 +5,10 @@
 ```text
 Input     Output
 10 15 4   0
-0 9       3
-10 40     2
+0 9       2
+11 40     2
 26 69     1
-70 70
+69 70
 ```
 
 The bell rings at 10, 25, 40, 55, 70. The period 26 to 69 holds only 40 and 55, so its answer is 2.
