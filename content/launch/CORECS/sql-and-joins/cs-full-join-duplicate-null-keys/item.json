@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-full-join-duplicate-null-keys",
+  "version": 1,
+  "title": "Full outer join with repeated and NULL keys",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "full-outer-join",
+      "null-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "| p.k |\n|---|\n| 1 |\n| 1 |\n| 2 |\n| NULL |\n\n| r.k |\n|---|\n| 1 |\n| 1 |\n| 3 |\n| NULL |\n\n```sql\nSELECT * FROM p FULL OUTER JOIN r ON p.k = r.k;\n```\n\nIn PostgreSQL, how many rows does this return? (MySQL has no FULL OUTER JOIN.)",
+  "options": [
+    "7",
+    "8",
+    "6",
+    "4"
+  ],
+  "correct": 1,
+  "explanation": "A full outer join returns every matching pair, plus each unmatched row from **both** sides padded with NULL.\n\n1. Matches: two 1s in `p` × two 1s in `r` = 4 rows.\n2. Unmatched in `p`: the 2 and the NULL = 2 rows.\n3. Unmatched in `r`: the 3 and the NULL = 2 rows.\n\nTotal: **8**.\n\n`NULL = NULL` is unknown, not true, so the two NULL keys stay separate rows. \"7\" merges them into one matched pair. \"6\" forgets that each 1 on the left joins **both** 1s on the right. \"4\" is the inner join, which keeps no unmatched row.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "matched the two NULL keys with each other"
+    },
+    {
+      "option": 2,
+      "mistake": "paired each repeated 1 only once instead of with every partner"
+    },
+    {
+      "option": 3,
+      "mistake": "counted only the matched pairs, as an inner join would"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.executescript('''CREATE TABLE p(k INT); CREATE TABLE r(k INT);\nINSERT INTO p VALUES (1),(1),(2),(NULL);\nINSERT INTO r VALUES (1),(1),(3),(NULL);''')\nn = len(db.execute('SELECT * FROM p FULL OUTER JOIN r ON p.k = r.k').fetchall())\nprint(json.dumps({\"answer\": str(n)}))\n",
+  "revision_card": {
+    "front": "Full outer join row count?",
+    "back": "Matching pairs + unmatched left rows + unmatched right rows; NULL keys are always unmatched."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Repeat aur NULL keys wala full join",
+      "stem": "| p.k |\n|---|\n| 1 |\n| 1 |\n| 2 |\n| NULL |\n\n| r.k |\n|---|\n| 1 |\n| 1 |\n| 3 |\n| NULL |\n\n```sql\nSELECT * FROM p FULL OUTER JOIN r ON p.k = r.k;\n```\n\nPostgreSQL me ye kitni rows lautata hai? (MySQL me FULL OUTER JOIN nahi hota.)",
+      "options": [
+        "7",
+        "8",
+        "6",
+        "4"
+      ],
+      "explanation": "Full outer join har matching pair deta hai, aur **dono** taraf ki har bina match wali row NULL ke saath.\n\n1. Match: `p` ke do 1 × `r` ke do 1 = 4 rows.\n2. `p` me bina match: 2 aur NULL = 2 rows.\n3. `r` me bina match: 3 aur NULL = 2 rows.\n\nKul: **8**.\n\n`NULL = NULL` unknown hai, true nahi, isliye dono NULL keys alag rows rehti hain. \"7\" unhe ek matched pair bana deta hai. \"6\" bhoolta hai ki left ka har 1 right ke **dono** 1 se judta hai. \"4\" inner join hai, jo bina match wali koi row nahi rakhta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dono NULL keys ko aapas me match kar diya"
+        },
+        {
+          "option": 2,
+          "mistake": "har repeat hue 1 ko har saathi ke bajay sirf ek baar joda"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf match hue pairs gine, jaisa inner join karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Full outer join ki rows?",
+        "back": "Matching pairs + bina match left + bina match right; NULL keys kabhi match nahi hoti."
+      }
+    }
+  }
+}

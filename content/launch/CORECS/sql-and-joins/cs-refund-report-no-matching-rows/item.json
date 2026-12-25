@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-refund-report-no-matching-rows",
+  "version": 1,
+  "title": "A refund report that matches nothing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "aggregates",
+      "null",
+      "empty-set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A shop runs this query on its `refunds` table:\n\n| id | amount |\n|---|---|\n| 1 | 250 |\n| 2 | 500 |\n| 3 | 120 |\n\n```sql\nSELECT COUNT(*), SUM(amount) FROM refunds WHERE amount > 500;\n```\n\nWhat is returned?",
+  "options": [
+    "One row: 0 and 0",
+    "One row: NULL and NULL",
+    "No rows at all",
+    "One row: 0 and NULL"
+  ],
+  "correct": 3,
+  "explanation": "No amount is greater than 500 (500 itself is not), so the input to the aggregates is empty.\n\nA query with aggregates and **no** `GROUP BY` treats the whole input as one group, so it still returns exactly one row:\n\n1. `COUNT(*)` of nothing is **0**.\n2. `SUM` of nothing is **NULL**, because there is no value to add. `AVG`, `MIN` and `MAX` also give NULL.\n\nUse `COALESCE(SUM(amount), 0)` when a report must show 0. \"No rows at all\" is what happens if you add `GROUP BY id`: with no input rows there are no groups.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought SUM of nothing is 0, as COUNT is"
+    },
+    {
+      "option": 1,
+      "mistake": "thought every aggregate of an empty set is NULL"
+    },
+    {
+      "option": 2,
+      "mistake": "carried over what a GROUP BY query does on empty input"
+    }
+  ],
+  "time_target_sec": 70,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE refunds(id INT, amount INT)\")\ndb.executemany(\"INSERT INTO refunds VALUES (?,?)\", [(1, 250), (2, 500), (3, 120)])\ngot = db.execute(\"SELECT COUNT(*), SUM(amount) FROM refunds WHERE amount > 500;\").fetchall()\nshow = lambda v: \"NULL\" if v is None else v\nanswer = f\"One row: {show(got[0][0])} and {show(got[0][1])}\" if len(got) == 1 else \"No rows at all\"\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "COUNT and SUM over zero rows, no GROUP BY?",
+    "back": "One row: COUNT is 0, SUM is NULL."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Refund report jisme kuch match nahi",
+      "stem": "Ek dukaan apni `refunds` table par yeh query chalati hai:\n\n| id | amount |\n|---|---|\n| 1 | 250 |\n| 2 | 500 |\n| 3 | 120 |\n\n```sql\nSELECT COUNT(*), SUM(amount) FROM refunds WHERE amount > 500;\n```\n\nKya lautta hai?",
+      "options": [
+        "Ek row: 0 aur 0",
+        "Ek row: NULL aur NULL",
+        "Koi row nahi",
+        "Ek row: 0 aur NULL"
+      ],
+      "explanation": "Koi amount 500 se bada nahi hai (500 khud bhi nahi), isliye aggregates ka input khaali hai.\n\nJis query me aggregate ho aur `GROUP BY` **na** ho, woh poore input ko ek group maanti hai, isliye phir bhi theek ek row lautati hai:\n\n1. Khaali input ka `COUNT(*)` **0** hai.\n2. Khaali input ka `SUM` **NULL** hai, kyunki jodne ko koi value nahi. `AVG`, `MIN` aur `MAX` bhi NULL dete hain.\n\nReport me 0 dikhana ho to `COALESCE(SUM(amount), 0)` likho. \"Koi row nahi\" tab hota hai jab `GROUP BY id` jodo: input rows nahi to group bhi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha COUNT ki tarah khaali SUM bhi 0 hota hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha khaali set ka har aggregate NULL hota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "khaali input par GROUP BY query wala behaviour yahan laga diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Zero rows par COUNT aur SUM, bina GROUP BY?",
+        "back": "Ek row: COUNT 0, SUM NULL."
+      }
+    }
+  }
+}

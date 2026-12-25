@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-quiz-average-with-absentees",
+  "version": 1,
+  "title": "Quiz average with two absentees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "aggregates",
+      "null",
+      "avg"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In `quiz`, a NULL score means the student was absent:\n\n| student | score |\n|---|---|\n| Gita | 80 |\n| Hari | NULL |\n| Isha | 60 |\n| Jai | NULL |\n| Kiran | 70 |\n\nWhat two values does this query return?\n\n```sql\nSELECT AVG(score), SUM(score) / COUNT(*) FROM quiz;\n```",
+  "options": [
+    "42 and 42",
+    "70 and 70",
+    "70 and 42",
+    "NULL and NULL"
+  ],
+  "correct": 2,
+  "explanation": "Aggregates on a column skip NULLs, but `COUNT(*)` counts every row.\n\n1. `SUM(score)` = 80 + 60 + 70 = 210.\n2. `AVG(score)` divides by the 3 scores that exist: 210 / 3 = **70**.\n3. `SUM(score) / COUNT(*)` divides by all 5 rows: 210 / 5 = **42**.\n\n\"42 and 42\" treats absentees as zero inside `AVG`; for that you must write `AVG(COALESCE(score, 0))`. \"70 and 70\" forgets that `COUNT(*)` counts rows, not scores. \"NULL and NULL\" confuses aggregates with row arithmetic: `80 + NULL` is NULL, but `SUM` ignores the NULL rows.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought AVG divides by the number of rows"
+    },
+    {
+      "option": 1,
+      "mistake": "thought COUNT(*) also leaves out the NULL rows"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a NULL in the column makes SUM and AVG NULL"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE quiz(student TEXT, score INT)\")\ndb.executemany(\"INSERT INTO quiz VALUES (?,?)\", [('Gita', 80), ('Hari', None), ('Isha', 60), ('Jai', None), ('Kiran', 70)])\na, b = db.execute(\"SELECT AVG(score), SUM(score) / COUNT(*) FROM quiz;\").fetchone()\nanswer = f\"{a:g} and {b}\"\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "Does AVG(col) divide by all rows?",
+    "back": "No, only by the non-NULL values of col."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do absent students wala quiz average",
+      "stem": "`quiz` me NULL score ka matlab hai student absent tha:\n\n| student | score |\n|---|---|\n| Gita | 80 |\n| Hari | NULL |\n| Isha | 60 |\n| Jai | NULL |\n| Kiran | 70 |\n\nYeh query kaun si do values lautati hai?\n\n```sql\nSELECT AVG(score), SUM(score) / COUNT(*) FROM quiz;\n```",
+      "options": [
+        "42 aur 42",
+        "70 aur 70",
+        "70 aur 42",
+        "NULL aur NULL"
+      ],
+      "explanation": "Column par lagne wale aggregates NULL chhodte hain, par `COUNT(*)` har row ginta hai.\n\n1. `SUM(score)` = 80 + 60 + 70 = 210.\n2. `AVG(score)` maujood 3 scores se bhaag deta hai: 210 / 3 = **70**.\n3. `SUM(score) / COUNT(*)` poori 5 rows se bhaag deta hai: 210 / 5 = **42**.\n\n\"42 aur 42\" `AVG` ke andar absent ko zero maanta hai; uske liye `AVG(COALESCE(score, 0))` likhna padta hai. \"70 aur 70\" bhoolta hai ki `COUNT(*)` rows ginta hai, scores nahi. \"NULL aur NULL\" aggregate ko row ke jod se mila deta hai: `80 + NULL` NULL hai, par `SUM` NULL rows ko chhod deta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha AVG rows ki ginti se bhaag deta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha COUNT(*) bhi NULL wali rows chhodta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha column ka ek NULL SUM aur AVG ko NULL bana deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya AVG(col) saari rows se bhaag deta hai?",
+        "back": "Nahi, sirf col ki non-NULL values se."
+      }
+    }
+  }
+}

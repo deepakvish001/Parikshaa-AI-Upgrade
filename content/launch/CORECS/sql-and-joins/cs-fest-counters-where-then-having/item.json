@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-fest-counters-where-then-having",
+  "version": 1,
+  "title": "Fest counters with two big bills",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "group-by",
+      "having",
+      "where"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Bills from a college fest are in `sales`:\n\n| counter | amount |\n|---|---|\n| Tea | 120 |\n| Tea | 40 |\n| Tea | 150 |\n| Juice | 200 |\n| Juice | 90 |\n| Juice | 80 |\n| Snack | 100 |\n| Snack | 110 |\n| Books | 300 |\n\nWhich counters does this query list?\n\n```sql\nSELECT counter FROM sales\nWHERE amount >= 100\nGROUP BY counter\nHAVING COUNT(*) >= 2\nORDER BY counter;\n```",
+  "options": [
+    "Juice, Snack, Tea",
+    "Tea",
+    "Snack, Tea",
+    "Books, Juice, Snack, Tea"
+  ],
+  "correct": 2,
+  "explanation": "The clauses work in this logical order: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`.\n\n1. `WHERE amount >= 100` removes 40, 90 and 80.\n2. The rows left are: Tea 120, 150; Juice 200; Snack 100, 110; Books 300.\n3. `HAVING COUNT(*) >= 2` keeps groups with two or more of these rows: Tea and Snack.\n\nSo the list is **Snack, Tea**. \"Juice, Snack, Tea\" counts Juice's three bills, but two were removed before grouping. \"Tea\" needs `> 100`, and `>=` keeps the bill of 100. `WHERE` filters rows; `HAVING` filters groups.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "counted the bills of each counter before applying WHERE"
+    },
+    {
+      "option": 1,
+      "mistake": "left out the bill of exactly 100"
+    },
+    {
+      "option": 3,
+      "mistake": "applied WHERE but ignored HAVING"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE sales(counter TEXT, amount INT)\")\ndb.executemany(\"INSERT INTO sales VALUES (?,?)\", [('Tea', 120), ('Tea', 40), ('Tea', 150), ('Juice', 200), ('Juice', 90), ('Juice', 80), ('Snack', 100), ('Snack', 110), ('Books', 300)])\nanswer = \", \".join(r[0] for r in db.execute(\"\"\"SELECT counter FROM sales\nWHERE amount >= 100\nGROUP BY counter\nHAVING COUNT(*) >= 2\nORDER BY counter;\"\"\"))\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "WHERE or HAVING: which runs first?",
+    "back": "WHERE filters rows before grouping; HAVING filters the groups after."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Fest ke do bade bill wale counter",
+      "stem": "College fest ke bill `sales` me hain:\n\n| counter | amount |\n|---|---|\n| Tea | 120 |\n| Tea | 40 |\n| Tea | 150 |\n| Juice | 200 |\n| Juice | 90 |\n| Juice | 80 |\n| Snack | 100 |\n| Snack | 110 |\n| Books | 300 |\n\nYeh query kaun se counter dikhati hai?\n\n```sql\nSELECT counter FROM sales\nWHERE amount >= 100\nGROUP BY counter\nHAVING COUNT(*) >= 2\nORDER BY counter;\n```",
+      "options": [
+        "Juice, Snack, Tea",
+        "Tea",
+        "Snack, Tea",
+        "Books, Juice, Snack, Tea"
+      ],
+      "explanation": "Clauses is logical kram me chalte hain: `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT`, `ORDER BY`.\n\n1. `WHERE amount >= 100` 40, 90 aur 80 ko hata deta hai.\n2. Bachi rows: Tea 120, 150; Juice 200; Snack 100, 110; Books 300.\n3. `HAVING COUNT(*) >= 2` wahi group rakhta hai jinme aisi do ya zyada rows hain: Tea aur Snack.\n\nTo list hai **Snack, Tea**. \"Juice, Snack, Tea\" Juice ke teeno bill ginta hai, par do grouping se pehle hat chuke the. \"Tea\" tab aata jab `> 100` hota; `>=` 100 wale bill ko rakhta hai. `WHERE` rows chhaanta hai, `HAVING` groups.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "WHERE lagane se pehle har counter ke bill gin liye"
+        },
+        {
+          "option": 1,
+          "mistake": "theek 100 wale bill ko chhod diya"
+        },
+        {
+          "option": 3,
+          "mistake": "WHERE lagaya par HAVING ko chhod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "WHERE ya HAVING: pehle kaun?",
+        "back": "WHERE grouping se pehle rows chhaanta hai; HAVING baad me groups."
+      }
+    }
+  }
+}
