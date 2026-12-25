@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-weather-kiosk-first-read",
+  "version": 1,
+  "title": "The kiosk's first read of three reports",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "udp-message-boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A weather sensor sends three UDP datagrams to a kiosk, carrying 120, 80 and 50 bytes of data in that order. All three arrive, in order, and wait in the socket's buffer. The kiosk program then calls `recvfrom` once with a 1,000-byte buffer. How many bytes does this call return?",
+  "options": [
+    "250",
+    "50",
+    "120",
+    "128"
+  ],
+  "correct": 2,
+  "explanation": "UDP keeps **message boundaries**. One receive call takes at most one datagram, even when more are waiting and the buffer has room. The datagrams are taken in the order they are queued, so the first call returns the first one: 120 bytes. The other two need two more calls.\n\n\"250\" is what a TCP receiver could get, because TCP is a byte stream and may join data from several sends in one read; UDP never does. \"50\" is wrong because a new datagram does not overwrite older ones; they queue in the buffer. \"128\" is wrong because an ordinary UDP socket hands the program only the data; the operating system removes the 8-byte header.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "treated UDP like a TCP byte stream and joined the data"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the newest datagram replaces the older ones"
+    },
+    {
+      "option": 3,
+      "mistake": "added the 8-byte UDP header to the returned data"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json, socket\nr = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)\nr.bind((\"127.0.0.1\", 0))\nr.settimeout(5)\ns = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)\nfor n in (120, 80, 50):\n    s.sendto(b\"x\" * n, r.getsockname())\ndata, _ = r.recvfrom(1000)\nprint(json.dumps({\"answer\": str(len(data))}))\nr.close()\ns.close()\n",
+  "revision_card": {
+    "front": "Three UDP datagrams are waiting: how many does one `recvfrom` take?",
+    "back": "Exactly one; UDP keeps message boundaries."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen report me se kiosk ka pehla read",
+      "stem": "Ek weather sensor ek kiosk ko teen UDP datagrams bhejta hai, jinme isi order me 120, 80 aur 50 bytes data hai. Teeno order me pahunchte hain aur socket ke buffer me intezaar karte hain. Phir kiosk program 1,000 byte ke buffer ke saath `recvfrom` ek baar call karta hai. Yeh call kitne bytes lautati hai?",
+      "options": [
+        "250",
+        "50",
+        "120",
+        "128"
+      ],
+      "explanation": "UDP **message boundaries** bachaye rakhta hai. Ek receive call zyada se zyada ek datagram leti hai, chahe aur datagrams ruke hon aur buffer me jagah ho. Datagrams queue ke order me uthaye jaate hain, to pehli call pehla datagram deti hai: 120 bytes. Baaki do ke liye do aur calls chahiye.\n\n\"250\" TCP receiver ko mil sakta tha, kyunki TCP byte stream hai aur kai sends ka data ek read me jod sakta hai; UDP aisa kabhi nahi karta. \"50\" galat hai kyunki naya datagram purane ko mitata nahi; woh buffer me line me lagte hain. \"128\" galat hai kyunki aam UDP socket program ko sirf data deta hai; 8 byte ka header operating system hata deta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "UDP ko TCP ke byte stream jaisa maan kar data jod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki naya datagram purane ko hata deta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "lautaye data me 8 byte ka UDP header jod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Teen UDP datagrams ruke hain: ek `recvfrom` kitne lega?",
+        "back": "Sirf ek; UDP message boundaries bachata hai."
+      }
+    }
+  }
+}
