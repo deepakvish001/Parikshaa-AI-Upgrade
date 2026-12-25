@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-ticket-fares-with-gaps",
+  "version": 1,
+  "title": "Ticket sheet with missing fares",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "pandas",
+      "read-csv",
+      "dtypes"
+    ],
+    "patterns": [
+      "to-numeric",
+      "missing-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of cleaning a number column that has text marks in it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case starts with `n`, then the header line `route,tickets,fare` and `n` rows. Route codes are 3 digits.",
+  "output_format": "For each case `n` lines `route fare amount`, then one line `TOTAL x` with two decimals.",
+  "constraints": "- `1 ≤ t ≤ 150`\n- `1 ≤ n ≤ 30`\n- `0 ≤ tickets ≤ 500`\n- `0.00 ≤ fare ≤ 999.99` when known",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "tickets",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "fare",
+      "type": "float",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no fare is known at all, the total line is TOTAL 0.00."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-for-missing.py"
+      },
+      "expect": "WA",
+      "why": "Fills unknown fares with 0, which turns them into free rides."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-route-as-number.py"
+      },
+      "expect": "WA",
+      "why": "Lets read_csv guess the route column, so 007 becomes 7."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-unknown-rows.py"
+      },
+      "expect": "WA",
+      "why": "Removes the rows with an unknown fare instead of keeping them with NaN."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2\nroute,tickets,fare\n101,10,12.50\n205,4,20.00\n",
+          "expected": "101 12.50 125.00\n205 20.00 80.00\nTOTAL 205.00\n",
+          "explanation": "Both fares are known: 10 × 12.50 = 125.00 and 4 × 20.00 = 80.00."
+        },
+        {
+          "input": "1\n3\nroute,tickets,fare\n007,5,-\n040,3,0.00\n007,2,\n",
+          "expected": "007 NaN NaN\n040 0.00 0.00\n007 NaN NaN\nTOTAL 0.00\n",
+          "explanation": "Two fares are unknown, so their amounts are `NaN`. The ride on `040` is free. Codes keep their zeros."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nroute,tickets,fare\n001,0,?\n",
+          "note": "one row, unknown fare"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nroute,tickets,fare\n999,500,999.99\n",
+          "note": "largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\nroute,tickets,fare\n010,1,-\n011,2,?\n012,3,NA\n013,4,\n014,5,5.00\n",
+          "note": "every kind of missing mark"
+        },
+        {
+          "input": "1\n3\nroute,tickets,fare\n100,1,-\n200,2,-\n300,3,-\n",
+          "note": "every fare is a dash, so the column is pure text"
+        },
+        {
+          "input": "1\n2\nroute,tickets,fare\n100,1,\n200,2,\n",
+          "note": "every fare is empty"
+        },
+        {
+          "input": "1\n3\nroute,tickets,fare\n000,0,10.00\n005,7,0.00\n050,0,-\n",
+          "note": "codes with many zeros and zero tickets"
+        },
+        {
+          "input": "2\n1\nroute,tickets,fare\n300,2,7.25\n2\nroute,tickets,fare\n003,2,?\n300,2,7.25\n",
+          "note": "two cases, clean then dirty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          4,
+          "zeros"
+        ],
+        [
+          3,
+          6,
+          5,
+          "nothing"
+        ],
+        [
+          4,
+          8,
+          4,
+          "onemark"
+        ],
+        [
+          5,
+          8,
+          5,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          30,
+          "plain"
+        ],
+        [
+          22,
+          150,
+          30,
+          "onemark"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Look at the dtype of `fare` when a `-` is in it, and of `route` when nothing is said about it.",
+    "`read_csv` takes a `dtype` for one column; `pd.to_numeric` can turn bad text into `NaN`.",
+    "Read `route` as `str`, convert `fare` with `errors=\"coerce\"`, then multiply the columns."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Split every row by commas and treat the four marks as a missing fare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Read route as text, coerce fare to numbers, and multiply; missing values stay missing."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A number column has marks like `-` in it, and a code column has leading zeros. How do you read it?",
+    "back": "Give the code column `dtype=str`, and pass the number column through `pd.to_numeric(..., errors=\"coerce\")`."
+  },
+  "related": [
+    "pd-shop-bill-fixed-lines",
+    "pd-shop-stock-day-end"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Missing fare wali ticket sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case `n` se shuru hota hai, phir header line `route,tickets,fare` aur `n` rows. Route codes 3 digits ke hain.",
+      "output_format": "Har case ke liye `n` lines `route fare amount`, phir ek line `TOTAL x` do decimals mein.",
+      "constraints": "- `1 ≤ t ≤ 150`\n- `1 ≤ n ≤ 30`\n- `0 ≤ tickets ≤ 500`\n- `0.00 ≤ fare ≤ 999.99` when known",
+      "statement_rules": {
+        "output_when_empty": "Jab koi bhi fare pata na ho, total line TOTAL 0.00 hoti hai."
+      },
+      "hints": [
+        "Dekho ki `-` hone par `fare` ka dtype kya hota hai, aur kuch na bolne par `route` ka.",
+        "`read_csv` ek column ke liye `dtype` leta hai; `pd.to_numeric` kharab text ko `NaN` bana sakta hai.",
+        "`route` ko `str` padho, `fare` ko `errors=\"coerce\"` se convert karo, phir columns ko guna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har row ko comma se todo aur chaaron nishaanon ko missing fare maano."
+        },
+        {
+          "name": "optimal",
+          "summary": "route ko text padho, fare ko number mein coerce karo, aur guna karo; missing values missing rehti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono fare pata hain: 10 × 12.50 = 125.00 aur 4 × 20.00 = 80.00."
+            },
+            {
+              "explanation": "Do fare pata nahi, isliye unke amount `NaN` hain. `040` wala safar muft hai. Codes ke zero bane rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Number column mein `-` jaise nishaan hain aur code column mein leading zeros. Kaise padhoge?",
+        "back": "Code column ko `dtype=str` do, aur number column ko `pd.to_numeric(..., errors=\"coerce\")` se nikaalo."
+      }
+    }
+  }
+}

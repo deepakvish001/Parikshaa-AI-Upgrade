@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-depot-bus-call-list",
+  "version": 1,
+  "title": "The depot call list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "pandas",
+      "dataframe"
+    ],
+    "patterns": [
+      "set-index",
+      "reset-index",
+      "loc"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of looking rows up by a column made into the index.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case starts with `n k`. Then `n` lines `bus route seats`, and one line with the `k` asked bus numbers.",
+  "output_format": "For each case, one line with the column names separated by spaces, then `k` lines `label bus route seats`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n, k ≤ 30`\n- `1 ≤ bus ≤ 999`\n- `10 ≤ seats ≤ 60`\n- `route` is a word of letters and digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "bus",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "seats",
+      "type": "int",
+      "min": 10,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case calls at least one bus."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filter-keeps-file-order.py"
+      },
+      "expect": "WA",
+      "why": "Selects with isin, which keeps the order of the table and never repeats a row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorted-numbers.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the called numbers, so the rows do not follow the order of the call."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-bus-column.py"
+      },
+      "expect": "WA",
+      "why": "reset_index with drop=True throws the bus numbers away instead of making them a column again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n12 Station 40\n7 Market 32\n30 College 52\n30 12\n",
+          "expected": "bus route seats\n0 30 College 52\n1 12 Station 40\n",
+          "explanation": "Bus 30 is called first, so its row comes first with label 0; bus 12 follows with label 1."
+        },
+        {
+          "input": "1\n2 3\n5 Lake 20\n9 Fort 25\n9 5 9\n",
+          "expected": "bus route seats\n0 9 Fort 25\n1 5 Lake 20\n2 9 Fort 25\n",
+          "explanation": "Bus 9 is called twice, so its row is there twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 A 10\n1\n",
+          "note": "one bus, called once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n999 Z9 60\n1 A1 10\n999 1\n",
+          "note": "largest number and seats, smallest number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n4 A 30\n5 B 31\n6 C 32\n5 5 5 5\n",
+          "note": "one bus called many times"
+        },
+        {
+          "input": "1\n3 3\n10 A 30\n20 B 31\n30 C 32\n10 20 30\n",
+          "note": "all in the table order"
+        },
+        {
+          "input": "1\n3 3\n10 A 30\n20 B 31\n30 C 32\n30 20 10\n",
+          "note": "all in reverse order"
+        },
+        {
+          "input": "1\n4 4\n3 A 11\n1 B 12\n4 C 13\n2 D 14\n1 2 3 4\n",
+          "note": "bus numbers that look like row positions"
+        },
+        {
+          "input": "1\n4 1\n8 A 40\n6 B 41\n4 C 42\n2 D 43\n2\n",
+          "note": "only the last row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          4,
+          "repeat"
+        ],
+        [
+          3,
+          6,
+          5,
+          "reverse"
+        ],
+        [
+          4,
+          8,
+          4,
+          "rowlike"
+        ],
+        [
+          5,
+          8,
+          5,
+          "inorder"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          200,
+          30,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "reverse"
+        ],
+        [
+          22,
+          200,
+          30,
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "If the bus number were the row label, picking rows by number would be one step.",
+    "`set_index` makes a column the index and `loc` accepts a list of labels in any order.",
+    "After `loc`, use `reset_index` to turn the index back into the first column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(k)",
+      "summary": "For every called number, walk the table until the row with that number is found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(n + k)",
+      "summary": "Set bus as the index, pick the asked labels with loc, and reset the index."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you fetch rows by an ID column, in a chosen order?",
+    "back": "`df.set_index(\"id\").loc[list_of_ids].reset_index()`: the list sets the order and may repeat."
+  },
+  "related": [
+    "pd-two-matches-total-runs",
+    "pd-shop-bill-fixed-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Depot ki call list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case `n k` se shuru hota hai. Phir `n` lines `bus route seats`, aur ek line mein `k` poochhe gaye bus numbers.",
+      "output_format": "Har case ke liye pehle column names ki ek line (space se alag), phir `k` lines `label bus route seats`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n, k ≤ 30`\n- `1 ≤ bus ≤ 999`\n- `10 ≤ seats ≤ 60`\n- `route` is a word of letters and digits",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek bus boli jaati hai."
+      },
+      "hints": [
+        "Agar bus number hi row label ho, to number se rows uthana ek step ka kaam hai.",
+        "`set_index` column ko index banata hai aur `loc` kisi bhi order mein labels ki list leta hai.",
+        "`loc` ke baad `reset_index` se index ko wapas pehla column banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bole gaye number ke liye table par chalo jab tak us number ki row na mil jaaye."
+        },
+        {
+          "name": "optimal",
+          "summary": "bus ko index banao, loc se poochhe gaye labels uthao, aur index reset karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bus 30 pehle boli gayi, isliye uski row label 0 ke saath pehle aati hai; bus 12 label 1 ke saath."
+            },
+            {
+              "explanation": "Bus 9 do baar boli gayi, isliye uski row do baar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "ID column se rows apne chune order mein kaise laate ho?",
+        "back": "`df.set_index(\"id\").loc[list_of_ids].reset_index()`: order list tay karti hai aur repeat bhi ho sakta hai."
+      }
+    }
+  }
+}
