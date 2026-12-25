@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-sensor-slaac-eui64-address",
+  "version": 1,
+  "title": "The sensor builds its own IPv6 address",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "ip-addressing-and-subnets",
+  "tags": {
+    "topics": [
+      "ip-addressing-and-subnets"
+    ],
+    "patterns": [
+      "slaac-eui64"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A sensor with MAC address `3c:52:82:1a:2b:3c` uses SLAAC with the **modified EUI-64** method. The router advertises the prefix `2001:db8:5:7::/64`. Which global address does the sensor form?",
+  "options": [
+    "2001:db8:5:7:3c52:82ff:fe1a:2b3c",
+    "2001:db8:5:7:3e52:8200:1a:2b3c",
+    "2001:db8:5:7:3e52:82ff:fe1a:2b3c",
+    "2001:db8:5:7:3c52:8200:1a:2b3c"
+  ],
+  "correct": 2,
+  "explanation": "With SLAAC (RFC 4862) the host takes the /64 prefix from the Router Advertisement and makes the 64-bit interface identifier itself. In the modified EUI-64 method (RFC 4291):\n\n1. Split the MAC in half: `3c:52:82` and `1a:2b:3c`.\n2. Put `ff:fe` between the halves.\n3. Flip the universal/local bit, the bit worth 2 in the first byte. `3c` = 00111100 becomes 00111110 = `3e`.\n\nThe identifier is `3e52:82ff:fe1a:2b3c`. The host then runs Duplicate Address Detection before using the address.\n\nKeeping `3c` skips step 3. Zeros in the middle are not how the 48 bits are stretched to 64, and `3c` with zeros misses both steps. Many current devices use random or stable opaque identifiers, to avoid exposing the MAC address.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "inserted ff:fe but did not flip the universal/local bit"
+    },
+    {
+      "option": 1,
+      "mistake": "flipped the bit but padded with zeros instead of ff:fe"
+    },
+    {
+      "option": 3,
+      "mistake": "neither flipped the bit nor inserted ff:fe"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, ipaddress as ip\nm = bytearray.fromhex(\"3c52821a2b3c\")\niid = m[:3] + bytes([0xFF, 0xFE]) + m[3:]\niid[0] ^= 0x02\nnet = ip.IPv6Network(\"2001:db8:5:7::/64\")\nprint(json.dumps({\"answer\": str(net[int.from_bytes(iid, \"big\")])}))\n",
+  "revision_card": {
+    "front": "Modified EUI-64 from a MAC?",
+    "back": "Insert ff:fe in the middle and flip the universal/local bit (value 2 of byte 1)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sensor apna IPv6 address khud banata hai",
+      "stem": "MAC address `3c:52:82:1a:2b:3c` wala ek sensor **modified EUI-64** method ke saath SLAAC use karta hai. Router prefix `2001:db8:5:7::/64` advertise karta hai. Sensor kaunsa global address banata hai?",
+      "options": [
+        "2001:db8:5:7:3c52:82ff:fe1a:2b3c",
+        "2001:db8:5:7:3e52:8200:1a:2b3c",
+        "2001:db8:5:7:3e52:82ff:fe1a:2b3c",
+        "2001:db8:5:7:3c52:8200:1a:2b3c"
+      ],
+      "explanation": "SLAAC (RFC 4862) me host Router Advertisement se /64 prefix leta hai aur 64-bit interface identifier khud banata hai. Modified EUI-64 method (RFC 4291) me:\n\n1. MAC ko aadha karo: `3c:52:82` aur `1a:2b:3c`.\n2. Dono hisson ke beech `ff:fe` dalo.\n3. Universal/local bit palto, pehle byte me 2 value wala bit. `3c` = 00111100 se 00111110 = `3e`.\n\nIdentifier `3e52:82ff:fe1a:2b3c` bana. Phir host address use karne se pehle Duplicate Address Detection chalata hai.\n\n`3c` rakhne par step 3 chhoot gaya. 48 bits ko 64 banane ke liye beech me zero nahi bharte. `3c` ke saath zero wale me dono steps chhoot gaye. Aaj bahut devices MAC na dikhe isliye random ya stable opaque identifier use karte hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ff:fe dala par universal/local bit palta nahi"
+        },
+        {
+          "option": 1,
+          "mistake": "bit palta par ff:fe ki jagah zero bhar diye"
+        },
+        {
+          "option": 3,
+          "mistake": "na bit palta, na ff:fe dala"
+        }
+      ],
+      "revision_card": {
+        "front": "MAC se modified EUI-64?",
+        "back": "Beech me ff:fe dalo aur universal/local bit (byte 1 ki value 2) palto."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-metro-office-one-prefix",
+  "version": 1,
+  "title": "The summary that must reach further",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "ip-addressing-and-subnets",
+  "tags": {
+    "topics": [
+      "ip-addressing-and-subnets"
+    ],
+    "patterns": [
+      "supernetting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A router must advertise **one** prefix that covers all of 172.20.14.0/24, 172.20.15.0/24, 172.20.16.0/24 and 172.20.17.0/24. What is the longest (most specific) prefix that does it?",
+  "options": [
+    "172.20.0.0/19",
+    "172.20.14.0/22",
+    "172.20.0.0/20",
+    "172.20.16.0/20"
+  ],
+  "correct": 0,
+  "explanation": "Four contiguous /24 networks do not always make a /22: the first must be aligned. Compare the third octets in binary:\n\n- 14 = 000**0**1110\n- 15 = 000**0**1111\n- 16 = 000**1**0000\n- 17 = 000**1**0001\n\nOnly the first three bits are common, so the prefix length is 16 + 3 = 19. The block 172.20.0.0/19 runs from third octet 0 to 31. It also covers 28 other /24 networks, so advertising it can draw traffic the router cannot deliver. To be exact, advertise two routes: 172.20.14.0/23 and 172.20.16.0/23.\n\n172.20.14.0/22 is not a valid prefix, since 14 is not a multiple of 4. 172.20.0.0/20 ends at 15, and 172.20.16.0/20 begins at 16; each misses half.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "counted four networks and ignored that a /22 must start at a multiple of 4"
+    },
+    {
+      "option": 2,
+      "mistake": "stopped at a block that ends at third octet 15"
+    },
+    {
+      "option": 3,
+      "mistake": "chose the block holding 16 and 17 but lost 14 and 15"
+    }
+  ],
+  "time_target_sec": 110,
+  "solver": "import json, ipaddress as ip\nnets = [ip.ip_network(f\"172.20.{i}.0/24\") for i in range(14, 18)]\ns = nets[0]\nwhile not all(n.subnet_of(s) for n in nets):\n    s = s.supernet()\nprint(json.dumps({\"answer\": str(s)}))\n",
+  "revision_card": {
+    "front": "One prefix for several networks: how long?",
+    "back": "As long as the leading bits shared by the lowest and highest address."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Summary jise aur door tak jaana padta hai",
+      "stem": "Ek router ko **ek** aisa prefix advertise karna hai jo 172.20.14.0/24, 172.20.15.0/24, 172.20.16.0/24 aur 172.20.17.0/24 sabko cover kare. Aisa sabse lamba (sabse specific) prefix kaunsa hai?",
+      "options": [
+        "172.20.0.0/19",
+        "172.20.14.0/22",
+        "172.20.0.0/20",
+        "172.20.16.0/20"
+      ],
+      "explanation": "Chaar contiguous /24 hamesha /22 nahi banate: pehla aligned hona chahiye. Teesre octet binary me dekho:\n\n- 14 = 000**0**1110\n- 15 = 000**0**1111\n- 16 = 000**1**0000\n- 17 = 000**1**0001\n\nSirf pehle teen bits common hain, to prefix length 16 + 3 = 19. Block 172.20.0.0/19 teesre octet 0 se 31 tak hai. Isme 28 aur /24 networks bhi aate hain, to ise advertise karne se aisa traffic aa sakta hai jo router pahuncha nahi sakta. Exact rakhna ho to do routes do: 172.20.14.0/23 aur 172.20.16.0/23.\n\n172.20.14.0/22 valid prefix nahi, kyunki 14, 4 ka multiple nahi. 172.20.0.0/20, 15 par khatam, aur 172.20.16.0/20, 16 se shuru; dono aadha chhodte hain.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "chaar networks gine aur bhoole ki /22 ko 4 ke multiple se shuru hona hota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "aise block par ruk gaye jo teesre octet 15 par khatam hota hai"
+        },
+        {
+          "option": 3,
+          "mistake": "16 aur 17 wala block chuna par 14 aur 15 chhoot gaye"
+        }
+      ],
+      "revision_card": {
+        "front": "Kai networks ka ek prefix: kitna lamba?",
+        "back": "Jitne shuruaati bits sabse chhote aur sabse bade address me common hain."
+      }
+    }
+  }
+}

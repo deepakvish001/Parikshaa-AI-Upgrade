@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ospf-dijkstra-settle-order",
+  "version": 1,
+  "title": "Order in which Dijkstra settles routers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "routing",
+  "tags": {
+    "topics": [
+      "routing"
+    ],
+    "patterns": [
+      "link-state",
+      "dijkstra"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A link state router A has this map. Every link works both ways with the same cost.\n\n| Link | Cost |\n|---|---|\n| A–B | 6 |\n| A–C | 2 |\n| C–B | 3 |\n| B–D | 1 |\n| C–D | 7 |\n| C–E | 9 |\n| D–E | 2 |\n\nA runs Dijkstra's algorithm. In what order are the other routers moved to the finalised set?",
+  "options": [
+    "C, D, B, E",
+    "C, B, D, E",
+    "B, C, D, E",
+    "C, B, E, D"
+  ],
+  "correct": 1,
+  "explanation": "Dijkstra always finalises the unfinished router with the smallest tentative cost.\n\n1. From A: B = 6, C = 2. Finalise **C** (2).\n2. Via C: B = 5, D = 9, E = 11. Finalise **B** (5).\n3. Via B: D = 6. Finalise **D** (6).\n4. Via D: E = 8. Finalise **E** (8).\n\nSo the order is **C, B, D, E**. \"C, D, B, E\" puts D before B, though B costs 5 and D is never below 6. \"B, C, D, E\" starts with B, whose cost 6 is not the smallest. \"C, B, E, D\" would need E cheaper than D, but E is reached through D.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "followed C's link to D next without comparing B's smaller cost"
+    },
+    {
+      "option": 2,
+      "mistake": "listed the routers in name order"
+    },
+    {
+      "option": 3,
+      "mistake": "finalised E on its link from C without comparing D's lower cost"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nE = [(\"A\",\"B\",6),(\"A\",\"C\",2),(\"C\",\"B\",3),(\"B\",\"D\",1),(\"C\",\"D\",7),(\"C\",\"E\",9),(\"D\",\"E\",2)]\nnodes = \"ABCDE\"\nINF = 10**9\nd = {n: INF for n in nodes}\nd[\"A\"] = 0\nfor _ in nodes:\n    for u, v, w in E:\n        d[v] = min(d[v], d[u] + w)\n        d[u] = min(d[u], d[v] + w)\nrest = [n for n in nodes if n != \"A\"]\nassert len({d[n] for n in rest}) == len(rest)\nprint(json.dumps({\"answer\": \", \".join(sorted(rest, key=d.get))}))\n",
+  "revision_card": {
+    "front": "Which node does Dijkstra finalise next?",
+    "back": "The unfinished node with the smallest tentative cost."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dijkstra routers ko kis kram me settle karta hai",
+      "stem": "Link state router A ke paas ye naksha hai. Har link dono taraf same cost se chalta hai.\n\n| Link | Cost |\n|---|---|\n| A–B | 6 |\n| A–C | 2 |\n| C–B | 3 |\n| B–D | 1 |\n| C–D | 7 |\n| C–E | 9 |\n| D–E | 2 |\n\nA Dijkstra algorithm chalata hai. Baaki routers kis kram me finalised set me jate hain?",
+      "options": [
+        "C, D, B, E",
+        "C, B, D, E",
+        "B, C, D, E",
+        "C, B, E, D"
+      ],
+      "explanation": "Dijkstra hamesha wo router finalise karta hai jiski tentative cost sabse kam ho.\n\n1. A se: B = 6, C = 2. **C** (2) finalise.\n2. C se: B = 5, D = 9, E = 11. **B** (5) finalise.\n3. B se: D = 6. **D** (6) finalise.\n4. D se: E = 8. **E** (8) finalise.\n\nTo kram hai **C, B, D, E**. \"C, D, B, E\" D ko B se pehle rakhta hai, jabki B ki cost 5 hai aur D kabhi 6 se neeche nahi. \"B, C, D, E\" B se shuru karta hai, jiski cost 6 sabse kam nahi thi. \"C, B, E, D\" ke liye E ko D se sasta hona padta, par E to D ke through milta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "B ki chhoti cost compare kiye bina C ke link se seedha D le liya"
+        },
+        {
+          "option": 2,
+          "mistake": "routers ko naam ke kram me likh diya"
+        },
+        {
+          "option": 3,
+          "mistake": "D ki kam cost compare kiye bina C wale link se E finalise kar diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Dijkstra agla node kaunsa finalise karta hai?",
+        "back": "Jo bacha node sabse kam tentative cost wala ho."
+      }
+    }
+  }
+}

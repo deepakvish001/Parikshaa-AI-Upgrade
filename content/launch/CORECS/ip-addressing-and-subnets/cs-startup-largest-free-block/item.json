@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-startup-largest-free-block",
+  "version": 1,
+  "title": "The largest block left in an office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "ip-addressing-and-subnets",
+  "tags": {
+    "topics": [
+      "ip-addressing-and-subnets"
+    ],
+    "patterns": [
+      "free-space"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A startup has 192.168.50.0/24. Already in use: 192.168.50.0/27, 192.168.50.64/26 and 192.168.50.192/28. What is the largest single subnet that can still be allocated without overlapping these?",
+  "options": [
+    "192.168.50.128/25",
+    "192.168.50.32/27",
+    "192.168.50.128/26",
+    "192.168.50.224/27"
+  ],
+  "correct": 2,
+  "explanation": "Write each used block as a range in the last octet:\n- /27 at 0: 0 to 31\n- /26 at 64: 64 to 127\n- /28 at 192: 192 to 207\n\nFree ranges are 32 to 63, 128 to 191 and 208 to 255.\n\nA subnet must have a power-of-two size and start at a multiple of that size.\n- 32 to 63 gives one /27.\n- 128 to 191 gives one /26.\n- 208 to 255 has 48 addresses, but splits into a /28 at 208 and a /27 at 224.\n\nThe largest is **192.168.50.128/26** (64 addresses). 192.168.50.128/25 would run to 255 and cover the used /28. 192.168.50.224/27 is free but holds only 32 addresses. 192.168.50.32/27 is valid but only half as big.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "overlaps 192.168.50.192/28"
+    },
+    {
+      "option": 1,
+      "mistake": "is free, but a bigger block is also free"
+    },
+    {
+      "option": 3,
+      "mistake": "looked only at the free space at the end"
+    }
+  ],
+  "time_target_sec": 160,
+  "solver": "import json, ipaddress\nbase = ipaddress.ip_network(\"192.168.50.0/24\")\nused = [ipaddress.ip_network(x) for x in (\"192.168.50.0/27\",\"192.168.50.64/26\",\"192.168.50.192/28\")]\nfor p in range(24, 31):\n    free = [s for s in base.subnets(new_prefix=p) if not any(s.overlaps(u) for u in used)]\n    if free: break\nassert len(free) == 1\nprint(json.dumps({\"answer\": str(free[0])}))\n",
+  "revision_card": {
+    "front": "Largest free subnet in a block?",
+    "back": "List the free ranges, then fit only aligned power-of-two blocks inside them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Office me bacha sabse bada block",
+      "stem": "Ek startup ke paas 192.168.50.0/24 hai. Pehle se use me: 192.168.50.0/27, 192.168.50.64/26 aur 192.168.50.192/28. Bina overlap ke ab bhi sabse bada ek subnet kaun sa diya ja sakta hai?",
+      "options": [
+        "192.168.50.128/25",
+        "192.168.50.32/27",
+        "192.168.50.128/26",
+        "192.168.50.224/27"
+      ],
+      "explanation": "Har used block ko aakhri octet ki range me likho:\n- 0 par /27: 0 se 31\n- 64 par /26: 64 se 127\n- 192 par /28: 192 se 207\n\nKhaali range hain 32 se 63, 128 se 191 aur 208 se 255.\n\nSubnet ka size power of two ho aur wo us size ke multiple se shuru ho.\n- 32 se 63 me ek /27 banta hai.\n- 128 se 191 me ek /26.\n- 208 se 255 me 48 address hain, par wo 208 par /28 aur 224 par /27 me tootte hain.\n\nSabse bada **192.168.50.128/26** hai (64 address). 192.168.50.128/25, 255 tak jayega aur used /28 ko dhak lega. 192.168.50.224/27 khaali hai par usme sirf 32 address hain. 192.168.50.32/27 valid hai par aadha hi bada.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "yeh 192.168.50.192/28 se overlap karta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "yeh khaali hai, par isse bada block bhi khaali hai"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf aakhir ki khaali jagah dekhi"
+        }
+      ],
+      "revision_card": {
+        "front": "Block me sabse bada khaali subnet?",
+        "back": "Khaali range likho, phir unme sirf aligned power-of-two block fit karo."
+      }
+    }
+  }
+}

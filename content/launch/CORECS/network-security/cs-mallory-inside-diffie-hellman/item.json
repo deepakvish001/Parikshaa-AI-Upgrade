@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-mallory-inside-diffie-hellman",
+  "version": 1,
+  "title": "Mallory in the middle of the exchange",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "network-security",
+  "tags": {
+    "topics": [
+      "network-security"
+    ],
+    "patterns": [
+      "diffie-hellman",
+      "mitm"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Alice and Bob run unauthenticated Diffie-Hellman with p = 23 and g = 5. Alice's secret is 6 and Bob's is 15. Mallory, using secret 3, intercepts both public values and sends each of them g^3 mod p instead. What key does Alice compute?",
+  "options": [
+    "2",
+    "6",
+    "5",
+    "10"
+  ],
+  "correct": 1,
+  "explanation": "Mallory sends 5^3 mod 23 = 125 mod 23 = 10. Alice raises what she received to her own secret: 10^6 mod 23. Here 10^2 mod 23 = 8, and 8^3 = 512 mod 23 = **6**. Mallory gets the same value from Alice's public value, 5^6 mod 23 = 8, since 8^3 mod 23 = 6. With Bob she shares a different key, 5, and can decrypt, read and re-encrypt every message. '2' is the honest key 5^90 mod 23, which nobody computes here. '5' is Bob's key, not Alice's. '10' is only Mallory's public value. The defence is to authenticate the public values, for example with signatures and certificates as TLS does.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "computed the key Alice and Bob would share with no attacker"
+    },
+    {
+      "option": 2,
+      "mistake": "computed the key between Mallory and Bob"
+    },
+    {
+      "option": 3,
+      "mistake": "stopped at the value Mallory sent, without raising it to Alice's secret"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\np, g, a, b, m = 23, 5, 6, 15, 3\ndef power(x, n):\n    r = 1\n    for _ in range(n):\n        r = r * x % p\n    return r\nsent = power(g, m)\nalice = power(sent, a)\nassert alice == power(power(g, a), m)\nassert alice not in (power(power(g, a), b), power(power(g, b), m), sent)\nprint(json.dumps({\"answer\": str(alice)}))\n",
+  "revision_card": {
+    "front": "Why is plain Diffie-Hellman open to MITM?",
+    "back": "Public values are not authenticated, so an attacker makes one key with each side."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Exchange ke beech me Mallory",
+      "stem": "Alice aur Bob p = 23, g = 5 ke saath bina authentication Diffie-Hellman chalate hain. Alice ka secret 6, Bob ka 15 hai. Mallory, secret 3 ke saath, dono public values rok kar dono ko g^3 mod p bhejti hai. Alice kaunsi key banati hai?",
+      "options": [
+        "2",
+        "6",
+        "5",
+        "10"
+      ],
+      "explanation": "Mallory 5^3 mod 23 = 125 mod 23 = 10 bhejti hai. Alice mili value par apne secret ki power leti hai: 10^6 mod 23. Yahan 10^2 mod 23 = 8, aur 8^3 = 512 mod 23 = **6**. Mallory yahi value Alice ki public value 5^6 mod 23 = 8 se nikaalti hai, kyunki 8^3 mod 23 = 6. Bob ke saath uski alag key 5 hai, to wo har message decrypt karke padh aur dobara encrypt kar sakti hai. '2' bina attacker wali key 5^90 mod 23 hai, jo yahan koi nahi banata. '5' Bob ki key hai, Alice ki nahi. '10' sirf Mallory ki public value hai. Bachav: public values ko authenticate karo, jaise TLS signatures aur certificates se karta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "bina attacker wali Alice-Bob ki key nikaali"
+        },
+        {
+          "option": 2,
+          "mistake": "Mallory aur Bob ke beech wali key nikaali"
+        },
+        {
+          "option": 3,
+          "mistake": "Mallory ki bheji value par ruk gaye, Alice ke secret ki power nahi li"
+        }
+      ],
+      "revision_card": {
+        "front": "Sada Diffie-Hellman MITM ke liye khula kyun?",
+        "back": "Public values authenticate nahi hoti, attacker dono taraf alag key bana leta hai."
+      }
+    }
+  }
+}
