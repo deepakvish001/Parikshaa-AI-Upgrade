@@ -1,0 +1,754 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-wait-at-boot-check",
+  "version": 1,
+  "title": "The longest wait at the boot check",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "queues"
+    ],
+    "patterns": [
+      "queue-as-maximum-subarray",
+      "segment-tree",
+      "coordinate-compression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a boot check at a police academy, with our own numbers and tests; a segment tree that keeps the best block of a sequence is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines has two integers `t` and `k`.",
+  "output_format": "Print `q` lines: the longest wait after each change.",
+  "constraints": "- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ t ≤ 10^9`\n- `1 ≤ |k| ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "minute"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000,
+      "note": "cadets added or removed"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the plan has no cadets, the longest wait is 0.",
+    "ties": "Cadets of the same minute may be checked in any order among themselves; the longest wait does not change."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-minutes-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Treats the used minutes as if they were next to each other, so the instructor gets no free minutes between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-end-of-the-queue.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints the queue left at the last used minute instead of the worst wait at any time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-busiest-minute-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the fullest single minute and forgets the queue carried over from earlier minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sums-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in a 32-bit integer, but the cadets of many minutes add up past it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-after-each-change.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over all used minutes again after every change, which is about a billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 3\n4 1\n5 2\n3 -2\n",
+          "expected": "2\n2\n3\n1\n",
+          "explanation": "After the third change six cadets are checked in minutes 3 to 8. The last one arrived in minute 5 and is checked in minute 8, so he waited 3."
+        },
+        {
+          "input": "3\n10 2\n1 4\n10 -2\n",
+          "expected": "1\n3\n3\n",
+          "explanation": "The four cadets of minute 1 are checked by minute 4, long before minute 10. So the two groups do not disturb each other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one cadet"
+        },
+        {
+          "input": "2\n5 1\n5 -1\n",
+          "note": "added and removed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000 1000000000\n1000000000 -1000000000\n",
+          "note": "largest numbers in one minute"
+        },
+        {
+          "input": "2\n1 1000000000\n1000000000 1000000000\n",
+          "note": "first and last minute"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 5\n4 1\n6 1\n",
+          "note": "the queue of an earlier minute carries into a later one"
+        },
+        {
+          "input": "3\n1 10\n100 2\n200 1\n",
+          "note": "the worst wait is early, not at the end"
+        },
+        {
+          "input": "5\n1 1\n2 1\n3 1\n4 1\n5 1\n",
+          "note": "one cadet every minute, nobody waits"
+        },
+        {
+          "input": "4\n1 3\n5 3\n2 1\n3 1\n",
+          "note": "a free minute in the middle is used"
+        },
+        {
+          "input": "4\n7 4\n8 4\n7 -4\n8 -4\n",
+          "note": "removals empty the whole plan"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1000000000\n2 1000000000\n3 1000000000\n4 1000000000\n5 1000000000\n6 1000000000\n",
+          "note": "the answer grows far past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          3,
+          "plus"
+        ],
+        [
+          2,
+          6,
+          6,
+          2,
+          "mixed"
+        ],
+        [
+          3,
+          8,
+          10,
+          3,
+          "mixed"
+        ],
+        [
+          4,
+          8,
+          3,
+          5,
+          "mixed"
+        ],
+        [
+          5,
+          10,
+          30,
+          2,
+          "plus"
+        ],
+        [
+          6,
+          10,
+          12,
+          4,
+          "removals"
+        ],
+        [
+          7,
+          12,
+          8,
+          3,
+          "mixed"
+        ],
+        [
+          8,
+          12,
+          40,
+          6,
+          "mixed"
+        ],
+        [
+          9,
+          14,
+          5,
+          1,
+          "mixed"
+        ],
+        [
+          10,
+          14,
+          25,
+          3,
+          "plus"
+        ],
+        [
+          11,
+          15,
+          15,
+          2,
+          "removals"
+        ],
+        [
+          12,
+          16,
+          30,
+          5,
+          "mixed"
+        ],
+        [
+          13,
+          18,
+          10,
+          4,
+          "mixed"
+        ],
+        [
+          14,
+          20,
+          40,
+          3,
+          "mixed"
+        ],
+        [
+          15,
+          20,
+          6,
+          2,
+          "plus"
+        ],
+        [
+          16,
+          20,
+          100,
+          8,
+          "mixed"
+        ],
+        [
+          17,
+          25,
+          25,
+          2,
+          "mixed"
+        ],
+        [
+          18,
+          25,
+          50,
+          4,
+          "removals"
+        ],
+        [
+          19,
+          30,
+          20,
+          3,
+          "mixed"
+        ],
+        [
+          20,
+          30,
+          60,
+          5,
+          "plus"
+        ],
+        [
+          21,
+          30,
+          8,
+          3,
+          "removals"
+        ],
+        [
+          22,
+          12,
+          200,
+          9,
+          "mixed"
+        ],
+        [
+          23,
+          16,
+          16,
+          1,
+          "plus"
+        ],
+        [
+          24,
+          22,
+          35,
+          7,
+          "mixed"
+        ],
+        [
+          25,
+          28,
+          28,
+          2,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          1000000000,
+          1000000000,
+          "plus"
+        ],
+        [
+          42,
+          40000,
+          1000000000,
+          1000000000,
+          "mixed"
+        ],
+        [
+          43,
+          50000,
+          60000,
+          3,
+          "mixed"
+        ],
+        [
+          44,
+          50000,
+          100000,
+          4,
+          "removals"
+        ],
+        [
+          45,
+          50000,
+          300,
+          1000000,
+          "mixed"
+        ],
+        [
+          46,
+          49999,
+          1000000,
+          50,
+          "mixed"
+        ],
+        [
+          47,
+          50000,
+          50000,
+          2,
+          "plus"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          1,
+          1,
+          "huge"
+        ],
+        [
+          52,
+          45000,
+          1,
+          1,
+          "distinct"
+        ],
+        [
+          53,
+          40000,
+          1,
+          1,
+          "backwards"
+        ],
+        [
+          54,
+          35000,
+          1,
+          1,
+          "one"
+        ],
+        [
+          55,
+          50000,
+          1,
+          20001,
+          "spread"
+        ],
+        [
+          56,
+          50000,
+          1,
+          19999,
+          "spread"
+        ],
+        [
+          57,
+          50000,
+          150000,
+          5,
+          "mixed"
+        ],
+        [
+          58,
+          45000,
+          1000000000,
+          3,
+          "plus"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the queue minute by minute: it gains the arrivals and loses one if it is not empty.",
+    "The queue after a minute is the best value of (arrivals minus minutes) over a stretch ending at that minute.",
+    "So the answer is the largest block sum of (count − 1) over all minutes, or 0. Keep it in a segment tree over the used minutes, with the empty minutes between them as negative numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q² log q)",
+      "space": "O(q)",
+      "summary": "After each change, take the minutes in order and keep the minute in which the last cadet so far gets checked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "The longest wait is the largest block sum of (cadets − 1) over the minutes. Compress the used minutes and keep sum, best start, best end and best block in a segment tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-wait-at-boot-check-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three cadets at minute 3 give a wait of 2. One more at minute 4 keeps it 2. Two at minute 5 make it 3. Removing two at minute 3 drops it to 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "k",
+          "count",
+          "answers",
+          "step",
+          "best",
+          "i"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Change {step + 1} is in: minute {t[step]} changed by {k[step]}. The longest wait is now {best[1]}.",
+            "focus": {
+              "layer": "count",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed one answer after each of the four changes."
+        },
+        "view": [
+          {
+            "id": "count",
+            "layer": "array",
+            "label": "cadets of each used minute",
+            "value": "count"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "step"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One job per minute, jobs arrive at times t. After updates, what is the longest wait?",
+    "back": "The largest block sum of (arrivals − 1) over time, or 0. A segment tree with sum, prefix, suffix and best keeps it; empty stretches are negative."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "retiring-room-nearest-wanted-number-queue",
+    "boss-chain-depths",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Boot check par sabse lamba intezaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me do integers `t` aur `k` hain.",
+      "output_format": "`q` lines print karo: har badlav ke baad sabse lamba intezaar.",
+      "constraints": "- `1 ≤ q ≤ 5·10^4`\n- `1 ≤ t ≤ 10^9`\n- `1 ≤ |k| ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Plan me koi cadet na ho to sabse lamba intezaar 0 hai.",
+        "ties": "Ek hi minute ke cadets aapas me kisi bhi order me check ho sakte hain; sabse lamba intezaar nahi badalta."
+      },
+      "hints": [
+        "Queue ko minute dar minute dekho: usme arrivals judte hain aur khaali na ho to ek nikalta hai.",
+        "Kisi minute ke baad queue us minute par khatam hone wale kisi stretch ke (arrivals minus minutes) ki sabse badi value hai.",
+        "To jawab saare minutes par (count − 1) ka sabse bada block sum hai, ya 0. Use use hue minutes par segment tree me rakho, aur beech ke khaali minutes ko negative numbers maano."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlav ke baad minutes ko kram se lo aur wo minute rakho jisme ab tak ka aakhri cadet check hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse lamba intezaar minutes par (cadets − 1) ka sabse bada block sum hai. Use hue minutes compress karo aur segment tree me sum, best shuruaat, best ant aur best block rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesre badlav ke baad chhe cadets minutes 3 se 8 me check hote hain. Aakhri wala minute 5 me aaya aur minute 8 me check hua, to usne 3 minute intezaar kiya."
+            },
+            {
+              "explanation": "Minute 1 ke chaar cadets minute 4 tak check ho jaate hain, minute 10 se bahut pehle. To dono groups ek doosre par asar nahi daalte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-wait-at-boot-check-run",
+          "alt": "Pehla sample. Minute 3 par teen cadets se intezaar 2 hai. Minute 4 par ek aur aane se 2 hi rehta hai. Minute 5 par do aane se 3. Minute 3 se do hatane par 1.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Badlav {step + 1} lag gaya: minute {t[step]} me {k[step]} ka fark. Sabse lamba intezaar ab {best[1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Chaaron badlavon ke baad ek-ek jawab print hua."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har minute ek kaam, kaam times t par aate hain. Updates ke baad sabse lamba intezaar kya hai?",
+        "back": "Time par (arrivals − 1) ka sabse bada block sum, ya 0. Sum, prefix, suffix aur best wala segment tree ise rakhta hai; khaali hisse negative hain."
+      }
+    }
+  }
+}
