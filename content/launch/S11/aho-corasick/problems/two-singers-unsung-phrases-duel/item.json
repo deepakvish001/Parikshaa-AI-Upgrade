@@ -1,0 +1,778 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-singers-unsung-phrases-duel",
+  "version": 1,
+  "title": "Who has to stop singing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "strings",
+      "trie",
+      "graphs",
+      "game-theory"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "retrograde-analysis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a hostel singing duel, with our own numbers and tests; a word-avoiding game solved backwards on an automaton is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `k`, `m` and `q`. Then `m` lines with one banned phrase each, then `q` lines with one opening each.",
+  "output_format": "Print `q` lines: the result of each opening.",
+  "constraints": "- `1 ≤ k ≤ 6`\n- `1 ≤ m, q ≤ 10^4`\n- all strings use only the first `k` lowercase letters and are not empty\n- the banned phrases add up to at most `5·10^4` letters, the openings to at most `10^5`\n- no opening holds a banned phrase",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "words",
+      "type": "string",
+      "min": 1,
+      "max": 50000,
+      "note": "total length at most 50000"
+    },
+    {
+      "name": "openings",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "total length at most 100000, none holds a banned phrase"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one opening to answer."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sweep-until-nothing-changes.py"
+      },
+      "expect": "TLE",
+      "why": "Sweeps over all states again and again; in a long forced line each sweep settles only one more state."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loser-gives-up-fast.py"
+      },
+      "expect": "WA",
+      "why": "The losing player takes the quickest defeat instead of holding out as long as possible."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-bad-move-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a state lost as soon as one move reaches a winning state, although another move may escape."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-phrase-ends-only-at-own-node.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a banned phrase may be a suffix of the state reached, so those notes look safe."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4 4\naa\naba\nabb\nbbb\nab\nb\nbb\na\n",
+          "expected": "LOSE 1\nWIN 4\nLOSE 3\nWIN 2\n",
+          "explanation": "After `ab`, both `a` and `b` finish a banned phrase: `LOSE 1`. After `a`, singing `b` leaves the other player there: `WIN 2`. After `bb` only `a` is safe, which gives `WIN 2` to the other player: `LOSE 3`."
+        },
+        {
+          "input": "2 2 2\naa\nbb\na\nab\n",
+          "expected": "FOREVER\nFOREVER\n",
+          "explanation": "Each player just sings the other letter from the last one, and the tune never ends."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\naaa\na\n",
+          "note": "one note, it soon fails"
+        },
+        {
+          "input": "1 1 1\naa\na\n",
+          "note": "one note that can never be sung again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2\naaaaaaaa\na\naaaaaaa\n",
+          "note": "one note, many turns left"
+        },
+        {
+          "input": "2 1 1\nbbbbbbbb\na\n",
+          "note": "the phrase never matters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\nca\nbcaab\ncc\nb\nbc\na\n",
+          "note": "a phrase inside a longer one"
+        },
+        {
+          "input": "2 3 2\naaa\nbb\naabab\na\nab\n",
+          "note": "the winner has a slow way and a fast way"
+        },
+        {
+          "input": "3 5 2\nc\naab\nbb\nabab\nbaaa\na\nb\n",
+          "note": "the loser has a short and a long way to lose"
+        },
+        {
+          "input": "2 3 2\naba\nbbab\naa\nb\nbb\n",
+          "note": "the loser chooses between a quick and a slow defeat"
+        },
+        {
+          "input": "3 4 3\ncc\nca\ncb\nbb\na\nc\nab\n",
+          "note": "some openings are endless, some are not"
+        },
+        {
+          "input": "2 2 2\naaa\nbbb\nabababab\nbabbaaba\n",
+          "note": "openings longer than any phrase"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\naaaaaaaaaaaaaaaaaaaa\na\n",
+          "note": "the largest number of turns in a small case"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          2,
+          3,
+          6,
+          "dense"
+        ],
+        [
+          7,
+          2,
+          6,
+          8,
+          "dense"
+        ],
+        [
+          8,
+          2,
+          9,
+          8,
+          "dense"
+        ],
+        [
+          9,
+          3,
+          15,
+          8,
+          "dense"
+        ],
+        [
+          10,
+          3,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          5,
+          3,
+          "line"
+        ],
+        [
+          12,
+          2,
+          9,
+          4,
+          "line"
+        ],
+        [
+          13,
+          3,
+          12,
+          4,
+          "line"
+        ],
+        [
+          14,
+          2,
+          7,
+          5,
+          "two"
+        ],
+        [
+          15,
+          3,
+          9,
+          5,
+          "two"
+        ],
+        [
+          16,
+          2,
+          6,
+          5,
+          "two"
+        ],
+        [
+          17,
+          3,
+          1,
+          4,
+          "cycle"
+        ],
+        [
+          18,
+          3,
+          1,
+          4,
+          "tail"
+        ],
+        [
+          19,
+          4,
+          1,
+          5,
+          "tail"
+        ],
+        [
+          20,
+          6,
+          1,
+          6,
+          "tail"
+        ],
+        [
+          21,
+          5,
+          10,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          6,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          23,
+          2,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          24,
+          2,
+          7,
+          8,
+          "dense"
+        ],
+        [
+          25,
+          3,
+          4,
+          5,
+          "other"
+        ],
+        [
+          26,
+          4,
+          25,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6,
+          5000,
+          10000,
+          "big"
+        ],
+        [
+          32,
+          2,
+          4000,
+          10000,
+          "big"
+        ],
+        [
+          33,
+          3,
+          6000,
+          10000,
+          "big"
+        ],
+        [
+          34,
+          6,
+          10000,
+          10000,
+          "mix"
+        ],
+        [
+          35,
+          2,
+          8000,
+          2000,
+          "big"
+        ],
+        [
+          36,
+          4,
+          10000,
+          5000,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2,
+          49998,
+          5,
+          "line"
+        ],
+        [
+          42,
+          6,
+          49990,
+          100,
+          "line"
+        ],
+        [
+          43,
+          2,
+          30000,
+          10000,
+          "two"
+        ],
+        [
+          44,
+          6,
+          1,
+          10000,
+          "tail"
+        ],
+        [
+          45,
+          6,
+          1,
+          10000,
+          "cycle"
+        ],
+        [
+          46,
+          2,
+          33000,
+          3,
+          "two"
+        ],
+        [
+          47,
+          2,
+          6000,
+          10000,
+          "big"
+        ],
+        [
+          48,
+          3,
+          33000,
+          1000,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two tunes with very different beginnings can have the same future. What part of the tune decides it?",
+    "The matcher state. That makes a finite game on a graph with cycles, so search from the positions whose result is already known.",
+    "Start from states with no safe note (LOSE 1) and go backwards: a state with a move to a LOSE state wins; a state whose safe moves all lead to WIN states loses. What is never reached is FOREVER."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S² · k), S is the number of states",
+      "space": "O(S · k)",
+      "summary": "Collect the allowed endings, then for d = 1, 2, 3, ... mark every ending that wins or loses in exactly d notes until a whole round marks nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · L + Q), L and Q are the total lengths of the phrases and openings",
+      "space": "O(k · L)",
+      "summary": "Run the game on automaton states and solve it backwards from the states that have no safe note."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-singers-unsung-phrases-due-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The state with no safe note is known first, and results spread backwards from it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "left",
+          "turns",
+          "u",
+          "t"
+        ],
+        "steps": {
+          "win": {
+            "caption": "State {u} can move to a losing state, so it wins in {t}.",
+            "focus": {
+              "layer": "turns",
+              "at": "u"
+            }
+          },
+          "lose": {
+            "caption": "Every safe move of state {u} hands the other player a win, so it loses in {t}.",
+            "focus": {
+              "layer": "turns",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "The four openings printed: LOSE 1, WIN 4, LOSE 3 and WIN 2."
+        },
+        "view": [
+          {
+            "id": "turns",
+            "layer": "array",
+            "label": "notes until the end for each state (0 while unknown)",
+            "value": "turns"
+          },
+          {
+            "id": "left",
+            "layer": "array",
+            "label": "safe moves not yet known to be winning for the opponent",
+            "value": "left"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two players add letters; making a banned word loses. Cycles exist. How do you solve it?",
+    "back": "Play on automaton states. BFS backwards from states with no safe move: any move to LOSE means WIN; all moves to WIN means LOSE; the rest is FOREVER."
+  },
+  "related": [
+    "village-name-one-smudged-letter",
+    "kth-call-in-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaana kise rokna padega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `k`, `m` aur `q` hain. Phir `m` lines me ek-ek banned phrase, phir `q` lines me ek-ek opening.",
+      "output_format": "`q` lines print karo: har opening ka result.",
+      "constraints": "- `1 ≤ k ≤ 6`\n- `1 ≤ m, q ≤ 10^4`\n- saari strings sirf pehle `k` lowercase letters use karti hain aur khaali nahi hain\n- banned phrases milakar zyada se zyada `5·10^4` letters, openings milakar `10^5`\n- kisi opening me banned phrase nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek opening ka jawab hamesha dena hota hai."
+      },
+      "hints": [
+        "Bilkul alag shuruaat wali do tunes ka aage ka khel same ho sakta hai. Tune ka kaun sa hissa ise tay karta hai?",
+        "Matcher state. Isse cycles wale graph par ek finite game banta hai, to un positions se peeche chalo jinka result pata hai.",
+        "Jin states me koi safe note nahi (LOSE 1) unse shuru karke peeche jao: jis state se LOSE state tak move hai wo jeetti hai; jiske saare safe moves WIN states me jaate hain wo haarti hai. Jahan kabhi nahi pahunchte wo FOREVER hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Allowed endings jama karo, phir d = 1, 2, 3, ... ke liye har wo ending mark karo jo theek d notes me jeetti ya haarti hai, jab tak poore round me kuch mark na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Game ko automaton states par chalao aur un states se peeche solve karo jinme koi safe note nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ab` ke baad `a` aur `b` dono se banned phrase banta hai: `LOSE 1`. `a` ke baad `b` gaane se saamne wala wahin phasta hai: `WIN 2`. `bb` ke baad sirf `a` safe hai, jo saamne wale ko `WIN 2` deta hai: `LOSE 3`."
+            },
+            {
+              "explanation": "Har player pichhle letter se alag letter gaata hai, aur tune kabhi khatam nahi hoti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-singers-unsung-phrases-due-run",
+          "alt": "Pehla sample. Bina safe note wali state sabse pehle pata hoti hai, aur results wahan se peeche failte hain.",
+          "data": {
+            "steps": {
+              "win": {
+                "caption": "State {u} ek haarne wali state me ja sakti hai, to wo {t} me jeetti hai."
+              },
+              "lose": {
+                "caption": "State {u} ka har safe move saamne wale ko jeet deta hai, to wo {t} me haarti hai."
+              }
+            },
+            "end": {
+              "caption": "Chaar openings ke jawab: LOSE 1, WIN 4, LOSE 3 aur WIN 2."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do players letters jodte hain; banned word banane wala haarta hai. Cycles hain. Kaise solve karoge?",
+        "back": "Automaton states par khelo. Bina safe move wali states se ulta BFS: kisi LOSE me move ho to WIN; saare moves WIN me hon to LOSE; baaki FOREVER."
+      }
+    }
+  }
+}

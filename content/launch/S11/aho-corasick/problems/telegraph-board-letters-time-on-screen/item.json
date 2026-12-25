@@ -1,0 +1,739 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "telegraph-board-letters-time-on-screen",
+  "version": 1,
+  "title": "What the lobby board kept showing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "strings",
+      "trie",
+      "stack"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "state-stack",
+      "failure-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a telegraph office display board, with our own numbers and tests; matching many words at once with backspaces is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has the `n` keys as one string. Each of the next `m` lines has one word.",
+  "output_format": "Print `m` integers on one line: the total of each word.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ m ≤ 3·10^4`\n- the keys are `a`-`z` and `<`; the words are `a`-`z`\n- the lengths of all words add up to at most `10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "keys",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "lowercase letters and <"
+    },
+    {
+      "name": "words",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "total length at most 100000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A word that is never on the board has total 0; print it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fail-walk-at-every-key.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the failure links at every key; after a backspace the same long walk is paid again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-totals-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the totals in 32 bits, but they reach 5 billion."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-once-per-typing.py"
+      },
+      "expect": "WA",
+      "why": "Counts an occurrence once, when it is typed, and not once for every key it stays on the board."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forget-the-letters-left.py"
+      },
+      "expect": "WA",
+      "why": "Adds a lifetime only when a letter is erased, so the letters still on the board at the end are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-suffix-words.py"
+      },
+      "expect": "WA",
+      "why": "Never passes counts along the failure links, so a word that ends inside a longer one is missed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\nab<ab\nab\na\n",
+          "expected": "2 7\n",
+          "explanation": "The board shows `a`, `ab`, `a`, `aa`, `aab`. The word `ab` is seen after keys 2 and 5. The word `a` is seen 1, 1, 1, 2 and 2 times, 7 in all."
+        },
+        {
+          "input": "6 3\n<xx<<y\nx\nxx\nz\n",
+          "expected": "4 1 0\n",
+          "explanation": "The first key does nothing. Then the board is `x`, `xx`, `x`, empty, `y`. So `x` gets 1+2+1 = 4, `xx` gets 1 and `z` gets 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\na\n",
+          "note": "one letter, one word"
+        },
+        {
+          "input": "1 1\n<\na\n",
+          "note": "only a backspace"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\nabc\nabcd\n",
+          "note": "word longer than the board ever gets"
+        },
+        {
+          "input": "5 1\nab<<a\na\n",
+          "note": "board erased exactly to empty and typed again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n<<<ab<\na\nb\n",
+          "note": "backspaces on an empty board"
+        },
+        {
+          "input": "4 3\naaaa\naa\naa\naa\n",
+          "note": "the same word three times"
+        },
+        {
+          "input": "6 3\nxabcab\nabc\nbc\nc\n",
+          "note": "one word is a suffix of another"
+        },
+        {
+          "input": "9 2\nab<b<b<b<\nab\nb\n",
+          "note": "typed, erased, typed again"
+        },
+        {
+          "input": "7 2\nababaca\nabac\nba\n",
+          "note": "a match that needs the failure link"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\nabcde\nz\nzz\n",
+          "note": "nothing ever matches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          3,
+          "erase"
+        ],
+        [
+          4,
+          12,
+          4,
+          "dup"
+        ],
+        [
+          5,
+          9,
+          3,
+          "nest"
+        ],
+        [
+          6,
+          15,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          15,
+          5,
+          "erase"
+        ],
+        [
+          8,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          6,
+          "dup"
+        ],
+        [
+          10,
+          25,
+          4,
+          "nest"
+        ],
+        [
+          11,
+          25,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          6,
+          "erase"
+        ],
+        [
+          13,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          6,
+          "erase"
+        ],
+        [
+          16,
+          40,
+          5,
+          "nest"
+        ],
+        [
+          17,
+          5,
+          2,
+          "back"
+        ],
+        [
+          18,
+          7,
+          3,
+          "same"
+        ],
+        [
+          19,
+          12,
+          5,
+          "same"
+        ],
+        [
+          20,
+          14,
+          3,
+          "rewalk"
+        ],
+        [
+          21,
+          30,
+          5,
+          "rewalk"
+        ],
+        [
+          22,
+          30,
+          8,
+          "many"
+        ],
+        [
+          23,
+          50,
+          6,
+          "mix"
+        ],
+        [
+          24,
+          50,
+          6,
+          "erase"
+        ],
+        [
+          25,
+          60,
+          7,
+          "dup"
+        ],
+        [
+          26,
+          60,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          100,
+          "big"
+        ],
+        [
+          32,
+          100000,
+          3000,
+          "big"
+        ],
+        [
+          33,
+          100000,
+          20000,
+          "big"
+        ],
+        [
+          34,
+          100000,
+          5000,
+          "erase"
+        ],
+        [
+          35,
+          100000,
+          5000,
+          "dup"
+        ],
+        [
+          36,
+          100000,
+          400,
+          "nest"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          1,
+          "same"
+        ],
+        [
+          42,
+          100000,
+          440,
+          "same"
+        ],
+        [
+          43,
+          100000,
+          1,
+          "rewalk"
+        ],
+        [
+          44,
+          100000,
+          2,
+          "rewalk"
+        ],
+        [
+          45,
+          100000,
+          30000,
+          "many"
+        ],
+        [
+          46,
+          100000,
+          30000,
+          "many"
+        ],
+        [
+          47,
+          100000,
+          20000,
+          "nest"
+        ],
+        [
+          48,
+          100000,
+          10,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens to the letters below the last one when a key is pressed? Nothing. So an occurrence lives as long as its last letter lives.",
+    "Keep a stack with one matching state per letter on the board. A letter's state counts for as many keys as that letter stays.",
+    "Add each letter's lifetime to its state, then pass the sums down the failure links once, from the deepest state up. Each key must be a single table lookup."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m · n)",
+      "space": "O(n + L)",
+      "summary": "After every key, build the board and search it for every word again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + 26 · L), L is the total length of the words",
+      "space": "O(26 · L + n)",
+      "summary": "Run the board as a stack of automaton states, add each letter's lifetime to its state, and push the sums along the failure links from deep states to shallow ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "telegraph-board-letters-time-o-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The stack of states grows with a and b, shrinks once, and grows again. Each state collects the time its letters stay.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "keys",
+          "key",
+          "t",
+          "board",
+          "born",
+          "lived"
+        ],
+        "steps": {
+          "type": {
+            "caption": "Key {t} adds a letter; the new top state is {board[len(board)-1]}.",
+            "focus": {
+              "layer": "board",
+              "at": "len(board)-1"
+            }
+          },
+          "erase": {
+            "caption": "Key {t} erases a letter, so its state gets the number of keys it lived.",
+            "focus": {
+              "layer": "board",
+              "at": "len(board)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: ab was seen 2 times in all and a 7 times."
+        },
+        "view": [
+          {
+            "id": "board",
+            "layer": "array",
+            "label": "state of each letter on the board (first entry is the empty board)",
+            "value": "board"
+          },
+          {
+            "id": "lived",
+            "layer": "array",
+            "label": "keys lived so far, per state",
+            "value": "lived"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "key",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Text is typed with backspaces. How do you count many words on it after every key?",
+    "back": "Keep a stack of automaton states. Each letter adds its lifetime to its state. Then push sums along failure links, deepest first. Use a full go table."
+  },
+  "related": [
+    "office-title-longest-rank-ladder",
+    "village-name-one-smudged-letter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lobby board par kya kitni der dikha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` keys ek string ke roop me hain. Agli `m` lines me ek-ek word hai.",
+      "output_format": "Ek line me `m` integers print karo: har word ka total.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ m ≤ 3·10^4`\n- keys `a`-`z` aur `<` hain; words me `a`-`z`\n- saare words ki length ka jod zyada se zyada `10^5`",
+      "statement_rules": {
+        "output_when_empty": "Jo word kabhi board par nahi aata uska total 0 hai; use bhi print karo."
+      },
+      "hints": [
+        "Key dabne par aakhri letter se pehle wale letters ka kya hota hai? Kuch nahi. To occurrence tab tak zinda hai jab tak uska aakhri letter.",
+        "Board ke har letter ke liye ek matching state ka stack rakho. Us letter ki state utni keys tak ginti hai jitni der wo letter rehta hai.",
+        "Har letter ki umar uski state me jodo, phir sabse gehri state se shuru karke failure links par ek baar jod aage bhejo. Har key sirf ek table lookup honi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har key ke baad board banao aur usme har word dobara dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Board ko automaton states ke stack ki tarah chalao, har letter ki umar uski state me jodo, aur jod ko failure links par gehri states se upar ki taraf bhejo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Board par `a`, `ab`, `a`, `aa`, `aab` dikhta hai. `ab` key 2 aur 5 ke baad dikhta hai. `a` 1, 1, 1, 2 aur 2 baar dikhta hai, kul 7."
+            },
+            {
+              "explanation": "Pehli key kuch nahi karti. Phir board `x`, `xx`, `x`, khaali, `y` hota hai. To `x` ko 1+2+1 = 4, `xx` ko 1 aur `z` ko 0 milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "telegraph-board-letters-time-o-run",
+          "alt": "Pehla sample. States ka stack a aur b se badhta hai, ek baar ghatta hai, phir badhta hai. Har state apne letters ka samay jodti hai.",
+          "data": {
+            "steps": {
+              "type": {
+                "caption": "Key {t} ek letter jodti hai; nayi top state {board[len(board)-1]} hai."
+              },
+              "erase": {
+                "caption": "Key {t} ek letter mitati hai, to uski state ko uski umar milti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ab kul 2 baar dikha aur a 7 baar."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Text backspace ke saath type hota hai. Har key ke baad usme kai words kaise ginoge?",
+        "back": "Automaton states ka stack rakho. Har letter apni umar apni state me jodta hai. Phir jod ko failure links par gehri states se bhejo. Poora go table banao."
+      }
+    }
+  }
+}
