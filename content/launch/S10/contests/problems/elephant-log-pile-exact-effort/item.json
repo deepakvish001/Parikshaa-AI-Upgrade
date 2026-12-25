@@ -1,0 +1,713 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "elephant-log-pile-exact-effort",
+  "version": 1,
+  "title": "The Elephant and the Log Pile",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "constructive",
+      "greedy"
+    ],
+    "patterns": [
+      "greedy-construction",
+      "lexicographic-smallest",
+      "feasibility-bounds"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an elephant stacking logs at a forest camp, with our own numbers and tests; building the smallest bracket-like string with a required sum of depths is a classic kind of construction.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`, the number of camps. Each of the next `t` lines has two integers `n` and `k` for one camp.",
+  "output_format": "For each camp print one line: the plan of `2n` letters, or `-1`.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, and the sum of `n` over all camps is at most `10^5`\n- `1 ≤ k ≤ 10^10`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "the sum over all camps is at most 1e5"
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one camp, and every camp gets one line.",
+    "ties": "Among all plans with effort exactly k, print the first in dictionary order, with L before U.",
+    "no_answer": "Print -1 when no plan has effort exactly k."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tall-while-it-fits.py"
+      },
+      "expect": "WA",
+      "why": "Lifts onto the pile whenever this one lift fits in the effort left, without saving at least 1 for each later log."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-limit.cpp"
+      },
+      "expect": "WA",
+      "why": "Computes n(n+1)/2 in 32 bits, which overflows for large n and rejects or accepts the wrong camps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-lower-bound.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that every lift costs at least 1, so a k smaller than n still gets a plan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-add-up-the-effort-each-letter.py"
+      },
+      "expect": "TLE",
+      "why": "Adds up all earlier lifts again before every letter, which is about 10^10 additions for n = 10^5."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 4\n3 2\n",
+          "expected": "LLUULU\n-1\n",
+          "explanation": "In `LLUULU` the lifts cost `1 + 2 + 1 = 4`. With 3 logs every plan costs at least 3, so 2 is impossible."
+        },
+        {
+          "input": "1\n4 7\n",
+          "expected": "LLLUUULU\n",
+          "explanation": "The lifts cost `1 + 2 + 3 + 1 = 7`. A fourth `L` in a row would cost 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one log, the only plan"
+        },
+        {
+          "input": "1\n1 2\n",
+          "note": "one log, too much effort asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 1\n2 2\n2 3\n2 4\n",
+          "note": "the least and the most for two logs"
+        },
+        {
+          "input": "3\n1 10000000000\n99990 10000000000\n5 10000000000\n",
+          "note": "the largest k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 5\n5 7\n5 9\n",
+          "note": "the pile must be taken down and built again"
+        },
+        {
+          "input": "2\n6 6\n7 7\n",
+          "note": "effort equal to n: always alternate"
+        },
+        {
+          "input": "2\n6 21\n7 28\n",
+          "note": "the full tower"
+        },
+        {
+          "input": "2\n6 20\n7 27\n",
+          "note": "one below the full tower"
+        },
+        {
+          "input": "2\n6 7\n9 10\n",
+          "note": "one above n"
+        },
+        {
+          "input": "4\n6 5\n6 22\n10 9\n10 56\n",
+          "note": "just outside both ends"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 7\n3 1\n4 100\n9 8\n",
+          "note": "every camp is impossible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          3,
+          "small"
+        ],
+        [
+          3,
+          5,
+          "small"
+        ],
+        [
+          4,
+          8,
+          "small"
+        ],
+        [
+          5,
+          10,
+          "small"
+        ],
+        [
+          6,
+          10,
+          "small"
+        ],
+        [
+          7,
+          10,
+          "small"
+        ],
+        [
+          8,
+          12,
+          "small"
+        ],
+        [
+          9,
+          12,
+          "small"
+        ],
+        [
+          10,
+          15,
+          "small"
+        ],
+        [
+          11,
+          6,
+          "edges"
+        ],
+        [
+          12,
+          8,
+          "edges"
+        ],
+        [
+          13,
+          10,
+          "edges"
+        ],
+        [
+          14,
+          12,
+          "edges"
+        ],
+        [
+          15,
+          15,
+          "edges"
+        ],
+        [
+          16,
+          20,
+          "edges"
+        ],
+        [
+          17,
+          50,
+          "all",
+          3
+        ],
+        [
+          18,
+          50,
+          "all",
+          4
+        ],
+        [
+          19,
+          50,
+          "all",
+          5
+        ],
+        [
+          20,
+          50,
+          "all",
+          6
+        ],
+        [
+          21,
+          50,
+          "all",
+          7
+        ],
+        [
+          22,
+          50,
+          "all",
+          8
+        ],
+        [
+          23,
+          15,
+          "small"
+        ],
+        [
+          24,
+          9,
+          "edges"
+        ],
+        [
+          25,
+          10,
+          "small"
+        ],
+        [
+          26,
+          10,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10000,
+          "many"
+        ],
+        [
+          42,
+          1000,
+          "many"
+        ],
+        [
+          43,
+          1,
+          "random"
+        ],
+        [
+          44,
+          10,
+          "random"
+        ],
+        [
+          45,
+          1,
+          "middle"
+        ],
+        [
+          46,
+          100,
+          "middle"
+        ],
+        [
+          47,
+          3,
+          "random"
+        ],
+        [
+          48,
+          10000,
+          "random"
+        ],
+        [
+          49,
+          2,
+          "near_most"
+        ],
+        [
+          50,
+          10000,
+          "near_least"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          "middle"
+        ],
+        [
+          52,
+          1,
+          "near_most"
+        ],
+        [
+          53,
+          1,
+          "near_least"
+        ],
+        [
+          54,
+          1,
+          "exact_most"
+        ],
+        [
+          55,
+          1,
+          "least"
+        ],
+        [
+          56,
+          1,
+          "over"
+        ],
+        [
+          57,
+          2,
+          "middle"
+        ],
+        [
+          58,
+          1,
+          "random"
+        ],
+        [
+          59,
+          10,
+          "over"
+        ],
+        [
+          60,
+          10000,
+          "over"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What are the smallest and the largest total effort that `n` logs can give?",
+    "Build the string letter by letter. Write `L` whenever the logs that remain can still make up the rest of the effort.",
+    "After an `L` to height `h + 1`, the other `r - 1` lifts cost at least `r - 1`. So `L` is allowed when `h + 1 + r - 1` is at most the effort still needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(4^n) for each camp",
+      "space": "O(n)",
+      "summary": "Make every valid plan in dictionary order and take the first one with effort k."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) for each camp",
+      "space": "O(n)",
+      "summary": "Check that k lies between n and n(n+1)/2. Then write L whenever the remaining lifts can still fill the rest, else write U."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "elephant-log-pile-exact-effort-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Camp 3 4 is built as L, L, U, U, L, U. Camp 3 2 is below 3 lifts, so it prints -1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "k",
+          "height",
+          "left",
+          "need",
+          "plan"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Pile {height}, {left} logs still to lift, effort still needed {need}. A lift now needs at least {height+left} in all.",
+            "focus": {
+              "layer": "plan",
+              "at": "max(len(plan)-1, 0)"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: each camp has one line."
+        },
+        "view": [
+          {
+            "id": "stack1",
+            "layer": "stack",
+            "label": "logs in the pile",
+            "value": "[\"log\"] * height"
+          },
+          {
+            "id": "plan",
+            "layer": "array",
+            "label": "the plan so far",
+            "value": "plan"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "height",
+              "left",
+              "need"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "You must build a string with an exact total and want the first one in dictionary order. What is the plan?",
+    "back": "At each position try the smaller letter. Keep it if the rest can still reach the total: compare with the least (and most) that the rest can give. O(length)."
+  },
+  "related": [
+    "exactly-k-prime-factors",
+    "fest-props-k-cards",
+    "square-product-pairs",
+    "onion-mandi-daily-caps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haathi aur lakdi ka dher",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t` hai, camps ki ginti. Agli `t` lines me har ek me ek camp ke do integers `n` aur `k` hain.",
+      "output_format": "Har camp ke liye ek line print karo: `2n` letters ka plan, ya `-1`.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n ≤ 10^5`, aur saare camps ke `n` ka jod zyada se zyada `10^5` hai\n- `1 ≤ k ≤ 10^10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek camp hai, aur har camp ko ek line milti hai.",
+        "ties": "Effort theek k wale saare plans me se dictionary order me pehla print karo, L pehle, U baad me.",
+        "no_answer": "Jab kisi bhi plan ki mehnat theek k na ho to -1 print karo."
+      },
+      "hints": [
+        "`n` lakdiyon se sabse kam aur sabse zyada kul mehnat kitni ho sakti hai?",
+        "String ek-ek letter banao. Jab bhi bachi hui lakdiyan baaki mehnat poori kar sakein, `L` likho.",
+        "Height `h + 1` tak `L` karne ke baad baaki `r - 1` lifts kam se kam `r - 1` lete hain. To `L` tabhi chalega jab `h + 1 + r - 1` baaki mehnat se zyada na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare sahi plans dictionary order me banao aur pehla wo lo jiski mehnat k hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dekho ki k, n aur n(n+1)/2 ke beech hai. Phir jab bhi baaki lifts bachi mehnat poori kar sakein L likho, warna U."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`LLUULU` me lifts `1 + 2 + 1 = 4` ke hain. 3 lakdiyon ka har plan kam se kam 3 leta hai, to 2 namumkin hai."
+            },
+            {
+              "explanation": "Lifts ka kharch `1 + 2 + 3 + 1 = 7` hai. Lagataar chautha `L` karne par 10 ho jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "elephant-log-pile-exact-effort-run",
+          "alt": "Pehla sample. Camp 3 4 me L, L, U, U, L, U banta hai. Camp 3 2 me 3 lifts se kam mehnat maangi hai, to -1.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Dher {height}, {left} lakdiyan uthani baaki, baaki mehnat {need}. Abhi lift karne par kul kam se kam {height+left} lagega."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har camp ki ek line hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Exact total wali string banani hai aur dictionary me pehli chahiye. Plan kya hai?",
+        "back": "Har position par chhota letter try karo. Use tab rakho jab baaki hissa ab bhi total tak pahunch sake: baaki ke least (aur most) se milao. O(length)."
+      }
+    }
+  }
+}
