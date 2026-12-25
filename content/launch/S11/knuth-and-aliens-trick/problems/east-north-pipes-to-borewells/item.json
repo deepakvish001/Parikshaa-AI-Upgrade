@@ -1,0 +1,671 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "east-north-pipes-to-borewells",
+  "version": 1,
+  "title": "Pipes that only run east and north",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "geometry"
+    ],
+    "patterns": [
+      "interval-dp",
+      "knuth-optimization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of borewells on a slope fed by one pump; it uses the classic shortest one-way pipe tree for points on a staircase.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. Each of the next `n` lines has `x[i]` and `y[i]`.",
+  "output_format": "Print one integer: the smallest total pipe length.",
+  "constraints": "- `1 ≤ n ≤ 1500`\n- `1 ≤ x[i], y[i] ≤ 10^6`\n- `x[1] < x[2] < ... < x[n]`\n- `y[1] > y[2] > ... > y[n]`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1500
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tank. With one tank the answer is x + y."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-join-the-cheapest-pair-first.py"
+      },
+      "expect": "WA",
+      "why": "Greedily joins the two neighbouring blocks that save the most now, which is not optimal in general."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-split-near-the-last-cut.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the previous best split and the next one, but the best split can jump further."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-trunk-with-branches.py"
+      },
+      "expect": "WA",
+      "why": "Assumes one straight trunk plus side branches is always best, so each tank is only added at an end of the block."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-split-cubic.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every split of every block, which is about 560 million steps for 1500 tanks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 8\n2 5\n4 4\n8 1\n",
+          "expected": "20\n",
+          "explanation": "Go to (1, 1), 2 units. From there go north to (1, 5) and east to (4, 1), 7 units. Tanks 1 and 2 need 4 more units from (1, 5), and tanks 3 and 4 need 7 more from (4, 1)."
+        },
+        {
+          "input": "2\n2 7\n6 3\n",
+          "expected": "13\n",
+          "explanation": "Both tanks are reached from the shared point (2, 3): 5 units to get there, 4 north and 4 east."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\n",
+          "note": "one tank"
+        },
+        {
+          "input": "1\n1000000 1000000\n",
+          "note": "the farthest single tank"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2\n2 1\n",
+          "note": "two tanks next to each other"
+        },
+        {
+          "input": "2\n1 1000000\n1000000 1\n",
+          "note": "two tanks far apart"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 5\n2 4\n3 3\n4 2\n5 1\n",
+          "note": "a straight diagonal staircase"
+        },
+        {
+          "input": "4\n1 100\n2 3\n3 2\n4 1\n",
+          "note": "one tank far above, the rest low"
+        },
+        {
+          "input": "4\n1 4\n2 3\n3 2\n100 1\n",
+          "note": "one tank far to the right"
+        },
+        {
+          "input": "6\n1 102\n2 101\n3 100\n100 3\n101 2\n102 1\n",
+          "note": "two tight clusters"
+        },
+        {
+          "input": "4\n1 10\n4 7\n6 4\n9 1\n",
+          "note": "a greedy joining trap"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1000000\n200000 800000\n400000 600000\n600000 400000\n800000 200000\n1000000 1\n",
+          "note": "large total over many spread tanks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "tiny"
+        ],
+        [
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          "tiny"
+        ],
+        [
+          4,
+          6,
+          "tiny"
+        ],
+        [
+          5,
+          7,
+          "tiny"
+        ],
+        [
+          6,
+          8,
+          "tiny"
+        ],
+        [
+          7,
+          9,
+          "tiny"
+        ],
+        [
+          8,
+          10,
+          "tiny"
+        ],
+        [
+          9,
+          11,
+          "tiny"
+        ],
+        [
+          10,
+          12,
+          "tiny"
+        ],
+        [
+          11,
+          6,
+          "line"
+        ],
+        [
+          12,
+          9,
+          "line"
+        ],
+        [
+          13,
+          7,
+          "spread"
+        ],
+        [
+          14,
+          9,
+          "spread"
+        ],
+        [
+          15,
+          12,
+          "spread"
+        ],
+        [
+          16,
+          8,
+          "clusters"
+        ],
+        [
+          17,
+          12,
+          "clusters"
+        ],
+        [
+          18,
+          14,
+          "clusters"
+        ],
+        [
+          19,
+          8,
+          "geo"
+        ],
+        [
+          20,
+          10,
+          "geo"
+        ],
+        [
+          21,
+          13,
+          "geo"
+        ],
+        [
+          22,
+          16,
+          "geo"
+        ],
+        [
+          23,
+          9,
+          "bend"
+        ],
+        [
+          24,
+          13,
+          "bend"
+        ],
+        [
+          25,
+          11,
+          "corner"
+        ],
+        [
+          26,
+          15,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1500,
+          "spread"
+        ],
+        [
+          42,
+          1500,
+          "tiny"
+        ],
+        [
+          43,
+          1500,
+          "clusters"
+        ],
+        [
+          44,
+          1500,
+          "geo"
+        ],
+        [
+          45,
+          1499,
+          "spread"
+        ],
+        [
+          46,
+          1000,
+          "geo"
+        ],
+        [
+          47,
+          1500,
+          "bend"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1500,
+          "spread"
+        ],
+        [
+          52,
+          1500,
+          "line"
+        ],
+        [
+          53,
+          1500,
+          "geo"
+        ],
+        [
+          54,
+          1500,
+          "clusters"
+        ],
+        [
+          55,
+          1500,
+          "corner"
+        ],
+        [
+          56,
+          1500,
+          "bend"
+        ],
+        [
+          57,
+          1500,
+          "tiny"
+        ],
+        [
+          58,
+          1500,
+          "geo"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the last place where the pipe splits, seen from a group of tanks. Which tanks can go each way?",
+    "Each branch can serve a block of neighbouring tanks. A block from i to j starts at the point (x[i], y[j]).",
+    "Join blocks i..k and k+1..j and pay the two pipes to their start points. The best k only moves forward when the block grows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "For every block of tanks, try every place to split it into two smaller blocks, with memory of solved blocks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Interval table over blocks of tanks; the best split of i..j lies between the best splits of i..j-1 and i+1..j."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "east-north-pipes-to-borewells-run",
+      "kind": "dry-run",
+      "alt": "The table of blocks is filled from short to long. Each cell tries only the splits between two earlier best splits.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "j",
+          "low",
+          "high",
+          "best",
+          "where"
+        ],
+        "steps": {
+          "block": {
+            "caption": "Tanks {i} to {j}: the best split is after tank {where}, and the block needs {best} of pipe.",
+            "focus": {
+              "layer": "cost",
+              "at": "i, j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the block of all tanks plus the pipe from the pump."
+        },
+        "view": [
+          {
+            "id": "cost",
+            "layer": "grid",
+            "label": "least pipe inside block i..j",
+            "value": "cost"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j",
+              "where",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One pump at (0,0), tanks on a falling staircase, pipes only east or north. What is the DP?",
+    "back": "cost[i][j] = min over k of cost[i][k] + cost[k+1][j] + (x[k+1]-x[i]) + (y[k]-y[j]). Best k is between those of i..j-1 and i+1..j. O(n^2)."
+  },
+  "related": [
+    "cricket-circle-merge-gap-cost",
+    "boat-nets-current-spoil-least"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf east aur north jaane wale pipes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agli `n` lines me se har ek me `x[i]` aur `y[i]` hain.",
+      "output_format": "Ek integer print karo: pipe ki sabse chhoti total length.",
+      "constraints": "- `1 ≤ n ≤ 1500`\n- `1 ≤ x[i], y[i] ≤ 10^6`\n- `x[1] < x[2] < ... < x[n]`\n- `y[1] > y[2] > ... > y[n]`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tank hamesha hota hai. Ek tank ho to jawab x + y hai."
+      },
+      "hints": [
+        "Dekho ki tanks ke group ke liye pipe aakhri baar kahan batta hai. Har taraf kaunse tanks ja sakte hain?",
+        "Har branch padosi tanks ka ek block sambhalti hai. Block i se j ka shuru point (x[i], y[j]) hai.",
+        "Block i..k aur k+1..j ko jodo aur unke shuru points tak do pipes ka paisa do. Block badhne par best k sirf aage khisakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tank block ke liye use do chhote blocks me todne ki har jagah try karo, hal kiye blocks yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tank blocks par interval table; i..j ka best split, i..j-1 aur i+1..j ke best splits ke beech hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(1, 1) tak jao, 2 units. Wahan se north me (1, 5) aur east me (4, 1), 7 units. Tank 1 aur 2 ko (1, 5) se 4 units aur chahiye, tank 3 aur 4 ko (4, 1) se 7 units."
+            },
+            {
+              "explanation": "Dono tanks saanjhe point (2, 3) se milte hain: wahan tak 5 units, phir 4 north aur 4 east."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "east-north-pipes-to-borewells-run",
+          "alt": "Blocks ki table chhote se bade ki taraf bharti hai. Har cell sirf do pichhle best splits ke beech ke splits try karta hai.",
+          "data": {
+            "steps": {
+              "block": {
+                "caption": "Tank {i} se {j}: best split tank {where} ke baad hai, aur block ko {best} pipe chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare tanks ka block aur pump se wahan tak ka pipe."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pump (0,0) par, tanks girti seedhi par, pipes sirf east ya north. DP kya hai?",
+        "back": "cost[i][j] = k par min: cost[i][k] + cost[k+1][j] + (x[k+1]-x[i]) + (y[k]-y[j]). Best k, i..j-1 aur i+1..j wale k ke beech hota hai. O(n^2)."
+      }
+    }
+  }
+}
