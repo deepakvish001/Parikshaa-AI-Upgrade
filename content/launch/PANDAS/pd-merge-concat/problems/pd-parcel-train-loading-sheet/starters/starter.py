@@ -1,0 +1,34 @@
+import sys
+
+import pandas as pd
+
+
+def loading_sheet(parcels, trains):
+    # TODO: return columns city, parcels, trains, lines, weight
+    pass
+
+
+def main():
+    data = iter(sys.stdin.read().split())
+    out = []
+    for _ in range(int(next(data))):
+        p, r = int(next(data)), int(next(data))
+        a = [(next(data), next(data), next(data)) for _ in range(p)]
+        b = [(next(data), next(data)) for _ in range(r)]
+        parcels = pd.DataFrame({
+            "parcel": pd.Series([int(x[0]) for x in a], dtype="int64"),
+            "city": pd.Series([x[1] for x in a], dtype="str"),
+            "weight": pd.Series([int(x[2]) for x in a], dtype="int64"),
+        })
+        trains = pd.DataFrame({
+            "train": pd.Series([int(x[0]) for x in b], dtype="int64"),
+            "city": pd.Series([x[1] for x in b], dtype="str"),
+        })
+        res = loading_sheet(parcels, trains)
+        out.append(str(len(res)))
+        for row in res[["city", "parcels", "trains", "lines", "weight"]].itertuples(index=False):
+            out.append(" ".join(str(v) for v in row))
+    print("\n".join(out))
+
+
+main()

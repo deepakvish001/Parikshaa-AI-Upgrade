@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-mail-van-next-collection",
+  "version": 1,
+  "title": "The next mail van",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "pandas-merge",
+      "merge-asof"
+    ],
+    "patterns": [
+      "merge-asof",
+      "nearest-key-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of joining each event with the next one in time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `l v limit`. Then come `l` lines `letter office time` and `v` lines `van office time`.",
+  "output_format": "For every case print `l` lines `letter van wait`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ l ≤ 2000`, `1 ≤ v ≤ 2000`\n- The sum of `l` over all cases, and also of `v`, is at most `10000`\n- `0 ≤ limit ≤ 1000000`, `0 ≤ time ≤ 1000000`\n- `1 ≤ letter ≤ 1000000`, all different in a case; `1 ≤ van ≤ 1000000`\n- `office` is a word of small letters, at most `10` long",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "time",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "office",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A letter without a van is printed with `-1 -1`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-after.py"
+      },
+      "expect": "WA",
+      "why": "A van that comes at the posting minute itself is skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-time.py"
+      },
+      "expect": "WA",
+      "why": "Returns the rows sorted by posting time instead of the order of the letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-office.py"
+      },
+      "expect": "WA",
+      "why": "Takes the next van of any office because the join has no group key."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3 30\n1 kota 100\n2 puri 110\n3 kota 130\n51 kota 130\n52 puri 141\n53 kota 200\n",
+          "expected": "1 51 30\n2 -1 -1\n3 51 0\n",
+          "explanation": "Letter 1 waits exactly 30 minutes for van 51. The van of Puri comes after 31 minutes, too late for letter 2. Letter 3 is posted at the minute van 51 comes and goes with it."
+        },
+        {
+          "input": "1\n2 2 100\n8 agra 50\n9 agra 10\n4 agra 40\n6 agra 90\n",
+          "expected": "8 6 40\n9 4 30\n",
+          "explanation": "The answers keep the order of the letters, although letter 9 was posted earlier than letter 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n1 kota 0\n1 kota 0\n",
+          "note": "one letter, one van, no waiting allowed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1000000\n1000000 puri 0\n999999 puri 1000000\n1000000 puri 1000000\n2 kota 0\n",
+          "note": "largest times and limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 2 500\n1 agra 100\n2 agra 200\n3 agra 300\n7 agra 50\n8 agra 99\n",
+          "note": "every van has already gone"
+        },
+        {
+          "input": "1\n2 1 1000\n1 bhuj 5\n2 kota 5\n3 kota 9\n",
+          "note": "the office has no van at all"
+        },
+        {
+          "input": "1\n4 3 0\n1 agra 10\n2 agra 11\n3 bhuj 10\n4 agra 12\n5 agra 10\n6 agra 12\n7 bhuj 11\n",
+          "note": "limit zero: only the same minute counts"
+        },
+        {
+          "input": "1\n4 2 10\n4 puri 30\n3 puri 20\n2 puri 20\n1 puri 5\n11 puri 22\n10 puri 8\n",
+          "note": "letters in reverse order of time, same minute twice"
+        },
+        {
+          "input": "2\n1 2 50\n1 kota 10\n5 puri 10\n6 kota 25\n1 1 50\n2 kota 10\n5 kota 61\n",
+          "note": "a nearer van of another office"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          8,
+          8,
+          "tight"
+        ],
+        [
+          3,
+          5,
+          8,
+          4,
+          "one"
+        ],
+        [
+          4,
+          5,
+          4,
+          9,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          9,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          2000,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          30,
+          300,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          2000,
+          2000,
+          "one"
+        ],
+        [
+          22,
+          25,
+          400,
+          400,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "An ordinary merge needs equal keys. Here you want the nearest time that is not earlier.",
+    "`pd.merge_asof` does that: look at its `by`, `direction` and `tolerance` arguments. Both tables must be sorted by time.",
+    "Remember each letter's position, sort by time, use `merge_asof` with `direction=\"forward\"`, then sort back by position and fill the gaps with `-1`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(l * v)",
+      "space": "O(l + v)",
+      "summary": "For every letter look at all vans and keep the earliest one of its office that is not too early or too late."
+    },
+    {
+      "name": "optimal",
+      "time": "O((l + v) log(l + v))",
+      "space": "O(l + v)",
+      "summary": "Sort both tables by time, join forward per office with a tolerance, then restore the order of the letters."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you join each row with the nearest later row of another table?",
+    "back": "`pd.merge_asof` with `direction=\"forward\"`, `by` for the group and `tolerance` for the largest gap. Sort both sides by the time first."
+  },
+  "related": [
+    "pd-undelivered-registered-letters",
+    "pd-two-counter-station-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agli mail van",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `l v limit` se shuru hota hai. Phir `l` lines `letter office time` aur `v` lines `van office time` aati hain.",
+      "output_format": "Har case ke liye `l` lines `letter van wait`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ l ≤ 2000`, `1 ≤ v ≤ 2000`\n- Saare cases mein `l` ka total, aur `v` ka bhi, zyada se zyada `10000`\n- `0 ≤ limit ≤ 1000000`, `0 ≤ time ≤ 1000000`\n- `1 ≤ letter ≤ 1000000`, ek case mein sab alag; `1 ≤ van ≤ 1000000`\n- `office` small letters ka ek word hai, zyada se zyada `10` letters ka",
+      "statement_rules": {
+        "output_when_empty": "Jis letter ko van nahi milti wo `-1 -1` ke saath print hota hai."
+      },
+      "hints": [
+        "Normal merge ko barabar keys chahiye. Yahan sabse paas wala time chahiye jo pehle ka na ho.",
+        "`pd.merge_asof` yahi karta hai: uske `by`, `direction` aur `tolerance` arguments dekho. Dono tables time se sorted honi chahiye.",
+        "Har letter ki position yaad rakho, time se sort karo, `direction=\"forward\"` ke saath `merge_asof` chalao, phir position se wapas sort karo aur khali jagah `-1` se bharo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har letter ke liye saari vans dekho aur apne office ki sabse jaldi wali van rakho jo time ke andar ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono tables ko time se sort karo, har office mein aage ki taraf tolerance ke saath join karo, phir letters ka order wapas lao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Letter 1 van 51 ka poore 30 minute wait karta hai. Puri ki van 31 minute baad aati hai, letter 2 ke liye late. Letter 3 usi minute post hua jab van 51 aayi, to usi se jaata hai."
+            },
+            {
+              "explanation": "Answers letters wale order mein hain, chahe letter 9 letter 8 se pehle post hua tha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ko doosri table ki sabse paas wali baad ki row se kaise jodte ho?",
+        "back": "`pd.merge_asof` mein `direction=\"forward\"`, group ke liye `by` aur sabse bade gap ke liye `tolerance`. Pehle dono taraf time se sort karo."
+      }
+    }
+  }
+}
