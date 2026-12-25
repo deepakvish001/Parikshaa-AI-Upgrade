@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n codes broken. broken: 0 honest lists of a random chart, 1 list two shuffled,
+# 2 equal codes but the last in both, 3 two codes in turns, 4 last code of list two differs.
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -32,8 +34,14 @@ while st or v:
     v = st.pop()
     ino.append(code[v])
     v = R[v]
-if broken:
+if broken == 1:
     rng.shuffle(ino)
+if broken == 2:  # one path to the right, one code except at its end
+    pre = ino = [1] * (n - 1) + [2]
+elif broken == 3:  # two codes in turns, read the same in both lists
+    pre = ino = [1 + i % 2 for i in range(n)]
+elif broken == 4:  # equal codes but the last one of list two: no chart
+    pre, ino = [1] * n, [1] * (n - 1) + [2]
 print(n)
 print(*pre)
 print(*ino)
