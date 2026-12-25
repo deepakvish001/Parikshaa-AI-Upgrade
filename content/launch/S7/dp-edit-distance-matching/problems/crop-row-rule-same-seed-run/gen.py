@@ -1,6 +1,9 @@
 import random
 import sys
 
+# Args: seed kind size. kind: small, big (random), stars (many stars, one crop, no match),
+# mix (one star, two crops), empty (stars that must cover nothing), greedy (a star must leave
+# plants for later letters), split (neighbouring stars take different crops).
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -8,6 +11,23 @@ kind, size = A[1], A[2]
 if kind == "stars":
     print("*a*a*a*a*a*a*a*b")
     print("a" * size)
+elif kind == "mix":
+    print("*")
+    print("a" * (size - 1) + "b")
+elif kind == "empty":
+    print("*" * (size - 1) + "a")
+    print("a")
+elif kind == "greedy":
+    print("?*" + "a" * (size // 2) + "*?")
+    print("a" * size)
+elif kind == "split":
+    s = []
+    k = 0
+    while len(s) < size:
+        s += ["abc"[k % 3]] * min(rng.randint(1, 3), size - len(s))
+        k += 1
+    print("*" * k)
+    print("".join(s))
 elif kind == "small":
     s = []
     while len(s) < rng.randint(1, size):
