@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-innings-board-best-taken-first",
+  "version": 1,
+  "title": "The innings board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "comparators",
+      "priority-queue"
+    ],
+    "patterns": [
+      "comparator-reversed",
+      "comparator-chaining"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a priority queue with a chained comparator where only one key is reversed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add name runs balls` or `take`.",
+  "output_format": "For every `take`, one line: the name, or `none`. If there is no `take`, print nothing.",
+  "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ runs ≤ 400`\n- `1 ≤ balls ≤ 500`\n- `name` has 1 to 6 small letters; no two `add` lines use the same name",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    },
+    {
+      "name": "balls",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no take command the output is empty.",
+    "ties": "Equal runs: fewer balls first. Equal balls too: the smaller name first."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-reversed-at-the-end.java"
+      },
+      "expect": "WA",
+      "why": "reversed() is written after thenComparingInt, so it also turns the balls around and more balls wins a tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-reversed-after-everything.java"
+      },
+      "expect": "WA",
+      "why": "One reversed() at the very end turns every key around, so the later name wins a full tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-scan-the-whole-list.java"
+      },
+      "expect": "TLE",
+      "why": "Looking at every innings at each take is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd ravi 40 30\nadd anil 55 50\nadd zoya 12 9\ntake\ntake\n",
+          "expected": "anil\nravi\n",
+          "explanation": "anil has the most runs, so he is taken first. ravi is next."
+        },
+        {
+          "input": "6\nadd meena 30 25\nadd kiran 30 18\nadd dev 30 18\ntake\ntake\ntake\n",
+          "expected": "dev\nkiran\nmeena\n",
+          "explanation": "All three scored 30. kiran and dev used fewer balls than meena, and dev comes before kiran alphabetically."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntake\n",
+          "note": "only a take on an empty board"
+        },
+        {
+          "input": "1\nadd a 0 1\n",
+          "note": "only one add, nothing printed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd a 400 500\nadd b 400 1\ntake\n",
+          "note": "largest runs and balls"
+        },
+        {
+          "input": "4\nadd b 0 500\nadd a 0 500\ntake\ntake\n",
+          "note": "zero runs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd x 5 5\ntake\ntake\ntake\n",
+          "note": "take more than were added"
+        },
+        {
+          "input": "6\nadd a 10 10\ntake\nadd b 1 1\nadd c 90 90\ntake\ntake\n",
+          "note": "better innings arrives after a take"
+        },
+        {
+          "input": "3\nadd slow 51 500\nadd fast 50 1\ntake\n",
+          "note": "runs beat balls"
+        },
+        {
+          "input": "5\nadd bb 7 7\nadd b 7 7\nadd ab 7 7\ntake\ntake\n",
+          "note": "name is the only difference"
+        },
+        {
+          "input": "5\ntake\nadd q 3 3\ntake\ntake\nadd r 1 1\n",
+          "note": "empty board between adds"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntake\ntake\ntake\n",
+          "note": "every line is none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          12,
+          "small"
+        ],
+        [
+          102,
+          12,
+          "sameruns"
+        ],
+        [
+          103,
+          10,
+          "allsame"
+        ],
+        [
+          104,
+          14,
+          "mixed"
+        ],
+        [
+          105,
+          5,
+          "onlytake"
+        ],
+        [
+          106,
+          4,
+          "onlyadd"
+        ],
+        [
+          107,
+          10,
+          "small"
+        ],
+        [
+          108,
+          10,
+          "sameruns"
+        ],
+        [
+          109,
+          8,
+          "allsame"
+        ],
+        [
+          110,
+          12,
+          "mixed"
+        ],
+        [
+          111,
+          3,
+          "onlytake"
+        ],
+        [
+          112,
+          3,
+          "onlyadd"
+        ],
+        [
+          113,
+          8,
+          "small"
+        ],
+        [
+          114,
+          8,
+          "sameruns"
+        ],
+        [
+          115,
+          6,
+          "allsame"
+        ],
+        [
+          116,
+          10,
+          "mixed"
+        ],
+        [
+          117,
+          3,
+          "onlytake"
+        ],
+        [
+          118,
+          3,
+          "onlyadd"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          119,
+          80000,
+          "mixed"
+        ],
+        [
+          120,
+          80000,
+          "sameruns"
+        ],
+        [
+          121,
+          80000,
+          "max"
+        ],
+        [
+          122,
+          80000,
+          "small"
+        ],
+        [
+          123,
+          60000,
+          "allsame"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          124,
+          80000,
+          "anti"
+        ],
+        [
+          125,
+          80000,
+          "anti"
+        ],
+        [
+          126,
+          79000,
+          "anti"
+        ],
+        [
+          127,
+          78000,
+          "anti"
+        ],
+        [
+          128,
+          80000,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which Java collection always hands you the smallest item first, and who decides what \"smallest\" means?",
+    "Build a `Comparator` with `comparingInt` and `thenComparing`; only the runs must go from big to small.",
+    "`reversed()` turns around everything written before it, so call it right after the runs key and before the other keys."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the innings in a list and look at every one of them at each take to find the best."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A PriorityQueue with a comparator: runs reversed first, then balls, then name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `reversed()` turn around in a chain of `comparing` and `thenComparing`?",
+    "back": "Everything written before it. To reverse one key only, reverse it first and chain the other keys after it."
+  },
+  "related": [
+    "java-hospital-unseen-patients-first",
+    "java-running-best-scores-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Innings ka board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `add name runs balls` ya `take` hai.",
+      "output_format": "Har `take` ke liye ek line: naam, ya `none`. Agar koi `take` nahi hai to kuch print mat karo.",
+      "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ runs ≤ 400`\n- `1 ≤ balls ≤ 500`\n- `name` mein 1 se 6 small letters; do `add` lines ka naam kabhi same nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi take command na ho to output khaali hai.",
+        "ties": "Runs barabar: kam balls pehle. Balls bhi barabar: chhota naam pehle."
+      },
+      "hints": [
+        "Java ki kaunsi collection hamesha sabse chhota item pehle deti hai, aur \"chhota\" kaun tay karta hai?",
+        "`comparingInt` aur `thenComparing` se `Comparator` banao; sirf runs bade se chhote jaane chahiye.",
+        "`reversed()` apne se pehle likha sab kuch ulta karta hai, isliye use runs ki key ke turant baad aur baaki keys se pehle lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Innings ko list mein rakho aur har take par saari dekh kar best dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "PriorityQueue aur comparator: pehle runs reversed, phir balls, phir naam."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "anil ke runs sabse zyada hain, isliye wo pehle utarta hai. Uske baad ravi."
+            },
+            {
+              "explanation": "Teeno ne 30 banaye. kiran aur dev ne meena se kam balls li, aur alphabet mein dev, kiran se pehle hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`comparing` aur `thenComparing` ki chain mein `reversed()` kya ulta karta hai?",
+        "back": "Apne se pehle likha sab kuch. Sirf ek key ulti karni ho to pehle use reverse karo, baaki keys baad mein jodo."
+      }
+    }
+  }
+}

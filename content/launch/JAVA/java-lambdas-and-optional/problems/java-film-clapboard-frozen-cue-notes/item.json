@@ -1,0 +1,498 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-film-clapboard-frozen-cue-notes",
+  "version": 1,
+  "title": "The clapboard cue notes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "lambdas",
+      "effectively-final"
+    ],
+    "patterns": [
+      "variable-capture",
+      "closures",
+      "deferred-execution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of lambdas capturing loop variables and seeing later changes to objects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` starting take numbers. Then `q` lines follow:\n\n- `1 s` adds one cue for scene `s`;\n- `4 a b` adds cues for all scenes from `a` to `b`;\n- `2 s` is a retake of scene `s`;\n- `3 k` reads the `k`-th cue added so far (counting from `1`).",
+  "output_format": "For every read, one line with the four numbers the cue returns.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 40000`\n- `1 ≤ takes[s] ≤ 1000` at the start\n- `1 ≤ a ≤ b ≤ n`\n- At most `40000` cues are added in total, `k` is never larger than the number of cues, and there is at least one read.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one read."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-take-read-late.java"
+      },
+      "expect": "WA",
+      "why": "The old take is read inside the lambda, so it shows the current take instead of the one at creation."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counter-shared-by-batch.java"
+      },
+      "expect": "WA",
+      "why": "One counter is created outside the loop, so all cues of a batch share their read count."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-array-copied-per-batch.java"
+      },
+      "expect": "WA",
+      "why": "The lambda reads a copy of the takes made at creation, so later retakes are never seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counts-in-a-read-log.java"
+      },
+      "expect": "TLE",
+      "why": "Every read is logged and counted again by walking the whole log."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\n3 7\n4 1 2\n2 2\n3 2\n3 1\n3 2\n",
+          "expected": "2 7 8 1\n1 3 3 1\n2 7 8 2\n",
+          "explanation": "Two cues are added while the takes are `3` and `7`. Scene 2 is retaken, so its cue shows old take `7` and current take `8`. Each cue counts its own reads."
+        },
+        {
+          "input": "1 5\n4\n1 1\n2 1\n1 1\n3 1\n3 2\n",
+          "expected": "1 4 5 1\n1 5 5 1\n",
+          "explanation": "The first cue was added at take `4`, the second after the retake at take `5`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1\n1 1\n3 1\n",
+          "note": "one scene one cue one read"
+        },
+        {
+          "input": "1 2\n9\n4 1 1\n3 1\n",
+          "note": "a batch of one scene"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 1 1000\n1 3\n2 3\n2 3\n3 1\n",
+          "note": "the last scene only, biggest starting take"
+        },
+        {
+          "input": "4 3\n5 6 7 8\n4 1 4\n2 4\n3 4\n",
+          "note": "batch over all scenes, read the last"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n1 1\n2 1\n1 1\n3 1\n3 1\n",
+          "note": "retake before the cue is added"
+        },
+        {
+          "input": "1 6\n2\n1 1\n3 1\n2 1\n3 1\n2 1\n3 1\n",
+          "note": "same cue read many times with retakes between"
+        },
+        {
+          "input": "1 5\n1\n1 1\n2 1\n1 1\n3 1\n3 2\n",
+          "note": "two cues for the same scene at different takes"
+        },
+        {
+          "input": "3 5\n4 4 4\n4 1 3\n3 3\n3 2\n3 1\n3 3\n",
+          "note": "batch cues read in reverse order"
+        },
+        {
+          "input": "2 4\n8 9\n1 1\n2 2\n3 1\n3 1\n",
+          "note": "retake of another scene does not matter"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n1000\n1 1\n3 1\n3 1\n3 1\n",
+          "note": "many equal lines apart from the count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          12,
+          "few"
+        ],
+        [
+          6,
+          1,
+          15,
+          "one"
+        ],
+        [
+          7,
+          2,
+          15,
+          "few"
+        ],
+        [
+          8,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          20,
+          "one"
+        ],
+        [
+          10,
+          8,
+          25,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          30,
+          "few"
+        ],
+        [
+          13,
+          7,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          25,
+          "one"
+        ],
+        [
+          15,
+          3,
+          14,
+          "few"
+        ],
+        [
+          16,
+          9,
+          40,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          40,
+          "few"
+        ],
+        [
+          18,
+          10,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          40000,
+          "big"
+        ],
+        [
+          22,
+          500,
+          40000,
+          "big"
+        ],
+        [
+          23,
+          1000,
+          40000,
+          "many"
+        ],
+        [
+          24,
+          50,
+          40000,
+          "big"
+        ],
+        [
+          25,
+          1,
+          30000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          "hot"
+        ],
+        [
+          32,
+          5,
+          40000,
+          "hot"
+        ],
+        [
+          33,
+          1000,
+          40000,
+          "hot"
+        ],
+        [
+          34,
+          1000,
+          40000,
+          "many"
+        ],
+        [
+          35,
+          3,
+          40000,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A lambda may use a local variable only if that variable is never changed after it gets its value.",
+    "Inside the loop, copy the scene and its take into fresh variables; read the array itself inside the lambda for the current take.",
+    "The read count must change, so keep it in a one-element array created anew for every cue."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total cues + q * reads)",
+      "space": "O(cues)",
+      "summary": "Keep a list of the names of all cues read so far and count this cue's name in it at every read; correct, but each read walks the whole list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total cues + q)",
+      "space": "O(cues)",
+      "summary": "Each cue captures its own final copies of the scene and the old take, the shared takes array, and its own one-element counter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What may a lambda capture, and what does it see later?",
+    "back": "Only local variables that never change after being set (a fresh copy in each loop round); objects such as arrays are captured by reference, so later changes to their contents are seen."
+  },
+  "related": [
+    "java-festival-judges-own-rank-rule",
+    "java-film-gate-optional-van-driver"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clapboard ke cue notes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` shuruaati take numbers hain. Phir `q` lines hain:\n\n- `1 s` scene `s` ke liye ek cue jodta hai;\n- `4 a b` scenes `a` se `b` tak sabke cues jodta hai;\n- `2 s` scene `s` ka retake hai;\n- `3 k` ab tak jude cues mein se `k`-wa cue padhta hai (`1` se ginti).",
+      "output_format": "Har read ke liye ek line: cue jo chaar numbers deta hai.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 40000`\n- Shuru mein `1 ≤ takes[s] ≤ 1000`\n- `1 ≤ a ≤ b ≤ n`\n- Kul milakar zyada se zyada `40000` cues judte hain, `k` kabhi cues ki ginti se bada nahi hota, aur kam se kam ek read hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek read hamesha hoti hai."
+      },
+      "hints": [
+        "Lambda kisi local variable ko tabhi use kar sakta hai jab value milne ke baad wo kabhi na badle.",
+        "Loop ke andar scene aur uska take naye variables mein copy karo; abhi ka take lambda ke andar array se hi padho.",
+        "Read count badalta hai, isliye use har cue ke liye nayi banayi gayi ek element ki array mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ab tak padhe gaye cues ke naam ek list mein rakho aur har read par is cue ka naam gino; sahi hai, par har read poori list par chalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har cue apne scene aur purane take ki final copy, saanjhi takes array, aur apna ek element wala counter capture karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do cues tab jodte hain jab takes `3` aur `7` hain. Scene 2 ka retake hota hai, to uska cue purana take `7` aur abhi ka `8` dikhata hai. Har cue apni reads alag ginta hai."
+            },
+            {
+              "explanation": "Pehla cue take `4` par juda, doosra retake ke baad take `5` par."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lambda kya capture kar sakta hai, aur baad mein use kya dikhta hai?",
+        "back": "Sirf wo local variables jo set hone ke baad nahi badalte (har loop round mein nayi copy); array jaise objects reference se capture hote hain, isliye unke andar ke baad wale badlav dikhte hain."
+      }
+    }
+  }
+}

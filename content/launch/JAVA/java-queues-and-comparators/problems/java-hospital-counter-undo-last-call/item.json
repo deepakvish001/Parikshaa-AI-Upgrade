@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hospital-counter-undo-last-call",
+  "version": 1,
+  "title": "Call it back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1620,
+  "tags": {
+    "topics": [
+      "priority-queue",
+      "deque"
+    ],
+    "patterns": [
+      "heap-and-stack",
+      "undo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an undo stack next to a priority queue.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 209
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each next line is `arrive name danger`, `serve` or `undo`.",
+  "output_format": "For every `serve` and `undo`, one line: the name, or `none`. If there are none of these, print nothing.",
+  "constraints": "- `1 ≤ q ≤ 80000`\n- `1 ≤ danger ≤ 100`\n- `name` has 1 to 6 small letters; no two `arrive` lines use the same name",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "danger",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no serve or undo command the output is empty.",
+    "ties": "Equal danger: the patient who arrived earlier."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-oldest-call-taken-back.java"
+      },
+      "expect": "WA",
+      "why": "offer and poll make the deque a queue, so undo takes back the oldest call instead of the latest."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-comes-back-as-new.java"
+      },
+      "expect": "WA",
+      "why": "A patient who is taken back gets a new arrival number and falls behind others of the same danger."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-pop-on-empty.java"
+      },
+      "expect": "RE",
+      "why": "pop throws NoSuchElementException when there is no call to take back."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-scan-the-whole-list.java"
+      },
+      "expect": "TLE",
+      "why": "Searching all waiting patients at each serve is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\narrive lata 2\narrive om 7\nserve\nundo\nserve\n",
+          "expected": "om\nom\nom\n",
+          "explanation": "om is called, taken back and called again because he still has the highest danger."
+        },
+        {
+          "input": "8\narrive ria 4\narrive sam 4\nserve\nserve\nundo\nundo\nserve\nundo\n",
+          "expected": "ria\nsam\nsam\nria\nria\nria\n",
+          "explanation": "The calls were ria then sam, so undo returns sam first and ria second. ria keeps her earlier place and is called before sam."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nundo\n",
+          "note": "undo with nothing"
+        },
+        {
+          "input": "1\nserve\n",
+          "note": "serve with nobody"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\narrive a 1\narrive b 100\nserve\nserve\n",
+          "note": "smallest and largest danger"
+        },
+        {
+          "input": "5\narrive a 3\nserve\nundo\nundo\nserve\n",
+          "note": "undo used up"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\narrive a 5\nserve\narrive b 5\nundo\nserve\nserve\n",
+          "note": "a newer patient of equal danger does not pass the returned one"
+        },
+        {
+          "input": "6\narrive a 5\nserve\nundo\narrive b 6\nserve\nserve\n",
+          "note": "a more urgent patient passes the returned one"
+        },
+        {
+          "input": "8\narrive a 2\narrive b 9\nserve\nserve\nundo\nundo\nserve\nserve\n",
+          "note": "two calls taken back"
+        },
+        {
+          "input": "5\narrive a 1\nserve\nserve\nundo\nundo\n",
+          "note": "serve on empty leaves no call behind"
+        },
+        {
+          "input": "2\narrive a 1\narrive b 2\n",
+          "note": "only arrivals"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nserve\nundo\nserve\nundo\n",
+          "note": "every line is none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          14,
+          "small"
+        ],
+        [
+          102,
+          14,
+          "same"
+        ],
+        [
+          103,
+          16,
+          "mixed"
+        ],
+        [
+          104,
+          12,
+          "flip"
+        ],
+        [
+          105,
+          15,
+          "deep"
+        ],
+        [
+          106,
+          5,
+          "noarrive"
+        ],
+        [
+          107,
+          12,
+          "small"
+        ],
+        [
+          108,
+          12,
+          "same"
+        ],
+        [
+          109,
+          14,
+          "mixed"
+        ],
+        [
+          110,
+          10,
+          "flip"
+        ],
+        [
+          111,
+          13,
+          "deep"
+        ],
+        [
+          112,
+          3,
+          "noarrive"
+        ],
+        [
+          113,
+          10,
+          "small"
+        ],
+        [
+          114,
+          10,
+          "same"
+        ],
+        [
+          115,
+          12,
+          "mixed"
+        ],
+        [
+          116,
+          8,
+          "flip"
+        ],
+        [
+          117,
+          11,
+          "deep"
+        ],
+        [
+          118,
+          3,
+          "noarrive"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          119,
+          80000,
+          "mixed"
+        ],
+        [
+          120,
+          80000,
+          "same"
+        ],
+        [
+          121,
+          80000,
+          "flip"
+        ],
+        [
+          122,
+          80000,
+          "deep"
+        ],
+        [
+          123,
+          80000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          124,
+          80000,
+          "anti"
+        ],
+        [
+          125,
+          80000,
+          "anti"
+        ],
+        [
+          126,
+          79000,
+          "anti"
+        ],
+        [
+          127,
+          78000,
+          "anti"
+        ],
+        [
+          128,
+          80000,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two things are going on: who is next, and which call was latest. They need two different containers.",
+    "A `PriorityQueue` holds the waiting patients; an `ArrayDeque` used as a stack holds the called ones.",
+    "Give each patient an arrival number once and keep it inside the patient object, so that putting them back restores the place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the waiting patients in a list and search it at every serve; keep the calls in another list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A PriorityQueue of patients and an ArrayDeque as the stack of calls; the same object goes back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you undo the latest removal from a priority queue?",
+    "back": "Push every removed object on an ArrayDeque used as a stack; to undo, pop it and offer the same object again, so its keys are unchanged."
+  },
+  "related": [
+    "java-hospital-unseen-patients-first",
+    "java-ward-danger-changes-call-next"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Call wapas lo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har agli line `arrive name danger`, `serve` ya `undo` hai.",
+      "output_format": "Har `serve` aur `undo` ke liye ek line: naam, ya `none`. Inme se koi na ho to kuch print mat karo.",
+      "constraints": "- `1 ≤ q ≤ 80000`\n- `1 ≤ danger ≤ 100`\n- `name` mein 1 se 6 small letters; do `arrive` lines ka naam kabhi same nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi serve ya undo na ho to output khaali hai.",
+        "ties": "Danger barabar: jo pehle aaya."
+      },
+      "hints": [
+        "Do cheezein chal rahi hain: agla kaun, aur taaza call kaunsi. Dono ko alag containers chahiye.",
+        "`PriorityQueue` wait karne walon ko rakhti hai; stack ki tarah chalti `ArrayDeque` bulaaye hue ko.",
+        "Har patient ko ek baar arrival number do aur object ke andar rakho, to wapas daalne par purani jagah mil jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wait karne walon ko list mein rakho aur har serve par dhoondo; calls doosri list mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Patients ki PriorityQueue aur calls ka ArrayDeque stack; wahi object wapas jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "om bulaaya jaata hai, wapas liya jaata hai aur phir bulaaya jaata hai kyunki uska danger ab bhi sabse zyada hai."
+            },
+            {
+              "explanation": "Calls pehle ria phir sam thi, isliye undo pehle sam aur phir ria deta hai. ria apni pehle wali jagah rakhti hai aur sam se pehle bulaayi jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Priority queue se taaza removal wapas kaise karte hain?",
+        "back": "Har nikla object stack wali ArrayDeque par push karo; undo mein pop karke wahi object phir offer karo, uski keys wahi rehti hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,532 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-library-word-page-index",
+  "version": 1,
+  "title": "The library word index",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "collections"
+    ],
+    "patterns": [
+      "tree-map",
+      "sub-map-view",
+      "tree-set",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic inverted index with prefix lookup over a sorted map.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add id k w1 ... wk`, `remove id`, `find w`, `prefix s` or `both a b`. Words are lowercase letters.",
+  "output_format": "`add` and `remove` print `yes` or `no`. The other commands print the returned line.",
+  "constraints": "- `1 ≤ q ≤ 40000`\n- `1 ≤ id ≤ 100000`\n- `1 ≤ k ≤ 10`, and the `k` of all commands add up to at most `60000`\n- `1 ≤ |word|, |s| ≤ 8`\n- at most `200` commands are `both`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints a line, so the output is never empty."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-retain-on-the-index.java"
+      },
+      "expect": "WA",
+      "why": "`retainAll` on the set of the index itself removes ids from it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-empty-words-stay.java"
+      },
+      "expect": "WA",
+      "why": "A word with no booklet stays in the map and is still listed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-range-ends-at-z.java"
+      },
+      "expect": "WA",
+      "why": "The range up to `start + \"z\"` misses the words that continue with `z`."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-checks-every-word.java"
+      },
+      "expect": "TLE",
+      "why": "Every `prefix` looks at all words instead of one range."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd 7 3 ant art ant\nadd 2 1 art\nfind art\nprefix a\nboth ant art\nfind art\n",
+          "expected": "yes\nyes\n2 2 7\nant:1 art:2\n1 7\n2 2 7\n",
+          "explanation": "`ant` is in one booklet although it is written twice. Asking for both words leaves the index as it was."
+        },
+        {
+          "input": "4\nadd 1 1 cow\nremove 1\nprefix c\nremove 1\n",
+          "expected": "yes\nyes\n-\nno\n",
+          "explanation": "After the only booklet goes, `cow` is no longer a word of the index."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nfind a\n",
+          "note": "find in an empty index"
+        },
+        {
+          "input": "1\nprefix a\n",
+          "note": "prefix in an empty index"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 100000 1 zzzzzzzz\nfind zzzzzzzz\nprefix z\nprefix zzzzzzzz\n",
+          "note": "longest word and largest id"
+        },
+        {
+          "input": "3\nadd 1 10 a a a a a a a a a a\nfind a\nboth a a\n",
+          "note": "ten equal words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 1 3 ca caz cazz\nprefix ca\nprefix caz\nprefix cazz\n",
+          "note": "words that continue with z"
+        },
+        {
+          "input": "4\nadd 3 1 hen\nadd 3 1 fox\nfind fox\nfind hen\n",
+          "note": "same id twice"
+        },
+        {
+          "input": "6\nadd 9 1 a\nadd 8 1 a\nadd 5 1 a\nadd 7 1 a\nfind a\nprefix a\n",
+          "note": "only the three smallest are shown"
+        },
+        {
+          "input": "6\nadd 1 1 a\nadd 2 1 b\nboth a b\nfind a\nfind b\nboth a c\n",
+          "note": "both with no common booklet, then nothing lost"
+        },
+        {
+          "input": "5\nadd 4 1 egg\nremove 4\nadd 4 1 elk\nprefix e\nfind egg\n",
+          "note": "add again after remove"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nremove 1\nremove 100000\nboth a b\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "add"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          14,
+          "add"
+        ],
+        [
+          4,
+          14,
+          "add"
+        ],
+        [
+          5,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          16,
+          "add"
+        ],
+        [
+          7,
+          18,
+          "add"
+        ],
+        [
+          8,
+          18,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "add"
+        ],
+        [
+          10,
+          20,
+          "add"
+        ],
+        [
+          11,
+          22,
+          "add"
+        ],
+        [
+          12,
+          22,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          "add"
+        ],
+        [
+          14,
+          25,
+          "add"
+        ],
+        [
+          15,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          "add"
+        ],
+        [
+          17,
+          30,
+          "add"
+        ],
+        [
+          18,
+          30,
+          "mix"
+        ],
+        [
+          19,
+          40,
+          "add"
+        ],
+        [
+          20,
+          40,
+          "add"
+        ],
+        [
+          21,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          60,
+          "add"
+        ],
+        [
+          23,
+          60,
+          "add"
+        ],
+        [
+          24,
+          60,
+          "mix"
+        ],
+        [
+          25,
+          8,
+          "add"
+        ],
+        [
+          26,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10000,
+          "mix"
+        ],
+        [
+          42,
+          20000,
+          "add"
+        ],
+        [
+          43,
+          30000,
+          "mix"
+        ],
+        [
+          44,
+          30000,
+          "add"
+        ],
+        [
+          45,
+          40000,
+          "mix"
+        ],
+        [
+          46,
+          40000,
+          "add"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          35000,
+          "big"
+        ],
+        [
+          32,
+          35000,
+          "big"
+        ],
+        [
+          33,
+          34999,
+          "big"
+        ],
+        [
+          34,
+          34000,
+          "big"
+        ],
+        [
+          35,
+          40000,
+          "add"
+        ],
+        [
+          36,
+          40000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the booklets around: for each word, keep the ids that hold it. Keep the words in sorted order.",
+    "A `TreeMap<String, TreeSet<Integer>>`; all words with a prefix lie between `s` and `s + \"{\"`, so use `subMap`.",
+    "Delete a word whose set becomes empty, and copy a set before `retainAll`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * W)",
+      "space": "O(W)",
+      "summary": "For every `prefix`, check every word of the index one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O((q + W) log W) plus the copies for both",
+      "space": "O(W)",
+      "summary": "A sorted map of word to sorted ids; a prefix is one range of the map."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get all keys of a `TreeMap` that start with a prefix?",
+    "back": "`map.subMap(p, p + \"{\")` for lowercase keys: a view of one range, found in O(log n)."
+  },
+  "related": [
+    "java-library-shelf-window-photo",
+    "java-school-library-hold-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ka word index",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `add id k w1 ... wk`, `remove id`, `find w`, `prefix s` ya `both a b` hota hai. Words lowercase letters hain.",
+      "output_format": "`add` aur `remove` `yes` ya `no` print karte hain. Baaki commands lautayi gayi line print karte hain.",
+      "constraints": "- `1 ≤ q ≤ 40000`\n- `1 ≤ id ≤ 100000`\n- `1 ≤ k ≤ 10`, aur saare commands ke `k` milakar zyada se zyada `60000`\n- `1 ≤ |word|, |s| ≤ 8`\n- zyada se zyada `200` commands `both` hain",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karta hai, isliye output kabhi khali nahi."
+      },
+      "hints": [
+        "Booklets ko ulta karo: har word ke liye wo ids rakho jinme wo hai. Words ko sorted order mein rakho.",
+        "`TreeMap<String, TreeSet<Integer>>`; prefix wale saare words `s` aur `s + \"{\"` ke beech hain, to `subMap` use karo.",
+        "Jis word ka set khali ho use delete karo, aur `retainAll` se pehle set ki copy banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `prefix` par index ka har word ek ek karke check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Word se sorted ids ka sorted map; prefix map ka ek range hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ant` do baar likha hai par ek hi booklet mein hai. Dono words poochhne ke baad index waisa hi hai."
+            },
+            {
+              "explanation": "Akeli booklet jaane ke baad `cow` index ka word nahi raha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`TreeMap` ki prefix se shuru hone wali saari keys kaise loge?",
+        "back": "Lowercase keys ke liye `map.subMap(p, p + \"{\")`: ek range ka view, O(log n) mein."
+      }
+    }
+  }
+}

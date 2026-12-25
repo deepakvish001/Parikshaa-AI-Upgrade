@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-farm-feed-store-spoil",
+  "version": 1,
+  "title": "The farm feed store",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "collections"
+    ],
+    "patterns": [
+      "tree-map",
+      "head-map-view",
+      "hash-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic stock kept by expiry date, using a map view to clear old days.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 303
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `in item day count`, `use item count`, `spoil day` or `stock item`.",
+  "output_format": "`use`, `spoil` and `stock` print one number each. `in` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ day ≤ 1000000`\n- `1 ≤ count ≤ 1000`\n- `1 ≤ |item| ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "item",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are only `in` commands, the output is empty."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-spoils-the-day-itself.java"
+      },
+      "expect": "WA",
+      "why": "`headMap(day, true)` also throws away sacks whose last day is `day`."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-uses-newest-first.java"
+      },
+      "expect": "WA",
+      "why": "Takes from the latest last day first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-delivery-replaces.java"
+      },
+      "expect": "WA",
+      "why": "`put` overwrites an earlier delivery of the same day instead of adding to it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-every-item-each-time.java"
+      },
+      "expect": "TLE",
+      "why": "Every `spoil` visits every item, also those with nothing old."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nin hay 5 4\nin hay 3 2\nuse hay 3\nstock hay\nspoil 6\nstock hay\n",
+          "expected": "3\n3\n3\n0\n",
+          "explanation": "The two sacks of day 3 go first and one sack of day 5. The other three sacks of day 5 are spoiled before day 6."
+        },
+        {
+          "input": "4\nin oats 7 2\nspoil 7\nuse oats 5\nuse rice 1\n",
+          "expected": "0\n2\n0\n",
+          "explanation": "Day 7 is not before day 7. Only two sacks exist, and `rice` was never delivered."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nstock a\n",
+          "note": "unknown item"
+        },
+        {
+          "input": "1\nspoil 1\n",
+          "note": "spoil an empty store"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nin abcdef 1000000 1000\nspoil 1000000\nuse abcdef 1000\nstock abcdef\n",
+          "note": "largest values"
+        },
+        {
+          "input": "3\nin a 1 1\nspoil 1\nspoil 2\n",
+          "note": "smallest day"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nin a 4 2\nin a 4 3\nstock a\n",
+          "note": "same item and day merge"
+        },
+        {
+          "input": "5\nin a 2 1\nuse a 1\nspoil 9\nstock a\nuse a 1\n",
+          "note": "lot emptied then spoil"
+        },
+        {
+          "input": "5\nin a 2 1\nuse a 1\nin a 2 6\nspoil 3\nstock a\n",
+          "note": "emptied day is delivered again"
+        },
+        {
+          "input": "4\nspoil 100\nin a 5 2\nstock a\nspoil 100\n",
+          "note": "old delivery after a spoil"
+        },
+        {
+          "input": "5\nin a 3 1\nin b 3 2\nuse a 1\nspoil 4\nstock b\n",
+          "note": "two items on one day"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nin a 1 1\nin b 2 2\n",
+          "note": "nothing printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "tight"
+        ],
+        [
+          2,
+          12,
+          "tight"
+        ],
+        [
+          3,
+          14,
+          "tight"
+        ],
+        [
+          4,
+          14,
+          "tight"
+        ],
+        [
+          5,
+          16,
+          "tight"
+        ],
+        [
+          6,
+          16,
+          "tight"
+        ],
+        [
+          7,
+          18,
+          "tight"
+        ],
+        [
+          8,
+          18,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "tight"
+        ],
+        [
+          10,
+          20,
+          "tight"
+        ],
+        [
+          11,
+          25,
+          "tight"
+        ],
+        [
+          12,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          "tight"
+        ],
+        [
+          14,
+          30,
+          "tight"
+        ],
+        [
+          15,
+          40,
+          "tight"
+        ],
+        [
+          16,
+          40,
+          "tight"
+        ],
+        [
+          17,
+          60,
+          "tight"
+        ],
+        [
+          18,
+          8,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          "tight"
+        ],
+        [
+          23,
+          40000,
+          "big"
+        ],
+        [
+          24,
+          40000,
+          "mix"
+        ],
+        [
+          25,
+          30000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "many"
+        ],
+        [
+          32,
+          60000,
+          "many"
+        ],
+        [
+          33,
+          59999,
+          "many"
+        ],
+        [
+          34,
+          50000,
+          "many"
+        ],
+        [
+          35,
+          50000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one item you need its lots in day order; for `spoil` you need all lots in day order.",
+    "A `TreeMap` of day to count for each item, and a second `TreeMap` of day to the items that have a lot on that day.",
+    "`headMap(day)` is a live view of all earlier days: walk it, remove those lots, then call `clear()` on the view."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * items)",
+      "space": "O(q)",
+      "summary": "On every `spoil`, look into the lots of every item; most items have nothing old."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A day index lets `spoil` visit only the lots that are really old."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens when you call `clear()` on `map.headMap(k)`?",
+    "back": "All keys below `k` are removed from the original map, because `headMap` is a view."
+  },
+  "related": [
+    "java-school-scoreboard-top-names",
+    "java-farm-tractor-job-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farm ka feed store",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `in item day count`, `use item count`, `spoil day` ya `stock item` hota hai.",
+      "output_format": "`use`, `spoil` aur `stock` ek ek number print karte hain. `in` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ day ≤ 1000000`\n- `1 ≤ count ≤ 1000`\n- `1 ≤ |item| ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Agar sirf `in` commands hain, to output khali hai."
+      },
+      "hints": [
+        "Ek item ke lots day order mein chahiye; `spoil` ke liye saare lots day order mein chahiye.",
+        "Har item ke liye day se count ka `TreeMap`, aur doosra `TreeMap` day se un items ka jinka us din lot hai.",
+        "`headMap(day)` pehle ke saare dino ka live view hai: use chalo, lots hatao, phir view par `clear()` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `spoil` par har item ke lots dekho; zyadatar items mein kuch purana hota hi nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Day index se `spoil` sirf wahi lots dekhta hai jo sach mein purane hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle day 3 ki do boriyan aur day 5 ki ek jaati hai. Day 5 ki baaki teen day 6 se pehle wale spoil mein jaati hain."
+            },
+            {
+              "explanation": "Day 7, day 7 se pehle nahi hai. Sirf do boriyan hain, aur `rice` kabhi aaya nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`map.headMap(k)` par `clear()` call karne se kya hota hai?",
+        "back": "`k` se chhoti saari keys asli map se hat jaati hain, kyunki `headMap` view hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-library-shelf-window-photo",
+  "version": 1,
+  "title": "The shelf window and the shelf photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "collections"
+    ],
+    "patterns": [
+      "unmodifiable-views",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic difference between a read-only view and a copy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command: `add t`, `remove t`, `photo`, `now i`, `old k i` or `poke`.",
+  "output_format": "`add` and `photo` print nothing. `remove t` prints `yes` or `no`. `now i` prints the size of the window and its `i`-th title. `old k i` prints the size of photo number `k` and its `i`-th title. A title that does not exist is printed as `-` (the size is `0` if photo `k` does not exist). `poke` tries to add a book to the window and then to photo 1, and prints `refused` or `changed` for each one that exists.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ i, k ≤ 2000`\n- `1 ≤ |t| ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no command prints anything, the output is empty."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-window-is-a-copy.java"
+      },
+      "expect": "WA",
+      "why": "The window is a copy made once, so it never shows later changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-photo-is-a-view.java"
+      },
+      "expect": "WA",
+      "why": "The photo is only a view, so it changes with the shelf."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-photo-can-be-changed.java"
+      },
+      "expect": "WA",
+      "why": "A plain ArrayList copy accepts changes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd atlas\nphoto\nadd globe\nnow 2\nold 1 2\nremove atlas\nold 1 1\n",
+          "expected": "2 globe\n1 -\nyes\n1 atlas\n",
+          "explanation": "The window shows both books; photo 1 was taken when only `atlas` was there, and it still holds `atlas` after the removal."
+        },
+        {
+          "input": "5\nnow 1\npoke\nadd map\nphoto\npoke\n",
+          "expected": "0 -\nrefused\nrefused refused\n",
+          "explanation": "The shelf is empty at first. The first `poke` has no photo, so it prints one word."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nnow 1\n",
+          "note": "only a look at an empty shelf"
+        },
+        {
+          "input": "1\nadd a\n",
+          "note": "nothing to print"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd abcdefghij\nnow 2000\nold 2000 2000\n",
+          "note": "longest title and largest numbers"
+        },
+        {
+          "input": "2\nremove abcdefghij\nremove a\n",
+          "note": "remove from an empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nadd a\nadd b\nadd a\nremove a\nnow 1\nnow 2\nnow 3\n",
+          "note": "same title twice, only the first goes"
+        },
+        {
+          "input": "5\nphoto\nadd a\nold 1 1\npoke\nnow 1\n",
+          "note": "photo of an empty shelf"
+        },
+        {
+          "input": "6\nadd x\nadd y\nphoto\nremove x\nremove y\nold 1 2\n",
+          "note": "photo stays after the shelf is emptied"
+        },
+        {
+          "input": "5\nadd a\nphoto\npoke\nnow 2\nold 1 2\n",
+          "note": "poke does not change anything"
+        },
+        {
+          "input": "8\nphoto\nadd a\nphoto\nadd b\nphoto\nold 1 1\nold 2 1\nold 3 2\n",
+          "note": "many photos, each different"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\npoke\npoke\npoke\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          14,
+          "mix"
+        ],
+        [
+          4,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          16,
+          "add"
+        ],
+        [
+          7,
+          18,
+          "add"
+        ],
+        [
+          8,
+          18,
+          "drain"
+        ],
+        [
+          9,
+          20,
+          "drain"
+        ],
+        [
+          10,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "drain"
+        ],
+        [
+          13,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          25,
+          "add"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "many"
+        ],
+        [
+          23,
+          1999,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "add"
+        ],
+        [
+          32,
+          2000,
+          "drain"
+        ],
+        [
+          33,
+          1500,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One of the two lists must follow the shelf, the other must not. Which one can share the shelf's own list?",
+    "`Collections.unmodifiableList` wraps a list without copying it; `List.copyOf` makes a new list.",
+    "Return the wrapper of your own list from `window()`, and a copy from `photo()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(q * n)",
+      "summary": "Keep a second list for the window and update it in every method; a forgotten update makes the window wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(q * n)",
+      "summary": "The window is a read-only view of the real list, and a photo is an unchangeable copy of it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between `Collections.unmodifiableList(a)` and `List.copyOf(a)`?",
+    "back": "The first is a read-only view that follows `a`; the second is an unchangeable copy that does not."
+  },
+  "related": [
+    "java-school-scoreboard-top-names",
+    "java-farm-feed-store-spoil"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf ki window aur shelf ki photo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek ek command hai: `add t`, `remove t`, `photo`, `now i`, `old k i` ya `poke`.",
+      "output_format": "`add` aur `photo` kuch print nahi karte. `remove t` `yes` ya `no` print karta hai. `now i` window ka size aur uska `i`-th title print karta hai. `old k i` photo number `k` ka size aur uska `i`-th title print karta hai. Jo title nahi hai wo `-` print hota hai (photo `k` na ho to size `0`). `poke` window mein aur phir photo 1 mein book add karne ki koshish karta hai, aur jo maujood hai uske liye `refused` ya `changed` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ i, k ≤ 2000`\n- `1 ≤ |t| ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi command kuch print nahi karta, to output khali hai."
+      },
+      "hints": [
+        "Dono mein se ek list ko shelf ke saath chalna hai, doosri ko nahi. Kaunsi shelf ki apni list share kar sakti hai?",
+        "`Collections.unmodifiableList` list ko bina copy kiye wrap karta hai; `List.copyOf` nayi list banata hai.",
+        "`window()` se apni list ka wrapper do, aur `photo()` se ek copy."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Window ke liye doosri list rakho aur har method mein use update karo; ek update bhoole to window galat."
+        },
+        {
+          "name": "optimal",
+          "summary": "Window asli list ka read-only view hai, aur photo uski unchangeable copy."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Window dono books dikhati hai; photo 1 tab li gayi thi jab sirf `atlas` tha, aur hatane ke baad bhi usme `atlas` hai."
+            },
+            {
+              "explanation": "Shuru mein shelf khali hai. Pehle `poke` ke time koi photo nahi, isliye ek hi word."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Collections.unmodifiableList(a)` aur `List.copyOf(a)` mein kya farak hai?",
+        "back": "Pehla read-only view hai jo `a` ke saath badalta hai; doosra unchangeable copy hai jo nahi badalta."
+      }
+    }
+  }
+}

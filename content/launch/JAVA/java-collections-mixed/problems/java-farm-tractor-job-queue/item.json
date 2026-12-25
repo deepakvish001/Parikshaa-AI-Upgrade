@@ -1,0 +1,483 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-farm-tractor-job-queue",
+  "version": 1,
+  "title": "The tractor job board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "collections"
+    ],
+    "patterns": [
+      "tree-set",
+      "hash-map",
+      "unmodifiable-views"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic scheduler with priorities that can change and jobs that can be cancelled.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add name p`, `cancel name`, `change name p`, `run`, `done i` or `poke`.",
+  "output_format": "`add`, `cancel` and `change` print `yes` or `no`. `run` prints the name or `idle`. `done i` prints the number of done jobs and the `i`-th done name (`-` if there is none). `poke` tries to add to the done list and prints `refused` or `changed`.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ p ≤ 1000`\n- `1 ≤ i ≤ 60000`\n- `1 ≤ |name| ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command, and every command prints a line.",
+    "ties": "Equal priority: the job added earlier runs first."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-change-loses-place.java"
+      },
+      "expect": "WA",
+      "why": "A changed job gets a new arrival number and goes behind its equals."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-done-is-a-copy.java"
+      },
+      "expect": "WA",
+      "why": "`done()` returns a copy, so the list the program holds never grows."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cancel-keeps-the-job.java"
+      },
+      "expect": "WA",
+      "why": "The cancelled job is forgotten by name but stays in the order and still runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-plain-list.java"
+      },
+      "expect": "TLE",
+      "why": "Finding a job by name and the best job by scanning a list is too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd sow 2\nadd mow 5\nchange sow 5\nrun\ndone 1\nrun\n",
+          "expected": "yes\nyes\nyes\nsow\n1 sow\nmow\n",
+          "explanation": "After the change both have priority 5, and `sow` was added first. The done list grows as jobs run."
+        },
+        {
+          "input": "4\nrun\nadd haul 1\ncancel haul\npoke\n",
+          "expected": "idle\nyes\nyes\nrefused\n",
+          "explanation": "Nothing waits at first, the job is cancelled, and the done list cannot be changed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrun\n",
+          "note": "run with no job"
+        },
+        {
+          "input": "1\ndone 1\n",
+          "note": "done list before any job"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd abcdefgh 0\nadd b 1000\nrun\nrun\nrun\n",
+          "note": "priorities 0 and 1000"
+        },
+        {
+          "input": "3\nchange a 1000\ncancel a\ndone 60000\n",
+          "note": "change and cancel of nobody"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd a 1\nadd a 9\nrun\nrun\n",
+          "note": "same name twice"
+        },
+        {
+          "input": "6\nadd a 9\nadd b 5\ncancel a\nadd a 1\nrun\nrun\n",
+          "note": "add again after cancel"
+        },
+        {
+          "input": "6\nadd a 3\nrun\nadd a 3\nrun\ndone 2\npoke\n",
+          "note": "add again after done"
+        },
+        {
+          "input": "6\nadd c 4\nadd a 4\nadd b 4\nrun\nrun\nrun\n",
+          "note": "equal priorities run in order of adding"
+        },
+        {
+          "input": "7\nadd a 5\nadd b 5\nchange a 1\nchange a 5\nrun\nrun\ndone 1\n",
+          "note": "change down and back up keeps the place"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\npoke\ncancel x\nchange x 0\npoke\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "ties"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          14,
+          "ties"
+        ],
+        [
+          4,
+          14,
+          "ties"
+        ],
+        [
+          5,
+          16,
+          "ties"
+        ],
+        [
+          6,
+          16,
+          "mix"
+        ],
+        [
+          7,
+          18,
+          "ties"
+        ],
+        [
+          8,
+          18,
+          "ties"
+        ],
+        [
+          9,
+          20,
+          "ties"
+        ],
+        [
+          10,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          25,
+          "ties"
+        ],
+        [
+          12,
+          25,
+          "ties"
+        ],
+        [
+          13,
+          30,
+          "ties"
+        ],
+        [
+          14,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          40,
+          "ties"
+        ],
+        [
+          16,
+          40,
+          "ties"
+        ],
+        [
+          17,
+          60,
+          "ties"
+        ],
+        [
+          18,
+          8,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          "ties"
+        ],
+        [
+          23,
+          40000,
+          "mix"
+        ],
+        [
+          24,
+          40000,
+          "ties"
+        ],
+        [
+          25,
+          50000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          56000,
+          "big"
+        ],
+        [
+          32,
+          56000,
+          "big"
+        ],
+        [
+          33,
+          55999,
+          "big"
+        ],
+        [
+          34,
+          54000,
+          "big"
+        ],
+        [
+          35,
+          50000,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need to find a job by name and also find the best job.",
+    "Keep a `HashMap` from name to job and a `TreeSet` of jobs ordered by priority, then arrival number.",
+    "For `change`, remove the job from the set and add a new one with the same arrival number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a plain list and scan it for every name and for every run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A map finds a job by name and a sorted set gives the next job."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you change the priority of a waiting job without losing its turn among equals?",
+    "back": "Remove it from the sorted set and add it again with the same arrival number."
+  },
+  "related": [
+    "java-school-scoreboard-top-names",
+    "java-farm-feed-store-spoil"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tractor ka job board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `add name p`, `cancel name`, `change name p`, `run`, `done i` ya `poke` hota hai.",
+      "output_format": "`add`, `cancel` aur `change` `yes` ya `no` print karte hain. `run` naam ya `idle` print karta hai. `done i` done jobs ki ginti aur `i`-th done naam print karta hai (na ho to `-`). `poke` done list mein add karne ki koshish karta hai aur `refused` ya `changed` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ p ≤ 1000`\n- `1 ≤ i ≤ 60000`\n- `1 ≤ |name| ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hai, aur har command ek line print karta hai.",
+        "ties": "Barabar priority mein pehle add hua job pehle chalta hai."
+      },
+      "hints": [
+        "Job ko naam se bhi dhoondhna hai aur sabse achha job bhi.",
+        "Naam se job ka `HashMap` rakho aur priority, phir arrival number se ordered `TreeSet`.",
+        "`change` ke liye set se job nikaalo aur usi arrival number wala naya job daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek saadi list rakho aur har naam aur har run ke liye use scan karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map naam se job dhoondhta hai aur sorted set agla job deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Change ke baad dono ki priority 5 hai, aur `sow` pehle add hua tha. Done list jobs chalne ke saath badhti hai."
+            },
+            {
+              "explanation": "Shuru mein kuch wait nahi karta, job cancel hota hai, aur done list badli nahi ja sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Waiting job ki priority badlo aur barabar walon mein baari na jaaye, kaise?",
+        "back": "Sorted set se nikaalo aur usi arrival number ke saath dobara daalo."
+      }
+    }
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-school-library-hold-desk",
+  "version": 1,
+  "title": "The library hold desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "collections"
+    ],
+    "patterns": [
+      "linked-hash-set",
+      "tree-set",
+      "hash-map",
+      "unmodifiable-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic lending desk with a waiting line per title and a limit per member.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `c t`, `b m t`, `r m t`, `x m t`, `l m` or `w t`, for `copy`, `borrow`, `giveBack`, `cancel`, `books` and `waiting` with `first`. `m` is a member and `t` a title.",
+  "output_format": "One line for every command: the returned word; `yes` or `no` for `x`; for `l` the titles or `-`; for `w` the length and the first name.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ |m|, |t| ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "m",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints a line, so the output is never empty."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cancel-keeps-the-place.java"
+      },
+      "expect": "WA",
+      "why": "A cancelled wait still uses one of the three places."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-waits-are-free.java"
+      },
+      "expect": "WA",
+      "why": "Only borrowed books count for the limit of three."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counted-twice.java"
+      },
+      "expect": "WA",
+      "why": "A pupil served from the line uses a second place for the same book."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-lines-as-lists.java"
+      },
+      "expect": "TLE",
+      "why": "A list searches the whole line for a name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nc maths\nb om maths\nb uma maths\nw maths\nr om maths\nl uma\nr om maths\n",
+          "expected": "shelf\ngot\nwait\n1 uma\numa\nmaths\nno\n",
+          "explanation": "The only copy goes to `om`; `uma` waits and gets it when `om` returns it. `om` cannot return it twice."
+        },
+        {
+          "input": "6\nb raj a\nb raj b\nb raj c\nb raj d\nx raj a\nb raj d\n",
+          "expected": "wait\nwait\nwait\nno\nyes\nwait\n",
+          "explanation": "Three waits fill the three places. Cancelling one frees a place."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nl om\n",
+          "note": "books of a new member"
+        },
+        {
+          "input": "1\nw a\n",
+          "note": "line of an unknown title"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nb abcdef ghijkl\nw ghijkl\nc ghijkl\nl abcdef\n",
+          "note": "longest names"
+        },
+        {
+          "input": "3\nr om a\nx om a\nc a\n",
+          "note": "return and cancel of nobody"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nc a\nb om a\nb om a\nb uma a\nb uma a\n",
+          "note": "the same title twice"
+        },
+        {
+          "input": "8\nc a\nc b\nc c\nb om c\nb om a\nb om b\nb om d\nl om\n",
+          "note": "three held books block a fourth"
+        },
+        {
+          "input": "9\nb om a\nc a\nb om b\nb om c\nb om d\nr om a\nb om d\nb om e\nl om\n",
+          "note": "served from the line, then places stay right"
+        },
+        {
+          "input": "7\nb a x\nb b x\nb c x\nx a x\nw x\nc x\nw x\n",
+          "note": "line keeps order after a cancel in front"
+        },
+        {
+          "input": "5\nc a\nb om a\nr om a\nb uma a\nl om\n",
+          "note": "returned copy goes to the shelf and is lent again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nr a b\nx a b\nr c d\n",
+          "note": "every answer is no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "queue"
+        ],
+        [
+          3,
+          14,
+          "mix"
+        ],
+        [
+          4,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          16,
+          "queue"
+        ],
+        [
+          7,
+          18,
+          "mix"
+        ],
+        [
+          8,
+          18,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          20,
+          "queue"
+        ],
+        [
+          11,
+          22,
+          "mix"
+        ],
+        [
+          12,
+          22,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          25,
+          "queue"
+        ],
+        [
+          15,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          "mix"
+        ],
+        [
+          17,
+          30,
+          "queue"
+        ],
+        [
+          18,
+          30,
+          "mix"
+        ],
+        [
+          19,
+          40,
+          "mix"
+        ],
+        [
+          20,
+          40,
+          "mix"
+        ],
+        [
+          21,
+          40,
+          "queue"
+        ],
+        [
+          22,
+          60,
+          "mix"
+        ],
+        [
+          23,
+          60,
+          "mix"
+        ],
+        [
+          24,
+          60,
+          "queue"
+        ],
+        [
+          25,
+          80,
+          "mix"
+        ],
+        [
+          26,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10000,
+          "mix"
+        ],
+        [
+          42,
+          20000,
+          "queue"
+        ],
+        [
+          43,
+          30000,
+          "mix"
+        ],
+        [
+          44,
+          40000,
+          "queue"
+        ],
+        [
+          45,
+          50000,
+          "mix"
+        ],
+        [
+          46,
+          50000,
+          "queue"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "big"
+        ],
+        [
+          32,
+          60000,
+          "big"
+        ],
+        [
+          33,
+          59999,
+          "big"
+        ],
+        [
+          34,
+          58000,
+          "big"
+        ],
+        [
+          35,
+          56000,
+          "big"
+        ],
+        [
+          36,
+          60000,
+          "queue"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep, apart from each other: free copies of a title, its line, the books of a member, and the used places of a member.",
+    "The line must keep order and also remove a given name fast: `LinkedHashSet` does both.",
+    "Moving from the line to a book does not change the used places; `cancel` and `giveBack` free one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(q)",
+      "summary": "Keep every line as a plain list and search it for a name each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A linked hash set per title keeps the order and finds a name at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which Java collection keeps arrival order and still removes a given element fast?",
+    "back": "`LinkedHashSet`: O(1) `contains` and `remove`, and it iterates in the order of adding."
+  },
+  "related": [
+    "java-library-word-page-index",
+    "java-farm-tractor-job-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ka hold desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `c t`, `b m t`, `r m t`, `x m t`, `l m` ya `w t` hota hai: `copy`, `borrow`, `giveBack`, `cancel`, `books` aur `waiting` ke saath `first`. `m` member hai aur `t` title.",
+      "output_format": "Har command ke liye ek line: lautaya gaya word; `x` ke liye `yes` ya `no`; `l` ke liye titles ya `-`; `w` ke liye lambai aur pehla naam.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ |m|, |t| ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karta hai, isliye output kabhi khali nahi."
+      },
+      "hints": [
+        "Alag alag rakho: title ki free copies, uski line, member ki books, aur member ki bhari jagah.",
+        "Line ko order rakhna hai aur diya gaya naam jaldi hataana hai: `LinkedHashSet` dono karta hai.",
+        "Line se book tak jaane mein bhari jagah nahi badalti; `cancel` aur `giveBack` ek jagah khali karte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ko saadi list rakho aur har baar usme naam dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har title ka linked hash set order rakhta hai aur naam turant dhoondhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Akeli copy `om` ko milti hai; `uma` wait karti hai aur `om` ke lautane par use milti hai. `om` do baar nahi lauta sakta."
+            },
+            {
+              "explanation": "Teen waits teeno jagah bhar dete hain. Ek cancel karne se jagah khali hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa Java collection arrival order rakhta hai aur diya gaya element jaldi hataata hai?",
+        "back": "`LinkedHashSet`: `contains` aur `remove` O(1), aur iteration add hone ke order mein."
+      }
+    }
+  }
+}
