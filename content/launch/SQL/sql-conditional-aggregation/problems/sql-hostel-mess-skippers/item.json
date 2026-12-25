@@ -1,0 +1,191 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-mess-skippers",
+  "version": 1,
+  "title": "Hostel mess: who keeps skipping meals?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "conditional-aggregation",
+      "grouping"
+    ],
+    "patterns": [
+      "having-conditional-count"
+    ],
+    "extra": [
+      "null-handling",
+      "date-range"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 206
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The hostel mess cooks for everyone, so food is wasted when students skip meals without telling. The warden wants the regular skippers of **November 2026**.\n\n**Table** `mess_log` (one row per student, date and meal)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | The student |\n| `meal_date` | TEXT, not null | ISO date |\n| `meal` | TEXT, not null | `'breakfast'`, `'lunch'` or `'dinner'` |\n| `status` | TEXT | `'ate'`, `'skipped'`, `'leave'` (told in advance), or **NULL if not marked** |\n\n**Task:** look only at meals from 1 to 30 November 2026. List each student who\n\n- has **at least 3** `'skipped'` meals, **and**\n- has **more** `'skipped'` meals than `'ate'` meals.\n\n`'leave'` and NULL count as neither. Return `roll_no`, `skipped` and `eaten` (the number of `'ate'` meals, 0 if none). Sort by `skipped` descending, then `roll_no` ascending. If nobody qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE mess_log (\n  log_id INTEGER PRIMARY KEY,\n  roll_no INTEGER NOT NULL,\n  meal_date TEXT NOT NULL,\n  meal TEXT NOT NULL,\n  status TEXT,\n  UNIQUE (roll_no, meal_date, meal)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO mess_log VALUES (1, 21, '2026-11-02', 'breakfast', 'skipped'), (2, 21, '2026-11-02', 'lunch', 'skipped'), (3, 21, '2026-11-02', 'dinner', 'skipped'), (4, 21, '2026-11-03', 'breakfast', 'ate'), (5, 22, '2026-11-02', 'breakfast', 'skipped'), (6, 22, '2026-11-02', 'lunch', 'skipped'), (7, 22, '2026-11-02', 'dinner', 'skipped'), (8, 22, '2026-11-03', 'breakfast', 'skipped'), (9, 22, '2026-11-03', 'lunch', 'ate'), (10, 23, '2026-11-02', 'breakfast', 'skipped'), (11, 23, '2026-11-02', 'lunch', 'skipped'), (12, 23, '2026-11-02', 'dinner', 'ate'), (13, 23, '2026-11-03', 'breakfast', 'ate'), (14, 23, '2026-11-03', 'lunch', 'ate'), (15, 24, '2026-11-03', 'breakfast', 'ate'), (16, 24, '2026-11-03', 'lunch', 'ate'), (17, 24, '2026-11-03', 'dinner', 'leave'), (18, 24, '2026-11-04', 'breakfast', NULL);",
+      "expected": "22\t4\t1\n21\t3\t1\n",
+      "explanation": "Roll 22 skipped 4 and ate 1, roll 21 skipped 3 and ate 1. Roll 23 skipped only 2. Roll 24 skipped nothing."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unmarked",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO mess_log VALUES (1, 31, '2026-11-05', 'breakfast', 'skipped'), (2, 31, '2026-11-05', 'lunch', 'skipped'), (3, 31, '2026-11-05', 'dinner', 'skipped'), (4, 31, '2026-11-06', 'breakfast', NULL), (5, 31, '2026-11-06', 'lunch', NULL), (6, 31, '2026-11-06', 'dinner', NULL), (7, 31, '2026-11-07', 'breakfast', NULL), (8, 32, '2026-11-05', 'breakfast', 'skipped'), (9, 32, '2026-11-05', 'lunch', 'skipped'), (10, 32, '2026-11-05', 'dinner', NULL), (11, 32, '2026-11-06', 'breakfast', NULL), (12, 32, '2026-11-06', 'lunch', NULL), (13, 32, '2026-11-06', 'dinner', NULL), (14, 32, '2026-11-07', 'breakfast', NULL), (15, 33, '2026-11-05', 'breakfast', NULL), (16, 33, '2026-11-05', 'lunch', NULL), (17, 33, '2026-11-05', 'dinner', NULL), (18, 33, '2026-11-06', 'breakfast', NULL), (19, 34, '2026-11-05', 'breakfast', 'skipped'), (20, 34, '2026-11-05', 'lunch', 'skipped'), (21, 34, '2026-11-05', 'dinner', 'skipped'), (22, 34, '2026-11-06', 'breakfast', 'ate'), (23, 34, '2026-11-06', 'lunch', 'ate'), (24, 34, '2026-11-06', 'dinner', NULL);"
+    },
+    {
+      "id": "same-skips",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO mess_log VALUES (1, 45, '2026-11-09', 'breakfast', 'skipped'), (2, 45, '2026-11-09', 'lunch', 'skipped'), (3, 45, '2026-11-09', 'dinner', 'skipped'), (4, 45, '2026-11-10', 'breakfast', 'ate'), (5, 41, '2026-11-09', 'breakfast', 'skipped'), (6, 41, '2026-11-09', 'lunch', 'skipped'), (7, 41, '2026-11-09', 'dinner', 'skipped'), (8, 43, '2026-11-09', 'breakfast', 'skipped'), (9, 43, '2026-11-09', 'lunch', 'skipped'), (10, 43, '2026-11-09', 'dinner', 'skipped'), (11, 43, '2026-11-10', 'breakfast', 'ate'), (12, 43, '2026-11-10', 'lunch', 'ate'), (13, 42, '2026-11-09', 'breakfast', 'skipped'), (14, 42, '2026-11-09', 'lunch', 'skipped'), (15, 42, '2026-11-09', 'dinner', 'skipped'), (16, 42, '2026-11-10', 'breakfast', 'skipped'), (17, 42, '2026-11-10', 'lunch', 'ate');"
+    },
+    {
+      "id": "equal-counts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO mess_log VALUES (1, 51, '2026-11-10', 'breakfast', 'skipped'), (2, 51, '2026-11-10', 'lunch', 'skipped'), (3, 51, '2026-11-10', 'dinner', 'skipped'), (4, 51, '2026-11-11', 'breakfast', 'ate'), (5, 51, '2026-11-11', 'lunch', 'ate'), (6, 51, '2026-11-11', 'dinner', 'ate'), (7, 52, '2026-11-10', 'breakfast', 'skipped'), (8, 52, '2026-11-10', 'lunch', 'skipped'), (9, 52, '2026-11-10', 'dinner', 'skipped'), (10, 52, '2026-11-11', 'breakfast', 'skipped'), (11, 52, '2026-11-11', 'lunch', 'ate'), (12, 52, '2026-11-11', 'dinner', 'ate'), (13, 52, '2026-11-12', 'breakfast', 'ate'), (14, 52, '2026-11-12', 'lunch', 'ate'), (15, 53, '2026-11-10', 'breakfast', 'skipped'), (16, 53, '2026-11-10', 'lunch', 'skipped'), (17, 53, '2026-11-10', 'dinner', 'skipped'), (18, 53, '2026-11-11', 'breakfast', 'skipped'), (19, 53, '2026-11-11', 'lunch', 'ate'), (20, 53, '2026-11-11', 'dinner', 'ate'), (21, 53, '2026-11-12', 'breakfast', 'ate');"
+    },
+    {
+      "id": "nobody",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO mess_log VALUES (1, 61, '2026-11-11', 'breakfast', 'skipped'), (2, 61, '2026-11-11', 'lunch', 'skipped'), (3, 61, '2026-11-11', 'dinner', 'ate'), (4, 61, '2026-11-12', 'breakfast', 'ate'), (5, 62, '2026-11-11', 'breakfast', 'ate'), (6, 63, '2026-11-11', 'breakfast', 'skipped'), (7, 63, '2026-11-11', 'lunch', 'skipped');"
+    },
+    {
+      "id": "on-leave",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO mess_log VALUES (1, 71, '2026-11-12', 'breakfast', 'leave'), (2, 71, '2026-11-12', 'lunch', 'leave'), (3, 71, '2026-11-12', 'dinner', 'leave'), (4, 71, '2026-11-13', 'breakfast', 'leave'), (5, 71, '2026-11-13', 'lunch', 'leave'), (6, 71, '2026-11-13', 'dinner', 'leave'), (7, 72, '2026-11-12', 'breakfast', 'skipped'), (8, 72, '2026-11-12', 'lunch', 'skipped'), (9, 72, '2026-11-12', 'dinner', 'leave'), (10, 72, '2026-11-13', 'breakfast', 'leave'), (11, 72, '2026-11-13', 'lunch', 'leave'), (12, 72, '2026-11-13', 'dinner', 'leave'), (13, 73, '2026-11-12', 'breakfast', 'skipped'), (14, 73, '2026-11-12', 'lunch', 'skipped'), (15, 73, '2026-11-12', 'dinner', 'skipped'), (16, 73, '2026-11-13', 'breakfast', 'leave'), (17, 73, '2026-11-13', 'lunch', 'leave'), (18, 73, '2026-11-13', 'dinner', 'leave'), (19, 73, '2026-11-14', 'breakfast', 'leave'), (20, 73, '2026-11-14', 'lunch', 'leave'), (21, 73, '2026-11-14', 'dinner', 'ate');"
+    },
+    {
+      "id": "month-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO mess_log VALUES (1, 81, '2026-10-31', 'breakfast', 'skipped'), (2, 81, '2026-10-31', 'lunch', 'skipped'), (3, 81, '2026-10-31', 'dinner', 'skipped'), (4, 82, '2026-11-30', 'breakfast', 'skipped'), (5, 82, '2026-11-30', 'lunch', 'skipped'), (6, 82, '2026-11-30', 'dinner', 'skipped'), (7, 83, '2026-12-01', 'breakfast', 'skipped'), (8, 83, '2026-12-01', 'lunch', 'skipped'), (9, 83, '2026-12-01', 'dinner', 'skipped'), (10, 83, '2026-12-02', 'breakfast', 'skipped'), (11, 83, '2026-12-02', 'lunch', 'skipped'), (12, 83, '2026-12-02', 'dinner', 'skipped'), (13, 84, '2026-11-01', 'breakfast', 'skipped'), (14, 84, '2026-11-01', 'lunch', 'skipped'), (15, 84, '2026-11-01', 'dinner', 'skipped'), (16, 85, '2026-10-30', 'breakfast', 'skipped'), (17, 85, '2026-10-30', 'lunch', 'skipped'), (18, 85, '2026-10-30', 'dinner', 'skipped'), (19, 85, '2026-10-31', 'breakfast', 'ate'), (20, 85, '2026-10-31', 'lunch', 'ate'), (21, 85, '2026-10-31', 'dinner', 'ate'), (22, 86, '2025-11-15', 'breakfast', 'skipped'), (23, 86, '2025-11-15', 'lunch', 'skipped'), (24, 86, '2025-11-15', 'dinner', 'skipped');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 20 700"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 60 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-case.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-not-ate.sql"
+      },
+      "why": "Every row that is not 'ate' is counted as a skip, including leave and unmarked meals."
+    },
+    {
+      "src": {
+        "$file": "wrong-at-least-as-many.sql"
+      },
+      "why": "Uses >= for 'more than', so a student with equal skipped and eaten meals is listed."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-only.sql"
+      },
+      "why": "Testing only the month number also takes November of other years."
+    }
+  ],
+  "starter": "-- roll_no, skipped, eaten for the regular skippers of November 2026.\n-- Sorted by skipped (high first), then roll_no.\nSELECT roll_no, 0 AS skipped, 0 AS eaten\nFROM mess_log;",
+  "hints": [
+    "Group the November rows by `roll_no`. Which tests are about one row, and which are about a whole student?",
+    "Count two different things in the same group with a `CASE` inside `SUM`: one for `'skipped'`, one for `'ate'`.",
+    "Keep the date range in `WHERE` and put both tests in `HAVING`: the skip count is at least 3 and greater than the eaten count."
+  ],
+  "approaches": [
+    {
+      "name": "HAVING on conditional SUM",
+      "summary": "Filter the month in WHERE, group by student, and compare two SUM(CASE) counts in HAVING."
+    },
+    {
+      "name": "COUNT over CASE",
+      "summary": "COUNT of a CASE with no ELSE counts the matching rows only; SQLite lets HAVING use the column aliases."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel mess: kaun baar baar meal chhodta hai?",
+      "stem": "Hostel mess sabke liye khana banata hai, isliye bina bataye meal chhodne par khana barbaad hota hai. Warden ko **November 2026** ke regular skippers chahiye.\n\n**Table** `mess_log` (har student, date aur meal ki ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | Student |\n| `meal_date` | TEXT, not null | ISO date |\n| `meal` | TEXT, not null | `'breakfast'`, `'lunch'` ya `'dinner'` |\n| `status` | TEXT | `'ate'`, `'skipped'`, `'leave'` (pehle bata diya), ya **mark nahi hua to NULL** |\n\n**Kaam:** sirf 1 se 30 November 2026 ke meals dekho. Har wo student batao jiske\n\n- **kam se kam 3** `'skipped'` meals hain, **aur**\n- `'skipped'` meals `'ate'` meals se **zyada** hain.\n\n`'leave'` aur NULL dono mein se kisi mein nahi ginte. `roll_no`, `skipped` aur `eaten` lautao (`'ate'` meals ki ginti, koi nahi to 0). `skipped` descending, phir `roll_no` ascending sort karo. Koi qualify na kare to koi row nahi.",
+      "hints": [
+        "November ki rows ko `roll_no` par group karo. Kaun se tests ek row ke hain, aur kaun se poore student ke?",
+        "Ek hi group mein `SUM` ke andar `CASE` se do alag cheezein gino: ek `'skipped'` ke liye, ek `'ate'` ke liye.",
+        "Date range `WHERE` mein rakho aur dono tests `HAVING` mein: skip count kam se kam 3 ho aur eaten count se bada ho."
+      ],
+      "approaches": [
+        {
+          "name": "HAVING on conditional SUM",
+          "summary": "Month ko WHERE mein filter karo, student par group karo, aur HAVING mein do SUM(CASE) counts compare karo."
+        },
+        {
+          "name": "COUNT over CASE",
+          "summary": "Bina ELSE wale CASE ka COUNT sirf matching rows ginta hai; SQLite HAVING mein column alias use karne deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

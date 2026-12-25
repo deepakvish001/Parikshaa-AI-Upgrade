@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-on-time-rate",
+  "version": 1,
+  "title": "Library: what share of books came back on time?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "conditional-percentage"
+    ],
+    "extra": [
+      "integer-division",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 202
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The librarian wants to know which section's readers return books on time.\n\n**Table** `loans`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `section` | TEXT, not null | `'Fiction'`, `'Science'`, ... |\n| `due_on` | TEXT, not null | ISO date |\n| `returned_on` | TEXT | ISO date; **NULL while the book is still out** |\n\nA returned book is **on time** if `returned_on` is on or before `due_on`. Books still out are not judged at all.\n\n**Task:** return one row for every section that has a loan: `section`, `returned` (books that came back), `on_time`, and `on_time_pct`: `on_time` as a percentage of `returned`, **with the decimals cut off** (2 of 3 is 66). If nothing in a section has come back, `returned` and `on_time` are 0 and `on_time_pct` is NULL. Sort by `section` from A to Z. With no loans, return no rows.",
+  "schema_sql": "CREATE TABLE loans (\n  loan_id INTEGER PRIMARY KEY,\n  section TEXT NOT NULL,\n  due_on TEXT NOT NULL,\n  returned_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (1,'Fiction','2026-09-10','2026-09-08'),(2,'Fiction','2026-09-12','2026-09-05'),(5,'Fiction','2026-09-14','2026-09-19'),(3,'History','2026-09-15','2026-09-20'),(4,'History','2026-09-18','2026-10-01');",
+      "expected": "Fiction\t3\t2\t66\nHistory\t2\t0\t0\n",
+      "explanation": "Fiction: 2 of 3 books came back early, so 66 (the decimals of 66.67 are cut). Both History books came back late: 0."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "still-out",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO loans VALUES (1,'Science','2026-05-01','2026-04-30'),(2,'Science','2026-05-02',NULL),(3,'Science','2026-05-03','2026-05-09'),(4,'Poetry','2026-05-04',NULL),(5,'Poetry','2026-05-05',NULL);"
+    },
+    {
+      "id": "due-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1,'Art','2028-02-29','2028-02-29'),(2,'Art','2026-12-31','2027-01-01'),(3,'Art','2027-01-01','2026-12-31'),(4,'Maths','2026-04-30','2026-05-01'),(5,'Maths','2026-04-30','2026-04-30');"
+    },
+    {
+      "id": "thirds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1,'A','2026-06-10','2026-06-01'),(2,'A','2026-06-10','2026-06-02'),(3,'A','2026-06-10','2026-06-11'),(4,'B','2026-06-10','2026-06-01'),(5,'B','2026-06-10','2026-06-12'),(6,'B','2026-06-10','2026-06-13');"
+    },
+    {
+      "id": "same-rate",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO loans VALUES (1,'Zoology','2026-07-01','2026-07-01'),(2,'Zoology','2026-07-01','2026-07-02'),(3,'Botany','2026-07-01','2026-06-30'),(4,'Botany','2026-07-01','2026-07-05');"
+    },
+    {
+      "id": "identical-loans",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO loans VALUES (1,'Fiction','2026-08-01','2026-08-01'),(2,'Fiction','2026-08-01','2026-08-01'),(3,'Fiction','2026-08-01','2026-08-04'),(4,'Fiction','2026-08-01',NULL),(5,'Fiction','2026-08-01',NULL);"
+    },
+    {
+      "id": "one-loan",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO loans VALUES (1,'Comics','2026-03-31','2026-03-31');"
+    },
+    {
+      "id": "big-library",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 300"
+      }
+    },
+    {
+      "id": "busy-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 1200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cast.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-divide-first.sql"
+      },
+      "why": "Integer division happens first: any share below 1 becomes 0 before it is multiplied by 100."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-star.sql"
+      },
+      "why": "Books still out are counted as returned, which lowers the percentage."
+    },
+    {
+      "src": {
+        "$file": "wrong-strictly-before.sql"
+      },
+      "why": "A book returned on the due date is on time, but < marks it late."
+    }
+  ],
+  "starter": "-- section, returned, on_time, on_time_pct\nSELECT section, returned_on AS returned, due_on AS on_time, 0 AS on_time_pct\nFROM loans;",
+  "hints": [
+    "You need two counts per section: books that came back, and books that came back in time. Which `COUNT` skips NULL?",
+    "Count on-time returns with `SUM(CASE WHEN returned_on <= due_on THEN 1 ELSE 0 END)`.",
+    "In SQLite an integer divided by an integer drops the decimals. Multiply by 100 **before** you divide."
+  ],
+  "approaches": [
+    {
+      "name": "Multiply, then divide",
+      "summary": "Stay in integers: 100 times the on-time count, divided by the returned count, is already cut down."
+    },
+    {
+      "name": "Decimal, then CAST",
+      "summary": "Compute with 100.0 and cut with CAST; NULLIF makes the empty case NULL on any database."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library: kitne percent kitaabein time par lauti?",
+      "stem": "Librarian jaanna chahti hain ki kis section ke padhne wale kitaabein time par lautate hain.\n\n**Table** `loans`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `section` | TEXT, not null | `'Fiction'`, `'Science'`, ... |\n| `due_on` | TEXT, not null | ISO date |\n| `returned_on` | TEXT | ISO date; **kitaab abhi bahar hai to NULL** |\n\nLauti hui kitaab **on time** hai agar `returned_on`, `due_on` ko ya usse pehle ho. Jo kitaabein abhi bahar hain unhe jaancha hi nahi jaata.\n\n**Kaam:** jis section me loan hai uski ek row lautao: `section`, `returned` (wapas aayi kitaabein), `on_time`, aur `on_time_pct`: `returned` me se `on_time` ka percentage, **decimal kaat kar** (3 me se 2 matlab 66). Kisi section me kuch wapas nahi aaya to `returned` aur `on_time` 0 hain aur `on_time_pct` NULL. `section` se A to Z sort karo. Loan hi na ho to koi row nahi.",
+      "hints": [
+        "Har section ke do counts chahiye: wapas aayi kitaabein, aur time par wapas aayi kitaabein. Kaun sa `COUNT` NULL chhodta hai?",
+        "Time par lauti kitaabein `SUM(CASE WHEN returned_on <= due_on THEN 1 ELSE 0 END)` se gino.",
+        "SQLite me integer ko integer se divide karo to decimal gir jaata hai. Divide karne se **pehle** 100 se multiply karo."
+      ],
+      "approaches": [
+        {
+          "name": "Multiply, then divide",
+          "summary": "Integers me hi raho: on-time count ka 100 guna, returned count se divide, apne aap kata hua aata hai."
+        },
+        {
+          "name": "Decimal, then CAST",
+          "summary": "100.0 se hisaab karo aur CAST se kaato; NULLIF khaali case ko har database par NULL banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
