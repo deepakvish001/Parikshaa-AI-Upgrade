@@ -11,6 +11,7 @@
 #   tie    - a YES strip with x, -x put in front: the strip without the first 2 plots ties the whole
 #   badend - a YES strip with y, -y put at the end: a block ending at the last plot is <= 0
 #   mid    - negative ends around a big middle: the best block is inside (NO)
+#   zeroend - a YES strip with a 0 plot added at one end: the strip without it ties the whole (NO)
 #   max    - every profit is maxv (YES: n plots beat n - 1 plots)
 import random
 import sys
@@ -61,6 +62,9 @@ for case in range(t):
         b = yes_strip(k - 2)
         x = rng.randint(1, max(1, min(maxv, sum(b))))
         a = [x, -x] + b
+    elif mode == "zeroend" and k >= 3:
+        b = yes_strip(k - 1)
+        a = [0] + b if rng.random() < 0.5 else b + [0]
     elif mode == "badend" and k >= 4:
         b = yes_strip(k - 2)
         y = rng.randint(1, maxv)
