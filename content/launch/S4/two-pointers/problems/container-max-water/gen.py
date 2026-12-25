@@ -16,6 +16,8 @@
 #   zeros    - every height is 0 (the answer is 0)
 #   equal    - every height is the same random value
 #   endsbig  - h[1] = h[n] = 10^9, 1-digit heights between: the largest areas (about 2 * 10^14)
+#   tallest  - 1 pole of 10^9 in the middle and no other near it: 2 poles of 10^6 near the two ends
+#              give the best area, so fixing the tallest pole as one side fails
 #   trap     - built against "move the taller pole": a short pole at each end, 2 tall poles
 #              near the ends; moving the taller pole walks away from both of them
 import random
@@ -59,6 +61,11 @@ elif mode == "trap":
     h[0], h[n - 1] = 1, 2
     h[1] = rng.randint(B // 2, B)
     h[n - 2] = rng.randint(B // 2, B)
+elif mode == "tallest":
+    h = [rng.randint(1, 9) for _ in range(n)]
+    h[n // 2] = B
+    h[min(n - 1, 1)] = 10**6
+    h[max(0, n - 2)] = 10**6
 else:
     raise SystemExit("unknown mode " + mode)
 
