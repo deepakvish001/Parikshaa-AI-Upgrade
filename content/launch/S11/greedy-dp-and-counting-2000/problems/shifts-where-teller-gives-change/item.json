@@ -1,0 +1,662 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shifts-where-teller-gives-change",
+  "version": 1,
+  "title": "Shifts that never run out of change",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "greedy",
+      "segment-tree",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "exchange-argument",
+      "prefix-conditions",
+      "segment-tree-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a bank form counter, with our own numbers and tests; giving change with three kinds of notes is a classic greedy, and here every block of customers is counted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 309
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `a[1], ..., a[n]`.",
+  "output_format": "Print one integer: the number of good shifts.",
+  "constraints": "- `1 ≤ n ≤ 6·10^4`\n- `a[i]` is `50`, `100` or `200`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 50,
+      "max": 200,
+      "note": "50, 100 or 200"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no shift is good (nobody pays with 50), print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-counts-fifties.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that there are as many 50 notes as other notes so far, although a 200 without a 100 note needs three of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-three-fifties-first.py"
+      },
+      "expect": "WA",
+      "why": "Gives three 50 notes for a 200 whenever it can, and keeps the 100 note, which leaves too few 50 notes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-only-moves-right.py"
+      },
+      "expect": "WA",
+      "why": "Assumes that a later start can always go at least as far as an earlier one, so it never moves the end back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-simulate-each-start.py"
+      },
+      "expect": "TLE",
+      "why": "Simulates the drawer again from every start, which is quadratic when most shifts are good."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n50 100 50 50 200\n",
+          "expected": "8\n",
+          "explanation": "From customer 1 all 5 lengths are good. From customer 3 two are good (the 200 then finds only two 50 notes), and from customer 4 one. Starts 2 and 5 give none."
+        },
+        {
+          "input": "6\n50 50 50 200 50 100\n",
+          "expected": "11\n",
+          "explanation": "The starts give 6, 2, 1, 0, 2 and 0 good shifts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n50\n",
+          "note": "one customer with the exact price"
+        },
+        {
+          "input": "1\n200\n",
+          "note": "one customer who needs change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n50 50 50 200\n",
+          "note": "three fifties pay back a 200"
+        },
+        {
+          "input": "3\n50 50 200\n",
+          "note": "two fifties are not enough"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n50 50 100 200 50 100\n",
+          "note": "the 100 note must be used for the 200"
+        },
+        {
+          "input": "5\n100 200 100 100 200\n",
+          "note": "nobody pays fifty"
+        },
+        {
+          "input": "9\n50 50 50 200 50 100 50 50 50\n",
+          "note": "a 200 before the 100 arrives"
+        },
+        {
+          "input": "6\n50 50 50 50 200 100\n",
+          "note": "a later start cannot go as far as an earlier one"
+        },
+        {
+          "input": "8\n50 50 50 50 200 50 100 100\n",
+          "note": "a 100 note that comes too late for the 200"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n50 50 50 50 50 50 50\n",
+          "note": "every shift is good"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "rand"
+        ],
+        [
+          2,
+          5,
+          "rand"
+        ],
+        [
+          3,
+          8,
+          "rand"
+        ],
+        [
+          4,
+          12,
+          "rand"
+        ],
+        [
+          5,
+          20,
+          "rand"
+        ],
+        [
+          6,
+          30,
+          "rand"
+        ],
+        [
+          7,
+          10,
+          "many50"
+        ],
+        [
+          8,
+          25,
+          "many50"
+        ],
+        [
+          9,
+          40,
+          "many50"
+        ],
+        [
+          10,
+          10,
+          "good"
+        ],
+        [
+          11,
+          20,
+          "good"
+        ],
+        [
+          12,
+          35,
+          "good"
+        ],
+        [
+          13,
+          15,
+          "good200"
+        ],
+        [
+          14,
+          30,
+          "good200"
+        ],
+        [
+          15,
+          9,
+          "all50"
+        ],
+        [
+          16,
+          8,
+          "none"
+        ],
+        [
+          17,
+          20,
+          "two"
+        ],
+        [
+          18,
+          20,
+          "no100"
+        ],
+        [
+          19,
+          40,
+          "no100"
+        ],
+        [
+          20,
+          16,
+          "trap"
+        ],
+        [
+          21,
+          40,
+          "trap"
+        ],
+        [
+          22,
+          20,
+          "late"
+        ],
+        [
+          23,
+          40,
+          "blocks"
+        ],
+        [
+          24,
+          30,
+          "good200"
+        ],
+        [
+          25,
+          14,
+          "rand"
+        ],
+        [
+          26,
+          24,
+          "many50"
+        ],
+        [
+          27,
+          18,
+          "trap"
+        ],
+        [
+          28,
+          26,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "rand"
+        ],
+        [
+          32,
+          60000,
+          "many50"
+        ],
+        [
+          33,
+          60000,
+          "good"
+        ],
+        [
+          34,
+          60000,
+          "good200"
+        ],
+        [
+          35,
+          60000,
+          "trap"
+        ],
+        [
+          36,
+          60000,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "all50"
+        ],
+        [
+          42,
+          60000,
+          "good"
+        ],
+        [
+          43,
+          60000,
+          "good200"
+        ],
+        [
+          44,
+          59999,
+          "all50"
+        ],
+        [
+          45,
+          60000,
+          "late"
+        ],
+        [
+          46,
+          60000,
+          "no100"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For 150 rupees of change, which is safer to give: `100 + 50` or three notes of `50`? So the teller's choice is fixed.",
+    "Write the number of `50` notes in the drawer as a formula of running counts. The `200` customers who could not get a `100` note cost two extra `50` notes each.",
+    "For a start `l`, the first failing customer is where `A[t] − 2·B[s]` drops below `A[l] − 2·B[l]` for some `s ≤ t`. A segment tree can find the first such `t`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · n)",
+      "space": "O(n)",
+      "summary": "For every start, keep all drawers that can still exist after each customer, trying both ways of giving change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Turn \"the drawer never goes short\" into a condition on two running counts, and find the first failing customer of each start in a segment tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shifts-where-teller-gives-chan-run",
+      "kind": "dry-run",
+      "alt": "The first sample with five customers. For each start the longest good shift is found.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "l",
+          "end",
+          "good",
+          "A",
+          "B"
+        ],
+        "steps": {
+          "start": {
+            "caption": "A shift starting at customer {l + 1} stays good up to customer {end}. That gives {end - l} good shifts; total {good}.",
+            "focus": {
+              "layer": "a",
+              "at": "l"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the good shifts of all starts added."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "notes of the customers",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l",
+              "end",
+              "good"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Change with notes 50, 100, 200. When is a block of customers servable, as a formula?",
+    "back": "100 + 50 first. With A = #50 − #others and B = #200 − #100 from the start: A(t) − 2·max(0, B(s)) ≥ 0 for all s ≤ t."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "cheapest-plan-after-every-survey"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo shifts jinme chhutta kabhi khatam nahi hota",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `a[1], ..., a[n]` hain.",
+      "output_format": "Ek integer print karo: good shifts ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 6·10^4`\n- `a[i]` `50`, `100` ya `200` hai",
+      "statement_rules": {
+        "output_when_empty": "Agar koi shift good nahi (kisi ne 50 nahi diya), to 0 print karo."
+      },
+      "hints": [
+        "150 rupaye chhutte me `100 + 50` dena safe hai ya teen `50`? To teller ka chunav tay hai.",
+        "Drawer me `50` notes ki ginti running counts ke formula me likho. Jis `200` wale ko `100` ka note nahi mila, wo do extra `50` leta hai.",
+        "Start `l` ke liye pehla fail wahan hai jahan kisi `s ≤ t` ke liye `A[t] − 2·B[s]`, `A[l] − 2·B[l]` se neeche girta hai. Segment tree pehla aisa `t` dhoondh sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start se, har customer ke baad jitne drawer ban sakte hain sab rakho, chhutta dene ke dono tareeke try karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "\"Drawer kabhi kam na pade\" ko do running counts ki shart banao, aur har start ka pehla fail customer segment tree me dhoondho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Customer 1 se saari 5 lambaiyan good hain. Customer 3 se do good hain (phir 200 wale ko sirf do 50 milte hain), aur customer 4 se ek. Start 2 aur 5 se koi nahi."
+            },
+            {
+              "explanation": "Starts se 6, 2, 1, 0, 2 aur 0 good shifts milti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shifts-where-teller-gives-chan-run",
+          "alt": "Paanch customers wala pehla sample. Har start ke liye sabse lambi good shift milti hai.",
+          "data": {
+            "steps": {
+              "start": {
+                "caption": "Customer {l + 1} se shuru shift customer {end} tak good rehti hai. Isse {end - l} good shifts mili; total {good}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare starts ki good shifts jod di."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "50, 100, 200 notes se chhutta. Customers ka block kab serve ho sakta hai, formula me?",
+        "back": "Pehle 100 + 50. Start se A = #50 − #baaki aur B = #200 − #100: har s ≤ t par A(t) − 2·max(0, B(s)) ≥ 0."
+      }
+    }
+  }
+}

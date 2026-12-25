@@ -1,0 +1,672 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "token-pairs-summed-over-every-group",
+  "version": 1,
+  "title": "Close token pairs in every group",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "combinatorics",
+      "two-pointers",
+      "greedy"
+    ],
+    "patterns": [
+      "contribution-counting",
+      "state-compression",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of bank queue tokens, with our own numbers and tests; it counts the result of the classic nearest-neighbour pairing greedy over all subsets.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `gap`. The second line has `x[1], ..., x[n]`, in no particular order.",
+  "output_format": "Print one integer: the sum modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ gap ≤ 10^9`\n- `1 ≤ x[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The empty group adds 0. With one token the sum is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-close-neighbour.py"
+      },
+      "expect": "WA",
+      "why": "Counts every two neighbours of a group that are close enough, so one token can be in two pairs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-closer.py"
+      },
+      "expect": "WA",
+      "why": "Pairs two tokens only when their numbers differ by less than gap, not by at most gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forget-old-waiting.py"
+      },
+      "expect": "WA",
+      "why": "Throws away the groups whose waiting token became too far, instead of moving them to the state with nobody waiting."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-state-per-token.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps a separate state for every waiting token and walks over all of them for each new token, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n4 9 1 3\n",
+          "expected": "6\n",
+          "explanation": "Only the pairs of numbers (1, 3) and (3, 4) are close. A group has one pair exactly when it has token 3 together with 1 or 4 or both. That is 3 choices of tokens 1 and 4, times 2 for token 9, so 6 groups, and none has two pairs."
+        },
+        {
+          "input": "4 0\n5 5 5 5\n",
+          "expected": "12\n",
+          "explanation": "All numbers are equal, so a group of size s has floor(s / 2) pairs. That gives 6·1 + 4·1 + 1·2 = 12."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n7\n",
+          "note": "one token"
+        },
+        {
+          "input": "2 0\n3 3\n",
+          "note": "two equal tokens"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 999999999\n1 1000000000\n",
+          "note": "the difference is exactly the gap"
+        },
+        {
+          "input": "2 999999998\n1 1000000000\n",
+          "note": "one more than the gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 2 3\n",
+          "note": "a chain where pairs cannot overlap"
+        },
+        {
+          "input": "5 2\n1 10 11 20 30\n",
+          "note": "the waiting token expires and a later pair still forms"
+        },
+        {
+          "input": "6 0\n4 4 4 900 900 900\n",
+          "note": "two far clusters of equal numbers"
+        },
+        {
+          "input": "7 3\n12 1 9 1 4 12 6\n",
+          "note": "unsorted input with repeats"
+        },
+        {
+          "input": "6 0\n1 2 3 4 5 6\n",
+          "note": "nothing can pair"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 0\n8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8\n",
+          "note": "twenty equal tokens"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "rand"
+        ],
+        [
+          2,
+          4,
+          "rand"
+        ],
+        [
+          3,
+          5,
+          "rand"
+        ],
+        [
+          4,
+          6,
+          "rand"
+        ],
+        [
+          5,
+          8,
+          "rand"
+        ],
+        [
+          6,
+          9,
+          "rand"
+        ],
+        [
+          7,
+          10,
+          "rand"
+        ],
+        [
+          8,
+          11,
+          "rand"
+        ],
+        [
+          9,
+          12,
+          "rand"
+        ],
+        [
+          10,
+          10,
+          "same"
+        ],
+        [
+          11,
+          7,
+          "same"
+        ],
+        [
+          12,
+          11,
+          "two"
+        ],
+        [
+          13,
+          8,
+          "two"
+        ],
+        [
+          14,
+          10,
+          "exact"
+        ],
+        [
+          15,
+          12,
+          "exact"
+        ],
+        [
+          16,
+          9,
+          "zero"
+        ],
+        [
+          17,
+          12,
+          "zero"
+        ],
+        [
+          18,
+          9,
+          "all"
+        ],
+        [
+          19,
+          8,
+          "far"
+        ],
+        [
+          20,
+          11,
+          "line"
+        ],
+        [
+          21,
+          10,
+          "half"
+        ],
+        [
+          22,
+          12,
+          "wide"
+        ],
+        [
+          23,
+          13,
+          "rand"
+        ],
+        [
+          24,
+          13,
+          "exact"
+        ],
+        [
+          25,
+          7,
+          "two"
+        ],
+        [
+          26,
+          12,
+          "same"
+        ],
+        [
+          27,
+          13,
+          "line"
+        ],
+        [
+          28,
+          9,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "rand"
+        ],
+        [
+          32,
+          100000,
+          "wide"
+        ],
+        [
+          33,
+          100000,
+          "half"
+        ],
+        [
+          34,
+          100000,
+          "exact"
+        ],
+        [
+          35,
+          100000,
+          "zero"
+        ],
+        [
+          36,
+          100000,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "same"
+        ],
+        [
+          42,
+          100000,
+          "all"
+        ],
+        [
+          43,
+          100000,
+          "two"
+        ],
+        [
+          44,
+          100000,
+          "half"
+        ],
+        [
+          45,
+          99999,
+          "all"
+        ],
+        [
+          46,
+          100000,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed group, how would you form the most pairs? Sort it first.",
+    "Walk the sorted tokens and keep at most one token waiting. The next chosen token pairs with it if close enough, otherwise it becomes the waiting one.",
+    "To count over all groups, you only need the number of ways with no useful waiting token and with one. A waiting token that is now too far away is the same as none."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "For every group, sort its numbers and pair neighbours from the left when they are close enough."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort, then count ways and pair totals for two states, moving a waiting token to the empty state once it is too far behind."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "token-pairs-summed-over-every-run",
+      "kind": "dry-run",
+      "alt": "The first sample with four tokens. The two states are updated once per token.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "gap",
+          "value",
+          "free_ways",
+          "free_sum",
+          "open_ways",
+          "open_sum",
+          "i"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Token {value} is handled. Groups with nobody waiting: {free_ways}. Groups with a token waiting: {open_ways}.",
+            "focus": {
+              "layer": "x",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the pair totals of both states added."
+        },
+        "view": [
+          {
+            "id": "x",
+            "layer": "array",
+            "label": "token numbers, sorted",
+            "value": "x"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "value",
+              "free_ways",
+              "open_ways",
+              "free_sum",
+              "open_sum"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum, over all subsets, of the maximum number of close pairs on a line. How big is the state?",
+    "back": "Sort. A group keeps at most one waiting item; only \"none\" or \"waiting and still close\" matters. Keep ways and pair sums, expire old ones with a pointer."
+  },
+  "related": [
+    "cheapest-plan-after-every-survey",
+    "smallest-cost-spread-road-plan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har group me paas-paas token jode",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `gap` hain. Doosri line me `x[1], ..., x[n]` hain, kisi bhi order me.",
+      "output_format": "Ek integer print karo: jod modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ gap ≤ 10^9`\n- `1 ≤ x[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali group 0 jodta hai. Ek token ho to jod 0 hai."
+      },
+      "hints": [
+        "Ek tay group me sabse zyada jode kaise banaoge? Pehle use sort karo.",
+        "Sorted tokens par chalo aur zyada se zyada ek token ko waiting rakho. Agla chuna token paas ho to jodi ban jaati hai, warna wo khud waiting ban jaata hai.",
+        "Saare groups par ginne ke liye bas do cheezein chahiye: bina kaam ke waiting token wale tareeke, aur ek waiting wale. Jo waiting token ab door ho gaya, wo na hone ke barabar hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har group ke numbers sort karo aur left se paas wale padosiyon ki jodi banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo, phir do states ke tareeke aur jodon ka total rakho; waiting token door ho jaaye to use khaali state me daal do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf numbers (1, 3) aur (3, 4) paas hain. Group me ek jodi tabhi hai jab usme token 3 ke saath 1 ya 4 ya dono hon. Tokens 1 aur 4 ke 3 chunav, token 9 ke 2 chunav, to 6 groups. Kisi group me do jode nahi hain."
+            },
+            {
+              "explanation": "Saare numbers barabar hain, to s size ke group me floor(s / 2) jode hain. Isse 6·1 + 4·1 + 1·2 = 12 aata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "token-pairs-summed-over-every-run",
+          "alt": "Chaar tokens wala pehla sample. Har token par dono states ek baar update hoti hain.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Token {value} ho gaya. Bina waiting wale groups: {free_ways}. Waiting token wale groups: {open_ways}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: dono states ke jode jod diye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare subsets par line me paas wale jodon ki max ginti ka jod. State kitni badi?",
+        "back": "Sort karo. Group me zyada se zyada ek waiting item; bas \"koi nahi\" ya \"waiting aur abhi paas\" maayne rakhta hai. Tareeke aur jodon ka jod rakho, purane pointer se hatao."
+      }
+    }
+  }
+}

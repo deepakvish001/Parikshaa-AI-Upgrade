@@ -1,0 +1,669 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "vault-trips-added-over-every-shift",
+  "version": 1,
+  "title": "Cash carried to the vault, over every shift",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "simulation",
+      "deque",
+      "combinatorics"
+    ],
+    "patterns": [
+      "contribution-counting",
+      "state-merging",
+      "monotonic-deque",
+      "lazy-offset"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a teller's drawer with a fixed limit, with our own numbers and tests; it follows many clamped walks at once, which is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `c`. The second line has `a[1], ..., a[n]`.",
+  "output_format": "Print one integer: the total modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 7·10^4`\n- `1 ≤ c ≤ 10^9`\n- `−10^9 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no shift ever leaves the range 0..c, nothing is carried: print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-closing-balance.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the sum of a whole shift and carries its excess once, but the drawer can leave the range in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merged-count-lost.py"
+      },
+      "expect": "WA",
+      "why": "When several shifts meet at a limit it keeps them as one shift, so their later trips are counted only once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trip-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Adds each trip to one shift only, although it belongs to every shift that lasts until that customer or longer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-shift-again.py"
+      },
+      "expect": "TLE",
+      "why": "Runs every shift from its start again, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n4 3 -6\n",
+          "expected": "14\n",
+          "explanation": "The shifts carry 0, 2 and 3 (from customer 1), 0 and 3 (from customer 2) and 6 (from customer 3). The sum is 14."
+        },
+        {
+          "input": "2 1\n2 2\n",
+          "expected": "5\n",
+          "explanation": "Each single customer makes a trip of 1. The shift with both makes trips of 1 and then 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 10\n10\n",
+          "note": "one deposit that fits"
+        },
+        {
+          "input": "1 1\n-1\n",
+          "note": "one withdrawal from an empty drawer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1000000000\n1000000000 1000000000 -1000000000\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "2 1\n2 -2\n",
+          "note": "one more than the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n5 -5 5 -5 5 -5\n",
+          "note": "drawer goes exactly to the limits"
+        },
+        {
+          "input": "5 3\n0 0 4 0 -4\n",
+          "note": "zeros change nothing"
+        },
+        {
+          "input": "6 4\n3 3 3 -10 2 2\n",
+          "note": "shifts merge at the top and later split from nothing"
+        },
+        {
+          "input": "5 7\n-1 -2 -3 -4 -5\n",
+          "note": "only withdrawals"
+        },
+        {
+          "input": "4 2\n3 -3 3 -3\n",
+          "note": "leaves the range only in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 100\n10 -10 20 -20\n",
+          "note": "nothing is ever carried"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "rand"
+        ],
+        [
+          2,
+          4,
+          "rand"
+        ],
+        [
+          3,
+          6,
+          "rand"
+        ],
+        [
+          4,
+          8,
+          "rand"
+        ],
+        [
+          5,
+          10,
+          "rand"
+        ],
+        [
+          6,
+          12,
+          "rand"
+        ],
+        [
+          7,
+          15,
+          "rand"
+        ],
+        [
+          8,
+          20,
+          "rand"
+        ],
+        [
+          9,
+          30,
+          "rand"
+        ],
+        [
+          10,
+          12,
+          "up"
+        ],
+        [
+          11,
+          25,
+          "up"
+        ],
+        [
+          12,
+          12,
+          "down"
+        ],
+        [
+          13,
+          25,
+          "down"
+        ],
+        [
+          14,
+          9,
+          "swing"
+        ],
+        [
+          15,
+          16,
+          "swing"
+        ],
+        [
+          16,
+          12,
+          "tiny"
+        ],
+        [
+          17,
+          30,
+          "tiny"
+        ],
+        [
+          18,
+          10,
+          "wide"
+        ],
+        [
+          19,
+          15,
+          "mixed"
+        ],
+        [
+          20,
+          12,
+          "never"
+        ],
+        [
+          21,
+          8,
+          "maxup"
+        ],
+        [
+          22,
+          8,
+          "maxdown"
+        ],
+        [
+          23,
+          20,
+          "spread"
+        ],
+        [
+          24,
+          40,
+          "rand"
+        ],
+        [
+          25,
+          16,
+          "wide"
+        ],
+        [
+          26,
+          18,
+          "tiny"
+        ],
+        [
+          27,
+          30,
+          "mixed"
+        ],
+        [
+          28,
+          14,
+          "spread"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          70000,
+          "wide"
+        ],
+        [
+          32,
+          70000,
+          "mixed"
+        ],
+        [
+          33,
+          70000,
+          "spread"
+        ],
+        [
+          34,
+          70000,
+          "never"
+        ],
+        [
+          35,
+          69999,
+          "up"
+        ],
+        [
+          36,
+          70000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          70000,
+          "maxup"
+        ],
+        [
+          42,
+          70000,
+          "maxdown"
+        ],
+        [
+          43,
+          70000,
+          "spread"
+        ],
+        [
+          44,
+          70000,
+          "never"
+        ],
+        [
+          45,
+          70000,
+          "swing"
+        ],
+        [
+          46,
+          70000,
+          "mixed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Instead of running each shift on its own, move all shifts that have already started one customer forward together.",
+    "Two shifts whose drawers hold the same amount behave the same for ever. Keep them as one group with a count.",
+    "All drawers move by the same `a[i]`; only groups at the two ends can fall out of `0..c`. Keep the groups sorted in a deque with one shared offset."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "summary": "Run every shift separately from an empty drawer and add what is carried."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Keep the drawers of all started shifts as a sorted deque of (amount, count) with a shared offset, merging those that hit a limit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "vault-trips-added-over-every-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample with four customers. Each step moves all the drawers and adds the trips.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "c",
+          "x",
+          "offset",
+          "moved",
+          "total",
+          "i"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Customer {i + 1} brings {x}. All started shifts move together and carry {moved} now. The total is {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: each trip was counted for every shift that contains it."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "change brought by each customer",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "moved",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A value is clamped to 0..c. You need the total over every starting point. What happens to the copies?",
+    "back": "Copies with the same value merge for ever. Keep a sorted deque of (value, count) with a shared offset; only the two ends get clamped. O(n)."
+  },
+  "related": [
+    "cheapest-plan-after-every-survey",
+    "smallest-cost-spread-road-plan"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har shift me vault tak le jaaya gaya cash",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `c` hain. Doosri line me `a[1], ..., a[n]` hain.",
+      "output_format": "Ek integer print karo: total modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 7·10^4`\n- `1 ≤ c ≤ 10^9`\n- `−10^9 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi shift kabhi 0..c se bahar na jaaye, to kuch nahi dhoya jaata: 0 print karo."
+      },
+      "hints": [
+        "Har shift ko alag chalane ke bajaye, jo shifts shuru ho chuki hain un sabko ek saath ek customer aage badhao.",
+        "Jin do shifts ke drawer me same paisa hai, wo aage hamesha ek jaise chalti hain. Unhe count ke saath ek group rakho.",
+        "Saare drawer same `a[i]` se hilte hain; sirf dono siron wale groups `0..c` se bahar jaate hain. Groups ko sorted deque me ek saanjhe offset ke saath rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shift ko khaali drawer se alag chalao aur dhoya gaya paisa jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shuru ho chuki saari shifts ke drawer (amount, count) ki sorted deque me saanjhe offset ke saath rakho, aur limit par pahunchne walon ko mila do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shifts me dhoya gaya: 0, 2 aur 3 (customer 1 se), 0 aur 3 (customer 2 se) aur 6 (customer 3 se). Jod 14 hai."
+            },
+            {
+              "explanation": "Har akele customer par 1 ka trip hota hai. Dono wali shift me pehle 1 aur phir 2 ka trip."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "vault-trips-added-over-every-s-run",
+          "alt": "Chaar customers wala pehla sample. Har step saare drawer hilata hai aur trips jodta hai.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Customer {i + 1} {x} laata hai. Shuru ho chuki saari shifts saath chalti hain aur ab {moved} dhoya gaya. Total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har trip un sab shifts me gina gaya jinme wo aata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Value 0..c me clamp hoti hai. Har starting point ka total chahiye. Copies ka kya hota hai?",
+        "back": "Same value wali copies hamesha ke liye mil jaati hain. (value, count) ki sorted deque aur saanjha offset rakho; sirf dono sire clamp hote hain. O(n)."
+      }
+    }
+  }
+}
