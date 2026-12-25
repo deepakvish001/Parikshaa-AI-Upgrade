@@ -1,0 +1,510 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-scheme-view-with-private-fields",
+  "version": 1,
+  "title": "The savings scheme with private fields",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "reflect",
+      "proxy"
+    ],
+    "patterns": [
+      "reflect-receiver",
+      "proxy-traps",
+      "prototype-chain"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bank counter story and tests; the classic idea of hiding underscore fields while forwarding the rest with the right receiver.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `principal`, `rate`, the secret `_pin`, the number of passbooks `b` and `q`. Then `q` operations follow, each starting with an operation and a target `w`: `0` is the view, `1` to `b` is a passbook. They are `read w name`, `write w name value`, `has w name`, `del w name` and `keys w`.",
+  "output_format": "One line for every operation. `read` prints the value or `-` for `undefined`. `write` and `del` print `ok` or `no`. `has` prints `yes` or `no`. `keys` prints the target's own keys with spaces between, or `-` if there are none. `interest` is `principal * rate / 100`, rounded down.",
+  "constraints": "- `1 ≤ b ≤ 5`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ principal, value ≤ 1000`, `0 ≤ rate ≤ 100`\n- `name` is one of `principal`, `rate`, `interest`, `deposit`, `bonus`, `note`, `_pin`, `_log`\n- `del 0` is only used with `bonus`, `note`, `_pin` and `_log`",
+  "constraints_structured": [
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one operation, and each prints a line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-get-without-receiver.js"
+      },
+      "expect": "WA",
+      "why": "The getter runs on the scheme, so a passbook sees the interest of the scheme."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-set-without-receiver.js"
+      },
+      "expect": "WA",
+      "why": "A write through a passbook lands in the scheme."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-has.js"
+      },
+      "expect": "WA",
+      "why": "`in` still finds the private names."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-claims-success.js"
+      },
+      "expect": "WA",
+      "why": "A write the object refuses, such as to the getter-only interest, is reported as done."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1000 5 4321 1 7\nread 0 interest\nwrite 1 principal 200\nread 1 interest\nread 0 principal\nread 1 _pin\nhas 0 _pin\nkeys 0\n",
+          "expected": "50\nok\n10\n1000\n-\nno\nprincipal rate interest deposit\n",
+          "explanation": "The passbook now has its own `principal`, so its interest is 5 percent of 200, while the scheme still holds 1000."
+        },
+        {
+          "input": "100 10 7 2 6\nwrite 2 deposit 50\nread 2 principal\nread 1 principal\nwrite 1 interest 3\nwrite 0 _pin 1\nkeys 2\n",
+          "expected": "ok\n150\n100\nno\nno\nprincipal\n",
+          "explanation": "The deposit through passbook 2 gives it an own `principal` of 150. `interest` has no setter and `_pin` is private."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 0 1 1\nread 0 _pin\n",
+          "note": "one private read"
+        },
+        {
+          "input": "0 0 0 1 1\nkeys 1\n",
+          "note": "keys of an untouched passbook"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 100 9999 5 4\nread 5 interest\nwrite 5 deposit 1000\nread 5 interest\nread 4 interest\n",
+          "note": "the largest money and rate"
+        },
+        {
+          "input": "0 100 1 1 2\nread 1 interest\nread 0 interest\n",
+          "note": "nothing earns nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 10 5 1 8\nwrite 1 _pin 3\nread 1 _pin\nhas 1 _pin\ndel 0 _pin\ndel 1 _pin\nwrite 0 _log 2\nkeys 1\nkeys 0\n",
+          "note": "private names in every way"
+        },
+        {
+          "input": "500 4 1 1 5\nwrite 1 principal 9\nread 1 principal\ndel 1 principal\nread 1 principal\nread 1 interest\n",
+          "note": "a passbook value is removed and the scheme shows again"
+        },
+        {
+          "input": "100 10 1 2 4\nwrite 0 deposit 100\nread 1 interest\nread 2 principal\nread 0 interest\n",
+          "note": "deposit at the counter changes every untouched passbook"
+        },
+        {
+          "input": "100 10 1 2 7\nwrite 1 bonus 5\nhas 0 bonus\nwrite 0 bonus 8\nread 1 bonus\nread 2 bonus\ndel 0 bonus\nread 2 bonus\n",
+          "note": "a new public field"
+        },
+        {
+          "input": "200 10 1 2 4\nwrite 2 rate 50\nread 2 interest\nread 1 interest\nkeys 2\n",
+          "note": "a rate of its own"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 1 4\nread 0 _log\nread 1 deposit\nhas 1 bonus\nwrite 1 _log 4\n",
+          "note": "every answer is a dash or no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          1,
+          6,
+          "books"
+        ],
+        [
+          4,
+          2,
+          7,
+          "view"
+        ],
+        [
+          5,
+          1,
+          8,
+          "private"
+        ],
+        [
+          6,
+          2,
+          9,
+          "money"
+        ],
+        [
+          7,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          1,
+          10,
+          "books"
+        ],
+        [
+          9,
+          2,
+          10,
+          "money"
+        ],
+        [
+          10,
+          1,
+          11,
+          "private"
+        ],
+        [
+          11,
+          3,
+          11,
+          "view"
+        ],
+        [
+          12,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          12,
+          "money"
+        ],
+        [
+          14,
+          3,
+          12,
+          "books"
+        ],
+        [
+          15,
+          2,
+          8,
+          "private"
+        ],
+        [
+          16,
+          1,
+          9,
+          "view"
+        ],
+        [
+          17,
+          3,
+          12,
+          "money"
+        ],
+        [
+          18,
+          2,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          5,
+          2000,
+          "money"
+        ],
+        [
+          23,
+          1,
+          1999,
+          "mix"
+        ],
+        [
+          24,
+          5,
+          2000,
+          "books"
+        ],
+        [
+          25,
+          3,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          2000,
+          "private"
+        ],
+        [
+          32,
+          5,
+          2000,
+          "money"
+        ],
+        [
+          33,
+          5,
+          2000,
+          "books"
+        ],
+        [
+          34,
+          5,
+          2000,
+          "view"
+        ],
+        [
+          35,
+          1,
+          2000,
+          "money"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When a passbook reads `interest`, whose `principal` should the getter see?",
+    "The `get` and `set` traps receive a last argument, the receiver: the object the operation really started on.",
+    "Trap `get`, `set`, `has`, `deleteProperty` and `ownKeys`; for public names call the matching `Reflect` function with the receiver."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "A filtered copy of the scheme hides private names but loses the live values, and forwarding without the receiver uses the wrong object."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Five traps refuse private names and forward the rest with Reflect, passing the receiver to get and set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the receiver of a get or set trap, and why pass it to Reflect?",
+    "back": "The object the operation started on; passing it makes getters and setters use that object, such as a child of the proxy."
+  },
+  "related": [
+    "js-passbook-that-logs-every-touch",
+    "js-rate-card-with-fallback-price"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Private fields wali savings scheme",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `principal`, `rate`, secret `_pin`, passbooks ki ginti `b` aur `q` hain. Phir `q` operations, har ek operation aur target `w` se shuru: `0` view hai, `1` se `b` passbook. Ye hain `read w name`, `write w name value`, `has w name`, `del w name` aur `keys w`.",
+      "output_format": "Har operation ke liye ek line. `read` value print karta hai, `undefined` ke liye `-`. `write` aur `del` `ok` ya `no`. `has` `yes` ya `no`. `keys` target ki apni keys space ke saath, koi na ho to `-`. `interest` `principal * rate / 100` hai, neeche round kiya hua.",
+      "constraints": "- `1 ≤ b ≤ 5`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ principal, value ≤ 1000`, `0 ≤ rate ≤ 100`\n- `name` is one of `principal`, `rate`, `interest`, `deposit`, `bonus`, `note`, `_pin`, `_log`\n- `del 0` is only used with `bonus`, `note`, `_pin` and `_log`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation hota hai, aur har ek ek line print karta hai."
+      },
+      "hints": [
+        "Jab passbook `interest` padhti hai, to getter ko kiska `principal` dikhna chahiye?",
+        "`get` aur `set` traps ko aakhri argument receiver milta hai: wo object jis par operation asal mein shuru hua.",
+        "`get`, `set`, `has`, `deleteProperty` aur `ownKeys` trap karo; public naamon ke liye receiver ke saath usi naam ka `Reflect` function call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Scheme ki filtered copy private naam chhupa deti hai par live values kho deti hai, aur receiver ke bina forward karna galat object use karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Paanch traps private naam mana karte hain aur baaki ko Reflect se aage bhejte hain, get aur set mein receiver ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Passbook ka ab apna `principal` hai, to uska interest 200 ka 5 percent hai, jabki scheme mein 1000 hi hai."
+            },
+            {
+              "explanation": "Passbook 2 se deposit use apna `principal` 150 deta hai. `interest` ka setter nahi hai aur `_pin` private hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "get ya set trap ka receiver kya hai, aur use Reflect ko kyun dete hain?",
+        "back": "Wo object jis par operation shuru hua; use dene se getter aur setter usi object par chalte hain, jaise proxy ka child."
+      }
+    }
+  }
+}
