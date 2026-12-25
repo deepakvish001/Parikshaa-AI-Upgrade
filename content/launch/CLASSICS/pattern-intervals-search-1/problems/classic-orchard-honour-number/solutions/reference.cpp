@@ -9,7 +9,7 @@ int hIndex(int n, const vector<int>& baskets) {
         if (baskets[mid] >= n - mid) high = mid;
         else low = mid + 1;
     }
-    return n - low;
+    return n - low;  // viz: done
 }
 
 int main() {
