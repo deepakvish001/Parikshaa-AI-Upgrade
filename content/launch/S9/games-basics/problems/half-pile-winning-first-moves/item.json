@@ -1,0 +1,688 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "half-pile-winning-first-moves",
+  "version": 1,
+  "title": "Count the winning openings at the depot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "game-theory",
+      "bit-manipulation",
+      "math"
+    ],
+    "patterns": [
+      "sprague-grundy",
+      "pattern-finding",
+      "xor-sum",
+      "count-winning-moves"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own depot story of taking at most half of one pile; the classic idea is the take-at-most-half game, extended to counting the winning first moves over many large piles.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sweep, search and new formats",
+      "position": 408
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the `n` integers `a[i]`.",
+  "output_format": "Print one integer: the number of winning first moves.",
+  "constraints": "- `1 ≤ n ≤ 4 * 10^4`\n- `1 ≤ a[i] ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the first courier cannot force a win, including when no pile has 2 parcels, print 0.",
+    "ties": "Every (pile, number taken) pair is counted separately."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-smaller-grundy.py"
+      },
+      "expect": "WA",
+      "why": "Counts a pile only when the needed number is smaller than its own, as in ordinary Nim."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-odd-piles-halved.py"
+      },
+      "expect": "WA",
+      "why": "Takes x // 2 as the number of every pile, which is right only for even piles."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-reach-check.py"
+      },
+      "expect": "WA",
+      "why": "Counts every pile when the total is not zero, without checking that the needed number can be reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ordinary-nim-on-sizes.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the pile size itself as its number, as if any number of parcels could be taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-take.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every number of parcels on every pile, which is about 10^17 steps for one large pile."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n10 11 12\n",
+          "expected": "2\n",
+          "explanation": "The numbers are 5, 1 and 6 and their XOR is 2. The pile of 10 needs number 7, which is too large. The piles of 11 and 12 can reach 3 and 4."
+        },
+        {
+          "input": "3\n1 3 7\n",
+          "expected": "0\n",
+          "explanation": "All three numbers are 0, so the total is already 0 and every move loses."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one parcel, no move"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "two parcels"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000000000000 999999999999999999 1000000000000000000\n",
+          "note": "largest values"
+        },
+        {
+          "input": "2\n576460752303423487 1000000000000000000\n",
+          "note": "largest number of the form 2^k - 1 next to a big even pile"
+        },
+        {
+          "input": "1\n999999999999999998\n",
+          "note": "one very large even pile"
+        },
+        {
+          "input": "5\n1000000000000000000 1000000000000000000 1000000000000000000 1000000000000000000 1000000000000000000\n",
+          "note": "every large pile has a winning move"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 6 2\n",
+          "note": "the winning move raises the number"
+        },
+        {
+          "input": "4\n8 8 8 8\n",
+          "note": "equal even piles cancel"
+        },
+        {
+          "input": "3\n6 6 6\n",
+          "note": "three equal piles, each has a move"
+        },
+        {
+          "input": "3\n23 47 95\n",
+          "note": "odd piles with long chains of ones"
+        },
+        {
+          "input": "1\n30\n",
+          "note": "one large even pile"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n10 10 10 10 10\n",
+          "note": "every pile has a winning move"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "small"
+        ],
+        [
+          6,
+          2,
+          "even"
+        ],
+        [
+          7,
+          3,
+          "even"
+        ],
+        [
+          8,
+          4,
+          "even"
+        ],
+        [
+          9,
+          2,
+          "odd"
+        ],
+        [
+          10,
+          3,
+          "odd"
+        ],
+        [
+          11,
+          4,
+          "odd"
+        ],
+        [
+          12,
+          3,
+          "same"
+        ],
+        [
+          13,
+          4,
+          "same"
+        ],
+        [
+          14,
+          2,
+          "zero"
+        ],
+        [
+          15,
+          3,
+          "zero"
+        ],
+        [
+          16,
+          4,
+          "zero"
+        ],
+        [
+          17,
+          3,
+          "small"
+        ],
+        [
+          18,
+          4,
+          "small"
+        ],
+        [
+          19,
+          3,
+          "small"
+        ],
+        [
+          20,
+          5,
+          "small"
+        ],
+        [
+          21,
+          2,
+          "small"
+        ],
+        [
+          22,
+          3,
+          "small"
+        ],
+        [
+          23,
+          4,
+          "small"
+        ],
+        [
+          24,
+          5,
+          "even"
+        ],
+        [
+          25,
+          5,
+          "odd"
+        ],
+        [
+          26,
+          5,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "huge"
+        ],
+        [
+          42,
+          40000,
+          "ones"
+        ],
+        [
+          43,
+          40000,
+          "evenbig"
+        ],
+        [
+          44,
+          40000,
+          "zerobig"
+        ],
+        [
+          45,
+          40000,
+          "top"
+        ],
+        [
+          46,
+          1000,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          "huge"
+        ],
+        [
+          52,
+          40000,
+          "ones"
+        ],
+        [
+          53,
+          39999,
+          "all"
+        ],
+        [
+          54,
+          40000,
+          "zerobig"
+        ],
+        [
+          55,
+          40000,
+          "top"
+        ],
+        [
+          56,
+          40000,
+          "evenbig"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Compute the Grundy numbers of one pile for small sizes and print them. Look at even and odd sizes separately.",
+    "An even pile x has number x / 2. An odd pile x has the number of the pile (x - 1) / 2. Now, which numbers can one pile move to?",
+    "A pile must change its number g to g XOR X. In the half-open window of reachable sizes each number smaller than half the size appears exactly once, so test only 2 * (g XOR X) + 1 ≤ a[i]."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the pile sizes",
+      "space": "O(number of positions)",
+      "summary": "Search the whole game over sorted tuples of pile sizes and count the first moves that reach a losing position."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log a)",
+      "space": "O(n)",
+      "summary": "The Grundy number of x is found by halving away the trailing ones; each pile contributes one winning move exactly when 2 (g XOR X) + 1 ≤ a[i]."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "half-pile-winning-first-moves-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Numbers 5, 1 and 6 give XOR 2, and two piles can reach their needed value.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "g",
+          "total",
+          "count",
+          "a",
+          "numbers",
+          "need",
+          "i"
+        ],
+        "steps": {
+          "xor": {
+            "caption": "Pile of {x} has Grundy number {g}; the XOR is now {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "len(numbers) - 1"
+            }
+          },
+          "test": {
+            "caption": "Pile of {x} needs number {need}; so far {count} winning moves.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The count of piles that can reach their needed number is the answer."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "parcels in each pile",
+            "value": "a"
+          },
+          {
+            "id": "numbers",
+            "layer": "array",
+            "label": "Grundy number of each pile",
+            "value": "numbers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Take at most half of one pile. What is the Grundy number of a pile x, and which numbers can it reach?",
+    "back": "Even x: x / 2. Odd x: same as (x - 1) / 2. Any other value t with 2t + 1 ≤ x is reached by exactly one move."
+  },
+  "related": [
+    "crate-placing-on-broken-shelf",
+    "stairs-to-loading-door-crates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Depot me jeetne wali pehli chaalein gino",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `a[i]`.",
+      "output_format": "Ek integer print karo: jeetne wali pehli chaalon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 4 * 10^4`\n- `1 ≤ a[i] ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Agar pehla courier jeet pakki nahi kar sakta, ya kisi dher me 2 parcels nahi, to 0 print karo.",
+        "ties": "Har (dher, liye gaye parcels) joda alag gina jaata hai."
+      },
+      "hints": [
+        "Ek dher ke chhote sizes ke Grundy numbers nikaal kar chhaapo. Even aur odd sizes alag dekho.",
+        "Even dher x ka number x / 2 hai. Odd dher x ka number (x - 1) / 2 wale dher ka number hai. Ab ek dher kin numbers par ja sakta hai?",
+        "Dher ko apna number g badal kar g XOR X karna hai. Pahunchne wale sizes me har number jo size ke aadhe se chhota hai, theek ek baar aata hai, to bas 2 * (g XOR X) + 1 ≤ a[i] check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dher sizes ke sorted tuples par poora game search karo aur wo pehli chaalein gino jo haarne wali position par jaati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "x ka Grundy number aakhri ones hata kar aadha karne se milta hai; har dher theek ek jeetne wali chaal deta hai jab 2 (g XOR X) + 1 ≤ a[i] ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Numbers 5, 1 aur 6 hain, XOR 2. 10 wale dher ko number 7 chahiye, jo bahut bada hai. 11 aur 12 wale dher 3 aur 4 tak pahunch sakte hain."
+            },
+            {
+              "explanation": "Teeno numbers 0 hain, to total pehle se 0 hai aur har chaal haarti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "half-pile-winning-first-moves-run",
+          "alt": "Pehla sample. Numbers 5, 1 aur 6 ka XOR 2 hai, aur do dher apni zaroori value tak pahunch sakte hain.",
+          "data": {
+            "steps": {
+              "xor": {
+                "caption": "{x} parcels wale dher ka Grundy number {g} hai; XOR ab {total}."
+              },
+              "test": {
+                "caption": "{x} wale dher ko number {need} chahiye; ab tak {count} jeetne wali chaalein."
+              }
+            },
+            "end": {
+              "caption": "Jitne dher zaroori number tak pahunch sakte hain, wahi jawab hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek dher se zyada se zyada aadha uthao. x ka Grundy number kya hai, aur wo kin numbers tak pahunchta hai?",
+        "back": "Even x: x / 2. Odd x: (x - 1) / 2 wala hi. Baaki har t jahan 2t + 1 ≤ x, theek ek chaal se milta hai."
+      }
+    }
+  }
+}
