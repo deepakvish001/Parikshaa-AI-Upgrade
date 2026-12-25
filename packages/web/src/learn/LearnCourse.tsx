@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { Empty, Meter, Ring } from "@parikshaa/brand/kit";
 import type { CatalogFaq, CourseCard, CourseDetail } from "@parikshaa/core/browser";
@@ -7,8 +7,9 @@ import { useCatalogIndex, useCourseRead } from "./catalog.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { Before, C, CatalogCard, ChevronRight, CountsLine, followedCard, isDone, ItemRow, NextCard, SignedOutLine, type Read } from "./course-parts.tsx";
 import { courseOf, isCodeProblem, rememberCourse, rememberedCourse, type Chapter, type CourseDef, type CourseModule, type CourseNext, type CourseStage } from "./courses.ts";
-import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
+import { isNotFound, Offline, useCounts, useLearnData, useOnline, useSettings, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
+import { optional } from "./optional.ts";
 import { COURSE_SCREEN, screenById, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
@@ -132,11 +133,15 @@ function ModuleBlock({ module, next, at, track }: { readonly module: CourseModul
   );
 }
 
-/** A stage: its heading with progress, and (open) its modules; a stage with nothing yet says it is coming. */
+/** The stage's timed tests, after its last module (P44): their own chunk, asked for only while the site has them on. */
+const StageTestRows = optional(() => import("./stage-test-parts.tsx").then((m) => ({ default: m.StageTestRows })));
+
+/** A stage: its heading with progress, and (open) its modules and tests; a stage with nothing yet says it is coming. */
 function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonly stage: CourseStage; readonly next: CourseNext | null; readonly open: boolean; readonly at: string; readonly track: string; readonly lang: string }) {
   const { t } = useLearn();
   const id = useId();
   const [open, setOpen] = useState(startOpen);
+  const tests = useSettings().features.stageTests;
   const title = t(stage.stage.title);
   const soon = stage.state === "soon";
   const complete = stage.state === "full" && stage.total > 0 && stage.done === stage.total;
@@ -179,6 +184,11 @@ function StageBlock({ stage, next, open: startOpen, at, track, lang }: { readonl
           {stage.modules.map((module, i) => (
             <ModuleBlock key={moduleKey(module, i)} module={module} next={next} at={at} track={track} />
           ))}
+          {tests ? (
+            <Suspense fallback={null}>
+              <StageTestRows track={track} stage={stage.stage.id} />
+            </Suspense>
+          ) : null}
         </div>
       ) : null}
     </li>

@@ -2,7 +2,7 @@ import { Suspense, useEffect, useId, useMemo, useRef, useState, type ComponentPr
 import { lazy } from "../lazy-chunk.ts";
 import type { EditorView } from "@codemirror/view";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink } from "@parikshaa/brand/kit";
+import { Empty, FocusBar, PaneHead, Panes, PHONE_QUERY, useMedia, usePanes, type KitLink, type PaneDef } from "@parikshaa/brand/kit";
 import { Markdown } from "@parikshaa/brand/markdown";
 import { limitsFor, type CandidateCodeQuestion, type CandidateQuestion } from "@parikshaa/core/browser";
 import { ApiError, type RunOutcome } from "../api.ts";
@@ -25,6 +25,7 @@ import { PROBLEM_SCREEN, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { langOf } from "./text-lang.ts";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
+import { draftOf, useTestWork } from "./test-work.ts";
 import { AI, fill, T } from "./text.ts";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
 import { CodeTabStrip, CopyButton, ED, EditorSettingsButton, FullscreenButton, indentOf, ReindentButton, TestsPanel, useCodeTabs, useEditorSettings, type CodeTabs } from "./editor-tools.tsx";
@@ -68,6 +69,10 @@ import "./learn-workspace.css";
  * (editor-tools.tsx: code tabs, copy, re-indent, settings, full screen, the
  * Tests tab, "Guide me").
  *
+ * In a stage test (P45; test-work.ts, LearnStageTests.tsx) the problem is read, run and submitted through the learner's
+ * attempt, the test's clock stands above the panes, and what a test closes is not drawn: hints, similar problems,
+ * notes, discussion, solutions, Sahayak, and until it is over the editorial. Its drafts are the attempt's own.
+ *
  * An SQL problem (K2-7: a code problem in the language `sql`) opens in the
  * same panes: its tables (columns and types) and each example's rows, the
  * query in the same editor, and results as tables, the learner's beside the
@@ -78,6 +83,9 @@ import "./learn-workspace.css";
 export const LW = {
   back: ["Back"],
   backToList: ["Back to list"],
+  backToTest: ["Back to the test"],
+  testOver: ["The test is over. Your code stays here to read; Run and Submit are closed."],
+  testLate: ["The test is over, so this did not reach it in time. What you submitted before counts."],
   problem: ["Problem"],
   code: ["Code"],
   answer: ["Answer"],
@@ -354,10 +362,11 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
   const problem = useProblem(slug);
   // Opened from a sheet's Focus mode (`?seq=<sheet>`, sequence.ts; TP1 L2b): "Back to list", to that sheet.
   const [seq] = useState(sequenceFromAddress);
-  const to = seq === null ? back : `sheet/${seq}`;
+  const inTest = useTestWork() !== null;
+  const to = seq === null || inTest ? back : `sheet/${seq}`;
   const backLink: KitLink = {
     href: href(to),
-    label: t(seq === null ? LW.back : LW.backToList),
+    label: t(inTest ? LW.backToTest : seq === null ? LW.back : LW.backToList),
     onNavigate: (event) => {
       event.preventDefault();
       go(to);
@@ -408,11 +417,12 @@ function Loaded({
   readonly setAi: (open: boolean) => void;
 }) {
   const { t, site } = useLearn();
+  const test = useTestWork();
   const panes = usePanes<"stmt" | "code">({ stmt: true, code: true });
   const [phoneTab, setPhoneTab] = useState<Pane>(() => (toDiscussion() ? "stmt" : "code"));
-  const [side, setSide] = useState<Side>(() => (toDiscussion() ? "discussion" : "statement"));
+  const [side, setSide] = useState<Side>(() => (toDiscussion() && test === null ? "discussion" : "statement"));
   // The draft on this device: code tabs, each its own (editor-tools.tsx); one tab is the draft as it always was.
-  const tabs = useCodeTabs(site, problem.slug);
+  const tabs = useCodeTabs(site, draftOf(test, problem.slug));
   const value = tabs.value;
   const change = tabs.change;
   const preferred = useCourseLang() ?? chosenCodeLang();
@@ -454,7 +464,10 @@ function Loaded({
   const sql = isSql(problem.question);
   // The statement's pictures and the editorial's dry runs (visuals.tsx); the player's code line follows the Code pane.
   const codeLang = code ? readCodeAnswer(value, problem.question as CandidateCodeQuestion, preferred).language : null;
-  const sources = useMemo(() => sourcesOf({ kind: "problem", slug: problem.slug }, problem, { codeLang, refetch: () => void refetch() }), [problem, codeLang, refetch]);
+  const sources = useMemo(
+    () => sourcesOf({ kind: "problem", slug: problem.slug, ...(test === null ? {} : { read: (client, key) => test.calls(client).visual(problem.slug, key) }) }, problem, { codeLang, refetch: () => void refetch() }),
+    [problem, codeLang, refetch, test],
+  );
   const labels: Record<Pane, string> = { stmt: t(LW.problem), code: t(sql ? LW.query : code ? LW.code : LW.answer), ai: t(T.sahayak) };
   // While AI is coming in the paid plan Sahayak's pane is named "Sahayak Soon", and its phone tab and toggle draw the
   // "Soon" tag after the name, as every way in does; a divider keeps the short names.
@@ -471,7 +484,7 @@ function Loaded({
   const sub = [...(noLevel ? [] : [config.levelNames[problem.difficulty]]), ...problem.tags.slice(0, 2)].join(" · ");
   const toggles = (
     <div className="lw-toggles" role="group" aria-label={t(LW.paneToggles)}>
-      {(["stmt", "code", "ai"] as const).map((id) => (
+      {(test === null ? (["stmt", "code", "ai"] as const) : (["stmt", "code"] as const)).map((id) => (
         <button key={id} type="button" className={`ln-btn ln-btn-sm${id === "ai" ? " ln-btn-ai" : ""}${open[id] ? " ln-on" : ""}`} aria-pressed={open[id]} onClick={() => toggle(id)} {...(id === "ai" ? { "aria-keyshortcuts": "Control+J" } : {})}>
           {icons[id]}
           {labels[id]}
@@ -486,11 +499,13 @@ function Loaded({
         problem.title,
         sub,
         toggles,
-        <Suspense fallback={null}>
-          <ProblemCenter slug={problem.slug} />
-        </Suspense>,
+        test === null ? (
+          <Suspense fallback={null}>
+            <ProblemCenter slug={problem.slug} />
+          </Suspense>
+        ) : undefined,
       )}
-      <WorkTopSlot kind="problem" slug={problem.slug} run={problem.run} />
+      {test === null ? <WorkTopSlot kind="problem" slug={problem.slug} run={problem.run} /> : test.bar}
       <Panes<Pane>
         className="lw-panes"
         open={open}
@@ -530,7 +545,9 @@ function Loaded({
               <AnswerPane problem={problem} value={value} onChange={change} onClose={() => panes.toggle("code")} onAskWhy={openAi} onEditorial={() => setSide("editorial")} />
             ),
           },
-          { id: "ai", label: aiPane, tab: aiTab, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> },
+          ...(test !== null
+            ? []
+            : [{ id: "ai", label: aiPane, tab: aiTab, icon: icons.ai, tone: "ai", weight: 0.3, min: 320, rail: false, content: <SahayakPane open={ai} onClose={closeAi} about={{ kind: "problem", slug: problem.slug, title: problem.title, why }} code={draftCode} /> } satisfies PaneDef<Pane>]),
         ]}
       />
     </div>
@@ -562,18 +579,19 @@ function ProblemPane({
   // Other learners' solutions: a tab only while the site has them on (Learn settings; off by default), and only for
   // code (the API shares and lists code only; a choice problem has nothing to share).
   const { config } = useLearnConfig();
-  const peers = config.peerSolutions === "on" && problem.question.kind === "code";
+  const test = useTestWork();
+  const peers = config.peerSolutions === "on" && problem.question.kind === "code" && test === null;
   // The lanes' tabs (lane-slots.tsx), each while its switch is on, and only for code: a choice problem is a quiz.
   const laneTabs = useProblemTabs();
-  const lanes = problem.question.kind === "code" ? laneTabs : [];
+  const lanes = problem.question.kind === "code" && test === null ? laneTabs : [];
   const lane = lanes.find((tab) => tab.id === side);
   const tabs: readonly [Side, Tri, ReactNode][] = [
     ["statement", LW.tabStatement, <FileText key="i" />],
-    ["editorial", LW.tabEditorial, <BookOpen key="i" />],
+    ...(test === null || test.over ? [["editorial", LW.tabEditorial, <BookOpen key="i" />] satisfies [Side, Tri, ReactNode]] : []),
     ...(peers ? [["solutions", LW.tabSolutions, <Users key="i" />] satisfies [Side, Tri, ReactNode]] : []),
     ...lanes.map((tab): [Side, Tri, ReactNode] => [tab.id, [tab.label], null]),
     ["submissions", LW.tabSubmissions, null],
-    ["note", LW.tabNote, null],
+    ...(test === null ? [["note", LW.tabNote, null] satisfies [Side, Tri, ReactNode]] : []),
   ];
   // The site turned them off while the tab was open: back to the statement.
   useEffect(() => {
@@ -643,6 +661,7 @@ function ProblemPane({
 function Statement({ problem, langSwitch = false }: { readonly problem: Problem; readonly langSwitch?: boolean }) {
   const { t } = useLearn();
   const { config } = useLearnConfig();
+  const test = useTestWork();
   const q = problem.question;
   const copy = { label: t(LW.copy), done: t(LW.copied) };
   const percent = problem.acceptance === null ? null : Math.round(problem.acceptance * 100);
@@ -666,25 +685,31 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
             {tag}
           </span>
         ))}
-        <span className="ln-faint lw-small">
-          {fill(t(LW.solvedBy), { n: problem.solvedBy })}
-          {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
-        </span>
+        {test === null ? (
+          <span className="ln-faint lw-small">
+            {fill(t(LW.solvedBy), { n: problem.solvedBy })}
+            {percent === null ? null : ` · ${fill(t(LW.acceptance), { p: percent })}`}
+          </span>
+        ) : null}
       </div>
-      <Suspense fallback={null}>
-        <ExtrasChips problem={problem} />
-      </Suspense>
+      {test === null ? (
+        <Suspense fallback={null}>
+          <ExtrasChips problem={problem} />
+        </Suspense>
+      ) : null}
       {langSwitch ? <TextLangSwitch compact languages={problem.textLanguages} served={problem.textLanguage} /> : null}
       <div className="ln-md" data-content lang={langOf(problem.textLanguage)}>
         <RichText source={statementBody(q.stem, problem.title)} copy={copy} />
         <QuestionFigures images={q.images} />
       </div>
       {q.kind === "code" ? <CodeSections question={q} /> : null}
-      <Suspense fallback={null}>
-        <Predict problem={problem} />
-      </Suspense>
+      {test === null ? (
+        <Suspense fallback={null}>
+          <Predict problem={problem} />
+        </Suspense>
+      ) : null}
       {/* A server with TP1 sends every authored hint, free; one before it, the tutor's ladder. */}
-      {problem.hints === undefined ? (
+      {test !== null && !test.over ? null : problem.hints === undefined ? (
         <Hints problem={problem} />
       ) : (
         <Suspense fallback={null}>
@@ -692,8 +717,8 @@ function Statement({ problem, langSwitch = false }: { readonly problem: Problem;
         </Suspense>
       )}
       <Suspense fallback={null}>
-        <ExtrasSections problem={problem} />
-        <StatementFoot problem={problem} />
+        {test === null || test.over ? <ExtrasSections problem={problem} /> : null}
+        {test === null ? <StatementFoot problem={problem} /> : null}
       </Suspense>
     </div>
   );
@@ -1078,8 +1103,9 @@ function ProblemNote({ slug }: { readonly slug: string }) {
 
 type Shown = { readonly kind: "run"; readonly outcome: RunOutcome; readonly custom: boolean } | { readonly kind: "submit"; readonly verdict: Verdict };
 
-/** What a failed run or submit says: kept for later offline, the judge busy, or the shared error. */
+/** What a failed run or submit says: kept for later offline, the test over, the judge busy, or the shared error. */
 function trouble(error: unknown): Tri | null {
+  if (error instanceof ApiError && error.code === "test_over") return LW.testLate;
   if (error instanceof ApiError && error.code === "queued_offline") return LW.queued;
   if (error instanceof ApiError && (error.status === 503 || error.code === "runner_unavailable" || error.code === "judge_busy")) return LW.busy;
   return null;
@@ -1107,6 +1133,7 @@ function CodePane({
   readonly onEditorial: () => void;
 }) {
   const { t, theme, site } = useLearn();
+  const test = useTestWork();
   const value = tabs.value;
   const onChange = tabs.change;
   const { signedIn, client } = useLearnData();
@@ -1131,7 +1158,7 @@ function CodePane({
   const write = (next: { language: string; source: string }) => onChange(JSON.stringify(next));
 
   const run = useMutation({
-    mutationFn: () => client.run(problem.slug, language, source, picked === "custom" ? custom : undefined),
+    mutationFn: () => (test?.calls(client) ?? client).run(problem.slug, language, source, picked === "custom" ? custom : undefined),
     onMutate: () => setTab("result"),
     onSuccess: (outcome) => {
       setShown({ kind: "run", outcome, custom: picked === "custom" });
@@ -1139,7 +1166,7 @@ function CodePane({
     },
   });
   const submit = useMutation({
-    mutationFn: () => client.submit(problem.slug, source, language),
+    mutationFn: () => (test?.calls(client) ?? client).submit(problem.slug, source, language),
     onMutate: () => setTab("result"),
     onSuccess: async (verdict) => {
       setShown({ kind: "submit", verdict });
@@ -1149,7 +1176,7 @@ function CodePane({
   });
   const busy = run.isPending || submit.isPending;
   const failed = run.isError ? run.error : submit.isError ? submit.error : null;
-  const canAct = signedIn && online && !busy && source.trim() !== "";
+  const canAct = signedIn && online && !busy && source.trim() !== "" && test?.over !== true;
   const doRun = () => {
     if (!canAct) return;
     submit.reset();
@@ -1298,14 +1325,18 @@ function CodePane({
           </span>
         )}
         <span className="ln-grow" />
-        {signedIn ? (
+        {test?.over === true ? (
+          <span className="ln-faint lw-small">{t(LW.testOver)}</span>
+        ) : signedIn ? (
           <>
             <span className="ln-faint lw-small lw-keys">{t(LW.shortcuts)}</span>
-            <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onGuide} aria-keyshortcuts="Control+J">
-              <Sparkles aria-hidden="true" />
-              {ED.guide}
-              <SoonTag />
-            </button>
+            {test === null ? (
+              <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onGuide} aria-keyshortcuts="Control+J">
+                <Sparkles aria-hidden="true" />
+                {ED.guide}
+                <SoonTag />
+              </button>
+            ) : null}
             <button type="button" className="ln-btn ln-btn-sm" disabled={!canAct} onClick={doRun} aria-keyshortcuts="Control+Enter">
               <Play aria-hidden="true" />
               {run.isPending ? t(LW.running) : t(LW.run)}
@@ -1423,6 +1454,7 @@ function RunView({ question, outcome, custom }: { readonly question: CandidateCo
 /** What Submit found: the verdict, how many tests pass, a bar of every test, and the first failing one where it may be shown. */
 function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly question: CandidateCodeQuestion; readonly verdict: Verdict; readonly onAskWhy: () => void; readonly onEditorial: () => void }) {
   const { t } = useLearn();
+  const inTest = useTestWork() !== null;
   const ok = verdict.status === "passed";
   const fn = question.function !== null;
   const sql = isSql(question);
@@ -1492,19 +1524,21 @@ function VerdictView({ question, verdict, onAskWhy, onEditorial }: { readonly qu
           )}
         </>
       )}
-      <div className="lw-v-acts">
-        {ok ? null : (
-          <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
-            <Sparkles aria-hidden="true" />
-            {t(LW.askWhy)}
-            <SoonTag />
+      {inTest ? null : (
+        <div className="lw-v-acts">
+          {ok ? null : (
+            <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
+              <Sparkles aria-hidden="true" />
+              {t(LW.askWhy)}
+              <SoonTag />
+            </button>
+          )}
+          <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>
+            <BookOpen aria-hidden="true" />
+            {t(LW.readEditorial)}
           </button>
-        )}
-        <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>
-          <BookOpen aria-hidden="true" />
-          {t(LW.readEditorial)}
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -1527,6 +1561,7 @@ function AnswerPane({
   readonly onEditorial: () => void;
 }) {
   const { t, site } = useLearn();
+  const test = useTestWork();
   const { signedIn, client } = useLearnData();
   const online = useOnline();
   const queryClient = useQueryClient();
@@ -1534,7 +1569,7 @@ function AnswerPane({
   const q: CandidateQuestion = problem.question;
   const outcome = useRef<HTMLDivElement>(null);
   const submit = useMutation({
-    mutationFn: (answer: string) => client.submit(problem.slug, answer),
+    mutationFn: (answer: string) => (test?.calls(client) ?? client).submit(problem.slug, answer),
     onSuccess: async () => {
       outcome.current?.focus({ preventScroll: true });
       await queryClient.invalidateQueries({ queryKey: ["practice", site] });
@@ -1559,19 +1594,21 @@ function AnswerPane({
                 {submit.data.status === "passed" ? t(LW.correct) : t(LW.incorrect)}
                 {submit.data.reward === undefined || submit.data.reward.coins <= 0 ? null : <span className="ln-badge lw-coins">{fill(t(LW.coins), { n: submit.data.reward.coins })}</span>}
               </p>
-              <div className="lw-v-acts">
-                {submit.data.status === "passed" ? null : (
-                  <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
-                    <Sparkles aria-hidden="true" />
-                    {t(LW.askWhy)}
-                    <SoonTag />
+              {test !== null ? null : (
+                <div className="lw-v-acts">
+                  {submit.data.status === "passed" ? null : (
+                    <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={onAskWhy}>
+                      <Sparkles aria-hidden="true" />
+                      {t(LW.askWhy)}
+                      <SoonTag />
+                    </button>
+                  )}
+                  <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>
+                    <BookOpen aria-hidden="true" />
+                    {t(LW.readEditorial)}
                   </button>
-                )}
-                <button type="button" className="ln-btn ln-btn-sm" onClick={onEditorial}>
-                  <BookOpen aria-hidden="true" />
-                  {t(LW.readEditorial)}
-                </button>
-              </div>
+                </div>
+              )}
             </div>
           )}
           {!submit.isError ? null : why === null ? (
@@ -1590,7 +1627,9 @@ function AnswerPane({
           </span>
         )}
         <span className="ln-grow" />
-        {signedIn ? (
+        {test?.over === true ? (
+          <span className="ln-faint lw-small">{t(LW.testOver)}</span>
+        ) : signedIn ? (
           <button type="button" className="ln-btn ln-btn-sm ln-btn-pri" disabled={!online || submit.isPending || value.trim() === ""} onClick={() => submit.mutate(value)}>
             <Send aria-hidden="true" />
             {submit.isPending ? t(LW.judging) : t(LW.submit)}
