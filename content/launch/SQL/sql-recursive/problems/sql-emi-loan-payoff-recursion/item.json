@@ -1,0 +1,231 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-emi-loan-payoff-recursion",
+  "version": 1,
+  "title": "How each EMI loan ends: months, interest, last payment",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "dates"
+    ],
+    "patterns": [
+      "simulation",
+      "termination-guard"
+    ],
+    "extra": [
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payments company gives small loans that are repaid in monthly instalments (EMIs). Interest is charged every month on the amount **still owed** (reducing balance). The finance team wants to know how each loan will end.\n\n**Table** `loans`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `borrower` | TEXT, not null | |\n| `principal` | INTEGER, not null | Amount lent, in **paise**, 0 or more |\n| `monthly_rate_bp` | INTEGER, not null | Interest per month in basis points (100 = 1%), 0 or more |\n| `emi` | INTEGER, not null | Fixed monthly instalment in paise, more than 0 |\n| `first_due` | TEXT | ISO date of the first instalment; **NULL if the money is not paid out yet** |\n\nEach month, on the balance still owed:\n\n1. `interest` = balance * `monthly_rate_bp` / 10000, rounded to the nearest paisa, **halves upward** (all in integers).\n2. The payment is `emi`, or balance + interest if that is smaller.\n3. New balance = balance + interest - payment.\n\nThe loan is closed when the balance reaches 0. A loan **never closes** if `principal` is above 0 and `emi` is not larger than the first month's interest. Every other loan in the data closes within 600 months.\n\nInstalment `k` (the first is `k` = 1) falls due `k - 1` calendar months after `first_due`, on the **same day of the month** as `first_due`, or on the last day of that month if it is shorter. So from 31 January the dates are 31 January, 28 or 29 February, 31 March.\n\n**Task:** for every loan with a `first_due`, return `loan_id`, `borrower`, `months` (number of instalments), `total_interest`, `final_payment` (the last instalment) and `closed_on` (its due date), sorted by `loan_id`.\n\n- A loan that never closes has NULL in `months`, `total_interest`, `final_payment` and `closed_on`.\n- A loan with `principal` 0 has 0, 0, 0 and NULL.",
+  "schema_sql": "CREATE TABLE loans (\n  loan_id INTEGER PRIMARY KEY,\n  borrower TEXT NOT NULL,\n  principal INTEGER NOT NULL,\n  monthly_rate_bp INTEGER NOT NULL,\n  emi INTEGER NOT NULL,\n  first_due TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Asha', 100000, 100, 30000, '2026-01-10'), (2, 'Ravi', 50000, 0, 20000, '2026-03-05');",
+      "expected": "1\tAsha\t4\t2248\t12248\t2026-04-10\n2\tRavi\t3\t0\t10000\t2026-05-05\n",
+      "explanation": "Asha: interest 1000, 710, 417 and 121 paise; the fourth instalment is only 12248. Ravi pays no interest and finishes with 10000."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (7, 'Neel', 200000, 200, 110000, '2026-11-20');",
+      "expected": "7\tNeel\t2\t5880\t95880\t2026-12-20\n",
+      "explanation": "Month 1: interest 4000, pays 110000, leaves 94000. Month 2: interest 1880, pays 95880."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "not-paid-out",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'A', 100000, 100, 30000, NULL), (2, 'B', 100000, 100, 60000, '2026-02-10');"
+    },
+    {
+      "id": "same-figures",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO loans VALUES (5, 'Same', 100000, 100, 30000, '2026-01-10'), (2, 'Same', 100000, 100, 30000, '2026-01-10'), (9, 'Same', 100000, 100, 30000, '2026-01-10');"
+    },
+    {
+      "id": "never-closes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Equal', 100000, 200, 2000, '2026-01-15'), (2, 'Below', 100000, 200, 1500, '2026-01-15'), (3, 'JustAbove', 10000, 100, 101, '2026-01-15'), (4, 'Fine', 100000, 200, 60000, '2026-01-15');"
+    },
+    {
+      "id": "half-paisa",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Half', 150, 100, 100, '2026-01-10'), (2, 'Half2', 12350, 100, 5000, '2026-01-10'), (3, 'Over', 99999, 150, 25000, '2026-01-10');"
+    },
+    {
+      "id": "zero-principal",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Nil', 0, 100, 500, '2026-01-10'), (2, 'Some', 1000, 100, 2000, '2026-01-10');"
+    },
+    {
+      "id": "month-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Jan31', 60000, 0, 20000, '2026-01-31'), (2, 'Dec31', 60000, 0, 10000, '2026-12-31'), (3, 'Jan30', 40000, 0, 20000, '2027-01-30');"
+    },
+    {
+      "id": "leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Leap', 60000, 0, 30000, '2028-01-31'), (2, 'OnLeap', 130000, 0, 10000, '2028-02-29');"
+    },
+    {
+      "id": "one-instalment",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO loans VALUES (4, 'Once', 5000, 100, 9999, '2026-08-31');"
+    },
+    {
+      "id": "same-borrower",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Kiran', 90000, 100, 45000, '2026-05-29'), (2, 'Kiran', 90000, 100, 45000, '2026-05-29'), (3, 'Kiran', 90000, 150, 91350, '2026-05-29');"
+    },
+    {
+      "id": "book-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 300"
+      }
+    },
+    {
+      "id": "book-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "71 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-running-totals.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-month-drift.sql"
+      },
+      "why": "Adds months straight to the first date, so 31 January runs over into March."
+    },
+    {
+      "src": {
+        "$file": "wrong-truncated-interest.sql"
+      },
+      "why": "Cuts off the fraction of a paisa instead of rounding halves up."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Loses loans that never close, which have no schedule rows."
+    },
+    {
+      "src": {
+        "$file": "wrong-unpaid-loans.sql"
+      },
+      "why": "Includes loans whose money is not paid out yet."
+    }
+  ],
+  "starter": "-- loan_id, borrower, months, total_interest, final_payment, closed_on.\nSELECT loan_id, borrower, 0 AS months, 0 AS total_interest, 0 AS final_payment, first_due AS closed_on\nFROM loans\nORDER BY loan_id;",
+  "hints": [
+    "Work out the first sample by hand, one month at a time. What do you carry from one month to the next?",
+    "A recursive CTE: month 0 holds the principal; each step adds the rounded interest and takes `MIN(emi, balance + interest)` while the balance is above 0.",
+    "Keep loans with `emi` not above the first interest out of the recursion, `LEFT JOIN` them back, and build dates from the start of the month."
+  ],
+  "approaches": [
+    {
+      "name": "Schedule, then summarise",
+      "summary": "One row per month, then MAX, SUM and the closing row per loan."
+    },
+    {
+      "name": "Running totals in the recursion",
+      "summary": "Carry total interest, last payment and date along, and read only the row where the balance is 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "Simulate a reducing-balance loan in SQL. What can go wrong?",
+    "back": "Recursive CTE per month in integer paise, half-up as (x*bp+5000)/10000. Guard loans where emi <= first interest or it never ends. Month dates from start of month, capped at month end."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har EMI loan ka ant: mahine, byaaj, aakhri kisht",
+      "stem": "Ek payments company chhote loans deti hai jo mahine ki kishton (EMI) mein chukaye jaate hain. Har mahine byaaj us rakam par lagta hai jo **abhi baaki** hai (reducing balance). Finance team jaanna chahti hai ki har loan kaise khatam hoga.\n\n**Table** `loans`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `borrower` | TEXT, not null | |\n| `principal` | INTEGER, not null | Di gayi rakam, **paise** mein, 0 ya zyada |\n| `monthly_rate_bp` | INTEGER, not null | Mahine ka byaaj basis points mein (100 = 1%), 0 ya zyada |\n| `emi` | INTEGER, not null | Fixed kisht paise mein, 0 se zyada |\n| `first_due` | TEXT | Pehli kisht ki ISO date; **NULL agar paisa abhi diya nahi gaya** |\n\nHar mahine, baaki balance par:\n\n1. `interest` = balance * `monthly_rate_bp` / 10000, nazdeeki paise tak round, **aadha upar** (sab integers mein).\n2. Payment `emi` hai, ya balance + interest agar woh chhota ho.\n3. Naya balance = balance + interest - payment.\n\nBalance 0 hote hi loan band. Loan **kabhi band nahi hota** agar `principal` 0 se upar ho aur `emi` pehle mahine ke byaaj se badi na ho. Data ka har doosra loan 600 mahine ke andar band ho jaata hai.\n\nKisht `k` (pehli `k` = 1) `first_due` ke `k - 1` calendar mahine baad due hai, mahine ki **usi taareekh** par jo `first_due` ki hai, ya mahina chhota ho to uske aakhri din. Yaani 31 January se dates hain 31 January, 28 ya 29 February, 31 March.\n\n**Task:** `first_due` wale har loan ke liye `loan_id`, `borrower`, `months` (kishton ki ginti), `total_interest`, `final_payment` (aakhri kisht) aur `closed_on` (uski due date) do, `loan_id` se sorted.\n\n- Kabhi band na hone wale loan mein `months`, `total_interest`, `final_payment` aur `closed_on` NULL hain.\n- `principal` 0 wale loan mein 0, 0, 0 aur NULL.",
+      "hints": [
+        "Pehla sample haath se ek-ek mahina karke nikalo. Socho ki ek mahine se agle mahine mein tum kya saath le kar jaate ho?",
+        "Recursive CTE: mahine 0 mein principal; har step round kiya byaaj jodta hai aur balance 0 se upar rahne tak `MIN(emi, balance + interest)` ghatata hai.",
+        "Jin loans ki `emi` pehle byaaj se upar nahi, unhe recursion se bahar rakho, `LEFT JOIN` se wapas lao, aur dates mahine ke start se banao."
+      ],
+      "approaches": [
+        {
+          "name": "Schedule, then summarise",
+          "summary": "Har mahine ek row, phir har loan ka MAX, SUM aur aakhri row."
+        },
+        {
+          "name": "Running totals in the recursion",
+          "summary": "Kul byaaj, aakhri payment aur date saath lekar chalo, aur sirf balance 0 wali row padho."
+        }
+      ],
+      "revision_card": {
+        "front": "SQL mein reducing-balance loan chalana hai. Kya galat ho sakta hai?",
+        "back": "Har mahine ka recursive CTE integer paise mein, aadha-upar (x*bp+5000)/10000. emi <= pehla byaaj wale loans roko warna khatam nahi hoga. Dates mahine ke start se, month end par cap."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

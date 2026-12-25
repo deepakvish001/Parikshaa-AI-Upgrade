@@ -1,0 +1,236 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-delivery-menu-category-subtree-count",
+  "version": 1,
+  "title": "Dishes inside every menu category",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "hierarchies"
+    ],
+    "patterns": [
+      "tree-closure",
+      "subtree-aggregate"
+    ],
+    "extra": [
+      "left-join",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app arranges a restaurant's menu as a **tree of categories**. A category can have subcategories, which can have their own, to any depth. The restaurant owner wants to know, for every category, how much a customer can order inside it.\n\n**Tables**\n\n`categories`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `category_id` | INTEGER, primary key | Not in creation order |\n| `name` | TEXT, not null | **Names can repeat** under different parents |\n| `parent_id` | INTEGER | The parent category; **NULL for a top category**. There are no cycles. |\n\n`items`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n| `category_id` | INTEGER | The one category the dish sits in; **NULL if not yet placed** |\n| `price` | INTEGER, not null | Rupees, can be 0 (a free item) |\n| `is_available` | INTEGER, not null | 1 if it can be ordered, 0 if sold out |\n\n**Task:** for **every** category return `category_id`, `name`, `items_count` and `cheapest_price`.\n\n- A category covers its own dishes and the dishes of all categories below it, at any depth.\n- Only dishes with `is_available` = 1 are counted and priced. Two rows with the same name are two dishes.\n- A category that covers no available dish shows `items_count` 0 and a NULL `cheapest_price`.\n- A dish with a NULL `category_id` belongs to no category.\n\nSort by `items_count` from highest to lowest, then `category_id` ascending.",
+  "schema_sql": "CREATE TABLE categories (\n  category_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  parent_id INTEGER REFERENCES categories(category_id)\n);\nCREATE TABLE items (\n  item_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  category_id INTEGER REFERENCES categories(category_id),\n  price INTEGER NOT NULL,\n  is_available INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Food', NULL), (2, 'Rolls', 1), (3, 'Bowls', 1), (4, 'Drinks', NULL), (5, 'Shakes', 4);\nINSERT INTO items VALUES (101, 'Paneer Roll', 2, 120, 1), (102, 'Egg Roll', 2, 90, 1), (103, 'Rajma Bowl', 3, 150, 1), (104, 'Mango Shake', 5, 110, 1);",
+      "explanation": "Food holds no dish itself, but its subcategories Rolls (2) and Bowls (1) give it 3, the cheapest at 90. Drinks gets 1 through Shakes."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO categories VALUES (10, 'Desserts', NULL), (11, 'Ice Cream', 10), (12, 'Mithai', 10);\nINSERT INTO items VALUES (201, 'Kulfi', 11, 60, 1);",
+      "explanation": "Mithai has no dish, so it shows 0 and a NULL price."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-dishes",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Food', NULL), (2, 'Rolls', 1);"
+    },
+    {
+      "id": "three-levels",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Food', NULL), (2, 'Indian', 1), (3, 'North', 2), (4, 'Punjabi', 3), (5, 'Amritsari', 4);\nINSERT INTO items VALUES (1, 'Kulcha', 5, 80, 1), (2, 'Lassi', 4, 50, 1), (3, 'Dal', 3, 140, 1);"
+    },
+    {
+      "id": "dishes-on-parents",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Food', NULL), (2, 'Rolls', 1), (3, 'Kathi', 2);\nINSERT INTO items VALUES (1, 'Thali', 1, 200, 1), (2, 'Frankie', 2, 70, 1), (3, 'Kathi Roll', 3, 130, 1);"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Veg', NULL), (2, 'Egg', NULL), (3, 'Rolls', 1), (4, 'Rolls', 2);\nINSERT INTO items VALUES (1, 'Classic', 3, 100, 1), (2, 'Classic', 3, 100, 1), (3, 'Classic', 4, 80, 1);"
+    },
+    {
+      "id": "sold-out",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Food', NULL), (2, 'Momos', 1), (3, 'Soups', 1);\nINSERT INTO items VALUES (1, 'Veg Momos', 2, 90, 0), (2, 'Tomato Soup', 3, 0, 1), (3, 'Corn Soup', 3, 110, 0);"
+    },
+    {
+      "id": "loose-dishes",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Food', NULL), (2, 'Rolls', 1);\nINSERT INTO items VALUES (1, 'Mystery', NULL, 10, 1), (2, 'Egg Roll', 2, 90, 1);"
+    },
+    {
+      "id": "equal-counts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO categories VALUES (9, 'Chaat', NULL), (3, 'Sweets', NULL), (7, 'Juices', NULL), (5, 'Puri', 9);\nINSERT INTO items VALUES (1, 'Sev Puri', 5, 40, 1), (2, 'Peda', 3, 30, 1), (3, 'Orange', 7, 60, 1);"
+    },
+    {
+      "id": "free-and-paid",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO categories VALUES (2, 'Sides', NULL), (1, 'Dips', 2), (3, 'Extras', NULL);\nINSERT INTO items VALUES (1, 'Mint Dip', 1, 0, 1), (2, 'Mayo', 1, 25, 1), (3, 'Papad', 3, 25, 1), (4, 'Salad', 3, 0, 0);"
+    },
+    {
+      "id": "child-before-parent",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO categories VALUES (1, 'Cold Coffee', 8), (8, 'Coffee', 20), (20, 'Beverages', NULL);\nINSERT INTO items VALUES (1, 'Frappe', 1, 160, 1);"
+    },
+    {
+      "id": "season-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 90 700"
+      }
+    },
+    {
+      "id": "season-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 250 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-climb-from-dishes.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-direct-children-only.sql"
+      },
+      "why": "Adds only the direct subcategories, so dishes two or more levels down are missed."
+    },
+    {
+      "src": {
+        "$file": "wrong-parent-loses-own-dishes.sql"
+      },
+      "why": "The subtree of a category with children leaves out the category itself, so dishes placed on a parent are lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-group-by-name.sql"
+      },
+      "why": "Groups by name, merging categories that share a name under different parents."
+    },
+    {
+      "src": {
+        "$file": "wrong-filter-in-where.sql"
+      },
+      "why": "Filters availability in WHERE, so a category whose dishes are all sold out disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-names.sql"
+      },
+      "why": "Counts distinct dish names, so two dishes with the same name count once."
+    }
+  ],
+  "starter": "-- category_id, name, items_count, cheapest_price for every category.\nSELECT category_id, name, 0 AS items_count, NULL AS cheapest_price\nFROM categories\nORDER BY category_id;",
+  "hints": [
+    "The depth of the menu is not known in advance. For one category, how would you list everything inside it?",
+    "A recursive CTE can carry `(top_id, category_id)`: start with each category paired with itself, then step to children while keeping `top_id`.",
+    "LEFT JOIN those pairs to available dishes (the test in ON), group by the top category's id, COUNT the item ids and take MIN(price)."
+  ],
+  "approaches": [
+    {
+      "name": "Closure from each category",
+      "summary": "Recursively pair every category with all categories below it, then join dishes and group by the top category."
+    },
+    {
+      "name": "Climb from each dish",
+      "summary": "Start at each available dish and walk up parent links, then count how many dishes reached each category."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "Totals for every node of a tree including all descendants. How?",
+    "back": "Recursive closure (top, node): anchor is (node, node), step to children keeping top. LEFT JOIN facts with filters in ON, GROUP BY top id."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har menu category ke andar ki dishes",
+      "stem": "Ek food delivery app restaurant ke menu ko **categories ke tree** mein rakhta hai. Category ki subcategories ho sakti hain, unki apni, kitni bhi gehrai tak. Restaurant owner ko har category ke liye jaanna hai ki customer uske andar kitna order kar sakta hai.\n\n**Tables**\n\n`categories`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `category_id` | INTEGER, primary key | Banne ke order mein nahi |\n| `name` | TEXT, not null | Alag parents ke neeche **naam repeat ho sakte hain** |\n| `parent_id` | INTEGER | Parent category; **top category ke liye NULL**. Koi cycle nahi hai. |\n\n`items`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `category_id` | INTEGER | Woh ek category jisme dish hai; **NULL agar abhi rakhi nahi gayi** |\n| `price` | INTEGER, not null | Rupaye, 0 bhi ho sakta hai (free item) |\n| `is_available` | INTEGER, not null | 1 agar order ho sakti hai, 0 agar sold out |\n\n**Kaam:** **har** category ke liye `category_id`, `name`, `items_count` aur `cheapest_price` lautao.\n\n- Category mein uski apni dishes aur uske neeche ki sabhi categories ki dishes aati hain, kisi bhi gehrai par.\n- Sirf `is_available` = 1 wali dishes gino aur unhi ki price dekho. Same naam ki do rows do dishes hain.\n- Jis category mein koi available dish nahi, wahan `items_count` 0 aur `cheapest_price` NULL.\n- NULL `category_id` wali dish kisi category ki nahi.\n\n`items_count` zyada se kam, phir `category_id` ascending sort karo.",
+      "hints": [
+        "Menu ki gehrai pehle se pata nahi. Ek category ke liye uske andar ka sab kuch kaise list karoge?",
+        "Recursive CTE `(top_id, category_id)` le kar chal sakta hai: har category ko khud ke saath shuru karo, phir `top_id` rakhte hue bachchon par jao.",
+        "Un jodon ko available dishes se LEFT JOIN karo (shart ON mein), top category ki id par group karo, item ids COUNT karo aur MIN(price) lo."
+      ],
+      "approaches": [
+        {
+          "name": "Closure from each category",
+          "summary": "Har category ko uske neeche ki sabhi categories se recursively jodo, phir dishes join karke top category par group karo."
+        },
+        {
+          "name": "Climb from each dish",
+          "summary": "Har available dish se shuru karke parent links se upar chadho, phir gino ki har category tak kitni dishes pahunchi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Tree ke har node ka total, sabhi descendants ke saath. Kaise?",
+        "back": "Recursive closure (top, node): anchor (node, node), top rakhte hue bachchon par jao. Facts ko ON mein filter ke saath LEFT JOIN, GROUP BY top id."
+      }
+    }
+  }
+}
