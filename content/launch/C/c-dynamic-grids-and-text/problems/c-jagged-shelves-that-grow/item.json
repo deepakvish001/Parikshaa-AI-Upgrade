@@ -1,0 +1,473 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-jagged-shelves-that-grow",
+  "version": 1,
+  "title": "Festival stall shelves that grow",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "structs"
+    ],
+    "patterns": [
+      "jagged-array",
+      "realloc"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a jagged array whose rows grow.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each one of: `new`, `put i b`, `take i`, `remove i`, `swap i k`, `show i`. In the input shelves are numbered from 1.",
+  "output_format": "A command that names a shelf which does not exist prints `no shelf`. Otherwise `take` prints the number returned, and `show` prints the length of the shelf and the sum of its books. Other commands print nothing. At the end the program prints `rack` and the number of shelves, then one line a shelf: its length followed by its books from left to right.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ b ≤ 1000000`\n- `1 ≤ i, k ≤ 3000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no shelf left the output ends with the line `rack 0`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-last-shelf-fills-gap.c"
+      },
+      "expect": "WA",
+      "why": "The last shelf is moved into the gap, so the order of the shelves changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-swaps-book-by-book.c"
+      },
+      "expect": "WA",
+      "why": "It swaps only as many books as the shorter shelf holds, so the lengths stay where they were."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-fixed-shelf-size.c"
+      },
+      "expect": "WA",
+      "why": "A shelf never takes more than eight books."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nnew\nnew\nput 1 4\nput 2 7\nput 2 9\nswap 1 2\ntake 1\nshow 3\n",
+          "expected": "9\nno shelf\nrack 2\n1 7\n1 4\n",
+          "explanation": "After the swap shelf 1 holds `7 9`, so `take 1` gives 9. There is no third shelf."
+        },
+        {
+          "input": "7\nnew\nnew\nnew\nput 3 5\nremove 1\nshow 2\ntake 1\n",
+          "expected": "1 5\n-1\nrack 2\n0\n1 5\n",
+          "explanation": "Removing shelf 1 moves the others up, so the book 5 is now on shelf 2. Shelf 1 is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow 1\n",
+          "note": "nothing exists yet"
+        },
+        {
+          "input": "1\nnew\n",
+          "note": "one empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nnew\nput 1 1000000\nput 1 1000000\nput 1 0\nshow 1\n",
+          "note": "largest book numbers"
+        },
+        {
+          "input": "3\nnew\nremove 1\ntake 1\n",
+          "note": "last shelf removed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nnew\nput 1 1\nput 1 2\nput 1 3\nput 1 4\nput 1 5\nput 1 6\nput 1 7\nput 1 8\nput 1 9\nput 1 10\nshow 1\n",
+          "note": "one shelf grows far past its first room"
+        },
+        {
+          "input": "7\nnew\nnew\nput 2 3\nput 2 4\nswap 1 2\nshow 1\nshow 2\n",
+          "note": "swap an empty shelf with a full one"
+        },
+        {
+          "input": "4\nnew\nput 1 8\nswap 1 1\ntake 1\n",
+          "note": "swap a shelf with itself"
+        },
+        {
+          "input": "7\nnew\nnew\nnew\nput 1 1\nput 3 3\nremove 2\nshow 2\n",
+          "note": "remove the middle shelf"
+        },
+        {
+          "input": "4\nnew\nput 1 2\nswap 1 2\nswap 2 1\n",
+          "note": "swap with a missing shelf"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nnew\nnew\nput 1 1\nremove 2\nremove 1\nremove 1\n",
+          "note": "every shelf removed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "few"
+        ],
+        [
+          4,
+          15,
+          "few"
+        ],
+        [
+          5,
+          18,
+          "churn"
+        ],
+        [
+          6,
+          20,
+          "churn"
+        ],
+        [
+          7,
+          25,
+          "churn"
+        ],
+        [
+          8,
+          10,
+          "empty"
+        ],
+        [
+          9,
+          20,
+          "empty"
+        ],
+        [
+          10,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          30,
+          "few"
+        ],
+        [
+          12,
+          40,
+          "few"
+        ],
+        [
+          13,
+          15,
+          "onelong"
+        ],
+        [
+          14,
+          25,
+          "onelong"
+        ],
+        [
+          15,
+          20,
+          "big"
+        ],
+        [
+          16,
+          12,
+          "manyshelves"
+        ],
+        [
+          17,
+          24,
+          "manyshelves"
+        ],
+        [
+          18,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "few"
+        ],
+        [
+          23,
+          3000,
+          "churn"
+        ],
+        [
+          24,
+          2999,
+          "big"
+        ],
+        [
+          25,
+          3000,
+          "manyshelves"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "onelong"
+        ],
+        [
+          32,
+          3000,
+          "few"
+        ],
+        [
+          33,
+          3000,
+          "manyshelves"
+        ],
+        [
+          34,
+          3000,
+          "empty"
+        ],
+        [
+          35,
+          2000,
+          "churn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are two growing arrays: the array of shelves and the books of each shelf.",
+    "Grow with `realloc` when `len` reaches `cap`. A new shelf starts with `NULL`, 0 and 0.",
+    "A whole `Shelf` struct can be moved or swapped by assignment; free a removed shelf's books first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Allocate a new array of exactly the right size after every change and copy the old items."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Double a full array with realloc, and move whole Shelf structs to remove or swap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you remove or swap rows of a jagged array?",
+    "back": "Move the row structs (pointer, length, capacity together), not the items. Free a removed row's block first."
+  },
+  "related": [
+    "c-seat-rows-each-allocated-apart",
+    "c-growing-list-of-guest-names",
+    "c-notepad-lines-with-snapshots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival stall ke badhte shelves",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek in mein se: `new`, `put i b`, `take i`, `remove i`, `swap i k`, `show i`. Input mein shelves 1 se gine jaate hain.",
+      "output_format": "Jo command aise shelf ka naam le jo hai hi nahi, wo `no shelf` print karti hai. Warna `take` return hua number print karta hai, aur `show` shelf ki length aur uski books ka sum. Baaki commands kuch print nahi karti. Ant mein program `rack` aur shelves ki ginti print karta hai, phir har shelf ki ek line: uski length aur phir left se right uski books.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ b ≤ 1000000`\n- `1 ≤ i, k ≤ 3000`",
+      "statement_rules": {
+        "output_when_empty": "Koi shelf na bache to output `rack 0` line par khatam hota hai."
+      },
+      "hints": [
+        "Badhne wali do arrays hain: shelves ki array aur har shelf ki books.",
+        "`len` `cap` tak pahunche to `realloc` se badhao. Nayi shelf `NULL`, 0 aur 0 se shuru hoti hai.",
+        "Poora `Shelf` struct assignment se khiskaya ya swap kiya ja sakta hai; hatayi shelf ki books pehle free karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlav ke baad bilkul sahi size ki nayi array banao aur purane items copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bhari array ko realloc se double karo, aur remove ya swap ke liye poore Shelf struct khiskao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Swap ke baad shelf 1 par `7 9` hain, isliye `take 1` 9 deta hai. Teesra shelf hai hi nahi."
+            },
+            {
+              "explanation": "Shelf 1 hatne par baaki upar aate hain, to book 5 ab shelf 2 par hai. Shelf 1 khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jagged array ki rows kaise hataate ya swap karte hain?",
+        "back": "Items nahi, poore row struct (pointer, length, capacity saath mein) khiskao. Hatayi row ka block pehle free karo."
+      }
+    }
+  }
+}

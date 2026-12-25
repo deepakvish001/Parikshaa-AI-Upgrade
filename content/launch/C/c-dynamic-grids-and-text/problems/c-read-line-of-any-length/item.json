@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-read-line-of-any-length",
+  "version": 1,
+  "title": "Commentary lines of any length",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "strings"
+    ],
+    "patterns": [
+      "growing-buffer",
+      "realloc"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reading a line into a buffer that grows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The lines of commentary, then a line holding only `.`. A line holds letters, digits and spaces, with no space at its start or end and never two spaces together.",
+  "output_format": "For each line: its length, its first character, its last character and `same` if it equals the line before it, else `new`. An empty line has `-` for both characters; the first line is `new`. Then the number of lines. Then, if there was at least one line, the longest line (the first one of that length), or `-` if it is empty.",
+  "constraints": "- At most `1000` lines before the `.`\n- Each line has at most `100000` characters\n- All lines together have at most `300000` characters",
+  "constraints_structured": [
+    {
+      "name": "line",
+      "type": "string",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no lines before the `.`, print only `0`.",
+    "ties": "Among lines of the same longest length, print the first."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-cut-at-1023.c"
+      },
+      "expect": "WA",
+      "why": "The line is cut at 1023 characters, as if no line could be longer."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-fixed-fgets.c"
+      },
+      "expect": "WA",
+      "why": "A fixed buffer with `fgets` breaks one long line into several lines."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-empty-means-end.c"
+      },
+      "expect": "WA",
+      "why": "An empty line is taken for the end of the input."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Race starts\nGo Red\nGo Red\n\n.\n",
+          "expected": "11 R s new\n6 G d new\n6 G d same\n0 - - new\n4\nRace starts\n",
+          "explanation": "The third line equals the second. The fourth is empty. The longest of the 4 lines is the first."
+        },
+        {
+          "input": "ab\ncd\n.\n",
+          "expected": "2 a b new\n2 c d new\n2\nab\n",
+          "explanation": "Both lines have 2 characters, so the first one is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".\n",
+          "note": "no lines at all"
+        },
+        {
+          "input": "\n.\n",
+          "note": "one empty line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "x\n.\n",
+          "note": "one character"
+        },
+        {
+          "input": "abcdefghijklmno\nabcdefghijklmnop\nabcdefghijklmnopq\n.\n",
+          "note": "fifteen, sixteen and seventeen characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "\n\n\n.\n",
+          "note": "only empty lines"
+        },
+        {
+          "input": "goal\ngoal\ngoal\n.\n",
+          "note": "same text again and again"
+        },
+        {
+          "input": "goal\ngoals\ngoal\n.\n",
+          "note": "one is the start of the other"
+        },
+        {
+          "input": "run\n\nrun\n.\n",
+          "note": "empty line between equal lines"
+        },
+        {
+          "input": "Go Red\ngo red\nGoRed\n.\n",
+          "note": "case and spaces matter"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abc\na\nxyz\n.\n",
+          "note": "a later line ties the longest"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny",
+          1
+        ],
+        [
+          2,
+          "tiny",
+          2
+        ],
+        [
+          3,
+          "tiny",
+          4
+        ],
+        [
+          4,
+          "tiny",
+          6
+        ],
+        [
+          5,
+          "tiny",
+          8
+        ],
+        [
+          6,
+          "tiny",
+          10
+        ],
+        [
+          7,
+          "tiny",
+          12
+        ],
+        [
+          8,
+          "short",
+          1
+        ],
+        [
+          9,
+          "short",
+          3
+        ],
+        [
+          10,
+          "short",
+          5
+        ],
+        [
+          11,
+          "short",
+          7
+        ],
+        [
+          12,
+          "short",
+          9
+        ],
+        [
+          13,
+          "short",
+          12
+        ],
+        [
+          14,
+          "short",
+          15
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "long"
+        ],
+        [
+          22,
+          "many"
+        ],
+        [
+          23,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "edges",
+          1024
+        ],
+        [
+          32,
+          "edges",
+          4096
+        ],
+        [
+          33,
+          "edges",
+          32768
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You cannot know the length before reading, so no fixed array is safe.",
+    "Read one character at a time with `getchar`, and keep the used length and the capacity.",
+    "When the next character and the final zero do not fit, double the capacity with `realloc`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Call `realloc` for every single character; the block may be copied again and again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Read character by character and double the block when it is full."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you read a line whose length you do not know in C?",
+    "back": "Read characters one by one into a `malloc` block and double it with `realloc` when the next one and the `'\\0'` do not fit."
+  },
+  "related": [
+    "c-seat-rows-each-allocated-apart",
+    "c-growing-list-of-guest-names",
+    "c-mess-chart-in-one-block"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kisi bhi lambai ki commentary lines",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Commentary ki lines, phir ek line jisme sirf `.` hai. Line mein letters, digits aur spaces hote hain, shuru ya ant mein space nahi aur do spaces ek saath kabhi nahi.",
+      "output_format": "Har line ke liye: uski length, pehla character, aakhri character, aur `same` agar wo pichhli line ke barabar hai, warna `new`. Khaali line ke dono characters ki jagah `-`; pehli line `new` hai. Phir lines ki ginti. Phir, agar kam se kam ek line thi, to sabse lambi line (us length ki pehli), ya khaali ho to `-`.",
+      "constraints": "- `.` se pehle zyada se zyada `1000` lines\n- Har line mein zyada se zyada `100000` characters\n- Saari lines milakar zyada se zyada `300000` characters",
+      "statement_rules": {
+        "output_when_empty": "`.` se pehle koi line na ho to sirf `0` print karo.",
+        "ties": "Sabse lambi length wali kai lines hon to pehli print karo."
+      },
+      "hints": [
+        "Padhne se pehle length pata nahi ho sakti, to koi fixed array safe nahi hai.",
+        "`getchar` se ek ek character padho, aur used length aur capacity yaad rakho.",
+        "Jab agla character aur aakhri zero fit na ho, to `realloc` se capacity double karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har ek character par `realloc` call karo; block baar baar copy ho sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek ek character padho aur block bhar jaaye to double karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesri line doosri ke barabar hai. Chauthi khaali hai. 4 lines mein sabse lambi pehli hai."
+            },
+            {
+              "explanation": "Dono lines mein 2 characters hain, to pehli print hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein jis line ki length pata na ho use kaise padhte ho?",
+        "back": "Ek ek character `malloc` block mein padho aur jab agla character aur `'\\0'` fit na ho to `realloc` se double karo."
+      }
+    }
+  }
+}

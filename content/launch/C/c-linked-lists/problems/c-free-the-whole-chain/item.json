@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-free-the-whole-chain",
+  "version": 1,
+  "title": "Give back every block of the route",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "linked-list",
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "free-list",
+      "memory-leak"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of freeing a linked list, asked as keeping only its first few nodes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r` and `q`. Each of the next `q` lines is `A i code` (add to route `i`) or `K i k` (keep the first `k` stops of route `i`).",
+  "output_format": "After each request one line with two numbers: the blocks in use, and the code of the last stop of route `i` (`-1` if the route is empty). At the end one line `left x` with the blocks in use after all routes are removed.",
+  "constraints": "- `1 ≤ r ≤ 10`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ i ≤ r`\n- `1 ≤ code ≤ 1000000`\n- `0 ≤ k ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty route shows `-1` as its last stop."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-frees-only-one.c"
+      },
+      "expect": "WA",
+      "why": "Only the first node of the tail is dropped; the nodes behind it are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-cuts-without-freeing.c"
+      },
+      "expect": "WA",
+      "why": "The link is cut, but the tail is never given back."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-zero-keeps-the-head.c"
+      },
+      "expect": "WA",
+      "why": "Keeping zero stops is not treated separately, so the first stop stays."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\nA 1 5\nA 1 6\nA 2 7\nK 1 1\n",
+          "expected": "1 5\n2 6\n3 7\n2 5\nleft 0\n",
+          "explanation": "Three blocks are made. Keeping one stop of route 1 gives back the node with code 6."
+        },
+        {
+          "input": "1 5\nA 1 3\nA 1 4\nA 1 9\nK 1 0\nK 1 2\n",
+          "expected": "1 3\n2 4\n3 9\n0 -1\n0 -1\nleft 0\n",
+          "explanation": "Keeping 0 stops gives back all three. Shortening an empty route does nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nK 1 0\n",
+          "note": "cut an empty route"
+        },
+        {
+          "input": "1 1\nA 1 1000000\n",
+          "note": "one stop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nA 1 4\nK 1 2000\n",
+          "note": "k much larger than the route"
+        },
+        {
+          "input": "10 2\nA 10 1\nK 10 0\n",
+          "note": "the tenth route"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nA 1 1\nA 1 2\nA 1 3\nK 1 3\n",
+          "note": "keep exactly the length"
+        },
+        {
+          "input": "1 4\nA 1 1\nA 1 2\nA 1 3\nK 1 2\n",
+          "note": "keep one less than the length"
+        },
+        {
+          "input": "1 4\nA 1 1\nA 1 2\nK 1 0\nA 1 3\n",
+          "note": "add again after removing all"
+        },
+        {
+          "input": "1 6\nA 1 1\nA 1 2\nA 1 3\nA 1 4\nA 1 5\nK 1 1\n",
+          "note": "a long tail is dropped at once"
+        },
+        {
+          "input": "1 5\nA 1 1\nA 1 2\nA 1 3\nK 1 1\nA 1 8\n",
+          "note": "add after shortening"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nK 1 0\nK 2 5\nK 3 1\n",
+          "note": "always empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          7,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          8,
+          "zero"
+        ],
+        [
+          5,
+          1,
+          8,
+          "flip"
+        ],
+        [
+          6,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          10,
+          "grow"
+        ],
+        [
+          8,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          11,
+          "wide"
+        ],
+        [
+          10,
+          1,
+          12,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          12,
+          "zero"
+        ],
+        [
+          12,
+          3,
+          14,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          5,
+          "zero"
+        ],
+        [
+          14,
+          2,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          10,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          3,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          "grow"
+        ],
+        [
+          32,
+          1,
+          2000,
+          "bulk"
+        ],
+        [
+          33,
+          10,
+          2000,
+          "flip"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After you give a node to `drop_stop`, may you still read its `next`?",
+    "Walk to node `k`, cut the chain there, and then drop the tail one node at a time, saving `next` before each drop.",
+    "Handle `k == 0` as dropping from the head. Otherwise set the link of node `k` to `NULL` and drop everything that hung after it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Build a fresh copy of the first `k` stops and drop the whole old route."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Cut the link after node `k` and drop the tail, always reading `next` before dropping."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you free a whole linked list in C?",
+    "back": "Loop while the pointer is not `NULL`: save `p->next`, free `p`, move to the saved pointer."
+  },
+  "related": [
+    "c-first-chain-of-bus-stops",
+    "c-cancel-ticket-by-number"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Route ka har block wapas karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r` aur `q` hain. Agli `q` lines mein har ek `A i code` (route `i` mein jodo) ya `K i k` (route `i` ke pehle `k` stops rakho) hai.",
+      "output_format": "Har request ke baad ek line mein do numbers: istemal ho rahe blocks, aur route `i` ke aakhri stop ka code (route khali ho to `-1`). Ant mein ek line `left x`, saare routes hatane ke baad istemal ho rahe blocks.",
+      "constraints": "- `1 ≤ r ≤ 10`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ i ≤ r`\n- `1 ≤ code ≤ 1000000`\n- `0 ≤ k ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Khali route ka aakhri stop `-1` dikhta hai."
+      },
+      "hints": [
+        "Node `drop_stop` ko dene ke baad kya uska `next` padh sakte ho?",
+        "Node `k` tak chalo, chain wahan kaato, aur phir tail ko ek ek node drop karo, har drop se pehle `next` save karke.",
+        "`k == 0` mein head se drop karo. Warna node `k` ka link `NULL` karo aur uske baad latka sab kuch drop karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle `k` stops ki nayi copy banao aur poora purana route drop karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Node `k` ke baad link kaato aur tail drop karo, `next` hamesha drop se pehle padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen blocks bante hain. Route 1 ka ek stop rakhne par code 6 wala node wapas hota hai."
+            },
+            {
+              "explanation": "0 stops rakhne par teeno wapas hote hain. Khali route ko chhota karne se kuch nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein poori linked list free kaise karte ho?",
+        "back": "Jab tak pointer `NULL` nahi: `p->next` save karo, `p` free karo, saved pointer par jao."
+      }
+    }
+  }
+}

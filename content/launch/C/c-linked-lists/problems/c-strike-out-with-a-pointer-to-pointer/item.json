@@ -1,0 +1,530 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-strike-out-with-a-pointer-to-pointer",
+  "version": 1,
+  "title": "Strike out a pin code",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "linked-lists",
+      "pointers"
+    ],
+    "patterns": [
+      "pointer-to-pointer",
+      "deletion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic deletion of all matching nodes through a pointer to a pointer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` pin codes, from the front. The third line holds `q` pins that are closed, one after another.",
+  "output_format": "For every closed pin one line: how many parcels were removed and how many are left. Then one last line with the tags of the parcels left, or `empty`.",
+  "constraints": "- `1 ≤ n ≤ 5000`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ pin ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "pin",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no parcel is left, the last line is `empty`.",
+    "no_answer": "A pin that no parcel has removes `0` parcels."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-skips-the-neighbour.c"
+      },
+      "expect": "WA",
+      "why": "After removing a node it still steps forward, so a matching neighbour survives."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-head.c"
+      },
+      "expect": "WA",
+      "why": "Starts at the second link, so a matching first parcel is never removed."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-only-first-match.c"
+      },
+      "expect": "WA",
+      "why": "Stops after the first parcel with that pin."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-never-frees.c"
+      },
+      "expect": "WA",
+      "why": "Unlinks the nodes but never frees them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n7 3 7 7 9\n7 4\n",
+          "expected": "3 2\n0 2\n2 5\n",
+          "explanation": "Closing pin 7 removes parcels 1, 3 and 4. No parcel has pin 4. Parcels 2 and 5 remain."
+        },
+        {
+          "input": "2 1\n8 8\n8\n",
+          "expected": "2 0\nempty\n",
+          "explanation": "Both parcels go to pin 8, so the chain becomes empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1\n",
+          "note": "one parcel, removed"
+        },
+        {
+          "input": "1 1\n1\n2\n",
+          "note": "one parcel, not matched"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1000000 1 1000000\n1000000 1\n",
+          "note": "largest pin"
+        },
+        {
+          "input": "4 2\n5 6 5 6\n5 5\n",
+          "note": "the same pin asked twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n2 3 4 5\n2\n",
+          "note": "only the head matches"
+        },
+        {
+          "input": "4 1\n2 3 4 5\n5\n",
+          "note": "only the tail matches"
+        },
+        {
+          "input": "6 1\n1 9 9 9 9 1\n9\n",
+          "note": "a run in the middle"
+        },
+        {
+          "input": "2 3\n4 4\n4 4 1\n",
+          "note": "calls on an empty chain"
+        },
+        {
+          "input": "7 1\n3 1 3 1 3 1 3\n3\n",
+          "note": "every second parcel"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 3\n4 5 6\n",
+          "note": "nothing ever removed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          3,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          6,
+          3,
+          "same"
+        ],
+        [
+          16,
+          8,
+          2,
+          "same"
+        ],
+        [
+          17,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          18,
+          11,
+          5,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          20,
+          10,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          1000,
+          "wide"
+        ],
+        [
+          22,
+          5000,
+          1000,
+          "runs"
+        ],
+        [
+          23,
+          5000,
+          800,
+          "small"
+        ],
+        [
+          24,
+          4999,
+          1000,
+          "wide"
+        ],
+        [
+          25,
+          5000,
+          1000,
+          "none"
+        ],
+        [
+          26,
+          4000,
+          1000,
+          "runs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          1000,
+          "none"
+        ],
+        [
+          32,
+          5000,
+          1000,
+          "same"
+        ],
+        [
+          33,
+          5000,
+          5,
+          "small"
+        ],
+        [
+          34,
+          5000,
+          100,
+          "runs"
+        ],
+        [
+          35,
+          5000,
+          1,
+          "same"
+        ],
+        [
+          36,
+          5000,
+          1000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Removing a node means changing the one pointer that points to it.",
+    "Walk with a `struct node **` that always holds the address of that pointer, starting at `head`.",
+    "On a match write the next node into `*link` and free the old one without moving; otherwise move to the `next` of this node."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "For each pin, copy the parcels that stay into an array, free the others and link the survivors again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(1)",
+      "summary": "One walk per pin with a pointer to the current link; unlink and free matches, and advance only past nodes that stay."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why delete from a linked list through a `struct node **`?",
+    "back": "It points at the link that leads to the node, so the head needs no special case: write `*link = cur->next` and free `cur`."
+  },
+  "related": [
+    "c-cancel-ticket-by-number",
+    "c-free-the-whole-chain",
+    "c-join-two-sorted-chains"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek pin code kaat do",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein aage se `n` pin codes hain. Teesri line mein `q` pins hain jo ek ke baad ek band hote hain.",
+      "output_format": "Har band pin ke liye ek line: kitne parcels hate aur kitne bache. Phir aakhri line mein bache parcels ke tags, ya `empty`.",
+      "constraints": "- `1 ≤ n ≤ 5000`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ pin ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Koi parcel na bache to aakhri line `empty` hoti hai.",
+        "no_answer": "Jis pin ka koi parcel nahi, wo `0` parcels hataata hai."
+      },
+      "hints": [
+        "Node hataane ka matlab hai us ek pointer ko badalna jo use point karta hai.",
+        "`struct node **` lekar chalo jisme hamesha us pointer ka address ho, shuruaat `head` se.",
+        "Match ho to `*link` mein agla node likho aur purana free karo, aage mat badho; warna is node ke `next` par jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pin ke liye bachne wale parcels array mein copy karo, baaki free karo aur bache hue dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pin ke liye current link ke pointer se ek chakkar; match ko nikaal kar free karo, aur sirf bachne wale nodes se aage badho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pin 7 band hone par parcels 1, 3 aur 4 hatte hain. Pin 4 kisi ka nahi. Parcels 2 aur 5 bachte hain."
+            },
+            {
+              "explanation": "Dono parcels pin 8 ke hain, isliye chain khaali ho jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Linked list se `struct node **` ke zariye delete kyun karte hain?",
+        "back": "Ye us link ko point karta hai jo node tak jaata hai, isliye head ka alag case nahi chahiye: `*link = cur->next` likho aur `cur` free karo."
+      }
+    }
+  }
+}

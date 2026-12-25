@@ -1,0 +1,93 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int roll;
+    int room;
+    struct Node *next;
+} Node;
+
+typedef struct {
+    Node **bucket;
+    int m;
+    int size;
+} Register;
+
+static int alive = 0;
+
+Node *node_new(int roll, int room) {
+    Node *n = malloc(sizeof *n);
+    if (!n) exit(1);
+    n->roll = roll;
+    n->room = room;
+    n->next = NULL;
+    alive++;
+    return n;
+}
+
+void node_free(Node *n) {
+    alive--;
+    free(n);
+}
+
+int reg_hash(int roll, int m) {
+// TODO: your code here
+return 0;
+}
+
+void reg_init(Register *r, int m) {
+// TODO: your code here
+}
+
+// You may write helper functions of your own here.
+
+int reg_put(Register *r, int roll, int room) {
+// TODO: your code here
+return 0;
+}
+
+int reg_get(const Register *r, int roll, int *room) {
+// TODO: your code here
+return 0;
+}
+
+int reg_remove(Register *r, int roll) {
+// TODO: your code here
+return 0;
+}
+
+void reg_free(Register *r) {
+// TODO: your code here
+}
+
+int main(void) {
+    Register reg = {NULL, 0, 0};
+    int m, q;
+    if (scanf("%d %d", &m, &q) != 2) return 0;
+    reg_init(&reg, m);
+    while (q--) {
+        int op, roll, room = 0;
+        if (scanf("%d %d", &op, &roll) != 2) return 0;
+        if (op == 1) {
+            if (scanf("%d", &room) != 1) return 0;
+            puts(reg_put(&reg, roll, room) ? "new" : "moved");
+        } else if (op == 2) {
+            if (reg_get(&reg, roll, &room)) printf("%d\n", room);
+            else puts("absent");
+        } else if (op == 3) {
+            puts(reg_remove(&reg, roll) ? "removed" : "absent");
+        } else {
+            int h = reg_hash(roll, m), len = 0, first[5];
+            Node *n = reg.bucket && h >= 0 && h < m ? reg.bucket[h] : NULL;
+            for (; n && len < 5000; n = n->next, len++)
+                if (len < 5) first[len] = n->roll;
+            printf("%d %d", h, len);
+            for (int i = 0; i < len && i < 5; i++) printf(" %d", first[i]);
+            printf("\n");
+        }
+    }
+    int size = reg.size;
+    reg_free(&reg);
+    printf("%d %d\n", size, alive);
+    return 0;
+}
