@@ -1,0 +1,183 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-shop-unused-coupons",
+  "version": 1,
+  "title": "Coupon cleanup: which codes never sold anything?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "subqueries",
+      "null-handling"
+    ],
+    "patterns": [
+      "not-in-subquery",
+      "anti-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own online shop story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An online shop wants to clean up its coupon list. A coupon that never helped to sell anything should be reviewed.\n\n**Tables**\n\n`coupons`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `code` | TEXT, primary key | The coupon code |\n| `percent` | INTEGER, not null | Percent off |\n\n`orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `coupon_code` | TEXT | Coupon used on the order; **NULL if no coupon was used** |\n| `status` | TEXT, not null | `'paid'` or `'cancelled'` |\n\n**Task:** return `code` and `percent` of every coupon that is **not used on any paid order**. A coupon used only on cancelled orders counts as not used. A coupon used on at least 1 paid order is left out, even if it was also on cancelled ones. Sort by `percent` descending, then `code` ascending.",
+  "schema_sql": "CREATE TABLE coupons (\n  code TEXT PRIMARY KEY,\n  percent INTEGER NOT NULL\n);\nCREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  coupon_code TEXT REFERENCES coupons(code),\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO coupons VALUES ('FEST10', 10), ('NEW20', 20), ('BIG30', 30), ('HI5', 5);\nINSERT INTO orders VALUES (1, 'FEST10', 'paid'), (2, 'HI5', 'paid'), (3, NULL, 'cancelled'), (4, 'FEST10', 'paid');",
+      "expected": "BIG30\t30\nNEW20\t20\n",
+      "explanation": "Paid orders use FEST10 and HI5. BIG30 and NEW20 are on no paid order, and BIG30 comes first because 30 is bigger. Order 3 is cancelled and has no coupon."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "orders-without-coupon",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO coupons VALUES ('A10', 10), ('B10', 15), ('C10', 20);\nINSERT INTO orders VALUES (1, NULL, 'paid'), (2, 'A10', 'paid'), (3, NULL, 'paid');"
+    },
+    {
+      "id": "same-percent",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO coupons VALUES ('ZED', 10), ('ACE', 10), ('MID', 10), ('TOP', 25);\nINSERT INTO orders VALUES (1, 'MID', 'paid');"
+    },
+    {
+      "id": "used-many-times",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO coupons VALUES ('ONE', 5), ('TWO', 5), ('SIX', 40);\nINSERT INTO orders VALUES (1, 'ONE', 'paid'), (2, 'ONE', 'paid'), (3, 'ONE', 'cancelled'), (4, 'TWO', 'cancelled'), (5, 'TWO', 'cancelled');"
+    },
+    {
+      "id": "no-orders",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO coupons VALUES ('SOLO', 50);"
+    },
+    {
+      "id": "both-statuses",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO coupons VALUES ('MIX', 15), ('OFF', 15), ('FREE', 100), ('ZERO', 0);\nINSERT INTO orders VALUES (1, 'MIX', 'cancelled'), (2, 'MIX', 'paid'), (3, 'OFF', 'cancelled'), (4, 'FREE', 'paid');"
+    },
+    {
+      "id": "big-history",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 90 700"
+      }
+    },
+    {
+      "id": "many-codes",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 400 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-in-list.sql"
+      },
+      "why": "A NULL in the list makes NOT IN unknown for every coupon, so nothing is returned."
+    },
+    {
+      "src": {
+        "$file": "wrong-any-status.sql"
+      },
+      "why": "Treats a coupon on a cancelled order as used."
+    },
+    {
+      "src": {
+        "$file": "wrong-join-filter.sql"
+      },
+      "why": "Lists a coupon that has a cancelled order even when it also has a paid one."
+    }
+  ],
+  "starter": "-- code, percent of coupons used on no paid order.\n-- Biggest percent first, then code.\nSELECT code, percent\nFROM coupons\nORDER BY code;",
+  "hints": [
+    "First write a query for the codes that ARE used on paid orders. What do you do with that list?",
+    "Look at `coupon_code` for orders without a coupon. What does `NOT IN` do when the list has a NULL?",
+    "`WHERE code NOT IN (SELECT coupon_code FROM orders WHERE status = 'paid' AND coupon_code IS NOT NULL)`, then `ORDER BY percent DESC, code`."
+  ],
+  "approaches": [
+    {
+      "name": "NOT IN without NULL",
+      "summary": "Collect paid coupon codes, drop NULL, and keep coupons outside the list."
+    },
+    {
+      "name": "NOT EXISTS",
+      "summary": "For each coupon, check that no paid order carries its code."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Coupon safai: kis code se kabhi kuch nahi bika?",
+      "stem": "Ek online shop apni coupon list saaf karna chahti hai. Jis coupon se kabhi kuch nahi bika, uska review hona chahiye.\n\n**Tables**\n\n`coupons`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `code` | TEXT, primary key | Coupon code |\n| `percent` | INTEGER, not null | Kitne percent off |\n\n`orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `coupon_code` | TEXT | Order par laga coupon; **NULL agar koi coupon nahi laga** |\n| `status` | TEXT, not null | `'paid'` ya `'cancelled'` |\n\n**Task:** har us coupon ka `code` aur `percent` return karo jo **kisi bhi paid order par use nahi hua**. Sirf cancelled orders par laga coupon unused gina jaata hai. Kam se kam 1 paid order par laga coupon chhod do, chahe woh cancelled orders par bhi laga ho. `percent` descending, phir `code` ascending se sort karo.",
+      "hints": [
+        "Pehle un codes ki query likho jo paid orders par USE hue hain. Us list ka kya karoge?",
+        "Bina coupon wale orders ka `coupon_code` dekho. List mein NULL ho to `NOT IN` kya karta hai?",
+        "`WHERE code NOT IN (SELECT coupon_code FROM orders WHERE status = 'paid' AND coupon_code IS NOT NULL)`, phir `ORDER BY percent DESC, code`."
+      ],
+      "approaches": [
+        {
+          "name": "NOT IN without NULL",
+          "summary": "Paid coupon codes ikattha karo, NULL hatao, aur list ke bahar wale coupons rakho."
+        },
+        {
+          "name": "NOT EXISTS",
+          "summary": "Har coupon ke liye check karo ki kisi paid order par uska code nahi hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
