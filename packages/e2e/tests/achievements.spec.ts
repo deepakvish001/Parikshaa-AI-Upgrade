@@ -126,7 +126,9 @@ async function buyers(request: APIRequestContext, names: readonly string[], coin
 }
 
 test("the last one is sold once, however many ask at once, and only its buyer pays", async ({ request }) => {
-  const s = await buyers(request, ["Meera", "Ravi", "Zoya"]);
+  // Enough for one learner to win all six rounds and the purchase after them: with 500, one who had won five was
+  // refused the sixth for want of coins (402), not for want of stock (CI on main, 25 Dec 2026).
+  const s = await buyers(request, ["Meera", "Ravi", "Zoya"], 700);
   try {
     let bought = 0;
     for (let round = 0; round < 6; round += 1) {
