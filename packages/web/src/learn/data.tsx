@@ -6,6 +6,7 @@ import {
   normalizeLearnConfig,
   type CatalogCodeLang,
   type CatalogIndex,
+  type ChapterView,
   type CourseDetail,
   type HubView,
   type LearnConfig,
@@ -538,6 +539,10 @@ export const useHub = (slug: string | null, roadmap?: string, lang?: CatalogCode
 /** A course's card, About, FAQ and sections (its items: `useTrack`); nothing is read without a course. Open. */
 export const useCourseDetail = (slug: string | null): UseQueryResult<CourseDetail> =>
   useReading(["catalog-course", slug], (client, reading) => client.courseDetail(slug ?? "", reading), { session: false, enabled: slug !== null });
+
+/** A chapter whose lesson is not published yet (LearnChapter.tsx), in a course or in none; signed in, with the learner's standing on its problems. Open. */
+export const useChapter = (slug: string, course: string | null): UseQueryResult<ChapterView> =>
+  useReading(["catalog-chapter", slug, course], (client, reading) => client.chapter(slug, { ...reading, ...(course === null ? {} : { course }) }), { session: false });
 
 /**
  * A sheet's sections, sub-sections and items by level, with the learner's next; nothing is read without a sheet. Open.

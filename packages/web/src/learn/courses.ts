@@ -27,6 +27,22 @@ export interface CourseStageDef {
   readonly id: string;
   readonly title: Tri;
   readonly chapters: readonly string[];
+  /** The curriculum's modules in it, by slug. */
+  readonly modules?: readonly string[];
+  /** Its chapters whose lesson is still to come, by module, in order (the API's `toCome`). */
+  readonly toCome?: readonly ModuleToCome[];
+}
+
+/** A chapter whose lesson is not published yet: what it will teach is at the address its lesson will have (LearnChapter.tsx). */
+export interface ChapterToCome {
+  readonly slug: string;
+  readonly title: string;
+}
+
+export interface ModuleToCome {
+  readonly slug: string;
+  readonly title: string;
+  readonly chapters: readonly ChapterToCome[];
 }
 
 export interface CourseDef {
@@ -106,7 +122,7 @@ export function courseFromCard(card: CourseCard): CourseDef {
 export function courseFromDetail(detail: CourseDetail, everyStage: boolean): CourseDef {
   return {
     ...courseFromCard(detail),
-    stages: detail.sections.map((s, i) => ({ id: s.stage ?? String(i + 1), title: [s.title], chapters: s.plannedChapters })),
+    stages: detail.sections.map((s, i) => ({ id: s.stage ?? String(i + 1), title: [s.title], chapters: s.plannedChapters, modules: s.modules, toCome: s.toCome ?? [] })),
     langOnly: langOnlyOf(detail.langOnly),
     everyStage,
   };
@@ -153,9 +169,10 @@ export const inLanguage = (item: Pick<TrackItem, "kind" | "languages">, lang: Co
 
 /* ---------------- the course, from the track ---------------- */
 
-/** A chapter: its lesson and the problems after it (a module may start with problems, before any lesson). */
+/** A chapter: its lesson and its problems. Without a lesson: one still to come (`toCome`), or problems a module has before any lesson. */
 export interface Chapter {
   readonly lesson: TrackItem | null;
+  readonly toCome: ChapterToCome | null;
   readonly problems: readonly TrackItem[];
   readonly done: number;
   readonly total: number;
@@ -177,7 +194,7 @@ export interface CourseStage {
   readonly chapters: number;
   /** How many chapters the stage plans in the course's language. */
   readonly planned: number;
-  /** Nothing published yet, some of its chapters, or all of them. */
+  /** Nothing at all yet (no lesson, no problem, not even what its chapters will teach), some of its lessons, or all of them. */
   readonly state: "soon" | "partial" | "full";
 }
 
@@ -206,7 +223,11 @@ export interface CourseView {
 /** A track module in a course: its stage (by index in the course; null when none of its lessons is one of the course's chapters) and the items the course shows. */
 export interface PlacedModule {
   readonly title: string;
+  /** The curriculum module it is, where the API says. */
+  readonly slug: string | null;
   readonly stage: number | null;
+  /** Its place among the course's chapters: its first one's. */
+  readonly at: number;
   readonly items: readonly TrackItem[];
 }
 
@@ -226,26 +247,46 @@ const count = (items: readonly TrackItem[]) => {
   return { done: counted.filter(isDone).length, total: counted.length };
 };
 
-/** A module's items as chapters: each lesson starts one, and the problems after it are its own. */
-export function chaptersOf(items: readonly TrackItem[]): readonly Chapter[] {
-  const groups: { lesson: TrackItem | null; problems: TrackItem[] }[] = [];
+/**
+ * A module's items as chapters: each lesson starts one, and the problems after it are its own; a problem that says its
+ * chapter (one whose lesson is not published) is that chapter's. The module's chapters still to come (`toCome`) are
+ * among them, each where the course plans it (`places`), with its problems or none.
+ */
+export function chaptersOf(items: readonly TrackItem[], toCome: readonly ChapterToCome[] = [], places: ReadonlyMap<string, { readonly at: number }> = new Map()): readonly Chapter[] {
+  const groups: { slug: string | null; lesson: TrackItem | null; problems: TrackItem[] }[] = [];
   for (const item of items) {
-    if (item.kind === "lesson") groups.push({ lesson: item, problems: [] });
-    else if (groups.length === 0) groups.push({ lesson: null, problems: [item] });
-    else groups.at(-1)!.problems.push(item);
+    if (item.kind === "lesson") {
+      groups.push({ slug: item.slug, lesson: item, problems: [] });
+      continue;
+    }
+    const own = item.chapter === undefined ? groups.at(-1) : groups.find((g) => g.slug === item.chapter);
+    if (own === undefined) groups.push({ slug: item.chapter ?? null, lesson: null, problems: [item] });
+    else own.problems.push(item);
   }
-  return groups.map((g) => ({ ...g, ...count(g.lesson === null ? g.problems : [g.lesson, ...g.problems]) }));
+  for (const chapter of toCome) {
+    if (groups.some((g) => g.slug === chapter.slug)) continue;
+    const at = places.get(chapter.slug)?.at ?? Infinity;
+    const after = groups.findIndex((g) => g.slug !== null && (places.get(g.slug)?.at ?? -1) > at);
+    groups.splice(after < 0 ? groups.length : after, 0, { slug: chapter.slug, lesson: null, problems: [] });
+  }
+  return groups.map(({ slug, lesson, problems }) => ({
+    lesson,
+    problems,
+    toCome: lesson === null ? (toCome.find((c) => c.slug === slug) ?? null) : null,
+    ...count(lesson === null ? problems : [lesson, ...problems]),
+  }));
 }
 
 export const chapterItems = (chapter: Chapter): readonly TrackItem[] => (chapter.lesson === null ? chapter.problems : [chapter.lesson, ...chapter.problems]);
 
-/** The items a course in `lang` shows: its language's problems, and no chapter written in another language (its lesson and the problems after it). */
+/** The items a course in `lang` shows: its language's problems, and no chapter written in another language (its lesson and its problems). */
 export function itemsIn(items: readonly TrackItem[], lang: CodeLang | null, langOnly: Readonly<Record<string, CodeLang>> = {}): readonly TrackItem[] {
   if (lang === null) return items;
   const out: TrackItem[] = [];
   let skipping = false;
   for (const item of items) {
-    if (item.kind === "lesson") skipping = (langOnly[item.slug] ?? lang) !== lang;
+    const chapter = item.kind === "lesson" ? item.slug : item.chapter;
+    if (chapter !== undefined) skipping = (langOnly[chapter] ?? lang) !== lang;
     if (!skipping && inLanguage(item, lang)) out.push(item);
   }
   return out;
@@ -253,21 +294,29 @@ export function itemsIn(items: readonly TrackItem[], lang: CodeLang | null, lang
 
 /**
  * The track's modules a course holds, in its stages' order. A module is placed by its first lesson that is one of
- * the course's planned chapters; one that cannot be placed only shows in a course of every stage (`everyStage`), or
+ * the course's planned chapters, else (none written yet) as the curriculum's module it is; one that cannot be placed only shows in a course of every stage (`everyStage`), or
  * with no course. Its items are those of the course's language; a module left with none is left out.
  */
 export function courseModules(view: TrackView | null, course: CourseDef | null): readonly PlacedModule[] {
   const places = chapterPlaces(course?.stages ?? []);
   const everyStage = course === null || course.everyStage;
   const lang = course?.lang ?? null;
+  /** Where a module with no lesson yet stands: at the first of its chapters, else at the end of its stage. */
+  const curriculumPlace = (slug: string | undefined, items: readonly TrackItem[]) => {
+    const stage = slug === undefined ? -1 : (course?.stages ?? []).findIndex((s) => s.modules?.includes(slug));
+    if (stage < 0) return undefined;
+    const { chapters, toCome } = course!.stages[stage]!;
+    const own = [...items.map((i) => i.chapter ?? ""), ...(toCome?.find((m) => m.slug === slug)?.chapters ?? []).map((c) => c.slug)].flatMap((c) => places.get(c)?.at ?? []);
+    return { stage, at: own.length > 0 ? Math.min(...own) : (places.get(chapters.at(-1) ?? "")?.at ?? 0) };
+  };
   const placed: { module: PlacedModule; at: number; index: number }[] = [];
   const other: PlacedModule[] = [];
   (view?.modules ?? []).forEach((m, index) => {
-    const place = m.items.flatMap((item) => (item.kind === "lesson" ? (places.get(item.slug) ?? []) : []))[0];
+    const place = m.items.flatMap((item) => (item.kind === "lesson" ? (places.get(item.slug) ?? []) : []))[0] ?? curriculumPlace(m.slug, m.items);
     if (place === undefined && !everyStage) return;
     const items = itemsIn(m.items, lang, course?.langOnly);
     if (items.length === 0) return;
-    const module: PlacedModule = { title: m.title, stage: place?.stage ?? null, items };
+    const module: PlacedModule = { title: m.title, slug: m.slug ?? null, stage: place?.stage ?? null, at: place?.at ?? Infinity, items };
     if (place === undefined) other.push(module);
     else placed.push({ module, at: place.at, index });
   });
@@ -276,15 +325,23 @@ export function courseModules(view: TrackView | null, course: CourseDef | null):
 }
 
 /**
- * A course laid out in its stages; with no track (not published yet), every stage is coming soon. With no course,
+ * A course laid out in its stages: each stage's modules with their chapters, those whose lesson is still to come among
+ * them. Every number counts what is published only. With no track (not published yet), every stage is coming soon. With no course,
  * the whole track in every language, every module under "more".
  */
 export function courseOf(view: TrackView | null, course: CourseDef | null = null): CourseView {
   const places = chapterPlaces(course?.stages ?? []);
-  const placed = courseModules(view, course).map((m) => ({ placed: m, module: { title: m.title, chapters: chaptersOf(m.items), ...count(m.items) } as CourseModule }));
+  const placed = courseModules(view, course).map((m) => {
+    const toCome = m.stage === null ? undefined : course?.stages[m.stage]?.toCome?.find((x) => x.slug === m.slug);
+    return { placed: m, module: { title: m.title, chapters: chaptersOf(m.items, toCome?.chapters, places), ...count(m.items) } as CourseModule };
+  });
   const stages = (course?.stages ?? []).map((stage, i): CourseStage => {
     const here = placed.filter((p) => p.placed.stage === i);
-    const modules = here.map((p) => p.module);
+    // The modules of which nothing is published yet, by what their chapters will teach.
+    const bare = (stage.toCome ?? [])
+      .filter((m) => !here.some((p) => p.placed.slug === m.slug))
+      .map((m) => ({ at: places.get(m.chapters[0]?.slug ?? "")?.at ?? Infinity, module: { title: m.title, chapters: chaptersOf([], m.chapters, places), done: 0, total: 0 } as CourseModule }));
+    const modules = [...here.map((p) => ({ at: p.placed.at, module: p.module })), ...bare].sort((a, b) => a.at - b.at).map((p) => p.module);
     const chapters = new Set(here.flatMap((p) => p.placed.items.filter((item) => item.kind === "lesson" && places.get(item.slug)?.stage === i).map((item) => item.slug))).size;
     const planned = stage.chapters.length;
     const done = modules.reduce((n, m) => n + m.done, 0);
@@ -348,6 +405,12 @@ export function itemPath(item: Pick<TrackItem, "kind" | "slug">, courseId: strin
   const inCourse = courseId === null ? "" : `course=${encodeURIComponent(courseId)}`;
   return item.kind === "lesson" ? `lessons/${slug}?track=${encodeURIComponent(track)}${inCourse === "" ? "" : `&${inCourse}`}` : `problems/${slug}${inCourse === "" ? "" : `?${inCourse}`}`;
 }
+
+/** Where a chapter opens in a course: its lesson's address, which shows what it will teach until the lesson is published. */
+export const chapterPath = (slug: string, courseId: string | null, track?: string): string => itemPath({ kind: "lesson", slug }, courseId, track);
+
+/** The stage at hand when nothing is left to do or to start: the last with something published in it, else the first that shows anything. */
+export const lastStage = (view: CourseView): CourseStage | null => [...view.stages].reverse().find((s) => s.total > 0) ?? view.stages.find((s) => s.state !== "soon") ?? null;
 
 /* ---------------- the course this device follows ---------------- */
 

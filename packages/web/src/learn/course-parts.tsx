@@ -5,7 +5,7 @@ import type { CatalogStats, CourseCard, CoverMotif, CoverTone, SheetCard } from 
 import type { Difficulty, TrackItem } from "../practice/client.ts";
 import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalogIndex, useCourseRead } from "./catalog.ts";
-import { courseFromCard, followedCard, isQuiz, itemPath, rememberedCourse, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
+import { chapterPath, courseFromCard, followedCard, isQuiz, itemPath, rememberedCourse, type ChapterToCome, type CourseDef, type CourseNext, type CoursesTrackView } from "./courses.ts";
 import { Failed, isNotFound, Loading, Offline, useSite, useTrack, waitingForNetwork } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { useDifficultyHidden } from "./hidden-tags.ts";
@@ -33,6 +33,11 @@ export const C = {
   stage: ["Stage {id}"],
   soon: ["Coming soon"],
   partial: ["{n} of {m} chapters are here; the rest are on their way."],
+  outlined: ["The lessons of this stage are being written. Open a chapter to see what it will teach."],
+  outlinedPractice: ["The lessons of this stage are being written. Practise its problems now, and open a chapter to see what it will teach."],
+  chapter: ["Chapter"],
+  chapterN: ["{n} chapters"],
+  lessonSoon: ["Lesson coming soon"],
   done: ["Done"],
   lesson: ["Lesson"],
   problem: ["Problem"],
@@ -54,6 +59,7 @@ export const C = {
   signIn: ["Sign in to keep your progress"],
   emptyTitle: ["The course is on its way"],
   emptyBody: ["Its first chapters show here as soon as they are published."],
+  outlinedBody: ["Its lessons are being written. What each chapter will teach is below."],
   more: ["More in this course"],
   noCourseTitle: ["No course at this address"],
   noCourseBody: ["Every course is on the Courses page."],
@@ -74,6 +80,8 @@ export const C = {
   startCard: ["Start"],
   openSheet: ["Open the sheet"],
   soonCard: ["Coming soon"],
+  outlinedCard: ["Lessons coming soon"],
+  seeChapters: ["See the chapters"],
   popular: ["Most popular"],
   fresh: ["New"],
   module: ["{n} module"],
@@ -179,6 +187,19 @@ export const CircleDot = icon(
   </>,
 );
 export const Circle = icon("circle", <circle cx="12" cy="12" r="10" />);
+const CircleDashed = icon(
+  "circle-dashed",
+  <>
+    <path d="M10.1 2.182a10 10 0 0 1 3.8 0" />
+    <path d="M13.9 21.818a10 10 0 0 1-3.8 0" />
+    <path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" />
+    <path d="M2.182 13.9a10 10 0 0 1 0-3.8" />
+    <path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" />
+    <path d="M21.818 10.1a10 10 0 0 1 0 3.8" />
+    <path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" />
+    <path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" />
+  </>,
+);
 export const Lock = icon(
   "lock",
   <>
@@ -254,8 +275,25 @@ export function NextCard({ next, at, track = LAUNCH_TRACK }: { readonly next: Co
   );
 }
 
+/** A chapter whose lesson is not published yet: its name, which opens what it will teach, and that its lesson is on its way. */
+export function ToComeRow({ chapter, at, track = LAUNCH_TRACK }: { readonly chapter: ChapterToCome; readonly at: string; readonly track?: string }) {
+  const { t } = useLearn();
+  return (
+    <>
+      <span className="lc-st lc-st-soon" aria-hidden="true">
+        <CircleDashed />
+      </span>
+      <span className="lc-kind lc-k-soon">{t(C.chapter)}</span>{" "}
+      <ScreenLink to={chapterPath(chapter.slug, at, track)} className="lc-link ln-grow">
+        {chapter.title}
+      </ScreenLink>{" "}
+      <span className="lc-tag-soon">{t(C.lessonSoon)}</span>
+    </>
+  );
+}
+
 /** One row: an item's standing, kind, link, level and minutes (in course `at`, whose track is `track`). */
-export function ItemRow({ item, at, track = LAUNCH_TRACK }: { readonly item: TrackItem; readonly at: string; readonly track?: string }) {
+export function ItemRow({ item, at, track = LAUNCH_TRACK }: { readonly item: TrackItem; readonly at: string | null; readonly track?: string }) {
   const { t } = useLearn();
   return (
     <>
@@ -336,8 +374,8 @@ export function Cover({ title, tone, motif, label, lang }: { readonly title: str
 
 /**
  * A course or a sheet as a card (the Courses page, a hub's steps): its cover, title, size, and the learner's progress
- * or the way to start; the whole card is one link. One with nothing published yet is a dashed "Coming soon" card,
- * not a link (the catalog lists it so the path shows whole).
+ * or the way to start; the whole card is one link. One with nothing published yet is a dashed "Coming soon" card, not a
+ * link (the catalog lists it so the path shows whole); a course whose chapters say what they will teach opens on them.
  */
 export function CatalogCard({ card, heading = "h2" }: { readonly card: CourseCard | SheetCard; readonly heading?: "h2" | "h3" }) {
   const { t } = useLearn();
@@ -346,6 +384,7 @@ export function CatalogCard({ card, heading = "h2" }: { readonly card: CourseCar
   const stats = statsLine(card.stats, t);
   const range = card.kind === "course" && card.from !== null && card.to !== null ? fill(t(C.range), { from: card.from, to: card.to }) : null;
   const badge = card.badge === "popular" ? C.popular : card.badge === "new" ? C.fresh : null;
+  const outlined = !card.live && card.kind === "course" && card.outlined === true;
   const body = (
     <>
       <Cover title={card.title} tone={card.tone} motif={card.motif} label={card.label} lang={lang} />
@@ -356,7 +395,15 @@ export function CatalogCard({ card, heading = "h2" }: { readonly card: CourseCar
         </H>
         {stats === "" ? null : <span className="lc-cc-meta ln-faint">{stats}</span>}
         {range === null ? null : <span className="lc-cc-meta ln-faint">{range}</span>}
-        {!card.live ? (
+        {outlined ? (
+          <>
+            <span className="lc-cc-soon">{t(C.outlinedCard)}</span>{" "}
+            <span className="lc-cc-start">
+              {t(C.seeChapters)}
+              <ArrowRight aria-hidden="true" />
+            </span>
+          </>
+        ) : !card.live ? (
           <span className="lc-cc-soon">{t(C.soonCard)}</span>
         ) : card.progress !== null && card.progress.done > 0 ? (
           <div className="lc-cc-prog">
@@ -375,9 +422,9 @@ export function CatalogCard({ card, heading = "h2" }: { readonly card: CourseCar
       </div>
     </>
   );
-  if (!card.live) return <div className="lc-course-card lc-cc-is-soon">{body}</div>;
+  if (!card.live && !outlined) return <div className="lc-course-card lc-cc-is-soon">{body}</div>;
   return (
-    <ScreenLink to={`${card.kind}/${card.slug}`} className="lc-course-card">
+    <ScreenLink to={`${card.kind}/${card.slug}`} className={`lc-course-card${outlined ? " lc-cc-is-soon" : ""}`}>
       {body}
     </ScreenLink>
   );

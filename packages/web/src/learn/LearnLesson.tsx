@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
-import { tried } from "../lazy-chunk.ts";
+import { lazy as lazyChunk, tried } from "../lazy-chunk.ts";
 import { Drawer } from "@parikshaa/brand/ui";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Empty } from "@parikshaa/brand/kit";
@@ -9,7 +9,7 @@ import type { Lesson, QuizResult, TrackItem, TrackView } from "../practice/clien
 import { ScreenLink, useLearn } from "./context.tsx";
 import { trackOf, useCatalogIndex, useCourseDef, type CourseDef } from "./catalog.ts";
 import { courseTrack, followedCard, inLanguageQuiz, rememberedCourse, type CodeLang } from "./courses.ts";
-import { Failed, Loading, Offline, SoonTag, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
+import { Failed, Loading, Offline, SoonTag, useChapter, useLearnConfig, useLearnData, useLearnQuery, useLesson, useOnline, usePlan, useTrack, useTracks, waitingForNetwork } from "./data.tsx";
 import { ArrowRight, Bookmark, BookOpen, icon, Lightbulb, Lock, Sparkles, Target } from "./icons.tsx";
 import { deviceStore } from "./flag.ts";
 import { courseFromAddress, LAUNCH_HOME } from "./launch.ts";
@@ -291,7 +291,6 @@ function Frame({ children }: { readonly children: ReactNode }) {
 }
 
 export function LessonReader({ slug }: { readonly slug: string }) {
-  const { t, launch = false } = useLearn();
   // learn-config `reading.hinglish` off: the lesson asks for English, and no switch shows.
   useReadingGate();
   const lesson = useLesson(slug);
@@ -310,22 +309,8 @@ export function LessonReader({ slug }: { readonly slug: string }) {
     );
   }
   if (lesson.isError) {
-    if (lesson.error instanceof ApiError && lesson.error.status === 404) {
-      return (
-        <Frame>
-          <Empty
-            icon={<BookOpen />}
-            title={t(LL.notFoundTitle)}
-            body={t(LL.notFoundBody)}
-            action={
-              <ScreenLink to={launch ? LAUNCH_HOME : "sheet"} className="ln-btn ln-btn-pri">
-                {t(launch ? LL.toCourses : LL.toSheet)}
-              </ScreenLink>
-            }
-          />
-        </Frame>
-      );
-    }
+    // No such lesson: the chapter's, still to come, or none at all.
+    if (lesson.error instanceof ApiError && lesson.error.status === 404) return <ToCome slug={slug} />;
     return (
       <Frame>
         <Failed error={lesson.error} onRetry={() => void lesson.refetch()} retrying={lesson.isFetching} />
@@ -333,6 +318,49 @@ export function LessonReader({ slug }: { readonly slug: string }) {
     );
   }
   return <Reader lesson={lesson.data} refetch={lesson.refetch} />;
+}
+
+/** A chapter whose lesson is not published yet (LearnChapter.tsx), in a chunk of its own: most lessons are there. */
+const ChapterPage = lazyChunk(() => import("./LearnChapter.tsx").then((m) => ({ default: m.ChapterPage })));
+
+/** The address of a lesson the site does not have: what the chapter will teach while its lesson is on its way, else that there is none here. */
+function ToCome({ slug }: { readonly slug: string }) {
+  const { t, launch = false } = useLearn();
+  const [course] = useState(courseFromAddress);
+  const chapter = useChapter(slug, course);
+  const waiting = (
+    <Frame>
+      <Loading shape="doc" />
+    </Frame>
+  );
+  if (chapter.data !== undefined) {
+    return (
+      <Suspense fallback={waiting}>
+        <ChapterPage chapter={chapter.data} />
+      </Suspense>
+    );
+  }
+  if (chapter.isPending && !waitingForNetwork(chapter)) return waiting;
+  return (
+    <Frame>
+      {waitingForNetwork(chapter) ? (
+        <Offline waiting />
+      ) : chapter.error instanceof ApiError && chapter.error.status === 404 ? (
+        <Empty
+          icon={<BookOpen />}
+          title={t(LL.notFoundTitle)}
+          body={t(LL.notFoundBody)}
+          action={
+            <ScreenLink to={launch ? LAUNCH_HOME : "sheet"} className="ln-btn ln-btn-pri">
+              {t(launch ? LL.toCourses : LL.toSheet)}
+            </ScreenLink>
+          }
+        />
+      ) : (
+        <Failed error={chapter.error} onRetry={() => void chapter.refetch()} retrying={chapter.isFetching} />
+      )}
+    </Frame>
+  );
 }
 
 /** The track this lesson is read in: the sheet's from the address, else (in launch mode) its course's (the launch track without one), else the plan's, else the site's only one. */

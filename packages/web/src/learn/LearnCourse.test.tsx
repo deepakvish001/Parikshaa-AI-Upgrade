@@ -96,7 +96,7 @@ describe("the whole track, from the track", () => {
     expect([s0!.state, s0!.chapters, s0!.done, s0!.total]).toEqual(["full", 5, 4, 10]);
     expect([s1!.state, s1!.chapters, s1!.stage.chapters.length, s1!.total]).toEqual(["partial", 1, 19, 2]);
     expect(s2!.state).toBe("soon");
-    expect(course.stages.filter((s) => s.state === "soon")).toHaveLength(11);
+    expect(course.stages.filter((s) => s.state === "soon")).toHaveLength(12);
     expect(course.other.map((m) => m.title)).toEqual(["Warm-up"]);
     expect([course.done, course.total, course.lessons, course.problems]).toEqual([4, 13, 6, 7]);
     // The first thing not done in the course's order: S0's tried problem, not S1's lesson the track lists first.
@@ -170,7 +170,7 @@ describe("the Courses page", () => {
     expect(cpp).toHaveAccessibleName(/Stages S0–S3 36%$/);
     expect(within(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).getByRole("progressbar", { hidden: true })).toHaveClass("kit-tone-pen");
     expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("4 modules · 6 lessons · 6 problems · 5 h");
-    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("Stages S0–S12");
+    expect(screen.getByRole("link", { name: /^C\+\+, DSA and CP/ })).toHaveTextContent("Stages S0–S13");
     // The site's real counts beside the title: only those the API gives (none of its learners below the floor).
     expect(await screen.findByRole("list", { name: en(C.countsLabel) })).toHaveTextContent("120 problems60 lessons");
     expect(container.querySelector(".lc-cover.lc-tone-coin.lc-m-grid")).toHaveAttribute("aria-hidden", "true");
@@ -342,8 +342,8 @@ describe("a course's page", () => {
     const { container } = renderLearn(SITE, { launch: true });
     await screen.findByRole("region", { name: en(C.stages) });
     expect(screen.getByRole("heading", { level: 1, name: "C++, DSA and CP" })).toBeInTheDocument();
-    expect(screen.getByText("All 13 stages in C++: from your first program to interviews, contests and ICPC.")).toBeInTheDocument();
-    expect(screen.getByText("13 stages · 6 lessons and 6 problems so far; more come stage by stage.")).toBeInTheDocument();
+    expect(screen.getByText("All 14 stages in C++: from your first program to interviews, contests and ICPC.")).toBeInTheDocument();
+    expect(screen.getByText("14 stages · 6 lessons and 6 problems so far; more come stage by stage.")).toBeInTheDocument();
     // The track's own description speaks of both languages: not shown in a course of one.
     expect(screen.queryByText("ICPC", { selector: "strong" })).not.toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: en(C.courseProgress) })).toHaveAttribute("aria-valuetext", "4 of 12 done");
@@ -351,7 +351,7 @@ describe("a course's page", () => {
     const next = screen.getByRole("region", { name: en(C.next) });
     expect(within(next).getByText("Two lines of hello")).toBeInTheDocument();
     expect(within(next).getByRole("link", { name: /Solve the problem/ })).toHaveAttribute("href", `/practice/${SITE}/problems/hello-two-lines?course=track-cpp`);
-    // Thirteen stages, in order; S0 open, S1 folded, S2 on coming soon.
+    // Fourteen stages, in order; S0 open, S1 folded, S2 on coming soon.
     const stages = within(screen.getByRole("region", { name: en(C.stages) })).getAllByRole("heading", { level: 2 });
     expect(stages.map((h) => h.textContent?.split(" ")[0])).toEqual(STAGES.map((s) => s.id));
     const s0 = screen.getByRole("button", { name: /^S0/ });
@@ -359,7 +359,7 @@ describe("a course's page", () => {
     expect(screen.getByRole("button", { name: /^S1/ })).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("button", { name: /^S2/ })).not.toBeInTheDocument();
     expect(stages[2]).toHaveTextContent(en(C.soon));
-    expect(screen.getAllByText(en(C.soon))).toHaveLength(11);
+    expect(screen.getAllByText(en(C.soon))).toHaveLength(12);
     // S0's modules in the curriculum's order, as headings; a lesson opens with the track and the course.
     const s0Body = document.getElementById(s0.getAttribute("aria-controls")!)!;
     expect(within(s0Body).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["How to learn", "First program and first mistakes"]);
@@ -411,7 +411,7 @@ describe("a course's page", () => {
     const first = renderLearn(SITE, { launch: true });
     expect(await screen.findByRole("heading", { level: 2, name: en(C.emptyTitle) })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "CP in Java" })).toBeInTheDocument();
-    expect(screen.getAllByText(en(C.soon))).toHaveLength(4);
+    expect(screen.getAllByText(en(C.soon))).toHaveLength(5);
     expect(screen.queryByText(/0 lessons and/)).not.toBeInTheDocument();
     expect(document.title).toBe("CP in Java · Parikshaa Learn");
     expect(localStorage.getItem(courseKey(SITE))).toBeNull();

@@ -153,3 +153,17 @@ export async function verifyLearner(org: string, email: string): Promise<void> {
     await sql.end();
   }
 }
+
+/** Where problems stand in their module, as publishing their content says it (prep_items.place): from it Learn knows the chapter of a problem whose lesson is not written yet. */
+export async function placeProblems(org: string, places: Readonly<Record<string, number>>): Promise<void> {
+  const sql = connect(ownerUrl, { max: 1 });
+  try {
+    for (const [slug, place] of Object.entries(places)) {
+      const rows = await sql.query(`UPDATE prep_items i SET place = $3 FROM practice_problems p WHERE p.org_id = i.org_id AND p.id = i.problem_id AND i.org_id = $1 AND p.slug = $2 RETURNING i.id`, [org, slug, place]);
+      if (rows.length === 0) throw new Error(`No track of ${org} has ${slug}`);
+    }
+    await sql.query(`UPDATE prep_tracks SET updated_at = now() WHERE org_id = $1`, [org]);
+  } finally {
+    await sql.end();
+  }
+}
