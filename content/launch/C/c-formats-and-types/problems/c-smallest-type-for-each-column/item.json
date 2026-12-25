@@ -1,0 +1,502 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-smallest-type-for-each-column",
+  "version": 1,
+  "title": "Packing the reservation chart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "types",
+      "sizeof",
+      "integer-limits"
+    ],
+    "patterns": [
+      "fixed-width-types",
+      "type-limits"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of choosing an integer type by its range.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Types, formats and operators",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m`. Each of the next `m` lines holds `k` and then the `k` numbers of one column.",
+  "output_format": "`m` lines, each with a type name and the bytes of that column. Then one line with the total bytes.",
+  "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ k`, and the sum of all `k` is at most `20000`\n- `-9223372036854775808 ≤ number ≤ 9223372036854775807`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": -9223372036854776000,
+      "max": 9223372036854776000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every column holds at least one number."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-only-the-largest.c"
+      },
+      "expect": "WA",
+      "why": "Looks at the largest number only, so negative numbers go into unsigned types."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-strict-limits.c"
+      },
+      "expect": "WA",
+      "why": "Rejects a number that is exactly at a type's limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-kept-in-int.c"
+      },
+      "expect": "WA",
+      "why": "Keeps the smallest and largest number in `int`, which cuts large values."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 1 200 7\n2 -1 100\n",
+          "expected": "u8 3\ni8 2\n5\n",
+          "explanation": "The first column fits `u8`. The second holds -1, so it needs a signed type, and `i8` is enough."
+        },
+        {
+          "input": "2\n1 200\n2 200 -5\n",
+          "expected": "u8 1\ni16 4\n5\n",
+          "explanation": "200 alone fits `u8`. Together with -5 it needs `i16`, because `i8` stops at 127."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "a single zero"
+        },
+        {
+          "input": "1\n1 -1\n",
+          "note": "a single negative one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 255\n1 65535\n1 4294967295\n",
+          "note": "upper limits of the unsigned types"
+        },
+        {
+          "input": "2\n1 9223372036854775807\n2 -9223372036854775808 9223372036854775807\n",
+          "note": "the limits of int64"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 256\n1 65536\n1 4294967296\n",
+          "note": "one past each unsigned limit"
+        },
+        {
+          "input": "3\n2 -128 127\n2 -32768 32767\n2 -2147483648 2147483647\n",
+          "note": "the signed limits exactly"
+        },
+        {
+          "input": "3\n1 -129\n1 -32769\n1 -2147483649\n",
+          "note": "one past each signed limit"
+        },
+        {
+          "input": "3\n2 -1 128\n2 -1 32768\n2 -1 2147483648\n",
+          "note": "negative small with large positive"
+        },
+        {
+          "input": "2\n2 1 4294967297\n1 -4294967296\n",
+          "note": "large value whose low bits look small"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 1\n1 -1\n1 300\n1 -300\n1 70000\n1 -70000\n1 5000000000\n",
+          "note": "every type once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "edge"
+        ],
+        [
+          2,
+          1,
+          3,
+          "edge"
+        ],
+        [
+          3,
+          2,
+          4,
+          "edge"
+        ],
+        [
+          4,
+          3,
+          6,
+          "edge"
+        ],
+        [
+          5,
+          4,
+          4,
+          "one"
+        ],
+        [
+          6,
+          5,
+          8,
+          "one"
+        ],
+        [
+          7,
+          6,
+          6,
+          "one"
+        ],
+        [
+          8,
+          1,
+          5,
+          "small"
+        ],
+        [
+          9,
+          2,
+          6,
+          "small"
+        ],
+        [
+          10,
+          3,
+          9,
+          "small"
+        ],
+        [
+          11,
+          4,
+          8,
+          "small"
+        ],
+        [
+          12,
+          2,
+          4,
+          "pos"
+        ],
+        [
+          13,
+          3,
+          6,
+          "pos"
+        ],
+        [
+          14,
+          4,
+          8,
+          "pos"
+        ],
+        [
+          15,
+          2,
+          3,
+          "wide"
+        ],
+        [
+          16,
+          3,
+          5,
+          "wide"
+        ],
+        [
+          17,
+          5,
+          10,
+          "edge"
+        ],
+        [
+          18,
+          6,
+          12,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          20000,
+          "edge"
+        ],
+        [
+          22,
+          1,
+          20000,
+          "small"
+        ],
+        [
+          23,
+          1000,
+          20000,
+          "pos"
+        ],
+        [
+          24,
+          10,
+          20000,
+          "wide"
+        ],
+        [
+          25,
+          500,
+          5000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          20000,
+          "pos"
+        ],
+        [
+          32,
+          1000,
+          1000,
+          "one"
+        ],
+        [
+          33,
+          1000,
+          20000,
+          "small"
+        ],
+        [
+          34,
+          1000,
+          20000,
+          "wide"
+        ],
+        [
+          35,
+          2,
+          20000,
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which facts about a whole column decide whether a type can hold all of it?",
+    "Only the smallest and the largest number matter.",
+    "Go through the types in order and return the first one whose lowest value is at most the smallest number and whose highest value is at least the largest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total k)",
+      "space": "O(total k)",
+      "summary": "Try the types one by one and check every number of the column against each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total k)",
+      "space": "O(total k)",
+      "summary": "Find the smallest and largest number once, then take the first type whose limits include both."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count the items of an array in C, and where does that fail?",
+    "back": "`sizeof a / sizeof a[0]`. It works only where `a` is the array itself, not a pointer passed to a function."
+  },
+  "related": [
+    "c-scorebook-marks-to-runs",
+    "c-unsigned-gate-counter-rollover"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reservation chart ki packing",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` hai. Agli `m` lines mein har ek mein `k` aur phir ek column ke `k` numbers hain.",
+      "output_format": "`m` lines, har ek mein type ka naam aur us column ke bytes. Phir ek line mein total bytes.",
+      "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ k`, and the sum of all `k` is at most `20000`\n- `-9223372036854775808 ≤ number ≤ 9223372036854775807`",
+      "statement_rules": {
+        "output_when_empty": "Har column mein kam se kam ek number hota hai."
+      },
+      "hints": [
+        "Poore column ki kaunsi baatein tay karti hain ki type use rakh sakta hai?",
+        "Sirf sabse chhota aur sabse bada number maayne rakhta hai.",
+        "Types ko order mein dekho aur pehla wo return karo jiski sabse chhoti value smallest number se badi nahi aur sabse badi value largest se chhoti nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Types ek ek karke aazmao aur har type par column ka har number check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse chhota aur sabse bada number ek baar nikalo, phir pehla type lo jiski limits mein dono aayein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla column `u8` mein aa jaata hai. Doosre mein -1 hai, to signed type chahiye, aur `i8` kaafi hai."
+            },
+            {
+              "explanation": "Akela 200 `u8` mein aata hai. -5 ke saath use `i16` chahiye, kyunki `i8` 127 par ruk jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein array ke items kaise ginte hain, aur yeh kahan fail hota hai?",
+        "back": "`sizeof a / sizeof a[0]`. Yeh wahin chalta hai jahan `a` khud array ho, function mein aaya pointer nahi."
+      }
+    }
+  }
+}
