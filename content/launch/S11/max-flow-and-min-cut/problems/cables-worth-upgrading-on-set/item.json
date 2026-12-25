@@ -1,0 +1,750 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cables-worth-upgrading-on-set",
+  "version": 1,
+  "title": "Which cables are worth upgrading",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "graphs",
+      "flows"
+    ],
+    "patterns": [
+      "max-flow",
+      "residual-graph",
+      "min-cut"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a film unit that powers its set from a generator, with our own numbers and tests; finding the arcs whose increase raises a maximum flow is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines has `u`, `v` and `c`: one cable.",
+  "output_format": "The first line has the number of such cables, `k`. The second line has their `k` numbers in increasing order. If `k = 0`, the second line is empty.",
+  "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 3000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "cables",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no single cable helps, print 0 and then an empty line.",
+    "ties": "The numbers are printed in increasing order."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-full-cable.py"
+      },
+      "expect": "WA",
+      "why": "Lists every cable that the flow filled, though a full cable may have another full cable in front of it or behind it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-near-cut.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the cut closest to the generator and lists all its cables, without checking that the far end still reaches the set."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-far-cut.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the cut closest to the set and lists all its cables, without checking that the near end can still be reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-flow-for-every-cable.py"
+      },
+      "expect": "TLE",
+      "why": "Computes a whole maximum flow again for each of the 3000 cables."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n1 2 5\n2 4 2\n1 3 3\n3 4 4\n",
+          "expected": "2\n2 3\n",
+          "explanation": "The set gets 2 units through box 2 and 3 units through box 3, so 5 in all. Raising cable 2 lets box 2 send 3. Raising cable 3 lets box 3 get 4. Cables 1 and 4 are not full."
+        },
+        {
+          "input": "3 2\n1 2 7\n2 3 3\n",
+          "expected": "1\n2\n",
+          "explanation": "Only 3 units get through, because of cable 2. Raising cable 1 changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 1\n",
+          "note": "one cable straight to the set"
+        },
+        {
+          "input": "3 1\n1 2 5\n",
+          "note": "the set cannot be reached"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n2 1 9\n",
+          "note": "one cable pointing the wrong way"
+        },
+        {
+          "input": "2 2\n1 2 1000000000\n1 2 1000000000\n",
+          "note": "two parallel cables at the largest limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 4\n2 3 4\n",
+          "note": "two equal cables in a row, neither helps alone"
+        },
+        {
+          "input": "4 3\n1 2 1\n2 3 2\n3 4 1\n",
+          "note": "a full cable in the middle of two cuts"
+        },
+        {
+          "input": "4 3\n1 2 5\n2 3 2\n3 4 5\n",
+          "note": "only the middle cable is the narrow one"
+        },
+        {
+          "input": "5 4\n1 2 3\n2 5 3\n2 3 1\n4 5 2\n",
+          "note": "a cable into a dead end is full after nothing"
+        },
+        {
+          "input": "4 5\n1 2 1\n1 3 1\n2 3 1\n2 4 1\n3 4 1\n",
+          "note": "the crossing middle cable and rerouting"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n1 2 3\n1 2 1\n1 2 4\n1 2 1\n1 2 5\n",
+          "note": "every cable helps"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          3,
+          3,
+          2,
+          "random"
+        ],
+        [
+          3,
+          4,
+          6,
+          3,
+          "random"
+        ],
+        [
+          4,
+          4,
+          8,
+          1,
+          "random"
+        ],
+        [
+          5,
+          5,
+          8,
+          3,
+          "random"
+        ],
+        [
+          6,
+          5,
+          9,
+          2,
+          "random"
+        ],
+        [
+          7,
+          6,
+          10,
+          4,
+          "random"
+        ],
+        [
+          8,
+          6,
+          12,
+          1,
+          "random"
+        ],
+        [
+          9,
+          7,
+          12,
+          3,
+          "random"
+        ],
+        [
+          10,
+          7,
+          12,
+          2,
+          "random"
+        ],
+        [
+          11,
+          4,
+          3,
+          1,
+          "path"
+        ],
+        [
+          12,
+          6,
+          5,
+          3,
+          "path"
+        ],
+        [
+          13,
+          8,
+          7,
+          4,
+          "path"
+        ],
+        [
+          14,
+          6,
+          8,
+          3,
+          "lanes",
+          1
+        ],
+        [
+          15,
+          6,
+          8,
+          3,
+          "lanes",
+          2
+        ],
+        [
+          16,
+          8,
+          11,
+          3,
+          "lanes",
+          2
+        ],
+        [
+          17,
+          8,
+          12,
+          2,
+          "lanes",
+          3
+        ],
+        [
+          18,
+          7,
+          12,
+          3,
+          "layers",
+          2
+        ],
+        [
+          19,
+          8,
+          12,
+          1,
+          "layers",
+          2
+        ],
+        [
+          20,
+          8,
+          12,
+          3,
+          "layers",
+          3
+        ],
+        [
+          21,
+          5,
+          10,
+          2,
+          "layers",
+          1
+        ],
+        [
+          22,
+          8,
+          12,
+          4,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          3000,
+          1000000000,
+          "random"
+        ],
+        [
+          42,
+          500,
+          3000,
+          3,
+          "random"
+        ],
+        [
+          43,
+          500,
+          3000,
+          1000000000,
+          "lanes",
+          2
+        ],
+        [
+          44,
+          500,
+          3000,
+          5,
+          "layers",
+          20
+        ],
+        [
+          45,
+          400,
+          3000,
+          100,
+          "layers",
+          6
+        ],
+        [
+          46,
+          200,
+          3000,
+          1000000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          500,
+          3000,
+          1000000000,
+          "layers",
+          50
+        ],
+        [
+          52,
+          500,
+          3000,
+          1000000000,
+          "layers",
+          2
+        ],
+        [
+          53,
+          500,
+          3000,
+          2,
+          "layers",
+          100
+        ],
+        [
+          54,
+          500,
+          499,
+          1000000000,
+          "path"
+        ],
+        [
+          55,
+          500,
+          499,
+          1,
+          "path"
+        ],
+        [
+          56,
+          500,
+          3000,
+          1000000000,
+          "lanes",
+          1
+        ],
+        [
+          57,
+          500,
+          3000,
+          1,
+          "lanes",
+          3
+        ],
+        [
+          58,
+          500,
+          3000,
+          1000000000,
+          "layers",
+          249
+        ],
+        [
+          59,
+          102,
+          3000,
+          1000000000,
+          "layers",
+          50
+        ],
+        [
+          60,
+          500,
+          3000,
+          7,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A cable that is not full cannot be what stops more power. But is every full cable a reason?",
+    "After the best distribution, a new unit helps only if it can travel from box 1 to the cable's start and from the cable's end to box n.",
+    "Run one maximum flow. Search the leftover graph forward from box 1 and backward from box n, then check each cable's two ends."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · 2^n · m)",
+      "space": "O(m)",
+      "summary": "For each cable, raise it by 1 and take the smallest cut over every set of boxes on the generator side."
+    },
+    {
+      "name": "optimal",
+      "time": "O(max flow + n + m)",
+      "space": "O(n + m)",
+      "summary": "After one maximum flow, mark the boxes reachable from box 1 in the residual graph and the boxes that can still reach box n. A cable helps exactly when it goes from the first kind to the second."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cables-worth-upgrading-on-set-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each cable is checked in turn and only cables 2 and 3 are kept.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "u",
+          "v",
+          "reaches",
+          "answer"
+        ],
+        "steps": {
+          "check": {
+            "caption": "Cable {i + 1} goes from box {u} to box {v}. It counts only if power can still reach {u} and {v} can still send more to the set.",
+            "focus": {
+              "layer": "reaches",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Cables 2 and 3 are the ones listed."
+        },
+        "view": [
+          {
+            "id": "reaches",
+            "layer": "array",
+            "label": "1 if the box can still send more to the set (index 0 is not used)",
+            "value": "reaches"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "After a maximum flow, which single arcs raise the answer if their capacity grows by 1?",
+    "back": "Arcs u to v where u is reachable from the source in the residual graph and v can still reach the sink. A full arc alone is not enough."
+  },
+  "related": [
+    "rooms-busier-than-their-neighbours",
+    "one-way-boat-lines-fewest-boardings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaun si cable badalne se fayda hoga",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `m` lines me har ek me `u`, `v` aur `c` hain: ek cable.",
+      "output_format": "Pehli line me aisi cables ki ginti `k`. Doosri line me unke `k` numbers badhte kram me. `k = 0` ho to doosri line khaali rahegi.",
+      "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 3000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ c ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi akeli cable madad nahi karti, to 0 aur phir khaali line print karo.",
+        "ties": "Numbers badhte kram me print hote hain."
+      },
+      "hints": [
+        "Jo cable full nahi hai wo bijli rokne ki wajah nahi ho sakti. Par kya har full cable wajah hai?",
+        "Sabse achhe batwaare ke baad naya unit tabhi kaam aata hai jab wo box 1 se cable ke start tak aur cable ke end se box n tak pahunch sake.",
+        "Ek maximum flow chalao. Bache hue graph me box 1 se aage aur box n se peeche search karo, phir har cable ke dono sire check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cable ko 1 badhao aur generator wali side ke har possible set se sabse chhota cut nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek maximum flow ke baad residual graph me box 1 se pahunchne wale boxes aur box n tak pahunch sakne wale boxes mark karo. Cable tabhi madad karti hai jab wo pehle type se doosre type par jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Set ko box 2 se 2 units aur box 3 se 3 units milte hain, total 5. Cable 2 badhane se box 2 se 3 ja sakte hain. Cable 3 badhane se box 3 ko 4 milte hain. Cable 1 aur 4 full nahi hain."
+            },
+            {
+              "explanation": "Cable 2 ki wajah se sirf 3 units nikalte hain. Cable 1 badhane se kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cables-worth-upgrading-on-set-run",
+          "alt": "Pehla sample. Har cable baari baari check hoti hai aur sirf cable 2 aur 3 rakhi jaati hain.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Cable {i + 1} box {u} se box {v} jaati hai. Wo tabhi ginti hai jab {u} tak bijli pahunch sake aur {v} se set tak aur ja sake."
+              }
+            },
+            "end": {
+              "caption": "Cable 2 aur 3 list hoti hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Maximum flow ke baad kin akele arcs ki capacity 1 badhane se jawab badhta hai?",
+        "back": "Wo arcs u se v jahan residual graph me source se u tak pahunch sakte hain aur v se sink tak. Sirf arc ka full hona kaafi nahi."
+      }
+    }
+  }
+}
