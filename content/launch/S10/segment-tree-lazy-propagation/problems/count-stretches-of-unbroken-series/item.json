@@ -1,0 +1,676 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "count-stretches-of-unbroken-series",
+  "version": 1,
+  "title": "Meter lots with an unbroken series",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "monotonic-stack",
+      "counting"
+    ],
+    "patterns": [
+      "lazy-propagation",
+      "count-of-minimum",
+      "monotonic-stack",
+      "offline-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of meters packed in lots, with our own numbers and tests; it extends the classic idea of counting ranges that hold consecutive values to ranges with repeats.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 316
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, the number of meters. The second line has the `n` series numbers.",
+  "output_format": "Print the number of complete lots.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ series[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "series",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one meter, and a single meter is a complete lot, so the answer is at least n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-counted-again.py"
+      },
+      "expect": "WA",
+      "why": "Treats every meter as a new number, which is right only when all series numbers differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-first-copy.py"
+      },
+      "expect": "WA",
+      "why": "Counts a number only the first time it appears, so left ends after an old copy miss it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-previous-copy-included.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the number also for the left end that sits on its previous copy, which already had it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-start-per-pop.cpp"
+      },
+      "expect": "WA",
+      "why": "When a new largest number arrives, fixes only the left end at the popped position and not its whole block."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-stretch.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at all stretches one by one, more than a billion of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 1 2 2\n",
+          "expected": "9\n",
+          "explanation": "All 4 single meters count. Also `1 2`, `2 2`, `3 1 2`, `1 2 2` and `3 1 2 2`. Only `3 1` has a gap, so it is left out of the 10 stretches."
+        },
+        {
+          "input": "4\n5 7 6 9\n",
+          "expected": "6\n",
+          "explanation": "The 4 single meters, `7 6` and `5 7 6` are complete. Every stretch with `9` and another meter misses a number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8\n",
+          "note": "one meter"
+        },
+        {
+          "input": "2\n4 5\n",
+          "note": "two neighbours in series"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1000000000\n",
+          "note": "two meters with a gap"
+        },
+        {
+          "input": "2\n7 7\n",
+          "note": "two equal meters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 3 5 4 2\n",
+          "note": "the missing number arrives last"
+        },
+        {
+          "input": "6\n2 9 1 3 2 1\n",
+          "note": "an old copy sits far to the left"
+        },
+        {
+          "input": "7\n4 4 5 4 6 5 4\n",
+          "note": "repeats hide inside the range"
+        },
+        {
+          "input": "6\n9 2 3 4 3 2\n",
+          "note": "the largest drops out as the start moves"
+        },
+        {
+          "input": "6\n10 11 1000000 11 10 12\n",
+          "note": "a far pair between near numbers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 2 2 3 3 4 4 5\n",
+          "note": "every stretch of eight meters is complete"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "random"
+        ],
+        [
+          2,
+          8,
+          "random"
+        ],
+        [
+          3,
+          10,
+          "random"
+        ],
+        [
+          4,
+          12,
+          "few"
+        ],
+        [
+          5,
+          14,
+          "few"
+        ],
+        [
+          6,
+          16,
+          "walk"
+        ],
+        [
+          7,
+          18,
+          "walk"
+        ],
+        [
+          8,
+          20,
+          "perm"
+        ],
+        [
+          9,
+          20,
+          "perm"
+        ],
+        [
+          10,
+          20,
+          "equal"
+        ],
+        [
+          11,
+          20,
+          "up"
+        ],
+        [
+          12,
+          20,
+          "down"
+        ],
+        [
+          13,
+          20,
+          "gaps"
+        ],
+        [
+          14,
+          20,
+          "pairs"
+        ],
+        [
+          15,
+          20,
+          "spread"
+        ],
+        [
+          16,
+          20,
+          "far"
+        ],
+        [
+          17,
+          20,
+          "spikes"
+        ],
+        [
+          18,
+          25,
+          "walk"
+        ],
+        [
+          19,
+          30,
+          "random"
+        ],
+        [
+          20,
+          30,
+          "few"
+        ],
+        [
+          21,
+          30,
+          "some"
+        ],
+        [
+          22,
+          40,
+          "walk"
+        ],
+        [
+          23,
+          15,
+          "gaps"
+        ],
+        [
+          24,
+          25,
+          "perm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          "random"
+        ],
+        [
+          42,
+          20000,
+          "walk"
+        ],
+        [
+          43,
+          50000,
+          "some"
+        ],
+        [
+          44,
+          50000,
+          "perm"
+        ],
+        [
+          45,
+          30000,
+          "gaps"
+        ],
+        [
+          46,
+          30000,
+          "spikes"
+        ],
+        [
+          47,
+          20000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "walk"
+        ],
+        [
+          52,
+          50000,
+          "up"
+        ],
+        [
+          53,
+          50000,
+          "equal"
+        ],
+        [
+          54,
+          50000,
+          "pairs"
+        ],
+        [
+          55,
+          50000,
+          "spread"
+        ],
+        [
+          56,
+          50000,
+          "few"
+        ],
+        [
+          57,
+          50000,
+          "down"
+        ],
+        [
+          58,
+          32768,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A stretch has no gap exactly when the number of different values equals `largest - smallest + 1`. Can `largest - smallest` ever be less than the number of different values minus 1?",
+    "Fix the right end `r` and keep, for every left end `l`, the value `largest - smallest - different`. Its smallest possible value is `-1`, and those left ends are the good ones.",
+    "When `r` moves, the number of different values changes for the left ends after the previous copy of `series[r]`. The largest and smallest change in blocks that two monotonic stacks give you. Count how many positions hold the minimum."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Start at every meter and extend the stretch to the right, keeping the smallest, the largest and the set of numbers seen."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sweep the right end; a segment tree over left ends keeps largest minus smallest minus distinct, and counts the positions holding the minimum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "count-stretches-of-unbroken-se-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each right end, the new number is recorded and then the good starts are added.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "series",
+          "r",
+          "v",
+          "last_at",
+          "total"
+        ],
+        "steps": {
+          "seen": {
+            "caption": "Meter {r} has number {v}. Every start after its previous copy gains one new number.",
+            "focus": {
+              "layer": "series",
+              "at": "r - 1"
+            }
+          },
+          "count": {
+            "caption": "The starts that make a complete lot ending at meter {r} are added, so the total is {total}.",
+            "focus": {
+              "layer": "series",
+              "at": "r - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The count is {join($out)}."
+        },
+        "view": [
+          {
+            "id": "series",
+            "layer": "array",
+            "label": "series numbers on the shelf",
+            "value": "series"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "v",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count stretches whose values, repeats allowed, have no gap. What do you keep for every left end?",
+    "back": "Largest - smallest - distinct. It is never below -1, so count the minimum with a lazy tree while the right end moves."
+  },
+  "related": [
+    "inspector-notes-each-new-hottest",
+    "longest-span-run-without-permits",
+    "complaint-slips-cut-into-bundles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meters ke lot jinki series me gap nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, meters ki ginti. Doosri line me `n` series numbers.",
+      "output_format": "Complete lots ki ginti print karo.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ series[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek meter hamesha hota hai, aur akela meter complete lot hai, to jawab kam se kam n hota hai."
+      },
+      "hints": [
+        "Tukde me gap nahi tabhi hai jab alag values ki ginti `largest - smallest + 1` ho. Kya `largest - smallest` kabhi alag values ki ginti minus 1 se kam ho sakta hai?",
+        "Right end `r` pakdo aur har left end `l` ke liye `largest - smallest - different` rakho (different = alag values ki ginti). Iska sabse chhota possible value `-1` hai, aur wahi left ends sahi hain.",
+        "`r` badhne par alag values ki ginti un left ends ke liye badalti hai jo `series[r]` ki pichhli copy ke baad hain. Largest aur smallest blocks me badalte hain, jo do monotonic stacks dete hain. Gino ki minimum kitni jagah par hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har meter se shuru karke tukda daayein badhao aur sabse chhota, sabse bada aur dekhe numbers ka set rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Right end aage badhao; left ends par segment tree largest minus smallest minus distinct rakhta hai aur minimum wali jagahein ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaaron akele meters ginte hain. Saath me `1 2`, `2 2`, `3 1 2`, `1 2 2` aur `3 1 2 2`. 10 tukdon me sirf `3 1` me gap hai, to wahi bahar hai."
+            },
+            {
+              "explanation": "4 akele meters, `7 6` aur `5 7 6` complete hain. `9` ke saath kisi aur meter wale har tukde me koi number gayab hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "count-stretches-of-unbroken-se-run",
+          "alt": "Pehla sample. Har right end ke liye naya number darj hota hai aur phir sahi starts judte hain.",
+          "data": {
+            "steps": {
+              "seen": {
+                "caption": "Meter {r} ka number {v} hai. Iski pichhli copy ke baad wale har start ko ek naya number milta hai."
+              },
+              "count": {
+                "caption": "Meter {r} par khatam hone wale complete lots ke starts jud gaye, total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Ginti {join($out)} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo tukde gino jinki values (repeat chalega) me gap nahi. Har left end ke liye kya rakhoge?",
+        "back": "Largest - smallest - distinct. Ye -1 se neeche kabhi nahi, to right end badhate hue lazy tree se minimum ginlo."
+      }
+    }
+  }
+}
