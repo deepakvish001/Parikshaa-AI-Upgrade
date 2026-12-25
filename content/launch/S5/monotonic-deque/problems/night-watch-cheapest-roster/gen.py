@@ -3,6 +3,7 @@
 #        first, the next block's cheapest is its last: the block greedy leaves long gaps),
 #        weekend (cheap nights every few nights), big (costs near 100000, so totals pass 2^31),
 #        max (every night costs 100000), tail (the last night is very expensive: a roster that must end on it pays too much).
+# Mode exact: cheap nights exactly k apart, so guards may be k nights apart but no less room is enough.
 import random
 import sys
 
@@ -12,7 +13,9 @@ mode = args[3] if len(args) > 3 else "random"
 rng = random.Random(seed)
 if k == 0:
     k = rng.randint(1, n)
-if mode == "small":
+if mode == "exact":
+    c = [rng.randint(1, 20) if (i + 1) % k == 0 else rng.randint(1000, 100000) for i in range(n)]
+elif mode == "small":
     c = [rng.randint(1, 10) for _ in range(n)]
 elif mode == "cheapfirst":
     c = [rng.randint(500, 1000) for _ in range(n)]

@@ -1,7 +1,8 @@
 # Args: seed t nmin nmax [mode] [straight]. Prints t parade lines: n h, then next[1..n].
 # Modes: random (default: any n), exact (n moved to a size where every group is full),
 #        odd (the last group is short with an odd count), even (the last group is short with an even count),
-#        mix (each line picks one of the modes above). n stays inside nmin..nmax when the mode allows.
+#        near (n is a full-group size, or one cadet more or less),
+#        mix (each line picks one of random, exact, odd, even). n stays inside nmin..nmax when the mode allows.
 # straight = 1 keeps the line as 1, 2, ..., n; otherwise the cadet numbers are shuffled.
 import random
 import sys
@@ -23,6 +24,11 @@ def leftover(n):
 
 
 def pick(m):
+    if m == "near":
+        full = [k * (k + 1) // 2 for k in range(1, 450)]
+        near = [f + d for f in full for d in (-1, 0, 1) if nmin <= f + d <= nmax]
+        if near:
+            return rng.choice(near)
     for _ in range(200):
         n = rng.randint(nmin, nmax)
         left = leftover(n)

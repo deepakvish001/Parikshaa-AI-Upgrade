@@ -6,6 +6,11 @@
 #   equal   many equal heights (friends are still different people)
 #   exact   heights differ by exactly d in many pairs (aimed at "< d" instead of "<= d")
 #   apart   two far-apart groups: no friendly row at all, the answer is 0
+#   twins   four heights d apart, each shared by several friends: many friendly rows between
+#           equal heights (aimed at treating equal heights as one friend)
+#   bridge  two groups of heights and one friend in between who is the only link (aimed at
+#           forgetting who is seated, and at greedy chains)
+#   spur    a clique of close heights plus friends who can reach only one of them
 # Every test is checked to have at most 300000 friendly partial rows (the calls of the
 # search that checks at placement time).
 import random
@@ -53,6 +58,17 @@ while True:
     elif mode == "apart":
         h = [rng.randint(100, 120) if j % 2 else rng.randint(170, 200) for j in range(n)]
         d = min(d, 40)
+    elif mode == "twins":
+        base = rng.randint(120, 160)
+        h = [base + d * (j % 4) for j in range(n)]
+    elif mode == "bridge":
+        base = rng.randint(120, 150)
+        h = [base + rng.randint(0, max(0, d // 3)) for _ in range(n // 2)]
+        h += [base + 2 * d + rng.randint(0, max(0, d // 3)) for _ in range(n - 1 - n // 2)]
+        h.append(base + d + rng.randint(0, max(0, d // 3)))
+    elif mode == "spur":
+        base = rng.randint(130, 150)
+        h = [base] * (n - 4) + [base + d, base + d, base + 2 * d, base - d]
     else:
         h = [rng.randint(140, 180) for _ in range(n)]
     h = [max(1, min(200, x)) for x in h]

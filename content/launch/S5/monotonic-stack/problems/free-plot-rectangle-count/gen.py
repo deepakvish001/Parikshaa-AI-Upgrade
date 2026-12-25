@@ -2,7 +2,8 @@
 # mode: random (default), full (no '#'), empty (all '#'), rects (a few free rectangles cut into a blocked plot),
 #       twins (several free rectangles of the same area in different places: the tie rule decides),
 #       stairs (free cells form a staircase), cols (free columns of random heights from the bottom),
-#       border (free cells only touching the right and bottom edges are left free).
+#       border (free cells only touching the right and bottom edges are left free),
+#       saw (bottom-aligned free columns of heights 1..p, 1..p, ...: a deep stack that empties again and again).
 import random
 import sys
 
@@ -43,6 +44,9 @@ elif mode == "stairs":
 elif mode == "cols":
     hs = [rng.randint(0, n) for _ in range(m)]
     g = [["." if r >= n - hs[c] else "#" for c in range(m)] for r in range(n)]
+elif mode == "saw":
+    step = max(1, p)
+    g = [["." if r >= n - min(n, c % step + 1) else "#" for c in range(m)] for r in range(n)]
 elif mode == "border":
     g = [["#"] * m for _ in range(n)]
     for r in range(n):

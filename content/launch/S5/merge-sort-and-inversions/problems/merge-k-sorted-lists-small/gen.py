@@ -2,7 +2,8 @@
 # mode: random (default: random sizes, some lists may be empty), equal (sizes differ by at most 1),
 #       skew (one list holds about half the numbers, the rest are small), empties (about half the lists
 #       are empty), ones (every list has exactly one number; needs N = k), dup (only 5 different values),
-#       chain (list 1 holds the smallest numbers, list 2 the next ones, and so on).
+#       chain (list 1 holds the smallest numbers, list 2 the next ones, and so on),
+#       lastbig (the last list holds half of the numbers: with an odd k it waits round after round).
 import random
 import sys
 
@@ -16,6 +17,10 @@ if mode == "ones":
     sizes = [1] * k
 elif mode == "equal":
     sizes = [N // k + (1 if t < N % k else 0) for t in range(k)]
+elif mode == "lastbig":
+    rest = N - N // 2
+    cuts = sorted(rng.randint(0, rest) for _ in range(k - 2))
+    sizes = [b - a for a, b in zip([0] + cuts, cuts + [rest])] + [N // 2]
 else:
     if mode == "skew":
         big = N // 2

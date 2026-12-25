@@ -7,6 +7,7 @@
 #        trap (small gains with rare big losses: the plain two-pointer window fails),
 #        wave (a short pattern repeated: many equally short streaks), neg (losses with rare big gains),
 #        zigzag (+x then -(x - 1): the total climbs slowly with many dips), ones (every value is maxa).
+# Mode head: only the first days reach k (k0 > 0), so the answer starts on day 1.
 import random
 import sys
 
@@ -17,7 +18,10 @@ rng = random.Random(seed)
 
 
 def values(n):
-    if mode == "ones":
+    if mode == "head":
+        m = min(n, -(-k0 // maxa))
+        return [maxa] * m + [-rng.randint(0, maxa) for _ in range(n - m)]
+    elif mode == "ones":
         return [maxa] * n
     if mode == "big":
         return [rng.randint(maxa // 2, maxa) for _ in range(n)]

@@ -6,6 +6,8 @@
 #   abs     mostly absolute paths, some relative ones (catches paths always taken as relative)
 #   deep    first one cd that goes depth folders down, then many short moves ('cd x', 'cd ..', 'cd -'):
 #           a solution that copies the whole path on every cd does about depth * q steps
+#   stay    a move, then cds that do not change the folder ("cd .", "cd x/.."), then "cd -" and pwd
+#   multi   long paths of several steps, then "cd -" and pwd (previous folder = before the whole cd); also "cd /" then "cd -"
 # The generator replays every command, and drops a pwd if all pwd lines would print over 500000 characters.
 import random
 import sys
@@ -80,6 +82,26 @@ if mode == "deep":
         elif r < 0.999:
             cd("-")
         else:
+            pwd()
+    pwd()
+elif mode == "stay":
+    while len(cmds) < q - 4:
+        cd(any_path())
+        for _ in range(rng.randint(1, 2)):
+            cd(rng.choice([".", "./.", rng.choice(NAMES) + "/.."]))
+        cd("-")
+        pwd()
+    pwd()
+elif mode == "multi":
+    while len(cmds) < q - 3:
+        cd(("/" if rng.random() < 0.2 else "") + rel_path(rng.randint(3, 8), 0.3, 0.05))
+        cd("-")
+        pwd()
+        if rng.random() < 0.7:
+            cd("-")
+        if rng.random() < 0.2:
+            cd("/")
+            cd("-")
             pwd()
     pwd()
 else:

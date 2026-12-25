@@ -1,6 +1,6 @@
 # Args: seed t nmin nmax [mode]. Prints t relay lists (n h, then next[]), each with n in nmin..nmax runners.
 # Modes: random (default: a shuffled list), straight (the list is 1, 2, ..., n), odd (n is odd when possible),
-#        even (n is even when possible), mix (each list picks one of the modes above).
+#        even (n is even when possible), down (the list is n, n - 1, ..., 1), mix (each list picks one of the modes above).
 import random
 import sys
 
@@ -19,7 +19,9 @@ for _ in range(t):
     if m == "even" and n % 2 == 1:
         n = n + 1 if n + 1 <= nmax else n - 1 if n - 1 >= max(nmin, 1) else n
     order = list(range(1, n + 1))
-    if m != "straight":
+    if m == "down":
+        order.reverse()
+    elif m != "straight":
         rng.shuffle(order)
     nxt = [0] * (n + 1)
     for a, b in zip(order, order[1:]):

@@ -7,6 +7,9 @@
 #           delete must bring back (catches a buffer that does not save the covered letter)
 #   redo    undos, then a new edit, then redos (the new edit must clear the redo stack)
 #   clamp   deletes larger than the text, deletes on an empty text, undos and redos of them
+#   emptyredo  type a few letters, undo some (often all), D on the text that may be empty, then R:
+#           a D that deletes nothing is not an edit and must keep the redo list
+#   tallq   type half of q letters, then many Q between U R pairs: building the whole text per question is too slow
 # The generator replays everything on a list model, so its questions ask about real positions:
 # mostly inside the text, sometimes the last letter, sometimes past the end.
 import random
@@ -89,6 +92,25 @@ if mode == "swing":
             cmds.append(f"Q {rng.randint(1, n + 2) if full else rng.randint(1, 3)}")
         cmds.append("R" if full else "U")
         full = not full
+elif mode == "emptyredo":
+    while len(cmds) < q - 1:
+        for _ in range(rng.randint(1, 4)):
+            T(letter())
+        while undo_s and (text or rng.random() < 0.5):
+            U()
+        D(rng.randint(1, 9))
+        while redo_s:
+            R()
+            Q()
+        D(10**9)
+elif mode == "tallq":
+    for _ in range(q // 2):
+        T(letter())
+    while len(cmds) < q - 1:
+        if rng.random() < 0.25:
+            cmds.append(f"Q {rng.randint(1, len(text) - 1)}")
+        else:
+            cmds += ["U", "R"]
 else:
     while len(cmds) < q - 1:
         r = rng.random()

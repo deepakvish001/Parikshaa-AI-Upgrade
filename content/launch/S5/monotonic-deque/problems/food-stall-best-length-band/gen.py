@@ -2,6 +2,7 @@
 # Modes: random (-100000..100000), small (-10..10), neg (every day loses money), big (large profits, so
 #        sums pass 2^31), longrun (a long good season longer than R, with losses around it: the upper limit
 #        matters), max / min (every day 100000 / -100000), dips (good days with a few deep losses).
+# Mode early: only the first L days are good, so the best booking starts on day 1 and ends before day R.
 import random
 import sys
 
@@ -13,7 +14,9 @@ if L == 0:
     L = rng.randint(1, n)
 if R == 0:
     R = rng.randint(L, n)
-if mode == "small":
+if mode == "early":
+    p = [rng.randint(50000, 100000) if i < L else rng.randint(-100000, -50000) for i in range(n)]
+elif mode == "small":
     p = [rng.randint(-10, 10) for _ in range(n)]
 elif mode == "max":
     p = [100000] * n

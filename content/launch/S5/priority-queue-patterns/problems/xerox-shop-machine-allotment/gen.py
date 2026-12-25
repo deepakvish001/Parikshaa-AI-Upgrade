@@ -6,7 +6,9 @@
 #        ties (arrivals take only 3 different values: many jobs arrive in the same minute),
 #        gap (bursts with quiet gaps between them, so several machines are free at once with
 #             different free minutes: taking the earliest-free machine instead of the smallest number fails),
-#        long (one machine is the bottleneck: m = 1 and long jobs, so the total wait passes 2^31).
+#        long (one machine is the bottleneck: m = 1 and long jobs, so the total wait passes 2^31),
+#        exact (waves of m jobs, each wave arriving the very minute the last one ends: no waiting),
+#        sync (twice as many jobs as machines per wave, equal lengths: many machines free together).
 import random
 import sys
 
@@ -38,6 +40,19 @@ for _ in range(t):
     elif mode == "long":
         m = 1
         jobs = [(rng.randint(0, maxs), rng.randint(maxd // 2, maxd)) for _ in range(n)]
+    elif mode == "exact":
+        cur = 0
+        while len(jobs) < n:
+            d = rng.randint(1, maxd)
+            jobs.extend([(min(maxs, cur), d)] * min(m, n - len(jobs)))
+            cur += d
+    elif mode == "sync":
+        cur = 0
+        while len(jobs) < n:
+            d = rng.randint(2, maxd)
+            jobs.extend([(min(maxs, cur), d)] * min(2 * m, n - len(jobs)))
+            cur += d + rng.randint(d, 2 * d)
+            jobs.append((min(maxs, cur - 1), 1)) if len(jobs) < n else None
     else:
         jobs = [(rng.randint(0, maxs), rng.randint(1, maxd)) for _ in range(n)]
     rng.shuffle(jobs)

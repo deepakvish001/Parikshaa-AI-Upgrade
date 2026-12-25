@@ -4,6 +4,7 @@
 # qmode: random (default: any range, any k), full (the whole array, any k), kmin (the whole array,
 #        k = its length: the smallest), kmax (the whole array, k = 1: the largest), mix (random
 #        ranges, k is 1, the length, the middle or random), short (ranges of 1 to 3 days).
+# More qmode: nest (the whole array, then small ranges at and near the ends, k at the edges).
 import random
 import sys
 
@@ -30,6 +31,17 @@ else:
 
 queries = []
 for _ in range(q):
+    if qmode == "nest":
+        # the whole array first, then ranges near its two ends: reordering a in place breaks these
+        if not queries:
+            l, r = 1, n
+        else:
+            w = rng.randint(1, max(1, n // 10))
+            l = rng.choice((1, n - w + 1, rng.randint(1, n - w + 1)))
+            r = l + w - 1
+        m = r - l + 1
+        queries.append((l, r, rng.choice((1, 2 if m > 1 else 1, m, (m + 1) // 2))))
+        continue
     if qmode in ("full", "kmin", "kmax"):
         l, r = 1, n
     elif qmode == "short":

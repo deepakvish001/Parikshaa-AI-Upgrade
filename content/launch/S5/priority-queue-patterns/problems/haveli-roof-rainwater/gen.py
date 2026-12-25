@@ -7,7 +7,11 @@
 #              the channel holds water up to the gap height; a sweep-until-nothing-changes method
 #              needs one sweep for every step the channel turns back),
 #        pits (many small pits that only touch at corners: tests 4 neighbours, not 8),
-#        terrace (smooth heights that change by at most 1 between neighbours).
+#        terrace (smooth heights that change by at most 1 between neighbours),
+#        spiral (one channel that spirals in to the middle and opens to the rim at half the wall height:
+#                very long paths, deep for recursion),
+#        rings (square walls inside each other, higher towards the middle: pools at different levels, so
+#               one level for the whole roof is wrong).
 import random
 import sys
 
@@ -56,6 +60,37 @@ def roof(rows, cols):
                     g[i][j] = rng.randint(0, maxh // 2)
         g[0][0] = 0
         g[rows - 1][cols - 1] = 0
+        return g
+    if mode == "spiral":
+        g = [[maxh] * cols for _ in range(rows)]
+        if rows < 3 or cols < 3:
+            return g
+        i, j, d = 1, 1, 0
+        step = ((0, 1), (1, 0), (0, -1), (-1, 0))
+        g[1][1] = 0
+        g[1][0] = maxh // 2
+        turns = 0
+        while turns < 2:
+            di, dj = step[d]
+            x, y = i + di, j + dj
+            ax, ay = x + di, y + dj
+            if 0 < x < rows - 1 and 0 < y < cols - 1 and g[x][y] == maxh and not (0 < ax < rows - 1 and 0 < ay < cols - 1 and g[ax][ay] != maxh):
+                i, j, turns = x, y, 0
+                g[i][j] = 0
+            else:
+                d = (d + 1) % 4
+                turns += 1
+        return g
+    if mode == "rings":
+        depth = max(1, min(rows, cols) // 2)
+        g = [[0] * cols for _ in range(rows)]
+        for i in range(rows):
+            for j in range(cols):
+                ring = min(i, j, rows - 1 - i, cols - 1 - j)
+                if ring % 4 == 0:
+                    g[i][j] = maxh * (ring + depth) // (2 * depth)
+                else:
+                    g[i][j] = rng.randint(0, maxh // 10)
         return g
     if mode == "terrace":
         g = [[0] * cols for _ in range(rows)]
