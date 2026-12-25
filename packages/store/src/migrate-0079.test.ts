@@ -190,7 +190,8 @@ describe("migration 0079_text_languages", () => {
       { position: 4, languages: ["hi-Latn", "en"] },
     ]);
 
-    // A row from before reads through the store with the defaults.
+    // A row from before reads through the store with the defaults. The store of today reads a column of 0116 too, which this database has not.
+    await sql.exec(`ALTER TABLE practice_problems ADD COLUMN reserved boolean NOT NULL DEFAULT false`);
     await sql.exec(`SET ROLE parikshaa_app`);
     const visitor = practiceLearner(orgId("org-a"), null);
     const legacy = (await new PracticeStore(sql).problemBySlug(visitor, "legacy", { withTranslations: true }))!;
