@@ -7,6 +7,8 @@
 #   swap    groups that get off exactly where others get on (the alight-first rule matters)
 #   full    almost every group rides the whole route (adding stretch by stretch is too slow)
 #   plateau the same load on many stretches, with the peak reached at several stops
+#   twin    the same bookings copied into 20 separate blocks of the road: the peak comes back in every block,
+#           so the first such stretch and the count over all of them both matter
 import random
 import sys
 
@@ -23,7 +25,17 @@ def ride(maxlen):
 
 cuts = rng.sample(range(1, L), min(3, L - 1)) if L > 1 else [1]
 g = []
-for k in range(n):
+if mode == "twin":
+    blocks = 20
+    w = L // blocks
+    base = []
+    for _ in range(n // blocks):
+        a = rng.randint(0, w // 2)
+        base.append((rng.randint(1, maxc), a, rng.randint(a + 1, w - 1)))
+    g = [(c, a + j * w, b + j * w) for j in range(blocks) for c, a, b in base]
+    rng.shuffle(g)
+    n = len(g)
+for k in range(n if mode != "twin" else 0):
     c = rng.randint(1, maxc)
     if mode == "short":
         a, b = ride(max(1, L // 50))

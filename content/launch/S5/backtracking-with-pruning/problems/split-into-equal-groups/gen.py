@@ -6,6 +6,11 @@
 #   plant: a YES case: k groups with the same total T (lo <= T <= hi when possible), boxes shuffled.
 #   nodiv: a planted YES case, then one box gets 1..k-1 more, so k does not divide the total
 #          (the trap for a search that forgets the total % k check).
+#   onesub: a NO case: k divides the total, no box is heavier than a group, and some boxes add up
+#          to exactly one group's total, but there is no full split (finding one group is not enough).
+#   greedy: a YES case where "heaviest box into the lightest group" fails.
+#   peel:  a YES case where "take the first set of boxes with the target total, remove it, repeat"
+#          fails.
 import random
 import sys
 
@@ -41,7 +46,62 @@ def planted():
     return w
 
 
-if mode in ("plant", "nodiv"):
+def subset_sums(w):
+    s = [0] * (1 << len(w))
+    for m in range(1, len(s)):
+        low = m & -m
+        s[m] = s[m ^ low] + w[low.bit_length() - 1]
+    return s
+
+
+def can_split(w, target):
+    """True if the boxes can be packed into groups of exactly target (total % target == 0)."""
+    fill = [None] * (1 << len(w))
+    fill[0] = 0
+    for m in range(len(fill)):
+        if fill[m] is None:
+            continue
+        for i, x in enumerate(w):
+            if not m >> i & 1 and fill[m] + x <= target:
+                fill[m | 1 << i] = (fill[m] + x) % target
+    return fill[-1] is not None
+
+
+def lightest_first_fails(w):
+    sums = [0] * k
+    for x in sorted(w, reverse=True):
+        sums[sums.index(min(sums))] += x
+    return max(sums) != min(sums)
+
+
+def peel_fails(w, target):
+    s = subset_sums(w)
+    used = 0
+    for _ in range(k):
+        m = next((m for m in range(1, len(s)) if not m & used and s[m] == target), None)
+        if m is None:
+            return True
+        used |= m
+    return False
+
+
+if mode == "onesub":
+    while True:
+        w = [rng.randint(lo, hi) for _ in range(n)]
+        r = sum(w) % k
+        if r:
+            w[rng.randrange(n)] += k - r
+        target = sum(w) // k
+        if max(w) <= min(target, MAXW) and target in subset_sums(w) and not can_split(w, target):
+            break
+elif mode in ("greedy", "peel"):
+    while True:
+        w = planted()
+        if mode == "greedy" and lightest_first_fails(w):
+            break
+        if mode == "peel" and peel_fails(w, sum(w) // k):
+            break
+elif mode in ("plant", "nodiv"):
     assert n >= k
     w = planted()
     if mode == "nodiv":

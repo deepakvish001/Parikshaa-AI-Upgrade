@@ -9,6 +9,7 @@
 #   ones   - every k = 1 (the order is 1, 2, ..., n)
 #   any    - m is uniform in 0..r-1 (only for small n, where the promise holds anyway)
 #   huge   - like mixed, but every k is close to 10^9
+#   mult   - each round k is a multiple of the friends left (the friend behind leaves) or one more (the counter leaves)
 import random
 import sys
 
@@ -27,6 +28,8 @@ for i in range(n):
         m = 0
     elif mode == "any":
         m = rng.randint(0, r - 1)
+    elif mode == "mult":
+        m = 0 if rng.random() < 0.5 else r - 1
     else:
         x = rng.randint(0, min(d, r - 1))
         if mode == "short":

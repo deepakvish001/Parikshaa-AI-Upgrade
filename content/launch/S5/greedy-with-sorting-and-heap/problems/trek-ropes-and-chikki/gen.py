@@ -6,7 +6,9 @@
 #        smallfirst (small climbs, then big ones: using the ropes on the first climbs is wrong),
 #        saw (heights go 0, maxh, 0, maxh, ...: every other step is a climb of maxh),
 #        rise (heights only go up, by random steps),
-#        fall (heights only go down: every camp is reachable).
+#        fall (heights only go down: every camp is reachable),
+#        exact (random heights; the energy is exactly what is needed to reach some camp after a
+#               climb, so it ends at 0 there; the energy argument is ignored).
 import random
 import sys
 
@@ -49,6 +51,15 @@ for _ in range(t):
     else:
         h = [rng.randint(0, maxh) for _ in range(n)]
     h = h[:n]
+    if mode == "exact":
+        climbs = [max(0, h[j + 1] - h[j]) for j in range(len(h) - 1)]
+        ups = [j for j, d in enumerate(climbs) if d > 0]
+        if ups:
+            # Aim at the end of a climb in the middle of the trail that the ropes alone cannot cover.
+            late = ups[min(len(ups) - 1, k):]
+            m = late[rng.randint(len(late) // 4, 3 * len(late) // 4)] + 1
+            paid = sorted(climbs[:m], reverse=True)[k:]
+            e = sum(paid)
     lines.append(f"{n} {k} {e}")
     lines.append(" ".join(map(str, h)))
 print("\n".join(lines))

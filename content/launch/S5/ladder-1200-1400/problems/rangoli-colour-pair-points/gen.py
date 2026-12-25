@@ -6,6 +6,7 @@
 #   nested  RRR...GGG...RRR shapes (one order of removals wins clearly)
 #   ygr     x < y, so GR pairs must go first
 #   equal   x == y
+#   deep    one long R...RG...G (or G...GR...R) nest: pairs inside pairs, half the strip deep
 import random
 import sys
 
@@ -22,6 +23,9 @@ if mode in ("rg", "ygr", "equal"):
     s = "".join(rng.choice("RG") for _ in range(n))
 elif mode == "blocks":
     s = "".join(rng.choice("RG") if rng.random() < 0.85 else rng.choice("YB") for _ in range(n))
+elif mode == "deep":
+    a, b = rng.sample("RG", 2)
+    s = a * (n // 2) + b * (n - n // 2)
 elif mode == "nested":
     parts = []
     while sum(map(len, parts)) < n:

@@ -6,6 +6,8 @@
 #   sameend  many stays end on the same few days (the tie order matters)
 #   chain    stays that overlap by one day, like a chain
 #   onion    long stays nested like an onion (the photo days sit far from every first day)
+#   blocks   many separate small groups of stays with shared ends (every wrong greedy choice
+#            adds up over the groups); needs maxd >= 10
 import random
 import sys
 
@@ -16,7 +18,11 @@ rng = random.Random(seed)
 ends = [rng.randint(2, maxd) for _ in range(4)]
 out = []
 for i in range(n):
-    if mode == "onion":
+    if mode == "blocks":
+        base = 10 * ((i // 6) % (maxd // 10))
+        a = base + rng.randint(1, 7)
+        b = rng.randint(a + 1, base + 8)
+    elif mode == "onion":
         a = 1 + i % max(1, maxd // 3)
         b = max(a + 1, maxd - i % max(1, maxd // 3))
     elif mode == "short":

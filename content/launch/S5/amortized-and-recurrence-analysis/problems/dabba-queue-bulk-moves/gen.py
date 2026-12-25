@@ -2,7 +2,8 @@
 # takes more dabbas than are waiting).
 # Modes: random (default), drip (+ then - of the same small size, many ?), waves (a big +, then
 #        removals that end exactly when crate B runs dry, then more +), asks (many ?),
-#        tail (the last commands leave crate A full and never ask for it again), mixed.
+#        tail (the last commands leave crate A full and never ask for it again), mixed,
+#        askpeak (small removals, then one huge + followed by ?, so the largest single command is a ?).
 import random
 import sys
 
@@ -55,5 +56,21 @@ while len(cmds) < q:
         else:
             rem(rng.randint(1, min(count, maxk)))
 cmds = cmds[:q]
+if mode == "askpeak":
+    # small commands, then crates emptied, then the biggest carry of the test is made by a question
+    cmds = []
+    count = 0
+    while len(cmds) < q - 3:
+        r = rng.random()
+        if count == 0 or r < 0.45:
+            add(rng.randint(1, max(1, maxk // 1000)))
+        elif r < 0.85:
+            rem(rng.randint(1, count))
+        else:
+            cmds.append("?")
+    if count:
+        rem(count)
+    add(maxk)
+    cmds.append("?")
 print(len(cmds))
 print("\n".join(cmds))

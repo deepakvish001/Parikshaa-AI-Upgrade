@@ -1,7 +1,9 @@
 # Args: seed n lo hi [mode]. Prints one test: n strengths in lo..hi.
 # Modes: random (default), inc (non-decreasing), dec (non-increasing), equal (all the same),
 #        valley (down then up), mountain (up then down), zigzag (small and big in turn),
-#        few (only 3 different values, many ties), top (every value near hi).
+#        few (only 3 different values, many ties), top (every value near hi),
+#        cliffs (runs that go down, each closed by a much stronger wrestler, so one newcomer
+#        pops a whole run and the weaker neighbour keeps switching).
 import random
 import sys
 
@@ -28,6 +30,12 @@ elif mode == "zigzag":
 elif mode == "few":
     vals = [rng.randint(lo, hi) for _ in range(3)]
     s = [rng.choice(vals) for _ in range(n)]
+elif mode == "cliffs":
+    s = []
+    while len(s) < n:
+        run = sorted((rng.randint(lo, hi) for _ in range(rng.randint(2, 30))), reverse=True)
+        s.extend(run[1:] + [run[0]])
+    s = s[:n]
 elif mode == "top":
     s = [rng.randint(max(lo, hi - 1000), hi) for _ in range(n)]
 else:

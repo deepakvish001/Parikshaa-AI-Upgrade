@@ -5,6 +5,9 @@
 #   ends    the big gaps are at the very start and the very end of the night
 #   overlap shifts that overlap a lot (merging matters)
 #   touch   shifts that touch end to start, and some that are nested
+#   nested  one very long shift with many short shifts inside it (merging must keep the larger end)
+#   lastgap tiny gaps everywhere and a slightly bigger one, shorter than D, at the very end
+#   cluster many small gaps close together beat the single largest gap
 import random
 import sys
 
@@ -14,7 +17,29 @@ mode = args[4] if len(args) > 4 else "random"
 rng = random.Random(seed)
 D = max(1, min(D, T))
 out = []
-for i in range(n):
+if mode == "nested":
+    out.append((0, T // 2))
+    for _ in range(n - 1):
+        a = rng.randint(0, T // 2 - 1000)
+        out.append((a, a + rng.randint(1, 1000)))
+elif mode == "lastgap":
+    end = T - D // 2
+    step = end // n
+    for i in range(n):
+        b = end if i == n - 1 else (i + 1) * step - rng.randint(1, 3)
+        out.append((i * step, b))
+elif mode == "cluster":
+    # cover, then a window-long run of small gaps (about 0.8 D free), cover, one gap of 0.6 D, cover
+    start, m = T // 4, n - 3
+    p = D // m
+    out.append((0, start))
+    for i in range(m):
+        out.append((start + i * p + (4 * p) // 5, start + (i + 1) * p))
+    end = start + m * p
+    gap = T // 2 + rng.randint(0, 1000)
+    out.append((end, gap))
+    out.append((gap + (3 * D) // 5, T))
+for i in range(n if not out else 0):
     if mode == "short":
         step = max(2, T // max(1, n))
         a = min(T - 1, i * step + rng.randint(0, max(0, step // 3)))

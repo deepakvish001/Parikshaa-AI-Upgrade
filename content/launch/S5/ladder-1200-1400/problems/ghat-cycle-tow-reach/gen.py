@@ -1,5 +1,7 @@
 # Args: seed n maxh Emode k mode. Prints one test: "n E k" and n heights in 0..maxh.
-# Emode: a number (E itself), or "half" (about half of what the whole road needs), or "big" (10^12).
+# Emode: a number (E itself), or "half" (about half of what the whole road needs), or "big" (10^12),
+# or "tie" (exactly the energy needed to reach the middle point: a "<" instead of "<=" stops early).
+# k is cut to n; k = -1 means one tow fewer than the number of climbs.
 # Modes:
 #   random   any heights
 #   up       a road that mostly climbs (many climbs)
@@ -46,6 +48,8 @@ for i in range(n):
         cur = rng.randint(0, maxh)
     h.append(cur)
 climbs = sorted((h[i + 1] - h[i] for i in range(n - 1) if h[i + 1] > h[i]), reverse=True)
+if k < 0:
+    k = max(0, len(climbs) - 1)
 need = sum(climbs[min(k, n):])
 if emode == "half":
     E = need // 2
@@ -55,6 +59,9 @@ elif emode == "need":
     E = need
 elif emode == "needm1":
     E = max(0, need - 1)
+elif emode == "tie":
+    part = sorted((h[i + 1] - h[i] for i in range(n // 2) if h[i + 1] > h[i]), reverse=True)
+    E = sum(part[min(k, n):])
 else:
     E = int(emode)
 k = min(k, n)

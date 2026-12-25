@@ -6,6 +6,8 @@
 #   bridge  many short reports first, then long ones that swallow many stretches at once
 #   inside  a few long reports, then many reports inside them (nothing changes)
 #   mix     a blend of the above, chosen per report
+#   comb    many separate stretches first, then reports that run from the exact end of one stretch to the
+#           exact start of one a few places further (several stretches join at once, touching on both sides)
 import random
 import sys
 
@@ -26,7 +28,20 @@ def any_one():
     return l, rng.randint(l + 1, min(maxx, l + max(1, maxx // 8)))
 
 
-for k in range(n):
+if mode == "comb":
+    m0 = n * 3 // 4
+    gap = maxx // m0
+    out = [(i * gap, i * gap + gap // 2) for i in range(m0)]
+    rng.shuffle(out)
+    at = 0
+    while len(out) < n:
+        j = at + rng.randint(2, 6)
+        if j >= m0:
+            at = rng.randint(0, 5)
+            continue
+        out.append((at * gap + gap // 2, j * gap))
+        at = j + 1
+for k in range(n if mode != "comb" else 0):
     m = mode
     if mode == "mix":
         m = rng.choice(["random", "touch", "bridge", "inside", "apart"])

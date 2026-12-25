@@ -6,7 +6,10 @@
 #        touch (periods of different teachers that touch: zero-length "gaps" must not be printed),
 #        edges (periods across S and E, and periods fully outside the day),
 #        heavy (long periods that cover most of the day: marking minute by minute is far too slow),
-#        sparse (few short periods: many free windows).
+#        sparse (few short periods: many free windows),
+#        nested (the first teacher has one long period, the others have short ones inside it:
+#                the end of the busy time must not move back),
+#        inside (every period lies in the middle half of the day: free time at both ends).
 import random
 import sys
 
@@ -42,7 +45,16 @@ def day():
     ends = []
     for _ in range(k):
         c = c0 if c0 > 0 else rng.randint(0, 4)
-        if mode == "heavy":
+        if mode == "nested":
+            q = (E - S) // 4
+            if not teachers:
+                per = [(S + q // 2, E - q)]
+            else:
+                per = teacher(c, S + q // 2, E - q, max(1, (E - S) // (40 * c or 1)))
+        elif mode == "inside":
+            q = (E - S) // 4
+            per = teacher(c, S + q, E - q, max(1, (E - S) // (4 * max(1, c))))
+        elif mode == "heavy":
             per = teacher(c, LO, HI, 10**6)
         elif mode == "sparse":
             per = teacher(c, LO, HI, max(1, (E - S) // (8 * max(1, c * k))))

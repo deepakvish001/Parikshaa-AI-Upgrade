@@ -5,6 +5,8 @@
 #   low:   digits from 0, 1, 2 only (many zeros: leading-zero cases).
 #   edge:  digits from 2, 5, 6 only (pieces near 255 and 256).
 #   tail:  three numbers 0..255, then a bad last piece (256..999 or 0 followed by digits).
+#   exact: only strings of the tightest lengths, 4 or 12 digits (a length prune that is off by one
+#          loses every code); lo, hi ignored.
 import random
 import sys
 
@@ -31,6 +33,10 @@ def make():
     if mode == "tail":
         bad = str(rng.randint(256, 999)) if rng.random() < 0.6 else "0" + str(rng.randint(0, 99))
         return "".join(small_number() for _ in range(3)) + bad
+    if mode == "exact":
+        if rng.random() < 0.3:
+            return "".join(str(rng.randint(0, 9)) for _ in range(4))
+        return "".join(str(rng.randint(100, 255)) for _ in range(4))
     n = rng.randint(lo, hi)
     pool = {"rand": "0123456789", "low": "00012", "edge": "2556"}[mode]
     return "".join(rng.choice(pool) for _ in range(n))

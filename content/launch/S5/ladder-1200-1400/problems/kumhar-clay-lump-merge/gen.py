@@ -3,7 +3,10 @@
 #        times a small base: long chains of kneadings), same (all lumps 10^6: everything kneads into
 #        powers of two, weights pass 2^31), tailpairs (a long row of small odd lumps with no equal
 #        neighbours, then many lumps of 2: the literal rescan is slow), headpairs (many lumps of 2
-#        first, then the long odd row: erasing from the middle of a vector is slow), stair (1 1 2 4 8 ...: one lump at the end).
+#        first, then the long odd row: erasing from the middle of a vector is slow), stair (1 1 2 4 8 ...: one lump at the end),
+#        backchain (blocks 2^19 2^18 ... 2 1 1: each block folds back into one lump, one kneading at
+#        a time, so kneading once or pass by pass fails), triples (runs of three equal lumps: only
+#        the left two are kneaded).
 import random
 import sys
 
@@ -44,6 +47,11 @@ elif mode == "stair":
     while len(w) < n:
         w.append(1 << (len(w) - 1) if (1 << (len(w) - 1)) <= M else rng.randint(1, M))
     w = w[:n]
+elif mode == "backchain":
+    block = [1 << b for b in range(19, -1, -1)] + [1]
+    w = (block * (n // len(block) + 1))[:n]
+elif mode == "triples":
+    w = [v for v in distinct_row(n // 3 + 1, 1, 1000) for _ in range(3)][:n]
 else:
     w = [rng.randint(1, M) for _ in range(n)]
 print(n)

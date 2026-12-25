@@ -7,6 +7,8 @@
 #   grow    mostly closures (many stretches), then a few huge opens and questions
 #   churn   long closures and long opens one after another (many stretches swallowed and cut)
 #   mix     each operation picks one of the shapes above
+#   comb    many separate stretches first, then opens from the middle of one stretch to the middle of a later
+#           one (both ends cut) and closures from the exact end of one to the exact start of a later one
 import random
 import sys
 
@@ -27,7 +29,28 @@ def edge_point():
 
 
 ops = []
-for k in range(q):
+if mode == "comb":
+    m0 = q // 2
+    gap = maxx // m0
+    half = gap // 2
+    ops = [("C", i * gap, i * gap + half) for i in range(m0)]
+    rng.shuffle(ops)
+    at = 0
+    while len(ops) < q:
+        j = at + rng.randint(2, 8)
+        if j >= m0:
+            at = rng.randint(0, 9)
+            continue
+        if rng.random() < 0.5:
+            ops.append(("O", at * gap + half // 2, j * gap + half // 2))
+            ops.append(("Q", at * gap))
+            ops.append(("Q", j * gap + half // 2))
+        else:
+            ops.append(("C", at * gap + half, j * gap))
+            ops.append(("Q", j * gap))
+        at = j + 1
+    ops = ops[:q]
+for k in range(q if mode != "comb" else 0):
     m = rng.choice(["random", "split", "edges", "grow", "churn"]) if mode == "mix" else mode
     t = rng.random()
     if m == "split":

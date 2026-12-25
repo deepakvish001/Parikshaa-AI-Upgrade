@@ -2,7 +2,8 @@
 # Modes: mid (a total near the middle: many ways), high (a total a little below the largest
 #        possible: the ways use the biggest tokens, and a search without an upper bound wanders),
 #        low (a little above the smallest), none (a total that cannot be made: above the largest or
-#        below the smallest), mix (any of these), edge (k = 1, k = n and other small cases).
+#        below the smallest), mix (any of these), edge (k = 1, k = n and other small cases),
+#        top (the largest total or one less: only ways that use the biggest tokens).
 import random
 import sys
 
@@ -16,6 +17,9 @@ for _ in range(t):
     if md == "edge":
         n = rng.randint(1, nmax)
         k = rng.choice([1, n, max(1, n - 1), min(n, 2)])
+    elif md == "top":
+        n = rng.randint(max(1, nmax - 5), nmax)
+        k = rng.randint(max(1, n // 3), max(1, (2 * n) // 3))
     elif md == "high":
         n = rng.randint(max(1, nmax - 5), nmax)
         k = rng.randint(max(1, n // 3), max(1, (2 * n) // 3))
@@ -28,6 +32,8 @@ for _ in range(t):
         s = (lo + hi) // 2 + rng.randint(-2, 2)
     elif md == "high":
         s = hi - rng.randint(0, min(12, hi - lo))
+    elif md == "top":
+        s = hi - rng.randint(0, min(1, hi - lo))
     elif md == "low":
         s = lo + rng.randint(0, min(12, hi - lo))
     elif md == "none":

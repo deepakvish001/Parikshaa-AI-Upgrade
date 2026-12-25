@@ -11,6 +11,10 @@
 #            cuts E off, so the answer is 2. p is ignored.
 #        cutoff: an open block of (rows - 2) x cols cells with S in a random cell, a row of walls,
 #            and E alone in the last row. E cannot be reached: the answer is -1. p is ignored.
+#        adjacent: no walls, E right next to S (the longest walk has to start by going away from E);
+#            p is ignored.
+#        colour: no walls, S and E two cells of the same chessboard colour, so no walk can use an
+#            even number of tiles (catches an answer taken from the number of open tiles); p ignored.
 import random
 import sys
 
@@ -53,6 +57,17 @@ elif mode in ("open", "corners"):
     g = [['.'] * C for _ in range(R)]
     cells = [(r, c) for r in range(R) for c in range(C)]
     s, e = rng.sample(cells, 2) if mode == "open" else ((0, 0), (R - 1, C - 1))
+elif mode == "adjacent":
+    g = [['.'] * C for _ in range(R)]
+    s = (rng.randrange(R), rng.randrange(C - 1))
+    e = (s[0], s[1] + 1)
+    if rng.randrange(2):
+        s, e = e, s
+elif mode == "colour":
+    g = [['.'] * C for _ in range(R)]
+    cells = [(r, c) for r in range(R) for c in range(C)]
+    s = rng.choice(cells)
+    e = rng.choice([q for q in cells if q != s and (q[0] + q[1]) % 2 == (s[0] + s[1]) % 2])
 elif mode == "room":
     for r in range(R - 1):
         for c in range(C):

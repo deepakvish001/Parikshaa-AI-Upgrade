@@ -7,6 +7,8 @@
 #   sparse   short shifts far apart (much solo time)
 #   double   every shift is worked by two guards at the same time (no solo time at all)
 #   mix      each guard picks one of the shapes above
+#   tie      every guard gets exactly the same solo time, one short shift per turn, never together (the best
+#            guard is the smallest number; the longest stretch is one shift)
 import random
 import sys
 
@@ -30,8 +32,14 @@ def place(g, length, gap):
     return (g, l, r)
 
 
+if mode == "tie":
+    order = ids * (n // len(ids))
+    rng.shuffle(order)
+    step = maxt // len(order)
+    size = max(1, step - 1)
+    out = [(g, i * step, i * step + size) for i, g in enumerate(order)]
 tries = 0
-while len(out) < n and tries < 50 * n:
+while mode != "tie" and len(out) < n and tries < 50 * n:
     tries += 1
     m = rng.choice(["random", "relay", "crowd", "sparse"]) if mode == "mix" else mode
     g = rng.choice(ids)
