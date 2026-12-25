@@ -1,0 +1,621 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cheapest-listing-with-paused-sellers",
+  "version": 1,
+  "title": "Buy the cheapest listing while sellers pause",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "heaps",
+      "design"
+    ],
+    "patterns": [
+      "heap-lazy-deletion",
+      "two-level-heap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an online bazaar with price changes and sellers who pause their shop, with our own commands and tests; a heap whose stale entries are dropped late is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines has one command, written as in the list above. `kind` holds the command word, `a` the first number (`s` or `x`) and `b` the second (`p`); a missing number is 0.",
+  "output_format": "For each `BUY`, in order, print one line: the listing number and its price, or `-1`.",
+  "constraints": "- `1 ≤ q ≤ 10^5`, with at least one `BUY`\n- `1 ≤ s ≤ 10^5`\n- `1 ≤ p ≤ 10^9`\n- `x` is the number of a listing that was added before this command",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "a seller"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "a price"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "a listing added earlier"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A BUY with nothing to sell prints -1.",
+    "ties": "Among listings with the same price, the smallest listing number is sold."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-throws-paused-away.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one heap and drops a paused listing when it reaches the top, so the listing is lost after RESUME."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sets-paused-aside.py"
+      },
+      "expect": "TLE",
+      "why": "Sets paused listings aside on each BUY and pushes them all back, so one big paused shop is walked again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-price-still-sells.py"
+      },
+      "expect": "WA",
+      "why": "Never checks that a heap entry still carries the current price of the listing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-resume-offers-nothing.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets to put the seller's cheapest listing back into the common heap on RESUME."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\nADD 1 50\nADD 2 40\nADD 1 45\nPAUSE 2\nBUY\nRESUME 2\nBUY\nBUY\nBUY\n",
+          "expected": "3 45\n2 40\n1 50\n-1\n",
+          "explanation": "Listing 2 is cheapest, but seller 2 is paused, so listing 3 is sold first. After RESUME listing 2 is sold, then listing 1. The last BUY finds nothing."
+        },
+        {
+          "input": "6\nADD 7 10\nADD 7 10\nPRICE 1 30\nBUY\nPRICE 2 5\nBUY\n",
+          "expected": "2 10\n1 30\n",
+          "explanation": "Listing 1 became dearer, so listing 2 is sold at 10. The change for the sold listing 2 does nothing, and listing 1 is sold at 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nBUY\n",
+          "note": "a BUY with no listing"
+        },
+        {
+          "input": "2\nADD 1 1\nBUY\n",
+          "note": "one listing, one BUY"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nADD 100000 1000000000\nBUY\nBUY\n",
+          "note": "the largest seller and price"
+        },
+        {
+          "input": "4\nPAUSE 100000\nRESUME 100000\nRESUME 5\nBUY\n",
+          "note": "pause and resume of a seller with no listing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nADD 2 5\nADD 1 5\nADD 3 5\nBUY\nBUY\nBUY\n",
+          "note": "equal prices, the smaller listing number goes first"
+        },
+        {
+          "input": "8\nADD 1 10\nADD 2 8\nPRICE 1 1\nPRICE 1 10\nBUY\nBUY\nPRICE 1 1\nBUY\n",
+          "note": "a price goes down and comes back up"
+        },
+        {
+          "input": "7\nPAUSE 4\nADD 4 2\nADD 5 9\nBUY\nBUY\nRESUME 4\nBUY\n",
+          "note": "listings added while the seller is paused"
+        },
+        {
+          "input": "8\nADD 1 3\nPAUSE 1\nPAUSE 1\nBUY\nRESUME 1\nBUY\nRESUME 1\nBUY\n",
+          "note": "pause twice, resume once"
+        },
+        {
+          "input": "9\nADD 1 7\nADD 2 6\nPAUSE 1\nPRICE 1 1\nBUY\nBUY\nRESUME 1\nBUY\nBUY\n",
+          "note": "a price change while the seller is paused"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nADD 1 4\nPAUSE 1\nBUY\nBUY\nBUY\n",
+          "note": "every BUY finds nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "one"
+        ],
+        [
+          2,
+          12,
+          "one"
+        ],
+        [
+          3,
+          14,
+          "one"
+        ],
+        [
+          4,
+          10,
+          "two"
+        ],
+        [
+          5,
+          15,
+          "two"
+        ],
+        [
+          6,
+          18,
+          "two"
+        ],
+        [
+          7,
+          22,
+          "two"
+        ],
+        [
+          8,
+          25,
+          "equal"
+        ],
+        [
+          9,
+          30,
+          "equal"
+        ],
+        [
+          10,
+          12,
+          "mix"
+        ],
+        [
+          11,
+          16,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          24,
+          "mix"
+        ],
+        [
+          14,
+          28,
+          "mix"
+        ],
+        [
+          15,
+          35,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          "mix"
+        ],
+        [
+          17,
+          40,
+          "two"
+        ],
+        [
+          18,
+          30,
+          "toggle"
+        ],
+        [
+          19,
+          30,
+          "reprice"
+        ],
+        [
+          20,
+          40,
+          "bigpause"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          70000,
+          "many"
+        ],
+        [
+          23,
+          100000,
+          "two"
+        ],
+        [
+          24,
+          100000,
+          "equal"
+        ],
+        [
+          25,
+          99999,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "bigpause"
+        ],
+        [
+          32,
+          100000,
+          "toggle"
+        ],
+        [
+          33,
+          80000,
+          "reprice"
+        ],
+        [
+          34,
+          99999,
+          "bigpause"
+        ],
+        [
+          35,
+          100000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A paused listing must not be thrown away: it has to come back later.",
+    "Keep one heap of listings for each seller, and one common heap that holds each open seller's cheapest listing.",
+    "Push into the common heap whenever a seller's cheapest may have changed, and check an entry only when it reaches the top."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep every listing in a list and, on each BUY, look through all of them for the cheapest one whose seller is open."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A heap per seller gives its cheapest listing; a common heap holds those candidates, and stale or paused entries are dropped when they reach the top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cheapest-listing-with-paused-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Seller 2 is paused during the first BUY, so listing 3 is sold. After RESUME listing 2 is sold, then listing 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "a",
+          "i",
+          "word",
+          "out",
+          "paused"
+        ],
+        "steps": {
+          "cmd": {
+            "caption": "Command {i} is {word}. So far {len(out)} BUY answers are written.",
+            "focus": {
+              "layer": "vars",
+              "at": "'word'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the paused listing was still there after RESUME."
+        },
+        "view": [
+          {
+            "id": "out",
+            "layer": "array",
+            "label": "answers so far |",
+            "value": "out"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "word"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cheapest item on sale, while whole sellers pause and resume. Why is one lazy heap not enough?",
+    "back": "A paused entry cannot be thrown away. Keep a heap per seller and a common heap of seller minimums; on a change or RESUME push the seller's minimum, and check entries only at the top. O(log q) each."
+  },
+  "related": [
+    "canteen-kth-cheapest-combo",
+    "food-app-back-and-forward",
+    "fest-stalls-seed-money",
+    "rider-board-who-leads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sellers pause hon tab bhi sabse sasti listing",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har line me ek command hai, upar ki list jaisa. `kind` me command ka shabd, `a` me pehla number (`s` ya `x`) aur `b` me doosra (`p`) hai; jo number nahi hai wo 0 hai.",
+      "output_format": "Har `BUY` ke liye, kram se, ek line print karo: listing number aur uska price, ya `-1`.",
+      "constraints": "- `1 ≤ q ≤ 10^5`, kam se kam ek `BUY` ke saath\n- `1 ≤ s ≤ 10^5`\n- `1 ≤ p ≤ 10^9`\n- `x` kisi aisi listing ka number hai jo is command se pehle jodi gayi thi",
+      "statement_rules": {
+        "output_when_empty": "Agar bechne ko kuch nahi hai to BUY par -1 print karo.",
+        "ties": "Barabar price wali listings me sabse chhota listing number bikta hai."
+      },
+      "hints": [
+        "Pause wali listing ko phenkna nahi hai: use baad me wapas aana hai.",
+        "Har seller ki listings ki apni heap rakho, aur ek common heap jisme har khule seller ki sabse sasti listing ho.",
+        "Jab bhi kisi seller ki sabse sasti listing badal sakti hai, common heap me push karo, aur entry ko tabhi jaancho jab wo top par aaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari listings ek list me rakho aur har BUY par sabko dekhkar khule seller wali sabse sasti dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har seller ki heap uski sabse sasti listing deti hai; common heap me wo candidates hain, aur purani ya pause wali entry top par aane par hata di jaati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Listing 2 sabse sasti hai, par seller 2 pause hai, to pehle listing 3 bikti hai. RESUME ke baad listing 2, phir listing 1 bikti hai. Aakhri BUY ko kuch nahi milta."
+            },
+            {
+              "explanation": "Listing 1 mehngi ho gayi, to listing 2 10 me bikti hai. Bik chuki listing 2 ka badlaav kuch nahi karta, aur listing 1 30 me bikti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cheapest-listing-with-paused-s-run",
+          "alt": "Pehla sample. Pehle BUY par seller 2 pause hai, to listing 3 bikti hai. RESUME ke baad listing 2, phir listing 1 bikti hai.",
+          "data": {
+            "steps": {
+              "cmd": {
+                "caption": "Command {i} {word} hai. Ab tak {len(out)} BUY ke jawab likhe gaye hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pause wali listing RESUME ke baad bhi maujood thi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse sasta item, jab poore sellers pause aur resume hote hain. Ek lazy heap kaafi kyun nahi?",
+        "back": "Pause wali entry ko phenk nahi sakte. Har seller ki heap aur seller minimums ki ek common heap rakho; badlaav ya RESUME par seller ka minimum push karo, aur entry sirf top par jaancho. Har ek O(log q)."
+      }
+    }
+  }
+}
