@@ -8,6 +8,7 @@
 #   small   - random in 1..99
 #   dup     - random in 1..3 (many equal numbers on a slant)
 #   big     - random in 1..10^6
+#   mixlen  - numbers with 1 to 7 digits mixed (catches ordering them as text)
 #   nearmax - random in 999000..10^6 (the widest output)
 #   max     - every number is 10^6
 #   same    - every number is the same random value
@@ -35,6 +36,8 @@ def cell(i, j):
         return rng.randint(1, 3)
     if vmode == "big":
         return rng.randint(1, V)
+    if vmode == "mixlen":
+        return rng.randint(1, 10 ** rng.randint(1, 6))
     if vmode == "nearmax":
         return rng.randint(V - 1000, V)
     if vmode == "max":
