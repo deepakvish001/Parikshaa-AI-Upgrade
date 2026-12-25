@@ -128,6 +128,17 @@ fi
 echo "Building the API's image at ${sha:0:12}"
 "${compose[@]}" build --quiet api
 
+# What an earlier run left behind: a run cut off by its job's timeout, or cancelled, loses its SSH session, and its
+# container works on, taking this run's items with its own older code (staging, 25 Dec 2026: the import of S0-S8,
+# cancelled at 10:04, was still checking S10 two hours later). Only the one-off containers of these three programs:
+# the workflow holds the machine for one import at a time, so one found here is nobody's.
+for id in $(docker ps --quiet --no-trunc --filter label=com.docker.compose.oneoff=True --filter label=com.docker.compose.service=api); do
+  runs="$(docker inspect --format '{{.Path}} {{join .Args " "}} since {{.State.StartedAt}}' "$id" 2>/dev/null || true)"
+  [[ "$runs" =~ packages/api/dist/content-(import|reproject|visuals)-cli\.js ]] || continue
+  echo "Removing an earlier run's container, ${id:0:12}: $runs"
+  docker rm --force "$id" >/dev/null || true
+done
+
 # This run's own items at once, over the settings file's (importRunner in content-import.ts).
 chosen=()
 [[ -z "$concurrency" ]] || chosen=(-e IMPORT_CONCURRENCY="$concurrency")
