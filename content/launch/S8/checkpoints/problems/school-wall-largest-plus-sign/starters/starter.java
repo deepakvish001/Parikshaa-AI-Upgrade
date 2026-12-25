@@ -2,10 +2,10 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    // Return {length, start} of the longest stretch with twice as many U as C.
-    static int[] fairStretch(String log) {
+    // wall[i] is row i. Return {tiles, row, column}, rows and columns from 1.
+    static int[] biggestPlus(String[] wall) {
         // TODO: your code here
-        return new int[] {0, 0};
+        return new int[] {0, 0, 0};
     }
 
     public static void main(String[] args) throws IOException {

@@ -32,7 +32,9 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-s = line()
-need(1 <= len(s) <= 10**5 and set(s) <= {"C", "U"}, "1 to 100000 letters C or U")
+r, c = ints(2, 1, 600)
+for _ in range(r):
+    s = line()
+    need(len(s) == c and set(s) <= {".", "#"}, "c characters, . or #")
 
 need(AT == len(DATA), "extra lines at the end")
