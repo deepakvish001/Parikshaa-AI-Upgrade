@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-post-office-insured-parcel-shelf",
+  "version": 1,
+  "title": "The insured parcel shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "inheritance",
+      "destructors"
+    ],
+    "patterns": [
+      "virtual-destructor",
+      "polymorphism"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of deleting a derived object through a base pointer with a virtual destructor.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Inheritance and polymorphism",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow: `1 id` adds a plain parcel at the end, `2 id value` adds an insured one at the end, `3 k` removes the parcel now at position `k`, counted from 1.",
+  "output_format": "For each line: the destructor lines if a parcel leaves (or `no parcel` if there is no position `k`), then `open <count> cover <total>`. At the end the program removes all remaining parcels from the front, and prints the state once more.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ id, value ≤ 1000000000`\n- `0 ≤ k ≤ 2001`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 2001
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The final state line is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cover_kept.cpp"
+      },
+      "expect": "WA",
+      "why": "the child prints its line but never gives the cover back."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-child_closes.cpp"
+      },
+      "expect": "WA",
+      "why": "the child also prints close, so it appears twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count_twice.cpp"
+      },
+      "expect": "WA",
+      "why": "the child counts the parcel again although the parent already did."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 7\n2 9 50\n3 1\n",
+          "expected": "open 1 cover 0\nopen 2 cover 50\nclose 7\nopen 1 cover 50\nrelease 9 50\nclose 9\nopen 0 cover 0\n",
+          "explanation": "Parcel 7 is plain, so only `close 7` appears. Parcel 9 is removed at the end and prints both lines."
+        },
+        {
+          "input": "3\n2 4 10\n3 2\n3 1\n",
+          "expected": "open 1 cover 10\nno parcel\nopen 1 cover 10\nrelease 4 10\nclose 4\nopen 0 cover 0\nopen 0 cover 0\n",
+          "explanation": "There is no position 2. Removing position 1 runs the child's destructor, then the parent's."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n",
+          "note": "remove from an empty shelf"
+        },
+        {
+          "input": "1\n1 1\n",
+          "note": "one plain parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 1000000000 1000000000\n3 1\n",
+          "note": "largest id and value"
+        },
+        {
+          "input": "4\n1 5\n3 0\n3 2\n3 2001\n",
+          "note": "position zero and past the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 3 20\n2 3 30\n3 2\n3 1\n",
+          "note": "same id twice"
+        },
+        {
+          "input": "4\n1 1\n1 2\n1 3\n3 2\n",
+          "note": "only plain parcels"
+        },
+        {
+          "input": "4\n2 1 5\n2 2 6\n2 3 7\n3 2\n",
+          "note": "only insured parcels"
+        },
+        {
+          "input": "4\n2 8 1\n1 9\n2 10 2\n1 11\n",
+          "note": "mixed kinds left at the end"
+        },
+        {
+          "input": "4\n2 1 9\n3 1\n2 2 8\n3 1\n",
+          "note": "empty then fill again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 1 1000000000\n2 2 1000000000\n2 3 1000000000\n2 4 1000000000\n",
+          "note": "cover past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "insured"
+        ],
+        [
+          2,
+          4,
+          "plain"
+        ],
+        [
+          3,
+          5,
+          "same"
+        ],
+        [
+          4,
+          6,
+          "bad"
+        ],
+        [
+          5,
+          7,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          9,
+          "insured"
+        ],
+        [
+          8,
+          10,
+          "plain"
+        ],
+        [
+          9,
+          11,
+          "same"
+        ],
+        [
+          10,
+          2,
+          "bad"
+        ],
+        [
+          11,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          5,
+          "insured"
+        ],
+        [
+          14,
+          6,
+          "plain"
+        ],
+        [
+          15,
+          7,
+          "same"
+        ],
+        [
+          16,
+          8,
+          "bad"
+        ],
+        [
+          17,
+          9,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "insured"
+        ],
+        [
+          23,
+          2000,
+          "plain"
+        ],
+        [
+          24,
+          1999,
+          "same"
+        ],
+        [
+          25,
+          2000,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "fill"
+        ],
+        [
+          32,
+          2000,
+          "insured"
+        ],
+        [
+          33,
+          1800,
+          "fill"
+        ],
+        [
+          34,
+          2000,
+          "same"
+        ],
+        [
+          35,
+          2000,
+          "fill"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which destructor runs when `delete` gets a `Parcel*` that points to an `Insured`?",
+    "With a virtual destructor both run: the child's first, then the parent's.",
+    "So each class undoes only what its own constructor did."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep a type flag in the parcel and clean up by hand according to the flag before every delete."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "A virtual destructor lets delete run the child's destructor and then the parent's, each undoing its own work."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does a base class that is deleted through its pointer need a virtual destructor?",
+    "back": "Without it the behaviour is undefined; with it the child's destructor runs first and then the parent's."
+  },
+  "related": [
+    "cpp-post-office-stamp-levels",
+    "cpp-library-desk-lamp-guard"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Insured parcel ki shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines: `1 id` end mein simple parcel jodta hai, `2 id value` end mein insured parcel, `3 k` abhi position `k` wala parcel hatata hai (ginti 1 se).",
+      "output_format": "Har line ke liye: parcel hate to destructor ki lines (ya position `k` na ho to `no parcel`), phir `open <count> cover <total>`. Ant mein program bache hue parcels aage se hatata hai, aur state ek baar phir print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ id, value ≤ 1000000000`\n- `0 ≤ k ≤ 2001`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri state line hamesha print hoti hai."
+      },
+      "hints": [
+        "Jab `delete` ko `Parcel*` mile jo `Insured` ko point kare, to kaunsa destructor chalega?",
+        "Virtual destructor ho to dono chalte hain: pehle child ka, phir parent ka.",
+        "Isliye har class sirf wahi wapas kare jo uske constructor ne kiya tha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Parcel mein type ka flag rakho aur har delete se pehle flag dekh kar haath se safai karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Virtual destructor se delete pehle child ka destructor chalata hai phir parent ka, aur har ek apna kaam wapas karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Parcel 7 simple hai, isliye sirf `close 7` aata hai. Parcel 9 ant mein hatta hai aur dono lines print karta hai."
+            },
+            {
+              "explanation": "Position 2 hai hi nahi. Position 1 hatane par pehle child ka destructor chalta hai, phir parent ka."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jis base class ko uske pointer se delete karte hain use virtual destructor kyun chahiye?",
+        "back": "Uske bina behaviour undefined hai; uske saath pehle child ka destructor chalta hai aur phir parent ka."
+      }
+    }
+  }
+}
