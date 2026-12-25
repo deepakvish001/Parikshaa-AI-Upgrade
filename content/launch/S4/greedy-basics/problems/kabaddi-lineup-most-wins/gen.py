@@ -15,6 +15,7 @@
 #              rank loses almost every match, while the right greedy wins most of them
 #   bait     - a few very weak defenders and many defenders just below our strong raiders: catches spending
 #              our strongest raiders on the weakest defenders
+#   lengths  - strengths with different numbers of digits (catches sorting them as text)
 import random
 import sys
 
@@ -70,6 +71,17 @@ elif mode == "bait":
     k = max(1, n // 10)
     d = [rng.randint(1, max(1, hi // 10)) for _ in range(k)] + [max(1, x - 1) for x in r[: n - k]]
     rng.shuffle(d)
+elif mode == "lengths":
+    top = 9 if big_values else (3 if mid_values else 1)
+
+    def mixed():
+        if top == 1:
+            return rng.choice([2, 3, 9, 10])
+        k = rng.randint(1, top)
+        return rng.randint(10 ** (k - 1), 10**k - 1)
+
+    r = [mixed() for _ in range(n)]
+    d = [mixed() for _ in range(n)]
 else:
     raise SystemExit("unknown mode " + mode)
 

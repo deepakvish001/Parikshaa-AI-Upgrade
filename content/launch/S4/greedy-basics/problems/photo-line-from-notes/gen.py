@@ -10,6 +10,9 @@
 #   dec      - heights fall from front to back (the counts are the positions)
 #   tallback - short people in front, tall people at the back, with ties
 #   wide     - random heights in 1..3000
+#   alt      - short and tall people by turns, in 2 narrow bands (the counts of the short are large and
+#              those of the tall small: catches ordering by the count)
+#   pairs    - every height is shared by 2 people, random order (ties inside many height groups)
 # ids (who gets which person number):
 #   shuf     - random numbers
 #   line     - person j is the j-th in the line
@@ -43,6 +46,12 @@ elif mode == "tallback":
         hs[a], hs[b] = hs[b], hs[a]
 elif mode == "wide":
     hs = [rng.randint(1, 3000) for _ in range(n)]
+elif mode == "alt":
+    hs = [rng.randint(1000, 1005) if j % 2 else rng.randint(1700, 1705) for j in range(n)]
+elif mode == "pairs":
+    base = rng.sample(range(1, 3001), (n + 1) // 2)
+    hs = (base + base)[:n]
+    rng.shuffle(hs)
 else:
     raise SystemExit("unknown mode " + mode)
 
