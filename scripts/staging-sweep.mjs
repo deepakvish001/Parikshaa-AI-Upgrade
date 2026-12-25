@@ -23,7 +23,11 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const STAGES = ["S0", "S1", "S2", "S3", "S4", "S5"];
+/** The course's stages: every S folder of content/launch, so a new stage is checked the day it is written. */
+const stagesOf = (root) => {
+  const base = join(root, "content/launch");
+  return existsSync(base) ? readdirSync(base).filter((name) => /^S\d+$/.test(name)).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))) : [];
+};
 const HINGLISH = "hi-Latn";
 /** A dry run's marker line, which publishing removes (142p): `// viz:` or `# viz:`. */
 const VIZ = /^[ \t]*(?:\/\/|#)[ \t]*viz:/m;
@@ -34,14 +38,17 @@ const VIZ = /^[ \t]*(?:\/\/|#)[ \t]*viz:/m;
  * @typedef {{ name: string, state: "pass" | "fail" | "waiting", detail: string, failures: string[], numbers: Record<string, number | string> }} Check
  */
 
-/** What staging should serve: the course in content/launch/S0–S5. */
+/**
+ * What staging should serve: the course in content/launch. A problem kept for a stage test or a contest (`reserved`)
+ * is not part of the course until its test is taken, so it is left out (T4 checks that it does not open).
+ */
 export function expectedFromRepo(root, track = "dsa-cp") {
   const lessons = [];
   const problems = [];
   const handsOn = [];
   const modules = new Set();
   const isDir = (p) => existsSync(p) && statSync(p).isDirectory();
-  for (const stage of STAGES) {
+  for (const stage of stagesOf(root)) {
     const base = join(root, "content/launch", stage);
     if (!isDir(base)) continue;
     const manifest = join(base, "manifest.json");
@@ -66,6 +73,7 @@ export function expectedFromRepo(root, track = "dsa-cp") {
         const file = join(dir, name, "item.json");
         if (!existsSync(file)) continue;
         const item = JSON.parse(readFileSync(file, "utf8"));
+        if (item.reserved === true) continue;
         // Its dry runs come with the editorial, which a signed-out reader never gets (T4 checks they stay away). Each is
         // served once its trace builds (the visuals command; T3 checks the ones it opens): ~28 of S0-S5's 1,672 do not
         // yet (CONTENT-TODO Kaam 3, the owner's), and show their alt text.
