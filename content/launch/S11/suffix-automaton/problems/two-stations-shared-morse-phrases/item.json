@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-stations-shared-morse-phrases",
+  "version": 1,
+  "title": "What both stations have sent",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton"
+    ],
+    "patterns": [
+      "generalized-suffix-automaton",
+      "suffix-link-tree",
+      "amortized-marking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two radio stations sending letters live, with our own numbers and tests; counting common substrings of two growing strings is a classic strings idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines has an integer `x` and a lowercase letter `c`.",
+  "output_format": "Print `q` integers, one per line: the number of shared phrases after each event.",
+  "constraints": "- `1 ≤ q ≤ 80000`\n- `x` is `1` or `2`\n- `c` is a letter from `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "c",
+      "type": "char",
+      "min": 1,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "While no phrase has been sent by both stations, the number printed is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clone-without-marks.py"
+      },
+      "expect": "WA",
+      "why": "A clone starts with no marks, so phrases already counted are counted again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reuse-without-split.py"
+      },
+      "expect": "WA",
+      "why": "When a transition already exists it reuses the target even if it is too long, and never clones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shared-text.py"
+      },
+      "expect": "WA",
+      "why": "Both stations continue from the same last state, so their texts get glued together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-only-the-end.py"
+      },
+      "expect": "WA",
+      "why": "It adds only the new last state and forgets the shorter suffixes higher up the link path."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-to-root.py"
+      },
+      "expect": "TLE",
+      "why": "It walks the whole link path after every letter instead of stopping at a marked state."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 a\n1 b\n2 b\n2 a\n1 a\n2 b\n",
+          "expected": "0\n0\n1\n2\n3\n4\n",
+          "explanation": "At the end station 1 has `aba` and station 2 has `bab`. The shared phrases are `a`, `b`, `ab` and `ba`."
+        },
+        {
+          "input": "4\n1 h\n1 i\n2 i\n2 h\n",
+          "expected": "0\n0\n1\n2\n",
+          "explanation": "Station 1 has `hi` and station 2 has `ih`. Only `i` and `h` are shared."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 a\n",
+          "note": "one event"
+        },
+        {
+          "input": "2\n1 k\n2 k\n",
+          "note": "the same letter from both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 a\n2 a\n2 a\n",
+          "note": "only station 2 sends"
+        },
+        {
+          "input": "2\n1 a\n2 z\n",
+          "note": "two different letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 a\n1 b\n1 c\n2 a\n2 b\n2 c\n",
+          "note": "the second station repeats the first"
+        },
+        {
+          "input": "7\n1 a\n1 b\n1 c\n2 b\n2 c\n2 b\n2 c\n",
+          "note": "a clone made by the second station"
+        },
+        {
+          "input": "4\n1 a\n2 b\n1 b\n2 a\n",
+          "note": "the texts must not be glued"
+        },
+        {
+          "input": "8\n1 a\n1 a\n1 a\n1 a\n2 a\n2 a\n2 a\n2 a\n",
+          "note": "both walk an old path"
+        },
+        {
+          "input": "9\n2 x\n2 y\n2 y\n1 y\n1 y\n2 x\n1 x\n1 y\n2 y\n",
+          "note": "split inside one station"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 a\n1 b\n2 c\n2 d\n1 a\n",
+          "note": "nothing is ever shared"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          2,
+          "same"
+        ],
+        [
+          3,
+          4,
+          "two"
+        ],
+        [
+          4,
+          6,
+          "two"
+        ],
+        [
+          5,
+          8,
+          "two"
+        ],
+        [
+          6,
+          10,
+          "two"
+        ],
+        [
+          7,
+          12,
+          "two"
+        ],
+        [
+          8,
+          14,
+          "random"
+        ],
+        [
+          9,
+          16,
+          "random"
+        ],
+        [
+          10,
+          9,
+          "same"
+        ],
+        [
+          11,
+          15,
+          "halves"
+        ],
+        [
+          12,
+          20,
+          "halves"
+        ],
+        [
+          13,
+          12,
+          "mirror"
+        ],
+        [
+          14,
+          18,
+          "mirror"
+        ],
+        [
+          15,
+          14,
+          "runs"
+        ],
+        [
+          16,
+          11,
+          "apart"
+        ],
+        [
+          17,
+          13,
+          "one"
+        ],
+        [
+          18,
+          17,
+          "fib"
+        ],
+        [
+          19,
+          22,
+          "fib"
+        ],
+        [
+          20,
+          25,
+          "two"
+        ],
+        [
+          21,
+          30,
+          "two"
+        ],
+        [
+          22,
+          35,
+          "random"
+        ],
+        [
+          23,
+          24,
+          "halves"
+        ],
+        [
+          24,
+          21,
+          "mirror"
+        ],
+        [
+          25,
+          40,
+          "two"
+        ],
+        [
+          26,
+          33,
+          "fib"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "random"
+        ],
+        [
+          32,
+          80000,
+          "two"
+        ],
+        [
+          33,
+          80000,
+          "mirror"
+        ],
+        [
+          34,
+          80000,
+          "halves"
+        ],
+        [
+          35,
+          80000,
+          "fib"
+        ],
+        [
+          36,
+          80000,
+          "apart"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "runs"
+        ],
+        [
+          42,
+          80000,
+          "same"
+        ],
+        [
+          43,
+          79999,
+          "runs"
+        ],
+        [
+          44,
+          80000,
+          "one"
+        ],
+        [
+          45,
+          80000,
+          "halves"
+        ],
+        [
+          46,
+          80000,
+          "mirror"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Put the texts of both stations into one suffix automaton, with a separate last state for each station.",
+    "Each state stands for a group of phrases. Keep two marks on it: heard from station 1, heard from station 2. A new letter only adds marks on the link path from that station's new last state.",
+    "Walk up that path and stop at the first state that already has this station's mark. A clone copies the marks of the state it splits from."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^3)",
+      "space": "O(q^3)",
+      "summary": "After each event add all suffixes of that station's text to its set, then count the strings in both sets."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 · q)",
+      "space": "O(26 · q)",
+      "summary": "One online automaton for both texts; each state gets each station's mark only once, and the total grows by len - len[link] when the second mark arrives."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-stations-shared-morse-phra-run",
+      "kind": "dry-run",
+      "alt": "Each time a group of phrases gets its second mark, the total rises.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "ch",
+          "v",
+          "total",
+          "mask",
+          "length",
+          "link"
+        ],
+        "steps": {
+          "both": {
+            "caption": "State {v} has now been heard from both stations, so its {length[v] - length[link[v]]} phrases join the total: {total}.",
+            "focus": {
+              "layer": "mask",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "The counts after the six events are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "mask",
+            "layer": "array",
+            "label": "stations that sent each state: 1, 2 or both (3)",
+            "value": "mask"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "ch",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two growing texts: how do you keep the number of substrings common to both?",
+    "back": "One online automaton with two last states. Mark the link path per text and stop at a marked state; a clone copies marks; add len - len[link] at the second mark."
+  },
+  "related": [
+    "shortest-clip-naming-each-second",
+    "village-name-one-smudged-letter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo dono stations bhej chuke",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har ek par integer `x` aur ek lowercase letter `c` hai.",
+      "output_format": "`q` integers print karo, har line par ek: har event ke baad shared phrases ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 80000`\n- `x`, `1` ya `2` hai\n- `c`, `a` se `z` tak ka letter hai",
+      "statement_rules": {
+        "output_when_empty": "Jab tak koi phrase dono stations ne nahi bheja, print hone wala number 0 hai."
+      },
+      "hints": [
+        "Dono stations ke text ek hi suffix automaton me daalo, har station ka last state alag rakho.",
+        "Har state phrases ke ek group ke liye hai. Us par do marks rakho: station 1 se suna, station 2 se suna. Naya letter sirf us station ke naye last state ke link path par marks jodta hai.",
+        "Us path par upar chalo aur pehle aise state par ruk jao jis par is station ka mark pehle se hai. Clone us state ke marks copy karta hai jisse wo alag hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event ke baad us station ke text ke saare suffixes uske set me daalo, phir dono sets ki common strings gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono texts ke liye ek online automaton; har state ko har station ka mark sirf ek baar milta hai, aur doosra mark aane par total me len - len[link] judta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aakhir me station 1 ke paas `aba` aur station 2 ke paas `bab` hai. Shared phrases `a`, `b`, `ab` aur `ba` hain."
+            },
+            {
+              "explanation": "Station 1 ke paas `hi` aur station 2 ke paas `ih` hai. Sirf `i` aur `h` shared hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-stations-shared-morse-phra-run",
+          "alt": "Jab bhi phrases ke kisi group ko doosra mark milta hai, total badhta hai.",
+          "data": {
+            "steps": {
+              "both": {
+                "caption": "State {v} ab dono stations se suna ja chuka hai, to uske {length[v] - length[link[v]]} phrases total me judte hain: {total}."
+              }
+            },
+            "end": {
+              "caption": "Chhe events ke baad ke counts {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do badhte texts: dono me common substrings ki ginti kaise rakhoge?",
+        "back": "Do last states wala ek online automaton. Har text ke liye link path mark karo, marked state par ruko; clone marks copy karta hai; doosre mark par len - len[link] jodo."
+      }
+    }
+  }
+}

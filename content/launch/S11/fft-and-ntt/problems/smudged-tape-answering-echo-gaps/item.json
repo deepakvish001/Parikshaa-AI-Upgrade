@@ -1,0 +1,670 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smudged-tape-answering-echo-gaps",
+  "version": 1,
+  "title": "The echo that answers in reverse marks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "number-theory",
+      "polynomials"
+    ],
+    "patterns": [
+      "convolution",
+      "ntt",
+      "wildcard-matching",
+      "harmonic-sieve"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a torn morse tape with a call and an inverted answer; periods of a string with wildcards by convolution is a classic idea, changed here so that the symbol flips after every period.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the tape: a string of length `n` made of `.`, `-` and `?`.",
+  "output_format": "Print the number of possible gaps. On the next line print those gaps in increasing order.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- the tape has only `.`, `-` and `?`",
+  "constraints_structured": [
+    {
+      "name": "tape",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The gap n has no pair to check, so there is always at least one possible gap."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-next-answer.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at pairs exactly p apart, although smudges can join two marks that are many steps apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-even-steps-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the odd multiples, so two different marks an even number of steps apart are not noticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-multiple-must-differ.py"
+      },
+      "expect": "WA",
+      "why": "Asks for different marks at every multiple of p, but after two steps the mark comes back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-order-of-the-pair.py"
+      },
+      "expect": "WA",
+      "why": "Counts a different pair only when the dot comes after the dash, and misses the other order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-chain.py"
+      },
+      "expect": "TLE",
+      "why": "Walks all chains for every gap, about 5 billion steps on a mostly faded tape."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "?.?-?.\n",
+          "expected": "4\n2 3 5 6\n",
+          "explanation": "Gap 2 works: places 2, 4, 6 hold dot, dash, dot. Gap 1 fails: places 2 and 4 are two steps apart but differ. Gap 4 fails: places 2 and 6 are both dots."
+        },
+        {
+          "input": "--\n",
+          "expected": "1\n2\n",
+          "explanation": "With gap 1 the second place must be the opposite of the first, but both are dashes. Gap 2 checks nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".\n",
+          "note": "one known mark"
+        },
+        {
+          "input": "?\n",
+          "note": "one faded mark"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".-\n",
+          "note": "two different marks"
+        },
+        {
+          "input": "??????\n",
+          "note": "all faded"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".???????.\n",
+          "note": "only multiples far from the start decide"
+        },
+        {
+          "input": ".??-??.\n",
+          "note": "even number of steps"
+        },
+        {
+          "input": "-.-.-.-.\n",
+          "note": "a full alternating tape"
+        },
+        {
+          "input": "...---...---\n",
+          "note": "blocks of three and their answer"
+        },
+        {
+          "input": "-???.\n",
+          "note": "the order dash before dot"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".......\n",
+          "note": "only the whole length is possible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          9,
+          "random"
+        ],
+        [
+          2,
+          8,
+          "echo"
+        ],
+        [
+          3,
+          12,
+          "sparse"
+        ],
+        [
+          4,
+          15,
+          "broken"
+        ],
+        [
+          5,
+          7,
+          "turns"
+        ],
+        [
+          6,
+          10,
+          "ends"
+        ],
+        [
+          7,
+          20,
+          "echo"
+        ],
+        [
+          8,
+          11,
+          "faded"
+        ],
+        [
+          9,
+          25,
+          "sparse"
+        ],
+        [
+          10,
+          9,
+          "random"
+        ],
+        [
+          11,
+          8,
+          "echo"
+        ],
+        [
+          12,
+          12,
+          "sparse"
+        ],
+        [
+          13,
+          15,
+          "broken"
+        ],
+        [
+          14,
+          7,
+          "turns"
+        ],
+        [
+          15,
+          10,
+          "ends"
+        ],
+        [
+          16,
+          20,
+          "echo"
+        ],
+        [
+          17,
+          11,
+          "faded"
+        ],
+        [
+          18,
+          25,
+          "sparse"
+        ],
+        [
+          19,
+          9,
+          "random"
+        ],
+        [
+          20,
+          8,
+          "echo"
+        ],
+        [
+          21,
+          12,
+          "sparse"
+        ],
+        [
+          22,
+          15,
+          "broken"
+        ],
+        [
+          23,
+          7,
+          "turns"
+        ],
+        [
+          24,
+          10,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "echo"
+        ],
+        [
+          102,
+          100000,
+          "broken"
+        ],
+        [
+          103,
+          100000,
+          "sparse"
+        ],
+        [
+          104,
+          100000,
+          "echo"
+        ],
+        [
+          105,
+          90000,
+          "random"
+        ],
+        [
+          106,
+          77777,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "faded"
+        ],
+        [
+          202,
+          100000,
+          "dots"
+        ],
+        [
+          203,
+          100000,
+          "turns"
+        ],
+        [
+          204,
+          100000,
+          "ends"
+        ],
+        [
+          205,
+          100000,
+          "sparse"
+        ],
+        [
+          206,
+          99999,
+          "sparse"
+        ],
+        [
+          207,
+          100000,
+          "faded"
+        ],
+        [
+          208,
+          100000,
+          "echo"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix a gap p and look at the places i, i+p, i+2p, and so on. What must two of them be if they are k steps apart?",
+    "Marks that are an odd number of steps apart must differ, an even number must be equal. So a distance d can forbid gaps in two ways.",
+    "For every distance d find whether two equal marks are d apart, and whether two different marks are. Then check all multiples of each p."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "For every gap walk along each chain i, i+p, i+2p and check that the known marks agree with one alternating pattern."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Four convolutions tell for every distance whether equal or different marks occur that far apart; then each gap checks its multiples."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "smudged-tape-answering-echo-ga-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Gaps 1 and 4 are refused because of a pair at one of their multiples. Gaps 2, 3, 5 and 6 pass.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tape",
+          "p",
+          "same",
+          "differ",
+          "found"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "Try gap {p}: odd multiples of {p} need no equal pair, even multiples need no different pair.",
+            "focus": {
+              "layer": "vars",
+              "at": "'p'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The possible gaps are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "tape",
+            "layer": "array",
+            "label": "the tape",
+            "value": "tape"
+          },
+          {
+            "id": "same",
+            "layer": "array",
+            "label": "equal marks at distance d (count)",
+            "value": "same"
+          },
+          {
+            "id": "differ",
+            "layer": "array",
+            "label": "different marks at distance d (count)",
+            "value": "differ"
+          },
+          {
+            "id": "found",
+            "layer": "array",
+            "label": "possible gaps so far",
+            "value": "found"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A string with wildcards must flip after every p places. Which p are possible?",
+    "back": "Places k·p apart must differ for odd k and agree for even k. Find by convolution, for every distance, whether equal or different pairs exist; then scan the multiples of each p. O(n log n)."
+  },
+  "related": [
+    "repeated-squaring-steps",
+    "smudged-tune-on-another-key"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ulte nishaan wali goonj",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me tape: length `n` ki string jo `.`, `-` aur `?` se bani hai.",
+      "output_format": "Mumkin gaps ki ginti print karo. Agli line me wo gaps badhte kram me print karo.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- tape me sirf `.`, `-` aur `?` hain",
+      "statement_rules": {
+        "output_when_empty": "Gap n me koi jodi check nahi hoti, to kam se kam ek mumkin gap hamesha hota hai."
+      },
+      "hints": [
+        "Ek gap p lo aur jagah i, i+p, i+2p, ... dekho. Agar do jagahein k kadam door hain, to unke nishaan kaise hone chahiye?",
+        "Vishham (odd) kadam door wale nishaan alag hone chahiye, sam (even) kadam door wale barabar. To har distance d do tarah se gaps rok sakta hai.",
+        "Har distance d ke liye pata karo ki kya do barabar nishaan d door hain, aur kya do alag nishaan. Phir har p ke saare multiples check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har gap ke liye har chain i, i+p, i+2p par chalo aur dekho ki pata nishaan ek hi badalte pattern se milte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaar convolutions har distance ke liye batate hain ki utni doori par barabar ya alag nishaan hain ya nahi; phir har gap apne multiples check karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gap 2 chalta hai: jagah 2, 4, 6 par dot, dash, dot hain. Gap 1 fail: jagah 2 aur 4 do kadam door hain par alag hain. Gap 4 fail: jagah 2 aur 6 dono dot hain."
+            },
+            {
+              "explanation": "Gap 1 me doosri jagah pehli ki ulti honi chahiye, par dono dash hain. Gap 2 me kuch check nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smudged-tape-answering-echo-ga-run",
+          "alt": "Pehla sample. Gap 1 aur 4 kisi multiple wali jodi se ruk jaate hain. Gap 2, 3, 5 aur 6 pass hote hain.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Gap {p} try karo: {p} ke odd multiples par barabar jodi nahi honi chahiye, even multiples par alag jodi nahi."
+              }
+            },
+            "end": {
+              "caption": "Mumkin gaps {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wildcard wali string har p jagah baad ulti honi chahiye. Kaunse p mumkin hain?",
+        "back": "k·p door jagahein odd k par alag aur even k par barabar honi chahiye. Convolution se har distance ke liye barabar aur alag jodiyaan dhoondo; phir har p ke multiples dekho. O(n log n)."
+      }
+    }
+  }
+}

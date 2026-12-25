@@ -1,0 +1,704 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "telegrams-same-after-letter-renaming",
+  "version": 1,
+  "title": "Messages that no codebook can tell apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-array",
+      "sorting"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-array",
+      "previous-occurrence-encoding",
+      "custom-suffix-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of secret telegrams with renamed letters and our own numbers and tests; counting distinct substrings up to a renaming of letters is a known idea from parameterised matching.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s`.",
+  "output_format": "Print one integer: the number of groups.",
+  "constraints": "- `1 ≤ |s| ≤ 2·10^4`\n- `s` has only the letters `a` to `j`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 20000,
+      "note": "letters a to j"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A tape of one letter has one group, so the smallest answer is 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-orders-by-the-raw-value.py"
+      },
+      "expect": "WA",
+      "why": "Finds the first place where two codes differ correctly, but then orders them by the raw distances and forgets the zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-jumps-over-the-special-place.cpp"
+      },
+      "expect": "WA",
+      "why": "Assumes the two codes agree at a first place and never compares them there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-the-raw-distances.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the sorted order of the raw distance array, which is not the order of the codes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compare-letter-by-letter.cpp"
+      },
+      "expect": "TLE",
+      "why": "Compares two codes one place at a time, which is far too slow when the tape repeats itself."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abab\n",
+          "expected": "4\n",
+          "explanation": "There is one group for each length. For length 2, `ab` and `ba` look alike. For length 3, `aba` and `bab` look alike."
+        },
+        {
+          "input": "abb\n",
+          "expected": "4\n",
+          "explanation": "The groups are: single letters, `ab` (two different letters), `bb` (the same letter twice), and `abb`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one letter"
+        },
+        {
+          "input": "jj\n",
+          "note": "two equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ab\n",
+          "note": "two different letters"
+        },
+        {
+          "input": "abcdefghij\n",
+          "note": "all ten letters once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaaaaa\n",
+          "note": "one long run"
+        },
+        {
+          "input": "ababababababab\n",
+          "note": "two letters taking turns"
+        },
+        {
+          "input": "aabacccdcjjaj\n",
+          "note": "the same shape under three codebooks"
+        },
+        {
+          "input": "abcdefghijabcde\n",
+          "note": "a letter that returns after a long wait"
+        },
+        {
+          "input": "abbcccddddeeeee\n",
+          "note": "runs of growing length"
+        },
+        {
+          "input": "abccbaabccba\n",
+          "note": "a palindrome"
+        },
+        {
+          "input": "aaaaaaaabcd\n",
+          "note": "first places at the very end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aabacabbbcaacbab\n",
+          "note": "many different shapes in a short tape"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "two"
+        ],
+        [
+          2,
+          9,
+          "two"
+        ],
+        [
+          3,
+          14,
+          "two"
+        ],
+        [
+          4,
+          20,
+          "two"
+        ],
+        [
+          5,
+          30,
+          "two"
+        ],
+        [
+          6,
+          40,
+          "two"
+        ],
+        [
+          7,
+          7,
+          "three"
+        ],
+        [
+          8,
+          12,
+          "three"
+        ],
+        [
+          9,
+          18,
+          "three"
+        ],
+        [
+          10,
+          25,
+          "three"
+        ],
+        [
+          11,
+          35,
+          "three"
+        ],
+        [
+          12,
+          40,
+          "three"
+        ],
+        [
+          13,
+          12,
+          "ten"
+        ],
+        [
+          14,
+          30,
+          "ten"
+        ],
+        [
+          15,
+          40,
+          "ten"
+        ],
+        [
+          16,
+          10,
+          "all"
+        ],
+        [
+          17,
+          24,
+          "period"
+        ],
+        [
+          18,
+          40,
+          "period"
+        ],
+        [
+          19,
+          30,
+          "copies"
+        ],
+        [
+          20,
+          40,
+          "copies"
+        ],
+        [
+          21,
+          21,
+          "blocks"
+        ],
+        [
+          22,
+          37,
+          "blocks"
+        ],
+        [
+          23,
+          25,
+          "fib"
+        ],
+        [
+          24,
+          40,
+          "fib"
+        ],
+        [
+          25,
+          15,
+          "late"
+        ],
+        [
+          26,
+          33,
+          "late"
+        ],
+        [
+          27,
+          16,
+          "pal"
+        ],
+        [
+          28,
+          39,
+          "pal"
+        ],
+        [
+          29,
+          50,
+          "three"
+        ],
+        [
+          30,
+          50,
+          "ten"
+        ],
+        [
+          31,
+          45,
+          "two"
+        ],
+        [
+          32,
+          45,
+          "copies"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          "two"
+        ],
+        [
+          52,
+          20000,
+          "three"
+        ],
+        [
+          53,
+          20000,
+          "ten"
+        ],
+        [
+          54,
+          20000,
+          "copies"
+        ],
+        [
+          55,
+          20000,
+          "blocks"
+        ],
+        [
+          56,
+          20000,
+          "pal"
+        ],
+        [
+          57,
+          19999,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          20000,
+          "all"
+        ],
+        [
+          62,
+          20000,
+          "period"
+        ],
+        [
+          63,
+          20000,
+          "period"
+        ],
+        [
+          64,
+          20000,
+          "fib"
+        ],
+        [
+          65,
+          20000,
+          "copies"
+        ],
+        [
+          66,
+          20000,
+          "copies"
+        ],
+        [
+          67,
+          20000,
+          "late"
+        ],
+        [
+          68,
+          16385,
+          "period"
+        ],
+        [
+          69,
+          20000,
+          "ten"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write each piece so that renaming changes nothing: for every letter, note how far back the same letter stood inside the piece, or 0 if it did not.",
+    "Cut from start `i`, this code is the same as the distances on the whole tape, except at the first place of each letter after `i`, where it is 0. That is at most 10 places.",
+    "Sort the starts by their codes. To compare two, jump with LCP on the distance array between the special places. Then count like distinct substrings."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^3)",
+      "summary": "Rewrite every piece with its letters numbered in order of first appearance, and put it in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · 10 · log n)",
+      "space": "O(n log n)",
+      "summary": "Sort the starts by their previous-occurrence codes, comparing in at most 20 LCP jumps, then subtract the neighbour matches from the number of pieces."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "telegrams-same-after-letter-re-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The starts are sorted by their codes, and each adds the shapes its neighbour does not have.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "starts",
+          "p",
+          "shared",
+          "total"
+        ],
+        "steps": {
+          "add": {
+            "caption": "The start {s[starts[p]:]} shares {shared} shapes with the one before it, so the total is now {total}.",
+            "focus": {
+              "layer": "starts",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "starts",
+            "layer": "array",
+            "label": "starts, sorted by their codes",
+            "value": "starts"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "shared",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count distinct substrings when letters may be renamed one-to-one?",
+    "back": "Code each letter by the distance to its last copy inside the substring (0 if none). A suffix code differs from the global array only at the first place of each letter. Sort suffixes by jumping with LCP between those places; answer = total - sum of neighbour LCPs."
+  },
+  "related": [
+    "pair-sum-count-anti-hash",
+    "window-distinct-anti-hash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin messages ko koi codebook alag nahi kar sakta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s`.",
+      "output_format": "Ek integer print karo: groups ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 2·10^4`\n- `s` me sirf `a` se `j` tak ke letters hain",
+      "statement_rules": {
+        "output_when_empty": "Ek letter ke tape me ek group hai, to sabse chhota jawab 1 hai."
+      },
+      "hints": [
+        "Har tukde ko aise likho ki naam badalne se kuch na badle: har letter ke liye likho ki wahi letter tukde ke andar kitna peeche tha, ya 0 agar nahi tha.",
+        "Start `i` se ye code poore tape ki doori wale array jaisa hi hai, bas `i` ke baad har letter ki pehli jagah par 0 hai. Ye zyada se zyada 10 jagahein hain.",
+        "Starts ko unke codes se sort karo. Do ko compare karne ke liye special jagahon ke beech doori array par LCP se koodo. Phir distinct substrings ki tarah gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tukde ke letters ko pehli baar aane ke kram se number do, aur set me daalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Starts ko previous-occurrence codes se sort karo, zyada se zyada 20 LCP jumps me compare karke, phir tukdon ki ginti se padosi matches ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har length ka ek group hai. Length 2 par `ab` aur `ba` ek jaise dikhte hain. Length 3 par `aba` aur `bab` ek jaise dikhte hain."
+            },
+            {
+              "explanation": "Groups ye hain: akele letters, `ab` (do alag letters), `bb` (ek letter do baar) aur `abb`."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "telegrams-same-after-letter-re-run",
+          "alt": "Pehla sample. Starts codes se sort hote hain, aur har ek wo shapes jodta hai jo uske padosi me nahi.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Start {s[starts[p]:]} ke {shared} shapes pichhle wale se common hain, to total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Letters ke naam one-to-one badal sakte hon to distinct substrings kaise ginoge?",
+        "back": "Har letter ko substring ke andar uski pichhli copy ki doori se likho (nahi to 0). Suffix ka code global array se sirf har letter ki pehli jagah par alag hai. Un jagahon ke beech LCP se koodkar suffixes sort karo; jawab = total - padosi LCPs ka jod."
+      }
+    }
+  }
+}

@@ -1,0 +1,739 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "radio-clips-holding-enough-jingles",
+  "version": 1,
+  "title": "Clips the sponsor will pay for",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "strings",
+      "trie",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "shortest-match-per-end",
+      "binary-lifting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an FM station selling recorded clips to a sponsor, with our own numbers and tests; finding many words at once and then jumping greedily over disjoint matches are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. The second line has the string `show`. Each of the next `m` lines has one jingle.",
+  "output_format": "Print one integer: the number of clips the sponsor pays for.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ m ≤ 3·10^4`\n- all strings are lowercase `a`-`z`; the lengths of all jingles add up to at most `10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most n"
+    },
+    {
+      "name": "show",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "jingles",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "total length at most 100000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no clip holds k jingles, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-jump-one-by-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks the k jumps one at a time from every start, which is billions of steps when k is large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-jingle-at-each-end.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the longest jingle ending at a beat, which starts earlier and misses clips that only hold the short one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-beats-may-be-shared.py"
+      },
+      "expect": "WA",
+      "why": "Lets the next jingle start right after the previous one starts, so two jingles can share beats."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the clips into a 32-bit number, but there can be 5 billion of them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3 2\nabaab\nab\naa\nabaa\n",
+          "expected": "2\n",
+          "explanation": "The clips `abaa` (beats 1 to 4) and `abaab` (beats 1 to 5) hold `ab` and then `aa`. In `baab` the two jingles share a beat, so it does not count."
+        },
+        {
+          "input": "5 1 2\naaaaa\naa\n",
+          "expected": "3\n",
+          "explanation": "Two separate `aa` need 4 beats. There are 2 clips of length 4 and 1 of length 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\na\na\n",
+          "note": "one beat, one jingle that fits"
+        },
+        {
+          "input": "1 1 1\na\nb\n",
+          "note": "one beat, nothing fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 4\naaaa\na\n",
+          "note": "k as large as n"
+        },
+        {
+          "input": "3 1 1\naaa\naaaa\n",
+          "note": "a jingle longer than the recording"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2 1\nabcdef\nabcde\ncd\n",
+          "note": "the short jingle sits inside the long one"
+        },
+        {
+          "input": "6 2 1\nxxxabc\nxxabc\nc\n",
+          "note": "the short jingle is a suffix of the long one"
+        },
+        {
+          "input": "6 1 2\nababab\nabab\n",
+          "note": "matches overlap each other"
+        },
+        {
+          "input": "4 2 2\nabab\nab\nab\n",
+          "note": "the same jingle listed twice"
+        },
+        {
+          "input": "7 1 4\nabababa\naba\n",
+          "note": "too many jingles asked"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2 1\naaaaaa\nb\nab\n",
+          "note": "no clip at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          14,
+          2,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          5,
+          "one"
+        ],
+        [
+          7,
+          18,
+          3,
+          "one"
+        ],
+        [
+          8,
+          20,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          22,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          25,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          30,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          3,
+          "nest"
+        ],
+        [
+          13,
+          14,
+          3,
+          "nest"
+        ],
+        [
+          14,
+          18,
+          4,
+          "nest"
+        ],
+        [
+          15,
+          24,
+          4,
+          "nest"
+        ],
+        [
+          16,
+          12,
+          4,
+          "inside"
+        ],
+        [
+          17,
+          16,
+          5,
+          "inside"
+        ],
+        [
+          18,
+          22,
+          4,
+          "inside"
+        ],
+        [
+          19,
+          30,
+          6,
+          "inside"
+        ],
+        [
+          20,
+          8,
+          1,
+          "beats"
+        ],
+        [
+          21,
+          9,
+          2,
+          "beats"
+        ],
+        [
+          22,
+          12,
+          3,
+          "two"
+        ],
+        [
+          23,
+          15,
+          4,
+          "ladder"
+        ],
+        [
+          24,
+          6,
+          2,
+          "none"
+        ],
+        [
+          25,
+          30,
+          4,
+          "nest"
+        ],
+        [
+          26,
+          35,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          50,
+          "mix"
+        ],
+        [
+          32,
+          100000,
+          3000,
+          "mix"
+        ],
+        [
+          33,
+          100000,
+          20000,
+          "max"
+        ],
+        [
+          34,
+          100000,
+          2000,
+          "nest"
+        ],
+        [
+          35,
+          100000,
+          5000,
+          "inside"
+        ],
+        [
+          36,
+          100000,
+          30,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          1,
+          "beats"
+        ],
+        [
+          42,
+          100000,
+          2,
+          "beats"
+        ],
+        [
+          43,
+          100000,
+          1,
+          "two"
+        ],
+        [
+          44,
+          100000,
+          2,
+          "two"
+        ],
+        [
+          45,
+          100000,
+          440,
+          "ladder"
+        ],
+        [
+          46,
+          100000,
+          3,
+          "none"
+        ],
+        [
+          47,
+          100000,
+          1,
+          "other"
+        ],
+        [
+          48,
+          100000,
+          100,
+          "nest"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix where the clip starts. Which `k` jingles should you pick to finish as early as possible?",
+    "Always take the jingle that ends first. For each ending beat, only the shortest jingle ending there matters.",
+    "From start `l` the next start is one past that earliest end. You need `k` such jumps from every `l`: do not walk them one by one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · n · m)",
+      "space": "O(n)",
+      "summary": "For every start, extend the end one beat at a time and keep the largest number of separate jingles that fit so far."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L · 26 + n log n)",
+      "space": "O(L · 26 + n)",
+      "summary": "Find the shortest jingle ending at each beat, turn that into the earliest end for each start, and jump k times with doubling."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "radio-clips-holding-enough-jin-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The recording is read once, and each found jingle is noted at its starting beat.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "show",
+          "end",
+          "u",
+          "start",
+          "first",
+          "l",
+          "best",
+          "jump"
+        ],
+        "steps": {
+          "found": {
+            "caption": "Counting beats from 0, beat {end} ends a shortest jingle that starts at beat {start}.",
+            "focus": {
+              "layer": "first",
+              "at": "start"
+            }
+          },
+          "jump": {
+            "caption": "From start {l} the first jingle ends at beat {best}, so the next search starts at {jump[l]}.",
+            "focus": {
+              "layer": "jump",
+              "at": "l"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only the clips from beat 0 to beat 3 or 4 hold two separate jingles."
+        },
+        "view": [
+          {
+            "id": "first",
+            "layer": "array",
+            "label": "earliest end of a jingle starting at each beat (n means none)",
+            "value": "first"
+          },
+          {
+            "id": "jump",
+            "layer": "array",
+            "label": "where to search next after starting at each beat",
+            "value": "jump"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "end",
+              "start",
+              "l"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count substrings holding k non-overlapping word matches?",
+    "back": "Keep only the shortest match per end. From start l jump to (earliest end)+1. Do k jumps with doubling; add n - end."
+  },
+  "related": [
+    "office-title-longest-rank-ladder",
+    "village-name-one-smudged-letter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sponsor kin clips ke paise dega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Doosri line me string `show` hai. Agli `m` lines me ek-ek jingle hai.",
+      "output_format": "Ek integer print karo: kitni clips ke paise milenge.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 10^5`\n- `1 ≤ m ≤ 3·10^4`\n- saari strings lowercase `a`-`z` hain; saare jingles ki length ka jod zyada se zyada `10^5`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi clip me k jingles nahi aate, to 0 print karo."
+      },
+      "hints": [
+        "Clip ki shuruaat fix karo. Sabse jaldi khatam karne ke liye kaun se `k` jingles chunne chahiye?",
+        "Hamesha wo jingle lo jo sabse pehle khatam hota hai. Har ending beat ke liye sirf wahan khatam hone wala sabse chhota jingle matter karta hai.",
+        "Start `l` se agla start us sabse pehle end ke ek aage hai. Har `l` se aise `k` jumps chahiye: unhe ek-ek karke mat chalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start ke liye end ko ek-ek beat badhao aur ab tak fit hone wale alag jingles ki sabse badi ginti rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har beat par khatam hone wala sabse chhota jingle nikaalo, usse har start ka sabse pehla end banao, aur doubling se k baar jump karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Clips `abaa` (beats 1 se 4) aur `abaab` (beats 1 se 5) me `ab` aur phir `aa` hai. `baab` me dono jingles ek beat share karte hain, to wo nahi ginti."
+            },
+            {
+              "explanation": "Do alag `aa` ko 4 beats chahiye. Length 4 ki 2 clips hain aur length 5 ki 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "radio-clips-holding-enough-jin-run",
+          "alt": "Pehla sample. Recording ek baar padhi jaati hai, aur har mila jingle uski shuruaati beat par likha jaata hai.",
+          "data": {
+            "steps": {
+              "found": {
+                "caption": "Beats 0 se ginte hue, beat {end} par ek sabse chhota jingle khatam hota hai jo beat {start} se shuru hua."
+              },
+              "jump": {
+                "caption": "Start {l} se pehla jingle beat {best} par khatam hota hai, to agli talaash {jump[l]} se hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf beat 0 se beat 3 ya 4 tak ki clips me do alag jingles hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jin substrings me k non-overlapping word matches hon, unhe kaise ginoge?",
+        "back": "Har end par sirf sabse chhota match rakho. Start l se (sabse pehle end)+1 par jump. Doubling se k jumps; n - end jodo."
+      }
+    }
+  }
+}

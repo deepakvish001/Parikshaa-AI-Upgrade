@@ -1,0 +1,744 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "morse-pieces-within-airtime-limits",
+  "version": 1,
+  "title": "Practice pieces from the morse tape",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-array",
+      "two-pointers"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-array",
+      "distinct-substrings",
+      "length-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a morse practice tape with our own numbers and tests; counting distinct substrings is classic, here only those whose weighted length falls in a window.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the tape `s`. The second line has two integers `lo` and `hi`.",
+  "output_format": "Print one integer: the number of different pieces.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ lo ≤ hi ≤ 3·10^5`\n- `s` has only `.` and `-`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "only . and -"
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 1,
+      "max": 300000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 1,
+      "max": 300000,
+      "note": "at least lo"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the airtime of every piece is outside the range, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-subtract-from-window.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the LCP away from the number of good lengths, although the repeated lengths may lie below the good range."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in a 32-bit integer, which overflows on a long tape."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ten-rounds-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops doubling after blocks of length 64, so long equal suffixes stay in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-mix-same-piece.py"
+      },
+      "expect": "WA",
+      "why": "Treats two pieces with the same number of dots and dashes as the same piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-every-piece.py"
+      },
+      "expect": "TLE",
+      "why": "Cuts and stores every piece, about 5 billion pieces on a long tape."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "-.-.\n1 4\n",
+          "expected": "4\n",
+          "explanation": "The good pieces are `.` (1), `-` (3), `-.` (4) and `.-` (4). The piece `-` can be cut twice but counts once. Longer pieces take 5 units or more."
+        },
+        {
+          "input": ".-\n3 4\n",
+          "expected": "2\n",
+          "explanation": "The piece `-` takes 3 units and `.-` takes 4. The piece `.` takes only 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".\n1 1\n",
+          "note": "one dot, in range"
+        },
+        {
+          "input": "-\n1 2\n",
+          "note": "one dash, range too low"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "-\n3 3\n",
+          "note": "one dash exactly at the range"
+        },
+        {
+          "input": ".-.\n5 5\n",
+          "note": "whole tape exactly at the top"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".-.-\n100 200\n",
+          "note": "nothing reaches lo"
+        },
+        {
+          "input": "......\n3 3\n",
+          "note": "all dots, one exact airtime"
+        },
+        {
+          "input": "...-...-\n4 8\n",
+          "note": "repeats below the range only"
+        },
+        {
+          "input": "-..-.\n1 300000\n",
+          "note": "every piece is good"
+        },
+        {
+          "input": ".-.-.-.-\n5 9\n",
+          "note": "alternating tape"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": ".--...----\n1 300000\n",
+          "note": "every piece different and good"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random",
+          "all"
+        ],
+        [
+          2,
+          2,
+          "random",
+          "rand"
+        ],
+        [
+          3,
+          3,
+          "same",
+          "all"
+        ],
+        [
+          4,
+          5,
+          "same",
+          "rand"
+        ],
+        [
+          5,
+          6,
+          "period",
+          "rand"
+        ],
+        [
+          6,
+          7,
+          "period",
+          "high"
+        ],
+        [
+          7,
+          8,
+          "rare",
+          "rand"
+        ],
+        [
+          8,
+          9,
+          "rare",
+          "low"
+        ],
+        [
+          9,
+          10,
+          "fib",
+          "rand"
+        ],
+        [
+          10,
+          10,
+          "fib",
+          "high"
+        ],
+        [
+          11,
+          12,
+          "thue",
+          "rand"
+        ],
+        [
+          12,
+          12,
+          "thue",
+          "one"
+        ],
+        [
+          13,
+          12,
+          "double",
+          "rand"
+        ],
+        [
+          14,
+          12,
+          "double",
+          "high"
+        ],
+        [
+          15,
+          14,
+          "mirror",
+          "rand"
+        ],
+        [
+          16,
+          14,
+          "mirror",
+          "one"
+        ],
+        [
+          17,
+          15,
+          "random",
+          "low"
+        ],
+        [
+          18,
+          16,
+          "random",
+          "high"
+        ],
+        [
+          19,
+          18,
+          "random",
+          "one"
+        ],
+        [
+          20,
+          20,
+          "random",
+          "rand"
+        ],
+        [
+          21,
+          20,
+          "same",
+          "one"
+        ],
+        [
+          22,
+          21,
+          "period",
+          "one"
+        ],
+        [
+          23,
+          24,
+          "random",
+          "none"
+        ],
+        [
+          24,
+          24,
+          "random",
+          "rand"
+        ],
+        [
+          25,
+          27,
+          "fib",
+          "low"
+        ],
+        [
+          26,
+          30,
+          "random",
+          "high"
+        ],
+        [
+          27,
+          30,
+          "double",
+          "one"
+        ],
+        [
+          28,
+          36,
+          "period",
+          "low"
+        ],
+        [
+          29,
+          40,
+          "random",
+          "rand"
+        ],
+        [
+          30,
+          40,
+          "rare",
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "random",
+          "all"
+        ],
+        [
+          42,
+          100000,
+          "random",
+          "rand"
+        ],
+        [
+          43,
+          100000,
+          "random",
+          "high"
+        ],
+        [
+          44,
+          100000,
+          "random",
+          "low"
+        ],
+        [
+          45,
+          99999,
+          "thue",
+          "rand"
+        ],
+        [
+          46,
+          100000,
+          "double",
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "same",
+          "all"
+        ],
+        [
+          52,
+          100000,
+          "same",
+          "high"
+        ],
+        [
+          53,
+          100000,
+          "period",
+          "all"
+        ],
+        [
+          54,
+          100000,
+          "fib",
+          "all"
+        ],
+        [
+          55,
+          100000,
+          "double",
+          "high"
+        ],
+        [
+          56,
+          100000,
+          "rare",
+          "all"
+        ],
+        [
+          57,
+          100000,
+          "mirror",
+          "rand"
+        ],
+        [
+          58,
+          100000,
+          "same",
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed start, which piece lengths have a good airtime? They are not scattered.",
+    "Each start allows one range of lengths. The hard part is to count a repeated piece only once, so put the starts in the order of the text that follows them.",
+    "In sorted suffix order, a suffix brings new pieces only for lengths larger than its common prefix with the previous suffix. Cut its allowed range by that value."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) pieces, each copied",
+      "space": "O(n^2)",
+      "summary": "Cut every piece, keep those with a good airtime in a set, and print the size of the set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Build the suffix array and LCP array. Two pointers give each start its range of lengths, and the LCP cuts off the lengths already counted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "morse-pieces-within-airtime-li-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The four suffixes are taken in sorted order and each adds only its new pieces with a good airtime, for a total of 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "sa",
+          "lcp",
+          "p",
+          "start",
+          "low",
+          "last",
+          "total"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Suffix from index {start}: lengths above {low} and up to {last[start]} are new, so the total is now {total}.",
+            "focus": {
+              "layer": "lcp",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every good piece was counted once."
+        },
+        "view": [
+          {
+            "id": "lcp",
+            "layer": "array",
+            "label": "common prefix with the previous suffix in sorted order",
+            "value": "lcp"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "start",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count different substrings whose length must lie in a range that depends on the start?",
+    "back": "Sort suffixes and take LCP. The suffix at position p brings only lengths above lcp[p]. Count the lengths in (max(first - 1, lcp[p]), last] for each."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "window-distinct-anti-hash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Morse tape se practice ke tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me tape `s` hai. Doosri line me do integers `lo` aur `hi` hain.",
+      "output_format": "Ek integer print karo: alag tukdon ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ lo ≤ hi ≤ 3·10^5`\n- `s` me sirf `.` aur `-` hain",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi tukde ka airtime range me nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "Ek fixed start ke liye kaunsi lengths ka airtime sahi hai? Wo bikhri hui nahi hoti.",
+        "Har start ek range of lengths deta hai. Mushkil baat repeated tukde ko ek baar ginna hai, to starts ko unke aage ke text ke order me lagao.",
+        "Sorted suffix order me ek suffix naye tukde sirf un lengths par laata hai jo pichhle suffix ke saath common prefix se badi hain. Uski allowed range ko is value se kaato."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tukda kaato, sahi airtime wale set me rakho, aur set ka size print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix array aur LCP array banao. Two pointers har start ki length range dete hain, aur LCP pehle gini hui lengths kaat deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sahi tukde `.` (1), `-` (3), `-.` (4) aur `.-` (4) hain. Tukda `-` do jagah se kat sakta hai par ek baar gina jaata hai. Lambe tukde 5 ya zyada units lete hain."
+            },
+            {
+              "explanation": "Tukda `-` 3 units leta hai aur `.-` 4 units. Tukda `.` sirf 1 leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "morse-pieces-within-airtime-li-run",
+          "alt": "Pehla sample. Chaaron suffix sorted order me liye jaate hain aur har ek sirf sahi airtime wale naye tukde jodta hai, total 4 banta hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Index {start} wala suffix: {low} se badi aur {last[start]} tak ki lengths nayi hain, ab total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sahi tukda ek baar gina gaya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Alag substrings kaise ginoge jinki length ek aisi range me ho jo start par depend karti hai?",
+        "back": "Suffixes sort karke LCP lo. Position p wala suffix sirf lcp[p] se badi lengths laata hai. Har ek ke liye (max(first - 1, lcp[p]), last] ki lengths gino."
+      }
+    }
+  }
+}

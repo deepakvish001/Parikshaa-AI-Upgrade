@@ -1,0 +1,673 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "telegram-phrases-wrapped-inside-next",
+  "version": 1,
+  "title": "The costliest festival bundle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "strings",
+      "trie",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "dp-on-trie",
+      "failure-links"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of ready-made telegram messages sold in bundles, with our own numbers and tests; a longest chain of words under containment is a classic idea, changed here to strict containment with fees.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `m`. Each of the next `m` lines has a greeting and its fee.",
+  "output_format": "Print one integer: the largest total fee.",
+  "constraints": "- `1 ≤ m ≤ 4·10^4`\n- the greetings are different, lowercase `a`-`z`, and their lengths add up to at most `2·10^5`\n- `1 ≤ fee[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "words",
+      "type": "string",
+      "min": 1,
+      "max": 200000,
+      "note": "total length at most 200000"
+    },
+    {
+      "name": "fee",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one greeting, so the answer is never below the largest fee."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every greeting with every shorter one, about 800 million substring checks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-suffix-counts-as-wrapped.py"
+      },
+      "expect": "WA",
+      "why": "Lets the smaller greeting end at the last letter of the bigger one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-suffix-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes the value of the longest suffix greeting only; a shorter one inside it is not wrapped in it and may be worth more."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total of a bundle in 32 bits, but a few large fees pass that."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\na 5\nbab 2\nxbabx 4\nba 10\n",
+          "expected": "14\n",
+          "explanation": "`ba` is wrapped in `xbabx`, which gives 10 + 4 = 14. `ba` is not wrapped in `bab`, because it starts at the first letter."
+        },
+        {
+          "input": "3\naa 3\naaa 4\naaaa 100\n",
+          "expected": "103\n",
+          "explanation": "`aa` is wrapped in `aaaa` but not in `aaa`. `aaa` is wrapped in neither. The best bundle is `aa`, `aaaa`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na 7\n",
+          "note": "one greeting of one letter"
+        },
+        {
+          "input": "2\na 7\nb 9\n",
+          "note": "two letters that cannot wrap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na 4\nbac 6\n",
+          "note": "three letters around one"
+        },
+        {
+          "input": "3\na 1000000000\naaa 1000000000\naaaaa 1000000000\n",
+          "note": "the largest fees, three levels deep"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nab 5\nabc 6\nabcd 7\n",
+          "note": "only a prefix, never wrapped"
+        },
+        {
+          "input": "3\ncd 5\nbcd 6\nabcd 7\n",
+          "note": "only a suffix, never wrapped"
+        },
+        {
+          "input": "4\na 100\nba 1\nxbay 5\nxxbayy 1\n",
+          "note": "the longest suffix word is not the richest"
+        },
+        {
+          "input": "3\nbc 8\nabcd 2\nzabcdz 3\n",
+          "note": "wrapped only through a failure link"
+        },
+        {
+          "input": "3\nab 9\nabxaby 1\nq 3\n",
+          "note": "appears at the start and also in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na 1\nbab 1\ncbabc 1\nzz 1000000000\n",
+          "note": "the best is a single greeting"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "mix"
+        ],
+        [
+          9,
+          25,
+          "mix"
+        ],
+        [
+          10,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          "grow"
+        ],
+        [
+          13,
+          8,
+          "grow"
+        ],
+        [
+          14,
+          10,
+          "grow"
+        ],
+        [
+          15,
+          14,
+          "grow"
+        ],
+        [
+          16,
+          18,
+          "grow"
+        ],
+        [
+          17,
+          25,
+          "grow"
+        ],
+        [
+          18,
+          8,
+          "rich"
+        ],
+        [
+          19,
+          12,
+          "rich"
+        ],
+        [
+          20,
+          20,
+          "rich"
+        ],
+        [
+          21,
+          5,
+          "nest"
+        ],
+        [
+          22,
+          8,
+          "nestmix"
+        ],
+        [
+          23,
+          6,
+          "all"
+        ],
+        [
+          24,
+          30,
+          "short"
+        ],
+        [
+          25,
+          40,
+          "mix"
+        ],
+        [
+          26,
+          50,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "short"
+        ],
+        [
+          32,
+          20000,
+          "long"
+        ],
+        [
+          33,
+          3000,
+          "rich"
+        ],
+        [
+          34,
+          1000,
+          "long"
+        ],
+        [
+          35,
+          20000,
+          "grow"
+        ],
+        [
+          36,
+          40000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "short"
+        ],
+        [
+          42,
+          40000,
+          "short"
+        ],
+        [
+          43,
+          446,
+          "nest"
+        ],
+        [
+          44,
+          600,
+          "nestmix"
+        ],
+        [
+          45,
+          600,
+          "all"
+        ],
+        [
+          46,
+          1,
+          "one"
+        ],
+        [
+          47,
+          40000,
+          "short"
+        ],
+        [
+          48,
+          20000,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A greeting wrapped in `B` ends before the last letter of `B`, and does not start at its first letter.",
+    "Look at every prefix of `B` that is not all of `B`. The wrapped greetings that end there are its suffixes, but not the prefix itself. Failure links list them.",
+    "In breadth-first order on the trie keep two values per node: the best bundle among its suffix greetings, and the best found so far strictly inside the prefix."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m² · len)",
+      "space": "O(L)",
+      "summary": "Take the greetings from short to long and check every earlier one against the inside of the current one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L · 26), L is the total length",
+      "space": "O(L · 26)",
+      "summary": "In breadth-first order on the trie, take for each greeting the best value found strictly inside it, using the failure links of its proper prefixes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "telegram-phrases-wrapped-insid-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The trie nodes are visited level by level. Each node collects the best value wrapped inside it from its parent and its failure link.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "price",
+          "fail",
+          "inside",
+          "ending",
+          "u",
+          "total"
+        ],
+        "steps": {
+          "node": {
+            "caption": "Node {u}: its greeting, if any, gets fee plus the best inside its parent, total {total}.",
+            "focus": {
+              "layer": "inside",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the bundle ba, then xbabx."
+        },
+        "view": [
+          {
+            "id": "inside",
+            "layer": "array",
+            "label": "best bundle strictly inside each trie node's prefix",
+            "value": "inside"
+          },
+          {
+            "id": "ending",
+            "layer": "array",
+            "label": "best bundle among the greetings that are suffixes of each node",
+            "value": "ending"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "When is word A strictly inside word B, with letters on both sides? How do you find the best chain?",
+    "back": "A is a proper suffix of a proper prefix of B. In BFS order: inside[u] = max(inside[parent], ending[fail])."
+  },
+  "related": [
+    "office-title-longest-rank-ladder",
+    "bus-crews-driver-two-conductors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse mehenga festival bundle",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `m` hai. Agli `m` lines me ek greeting aur uski fee hai.",
+      "output_format": "Ek integer print karo: sabse badi total fee.",
+      "constraints": "- `1 ≤ m ≤ 4·10^4`\n- greetings alag-alag hain, lowercase `a`-`z`, aur unki length ka jod zyada se zyada `2·10^5`\n- `1 ≤ fee[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek greeting hamesha hai, to jawab sabse badi fee se kam nahi hota."
+      },
+      "hints": [
+        "`B` me lipti greeting `B` ke aakhri letter se pehle khatam hoti hai, aur uske pehle letter se shuru nahi hoti.",
+        "`B` ke har prefix ko dekho jo poora `B` nahi hai. Wahan khatam hone wali lipti greetings us prefix ke suffixes hain, par poora prefix nahi. Failure links unki list dete hain.",
+        "Trie par breadth-first kram me har node par do values rakho: uske suffix greetings me sabse accha bundle, aur prefix ke andar ab tak mila sabse accha."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Greetings ko chhoti se badi lo aur har pehle wali ko maujooda greeting ke andar wale hisse me check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Trie par breadth-first kram me chalo aur har greeting ke liye uske andar mili sabse badi value lo, uske proper prefixes ke failure links se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ba`, `xbabx` me lipta hai, jisse 10 + 4 = 14 milta hai. `ba`, `bab` me lipta nahi hai, kyunki wo pehle letter se shuru hota hai."
+            },
+            {
+              "explanation": "`aa`, `aaaa` me lipta hai par `aaa` me nahi. `aaa` kisi me nahi lipta. Sabse accha bundle `aa`, `aaaa` hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "telegram-phrases-wrapped-insid-run",
+          "alt": "Pehla sample. Trie nodes level dar level dekhe jaate hain. Har node apne parent aur failure link se andar lipti sabse badi value leta hai.",
+          "data": {
+            "steps": {
+              "node": {
+                "caption": "Node {u}: iski greeting ho to fee plus parent ke andar ka best milta hai, total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: bundle ba, phir xbabx."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Word A, word B ke strictly andar (dono taraf letter) kab hai? Best chain kaise nikaaloge?",
+        "back": "A, B ke kisi proper prefix ka proper suffix hai. BFS kram me: inside[u] = max(inside[parent], ending[fail])."
+      }
+    }
+  }
+}
