@@ -1,0 +1,383 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-parcel-train-loading-sheet",
+  "version": 1,
+  "title": "The loading sheet that grows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "pandas-merge",
+      "many-to-many"
+    ],
+    "patterns": [
+      "many-to-many-join",
+      "groupby-after-merge"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway parcel story and tests; the classic idea of a many-to-many join that multiplies rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `p r`. Then come `p` lines `parcel city weight` and `r` lines `train city`.",
+  "output_format": "For every case print the number of rows `k`, then `k` lines `city parcels trains lines weight`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ p ≤ 2000`, `1 ≤ r ≤ 2000`\n- The sum of `p` over all cases, and also of `r`, is at most `10000`\n- `1 ≤ weight ≤ 1000`, `1 ≤ parcel ≤ 1000000`, `1 ≤ train ≤ 1000000`\n- A city is a word of small letters, at most `10` long",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "city",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no city has both a parcel and a train, print only `0` for that case.",
+    "ties": "Equal `lines` are ordered by city name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-weight-after-merge.py"
+      },
+      "expect": "WA",
+      "why": "Adds the weight on the joined sheet, so every parcel is counted once for each train."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-stops.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the repeated train rows, so one stop is counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-cities-without-train.py"
+      },
+      "expect": "WA",
+      "why": "Uses a left join, so cities where no train stops appear with zero trains."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4\n11 kota 5\n12 kota 7\n13 puri 4\n901 kota\n902 kota\n901 kota\n903 agra\n",
+          "expected": "1\nkota 2 2 4 12\n",
+          "explanation": "Kota has 2 parcels and 2 different trains (901 is typed twice), so 4 lines, and the weight is 5 + 7. Puri has no train, Agra has no parcel."
+        },
+        {
+          "input": "2\n2 2\n1 surat 10\n2 gaya 20\n5 surat\n5 gaya\n1 1\n7 rewa 9\n4 puri\n",
+          "expected": "2\ngaya 1 1 1 20\nsurat 1 1 1 10\n0\n",
+          "explanation": "In the first case both cities have 1 line, so they come in alphabetical order. In the second case no city has both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1 kota 1\n1 kota\n",
+          "note": "one parcel, one train, same city"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n1000000 salem 1000\n999999 salem 1000\n1000000 salem\n",
+          "note": "largest weight and ids"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2\n1 agra 3\n2 bhuj 4\n1 kota\n2 puri\n1 1\n5 ab 5\n5 abc\n",
+          "note": "no common city at all"
+        },
+        {
+          "input": "1\n3 4\n1 puri 2\n2 puri 3\n3 puri 4\n8 puri\n8 puri\n8 puri\n8 puri\n",
+          "note": "the same train row many times"
+        },
+        {
+          "input": "1\n3 3\n1 agra 5\n2 bhuj 6\n3 kota 7\n77 agra\n77 bhuj\n77 kota\n",
+          "note": "one train stops at many cities"
+        },
+        {
+          "input": "1\n5 5\n1 surat 1\n2 surat 2\n3 agra 3\n4 kota 4\n5 kota 5\n1 surat\n2 agra\n3 agra\n4 kota\n4 kota\n",
+          "note": "equal lines from different shapes, order by name"
+        },
+        {
+          "input": "1\n4 3\n1 gaya 50\n2 gaya 50\n3 gaya 50\n4 rewa 50\n1 gaya\n2 gaya\n3 rewa\n",
+          "note": "equal weights and trains do not merge parcels"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          6,
+          8,
+          "repeat"
+        ],
+        [
+          3,
+          5,
+          8,
+          4,
+          "apart"
+        ],
+        [
+          4,
+          5,
+          7,
+          7,
+          "one"
+        ],
+        [
+          5,
+          5,
+          8,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          2000,
+          2000,
+          "many"
+        ],
+        [
+          12,
+          100,
+          100,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          2000,
+          2000,
+          "one"
+        ],
+        [
+          22,
+          50,
+          200,
+          200,
+          "repeat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Joining on `city` gives exactly the loading sheet. Think about what happens to one parcel's weight in it.",
+    "Remove repeated train rows first. Count lines on the joined table, but take weight from a table where each parcel is still one row.",
+    "Group `parcels` by city for count and weight, group the distinct train rows by city for the number of trains, join the two results; `lines` is the product."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(c * (p + r))",
+      "space": "O(p + r)",
+      "summary": "For every city walk through all parcels and all trains again, collecting the different trains in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O((p + r) log(p + r))",
+      "space": "O(p + r)",
+      "summary": "Make each table one row per city, then join them one to one; the line count is the product of the two counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can a merge have more rows than either table, and what goes wrong then?",
+    "back": "With a repeated key on both sides every left row pairs with every matching right row. Sums over the result count values many times."
+  },
+  "related": [
+    "pd-undelivered-registered-letters",
+    "pd-two-counter-station-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badhti hui loading sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `p r` se shuru hota hai. Phir `p` lines `parcel city weight` aur `r` lines `train city` aati hain.",
+      "output_format": "Har case ke liye pehle rows ki ginti `k` print hoti hai, phir `k` lines `city parcels trains lines weight`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ p ≤ 2000`, `1 ≤ r ≤ 2000`\n- Saare cases mein `p` ka total, aur `r` ka bhi, zyada se zyada `10000`\n- `1 ≤ weight ≤ 1000`, `1 ≤ parcel ≤ 1000000`, `1 ≤ train ≤ 1000000`\n- City small letters ka ek word hai, zyada se zyada `10` letters ka",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi city mein parcel aur train dono nahi hain, us case ke liye sirf `0` print hota hai.",
+        "ties": "Barabar `lines` city ke naam ke order mein aati hain."
+      },
+      "hints": [
+        "`city` par join karne se wahi loading sheet banti hai. Socho ki usme ek parcel ke weight ka kya hota hai.",
+        "Pehle dobara wali train rows hatao. Lines joined table par gino, par weight us table se lo jahan har parcel ek hi row hai.",
+        "Count aur weight ke liye `parcels` ko city se group karo, trains ki ginti ke liye alag train rows ko, phir dono results join karo; `lines` unka product hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har city ke liye saare parcels aur trains dobara dekho aur alag trains ko ek set mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono tables ko har city ki ek row banao, phir one to one join karo; lines dono counts ka product hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kota ke 2 parcels aur 2 alag trains hain (901 do baar likha hai), to 4 lines, aur weight 5 + 7. Puri ki koi train nahi, Agra ka koi parcel nahi."
+            },
+            {
+              "explanation": "Pehle case mein dono cities ki 1 line hai, isliye alphabetical order. Doosre case mein kisi city mein dono nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Merge mein dono tables se zyada rows kyun aa sakti hain, aur phir kya bigadta hai?",
+        "back": "Key dono taraf repeat ho to har left row har matching right row se judti hai. Result par sum values ko kai baar ginta hai."
+      }
+    }
+  }
+}
