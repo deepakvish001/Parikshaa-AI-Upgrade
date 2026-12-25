@@ -3,15 +3,15 @@
 **Start tile ke aas paas wala juda hua same colour ka patch hi repaint karo.**
 
 ```text
-Input     Output
-3 4       5 5 2 2
-1 1 2 2   2 5 5 2
-2 1 1 2   2 2 2 1
-2 2 2 1
-0 0 5
+Input   Output
+3 3     2 5 2
+2 1 2   5 5 5
+1 1 1   2 5 2
+2 1 2
+1 1 5
 ```
 
-Start tile ka colour 1 hai. Us se side steps lekar colour 1 ki teen aur tiles tak pahunchte hain, to ye chaaron 5 ban jaati hain. Doosra 1 sirf kone se juda hai, to wo 1 hi rehta hai.
+Beech wali start tile ka colour 1 hai. Uske chaar side padosiyon ka colour bhi 1 hai, to ye paanch 5 ban jaati hain. Chaaron kone colour 2 ke hain aur waise hi rehte hain.
 
 ## Samasya samjho
 
