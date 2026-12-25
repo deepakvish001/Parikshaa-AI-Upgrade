@@ -1,0 +1,549 @@
+=== meta
+n: 7
+slug: classic-shortest-register-part-with-code
+title: The shortest part of the register that hides the code
+title_hg: Register ka sabse chhota hissa jisme code chhupa hai
+level: L3
+rating: 1900
+topics: two-pointers, strings, dynamic-programming
+patterns: minimum-window-subsequence, forward-then-backward
+fn: smallestPart
+related: classic-telegram-strip-longest-place-name, classic-shelf-cut-to-keep-order
+origin: Our own story of a library register, with our own strings and tests; the shortest substring that contains a word as a subsequence is a classic idea.
+=== statement.en
+The old issue register of a village library was typed into one long string `text`. The librarian remembers a short code `word`. A part of the register **hides** the code if the letters of `word` appear in that part **in the same order**, with any other letters allowed between them.
+
+A part is a piece of `text` whose letters stand next to each other (a substring).
+
+**Find the shortest part of `text` that hides `word`.** If several parts have the shortest length, take the one that starts furthest to the left. If no part hides the code, the answer is `-`.
+
+Write the function `smallestPart(text, word)` (in Python and C: `smallest_part`) that returns the part itself.
+=== statement.hg
+Gaon ki library ka purana issue register ek lambi string `text` me type kiya gaya hai. Librarian ko ek chhota code `word` yaad hai. Register ka koi hissa code ko **chhupata** hai agar `word` ke letters us hisse me **usi kram me** aate hain, aur beech me koi bhi doosre letters ho sakte hain.
+
+Hissa `text` ka aisa tukda hai jiske letters saath saath khade hain (ek substring).
+
+**`text` ka sabse chhota hissa batao jo `word` ko chhupata hai.** Agar kai hisson ki sabse chhoti length barabar hai, to wo lo jo sabse baayein se shuru hota hai. Agar koi hissa code nahi chhupata, to jawab `-` hai.
+
+Function `smallestPart(text, word)` likho (Python aur C me: `smallest_part`) jo wo hissa hi lautaye.
+=== input.en
+The first line has the string `text`. The second line has the string `word`. Both have only small English letters.
+=== input.hg
+Pehli line me string `text` hai. Doosri line me string `word` hai. Dono me sirf chhote English letters hain.
+=== output.en
+Print the shortest part, or `-` if there is none.
+=== output.hg
+Sabse chhota hissa print karo, ya `-` agar koi nahi hai.
+=== constraints
+- `1 ≤ length of text ≤ 2 · 10^4`
+- `1 ≤ length of word ≤ 100`
+- only letters `a` to `z`
+=== vars
+text string 1 2e4
+word string 1 100
+=== rules.en
+output_when_empty: If no part of the text hides the word, print -.
+ties: Among the shortest parts, print the one that starts furthest to the left.
+=== rules.hg
+output_when_empty: Agar text ka koi hissa word nahi chhupata, to - print karo.
+ties: Sabse chhote hisson me jo sabse baayein se shuru hota hai wo print karo.
+=== hints.en
+- Reading left to right, you can find the first place where the whole word has appeared. Is the part from the first matched letter the shortest one ending there?
+- From that end, walk backwards and match the word from its last letter. This gives the latest possible start for this end.
+- After you note this part, begin the next forward scan just after its start, not after its end.
+=== hints.hg
+- Baayein se padhte hue tum pehli jagah dhundh sakte ho jahan poora word aa chuka hai. Kya pehle matched letter se bana hissa us end wala sabse chhota hissa hai?
+- Us end se peeche chalo aur word ko uske aakhri letter se milao. Isse us end ke liye sabse der wali shuruaat milti hai.
+- Ye hissa note karke agla forward scan uski shuruaat ke theek baad se shuru karo, end ke baad se nahi.
+=== brute
+time: O(n^3)
+space: O(n)
+en: Try every length from the length of the word upwards, and every start, and test the piece. The first piece that works is the answer.
+hg: Word ki length se upar har length aur har shuruaat try karo, aur tukda check karo. Pehla kaam karne wala tukda jawab hai.
+code:
+def hides(piece, word):
+    letters = iter(piece)
+    return all(ch in letters for ch in word)
+
+
+def main():
+    data = sys.stdin.read().split()
+    text, word = data[0], data[1]
+    for size in range(len(word), len(text) + 1):
+        for start in range(len(text) - size + 1):
+            piece = text[start:start + size]
+            if hides(piece, word):
+                print(piece)
+                return
+    print("-")
+
+
+main()
+=== optimal
+time: O(n · m), m is the length of word
+space: O(1) besides the strings
+en: Scan forward until the whole word is matched, then scan back from that end to get the latest start. Record the part and restart just after that start. An interviewer may next ask for the dynamic programming table of the latest start for each prefix of the word.
+hg: Poora word match hone tak aage scan karo, phir us end se peeche scan karke sabse der wali shuruaat lo. Hissa note karo aur us shuruaat ke theek baad se dobara shuru karo. Interviewer aage word ke har prefix ke liye sabse der wali shuruaat ki DP table pooch sakta hai.
+=== py
+def smallest_part(text, word):
+    #> # TODO: your code here ~ return "-"
+    n, m = len(text), len(word)
+    start, size = -1, n + 1
+    i = 0
+    while i < n:
+        j = 0
+        while i < n:
+            if text[i] == word[j]:
+                j += 1
+                if j == m:
+                    break
+            i += 1
+        if j < m:
+            break
+        end = i  # viz: found
+        j = m - 1
+        while True:
+            if text[i] == word[j]:
+                j -= 1
+                if j < 0:
+                    break
+            i -= 1
+        if end - i + 1 < size:  # viz: tight
+            start, size = i, end - i + 1
+        i += 1
+    return text[start:start + size] if start >= 0 else "-"
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    print(smallest_part(data[0], data[1]))
+    #<
+
+
+main()
+=== cpp
+string smallestPart(const string& text, const string& word) {
+    //> // TODO: your code here ~ return "-";
+    int n = text.size(), m = word.size();
+    int start = -1, len = n + 1;
+    int i = 0;
+    while (i < n) {
+        int j = 0;
+        while (i < n) {
+            if (text[i] == word[j]) {
+                if (++j == m) break;
+            }
+            i++;
+        }
+        if (j < m) break;
+        int end = i;  // viz: found
+        j = m - 1;
+        while (true) {
+            if (text[i] == word[j]) {
+                if (--j < 0) break;
+            }
+            i--;
+        }
+        if (end - i + 1 < len) {  // viz: tight
+            start = i;
+            len = end - i + 1;
+        }
+        i++;
+    }
+    return start < 0 ? "-" : text.substr(start, len);
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string text, word;
+    cin >> text >> word;
+    cout << smallestPart(text, word) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static String smallestPart(String text, String word) {
+        //> // TODO: your code here ~ return "-";
+        int n = text.length(), m = word.length();
+        int start = -1, len = n + 1;
+        int i = 0;
+        while (i < n) {
+            int j = 0;
+            while (i < n) {
+                if (text.charAt(i) == word.charAt(j)) {
+                    if (++j == m) break;
+                }
+                i++;
+            }
+            if (j < m) break;
+            int end = i;  // viz: found
+            j = m - 1;
+            while (true) {
+                if (text.charAt(i) == word.charAt(j)) {
+                    if (--j < 0) break;
+                }
+                i--;
+            }
+            if (end - i + 1 < len) {  // viz: tight
+                start = i;
+                len = end - i + 1;
+            }
+            i++;
+        }
+        return start < 0 ? "-" : text.substring(start, start + len);
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        String text = in.next();
+        String word = in.next();
+        System.out.println(smallestPart(text, word));
+        //<
+    }
+}
+=== c
+/* Writes the shortest part (or "-") into out, which has room for the whole text. */
+void smallest_part(const char* text, const char* word, char* out) {
+    //> /* TODO: your code here */ ~ strcpy(out, "-");
+    int n = (int)strlen(text), m = (int)strlen(word);
+    int start = -1, len = n + 1;
+    int i = 0;
+    while (i < n) {
+        int j = 0;
+        while (i < n) {
+            if (text[i] == word[j]) {
+                if (++j == m) break;
+            }
+            i++;
+        }
+        if (j < m) break;
+        int end = i;
+        j = m - 1;
+        while (1) {
+            if (text[i] == word[j]) {
+                if (--j < 0) break;
+            }
+            i--;
+        }
+        if (end - i + 1 < len) {
+            start = i;
+            len = end - i + 1;
+        }
+        i++;
+    }
+    if (start < 0) {
+        strcpy(out, "-");
+    } else {
+        memcpy(out, text + start, len);
+        out[len] = '\0';
+    }
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    static char text[20005], word[105], out[20005];
+    if (scanf("%20000s %100s", text, word) != 2) return 0;
+    smallest_part(text, word, out);
+    printf("%s\n", out);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+function smallestPart(text, word) {
+  //> // TODO: your code here ~ return "-";
+  const n = text.length, m = word.length;
+  let start = -1, len = n + 1;
+  let i = 0;
+  while (i < n) {
+    let j = 0;
+    while (i < n) {
+      if (text[i] === word[j]) {
+        if (++j === m) break;
+      }
+      i++;
+    }
+    if (j < m) break;
+    const end = i;
+    j = m - 1;
+    while (true) {
+      if (text[i] === word[j]) {
+        if (--j < 0) break;
+      }
+      i--;
+    }
+    if (end - i + 1 < len) {
+      start = i;
+      len = end - i + 1;
+    }
+    i++;
+  }
+  return start < 0 ? "-" : text.slice(start, start + len);
+  //<
+}
+
+//> // read the input, solve, print
+console.log(smallestPart(data[0], data[1]));
+//<
+=== wrong never-tightens-the-start py WA
+why: Takes the part from the first matched letter and never walks back to find a later start.
+def main():
+    data = sys.stdin.read().split()
+    text, word = data[0], data[1]
+    best = None
+    j = 0
+    first = 0
+    for i, ch in enumerate(text):
+        if ch == word[j]:
+            if j == 0:
+                first = i
+            j += 1
+            if j == len(word):
+                if best is None or i - first + 1 < len(best):
+                    best = text[first:i + 1]
+                j = 0
+    print(best or "-")
+
+
+main()
+=== wrong jumps-past-the-end cpp WA
+why: Restarts after the end of the found part, so a shorter part that overlaps it is missed.
+<<<
+            len = end - i + 1;
+        }
+        i++;
+---
+            len = end - i + 1;
+        }
+        i = end + 1;
+>>>
+=== wrong rightmost-of-the-ties cpp WA
+why: Uses <= when it compares lengths, so among equally short parts it keeps the last one.
+<<<
+if (end - i + 1 < len) {
+---
+if (end - i + 1 <= len) {
+>>>
+=== wrong scan-from-every-start py TLE
+why: Matches the word forward from every start, which walks the whole text each time when a letter is missing.
+def main():
+    data = sys.stdin.read().split()
+    text, word = data[0], data[1]
+    n, m = len(text), len(word)
+    best = None
+    for start in range(n):
+        j = 0
+        i = start
+        while i < n and j < m:
+            if text[i] == word[j]:
+                j += 1
+            i += 1
+        if j == m and (best is None or i - start < len(best)):
+            best = text[start:i]
+    print(best or "-")
+
+
+main()
+=== gen
+n, m, kind = A[1], A[2], A[3]
+abc = "abc"
+if kind == "random":
+    text = "".join(rng.choice(abc) for _ in range(n))
+    word = "".join(rng.choice(abc) for _ in range(m))
+elif kind == "hidden":
+    text = "".join(rng.choice("abcde") for _ in range(n))
+    word = "".join(text[i] for i in sorted(rng.sample(range(n), min(m, n))))
+elif kind == "same":
+    text = "a" * n
+    word = "a" * m
+elif kind == "missing":
+    text = "a" * n
+    word = "a" * (m - 1) + "b"
+elif kind == "once":
+    word = "".join(rng.choice(abc) for _ in range(m))
+    text = list("x" * n)
+    spots = sorted(rng.sample(range(n), min(m, n)))
+    for at, ch in zip(spots, word):
+        text[at] = ch
+    text = "".join(text)
+elif kind == "repeat":
+    word = "".join(rng.choice(abc) for _ in range(m))
+    text = ""
+    while len(text) < n:
+        for ch in word:
+            text += ch + "x" * rng.randint(0, 2)
+    text = text[:n]
+elif kind == "starts":
+    word = "a" * (m - 1) + "b"
+    text = "a" * (n - 1) + "b"
+else:
+    word = ("ab" * m)[:m]
+    text = "".join(rng.choice("ab") for _ in range(n))
+print(text)
+print(word)
+=== valid
+t = line()
+need(1 <= len(t) <= 20000 and all("a" <= c <= "z" for c in t), "bad text")
+w = line()
+need(1 <= len(w) <= 100 and all("a" <= c <= "z" for c in w), "bad word")
+=== dry
+watch: text, word, i, end, start, size
+vars: i, start, size
+array: text | letters of the register
+step: found | text @ end | Going forward, the last letter of the word was found at place {end + 1}. | Aage chalte hue word ka aakhri letter jagah {end + 1} par mila.
+step: tight | text @ i | Walking back, the latest start is place {i + 1}: this part has {end - i + 1} letters. | Peeche chalne par sabse der wali shuruaat jagah {i + 1} hai: is hisse me {end - i + 1} letters hain.
+end_en: Printed {join($out)}: the second part is shorter than the first.
+end_hg: Print hua {join($out)}: doosra hissa pehle se chhota hai.
+alt_en: The first sample. Two parts are found, of 5 and of 4 letters, and the shorter one is printed.
+alt_hg: Pehla sample. Do hisse milte hain, 5 aur 4 letters ke, aur chhota wala print hota hai.
+=== sample
+axbxcabycz
+abc
+->
+abyc
+en: The part axbxc hides abc with 5 letters. Later, abyc hides it with 4 letters, and no part with 3 letters does.
+hg: Hissa axbxc, abc ko 5 letters me chhupata hai. Aage abyc use 4 letters me chhupata hai, aur 3 letters ka koi hissa nahi.
+=== sample
+parcel
+lp
+->
+-
+en: The only l comes after p, so no part has l followed by p.
+hg: Akela l, p ke baad aata hai, isliye kisi hisse me l ke baad p nahi hai.
+=== tests minimal
+# one letter found
+a
+a
+---
+# one letter not found
+a
+b
+=== tests boundary
+# the word is the whole text
+register
+register
+---
+# the word is longer than the text
+ab
+abc
+---
+# the whole text is the only part
+axxxxxxxxb
+ab
+=== tests edge
+# the first matched letter is not the best start
+aaaaab
+ab
+---
+# the shorter part overlaps the first one
+abxxcabc
+abc
+---
+# two shortest parts, the left one wins
+axbyayb
+ab
+---
+# a word with all letters equal
+xaxaxaaxx
+aaa
+---
+# one letter word appears many times
+bbbzbbz
+z
+---
+# the next part starts inside the previous part
+axxxaxbxb
+aab
+---
+# letters in the wrong order only
+cba
+ab
+---
+# a match cut off at the end
+abababa
+bbbb
+=== tests output_edge
+# nothing hides the word although every letter is there
+zyxw
+wxyz
+=== args random_small
+1 8 2 random
+2 10 3 random
+3 12 3 hidden
+4 9 4 random
+5 15 3 alt
+6 14 2 once
+7 16 3 repeat
+8 6 2 same
+9 8 3 missing
+10 7 3 starts
+11 20 4 hidden
+12 25 3 random
+13 30 5 alt
+14 5 6 random
+15 18 4 repeat
+16 22 4 once
+17 11 1 random
+18 13 2 alt
+19 28 6 hidden
+20 24 2 repeat
+21 19 5 alt
+22 4 1 once
+=== args random_large nobrute
+41 20000 100 hidden
+42 20000 100 alt
+43 20000 100 repeat
+44 20000 5 random
+45 20000 50 once
+46 20000 100 random
+=== args anti nobrute
+51 20000 2 missing
+52 20000 100 missing
+53 20000 100 same
+54 20000 100 starts
+55 20000 100 alt
+56 19999 3 missing
+=== card.en
+front: How do you find the shortest substring that contains a word as a subsequence?
+back: Scan forward until the word is matched, scan back from that end to get the latest start, record it, and restart at start + 1. Strict < keeps the leftmost. O(n · m).
+=== card.hg
+front: Sabse chhoti substring jisme word subsequence ho, kaise milegi?
+back: Word match hone tak aage scan karo, us end se peeche scan karke sabse der wali shuruaat lo, note karo, aur start + 1 se dobara. Strict < sabse baayan rakhta hai. O(n · m).
+=== editorial.en
+task: Find the shortest piece of the text that contains the word as a subsequence.
+sample: Reading axbxcabycz, the word abc is first complete at the first c, giving axbxc with 5 letters. The next search finds abyc with 4 letters, and nothing shorter exists.
+points: - The answer is one unbroken piece of the text.
+- The letters of the word keep their order, but other letters may stand between them.
+- Shortest first, then leftmost; `-` if there is no such piece.
+note: A part that begins at the first matched letter is often too long. A later copy of that letter may give a shorter part with the same end.
+example: a repeated first letter
+walk: Take the text `mxmynp` and the word `mn`. Going forward, m is found at place 1 and n at place 5. Walking back from place 5, the first m met is at place 3. So the part is `myn`, with 3 letters instead of 5. The next forward search begins at place 4 and finds no m.
+why: It shows why one forward scan is not enough and what the backward scan repairs.
+brute: Test every piece, shortest first. There are about 200 million pieces for 20000 letters, and each test reads the piece again.
+optimal: Scan forward with a pointer on the word until it is complete. That position is the earliest end. Scan back from it, matching the word from its last letter; where the first letter is met is the latest start. Keep the part if it is strictly shorter. Restart just after the start, so overlapping parts are still seen.
+mistake: restarting after the end of the found part. A shorter part may begin inside it.
+last: Forward finds the end, backward tightens the start, and the next round begins one step later.
+=== editorial.hg
+task: Text ka sabse chhota tukda dhundo jisme word subsequence ke roop me ho.
+sample: axbxcabycz padhte hue abc pehli baar pehle c par poora hota hai, jo 5 letters ka axbxc deta hai. Agli khoj 4 letters ka abyc deti hai, aur isse chhota kuch nahi.
+points: - Jawab text ka ek joda hua tukda hai.
+- Word ke letters apne kram me rehte hain, par beech me doosre letters ho sakte hain.
+- Pehle sabse chhota, phir sabse baayan; aisa tukda na ho to `-`.
+note: Pehle matched letter se shuru hone wala hissa aksar zyada lamba hota hai. Us letter ki baad wali copy usi end ke saath chhota hissa de sakti hai.
+example: pehla letter dobara aata hai
+walk: Text `mxmynp` aur word `mn` lo. Aage chalne par m jagah 1 par aur n jagah 5 par milta hai. Jagah 5 se peeche chalo to pehla m jagah 3 par milta hai. To hissa `myn` hai, 5 ki jagah 3 letters. Agli forward khoj jagah 4 se shuru hoti hai aur koi m nahi milta.
+why: Isse dikhta hai ki ek forward scan kyun kaafi nahi aur backward scan kya sudharta hai.
+brute: Har tukda check karo, sabse chhote se. 20000 letters ke karib 200 million tukde hain, aur har check tukda dobara padhta hai.
+optimal: Word par pointer rakh kar aage scan karo jab tak wo poora na ho. Wo jagah sabse jaldi wala end hai. Wahan se peeche scan karo aur word ko aakhri letter se milao; jahan pehla letter mile wahi sabse der wali shuruaat hai. Hissa strictly chhota ho to rakho. Shuruaat ke theek baad se dobara shuru karo, taaki overlap wale hisse bhi dikhen.
+mistake: mile hue hisse ke end ke baad se dobara shuru karna. Chhota hissa uske andar se shuru ho sakta hai.
+last: Aage wala scan end dhundta hai, peeche wala shuruaat kasta hai, aur agla round ek kadam baad se shuru hota hai.

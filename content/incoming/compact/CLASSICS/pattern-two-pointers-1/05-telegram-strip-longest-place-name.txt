@@ -1,0 +1,444 @@
+=== meta
+n: 5
+slug: classic-telegram-strip-longest-place-name
+title: The longest name inside a telegram strip
+title_hg: Telegram strip me chhupa sabse lamba naam
+level: L2
+rating: 1500
+topics: two-pointers, strings, greedy
+patterns: subsequence-check, longest-word-by-deletion
+fn: longestName
+related: classic-shelf-cut-to-keep-order, classic-shortest-register-part-with-code
+origin: Our own story of a post office telegram strip, with our own words, numbers and tests; finding the longest dictionary word that is a subsequence of a string is a classic idea.
+=== statement.en
+The old telegraph machine at the Sitapur post office prints extra letters. A strip comes out as a string `s`. The clerk has a list of `k` names, and she knows that a name can be read from the strip if she can get it by **erasing** some letters of `s` (maybe none). The letters that stay keep their order.
+
+**Find the longest name in the list that can be read from the strip.** If several such names have the same longest length, take the one that comes first in alphabetical (dictionary) order. If no name can be read, the answer is `-`.
+
+Each name is checked against the whole strip on its own. The list may hold the same name more than once.
+
+Write the function `longestName(s, words)` (in Python and C: `longest_name`) that returns the answer.
+=== statement.hg
+Sitapur post office ki purani telegraph machine faaltu letters chhaap deti hai. Ek strip string `s` ban kar nikalti hai. Clerk ke paas `k` naamon ki list hai. Koi naam strip se padha ja sakta hai agar `s` ke kuch letters **mitaa** kar (shayad ek bhi nahi) wo naam mil jaaye. Bache hue letters apne kram me hi rehte hain.
+
+**List ka sabse lamba naam batao jo strip se padha ja sakta hai.** Agar aise kai naamon ki sabse badi length barabar hai, to wo naam lo jo alphabetical (dictionary) kram me pehle aata hai. Agar koi naam nahi padha ja sakta, to jawab `-` hai.
+
+Har naam ko poori strip se alag alag jaancha jaata hai. List me ek hi naam ek se zyada baar ho sakta hai.
+
+Function `longestName(s, words)` likho (Python aur C me: `longest_name`) jo jawab lautaye.
+=== input.en
+The first line has the strip `s`. The second line has the integer `k`. Each of the next `k` lines has one name. All letters are small English letters.
+=== input.hg
+Pehli line me strip `s` hai. Doosri line me integer `k` hai. Agli `k` lines me har ek me ek naam hai. Saare letters chhote English letters hain.
+=== output.en
+Print the chosen name, or `-` if no name can be read.
+=== output.hg
+Chuna hua naam print karo, ya `-` agar koi naam nahi padha ja sakta.
+=== constraints
+- `1 ≤ length of s ≤ 5000`
+- `1 ≤ k ≤ 1000`
+- `1 ≤ length of a name ≤ 100`
+- `s` and the names have only letters `a` to `z`
+=== vars
+s string 1 5000
+k int 1 1000
+word string 1 100 # each name in the list
+=== rules.en
+output_when_empty: If no name can be read from the strip, print -.
+ties: Among the longest names that can be read, print the one first in alphabetical order.
+=== rules.hg
+output_when_empty: Agar strip se koi naam nahi padha ja sakta, to - print karo.
+ties: Padhe ja sakne wale sabse lambe naamon me alphabetical kram me pehla print karo.
+=== hints.en
+- First solve it for one name: how do you tell whether it can be read from the strip?
+- Walk along the strip once and keep one finger on the next letter of the name that you still need.
+- Taking the earliest possible letter is never worse. Check every name this way and keep the best by length, then by alphabet.
+=== hints.hg
+- Pehle ek naam ke liye socho: kaise pata chalega ki wo strip se padha ja sakta hai?
+- Strip par ek baar chalo aur ek ungli naam ke us agle letter par rakho jo abhi chahiye.
+- Sabse pehle milne wala letter le lena kabhi nuksaan nahi karta. Har naam aise jaancho aur length, phir alphabet se best rakho.
+=== brute
+time: O(k · |s| · L), L is the name length
+space: O(|s| · L)
+en: For every name, fill the longest common subsequence table with the strip. The name can be read if the value equals its length.
+hg: Har naam ke liye strip ke saath longest common subsequence ki table bharo. Value naam ki length ke barabar ho to naam padha ja sakta hai.
+code:
+def common(a, b):
+    row = [0] * (len(b) + 1)
+    for x in a:
+        new = [0] * (len(b) + 1)
+        for j in range(1, len(b) + 1):
+            if x == b[j - 1]:
+                new[j] = row[j - 1] + 1
+            else:
+                new[j] = max(row[j], new[j - 1])
+        row = new
+    return row[len(b)]
+
+
+def main():
+    data = sys.stdin.read().split()
+    s, names = data[0], data[2:]
+    good = [(-len(w), w) for w in names if common(s, w) == len(w)]
+    print(min(good)[1] if good else "-")
+
+
+main()
+=== optimal
+time: O(k · |s|)
+space: O(total length of the names)
+en: Match each name against the strip with two pointers, always taking the first letter that fits. Taking it early leaves the most strip for the rest. An interviewer may next ask for a table of the next position of every letter, so a name costs only its own length.
+hg: Har naam ko strip se do pointers se milao aur jo pehla letter fit ho use le lo. Jaldi lene se aage ke liye sabse zyada strip bachti hai. Interviewer aage har letter ki agli position ki table pooch sakta hai, taaki ek naam ka kharcha uski apni length ho.
+=== py
+def longest_name(s, words):
+    #> # TODO: your code here ~ return "-"
+    best = ""
+    for k, w in enumerate(words):
+        j = 0
+        for ch in s:
+            if j < len(w) and w[j] == ch:
+                j += 1
+        if j == len(w) and (len(w) > len(best) or (len(w) == len(best) and w < best)):  # viz: judge
+            best = w
+    return best or "-"
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    s = data[0]
+    words = data[2:]
+    print(longest_name(s, words))
+    #<
+
+
+main()
+=== cpp
+string longestName(const string& s, const vector<string>& words) {
+    //> // TODO: your code here ~ return "-";
+    string best;
+    for (const string& w : words) {
+        size_t j = 0;
+        for (char ch : s)
+            if (j < w.size() && w[j] == ch) j++;
+        if (j == w.size() && (w.size() > best.size() || (w.size() == best.size() && w < best))) best = w;  // viz: judge
+    }
+    return best.empty() ? "-" : best;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string s;
+    int k;
+    cin >> s >> k;
+    vector<string> words(k);
+    for (auto& w : words) cin >> w;
+    cout << longestName(s, words) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static String longestName(String s, String[] words) {
+        //> // TODO: your code here ~ return "-";
+        String best = "";
+        char[] strip = s.toCharArray();
+        for (String w : words) {
+            int j = 0;
+            for (char ch : strip)
+                if (j < w.length() && w.charAt(j) == ch) j++;
+            if (j == w.length() && (w.length() > best.length() || (w.length() == best.length() && w.compareTo(best) < 0))) best = w;  // viz: judge
+        }
+        return best.isEmpty() ? "-" : best;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        String s = in.next();
+        int k = in.nextInt();
+        String[] words = new String[k];
+        for (int i = 0; i < k; i++) words[i] = in.next();
+        System.out.println(longestName(s, words));
+        //<
+    }
+}
+=== c
+/* Returns a pointer to the chosen name, or "-". */
+const char* longest_name(const char* s, int k, char words[][101]) {
+    //> /* TODO: your code here */ ~ return "-";
+    const char* best = "";
+    size_t best_len = 0;
+    for (int i = 0; i < k; i++) {
+        const char* w = words[i];
+        size_t len = strlen(w), j = 0;
+        for (const char* p = s; *p; p++)
+            if (j < len && w[j] == *p) j++;
+        if (j == len && (len > best_len || (len == best_len && strcmp(w, best) < 0))) {
+            best = w;
+            best_len = len;
+        }
+    }
+    return best_len ? best : "-";
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    static char s[5005];
+    static char words[1000][101];
+    int k;
+    if (scanf("%5000s %d", s, &k) != 2) return 0;
+    for (int i = 0; i < k; i++) scanf("%100s", words[i]);
+    printf("%s\n", longest_name(s, k, words));
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+function longestName(s, words) {
+  //> // TODO: your code here ~ return "-";
+  let best = "";
+  for (const w of words) {
+    let j = 0;
+    for (let i = 0; i < s.length; i++) if (j < w.length && w[j] === s[i]) j++;
+    if (j === w.length && (w.length > best.length || (w.length === best.length && w < best))) best = w;
+  }
+  return best || "-";
+  //<
+}
+
+//> // read the input, solve, print
+console.log(longestName(data[0], data.slice(2)));
+//<
+=== wrong first-longest-in-list cpp WA
+why: Keeps the first name of the longest length in list order and forgets the alphabetical rule.
+<<<
+(w.size() > best.size() || (w.size() == best.size() && w < best))) best = w;
+---
+w.size() > best.size()) best = w;
+>>>
+=== wrong only-counts-letters py WA
+why: Checks only that the strip has enough of each letter and ignores the order of the letters.
+def main():
+    data = sys.stdin.read().split()
+    s, names = data[0], data[2:]
+    good = [(-len(w), w) for w in names if all(w.count(c) <= s.count(c) for c in set(w))]
+    print(min(good)[1] if good else "-")
+
+
+main()
+=== wrong table-for-every-name py TLE
+why: Fills a full common subsequence table for every name, which is about 500 million cells at the largest size.
+from: brute
+=== gen
+n, k, kind = A[1], A[2], A[3]
+abc = "abc" if kind != "wide" else "abcdefghijklmnopqrstuvwxyz"
+s = "".join(rng.choice(abc) for _ in range(n))
+if kind == "one":
+    s = "a" * n
+
+
+def sub(size):
+    size = min(size, len(s), 100)
+    return "".join(s[i] for i in sorted(rng.sample(range(len(s)), size)))
+
+
+words = []
+top = min(100, n)
+for i in range(k):
+    if kind == "none":
+        words.append("".join(rng.choice("xyz") for _ in range(rng.randint(1, top))))
+    elif kind == "tie":
+        words.append(sub(max(1, top // 2)))
+    elif kind == "near":
+        w = sub(rng.randint(1, top))
+        if len(w) > 1 and i % 3:
+            w = w[1:] + w[0]
+        words.append(w)
+    elif kind == "long":
+        w = sub(top - 1) if top > 1 else ""
+        words.append((w + rng.choice("abz"))[:100])
+    elif kind == "one":
+        words.append("a" * rng.randint(1, 100) if i % 2 else "a" * rng.randint(1, 99) + "b")
+    else:
+        pick = rng.random()
+        if pick < 0.6:
+            words.append(sub(rng.randint(1, top)))
+        else:
+            words.append("".join(rng.choice(abc) for _ in range(rng.randint(1, top))))
+print(s)
+print(k)
+print("\n".join(words))
+=== valid
+s = line()
+need(1 <= len(s) <= 5000 and all("a" <= c <= "z" for c in s), "bad strip")
+k = ints(1, 1, 1000)[0]
+for i in range(k):
+    w = line()
+    need(1 <= len(w) <= 100 and all("a" <= c <= "z" for c in w), "bad name")
+=== dry
+watch: k, w, j, best, words
+vars: w, j, best
+array: words | the names in the list
+step: judge | words @ k | {w}: the strip gave {j} of its {len(w)} letters, and the best name before it is '{best}'. | {w}: strip se iske {len(w)} me se {j} letters mile, aur isse pehle ka best naam '{best}' hai.
+end_en: Printed {join($out)}: two names have 5 letters, and sitar comes first in the alphabet.
+end_hg: Print hua {join($out)}: do naamon me 5 letters hain, aur sitar alphabet me pehle aata hai.
+alt_en: The first sample. Each name is matched against the strip sitapura. The names sitar and tapur both fit with 5 letters, and sitar wins.
+alt_hg: Pehla sample. Har naam ko strip sitapura se milaya jaata hai. sitar aur tapur dono 5 letters ke saath fit hote hain, aur sitar jeetta hai.
+=== sample
+sitapura
+4
+puri
+sitar
+tapur
+pura
+->
+sitar
+en: puri cannot be read: no i comes after p u r. pura, sitar and tapur can. Both sitar and tapur have 5 letters, and sitar is first in the alphabet.
+hg: puri nahi padha ja sakta: p u r ke baad koi i nahi hai. pura, sitar aur tapur padhe ja sakte hain. sitar aur tapur dono me 5 letters hain, aur sitar alphabet me pehle hai.
+=== sample
+dak
+2
+kite
+box
+->
+-
+en: Neither name can be read from the strip dak, so the answer is a dash.
+hg: Strip dak se dono me se koi naam nahi padha ja sakta, isliye jawab dash hai.
+=== tests minimal
+# one letter, one matching name
+a
+1
+a
+---
+# one letter, one name that does not match
+a
+1
+b
+=== tests boundary
+# the name is the whole strip
+dakghar
+3
+dakghar
+dak
+ghar
+---
+# the name is longer than the strip
+ab
+2
+abab
+aab
+=== tests edge
+# right letters in the wrong order
+abcde
+3
+edcba
+ace
+ec
+---
+# a tie listed in reverse alphabetical order
+abcdabcd
+3
+dcd
+bda
+abd
+---
+# repeated letter needed more often than the strip has
+aabaa
+3
+aaaaa
+aaaa
+bbb
+---
+# a longer name beats an alphabetically smaller one
+xayzbwc
+3
+a
+ab
+xyzwc
+---
+# the same name twice
+lifafa
+3
+faa
+faa
+lf
+=== tests output_edge
+# nothing fits although every letter is in the strip
+cba
+3
+ab
+bc
+abc
+=== args random_small
+1 6 4 mix
+2 8 5 mix
+3 9 6 near
+4 7 8 tie
+5 10 5 long
+6 5 4 none
+7 12 10 near
+8 6 6 one
+9 4 8 mix
+10 15 10 tie
+11 8 3 wide
+12 20 12 mix
+13 10 10 near
+14 3 5 long
+15 12 8 tie
+16 2 4 mix
+17 18 10 long
+18 14 9 one
+=== args random_large nobrute
+21 5000 1000 mix
+22 5000 1000 tie
+23 5000 1000 wide
+24 4000 1000 near
+25 5000 800 long
+=== args anti nobrute
+31 5000 1000 long
+32 5000 1000 tie
+33 5000 1000 near
+34 5000 1000 one
+35 5000 1000 none
+=== card.en
+front: How do you find the longest word that can be made by erasing letters of s?
+back: For each word, move one pointer over s and one over the word, advancing the word on a match. Keep the longest; on ties the smallest in alphabetical order. O(k · |s|).
+=== card.hg
+front: s ke letters mitaa kar ban sakne wala sabse lamba word kaise dhundhoge?
+back: Har word ke liye ek pointer s par aur ek word par; match hone par word wala aage badhao. Sabse lamba rakho; barabari me alphabetical me chhota. O(k · |s|).
+=== editorial.en
+task: Find the longest name in the list that can be made by erasing letters of the strip.
+sample: In sitapura, the letters s, i, t, a and r appear in that order, and so do t, a, p, u and r. Both names have 5 letters. sitar is earlier in the alphabet, so it wins over tapur.
+points: - Erasing keeps the order of the letters that stay.
+- The letters of a name need not be next to each other in the strip.
+- Length comes first, the alphabet only breaks ties, and `-` means nothing fits.
+note: Every name is checked against the full strip. Using a letter for one name does not use it up for another.
+example: one strip and three short names
+walk: Take the strip `mela` and the names `ml`, `lm` and `ea`. For `ml`, find m, then l after it: it fits. For `lm`, find l, then look for m after it: there is none. For `ea`, e and then a fit. `ea` and `ml` both have 2 letters, so the answer is `ea`.
+why: It shows that order matters and that a tie goes to the alphabet, not to the list order.
+brute: A table of the longest common subsequence between the strip and each name is correct, but it costs strip length times name length. Over 1000 names that is about 500 million cells.
+optimal: Keep a pointer `j` on the name. Walk along the strip, and each time the strip letter equals `name[j]`, move `j` ahead. The name fits if `j` reaches its end. Taking the first matching letter is safe, because it leaves the longest rest of the strip for the other letters. Then compare the name with the best so far.
+mistake: keeping the first name of the longest length. The list is not sorted, so compare the two names as words.
+last: Checking a subsequence needs two pointers and one pass, not a table.
+=== editorial.hg
+task: List ka sabse lamba naam dhundo jo strip ke letters mitaa kar ban sake.
+sample: sitapura me s, i, t, a aur r isi kram me aate hain, aur t, a, p, u, r bhi. Dono naam 5 letters ke hain. sitar alphabet me pehle aata hai, isliye wo tapur se jeetta hai.
+points: - Mitaane ke baad bache letters ka kram wahi rehta hai.
+- Naam ke letters strip me saath saath hona zaroori nahi.
+- Pehle length dekhte hain, alphabet sirf barabari todta hai, aur `-` ka matlab kuch fit nahi hua.
+note: Har naam poori strip se jaancha jaata hai. Ek naam me use hua letter doosre ke liye khatam nahi hota.
+example: ek strip aur teen chhote naam
+walk: Strip `mela` aur naam `ml`, `lm`, `ea` lo. `ml` ke liye m dhundo, phir uske baad l: fit ho gaya. `lm` ke liye l dhundo, phir uske baad m: hai hi nahi. `ea` me e aur phir a mil jaate hain. `ea` aur `ml` dono 2 letters ke hain, to jawab `ea` hai.
+why: Isse dikhta hai ki kram matter karta hai aur barabari alphabet se tootti hai, list ke kram se nahi.
+brute: Strip aur har naam ke beech longest common subsequence ki table sahi hai, par iska kharcha strip length guna naam length hai. 1000 naamon par ye karib 500 million cells hain.
+optimal: Naam par ek pointer `j` rakho. Strip par chalo, aur jab bhi strip ka letter `name[j]` ke barabar ho, `j` aage badhao. `j` naam ke end tak pahunche to naam fit hai. Pehla milne wala letter lena safe hai, kyunki isse baaki letters ke liye sabse lambi strip bachti hai. Phir naam ko ab tak ke best se compare karo.
+mistake: sabse badi length wala pehla naam rakh lena. List sorted nahi hai, isliye dono naamon ko words ki tarah compare karo.
+last: Subsequence check karne ke liye do pointers aur ek pass chahiye, table nahi.

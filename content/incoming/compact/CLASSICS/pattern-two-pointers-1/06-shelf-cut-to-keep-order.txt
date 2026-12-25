@@ -1,0 +1,427 @@
+=== meta
+n: 6
+slug: classic-shelf-cut-to-keep-order
+title: Pull one block of books off the shelf
+title_hg: Shelf se kitabon ka ek block nikalo
+level: L2
+rating: 1650
+topics: two-pointers, arrays
+patterns: remove-one-subarray, sorted-prefix-suffix
+fn: shortestCut
+related: classic-telegram-strip-longest-place-name, classic-shortest-register-part-with-code
+origin: Our own story of a library shelf, with our own numbers and tests; removing the shortest subarray to leave a non-decreasing array is a classic idea.
+=== statement.en
+A library shelf holds `n` books in a row. The number written on the `i`-th book from the left is `a[i]`. The librarian wants the numbers left on the shelf to be in **non-decreasing** order from left to right (each number is at least as large as the one before it).
+
+She may pull out **one block of books that stand next to each other**, only once. The books on both sides of the block are then pushed together. The block may be empty.
+
+**Find the smallest number of books in the block she must pull out.** She cannot pull out books from two different places, and she cannot change the order.
+
+Write the function `shortestCut(a)` (in Python and C: `shortest_cut`) that returns this number.
+=== statement.hg
+Library ki ek shelf par `n` kitabein ek line me rakhi hain. Baayein se `i`-vi kitab par likha number `a[i]` hai. Librarian chahti hai ki shelf par bache numbers baayein se daayein **non-decreasing** kram me ho (har number apne pehle wale se chhota na ho).
+
+Wo **saath saath rakhi kitabon ka ek block** sirf ek baar nikaal sakti hai. Phir block ke dono taraf ki kitabein saath sarka di jaati hain. Block khaali bhi ho sakta hai.
+
+**Block me kam se kam kitni kitabein nikalni padengi, ye batao.** Wo do alag jagah se kitabein nahi nikaal sakti, aur kram bhi nahi badal sakti.
+
+Function `shortestCut(a)` likho (Python aur C me: `shortest_cut`) jo ye number lautaye.
+=== input.en
+The first line has the integer `n`. The second line has `n` integers `a[1], ..., a[n]`.
+=== input.hg
+Pehli line me integer `n` hai. Doosri line me `n` integers `a[1], ..., a[n]` hain.
+=== output.en
+Print one integer: the size of the smallest block.
+=== output.hg
+Ek integer print karo: sabse chhote block ka size.
+=== constraints
+- `1 ≤ n ≤ 10^5`
+- `1 ≤ a[i] ≤ 10^9`
+=== vars
+n int 1 1e5
+a int 1 1e9
+=== rules.en
+output_when_empty: If the shelf is already in order, print 0: nothing needs to be pulled out.
+=== rules.hg
+output_when_empty: Agar shelf pehle se kram me hai, to 0 print karo: kuch nikalne ki zaroorat nahi.
+=== hints.en
+- What stays on the shelf is a piece from the left end plus a piece from the right end. What must be true of each piece?
+- Both pieces must already be in order, and the last number of the left piece must not be larger than the first number of the right piece.
+- Find the longest ordered start and the longest ordered end. As the left piece grows, the first book you can join on the right only moves forward.
+=== hints.hg
+- Shelf par jo bachta hai wo baayein sire ka ek tukda aur daayein sire ka ek tukda hai. Har tukde me kya sach hona chahiye?
+- Dono tukde pehle se kram me hone chahiye, aur baayein tukde ka aakhri number daayein tukde ke pehle number se bada nahi hona chahiye.
+- Sabse lambi sorted shuruaat aur sabse lamba sorted end nikaalo. Baayan tukda badhe to daayein side ki judne wali pehli kitab sirf aage hi sarakti hai.
+=== brute
+time: O(n^3)
+space: O(n)
+en: Try every block, join the two sides and check the order. Take the smallest block that works.
+hg: Har block try karo, dono sides jodo aur kram check karo. Kaam karne wala sabse chhota block lo.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    a = [int(x) for x in data[1:n + 1]]
+    for size in range(n + 1):
+        for start in range(n - size + 1):
+            rest = a[:start] + a[start + size:]
+            if all(x <= y for x, y in zip(rest, rest[1:])):
+                print(size)
+                return
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1) besides the array
+en: Keep a sorted start and a sorted end. For each last kept book on the left, move the pointer on the right until it can join; it never moves back. An interviewer may next ask how many blocks work at all.
+hg: Sorted shuruaat aur sorted end rakho. Baayein ki har aakhri kitab ke liye daayein pointer ko tab tak badhao jab tak jud na sake; wo kabhi peeche nahi jaata. Interviewer aage pooch sakta hai ki kul kitne blocks kaam karte hain.
+=== py
+def shortest_cut(a):
+    #> # TODO: your code here ~ return 0
+    n = len(a)
+    left = 0
+    while left + 1 < n and a[left] <= a[left + 1]:
+        left += 1
+    if left == n - 1:
+        return 0
+    right = n - 1
+    while a[right - 1] <= a[right]:
+        right -= 1
+    best = min(n - left - 1, right)
+    j = right
+    for i in range(left + 1):
+        while j < n and a[j] < a[i]:
+            j += 1  # viz: skip
+        best = min(best, j - i - 1)  # viz: join
+    return best
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    a = [int(x) for x in data[1:n + 1]]
+    print(shortest_cut(a))
+    #<
+
+
+main()
+=== cpp
+int shortestCut(const vector<int>& a) {
+    //> // TODO: your code here ~ return 0;
+    int n = a.size();
+    int left = 0;
+    while (left + 1 < n && a[left] <= a[left + 1]) left++;
+    if (left == n - 1) return 0;
+    int right = n - 1;
+    while (a[right - 1] <= a[right]) right--;
+    int best = std::min(n - left - 1, right);
+    int j = right;
+    for (int i = 0; i <= left; i++) {
+        while (j < n && a[j] < a[i]) j++;  // viz: skip
+        best = std::min(best, j - i - 1);  // viz: join
+    }
+    return best;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int& x : a) cin >> x;
+    cout << shortestCut(a) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static int shortestCut(int[] a) {
+        //> // TODO: your code here ~ return 0;
+        int n = a.length;
+        int left = 0;
+        while (left + 1 < n && a[left] <= a[left + 1]) left++;
+        if (left == n - 1) return 0;
+        int right = n - 1;
+        while (a[right - 1] <= a[right]) right--;
+        int best = Math.min(n - left - 1, right);
+        int j = right;
+        for (int i = 0; i <= left; i++) {
+            while (j < n && a[j] < a[i]) j++;  // viz: skip
+            best = Math.min(best, j - i - 1);  // viz: join
+        }
+        return best;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        System.out.println(shortestCut(a));
+        //<
+    }
+}
+=== c
+int shortest_cut(const int* a, int n) {
+    //> /* TODO: your code here */ ~ return 0;
+    int left = 0;
+    while (left + 1 < n && a[left] <= a[left + 1]) left++;
+    if (left == n - 1) return 0;
+    int right = n - 1;
+    while (a[right - 1] <= a[right]) right--;
+    int best = n - left - 1 < right ? n - left - 1 : right;
+    int j = right;
+    for (int i = 0; i <= left; i++) {
+        while (j < n && a[j] < a[i]) j++;
+        if (j - i - 1 < best) best = j - i - 1;
+    }
+    return best;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    int* a = (int*)malloc(n * sizeof(int));
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    printf("%d\n", shortest_cut(a, n));
+    free(a);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+function shortestCut(a) {
+  //> // TODO: your code here ~ return 0;
+  const n = a.length;
+  let left = 0;
+  while (left + 1 < n && a[left] <= a[left + 1]) left++;
+  if (left === n - 1) return 0;
+  let right = n - 1;
+  while (a[right - 1] <= a[right]) right--;
+  let best = Math.min(n - left - 1, right);
+  let j = right;
+  for (let i = 0; i <= left; i++) {
+    while (j < n && a[j] < a[i]) j++;
+    best = Math.min(best, j - i - 1);
+  }
+  return best;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(shortestCut(data.slice(1, data[0] + 1)));
+//<
+=== wrong strictly-larger-only cpp WA
+why: Joins the two sides only when the right number is strictly larger, so equal numbers are pulled out too.
+<<<
+while (j < n && a[j] < a[i]) j++;
+---
+while (j < n && a[j] <= a[i]) j++;
+>>>
+=== wrong keeps-one-side-whole py WA
+why: Keeps either the whole ordered start or the whole ordered end, and never cuts into both of them.
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    a = [int(x) for x in data[1:n + 1]]
+    left = 0
+    while left + 1 < n and a[left] <= a[left + 1]:
+        left += 1
+    if left == n - 1:
+        print(0)
+        return
+    right = n - 1
+    while a[right - 1] <= a[right]:
+        right -= 1
+    j = right
+    while j < n and a[j] < a[left]:
+        j += 1
+    i = left
+    while i >= 0 and a[i] > a[right]:
+        i -= 1
+    print(min(j - left - 1, right - i - 1))
+
+
+main()
+=== wrong restarts-the-right-pointer py TLE
+why: Looks for the joining book from the beginning of the ordered end for every left book, which is quadratic.
+<<<
+    for i in range(left + 1):
+        while
+---
+    for i in range(left + 1):
+        j = right
+        while
+>>>
+=== gen
+n, kind = A[1], A[2]
+hi = 8 if n <= 20 else 10**9
+if kind == "random":
+    a = arr(n, 1, hi)
+elif kind == "sorted":
+    a = sorted(arr(n, 1, hi))
+elif kind == "reversed":
+    a = sorted(arr(n, 1, hi), reverse=True)
+elif kind == "equal":
+    a = [rng.randint(1, hi)] * n
+elif kind == "two":
+    a = [rng.choice([1, 2]) for _ in range(n)]
+elif kind == "bump":
+    a = sorted(arr(n, 1, hi))
+    for _ in range(rng.randint(1, 2)):
+        a[rng.randrange(n)] = rng.randint(1, hi)
+elif kind == "halves":
+    k = n // 2
+    a = sorted(arr(k, 1, hi)) + sorted(arr(n - k, 1, hi))
+elif kind == "middle":
+    k = n // 3
+    s = sorted(arr(n - k, 1, hi))
+    a = s[:k] + arr(k, 1, hi) + s[k:]
+else:
+    k = n // 2
+    a = [10**9 - k + i for i in range(k)] + list(range(1, n - k + 1))
+print(n)
+print(*a)
+=== valid
+n = ints(1, 1, 10**5)[0]
+ints(n, 1, 10**9)
+=== dry
+watch: a, i, j, best
+vars: i, j, best
+array: a | numbers on the books
+step: skip | a @ j - 1 | {a[j - 1]} is smaller than the left book {a[i]}, so the right side cannot start there. | {a[j - 1]} baayein wali kitab {a[i]} se chhota hai, to daayaan tukda wahan se shuru nahi ho sakta.
+step: join | a @ i | Keep the books up to {a[i]} and join from place {j + 1}: the smallest block so far is {best}. | {a[i]} tak ki kitabein rakho aur jagah {j + 1} se jodo: ab tak ka sabse chhota block {best} hai.
+end_en: Printed {join($out)}: pulling out 3 books is enough.
+end_hg: Print hua {join($out)}: 3 kitabein nikalna kaafi hai.
+alt_en: The first sample. The left pointer walks over 2, 4, 9 while the right pointer only moves forward. The smallest block has 3 books.
+alt_hg: Pehla sample. Baayaan pointer 2, 4, 9 par chalta hai aur daayaan pointer sirf aage badhta hai. Sabse chhote block me 3 kitabein hain.
+=== sample
+7
+2 4 9 8 3 5 7
+->
+3
+en: Pull out 4, 9 and 8 or 9, 8 and 3. For example 2 3 5 7 is left. No block of 2 books leaves the shelf in order.
+hg: 4, 9, 8 nikaalo ya 9, 8, 3. Jaise 2 3 5 7 bachta hai. 2 kitabon ka koi block shelf ko kram me nahi laata.
+=== sample
+4
+3 5 5 8
+->
+0
+en: The numbers are already non-decreasing, so nothing is pulled out.
+hg: Numbers pehle se non-decreasing hain, to kuch nahi nikalta.
+=== tests minimal
+# one book
+1
+5
+---
+# two books in the wrong order
+2
+7 3
+=== tests boundary
+# strictly falling, only one book can stay
+6
+9 8 7 6 5 4
+---
+# equal books are in order
+5
+4 4 4 4 4
+=== tests edge
+# only the first book must go
+5
+9 1 2 3 4
+---
+# only the last book must go
+5
+2 3 4 5 1
+---
+# equal values join the two sides
+7
+1 2 5 9 4 5 6
+---
+# the best cut goes into both ordered ends
+8
+1 2 3 10 1 2 3 4
+---
+# one bad book in the middle
+6
+1 2 30 3 4 5
+=== tests output_edge
+# the answer is n minus 1 with the largest values
+4
+1000000000 999999999 999999998 999999997
+=== args random_small
+1 5 random
+2 8 random
+3 10 bump
+4 12 halves
+5 14 middle
+6 6 reversed
+7 7 sorted
+8 9 equal
+9 11 two
+10 13 two
+11 15 halves
+12 16 bump
+13 18 middle
+14 20 random
+15 4 random
+16 3 halves
+17 17 two
+18 19 bump
+=== args random_large nobrute
+21 100000 random
+22 100000 bump
+23 100000 halves
+24 100000 middle
+25 100000 sorted
+=== args anti nobrute
+31 100000 split
+32 99999 split
+33 100000 halves
+34 100000 reversed
+35 100000 equal
+=== card.en
+front: Remove the shortest block so that the rest is non-decreasing. How?
+back: Find the sorted start and sorted end. For each i in the start, move j forward in the end until a[j] >= a[i]; the block is j - i - 1. Also try removing only a side. O(n).
+=== card.hg
+front: Sabse chhota block hatao taaki baaki non-decreasing ho. Kaise?
+back: Sorted shuruaat aur sorted end nikaalo. Shuruaat ke har i ke liye end me j ko a[j] >= a[i] tak aage badhao; block j - i - 1. Sirf ek side hataana bhi dekho. O(n).
+=== editorial.en
+task: Find the shortest block of books to pull out so that the rest are in non-decreasing order.
+sample: The ordered start is 2 4 9 and the ordered end is 3 5 7. Keeping 2 and then 3 5 7 pulls out 4, 9 and 8, which is 3 books. No smaller block works.
+points: - `a[i]` is the number on a book, read from left to right.
+- What stays is a left part plus a right part; either one may be empty.
+- Equal neighbours are in order, and an ordered shelf gives 0.
+note: The block is one piece. Two bad books far apart must be covered by the same block, together with everything between them.
+example: two runs that need a joint
+walk: Take 3 7 8 2 6 9. The ordered start is 3 7 8 and the end is 2 6 9. Keeping 3, the right side starts at 6, so 7, 8 and 2 go: 3 books. Keeping 3 7, it starts at 9, so 8, 2 and 6 go: 3 books. Keeping 3 7 8, it starts at 9 as well, so 2 and 6 go: 2 books.
+why: The best choice keeps the whole start but drops part of the end, so both ends must be allowed to shrink.
+brute: Try every block and check the rest. With 100000 books there are about 5 billion blocks, far too many.
+optimal: Find the longest ordered start and end. For each last book `a[i]` of the start, move `j` forward from the beginning of the end until `a[j] >= a[i]`. As `a[i]` only grows, `j` never goes back. The block has `j - i - 1` books. Also count the choices that keep only one side.
+mistake: asking for `a[j] > a[i]`. Equal numbers are allowed to stand together.
+last: When one pointer's value only grows, the other pointer only moves forward.
+=== editorial.hg
+task: Kitabon ka sabse chhota block batao jise nikaalne par baaki non-decreasing kram me ho.
+sample: Sorted shuruaat 2 4 9 hai aur sorted end 3 5 7. 2 ke baad 3 5 7 rakhne par 4, 9, 8 nikalte hain, yaani 3 kitabein. Isse chhota block kaam nahi karta.
+points: - `a[i]` kitab par likha number hai, baayein se daayein padha hua.
+- Jo bachta hai wo ek baayaan aur ek daayaan hissa hai; koi ek khaali ho sakta hai.
+- Barabar padosi kram me maane jaate hain, aur sorted shelf ka jawab 0 hai.
+note: Block ek hi tukda hai. Door door ki do kharab kitabein usi ek block me aani chahiye, beech ki sab kitabon ke saath.
+example: do run jinhe jodna hai
+walk: 3 7 8 2 6 9 lo. Sorted shuruaat 3 7 8 hai aur end 2 6 9. 3 rakho to daayaan hissa 6 se shuru hota hai, to 7, 8, 2 jaate hain: 3 kitabein. 3 7 rakho to wo 9 se shuru hota hai, to 8, 2, 6 jaate hain: 3 kitabein. 3 7 8 rakho tab bhi 9 se, to 2, 6 jaate hain: 2 kitabein.
+why: Best choice poori shuruaat rakhti hai par end ka hissa chhodti hai, isliye dono siron ko chhota hone dena zaroori hai.
+brute: Har block try karke baaki check karo. 100000 kitabon par karib 5 billion blocks hain, bahut zyada.
+optimal: Sabse lambi sorted shuruaat aur end nikaalo. Shuruaat ki har aakhri kitab `a[i]` ke liye end ke pehle sire se `j` ko tab tak badhao jab tak `a[j] >= a[i]` na ho. `a[i]` sirf badhta hai, isliye `j` peeche nahi jaata. Block me `j - i - 1` kitabein hain. Sirf ek side rakhne wale choices bhi gino.
+mistake: `a[j] > a[i]` maangna. Barabar numbers saath khade ho sakte hain.
+last: Jab ek pointer ki value sirf badhti hai, to doosra pointer sirf aage jaata hai.
