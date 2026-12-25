@@ -1,0 +1,527 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-tracking-code-bit-fields",
+  "version": 1,
+  "title": "The 32 bit tracking code",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "bit-fields",
+      "structs"
+    ],
+    "patterns": [
+      "bit-packing",
+      "shifts",
+      "masks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic packing of small fields into one unsigned word.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and the five starting values `type express insured grams zone`. Then `q` lines, each a command letter and `v`.",
+  "output_format": "First the starting code. Then for every command one line: the new code, then `type express insured grams zone` read back from it.",
+  "constraints": "- `0 ≤ q ≤ 5000`\n- `type ≤ 7`, `express, insured ≤ 1`, `grams ≤ 1048575`, `zone ≤ 127`\n- `0 ≤ v ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no command, only the starting code is printed."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-no-clear.c"
+      },
+      "expect": "WA",
+      "why": "The new zone is ORed on top of the old one without clearing it first."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-grams-spill.c"
+      },
+      "expect": "WA",
+      "why": "Adding the shifted value to the whole code lets the carry run into zone."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-flag-only-sets.c"
+      },
+      "expect": "WA",
+      "why": "Uses OR for the express command, so it can turn the flag on but never off."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-type-not-masked.c"
+      },
+      "expect": "WA",
+      "why": "A large type is ORed in unmasked and spills into the flag bits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 0 1 100 1\nE 0\nT 9\nG 1048575\n",
+          "expected": "33557650\n33557658 2 1 1 100 1\n33557657 1 1 1 100 1\n33557625 1 1 1 99 1\n",
+          "explanation": "The start is 2 + 16 + 100 * 32 + 2^25. Flipping express adds 8. Type 9 keeps its low 3 bits, 1. Adding 1048575 to 100 wraps to 99."
+        },
+        {
+          "input": "2 0 0 0 0 127\nZ 128\nI 3\n",
+          "expected": "4261412864\n0 0 0 0 0 0\n16 0 0 1 0 0\n",
+          "explanation": "Zone 127 fills the top 7 bits. Zone 128 keeps only its low 7 bits, 0, and insured 3 keeps its low bit, 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 0 0 0 0\n",
+          "note": "all zero, no command"
+        },
+        {
+          "input": "1 0 0 0 0 0\nE 0\n",
+          "note": "one flip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 7 1 1 1048575 127\n",
+          "note": "every field full"
+        },
+        {
+          "input": "2 7 1 1 1048575 127\nG 1\nG 1000000000\n",
+          "note": "overflow from full grams"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0 0 5 100\nZ 3\nZ 0\n",
+          "note": "set zone lower"
+        },
+        {
+          "input": "2 3 1 0 7 7\nE 5\nE 5\n",
+          "note": "flip twice"
+        },
+        {
+          "input": "3 0 0 0 0 0\nT 1000000000\nI 1000000000\nI 1\n",
+          "note": "huge type and insured"
+        },
+        {
+          "input": "2 4 0 1 9 9\nG 0\nG 1048576\n",
+          "note": "add nothing"
+        },
+        {
+          "input": "2 0 0 0 1048575 5\nG 1\nZ 5\n",
+          "note": "carry at the top of grams"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0 0 0 64\nT 0\n",
+          "note": "top bit set"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          5,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "full"
+        ],
+        [
+          7,
+          10,
+          "grams"
+        ],
+        [
+          8,
+          10,
+          "flags"
+        ],
+        [
+          9,
+          10,
+          "zone"
+        ],
+        [
+          10,
+          12,
+          "zero"
+        ],
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          "full"
+        ],
+        [
+          13,
+          15,
+          "grams"
+        ],
+        [
+          14,
+          20,
+          "flags"
+        ],
+        [
+          15,
+          20,
+          "zone"
+        ],
+        [
+          16,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          25,
+          "small"
+        ],
+        [
+          18,
+          25,
+          "zero"
+        ],
+        [
+          19,
+          30,
+          "full"
+        ],
+        [
+          20,
+          30,
+          "mix"
+        ],
+        [
+          41,
+          30,
+          "grams"
+        ],
+        [
+          42,
+          30,
+          "zone"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          5000,
+          "full"
+        ],
+        [
+          23,
+          4999,
+          "grams"
+        ],
+        [
+          24,
+          5000,
+          "flags"
+        ],
+        [
+          25,
+          5000,
+          "zone"
+        ],
+        [
+          26,
+          5000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "grams"
+        ],
+        [
+          32,
+          5000,
+          "zone"
+        ],
+        [
+          33,
+          5000,
+          "full"
+        ],
+        [
+          34,
+          5000,
+          "mix"
+        ],
+        [
+          35,
+          5000,
+          "zero"
+        ],
+        [
+          36,
+          5000,
+          "flags"
+        ],
+        [
+          37,
+          200,
+          "grams"
+        ],
+        [
+          38,
+          200,
+          "zone"
+        ],
+        [
+          39,
+          100,
+          "full"
+        ],
+        [
+          40,
+          50,
+          "flags"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A field of width `w` at position `p` is covered by the mask `((1u << w) - 1) << p`.",
+    "To set a field, first clear it with `& ~mask`, then OR in the value shifted and masked.",
+    "For `grams`, unpack the old value, add, mask to 20 bits, and set it like any other field."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep the five fields as separate numbers, use remainders, and rebuild the code by multiplying by powers of two."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Clear a field with a mask and OR the new masked value into its place, all in unsigned arithmetic."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you set one field inside an unsigned without touching the others?",
+    "back": "Clear it with `x & ~(mask << p)`, then OR in `(v & mask) << p`."
+  },
+  "related": [
+    "c-operators-and-conversions",
+    "c-formats-and-types"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "32 bit tracking code",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur shuru ki paanch values `type express insured grams zone`. Phir `q` lines, har ek mein command letter aur `v`.",
+      "output_format": "Pehle shuru ka code. Phir har command ke liye ek line: naya code, phir usse padhe hue `type express insured grams zone`.",
+      "constraints": "- `0 ≤ q ≤ 5000`\n- `type ≤ 7`, `express, insured ≤ 1`, `grams ≤ 1048575`, `zone ≤ 127`\n- `0 ≤ v ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi command na ho to sirf shuru ka code print hota hai."
+      },
+      "hints": [
+        "Position `p` par width `w` ki field ka mask `((1u << w) - 1) << p` hai.",
+        "Field set karne ke liye pehle `& ~mask` se saaf karo, phir shift aur mask ki hui value OR karo.",
+        "`grams` ke liye purani value nikalo, jodo, 20 bits tak mask karo, aur baaki fields ki tarah set karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Paanch fields alag numbers rakho, remainder use karo, aur powers of two se guna karke code banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mask se field saaf karo aur nayi masked value uski jagah OR karo, sab unsigned arithmetic mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru 2 + 16 + 100 * 32 + 2^25 hai. Express ulatne se 8 judta hai. Type 9 ke neeche ke 3 bits, 1, bachte hain. 100 mein 1048575 jodne par ghoom kar 99."
+            },
+            {
+              "explanation": "Zone 127 upar ke 7 bits bhar deta hai. Zone 128 ke neeche ke 7 bits 0 hain, aur insured 3 ka neeche wala bit 1 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Unsigned ke andar ek field doosri ko chhuye bina kaise set karte ho?",
+        "back": "`x & ~(mask << p)` se saaf karo, phir `(v & mask) << p` OR karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-lost-and-found-claim-slips",
+  "version": 1,
+  "title": "Claim slips at the station",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "union",
+      "struct",
+      "enum"
+    ],
+    "patterns": [
+      "tagged-union",
+      "union"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a union that carries a tag saying which member is in use.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each a slip in one of the three forms.",
+  "output_format": "For every slip one line: what `printClaim` prints, a space, and the number of earlier slips that are the same.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ x ≤ 9999999999` for a ticket\n- `0 ≤ x ≤ 1000000000` for a token\n- `1 ≤ x ≤ 100` for a seat, `c` is a capital letter",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": 0,
+      "max": 9999999999
+    },
+    {
+      "name": "c",
+      "type": "char"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one slip."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-tag-ignored.c"
+      },
+      "expect": "WA",
+      "why": "Compares only the numbers, so a ticket and a token with the same number count as the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-seat-only.c"
+      },
+      "expect": "WA",
+      "why": "Two berths with the same seat number in different coaches count as the same."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-ticket-as-int.c"
+      },
+      "expect": "WA",
+      "why": "Stores the ticket number in an int, so large numbers are changed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nP 7\nT 7\nB S 7\nP 7\n",
+          "expected": "ticket 7 0\ntoken 7 0\nberth S-7 0\nticket 7 1\n",
+          "explanation": "Three slips hold the number 7 but are of different kinds. Only the last one repeats an earlier slip."
+        },
+        {
+          "input": "3\nB A 12\nB C 12\nB A 12\n",
+          "expected": "berth A-12 0\nberth C-12 0\nberth A-12 1\n",
+          "explanation": "Seat 12 of coach A and seat 12 of coach C are two different berths."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nP 0\n",
+          "note": "one ticket"
+        },
+        {
+          "input": "1\nB Z 100\n",
+          "note": "one berth"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nP 9999999999\nT 1000000000\nP 9999999999\nT 1000000000\n",
+          "note": "largest ticket and token"
+        },
+        {
+          "input": "4\nP 0\nT 0\nB A 1\nB A 1\n",
+          "note": "smallest values twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nP 5\nP 4294967301\nP 5\n",
+          "note": "ticket numbers that differ by two to the power 32"
+        },
+        {
+          "input": "4\nT 9\nT 9\nT 9\nT 9\n",
+          "note": "same token again and again"
+        },
+        {
+          "input": "3\nB S 1\nB S 2\nB S 1\n",
+          "note": "same coach, different seats"
+        },
+        {
+          "input": "4\nT 42\nP 42\nT 42\nP 42\n",
+          "note": "ticket and token with one number"
+        },
+        {
+          "input": "3\nT 3\nB A 3\nP 3\n",
+          "note": "a seat equal to a token"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nP 1\nP 2\nP 3\n",
+          "note": "nothing repeats"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "berth"
+        ],
+        [
+          4,
+          9,
+          "ticket"
+        ],
+        [
+          5,
+          9,
+          "token"
+        ],
+        [
+          6,
+          10,
+          "big"
+        ],
+        [
+          7,
+          10,
+          "big"
+        ],
+        [
+          8,
+          12,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "berth"
+        ],
+        [
+          10,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          15,
+          "big"
+        ],
+        [
+          12,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          "wide"
+        ],
+        [
+          14,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "wide"
+        ],
+        [
+          23,
+          1999,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "berth"
+        ],
+        [
+          32,
+          2000,
+          "token"
+        ],
+        [
+          33,
+          2000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A union holds only one of its members at a time, so something else must remember which one.",
+    "Put an enum tag and a union side by side in a struct; every function looks at the tag first.",
+    "In `sameClaim`, return 0 at once if the tags differ, then compare only the members of that kind."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Turn every slip into a text and compare each new text with all earlier texts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "A tag says which union member is alive; compare the tag first and then only that member."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A union holds one member at a time. How does a program know which one?",
+    "back": "Keep a tag (usually an enum) beside the union in a struct, set both together, and check the tag before reading or comparing."
+  },
+  "related": [
+    "c-hospital-bed-state-board",
+    "c-patient-card-in-bits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station ki claim slips",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek teen mein se ek form ki slip.",
+      "output_format": "Har slip ke liye ek line: jo `printClaim` print karta hai, ek space, aur pehle ki same slips ki ginti.",
+      "constraints": "- ticket ke liye `0 ≤ x ≤ 9999999999`\n- token ke liye `0 ≤ x ≤ 1000000000`\n- seat ke liye `1 ≤ x ≤ 100`, `c` ek capital letter\n- `1 ≤ q ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek slip hamesha hoti hai."
+      },
+      "hints": [
+        "Union ek time par apna sirf ek member rakhta hai, isliye kisi aur cheez ko yaad rakhna padta hai ki kaunsa.",
+        "Struct mein enum tag aur union saath rakho; har function pehle tag dekhe.",
+        "`sameClaim` mein tags alag hon to turant 0 return karo, phir sirf us kind ke members compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har slip ko text banao aur har naye text ko saare pehle wale texts se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tag batata hai ki union ka kaunsa member zinda hai; pehle tag compare karo, phir sirf wahi member."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen slips mein number 7 hai par unki kind alag hai. Sirf aakhri slip pehle wali ko dohrati hai."
+            },
+            {
+              "explanation": "Coach A ki seat 12 aur coach C ki seat 12 do alag berths hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Union ek time par ek member rakhta hai. Program ko kaise pata chale ki kaunsa?",
+        "back": "Struct mein union ke saath ek tag (aam taur par enum) rakho, dono saath set karo, aur padhne ya compare karne se pehle tag dekho."
+      }
+    }
+  }
+}
