@@ -1,0 +1,672 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sari-border-lucky-unlucky-motif-game",
+  "version": 1,
+  "title": "Lucky and unlucky motifs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "strings",
+      "game-theory",
+      "graphs"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "retrograde-analysis",
+      "game-on-automaton"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two weavers who knot a sari border in turns, with our own tests; a string automaton and backward game analysis are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 424
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `k` and `m`, the number of colours and of motifs. Each of the next `m` lines has a letter `L` or `U` and a motif, a word made of the first `k` small letters.",
+  "output_format": "Print `FIRST t` if the weaver who knots first wins, `SECOND t` if the other one wins, where `t` is the total number of knots. Print `DRAW` if the game never ends.",
+  "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ m ≤ 10^5`\n- `1 ≤ total length of all motifs ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "kind",
+      "type": "char",
+      "note": "L or U"
+    },
+    {
+      "name": "motif",
+      "type": "string",
+      "note": "letters of the first k colours"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always an answer. When nobody can force a win, print DRAW.",
+    "ties": "If one knot completes both a lucky and an unlucky motif, unlucky counts and the weaver loses. The same word may appear more than once in the list."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-inner-motifs.py"
+      },
+      "expect": "WA",
+      "why": "Does not pass the lucky and unlucky marks along the suffix links, so a motif that ends inside a longer unfinished one is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lucky-first.py"
+      },
+      "expect": "WA",
+      "why": "When one knot completes both kinds, treats it as a win instead of a loss."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-bad-move-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls a position lost as soon as one of its moves leads to a winning position, without waiting for all of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeat-until-still.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every position again for each extra knot, which is quadratic when the game is as long as a motif."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\nU aa\nU bb\nL aba\n",
+          "expected": "FIRST 3\n",
+          "explanation": "The first weaver knots `a`. The second one loses at once with `a`, so knots `b`. Now the first knots `a`, the border is `aba`, and it is lucky."
+        },
+        {
+          "input": "2 1\nU aa\n",
+          "expected": "DRAW\n",
+          "explanation": "A weaver can always add the colour that is not at the end, so nobody ever completes `aa`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nL a\n",
+          "note": "one colour, one lucky knot"
+        },
+        {
+          "input": "1 1\nU a\n",
+          "note": "one colour, one unlucky knot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nL a\nU a\nL b\nU b\n",
+          "note": "one knot is both lucky and unlucky"
+        },
+        {
+          "input": "8 7\nU a\nU b\nU c\nU d\nU e\nU f\nU g\n",
+          "note": "eight colours, only one is safe to start with"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nU aab\nL a\nU b\n",
+          "note": "a lucky motif inside an unfinished longer one"
+        },
+        {
+          "input": "2 3\nL aab\nU ab\nU ba\n",
+          "note": "an unlucky motif ends inside a lucky one"
+        },
+        {
+          "input": "2 4\nU aaaa\nU b\nU aaab\nU ab\n",
+          "note": "the loser can stretch the game"
+        },
+        {
+          "input": "1 1\nU aaaaaa\n",
+          "note": "a forced line for the second weaver"
+        },
+        {
+          "input": "2 4\nL ab\nU ab\nU aa\nU b\n",
+          "note": "the same word with both kinds"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nU aaaaaaaaaaaaaaaaaaaa\nU aaaaaaaaaaaaaaaaaaaaa\n",
+          "note": "a long forced game"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          3,
+          "small"
+        ],
+        [
+          3,
+          4,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "small"
+        ],
+        [
+          6,
+          2,
+          "small"
+        ],
+        [
+          7,
+          6,
+          "small"
+        ],
+        [
+          8,
+          3,
+          "small"
+        ],
+        [
+          9,
+          3,
+          "tight"
+        ],
+        [
+          10,
+          4,
+          "tight"
+        ],
+        [
+          11,
+          5,
+          "tight"
+        ],
+        [
+          12,
+          6,
+          "tight"
+        ],
+        [
+          13,
+          6,
+          "tight"
+        ],
+        [
+          14,
+          7,
+          "tight"
+        ],
+        [
+          15,
+          8,
+          "tight"
+        ],
+        [
+          16,
+          5,
+          "small"
+        ],
+        [
+          17,
+          4,
+          "tight"
+        ],
+        [
+          18,
+          9,
+          "chain"
+        ],
+        [
+          19,
+          8,
+          "chainlucky"
+        ],
+        [
+          20,
+          10,
+          "forced"
+        ],
+        [
+          21,
+          12,
+          "forced"
+        ],
+        [
+          22,
+          4,
+          "small"
+        ],
+        [
+          23,
+          7,
+          "tight"
+        ],
+        [
+          24,
+          5,
+          "tight"
+        ],
+        [
+          25,
+          6,
+          "small"
+        ],
+        [
+          26,
+          7,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "many"
+        ],
+        [
+          32,
+          100000,
+          "many"
+        ],
+        [
+          33,
+          90000,
+          "many"
+        ],
+        [
+          34,
+          50000,
+          "many"
+        ],
+        [
+          35,
+          100000,
+          "mixed"
+        ],
+        [
+          36,
+          100000,
+          "inner"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "chain"
+        ],
+        [
+          42,
+          99999,
+          "chain"
+        ],
+        [
+          43,
+          100000,
+          "chainlucky"
+        ],
+        [
+          44,
+          100000,
+          "forced"
+        ],
+        [
+          45,
+          99999,
+          "forced"
+        ],
+        [
+          46,
+          100000,
+          "mixed"
+        ],
+        [
+          47,
+          80000,
+          "inner"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you need to remember about the border to know which motifs the next knot can complete?",
+    "Only the longest ending of the border that is the start of some motif matters. That gives at most about 100000 positions, and they form a graph with cycles.",
+    "Solve the graph backwards from the knots that end the game, in the order of their lengths. A position is lost only when every one of its moves is known to be bad. Positions never reached are draws."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(P^2 · k · len)",
+      "space": "O(P)",
+      "summary": "Take every start of a motif as a position, find the next position by trying endings as strings, and ask for more and more knots who can force a win."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length · k)",
+      "space": "O(total length · k)",
+      "summary": "Build an automaton over the motifs, so that each state is the longest useful ending. Then solve the game backwards from the final knots with a queue, counting for each state the moves not yet proved bad."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "sari-border-lucky-unlucky-moti-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The position after \"ab\" is won in 1 knot, the one after \"a\" is lost in 2, and so the empty border is won in 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "queue",
+          "head",
+          "result",
+          "length",
+          "v"
+        ],
+        "steps": {
+          "settle": {
+            "caption": "Position {v} is decided: result {result[v]} with {length[v]} knots to go. Now the positions that lead to it are checked.",
+            "focus": {
+              "layer": "result",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the first weaver wins, and the border has 3 knots."
+        },
+        "view": [
+          {
+            "id": "result",
+            "layer": "array",
+            "label": "1: the mover wins, -1: the mover loses (0 is the empty border)",
+            "value": "result"
+          },
+          {
+            "id": "length",
+            "layer": "array",
+            "label": "knots still to be tied from that position",
+            "value": "length"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "head"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two players add letters, a finished pattern wins or loses, the game may never end. How to solve it?",
+    "back": "Aho-Corasick states are the positions. Retrograde BFS from the final moves: one losing child makes a win, all children winning makes a loss, the rest are draws."
+  },
+  "related": [
+    "fest-teams-from-rumours",
+    "when-towers-lose-control-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shubh aur ashubh motifs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `k` aur `m` hain, colours aur motifs ki ginti. Agli `m` lines me se har ek me ek letter `L` ya `U` aur ek motif hai, jo pehle `k` small letters se bana word hai.",
+      "output_format": "Agar pehle knot lagane wala jeetta hai to `FIRST t` print karo, doosra jeete to `SECOND t`, jahan `t` knots ki total ginti hai. Khel kabhi khatam na ho to `DRAW` print karo.",
+      "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ m ≤ 10^5`\n- `1 ≤ total length of all motifs ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Jawab hamesha hota hai. Koi jeet pakki na kar sake to DRAW print karo.",
+        "ties": "Agar ek knot se lucky aur unlucky dono motif poore hon, to unlucky gina jaata hai aur weaver haarta hai. Ek hi word list me ek se zyada baar aa sakta hai."
+      },
+      "hints": [
+        "Agla knot kaun se motif poore kar sakta hai, ye jaanne ke liye border ke baare me kya yaad rakhna padega?",
+        "Sirf border ka wo sabse lamba ending matter karta hai jo kisi motif ka shuruaati hissa hai. Isse lagbhag 100000 se zyada positions nahi banti, aur wo cycles wala graph banati hain.",
+        "Graph ko khel khatam karne wale knots se ulta solve karo, lambai ke kram me. Position tabhi haari hui hai jab uski har move buri saabit ho chuki ho. Jin positions tak faisla nahi pahunchta wo draw hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Motif ke har shuruaati hisse ko position maano, agli position endings ko string ki tarah jaanch kar dhoondo, aur knots badhaate hue dekho ki kaun jeet pakki kar sakta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Motifs par ek automaton banao, jisme har state sabse lamba kaam ka ending hai. Phir aakhri knots se queue ke saath khel ko ulta solve karo, aur har state ki wo moves gino jo abhi buri saabit nahi hui."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla weaver `a` lagata hai. Doosra `a` lagaye to turant haarta hai, to wo `b` lagata hai. Ab pehla `a` lagata hai, border `aba` banta hai, aur wo lucky hai."
+            },
+            {
+              "explanation": "Weaver hamesha wo colour jod sakta hai jo end par nahi hai, to `aa` kabhi poora nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "sari-border-lucky-unlucky-moti-run",
+          "alt": "Pehla sample. \"ab\" ke baad wali position 1 knot me jeeti hui hai, \"a\" ke baad wali 2 me haari hui, isliye khaali border 3 me jeeta hua hai.",
+          "data": {
+            "steps": {
+              "settle": {
+                "caption": "Position {v} ka faisla ho gaya: result {result[v]}, aur {length[v]} knots baaki. Ab usme pahunchane wali positions dekhte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pehla weaver jeetta hai, aur border me 3 knots hote hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do players letters jodte hain, poora pattern jeet ya haar deta hai, khel kabhi khatam na bhi ho. Kaise solve karoge?",
+        "back": "Aho-Corasick states hi positions hain. Final moves se retrograde BFS: ek haara child matlab jeet, saare children jeete matlab haar, baaki draw."
+      }
+    }
+  }
+}

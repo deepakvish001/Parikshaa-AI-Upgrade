@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-border-strips-extend-word-game",
+  "version": 1,
+  "title": "Two strips, one turn at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "strings",
+      "game-theory",
+      "counting"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "sprague-grundy",
+      "sum-of-games"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a word game on two border strips, with our own tests; a suffix automaton and Grundy values are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 440
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the word `A`. The second line has the word `B`.",
+  "output_format": "Print one integer: the number of winning pairs.",
+  "constraints": "- `1 ≤ |A|, |B| ≤ 5 · 10^4`\n- both words hold small English letters only",
+  "constraints_structured": [
+    {
+      "name": "A",
+      "type": "string"
+    },
+    {
+      "name": "B",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pair is winning, print 0.",
+    "ties": "A pair is a pair of words. Equal words from different places of a strip are the same choice."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-win-or-lose.py"
+      },
+      "expect": "WA",
+      "why": "Counts pairs where exactly one word is winning on its own, but two winning words can also give a winning pair."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-states-not-words.py"
+      },
+      "expect": "WA",
+      "why": "Counts each automaton state once, though one state stands for many words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-empty-word.py"
+      },
+      "expect": "WA",
+      "why": "Counts the empty word as a starting word."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-integers.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in a 32-bit integer, but it can be above 10^18."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-stretch.py"
+      },
+      "expect": "TLE",
+      "why": "Walks through every distinct stretch one by one to count its value, which can be over a billion words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "aab\nab\n",
+          "expected": "8\n",
+          "explanation": "There are 5 words from the first strip and 3 from the second. In 7 of the 15 pairs the two values are equal, so 8 pairs win."
+        },
+        {
+          "input": "z\nq\n",
+          "expected": "0\n",
+          "explanation": "Neither word can grow, so the first weaver cannot move."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\nab\n",
+          "note": "one letter against two"
+        },
+        {
+          "input": "a\na\n",
+          "note": "same single letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\na\n",
+          "note": "all letters of the alphabet once"
+        },
+        {
+          "input": "abab\nabab\n",
+          "note": "equal strips"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaa\naaa\n",
+          "note": "repeated letter has few words"
+        },
+        {
+          "input": "aaab\naab\n",
+          "note": "two winning words that still make a winning pair"
+        },
+        {
+          "input": "abcbc\nbcab\n",
+          "note": "a clone state is needed"
+        },
+        {
+          "input": "abacabadabacaba\nb\n",
+          "note": "one strip much longer"
+        },
+        {
+          "input": "abaacabbbac\naabcbcab\n",
+          "note": "values beyond one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "note": "every pair of equal chains"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          "two"
+        ],
+        [
+          2,
+          6,
+          6,
+          "two"
+        ],
+        [
+          3,
+          8,
+          7,
+          "two"
+        ],
+        [
+          4,
+          10,
+          9,
+          "three"
+        ],
+        [
+          5,
+          12,
+          12,
+          "three"
+        ],
+        [
+          6,
+          15,
+          11,
+          "all"
+        ],
+        [
+          7,
+          9,
+          14,
+          "mix"
+        ],
+        [
+          8,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          9,
+          25,
+          18,
+          "two"
+        ],
+        [
+          10,
+          30,
+          30,
+          "three"
+        ],
+        [
+          11,
+          16,
+          16,
+          "thue"
+        ],
+        [
+          12,
+          18,
+          9,
+          "period"
+        ],
+        [
+          13,
+          22,
+          22,
+          "rare"
+        ],
+        [
+          14,
+          14,
+          14,
+          "same"
+        ],
+        [
+          15,
+          40,
+          35,
+          "mix"
+        ],
+        [
+          16,
+          33,
+          21,
+          "rare"
+        ],
+        [
+          17,
+          3,
+          3,
+          "two"
+        ],
+        [
+          18,
+          2,
+          5,
+          "two"
+        ],
+        [
+          19,
+          27,
+          27,
+          "nested"
+        ],
+        [
+          20,
+          11,
+          24,
+          "period"
+        ],
+        [
+          21,
+          36,
+          36,
+          "thue"
+        ],
+        [
+          22,
+          45,
+          45,
+          "two"
+        ],
+        [
+          23,
+          7,
+          7,
+          "three"
+        ],
+        [
+          24,
+          19,
+          31,
+          "mix"
+        ],
+        [
+          25,
+          23,
+          8,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          50000,
+          "two"
+        ],
+        [
+          32,
+          50000,
+          50000,
+          "three"
+        ],
+        [
+          33,
+          50000,
+          50000,
+          "all"
+        ],
+        [
+          34,
+          49999,
+          50000,
+          "mix"
+        ],
+        [
+          35,
+          50000,
+          30000,
+          "rare"
+        ],
+        [
+          36,
+          50000,
+          50000,
+          "nested"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50000,
+          "same"
+        ],
+        [
+          42,
+          50000,
+          49999,
+          "same"
+        ],
+        [
+          43,
+          50000,
+          50000,
+          "all"
+        ],
+        [
+          44,
+          50000,
+          50000,
+          "thue"
+        ],
+        [
+          45,
+          50000,
+          50000,
+          "period"
+        ],
+        [
+          46,
+          50000,
+          50000,
+          "two"
+        ],
+        [
+          47,
+          50000,
+          50000,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A strip can have over a billion different stretches. Which of them behave exactly alike in the game?",
+    "Words that end at the same places have the same possible moves. A suffix automaton puts them in one state.",
+    "Give each state a Grundy value. A pair is losing exactly when the two values are equal, so count words for each value in both strips."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3 + W_A · W_B)",
+      "space": "O(n^3)",
+      "summary": "List every distinct stretch, compute its Grundy value from the longer stretches, and check all pairs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 (|A| + |B|))",
+      "space": "O(26 (|A| + |B|))",
+      "summary": "Build a suffix automaton of each strip, give every state the mex of the values of its next states, and count words by value. All pairs minus the pairs of equal value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-border-strips-extend-word-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The automaton of the first strip has 5 states and the second has 3; each gets a value from its next states.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "state",
+          "g",
+          "words",
+          "length",
+          "link",
+          "word"
+        ],
+        "steps": {
+          "state": {
+            "caption": "In strip {word}, state {state} gets Grundy value {g}.",
+            "focus": {
+              "layer": "words",
+              "at": "g"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 15 pairs in all, 7 with equal values."
+        },
+        "view": [
+          {
+            "id": "words",
+            "layer": "array",
+            "label": "words counted for each Grundy value in the current strip",
+            "value": "words"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "state",
+              "g",
+              "word"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Game on two words: extend one of them, keeping it a substring. Count winning pairs.",
+    "back": "Suffix automaton state = words with the same moves. Grundy = mex over transitions; weight each state by len - len(link). Winning pairs = all - pairs with equal value."
+  },
+  "related": [
+    "fest-teams-from-rumours",
+    "honey-bonus-total-of-top-third"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do strips, ek baar me ek chaal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me word `A` hai. Doosri line me word `B` hai.",
+      "output_format": "Ek integer print karo: jeetne wale pairs ki ginti.",
+      "constraints": "- `1 ≤ |A|, |B| ≤ 5 · 10^4`\n- dono words me sirf small English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Koi pair jeetne wala na ho to 0 print karo.",
+        "ties": "Pair words ka pair hai. Strip ki alag jagahon se aaye barabar words ek hi chunav hain."
+      },
+      "hints": [
+        "Ek strip me ek billion se zyada alag stretches ho sakte hain. Inme se kaun se khel me bilkul ek jaisa bartaav karte hain?",
+        "Jo words ek hi jagahon par khatam hote hain unki chaalein ek jaisi hoti hain. Suffix automaton unhe ek state me rakhta hai.",
+        "Har state ko ek Grundy value do. Pair tabhi haara hua hai jab dono values barabar hon, to dono strips me har value ke words gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har alag stretch likho, lambe stretches se uski Grundy value nikaalo, aur saare pairs check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har strip ka suffix automaton banao, har state ko agli states ki values ka mex do, aur value ke hisaab se words gino. Saare pairs me se barabar value wale pairs ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli strip se 5 words aur doosri se 3 hain. 15 me se 7 pairs me dono values barabar hain, to 8 pairs jeetne wale hain."
+            },
+            {
+              "explanation": "Koi word badh nahi sakta, to pehla weaver chaal hi nahi chal sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-border-strips-extend-word-run",
+          "alt": "Pehla sample. Pehli strip ke automaton me 5 states hain aur doosri me 3; har ek ko agli states se value milti hai.",
+          "data": {
+            "steps": {
+              "state": {
+                "caption": "Strip {word} me state {state} ko Grundy value {g} milti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: kul 15 pairs, unme 7 barabar value wale."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do words ka khel: kisi ek ko badhao, wo substring bana rahe. Jeetne wale pairs gino.",
+        "back": "Suffix automaton state = ek jaisi chaalon wale words. Grundy = transitions ka mex; state ka weight len - len(link). Jeetne wale = saare - barabar value wale."
+      }
+    }
+  }
+}
