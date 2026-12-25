@@ -1,0 +1,660 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cron-jobs-that-ever-collide",
+  "version": 1,
+  "title": "Cron jobs that bump into each other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "number-theory",
+      "counting"
+    ],
+    "patterns": [
+      "chinese-remainder-theorem",
+      "gcd",
+      "bucket-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of repeating jobs on a build server, with our own numbers and tests; it uses the classic condition for two congruences to have a common solution, counted over many jobs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `p[1..n]`. The third line has `n` integers `a[1..n]`.",
+  "output_format": "Print one integer, the number of colliding pairs. It can be larger than 32 bits.",
+  "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ p[i] ≤ 100`\n- `0 ≤ a[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one job there are no pairs, so print 0.",
+    "ties": "Two jobs with the same p and a are still two different jobs, and they collide."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-coprime-always-else-equal.py"
+      },
+      "expect": "WA",
+      "why": "Says coprime periods always collide and all others only with the same start, ignoring the gcd."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-period-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Counts only pairs with two different periods."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns the number of pairs as a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-compared-directly.py"
+      },
+      "expect": "WA",
+      "why": "Compares the smaller start remainder classes without reducing modulo the gcd of the periods."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-pair-of-jobs.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair of jobs, which is over 3 billion gcd computations."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n4 6 3 4 5\n1 2 0 3 2\n",
+          "expected": "6\n",
+          "explanation": "There are 10 pairs. Jobs 1 and 2, 1 and 4, and 2 and 4 never meet: their gcd does not divide the difference of the starts. Jobs 2 and 3 never meet either, since gcd 3 does not divide 2. The other 6 pairs collide."
+        },
+        {
+          "input": "3\n2 2 4\n0 1 3\n",
+          "expected": "1\n",
+          "explanation": "Job 1 runs at even minutes, job 2 at odd ones. Job 3 runs at 3, 7, 11, all odd, so only jobs 2 and 3 collide."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n9\n",
+          "note": "one job"
+        },
+        {
+          "input": "2\n1 1\n0 1000000\n",
+          "note": "two jobs of period one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n100 100 99\n1000000 0 5\n",
+          "note": "largest period with a large start"
+        },
+        {
+          "input": "2\n100 100\n7 7\n",
+          "note": "two identical jobs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n7 7 7\n3 10 17\n",
+          "note": "the same remainder written with different starts"
+        },
+        {
+          "input": "2\n6 4\n5 1\n",
+          "note": "gcd matters, not the smaller period"
+        },
+        {
+          "input": "2\n6 9\n0 1\n",
+          "note": "never meeting because of the gcd"
+        },
+        {
+          "input": "2\n4 6\n0 1000000\n",
+          "note": "starts far apart still meet"
+        },
+        {
+          "input": "4\n2 3 5 7\n9 8 7 6\n",
+          "note": "coprime periods always meet"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n4 4 4 4\n0 1 2 3\n",
+          "note": "no pair at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "any",
+          8
+        ],
+        [
+          2,
+          "any",
+          12
+        ],
+        [
+          3,
+          "any",
+          20
+        ],
+        [
+          4,
+          "one",
+          10
+        ],
+        [
+          5,
+          "one",
+          20
+        ],
+        [
+          6,
+          "coprime",
+          10
+        ],
+        [
+          7,
+          "coprime",
+          20
+        ],
+        [
+          8,
+          "even",
+          10
+        ],
+        [
+          9,
+          "even",
+          20
+        ],
+        [
+          10,
+          "same",
+          8
+        ],
+        [
+          11,
+          "even",
+          30
+        ],
+        [
+          12,
+          "far",
+          10
+        ],
+        [
+          13,
+          "far",
+          20
+        ],
+        [
+          14,
+          "any",
+          30
+        ],
+        [
+          15,
+          "any",
+          40
+        ],
+        [
+          16,
+          "even",
+          40
+        ],
+        [
+          17,
+          "clash",
+          20
+        ],
+        [
+          18,
+          "clash",
+          30
+        ],
+        [
+          19,
+          "half",
+          9
+        ],
+        [
+          20,
+          "all",
+          7
+        ],
+        [
+          21,
+          "primes",
+          20
+        ],
+        [
+          22,
+          "far",
+          40
+        ],
+        [
+          23,
+          "clash",
+          40
+        ],
+        [
+          24,
+          "coprime",
+          40
+        ],
+        [
+          25,
+          "any",
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "far",
+          80000
+        ],
+        [
+          32,
+          "big",
+          80000
+        ],
+        [
+          33,
+          "any",
+          80000
+        ],
+        [
+          34,
+          "even",
+          80000
+        ],
+        [
+          35,
+          "clash",
+          80000
+        ],
+        [
+          36,
+          "coprime",
+          80000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "all",
+          80000
+        ],
+        [
+          42,
+          "same",
+          80000
+        ],
+        [
+          43,
+          "half",
+          80000
+        ],
+        [
+          44,
+          "primes",
+          80000
+        ],
+        [
+          45,
+          "big",
+          79999
+        ],
+        [
+          46,
+          "clash",
+          79999
+        ],
+        [
+          47,
+          "far",
+          80000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When do two arithmetic progressions share a number? Think of the difference `a[i] - a[j]`.",
+    "Both run forever, so they meet exactly when `a[i] - a[j]` is divisible by `gcd(p[i], p[j])`.",
+    "There are only 100 periods. Count jobs by period and start remainder, then handle each pair of periods by the remainders modulo their gcd."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · P)",
+      "space": "O(n)",
+      "summary": "For every pair, step through the run times of one job over a full cycle and test whether the other also runs then."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + P³)",
+      "space": "O(P²)",
+      "summary": "Count jobs by period and remainder; for two periods, jobs collide when their remainders match modulo the gcd."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cron-jobs-that-ever-collide-run",
+      "kind": "dry-run",
+      "alt": "The first sample, five jobs. Each job is put into the bucket of its period and remainder, then pairs of buckets are counted.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "i",
+          "period",
+          "start"
+        ],
+        "steps": {
+          "job": {
+            "caption": "A job with period {period} and first minute {start} goes to remainder {start % period}.",
+            "focus": {
+              "layer": "p",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of colliding pairs."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "period of each job",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "period",
+              "start"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "When do two jobs \"start at a, repeat every p\" ever run together? How do you count such pairs for many jobs with small p?",
+    "back": "When (a1 - a2) is divisible by gcd(p1, p2). Count jobs by (p, a mod p); for each pair of periods, fold both to remainders mod the gcd and multiply."
+  },
+  "related": [
+    "exactly-k-prime-factors",
+    "square-product-pairs",
+    "factorial-divisible-power",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aapas me takraane wale cron jobs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `p[1..n]` hain. Teesri line me `n` integers `a[1..n]` hain.",
+      "output_format": "Ek integer print karo, takraane wale pairs ki ginti. Ye 32 bits se badi ho sakti hai.",
+      "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ p[i] ≤ 100`\n- `0 ≤ a[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi job ho to koi pair nahi, to 0 print karo.",
+        "ties": "Same p aur a wale do jobs phir bhi do alag jobs hain, aur takraate hain."
+      },
+      "hints": [
+        "Do arithmetic progressions me common number kab hota hai? Difference `a[i] - a[j]` ke baare me socho.",
+        "Dono hamesha chalte hain, to wo tabhi milte hain jab `a[i] - a[j]`, `gcd(p[i], p[j])` se divide ho.",
+        "Periods sirf 100 hain. Jobs ko period aur start remainder se gino, phir har period-pair ko unke gcd ke remainders se sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pair ke liye ek job ke run times par ek poora cycle chalo aur dekho ki doosra bhi tab chalta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jobs ko period aur remainder se gino; do periods ke jobs tab takraate hain jab gcd ke modulo unke remainders match karein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "10 pairs hain. Jobs 1 aur 2, 1 aur 4, aur 2 aur 4 kabhi nahi milte: unka gcd starts ke difference ko divide nahi karta. Jobs 2 aur 3 bhi nahi milte, kyunki gcd 3, 2 ko divide nahi karta. Baaki 6 pairs takraate hain."
+            },
+            {
+              "explanation": "Job 1 even minutes par chalta hai, job 2 odd par. Job 3, 3, 7, 11 par chalta hai, sab odd, to sirf jobs 2 aur 3 takraate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cron-jobs-that-ever-collide-run",
+          "alt": "Pehla sample, paanch jobs. Har job apne period aur remainder ke bucket me jaata hai, phir buckets ke pairs gine jaate hain.",
+          "data": {
+            "steps": {
+              "job": {
+                "caption": "Period {period} aur pehle minute {start} wala job remainder {start % period} me jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: takraane wale pairs ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "\"a se shuru, har p par\" wale do jobs saath kab chalte hain? Chhote p wale bahut jobs ke aise pairs kaise gino?",
+        "back": "Jab (a1 - a2), gcd(p1, p2) se divide ho. Jobs ko (p, a mod p) se gino; har period-pair ko gcd ke remainders me fold karke multiply karo."
+      }
+    }
+  }
+}
