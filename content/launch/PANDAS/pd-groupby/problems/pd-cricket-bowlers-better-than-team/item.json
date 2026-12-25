@@ -1,0 +1,401 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-cricket-bowlers-better-than-team",
+  "version": 1,
+  "title": "Cheaper than the team",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "transform",
+      "ratio-of-sums",
+      "top-n-per-group",
+      "named-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of comparing each member with the average of its whole group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `B` and `k`, then `n` lines `match team bowler balls runs`.",
+  "output_format": "For every case, one line `team bowler matches balls runs economy` for each kept bowler, with `economy` printed with 2 digits after the point (`\"%.2f\"`). Compare and order by the exact economy, not the rounded one. If no bowler is kept, print `NONE`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `1 ≤ B ≤ 100000`\n- `1 ≤ k ≤ 3000`\n- `1 ≤ match ≤ 1000`\n- `1 ≤ balls ≤ 24`, `0 ≤ runs ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "match",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "balls",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print NONE when no bowler is kept.",
+    "ties": "Equal economy inside a team is ordered by bowler name.",
+    "floating": "The economy is printed with 2 digits, but it is compared exactly."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-spell-economies.py"
+      },
+      "expect": "WA",
+      "why": "Averages the economy of single spells, so a spell of one ball weighs as much as a spell of four overs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-baseline-after-cut.py"
+      },
+      "expect": "WA",
+      "why": "Removes the bowlers with few balls before the team economy is computed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spells-as-matches.py"
+      },
+      "expect": "WA",
+      "why": "Counts spells, not different matches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-name-only-key.py"
+      },
+      "expect": "WA",
+      "why": "Groups by the bowler's name alone and joins two different bowlers of two teams."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 12 2\n1 Lions Ravi 12 10\n1 Lions Amit 6 14\n2 Lions Ravi 6 6\n2 Lions Sonu 6 12\n",
+          "expected": "Lions Ravi 2 18 16 5.33\n",
+          "explanation": "Lions give 42 runs in 30 balls, economy 8.40. Ravi has 16 in 18 balls, 5.33, in 2 matches. Amit and Sonu bowled only 6 balls, below 12."
+        },
+        {
+          "input": "1\n2 1 1\n1 Aces Jai 6 8\n1 Aces Isha 6 8\n",
+          "expected": "NONE\n",
+          "explanation": "Both bowlers have the team's own economy, which is not strictly lower."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n1 Aces Jai 1 0\n",
+          "note": "one spell: the bowler is the team"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 100000 3000\n1000 Aces Jai 24 100\n1000 Aces Isha 24 0\n2 24 3000\n1000 Aces Jai 24 100\n1000 Aces Isha 24 0\n",
+          "note": "largest values, B nobody reaches"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1 2\n3 Kites A 6 2\n3 Kites A 6 4\n3 Kites A 6 3\n3 Kites B 6 20\n",
+          "note": "several spells in one match"
+        },
+        {
+          "input": "1\n3 12 2\n1 Lions A 12 14\n2 Lions B 12 16\n3 Lions C 1 6\n",
+          "note": "the expensive bowler with few balls raises the team economy"
+        },
+        {
+          "input": "1\n4 1 3\n1 Lions Sam 6 2\n1 Lions Raj 6 10\n1 Kites Sam 6 20\n1 Kites Om 6 4\n",
+          "note": "same name in two teams"
+        },
+        {
+          "input": "1\n3 1 1\n1 Aces Zed 12 8\n1 Aces Amy 6 4\n1 Aces Max 6 30\n",
+          "note": "equal economy from different totals, names decide"
+        },
+        {
+          "input": "1\n4 1 3\n1 Royals A 1 0\n2 Royals A 24 60\n1 Royals B 24 40\n2 Royals C 1 6\n",
+          "note": "mean of spells differs from ratio of sums"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          10,
+          "ties"
+        ],
+        [
+          3,
+          30,
+          10,
+          "short"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          300,
+          "full"
+        ],
+        [
+          22,
+          4,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          80,
+          "ties"
+        ],
+        [
+          32,
+          50,
+          120,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Which two keys name one bowler?",
+    "Add balls and runs first and divide at the end; `transform(\"sum\")` over the team gives the team's totals on every bowler's row.",
+    "Compare `runs * team_balls < team_runs * balls` to stay in integers, and only then apply `B`, sort and take `head(k)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * p)",
+      "space": "O(n)",
+      "summary": "For every bowler of every team, walk over all spells to add their totals and the team totals, then compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Aggregate per team and bowler, attach team totals with transform, compare in integers, then filter, sort and take k per team."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you compare each member of a group with the ratio of the whole group?",
+    "back": "Sum the parts per member, sum them again over the group with `transform`, compare the ratios, and only then filter."
+  },
+  "related": [
+    "pd-series-frames-basics",
+    "pd-groupby"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Team se sasta bowler",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `B` aur `k` se shuru hota hai, phir `n` lines `match team bowler balls runs`.",
+      "output_format": "Har case ke liye, har rakhe gaye bowler ki ek line `team bowler matches balls runs economy`, `economy` point ke baad 2 digits ke saath (`\"%.2f\"`). Compare aur order exact economy se karo, rounded se nahi. Koi bowler na bache to `NONE` print karo.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `1 ≤ B ≤ 100000`\n- `1 ≤ k ≤ 3000`\n- `1 ≤ match ≤ 1000`\n- `1 ≤ balls ≤ 24`, `0 ≤ runs ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi bowler na bache to NONE print karo.",
+        "ties": "Team ke andar barabar economy bowler name se order hoti hai.",
+        "floating": "Economy 2 digits mein print hoti hai, par compare exact hota hai."
+      },
+      "hints": [
+        "Ek bowler ko kaunsi do keys pehchanti hain?",
+        "Pehle balls aur runs jodo, divide ant mein karo; team par `transform(\"sum\")` har bowler ki row par team totals deta hai.",
+        "Integers mein rehne ke liye `runs * team_balls < team_runs * balls` compare karo, phir `B` lagao, sort karo aur `head(k)` lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har team ke har bowler ke liye saare spells par chal kar uske aur team ke totals jodo, phir compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Team aur bowler par aggregate karo, transform se team totals jodo, integers mein compare karo, phir filter, sort aur har team ke k lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lions 30 balls mein 42 runs dete hain, economy 8.40. Ravi ke 18 balls mein 16, yaani 5.33, 2 matches mein. Amit aur Sonu ne sirf 6 balls daali, 12 se kam."
+            },
+            {
+              "explanation": "Dono bowlers ki economy team ke barabar hai, jo strictly kam nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Group ke har member ko poore group ke ratio se kaise compare karte ho?",
+        "back": "Har member ke parts jodo, `transform` se group par dobara jodo, ratios compare karo, aur uske baad hi filter karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-hostel-snack-share-by-block",
+  "version": 1,
+  "title": "Who eats up the block's snack money",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "groupby-transform",
+      "share-of-group"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel canteen story and tests; the classic idea of a part divided by the total of its group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of bills. Each bill starts with a line holding `n`, followed by `n` lines `block student rupees`.",
+  "output_format": "For every bill, one line `block student share` per student of a block, in the sorted order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the sum of `n` over all bills is at most `3000`\n- `0 ≤ rupees ≤ 1000000`\n- `block` and `student` have 1 to 8 lowercase letters or digits and start with a letter",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000,
+      "note": "the sum over all bills"
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every bill has at least one row.",
+    "no_answer": "In a block that paid 0 rupees in all, print 0.00 for every student.",
+    "floating": "Shares are printed with exactly two digits after the point."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-hostel.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the total of the whole bill instead of the total of the block."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-name-merged.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the total of all blocks in which a student of that name appears as if the name were one person."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nan-for-empty-block.py"
+      },
+      "expect": "WA",
+      "why": "Leaves the 0 divided by 0 of a block that paid nothing as a missing value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\nnorth asha 30\nsouth asha 50\nnorth binu 10\nnorth asha 40\n",
+          "expected": "north asha 87.50\nnorth binu 12.50\nsouth asha 100.00\n",
+          "explanation": "Block north paid 80, of which asha paid 70. The asha of south is another student and paid all of her block."
+        },
+        {
+          "input": "2\n2\neast dev 0\neast chand 0\n3\nwest a 1\nwest b 1\nwest c 1\n",
+          "expected": "east chand 0.00\neast dev 0.00\nwest a 33.33\nwest b 33.33\nwest c 33.33\n",
+          "explanation": "Block east paid nothing, so both shares are 0. Three equal payments give one third each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\na a 1\n",
+          "note": "one purchase"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\na x 1000000\na y 1000000\na x 1000000\nb y 1000000\n",
+          "note": "largest amounts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\na x 1\na x 2\na x 3\na x 0\n",
+          "note": "one student pays many times"
+        },
+        {
+          "input": "1\n4\na x 0\nb x 5\na y 0\nb y 15\n",
+          "note": "one block empty, one not"
+        },
+        {
+          "input": "1\n3\na x 0\na y 7\na z 0\n",
+          "note": "a student who paid nothing in a block that paid"
+        },
+        {
+          "input": "1\n4\nb10 s9 1\nb9 s10 2\nb10 s10 3\nb9 s9 4\n",
+          "note": "names sorted as text"
+        },
+        {
+          "input": "2\n2\na x 3\na y 1\n2\na x 1\na y 3\n",
+          "note": "two bills with the same names"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          20,
+          "repeat"
+        ],
+        [
+          2,
+          4,
+          16,
+          "zero"
+        ],
+        [
+          3,
+          3,
+          14,
+          "many"
+        ],
+        [
+          4,
+          4,
+          18,
+          "allzero"
+        ],
+        [
+          5,
+          5,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          4,
+          3000,
+          "repeat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          "one"
+        ],
+        [
+          32,
+          200,
+          3000,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "First find how much each student of each block paid in all.",
+    "Then every such total needs to be divided by the total of its own block, not of the whole hostel.",
+    "Sum with `groupby([\"block\", \"student\"])`, then `groupby(\"block\")[\"rupees\"].transform(\"sum\")` on the result, and fill the division of 0 by 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Add the rupees of each block and student pair in a dictionary, then for each pair add up all pairs of its block and divide."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sum by the two keys, then divide each sum by the block total that transform puts on every row, and replace the 0 by 0 results by 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find each row's share of its group total?",
+    "back": "Put the group total on every row with `groupby(key)[col].transform(\"sum\")`, then divide the column by it. Handle a total of 0."
+  },
+  "related": [
+    "pd-hostel-room-study-gap",
+    "pd-hostel-wing-top-scorers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Block ka snack kharcha kiska kitna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani bills ki ginti. Har bill ki pehli line mein `n` hai, uske baad `n` lines `block student rupees`.",
+      "output_format": "Har bill ke liye block ke har student ki ek line `block student share`, sorted order mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saare bills ke `n` ka jod zyada se zyada `3000` hai\n- `0 ≤ rupees ≤ 1000000`\n- `block` aur `student` mein 1 se 8 lowercase letters ya digits hain aur pehla letter hota hai",
+      "statement_rules": {
+        "output_when_empty": "Har bill mein kam se kam ek row hai.",
+        "no_answer": "Jis block ne kul 0 rupees diye, uske har student ke liye 0.00 print karo.",
+        "floating": "Share point ke baad theek do digits ke saath print hota hai."
+      },
+      "hints": [
+        "Pehle pata karo ki har block ke har student ne kul kitna diya.",
+        "Phir har aise total ko uske apne block ke total se divide karna hai, poore hostel ke total se nahi.",
+        "`groupby([\"block\", \"student\"])` se sum lo, phir result par `groupby(\"block\")[\"rupees\"].transform(\"sum\")`, aur 0 by 0 wala division bhar do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har block aur student pair ke rupees dictionary mein jodo, phir har pair ke liye uske block ke saare pairs jod kar divide karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do keys se sum lo, phir har sum ko transform se aaye block total se divide karo, aur 0 by 0 wale results ko 0 se badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Block north ne 80 diye, jisme asha ke 70 hain. South wali asha alag student hai aur usne apne block ka poora diya."
+            },
+            {
+              "explanation": "East block ne kuch nahi diya, isliye dono share 0 hain. Teen barabar payments se har ek ko ek tihai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ka apne group total mein share kaise nikalte ho?",
+        "back": "`groupby(key)[col].transform(\"sum\")` se group total har row par rakho, phir column ko usse divide karo. Total 0 ko alag sambhalo."
+      }
+    }
+  }
+}
