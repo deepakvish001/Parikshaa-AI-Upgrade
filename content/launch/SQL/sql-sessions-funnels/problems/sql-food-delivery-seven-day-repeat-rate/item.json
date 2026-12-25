@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-delivery-seven-day-repeat-rate",
+  "version": 1,
+  "title": "Food delivery: 7-day repeat rate by first-order month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dates",
+      "ctes",
+      "conditional-aggregation"
+    ],
+    "patterns": [
+      "cohort-retention"
+    ],
+    "extra": [
+      "julianday",
+      "null-handling",
+      "date-modifiers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery company tracks how many new customers **order again within 7 days** of their first order, month by month. A month must be reported only when every customer in it has had the full 7 days.\n\n**Tables**\n\n`food_orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `customer_id` | INTEGER | **NULL for a guest order**, which is ignored |\n| `ordered_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n| `status` | TEXT, not null | `delivered` or `cancelled` |\n\n`report_run` (exactly one row when there are orders)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `report_date` | TEXT, not null | ISO date; the data is complete up to the end of this day |\n\nRules:\n\n- Only `delivered` orders count, both as a first order and as a repeat.\n- A customer's **first order** is their earliest counted order. Their **cohort** is its month, `YYYY-MM`.\n- A customer is a **repeater** if they have at least one other counted order whose calendar date is at most 7 days after the first order's date. Another order on the same date counts, even at the same second. Times of day do not matter.\n- A cohort is reported only if the **last day of its month + 7 days** is on or before `report_date`, whenever its customers actually ordered.\n\n**Task:** return `cohort_month`, `customers`, `repeaters` and `repeat_pct` = 100 × repeaters / customers, rounded to 1 decimal, for each reportable cohort that has a customer. Sort by `cohort_month` ascending.",
+  "schema_sql": "CREATE TABLE food_orders (\n  order_id INTEGER PRIMARY KEY,\n  customer_id INTEGER,\n  ordered_at TEXT NOT NULL,\n  status TEXT NOT NULL\n);\nCREATE TABLE report_run (\n  report_date TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-04-30');\nINSERT INTO food_orders VALUES (1,1,'2027-01-05 13:00:00','delivered'), (2,1,'2027-01-08 13:00:00','delivered'), (3,2,'2027-01-20 13:00:00','delivered'), (4,3,'2027-02-10 13:00:00','delivered'), (5,3,'2027-03-15 13:00:00','delivered'), (6,4,'2027-03-02 13:00:00','delivered'), (7,4,'2027-03-04 13:00:00','delivered'), (8,5,'2027-04-27 13:00:00','delivered');",
+      "explanation": "January has 2 new customers and 1 came back within 7 days. February's customer returned only after a month. April ends on the 30th, so its window closes on 7 May, after the report date: April is left out."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-07-31');\nINSERT INTO food_orders VALUES (1,1,'2027-05-01 13:00:00','delivered'), (2,1,'2027-05-02 13:00:00','delivered'), (3,2,'2027-05-03 13:00:00','delivered'), (4,2,'2027-05-04 13:00:00','delivered'), (5,3,'2027-06-10 13:00:00','delivered');",
+      "explanation": "Both May customers ordered again the next day; the June customer did not."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "guest-orders",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-04-30');\nINSERT INTO food_orders VALUES (1,NULL,'2027-01-05 10:00:00','delivered'), (2,NULL,'2027-01-06 10:00:00','delivered'), (3,1,'2027-01-10 13:00:00','delivered'), (4,NULL,'2027-02-01 10:00:00','delivered'), (5,2,'2027-03-01 13:00:00','delivered');"
+    },
+    {
+      "id": "same-moment",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-04-30');\nINSERT INTO food_orders VALUES (1,1,'2027-01-05 13:00:00','delivered'), (2,1,'2027-01-05 13:00:00','delivered'), (3,2,'2027-01-05 13:00:00','delivered'), (4,3,'2027-01-05 09:00:00','delivered'), (5,3,'2027-01-05 21:00:00','delivered');"
+    },
+    {
+      "id": "frequent-eater",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-04-30');\nINSERT INTO food_orders VALUES (1,1,'2027-02-01 13:00:00','delivered'), (2,1,'2027-02-02 13:00:00','delivered'), (3,1,'2027-02-03 13:00:00','delivered'), (4,1,'2027-02-04 13:00:00','delivered'), (5,2,'2027-02-10 13:00:00','delivered'), (6,3,'2027-02-11 13:00:00','delivered');"
+    },
+    {
+      "id": "window-not-closed",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-02-05');\nINSERT INTO food_orders VALUES (1,1,'2027-01-03 13:00:00','delivered'), (2,1,'2027-01-04 13:00:00','delivered'), (3,2,'2027-02-01 13:00:00','delivered'), (4,2,'2027-02-02 13:00:00','delivered');"
+    },
+    {
+      "id": "seventh-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-06-30');\nINSERT INTO food_orders VALUES (1,1,'2027-03-01 09:00:00','delivered'), (2,1,'2027-03-08 23:00:00','delivered'), (3,2,'2027-03-01 13:00:00','delivered'), (4,2,'2027-03-09 13:00:00','delivered'), (5,3,'2027-03-28 13:00:00','delivered'), (6,3,'2027-04-04 13:00:00','delivered'), (7,4,'2027-04-30 13:00:00','delivered'), (8,4,'2027-05-07 13:00:00','delivered');"
+    },
+    {
+      "id": "cancelled",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_run VALUES ('2027-04-30');\nINSERT INTO food_orders VALUES (1,1,'2027-01-10 13:00:00','cancelled'), (2,1,'2027-02-03 13:00:00','delivered'), (3,1,'2027-02-20 13:00:00','delivered'), (4,2,'2027-01-15 13:00:00','delivered'), (5,2,'2027-01-16 13:00:00','cancelled'), (6,3,'2027-01-20 13:00:00','cancelled');"
+    },
+    {
+      "id": "report-on-the-edge",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_run VALUES ('2028-03-07');\nINSERT INTO food_orders VALUES (1,1,'2027-12-31 13:00:00','delivered'), (2,1,'2028-01-02 13:00:00','delivered'), (3,2,'2028-01-31 13:00:00','delivered'), (4,2,'2028-02-07 13:00:00','delivered'), (5,3,'2028-02-03 13:00:00','delivered'), (6,3,'2028-02-05 13:00:00','delivered'), (7,4,'2028-03-01 13:00:00','delivered'), (8,4,'2028-03-02 13:00:00','delivered');"
+    },
+    {
+      "id": "one-day-short",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_run VALUES ('2028-03-06');\nINSERT INTO food_orders VALUES (1,1,'2028-01-12 13:00:00','delivered'), (2,1,'2028-01-13 13:00:00','delivered'), (3,2,'2028-02-03 13:00:00','delivered'), (4,2,'2028-02-04 13:00:00','delivered');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 200 2028-03-15"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 800 2028-05-06"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-first-row-and-lead.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-counts-cancelled.sql"
+      },
+      "why": "Lets cancelled orders act as a first order or a repeat."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-seven.sql"
+      },
+      "why": "Uses < 7, so an order on the seventh day is missed."
+    },
+    {
+      "src": {
+        "$file": "wrong-latest-first-order.sql"
+      },
+      "why": "Calls a month complete from its latest first order, not from the month's last day."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-orders.sql"
+      },
+      "why": "Counts repeat orders instead of repeating customers."
+    },
+    {
+      "src": {
+        "$file": "wrong-guests-as-one.sql"
+      },
+      "why": "Treats all guest orders as one customer."
+    }
+  ],
+  "starter": "-- cohort_month, customers, repeaters, repeat_pct\n-- Oldest month first.\nSELECT strftime('%Y-%m', ordered_at) AS cohort_month, COUNT(DISTINCT customer_id) AS customers,\n       0 AS repeaters, 0.0 AS repeat_pct\nFROM food_orders\nGROUP BY strftime('%Y-%m', ordered_at)\nORDER BY cohort_month;",
+  "hints": [
+    "Work per customer first: one row with the first delivered date and whether they came back.",
+    "Join a customer's delivered orders within 7 days of the first date; the first order is one of them, so look for a count of 2 or more.",
+    "A month is complete when `date(cohort_month || '-01', '+1 month', '-1 day', '+7 days')` is not after `report_date`."
+  ],
+  "approaches": [
+    {
+      "name": "First date, then join back",
+      "summary": "Find each first date, count the orders within 7 days of it, then group the customers by month."
+    },
+    {
+      "name": "Window: first row and LEAD",
+      "summary": "Number each customer's orders and read the next one with LEAD; only the first row is kept."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Food delivery: pehle order ke mahine se 7 din ka repeat rate",
+      "stem": "Food delivery company mahine dar mahine dekhti hai ki kitne naye customers ne pehle order ke **7 din ke andar dobara order** kiya. Mahina tabhi report hona chahiye jab usme har customer ko poore 7 din mil chuke hon.\n\n**Tables**\n\n`food_orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `customer_id` | INTEGER | **Guest order ke liye NULL**, use ignore karo |\n| `ordered_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n| `status` | TEXT, not null | `delivered` ya `cancelled` |\n\n`report_run` (orders hone par theek ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `report_date` | TEXT, not null | ISO date; is din ke end tak ka data poora hai |\n\nRules:\n\n- Sirf `delivered` orders ginte hain, pehle order me bhi aur repeat me bhi.\n- Customer ka **first order** uska sabse pehla gina jaane wala order hai. Uska **cohort** us order ka mahina hai, `YYYY-MM`.\n- Customer **repeater** hai agar uska kam se kam ek aur gina jaane wala order hai jiski calendar date pehle order ki date ke zyada se zyada 7 din baad hai. Same date ka doosra order ginta hai, chahe same second ka ho. Din ka time matter nahi karta.\n- Cohort tabhi report hota hai jab **uske mahine ka aakhri din + 7 din** `report_date` par ya usse pehle ho, chahe customers ne asal me kabhi bhi order kiya ho.\n\n**Task:** har reportable cohort jisme customer hai, uske liye `cohort_month`, `customers`, `repeaters` aur `repeat_pct` = 100 × repeaters / customers (1 decimal tak round) return karo. `cohort_month` se ascending sort karo.",
+      "hints": [
+        "Pehle har customer par kaam karo: ek row jisme pehli delivered date ho aur woh wapas aaya ya nahi.",
+        "Customer ke wo delivered orders join karo jo pehli date ke 7 din ke andar hain; pehla order bhi unme hai, isliye count 2 ya zyada dekho.",
+        "Mahina tab complete hai jab `date(cohort_month || '-01', '+1 month', '-1 day', '+7 days')` `report_date` ke baad na ho."
+      ],
+      "approaches": [
+        {
+          "name": "First date, then join back",
+          "summary": "Har pehli date nikalo, uske 7 din ke orders gino, phir customers ko mahine se group karo."
+        },
+        {
+          "name": "Window: first row and LEAD",
+          "summary": "Har customer ke orders ko number do aur LEAD se agla order padho; sirf pehli row rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cloud-kitchen-category-growth-driver",
+  "version": 1,
+  "title": "Cloud kitchen: category growth and its driver dish",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "recursive-cte",
+      "dates"
+    ],
+    "patterns": [
+      "calendar-fill",
+      "period-over-period",
+      "top-n-per-group"
+    ],
+    "extra": [
+      "lag",
+      "union-all",
+      "zero-base"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 9
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cloud kitchen wants a month-on-month report for each food category, and for every change the one dish that drove it.\n\n**Table** `orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `ordered_on` | TEXT, not null | ISO date |\n| `category` | TEXT, not null | |\n| `dish` | TEXT, not null | a dish is identified by `category` and `dish` together |\n| `amount` | INTEGER, not null | Rupees; negative for a refund |\n\n**Rules**\n\n- A category's revenue in a month is the sum of `amount`.\n- Each category is reported for **every** calendar month from its own first month to the last month of the whole table. A month with no orders for it has revenue 0.\n- `change_amount` = this month's revenue − the previous calendar month's revenue. It is NULL in the category's first month.\n- `growth_pct` = `change_amount` / previous revenue × 100, rounded to 1 decimal. It is NULL in the first month and when the previous revenue is 0 or negative.\n- A dish's change is its total this month minus its total the previous month (a month without the dish counts as 0).\n- `driver` is the dish whose change has the **same sign** as `change_amount` and is the largest in size. On a tie take the alphabetically first name. It is NULL when `change_amount` is NULL or 0.\n\n**Task:** return `month` (`'YYYY-MM'`), `category`, `revenue`, `change_amount`, `growth_pct`, `driver`. Sort by `category`, then `month`. An empty table gives no rows.",
+  "schema_sql": "CREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  ordered_on TEXT NOT NULL,\n  category TEXT NOT NULL,\n  dish TEXT NOT NULL,\n  amount INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-01-05', 'Biryani', 'Chicken', 300), (2, '2026-01-09', 'Biryani', 'Veg', 200), (3, '2026-02-03', 'Biryani', 'Chicken', 450), (4, '2026-02-11', 'Biryani', 'Veg', 180), (5, '2026-01-15', 'Dessert', 'Kheer', 100), (6, '2026-02-18', 'Dessert', 'Kheer', 60), (7, '2026-02-19', 'Dessert', 'Kulfi', 10);",
+      "explanation": "Biryani rises by 130: Chicken added 150 while Veg lost 20. Dessert falls by 30: Kheer lost 40, and Kulfi, which gained, cannot be the driver of a fall."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-07-01', 'Rolls', 'Paneer', 120), (2, '2026-08-02', 'Rolls', 'Paneer', 120), (3, '2026-09-03', 'Rolls', 'Paneer', 150), (4, '2026-09-04', 'Rolls', 'Egg', 20);",
+      "explanation": "August equals July, so the change is 0 and there is no driver. In September Paneer added 30, more than Egg with 20."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "first-months-only",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-05-01', 'Biryani', 'Chicken', 100), (2, '2026-05-02', 'Dessert', 'Kheer', 50);"
+    },
+    {
+      "id": "equal-contributions",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-01-05', 'Biryani', 'Veg', 100), (2, '2026-01-05', 'Biryani', 'Egg', 100), (3, '2026-02-05', 'Biryani', 'Veg', 150), (4, '2026-02-05', 'Biryani', 'Egg', 150), (5, '2026-03-05', 'Biryani', 'Veg', 100), (6, '2026-03-05', 'Biryani', 'Egg', 100), (7, '2026-01-06', 'Dessert', 'Veg', 10), (8, '2026-02-06', 'Dessert', 'Veg', 90);"
+    },
+    {
+      "id": "repeated-orders",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-01-05', 'Biryani', 'Chicken', 100), (2, '2026-01-05', 'Biryani', 'Chicken', 100), (3, '2026-01-05', 'Biryani', 'Chicken', 100), (4, '2026-02-05', 'Biryani', 'Chicken', 100), (5, '2026-02-05', 'Biryani', 'Chicken', 100), (6, '2026-02-05', 'Biryani', 'Veg', 150), (7, '2026-02-05', 'Biryani', 'Veg', 150);"
+    },
+    {
+      "id": "single-month",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2028-02-29', 'Biryani', 'Chicken', 100), (2, '2028-02-01', 'Biryani', 'Veg', 100);"
+    },
+    {
+      "id": "missing-months",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-01-10', 'Biryani', 'Chicken', 200), (2, '2026-04-10', 'Biryani', 'Chicken', 300), (3, '2026-02-10', 'Dessert', 'Kheer', 50), (4, '2026-03-10', 'Dessert', 'Kheer', 70), (5, '2026-06-10', 'Dessert', 'Kulfi', 10);"
+    },
+    {
+      "id": "dish-disappears",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-01-10', 'Biryani', 'Chicken', 500), (2, '2026-01-11', 'Biryani', 'Veg', 100), (3, '2026-02-10', 'Biryani', 'Veg', 90), (4, '2026-03-10', 'Biryani', 'Egg', 40), (5, '2026-03-11', 'Biryani', 'Veg', 20);"
+    },
+    {
+      "id": "refunds-and-zero-base",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-01-10', 'Biryani', 'Chicken', 100), (2, '2026-02-10', 'Biryani', 'Chicken', -40), (3, '2026-03-10', 'Biryani', 'Chicken', 60), (4, '2026-04-10', 'Biryani', 'Chicken', 80), (5, '2026-04-11', 'Biryani', 'Chicken', -80), (6, '2026-05-10', 'Biryani', 'Veg', 30);"
+    },
+    {
+      "id": "opposite-mover-is-bigger",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-01-10', 'Biryani', 'Chicken', 100), (2, '2026-01-11', 'Biryani', 'Veg', 900), (3, '2026-01-12', 'Biryani', 'Egg', 300), (4, '2026-02-10', 'Biryani', 'Chicken', 700), (5, '2026-02-11', 'Biryani', 'Veg', 550);"
+    },
+    {
+      "id": "year-end-same-dish-names",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2025-12-31', 'Biryani', 'Special', 100), (2, '2025-12-31', 'Dessert', 'Special', 300), (3, '2026-01-01', 'Biryani', 'Special', 180), (4, '2026-01-31', 'Dessert', 'Special', 120), (5, '2026-03-01', 'Biryani', 'Special', 180);"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 1500"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 5000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-month-numbers.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-calendar.sql"
+      },
+      "why": "LAG over months that have orders compares with the month before a gap and drops empty months."
+    },
+    {
+      "src": {
+        "$file": "wrong-vanished-dish-missed.sql"
+      },
+      "why": "Starts from this month's dishes, so a dish that stopped selling can never drive a fall."
+    },
+    {
+      "src": {
+        "$file": "wrong-negative-base-percent.sql"
+      },
+      "why": "NULLIF only blocks a zero base; a negative base gives a percent with a misleading sign."
+    },
+    {
+      "src": {
+        "$file": "wrong-biggest-either-way.sql"
+      },
+      "why": "Takes the largest change in size even when it goes against the category."
+    }
+  ],
+  "starter": "-- month, category, revenue, change_amount, growth_pct, driver\n-- Sorted by category, month.\nSELECT strftime('%Y-%m', ordered_on) AS month, category, SUM(amount) AS revenue,\n       NULL AS change_amount, NULL AS growth_pct, NULL AS driver\nFROM orders\nGROUP BY 1, 2\nORDER BY category, month;",
+  "hints": [
+    "Months without orders must appear. Build a calendar for each category from its first month to the last month of the table.",
+    "A dish that vanished still changed. Stack each order as itself and again negated in the next month, then sum per category, month and dish.",
+    "Keep dish changes with the same sign as the category change, and use `ROW_NUMBER()` ordered by size descending, then `dish`."
+  ],
+  "approaches": [
+    {
+      "name": "Calendar + LAG + signed UNION ALL",
+      "summary": "Fill the months, take LAG for the change, and get dish changes by stacking each order with a negated copy in the next month."
+    },
+    {
+      "name": "Month numbers + self-join + correlated driver",
+      "summary": "Number months as integers, join to the previous number, and pick the driver with a correlated subquery over the two months."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "revision_card": {
+    "front": "Which dish drove a month-on-month change, when dishes can vanish?",
+    "back": "UNION ALL each row with a negated copy one month later, sum per dish and month, keep the sign that matches the total, rank by size then name."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cloud kitchen: category growth aur uski driver dish",
+      "stem": "Ek cloud kitchen ko har food category ki month-on-month report chahiye, aur har badlaav ke liye wo ek dish jisne use chalaya.\n\n**Table** `orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `ordered_on` | TEXT, not null | ISO date |\n| `category` | TEXT, not null | |\n| `dish` | TEXT, not null | dish ki pehchaan `category` aur `dish` dono se hai |\n| `amount` | INTEGER, not null | Rupaye; refund ke liye negative |\n\n**Niyam**\n\n- Month mein category ka revenue `amount` ka jod hai.\n- Har category apne pehle month se poori table ke aakhri month tak **har** calendar month mein dikhti hai. Jis month mein uska koi order nahi, revenue 0 hai.\n- `change_amount` = is month ka revenue − pichhle calendar month ka revenue. Category ke pehle month mein NULL.\n- `growth_pct` = `change_amount` / pichhla revenue × 100, 1 decimal tak round. Pehle month mein aur jab pichhla revenue 0 ya negative ho, NULL.\n- Dish ka badlaav = is month ka total minus pichhle month ka total (jis month mein dish nahi, wahan 0).\n- `driver` wo dish hai jiske badlaav ka **sign** `change_amount` jaisa ho aur size sabse bada. Tie mein alphabet mein pehla naam. `change_amount` NULL ya 0 ho to NULL.\n\n**Kaam:** `month` (`'YYYY-MM'`), `category`, `revenue`, `change_amount`, `growth_pct`, `driver` do. Sort `category`, phir `month` se. Khaali table par koi row nahi.",
+      "hints": [
+        "Bina order wale months bhi dikhne chahiye. Har category ka calendar uske pehle month se table ke aakhri month tak banao.",
+        "Jo dish gayab hui wo bhi badli. Har order ko jaisa hai waisa, aur agle month mein minus karke dobara rakho, phir category, month aur dish par jodo.",
+        "Sirf wo dish badlaav rakho jinka sign category ke badlaav jaisa ho, aur `ROW_NUMBER()` lagao: size descending, phir `dish`."
+      ],
+      "approaches": [
+        {
+          "name": "Calendar + LAG + signed UNION ALL",
+          "summary": "Months bharo, badlaav ke liye LAG lo, aur har order ki agle month wali minus copy jodkar dish ke badlaav nikalo."
+        },
+        {
+          "name": "Month numbers + self-join + correlated driver",
+          "summary": "Months ko integer number do, pichhle number se join karo, aur dono months par correlated subquery se driver chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Month-on-month badlaav kis dish ne chalaya, jab dishes gayab ho sakti hain?",
+        "back": "Har row ki ek month baad wali minus copy UNION ALL karo, dish aur month par jodo, total jaisa sign rakho, size phir naam se rank karo."
+      }
+    }
+  }
+}

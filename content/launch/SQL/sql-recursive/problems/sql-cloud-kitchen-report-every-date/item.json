@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cloud-kitchen-report-every-date",
+  "version": 1,
+  "title": "A delivery report with no missing dates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "dates"
+    ],
+    "patterns": [
+      "date-series",
+      "left-join-calendar"
+    ],
+    "extra": [
+      "coalesce",
+      "zero-fill"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cloud kitchen sends its owner a **daily delivery report** for a chosen date range. The owner wants a line for **every date**, even a date on which nothing was delivered.\n\n**Tables**\n\n`report_window` (at most one row)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `start_date` | TEXT, not null | ISO date, first day of the report |\n| `end_date` | TEXT, not null | ISO date, last day of the report, never before `start_date` |\n\n`orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `placed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `status` | TEXT, not null | `'delivered'`, `'cancelled'` or `'returned'` |\n| `amount` | INTEGER | Rupees; **NULL if the bill was lost** |\n\n**Task:** for each date from `start_date` to `end_date`, both included, return `day`, `delivered_orders` and `revenue`.\n\n- An order belongs to the date part of `placed_at` (`00:00` belongs to the day that is starting).\n- Only orders with status `'delivered'` count.\n- A delivered order with a NULL `amount` is counted in `delivered_orders` and adds 0 to `revenue`.\n- A date with no delivered order shows 0 and 0.\n- If `report_window` is empty, return no rows.\n\nSort by `day` ascending.",
+  "schema_sql": "CREATE TABLE report_window (\n  start_date TEXT NOT NULL,\n  end_date TEXT NOT NULL\n);\nCREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  placed_at TEXT NOT NULL,\n  status TEXT NOT NULL,\n  amount INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-02-27', '2026-03-02');\nINSERT INTO orders VALUES (1, '2026-02-27 12:30', 'delivered', 240), (2, '2026-02-27 20:10', 'delivered', 310), (3, '2026-02-28 13:05', 'delivered', 180), (4, '2026-03-02 09:45', 'delivered', 150), (5, '2026-03-02 21:00', 'cancelled', 500);",
+      "explanation": "The window crosses a month end. Nothing was ordered on 1 March, so it still gets a row with 0 and 0. The cancelled order on 2 March is not counted."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-11-05', '2026-11-05');\nINSERT INTO orders VALUES (1, '2026-11-04 23:50', 'cancelled', 90), (2, '2026-11-05 08:15', 'delivered', 120);",
+      "explanation": "A window of one day gives one row. The order from 4 November is outside it (and was cancelled anyway)."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-orders",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-07-10', '2026-07-13');"
+    },
+    {
+      "id": "only-cancelled-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-08-01', '2026-08-04');\nINSERT INTO orders VALUES (1, '2026-08-01 10:00', 'delivered', 100), (2, '2026-08-02 11:00', 'cancelled', 200), (3, '2026-08-03 12:00', 'returned', 50), (4, '2026-08-03 13:00', 'cancelled', 60);"
+    },
+    {
+      "id": "lost-bills",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-09-01', '2026-09-02');\nINSERT INTO orders VALUES (1, '2026-09-01 10:00', 'delivered', NULL), (2, '2026-09-01 11:00', 'delivered', 75), (3, '2026-09-02 12:00', 'delivered', NULL);"
+    },
+    {
+      "id": "quiet-edges",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-03-30', '2026-04-03');\nINSERT INTO orders VALUES (1, '2026-03-29 22:00', 'delivered', 10), (2, '2026-04-01 09:00', 'delivered', 400), (3, '2026-04-04 09:00', 'delivered', 20);"
+    },
+    {
+      "id": "midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-10-01', '2026-10-03');\nINSERT INTO orders VALUES (1, '2026-10-01 23:59', 'delivered', 30), (2, '2026-10-02 00:00', 'delivered', 45), (3, '2026-10-04 00:00', 'delivered', 99), (4, '2026-10-03 00:00', 'delivered', 0);"
+    },
+    {
+      "id": "leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_window VALUES ('2028-02-27', '2028-03-01');\nINSERT INTO orders VALUES (1, '2028-02-27 10:00', 'delivered', 50), (2, '2028-02-29 10:00', 'delivered', 70), (3, '2028-03-01 10:00', 'delivered', 80);"
+    },
+    {
+      "id": "new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-12-30', '2027-01-02');\nINSERT INTO orders VALUES (1, '2026-12-31 23:00', 'delivered', 500);"
+    },
+    {
+      "id": "same-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-05-05', '2026-05-07');\nINSERT INTO orders VALUES (9, '2026-05-07 09:00', 'delivered', 10), (2, '2026-05-05 09:00', 'delivered', 10), (3, '2026-05-05 09:00', 'cancelled', 10), (4, '2026-05-07 09:00', 'delivered', 10);"
+    },
+    {
+      "id": "twin-orders",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO report_window VALUES ('2026-05-01', '2026-05-02');\nINSERT INTO orders VALUES (1, '2026-05-01 10:00', 'delivered', 99), (2, '2026-05-01 10:00', 'delivered', 99), (3, '2026-05-02 10:00', 'delivered', 99);"
+    },
+    {
+      "id": "season-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 120 700"
+      }
+    },
+    {
+      "id": "season-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 500 5000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-offset-series.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-filter-after-join.sql"
+      },
+      "why": "Filters status in WHERE after the LEFT JOIN, so a date with only cancelled or returned orders disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-amount.sql"
+      },
+      "why": "Counts the amount column, so delivered orders with a lost bill are not counted."
+    },
+    {
+      "src": {
+        "$file": "wrong-span-of-orders.sql"
+      },
+      "why": "Builds the calendar from the first to the last delivered order instead of the report window."
+    },
+    {
+      "src": {
+        "$file": "wrong-between-midnights.sql"
+      },
+      "why": "Uses an inclusive BETWEEN up to the next midnight, so an order at 00:00 is counted on two days."
+    }
+  ],
+  "starter": "-- day, delivered_orders, revenue for every date in report_window.\nSELECT start_date AS day, 0 AS delivered_orders, 0 AS revenue\nFROM report_window;",
+  "hints": [
+    "A date with no order has no row in `orders`. Where could the list of dates come from instead?",
+    "A recursive CTE can start at `start_date` and keep adding one day with `date(day, '+1 day')` while the day is before `end_date`.",
+    "Total the delivered orders per date separately, LEFT JOIN the calendar to those totals, and COALESCE the NULLs to 0."
+  ],
+  "approaches": [
+    {
+      "name": "Recursive calendar and left join",
+      "summary": "Generate every date of the window with a recursive CTE, total delivered orders per date, and LEFT JOIN with COALESCE."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "A daily report must show days with no rows. How?",
+    "back": "Build the calendar with a recursive CTE (date(day,'+1 day') while day < end), aggregate the facts per day, LEFT JOIN, COALESCE to 0. Keep fact filters out of the outer WHERE."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Delivery report jisme koi date na chhoote",
+      "stem": "Ek cloud kitchen apne owner ko chuni hui date range ki **daily delivery report** bhejta hai. Owner ko **har date** ki line chahiye, us date ki bhi jab kuch deliver nahi hua.\n\n**Tables**\n\n`report_window` (zyada se zyada ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `start_date` | TEXT, not null | ISO date, report ka pehla din |\n| `end_date` | TEXT, not null | ISO date, report ka aakhri din, kabhi `start_date` se pehle nahi |\n\n`orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `placed_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `status` | TEXT, not null | `'delivered'`, `'cancelled'` ya `'returned'` |\n| `amount` | INTEGER | Rupaye; **NULL agar bill kho gaya** |\n\n**Kaam:** `start_date` se `end_date` tak (dono shaamil) har date ke liye `day`, `delivered_orders` aur `revenue` lautao.\n\n- Order `placed_at` ke date wale hisse ka hota hai (`00:00` us din ka hai jo shuru ho raha hai).\n- Sirf `'delivered'` status wale order ginte hain.\n- NULL `amount` wala delivered order `delivered_orders` mein gina jata hai aur `revenue` mein 0 jodta hai.\n- Jis date par koi delivered order nahi, wahan 0 aur 0 dikhe.\n- Agar `report_window` khali hai to koi row mat lautao.\n\n`day` ke hisaab se ascending sort karo.",
+      "hints": [
+        "Jis date par order nahi, uski `orders` mein koi row nahi. Dates ki list aur kahan se aa sakti hai?",
+        "Recursive CTE `start_date` se shuru karke `date(day, '+1 day')` se ek-ek din jod sakta hai, jab tak din `end_date` se pehle ho.",
+        "Har date ke delivered orders ka total alag nikalo, calendar ko un totals se LEFT JOIN karo, aur NULL ko COALESCE se 0 banao."
+      ],
+      "approaches": [
+        {
+          "name": "Recursive calendar and left join",
+          "summary": "Recursive CTE se window ki har date banao, har date ke delivered orders jodo, aur COALESCE ke saath LEFT JOIN karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Daily report mein bina row wale din bhi dikhane hain. Kaise?",
+        "back": "Recursive CTE se calendar banao (date(day,'+1 day') jab tak day < end), har din ka aggregate, LEFT JOIN, COALESCE se 0. Facts ke filter bahar ke WHERE mein mat rakho."
+      }
+    }
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-ledger-first-wrong-balance",
+  "version": 1,
+  "title": "Payments audit: where the ledger first went wrong",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "data-quality"
+    ],
+    "patterns": [
+      "running-total",
+      "first-per-group"
+    ],
+    "extra": [
+      "null-handling",
+      "ties"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A wallet company stores, on every ledger row, the balance left after that entry. A bug sometimes wrote a wrong number, or nothing at all. The auditor wants to know **where each broken account first went wrong**.\n\n**Tables**\n\n`accounts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `account_id` | INTEGER, primary key | |\n| `holder` | TEXT, not null | |\n| `opening_paise` | INTEGER, not null | Balance before the first entry, may be negative |\n\n`ledger`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | Id given when the row reached the server |\n| `account_id` | INTEGER, not null | |\n| `posted_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, when the money moved |\n| `amount_paise` | INTEGER, not null | Credit (+), debit (−) or 0 |\n| `balance_after_paise` | INTEGER | Balance the app stored; **NULL if it was never written** |\n\nThe entries of an account happen in order of `posted_at`; entries with the same `posted_at` happen in order of `entry_id`. The **expected balance** of a row is `opening_paise` plus the `amount_paise` of that row and of every earlier row of the account. Stored balances are never used to compute it. A row is **bad** if its `balance_after_paise` is NULL or differs from the expected balance.\n\n**Task:** for every account with at least one bad row, return its **first** bad row: `account_id`, `holder`, `entry_id`, `posted_at`, `expected_paise`, `stored_paise`, `drift_paise` (stored minus expected, NULL if the stored balance is NULL) and `bad_rows` (how many bad rows the account has in all). Accounts with no bad row, and accounts with no entries, do not appear. Sort by `account_id`.",
+  "schema_sql": "CREATE TABLE accounts (\n  account_id INTEGER PRIMARY KEY,\n  holder TEXT NOT NULL,\n  opening_paise INTEGER NOT NULL\n);\nCREATE TABLE ledger (\n  entry_id INTEGER PRIMARY KEY,\n  account_id INTEGER NOT NULL REFERENCES accounts(account_id),\n  posted_at TEXT NOT NULL,\n  amount_paise INTEGER NOT NULL,\n  balance_after_paise INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Asha', 10000), (2, 'Bilal', 5000);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', -2000, 8000), (2, 2, '2026-11-01 10:00:00', 1000, 6000), (3, 1, '2026-11-02 10:00:00', 500, 8500), (4, 2, '2026-11-03 10:00:00', -700, 5200);",
+      "explanation": "Asha's two rows add up. Bilal: 5000 + 1000 = 6000 is right, then 6000 − 700 = 5300 but 5200 was stored, so the drift is −100 and there is 1 bad row."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO accounts VALUES (7, 'Chitra', 0);\nINSERT INTO ledger VALUES (1, 7, '2026-11-04 10:00:00', 900, 900), (2, 7, '2026-11-05 10:00:00', -400, 450);",
+      "explanation": "The second entry should leave 500; the app stored 450."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "missing-balance",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Deep', 1000), (2, 'Esha', 1000);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', 100, 1100), (2, 1, '2026-11-02 10:00:00', 100, NULL), (3, 1, '2026-11-03 10:00:00', 100, 1300), (4, 2, '2026-11-01 10:00:00', -50, NULL), (5, 2, '2026-11-02 10:00:00', -50, NULL), (6, 2, '2026-11-03 10:00:00', 10, 999);"
+    },
+    {
+      "id": "same-instant",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Farah', 500), (2, 'Gopal', 500);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', 100, 600), (2, 1, '2026-11-01 10:00:00', 200, 800), (3, 1, '2026-11-01 10:00:00', -300, 500), (4, 2, '2026-11-02 10:00:00', 100, 600), (5, 2, '2026-11-02 10:00:00', 100, 650), (6, 2, '2026-11-02 10:00:00', 100, 800);"
+    },
+    {
+      "id": "double-post",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Hina', 2000);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', -500, 1500), (2, 1, '2026-11-01 10:00:00', -500, 1500), (3, 1, '2026-11-02 10:00:00', -500, 1000), (4, 1, '2026-11-03 10:00:00', 0, 500);"
+    },
+    {
+      "id": "all-clean",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Irfan', 300), (2, 'Jaya', 0), (3, 'Kiran', 50);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', -300, 0), (2, 1, '2026-11-02 10:00:00', 40, 40), (3, 2, '2026-11-01 10:00:00', 25, 25);"
+    },
+    {
+      "id": "late-sync",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Lata', 1000), (2, 'Mohan', 1000);\nINSERT INTO ledger VALUES (1, 1, '2026-11-05 10:00:00', -100, 1100), (2, 1, '2026-11-02 10:00:00', 200, 1200), (3, 2, '2026-11-09 10:00:00', 50, 1350), (4, 2, '2026-11-03 10:00:00', 300, 1300), (5, 2, '2026-11-06 10:00:00', 0, 1300);"
+    },
+    {
+      "id": "one-bad-then-right",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Neha', 100), (2, 'Omar', 100);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', 10, 110), (2, 1, '2026-11-02 10:00:00', 10, 125), (3, 1, '2026-11-03 10:00:00', 10, 130), (4, 1, '2026-11-04 10:00:00', 10, 140), (5, 2, '2026-11-01 10:00:00', 5, 105), (6, 2, '2026-11-02 10:00:00', 5, 105), (7, 2, '2026-11-03 10:00:00', 5, 115), (8, 2, '2026-11-04 10:00:00', 5, 115);"
+    },
+    {
+      "id": "negative-and-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Pooja', -500), (2, 'Qadir', 0);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', 0, -500), (2, 1, '2026-11-02 10:00:00', 500, 0), (3, 1, '2026-11-03 10:00:00', -1, 1), (4, 2, '2026-11-01 10:00:00', -20, -20), (5, 2, '2026-11-02 10:00:00', 20, 0), (6, 2, '2026-11-03 10:00:00', 0, NULL);"
+    },
+    {
+      "id": "first-row-bad",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES (5, 'Ravi', 800), (3, 'Sana', 800);\nINSERT INTO ledger VALUES (1, 5, '2026-12-31 23:59:59', 1, 802), (2, 5, '2027-01-01 00:00:00', 1, 802), (3, 3, '2028-02-29 00:00:00', -800, 800);"
+    },
+    {
+      "id": "drift-carried",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Tara', 0);\nINSERT INTO ledger VALUES (1, 1, '2026-11-01 10:00:00', 10, 10), (2, 1, '2026-11-02 10:00:00', 10, 30), (3, 1, '2026-11-03 10:00:00', 10, 40), (4, 1, '2026-11-04 10:00:00', 10, 50);"
+    },
+    {
+      "id": "month-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 25 90"
+      }
+    },
+    {
+      "id": "month-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 28 90"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-correlated-sum.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-previous-stored.sql"
+      },
+      "why": "Checks each row against the previous stored balance, so one wrong row looks like two, and later rows that stay shifted look fine."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-equal.sql"
+      },
+      "why": "`<>` is unknown for a NULL stored balance, so missing balances are never reported."
+    },
+    {
+      "src": {
+        "$file": "wrong-id-order.sql"
+      },
+      "why": "Orders by entry_id, but rows that synced late have larger ids than the time they happened."
+    },
+    {
+      "src": {
+        "$file": "wrong-default-frame.sql"
+      },
+      "why": "Without the tie-break the default frame adds all entries of the same instant to each of them."
+    }
+  ],
+  "starter": "-- account_id, holder, entry_id, posted_at, expected_paise, stored_paise, drift_paise, bad_rows\nSELECT account_id, holder\nFROM accounts\nORDER BY account_id;",
+  "hints": [
+    "Ignore the stored balances while computing. What running total gives the true balance of every row?",
+    "`SUM(amount_paise) OVER (PARTITION BY account_id ORDER BY posted_at, entry_id)` plus the opening balance. Compare with `IS NOT`, which treats NULL as a different value.",
+    "Keep only the bad rows, then number them per account with `ROW_NUMBER()` and count them with `COUNT(*) OVER`. The first one is number 1."
+  ],
+  "approaches": [
+    {
+      "name": "Correlated running sum",
+      "summary": "For every row add up all earlier amounts, then keep the bad row that has no earlier bad row. Right, but quadratic per account."
+    },
+    {
+      "name": "Window running sum",
+      "summary": "One windowed SUM gives every expected balance in a single pass; ROW_NUMBER picks the first bad row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you find where a stored running balance first went wrong?",
+    "back": "Recompute opening + SUM(amount) OVER (PARTITION BY account ORDER BY time, id); filter stored IS NOT expected; ROW_NUMBER picks the first. Never trust the previous stored value."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Payments audit: ledger sabse pehle kahan bigda",
+      "stem": "Ek wallet company har ledger row par us entry ke baad bacha balance store karti hai. Ek bug ne kabhi galat number likha, kabhi kuch likha hi nahi. Auditor ko jaanna hai ki **har bigda account sabse pehle kahan galat hua**.\n\n**Tables**\n\n`accounts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `account_id` | INTEGER, primary key | |\n| `holder` | TEXT, not null | |\n| `opening_paise` | INTEGER, not null | Pehli entry se pehle ka balance, negative bhi ho sakta hai |\n\n`ledger`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | Row server par pahunchne par mili id |\n| `account_id` | INTEGER, not null | |\n| `posted_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, jab paisa hila |\n| `amount_paise` | INTEGER, not null | Credit (+), debit (−) ya 0 |\n| `balance_after_paise` | INTEGER | App ka store kiya balance; **kabhi likha hi nahi gaya to NULL** |\n\nEk account ki entries `posted_at` ke order mein hoti hain; same `posted_at` wali entries `entry_id` ke order mein. Kisi row ka **expected balance** hai `opening_paise` plus us row aur account ki har pehle wali row ka `amount_paise`. Ise nikalne mein stored balance kabhi use nahi hota. Row **bad** hai agar uska `balance_after_paise` NULL hai ya expected balance se alag hai.\n\n**Task:** har us account ke liye jisme kam se kam ek bad row hai, uski **pehli** bad row do: `account_id`, `holder`, `entry_id`, `posted_at`, `expected_paise`, `stored_paise`, `drift_paise` (stored minus expected, stored NULL ho to NULL) aur `bad_rows` (account mein kul kitni bad rows). Bina bad row wale aur bina entry wale accounts nahi aate. `account_id` se sort karo.",
+      "hints": [
+        "Hisaab karte waqt stored balances ko bhool jao. Kaunsa running total har row ka sahi balance deta hai?",
+        "`SUM(amount_paise) OVER (PARTITION BY account_id ORDER BY posted_at, entry_id)` plus opening balance. `IS NOT` se compare karo, jo NULL ko alag value maanta hai.",
+        "Sirf bad rows rakho, phir har account mein `ROW_NUMBER()` se number do aur `COUNT(*) OVER` se gino. Pehli wali number 1 hai."
+      ],
+      "approaches": [
+        {
+          "name": "Correlated running sum",
+          "summary": "Har row ke liye saare pehle wale amounts jodo, phir wahi bad row rakho jisse pehle koi bad row nahi. Sahi hai, par har account mein quadratic."
+        },
+        {
+          "name": "Window running sum",
+          "summary": "Ek windowed SUM ek hi pass mein har expected balance de deta hai; ROW_NUMBER pehli bad row chunta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Store kiya running balance pehli baar kahan bigda, kaise dhundhoge?",
+        "back": "opening + SUM(amount) OVER (PARTITION BY account ORDER BY time, id) se dobara nikalo; stored IS NOT expected filter karo; ROW_NUMBER pehli row deta hai. Pichhle stored value par bharosa mat karo."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

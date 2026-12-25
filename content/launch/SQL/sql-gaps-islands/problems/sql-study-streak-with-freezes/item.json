@@ -1,0 +1,236 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-study-streak-with-freezes",
+  "version": 1,
+  "title": "The streak that freezes can save",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands",
+      "recursion"
+    ],
+    "extra": [
+      "recursive-cte",
+      "state-machine",
+      "dates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app keeps a **daily streak**, and lets a learner protect it with **streak freezes**. Work out where everyone stands on the report date.\n\n**Tables**\n\n`learners`: `learner_id` (INTEGER, primary key), `name` (TEXT, not null; may repeat).\n\n`sessions`: `session_id` (INTEGER, primary key), `learner_id` (INTEGER, not null), `day` (TEXT, ISO date), `minutes` (INTEGER; **NULL if the app did not record it**). A learner can have many sessions in a day.\n\n`report`: at most one row, `report_date` (TEXT, ISO date). With no row, the result is empty. Sessions after `report_date` are ignored.\n\n**Rules**, applied day by day for each learner:\n\n1. A **studied day** is a day whose sessions add up to at least 10 minutes (NULL adds nothing).\n2. A streak starts on a studied day, with 0 freezes. Its length is the number of **studied days** in it; frozen days do not add to it.\n3. Each time the length reaches a multiple of 7, the learner earns 1 freeze at the end of that day. At most 2 can be held; an extra one is lost.\n4. A missed day uses 1 freeze and the streak goes on. A missed day with no freeze left ends the streak, and nothing is carried over to the next one.\n5. `report_date` is not over yet: if it is a studied day it counts, otherwise it is **not** a missed day.\n\n**Task:** for every learner return `learner_id`, `name`, `current_streak` (length of the streak still alive on `report_date`, else 0), `longest_streak` (the greatest length any streak reached up to `report_date`, else 0) and `freezes_left` (freezes held by the alive streak, else 0). Sort by `current_streak` descending, then `longest_streak` descending, then `learner_id`.",
+  "schema_sql": "CREATE TABLE learners (\n  learner_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE sessions (\n  session_id INTEGER PRIMARY KEY,\n  learner_id INTEGER NOT NULL REFERENCES learners(learner_id),\n  day TEXT NOT NULL,\n  minutes INTEGER\n);\nCREATE TABLE report (\n  report_date TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 20), (2, 1, '2026-11-02', 20), (3, 1, '2026-11-03', 20), (4, 1, '2026-11-04', 20), (5, 1, '2026-11-05', 20), (6, 1, '2026-11-06', 20), (7, 1, '2026-11-07', 20), (8, 1, '2026-11-09', 20), (9, 1, '2026-11-10', 20), (10, 1, '2026-11-11', 20), (11, 2, '2026-11-01', 20), (12, 2, '2026-11-02', 20), (13, 2, '2026-11-03', 20), (14, 2, '2026-11-05', 20), (15, 2, '2026-11-06', 20), (16, 2, '2026-11-08', 4), (17, 2, '2026-11-08', 6), (18, 2, '2026-11-09', 9);\nINSERT INTO report VALUES ('2026-11-11');",
+      "explanation": "Ishita earns a freeze on 7 November, spends it on the 8th, so her streak is 10 studied days, counting the report date, the 11th, because she already studied on it. Farhan has no freeze: he breaks on the 4th and again on the 7th. The two sittings on the 8th add up to 10 minutes, so it counts; 9 minutes on the 9th does not. His 10th is missed, so his current streak is 0."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-minutes",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', NULL), (2, 1, '2026-11-01', 15), (3, 1, '2026-11-02', NULL), (4, 2, '2026-11-01', NULL), (5, 2, '2026-11-02', NULL), (6, 3, '2026-11-01', 20), (7, 3, '2026-11-02', 20), (8, 3, '2026-11-03', 20), (9, 3, '2026-11-04', NULL);\nINSERT INTO report VALUES ('2026-11-05');"
+    },
+    {
+      "id": "split-sittings",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 5), (2, 1, '2026-11-01', 5), (3, 1, '2026-11-02', 5), (4, 1, '2026-11-02', 5), (5, 1, '2026-11-03', 5), (6, 1, '2026-11-03', 5), (7, 1, '2026-11-04', 5), (8, 1, '2026-11-04', 5), (9, 1, '2026-11-05', 5), (10, 1, '2026-11-05', 5), (11, 1, '2026-11-06', 5), (12, 1, '2026-11-06', 5), (13, 1, '2026-11-07', 5), (14, 1, '2026-11-07', 5), (15, 1, '2026-11-08', 5), (16, 1, '2026-11-08', 5), (17, 2, '2026-11-01', 10), (18, 2, '2026-11-01', 10), (19, 2, '2026-11-02', 9), (20, 2, '2026-11-03', 3), (21, 2, '2026-11-03', 3), (22, 2, '2026-11-03', 3), (23, 2, '2026-11-03', 3);\nINSERT INTO report VALUES ('2026-11-09');"
+    },
+    {
+      "id": "equal-results",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO learners VALUES (3, 'Zoya'), (1, 'Zoya'), (2, 'Amit');\nINSERT INTO sessions VALUES (1, 3, '2026-11-01', 20), (2, 3, '2026-11-02', 20), (3, 3, '2026-11-03', 20), (4, 3, '2026-11-04', 20), (5, 1, '2026-11-01', 20), (6, 1, '2026-11-02', 20), (7, 1, '2026-11-03', 20), (8, 1, '2026-11-04', 20), (9, 2, '2026-11-01', 20), (10, 2, '2026-11-02', 20), (11, 2, '2026-11-03', 20), (12, 2, '2026-11-04', 20);\nINSERT INTO report VALUES ('2026-11-05');"
+    },
+    {
+      "id": "cap-of-two",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 20), (2, 1, '2026-11-02', 20), (3, 1, '2026-11-03', 20), (4, 1, '2026-11-04', 20), (5, 1, '2026-11-05', 20), (6, 1, '2026-11-06', 20), (7, 1, '2026-11-07', 20), (8, 1, '2026-11-08', 20), (9, 1, '2026-11-09', 20), (10, 1, '2026-11-10', 20), (11, 1, '2026-11-11', 20), (12, 1, '2026-11-12', 20), (13, 1, '2026-11-13', 20), (14, 1, '2026-11-14', 20), (15, 1, '2026-11-15', 20), (16, 1, '2026-11-16', 20), (17, 1, '2026-11-17', 20), (18, 1, '2026-11-18', 20), (19, 1, '2026-11-19', 20), (20, 1, '2026-11-20', 20), (21, 1, '2026-11-21', 20), (22, 1, '2026-11-25', 20), (23, 1, '2026-11-26', 20), (24, 2, '2026-11-01', 20), (25, 2, '2026-11-02', 20), (26, 2, '2026-11-03', 20), (27, 2, '2026-11-04', 20), (28, 2, '2026-11-05', 20), (29, 2, '2026-11-06', 20), (30, 2, '2026-11-07', 20), (31, 2, '2026-11-08', 20), (32, 2, '2026-11-09', 20), (33, 2, '2026-11-10', 20), (34, 2, '2026-11-11', 20), (35, 2, '2026-11-12', 20), (36, 2, '2026-11-13', 20), (37, 2, '2026-11-14', 20), (38, 2, '2026-11-15', 20), (39, 2, '2026-11-16', 20), (40, 2, '2026-11-17', 20), (41, 2, '2026-11-18', 20), (42, 2, '2026-11-19', 20), (43, 2, '2026-11-20', 20), (44, 2, '2026-11-21', 20), (45, 2, '2026-11-24', 20), (46, 2, '2026-11-25', 20), (47, 2, '2026-11-26', 20);\nINSERT INTO report VALUES ('2026-11-27');"
+    },
+    {
+      "id": "break-clears-freezes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 20), (2, 1, '2026-11-02', 20), (3, 1, '2026-11-03', 20), (4, 1, '2026-11-04', 20), (5, 1, '2026-11-05', 20), (6, 1, '2026-11-06', 20), (7, 1, '2026-11-07', 20), (8, 1, '2026-11-08', 20), (9, 1, '2026-11-09', 20), (10, 1, '2026-11-10', 20), (11, 1, '2026-11-11', 20), (12, 1, '2026-11-12', 20), (13, 1, '2026-11-13', 20), (14, 1, '2026-11-14', 20), (15, 1, '2026-11-18', 20), (16, 1, '2026-11-19', 20), (17, 1, '2026-11-20', 20), (18, 1, '2026-11-22', 20), (19, 1, '2026-11-23', 20), (20, 2, '2026-11-01', 20), (21, 2, '2026-11-02', 20), (22, 2, '2026-11-03', 20), (23, 2, '2026-11-04', 20), (24, 2, '2026-11-05', 20), (25, 2, '2026-11-06', 20), (26, 2, '2026-11-07', 20), (27, 2, '2026-11-10', 20), (28, 2, '2026-11-11', 20), (29, 2, '2026-11-12', 20), (30, 2, '2026-11-14', 20);\nINSERT INTO report VALUES ('2026-11-24');"
+    },
+    {
+      "id": "freeze-runs-out-at-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 20), (2, 1, '2026-11-02', 20), (3, 1, '2026-11-03', 20), (4, 1, '2026-11-04', 20), (5, 1, '2026-11-05', 20), (6, 1, '2026-11-06', 20), (7, 1, '2026-11-07', 20), (8, 1, '2026-11-08', 20), (9, 1, '2026-11-09', 20), (10, 1, '2026-11-10', 20), (11, 1, '2026-11-11', 20), (12, 1, '2026-11-12', 20), (13, 1, '2026-11-13', 20), (14, 1, '2026-11-14', 20), (15, 2, '2026-11-01', 20), (16, 2, '2026-11-02', 20), (17, 2, '2026-11-03', 20), (18, 2, '2026-11-04', 20), (19, 2, '2026-11-05', 20), (20, 2, '2026-11-06', 20), (21, 2, '2026-11-07', 20), (22, 3, '2026-11-01', 20), (23, 3, '2026-11-02', 20), (24, 3, '2026-11-03', 20), (25, 3, '2026-11-04', 20), (26, 3, '2026-11-05', 20), (27, 3, '2026-11-06', 20), (28, 3, '2026-11-07', 20);\nINSERT INTO report VALUES ('2026-11-17');\nINSERT INTO sessions VALUES (900, 3, '2026-11-09', 30);"
+    },
+    {
+      "id": "report-date-boundary",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 20), (2, 1, '2026-11-02', 20), (3, 1, '2026-11-03', 20), (4, 1, '2026-11-04', 20), (5, 1, '2026-11-05', 20), (6, 2, '2026-11-01', 20), (7, 2, '2026-11-02', 20), (8, 2, '2026-11-03', 20), (9, 2, '2026-11-04', 20), (10, 3, '2026-11-01', 20), (11, 3, '2026-11-02', 20), (12, 3, '2026-11-03', 20), (13, 3, '2026-11-04', 20), (14, 3, '2026-11-05', 20), (15, 3, '2026-11-06', 20), (16, 1, '2026-11-09', 20), (17, 1, '2026-11-10', 20);\nINSERT INTO report VALUES ('2026-11-06');"
+    },
+    {
+      "id": "month-and-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2028-02-25', 20), (2, 1, '2028-02-26', 20), (3, 1, '2028-02-27', 20), (4, 1, '2028-02-28', 20), (5, 1, '2028-02-29', 20), (6, 1, '2028-03-01', 20), (7, 1, '2028-03-02', 20), (8, 1, '2028-03-03', 20), (9, 1, '2028-03-04', 20), (10, 2, '2026-12-30', 20), (11, 2, '2026-12-31', 20), (12, 2, '2027-01-01', 20), (13, 2, '2027-01-03', 20), (14, 2, '2027-01-04', 20);\nINSERT INTO report VALUES ('2028-03-06');"
+    },
+    {
+      "id": "seventh-day-after-freeze",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 20), (2, 1, '2026-11-02', 20), (3, 1, '2026-11-03', 20), (4, 1, '2026-11-04', 20), (5, 1, '2026-11-05', 20), (6, 1, '2026-11-06', 20), (7, 1, '2026-11-07', 20), (8, 1, '2026-11-09', 20), (9, 1, '2026-11-10', 20), (10, 1, '2026-11-11', 20), (11, 1, '2026-11-12', 20), (12, 1, '2026-11-13', 20), (13, 1, '2026-11-14', 20), (14, 1, '2026-11-15', 20), (15, 1, '2026-11-17', 20), (16, 1, '2026-11-18', 20), (17, 1, '2026-11-19', 20), (18, 2, '2026-11-01', 20), (19, 2, '2026-11-02', 20), (20, 2, '2026-11-03', 20), (21, 2, '2026-11-04', 20), (22, 2, '2026-11-05', 20), (23, 2, '2026-11-06', 20), (24, 2, '2026-11-08', 20), (25, 2, '2026-11-09', 20);\nINSERT INTO report VALUES ('2026-11-20');"
+    },
+    {
+      "id": "no-sessions",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO report VALUES ('2026-11-05');"
+    },
+    {
+      "id": "no-report",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO learners VALUES (1, 'Ishita'), (2, 'Farhan'), (3, 'Gopi');\nINSERT INTO sessions VALUES (1, 1, '2026-11-01', 20), (2, 1, '2026-11-02', 20), (3, 1, '2026-11-03', 20);"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 40 200"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 150 70"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-calendar-walk.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-cap.sql"
+      },
+      "why": "Lets more than 2 freezes pile up."
+    },
+    {
+      "src": {
+        "$file": "wrong-report-date-missed.sql"
+      },
+      "why": "Counts the report date as a missed day although it is not over."
+    },
+    {
+      "src": {
+        "$file": "wrong-minutes-per-session.sql"
+      },
+      "why": "Asks each single session for 10 minutes instead of adding the day."
+    },
+    {
+      "src": {
+        "$file": "wrong-keeps-freezes-after-break.sql"
+      },
+      "why": "Carries freezes of a broken streak into the next one."
+    }
+  ],
+  "starter": "-- learner_id, name, current_streak, longest_streak, freezes_left\nSELECT learner_id, name\nFROM learners\nORDER BY learner_id;",
+  "hints": [
+    "The freezes you hold depend on everything before, so one window function cannot do it. Start with one row per studied day and the number of missed days before it.",
+    "Walk those rows with a recursive CTE, carrying `streak` and `freezes`. The streak survives if the missed days are not more than the freezes.",
+    "After the last studied day, the missed days are those strictly before `report_date`. Apply the same survival test once more."
+  ],
+  "approaches": [
+    {
+      "name": "Recurse over studied days",
+      "summary": "One recursive step per studied day, spending the whole gap at once; then settle the days after the last one."
+    },
+    {
+      "name": "Recurse over every calendar day",
+      "summary": "Walk each date from the first studied day to the report date and apply one rule per day."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "A streak with earned freezes: why is a window function not enough, and what do you use?",
+    "back": "Each step needs the earlier state. Recurse over studied days carrying (streak, freezes)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo streak freeze se bachti hai",
+      "stem": "Ek learning app **daily streak** rakhta hai, aur learner use **streak freezes** se bacha sakta hai. Report date par har kisi ki sthiti nikalo.\n\n**Tables**\n\n`learners`: `learner_id` (INTEGER, primary key), `name` (TEXT, not null; repeat ho sakta hai).\n\n`sessions`: `session_id` (INTEGER, primary key), `learner_id` (INTEGER, not null), `day` (TEXT, ISO date), `minutes` (INTEGER; **app record na kar paaya ho to NULL**). Ek din mein learner ke kai sessions ho sakte hain.\n\n`report`: zyada se zyada ek row, `report_date` (TEXT, ISO date). Row na ho to result khali hai. `report_date` ke baad ke sessions ignore hote hain.\n\n**Rules**, har learner par din ba din lagte hain:\n\n1. **Studied day** woh din hai jiske sessions ka jod kam se kam 10 minute ho (NULL kuch nahi jodta).\n2. Streak ek studied day se shuru hoti hai, 0 freezes ke saath. Uski length usme **studied days** ki ginti hai; frozen din length nahi badhate.\n3. Jab bhi length 7 ke multiple par pahunche, us din ke ant mein 1 freeze milta hai. Zyada se zyada 2 rakh sakte hain; extra wala chala jata hai.\n4. Chhoota din 1 freeze kharch karta hai aur streak chalti rehti hai. Freeze na bacha ho to chhoota din streak khatam karta hai, aur agli streak mein kuch carry nahi hota.\n5. `report_date` abhi khatam nahi hui: studied day ho to gini jati hai, warna **chhoota din nahi** hai.\n\n**Task:** har learner ke liye `learner_id`, `name`, `current_streak` (`report_date` par zinda streak ki length, warna 0), `longest_streak` (`report_date` tak kisi streak ki sabse badi length, warna 0) aur `freezes_left` (zinda streak ke paas freezes, warna 0) do. Sort: `current_streak` ghatte, phir `longest_streak` ghatte, phir `learner_id`.",
+      "hints": [
+        "Aapke paas kitne freezes hain yeh poore itihaas par tikka hai, isliye ek window function kaafi nahi. Har studied day ki ek row aur usse pehle chhoote dinon ki ginti se shuru karo.",
+        "Un rows par recursive CTE se chalo, `streak` aur `freezes` saath le kar. Chhoote din freezes se zyada na hon to streak bachti hai.",
+        "Aakhri studied day ke baad, chhoote din woh hain jo `report_date` se pehle hain. Wahi bachne wala test ek baar aur lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Recurse over studied days",
+          "summary": "Har studied day ka ek recursive step, poora gap ek saath kharch; phir aakhri din ke baad ka hisaab."
+        },
+        {
+          "name": "Recurse over every calendar day",
+          "summary": "Pehle studied day se report date tak har date par chalo aur har din ek rule lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kamaye hue freezes wali streak: window function kyun kaafi nahi, aur kya use karoge?",
+        "back": "Har step ko pichhli state chahiye. Studied days par (streak, freezes) le kar recurse karo."
+      }
+    }
+  }
+}

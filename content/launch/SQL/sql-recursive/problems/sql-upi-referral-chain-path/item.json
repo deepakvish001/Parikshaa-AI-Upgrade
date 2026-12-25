@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-upi-referral-chain-path",
+  "version": 1,
+  "title": "Who brought whom on a payments app",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "hierarchies"
+    ],
+    "patterns": [
+      "parent-pointer-walk",
+      "path-building"
+    ],
+    "extra": [
+      "anti-join",
+      "cycle-guard"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A UPI payments app pays a reward when users bring friends. To audit the rewards, the fraud team needs every user's **referral chain**: who brought whom, all the way back to the person who started it.\n\n**Table** `users`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `user_id` | INTEGER, primary key | Not in joining order |\n| `name` | TEXT, not null | Names can repeat |\n| `referred_by` | INTEGER | `user_id` of the referrer; **NULL if the user joined on their own** |\n\nA user **starts a chain** (is a root) in any of these cases:\n\n- `referred_by` is NULL;\n- the referrer's account was deleted, so no row has that `user_id`;\n- the user is entered as their own referrer (a known app bug).\n\nApart from that self-referral bug, the links never form a loop.\n\n**Task:** for **every** user return\n\n- `user_id`;\n- `root_id`: the `user_id` of the root of their chain (their own id if they are a root);\n- `depth`: the number of referral links from the root (0 for a root);\n- `path`: the names from the root down to the user, joined by `' > '` (space, greater-than, space).\n\nSort by `depth` ascending, then `user_id` ascending.",
+  "schema_sql": "CREATE TABLE users (\n  user_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  referred_by INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO users VALUES (1, 'Asha', NULL), (2, 'Bala', 1), (3, 'Chetan', 2), (4, 'Divya', 1), (5, 'Esha', NULL);",
+      "explanation": "Asha and Esha joined on their own, so each starts a chain. Chetan was referred by Bala, who was referred by Asha: depth 2."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO users VALUES (10, 'Farid', NULL), (11, 'Gita', 10), (12, 'Gita', 10);",
+      "explanation": "Two different users called Gita give two rows with the same path text."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "one-user",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO users VALUES (7, 'Hari', NULL);"
+    },
+    {
+      "id": "all-direct",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO users VALUES (1, 'Isha', NULL), (2, 'Jai', NULL), (3, 'Kiran', NULL);"
+    },
+    {
+      "id": "deleted-referrer",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (3, 'Lata', 99), (4, 'Manoj', 3), (5, 'Nita', NULL), (6, 'Om', 42);"
+    },
+    {
+      "id": "self-referral",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'Pia', 1), (2, 'Qadir', 1), (3, 'Ria', 2), (4, 'Sam', 4);"
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'A', NULL), (2, 'B', 1), (3, 'C', 2), (4, 'D', 3), (5, 'E', 4), (6, 'F', 5), (7, 'G', 6);"
+    },
+    {
+      "id": "late-ids",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (50, 'Tara', NULL), (20, 'Uday', 50), (10, 'Vani', 20), (60, 'Wasim', 10);"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO users VALUES (1, 'Yash', NULL), (2, 'Yash', 1), (3, 'Yash', 2), (4, 'Yash', NULL), (5, 'Yash', 4);"
+    },
+    {
+      "id": "equal-depth",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO users VALUES (9, 'Zoya', NULL), (2, 'Anil', NULL), (8, 'Bina', 9), (3, 'Chand', 2), (5, 'Dev', 9);"
+    },
+    {
+      "id": "greater-than-name",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1, 'Zed', NULL), (2, 'Amar', NULL), (3, 'Zara', 2), (4, 'Abha', 1);"
+    },
+    {
+      "id": "season-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 600"
+      }
+    },
+    {
+      "id": "season-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-climb-up.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-roots-only.sql"
+      },
+      "why": "Treats only NULL as a root, so users whose referrer was deleted (and everyone below them) vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-self-referrer-lost.sql"
+      },
+      "why": "Does not treat a self-referral as a root, so such users and their followers vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-ids-in-order.sql"
+      },
+      "why": "Assumes a referrer always has a smaller id than the user they brought."
+    },
+    {
+      "src": {
+        "$file": "wrong-three-self-joins.sql"
+      },
+      "why": "Uses a fixed number of self-joins, so chains longer than three links get the wrong root."
+    }
+  ],
+  "starter": "-- user_id, root_id, depth, path for every user.\nSELECT user_id, user_id AS root_id, 0 AS depth, name AS path\nFROM users\nORDER BY user_id;",
+  "hints": [
+    "First decide who starts a chain. There are three ways to be a root, and only one of them is NULL.",
+    "Make the roots the anchor of a recursive CTE, carrying `root_id`, `depth` and `path`; each step adds the users referred by the last ones.",
+    "Guard the step with `u.user_id <> c.user_id`, or a self-referrer will be found as their own child again and again."
+  ],
+  "approaches": [
+    {
+      "name": "Walk down from the roots",
+      "summary": "Anchor on all three kinds of root, then recurse to referred users, building depth and path."
+    },
+    {
+      "name": "Climb up from each user",
+      "summary": "Start at every user and follow parent links upward, prefixing names, and keep the row that reaches a root."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "Path and depth for every node of a forest with dirty parent links?",
+    "back": "Anchor on every root (NULL parent, missing parent, self parent), step to children carrying root, depth, path; exclude child = parent to stop the self loop."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Payments app par kisne kisko laya",
+      "stem": "Ek UPI payments app dost laane par reward deta hai. Rewards audit karne ke liye fraud team ko har user ki **referral chain** chahiye: kisne kisko laya, chain shuru karne wale tak.\n\n**Table** `users`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `user_id` | INTEGER, primary key | Join karne ke order mein nahi |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `referred_by` | INTEGER | Referrer ka `user_id`; **NULL agar user khud aaya** |\n\nUser **chain shuru karta hai** (root hai) in mein se kisi bhi case mein:\n\n- `referred_by` NULL hai;\n- referrer ka account delete ho chuka, yaani us `user_id` ki koi row nahi;\n- user khud ko hi apna referrer darj hai (app ka ek jaana hua bug).\n\nUs self-referral bug ke alawa links kabhi loop nahi banate.\n\n**Kaam:** **har** user ke liye lautao\n\n- `user_id`;\n- `root_id`: uski chain ke root ka `user_id` (root ho to apni hi id);\n- `depth`: root se referral links ki ginti (root ke liye 0);\n- `path`: root se user tak ke naam, `' > '` se jude (space, greater-than, space).\n\n`depth` ascending, phir `user_id` ascending sort karo.",
+      "hints": [
+        "Pehle tay karo ki chain kaun shuru karta hai. Root banne ke teen tareeke hain, aur sirf ek NULL hai.",
+        "Roots ko recursive CTE ka anchor banao, `root_id`, `depth` aur `path` saath le chalo; har step pichhle users ke laaye users jodta hai.",
+        "Step par `u.user_id <> c.user_id` ka guard lagao, warna self-referrer baar baar apna hi bachcha ban kar milega."
+      ],
+      "approaches": [
+        {
+          "name": "Walk down from the roots",
+          "summary": "Teeno tarah ke roots ko anchor banao, phir referred users tak recurse karke depth aur path banao."
+        },
+        {
+          "name": "Climb up from each user",
+          "summary": "Har user se shuru karke parent links se upar chadho, naam aage jodte jao, aur root tak pahunchi row rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Gande parent links wale forest mein har node ka path aur depth?",
+        "back": "Har root ko anchor banao (NULL parent, gayab parent, khud parent), root, depth, path ke saath bachchon par jao; child = parent hata kar self loop roko."
+      }
+    }
+  }
+}

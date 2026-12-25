@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-double-tap-charges",
+  "version": 1,
+  "title": "Double taps at the payment counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "deduplication",
+      "sequential-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 304
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payment company sometimes receives the same charge twice because a customer taps again. You must keep the real charges and count the repeats that each one swallowed.\n\n**Table** `charges`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `charge_id` | INTEGER, primary key | Not always in time order |\n| `card_id` | TEXT | Card; NULL when the card was not recorded |\n| `merchant` | TEXT, not null | |\n| `amount` | INTEGER, not null | Rupees; a refund is negative |\n| `charged_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\nCharges are compared only when `card_id`, `merchant` and `amount` are all equal. A charge with a NULL `card_id` is never a repeat and never has repeats.\n\nWithin such a group go through the charges by `charged_at`, then by `charge_id`:\n\n- the first charge is **kept**;\n- every next charge is a **repeat** if it is at most 120 seconds after the **last kept** charge (not after the last repeat);\n- otherwise it is kept, and later charges are measured from it.\n\nSo charges at second 0, 90, 180 and 270 keep the ones at 0 and 180: the one at 180 is 180 seconds after the last kept charge.\n\n**Task:** for every kept charge return `charge_id`, `card_id`, `merchant`, `amount`, `charged_at` and `dropped` (the number of repeats counted against it, 0 or more). Sort by `charge_id`.",
+  "schema_sql": "CREATE TABLE charges (\n  charge_id INTEGER PRIMARY KEY,\n  card_id TEXT,\n  merchant TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  charged_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO charges VALUES (1, 'C1', 'Chai Point', 40, '2026-11-01 10:00:00'), (2, 'C1', 'Chai Point', 40, '2026-11-01 10:00:45'), (3, 'C1', 'Chai Point', 40, '2026-11-01 10:10:00'), (4, 'C1', 'Metro Mart', 40, '2026-11-01 10:20:00'), (5, 'C2', 'Chai Point', 40, '2026-11-01 10:00:30'), (6, 'C1', 'Chai Point', 55, '2026-11-01 10:00:20');",
+      "explanation": "Charge 2 is 45 seconds after charge 1, so it is a repeat. Charge 3 is 10 minutes later and is kept. Another merchant, another card or another amount is never a repeat.",
+      "expected": "1\tC1\tChai Point\t40\t2026-11-01 10:00:00\t1\n3\tC1\tChai Point\t40\t2026-11-01 10:10:00\t0\n4\tC1\tMetro Mart\t40\t2026-11-01 10:20:00\t0\n5\tC2\tChai Point\t40\t2026-11-01 10:00:30\t0\n6\tC1\tChai Point\t55\t2026-11-01 10:00:20\t0\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unknown-card",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO charges VALUES (1, NULL, 'Cafe', 100, '2026-11-01 09:00:00'), (2, NULL, 'Cafe', 100, '2026-11-01 09:00:10'), (3, 'C9', 'Cafe', 100, '2026-11-01 09:00:20'), (4, NULL, 'Cafe', 100, '2026-11-01 09:00:30');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO charges VALUES (8, 'C1', 'Cafe', 100, '2026-11-01 09:00:00'), (3, 'C1', 'Cafe', 100, '2026-11-01 09:00:00'), (5, 'C1', 'Cafe', 100, '2026-11-01 09:02:00'), (4, 'C1', 'Cafe', 100, '2026-11-01 09:02:01');"
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO charges VALUES (1, 'C1', 'Cafe', 100, '2026-11-01 09:00:00'), (2, 'C1', 'Cafe', 100, '2026-11-01 09:01:30'), (3, 'C1', 'Cafe', 100, '2026-11-01 09:03:00'), (4, 'C1', 'Cafe', 100, '2026-11-01 09:04:30'), (5, 'C1', 'Cafe', 100, '2026-11-01 09:06:00'), (6, 'C1', 'Cafe', 100, '2026-11-01 09:07:30'), (7, 'C1', 'Cafe', 100, '2026-11-01 09:09:00');"
+    },
+    {
+      "id": "single-charge",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO charges VALUES (1, 'C1', 'Cafe', 100, '2026-11-01 09:00:00');"
+    },
+    {
+      "id": "exact-boundary",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO charges VALUES (1, 'C1', 'Cafe', 100, '2026-11-01 09:00:00'), (2, 'C1', 'Cafe', 100, '2026-11-01 09:02:00'), (3, 'C2', 'Cafe', 100, '2026-11-01 09:00:00'), (4, 'C2', 'Cafe', 100, '2026-11-01 09:02:01');"
+    },
+    {
+      "id": "across-midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO charges VALUES (1, 'C1', 'Cafe', 100, '2028-02-28 23:59:00'), (2, 'C1', 'Cafe', 100, '2028-02-29 00:00:30'), (3, 'C1', 'Cafe', 100, '2028-02-29 23:59:59'), (4, 'C1', 'Cafe', 100, '2028-03-01 00:01:59');"
+    },
+    {
+      "id": "refunds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO charges VALUES (1, 'C1', 'Cafe', -100, '2026-11-01 09:00:00'), (2, 'C1', 'Cafe', 100, '2026-11-01 09:00:10'), (3, 'C1', 'Cafe', -100, '2026-11-01 09:00:20'), (4, 'C1', 'Cafe', 0, '2026-11-01 09:00:30'), (5, 'C1', 'Cafe', 0, '2026-11-01 09:00:40');"
+    },
+    {
+      "id": "two-shops",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO charges VALUES (1, 'C1', 'Cafe', 100, '2026-11-01 09:00:00'), (2, 'C1', 'Books', 100, '2026-11-01 09:00:10'), (3, 'C1', 'Books', 100, '2026-11-01 09:00:20');"
+    },
+    {
+      "id": "entry-order-reversed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO charges VALUES (4, 'C1', 'Cafe', 100, '2026-11-01 09:00:00'), (3, 'C1', 'Cafe', 100, '2026-11-01 09:01:40'), (2, 'C1', 'Cafe', 100, '2026-11-01 09:03:20'), (1, 'C1', 'Cafe', 100, '2026-11-01 09:05:00');"
+    },
+    {
+      "id": "counter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 60 1500"
+      }
+    },
+    {
+      "id": "festival",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 150 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-jump-to-next-kept.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-gap-from-previous.sql"
+      },
+      "why": "Measures from the previous charge instead of the last kept one, so a long chain of close taps collapses into one."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-two-minutes.sql"
+      },
+      "why": "Treats a charge exactly 120 seconds later as a new charge."
+    },
+    {
+      "src": {
+        "$file": "wrong-fixed-windows.sql"
+      },
+      "why": "Cuts time into fixed windows from the first charge, but a new window must start at the next kept charge."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-cards-grouped.sql"
+      },
+      "why": "Lets charges with a NULL card match each other, though they may be different cards."
+    }
+  ],
+  "starter": "-- kept charges with the number of repeats each one swallowed.\nSELECT charge_id, card_id, merchant, amount, charged_at, 0 AS dropped\nFROM charges\nORDER BY charge_id;",
+  "hints": [
+    "Whether a charge is a repeat depends on which earlier charge was kept. Can `LAG` alone know that?",
+    "Number each group by `charged_at, charge_id`, then walk it with a recursive CTE that carries the time of the last kept charge.",
+    "At each step, if the new time is at most 120 seconds after the carried time, keep the carried id and time; otherwise replace them. Then group by the carried id."
+  ],
+  "approaches": [
+    {
+      "name": "Walk every charge",
+      "summary": "A recursive CTE moves through each group row by row and carries the last kept charge."
+    },
+    {
+      "name": "Jump to the next kept charge",
+      "summary": "Recurse only over kept charges: from one, jump to the first charge more than 120 seconds later."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Dedupe within N seconds of the last KEPT row. Why not LAG?",
+    "back": "LAG compares with the previous row, kept or not. The rule depends on earlier decisions, so walk rows with a recursive CTE that carries the kept time."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Payment counter par double tap",
+      "stem": "Ek payment company ko kabhi kabhi ek hi charge do baar milta hai kyunki customer dobara tap kar deta hai. Asli charges rakho aur har ek ke repeats gino.\n\n**Table** `charges`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `charge_id` | INTEGER, primary key | Hamesha time order mein nahi |\n| `card_id` | TEXT | Card; NULL jab card record nahi hua |\n| `merchant` | TEXT, not null | |\n| `amount` | INTEGER, not null | Rupees; refund negative hota hai |\n| `charged_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\nCharges tabhi compare hote hain jab `card_id`, `merchant` aur `amount` teeno same hon. NULL `card_id` wala charge na kabhi repeat hai, na uske repeats hote hain.\n\nAise group ke andar charges ko `charged_at`, phir `charge_id` se dekho:\n\n- pehla charge **kept** hai;\n- har agla charge **repeat** hai agar wo **aakhri kept** charge ke zyada se zyada 120 seconds baad ho (aakhri repeat ke baad nahi);\n- warna wo kept hai, aur aage ke charges usse naape jaate hain.\n\nTo second 0, 90, 180 aur 270 ke charges mein 0 aur 180 wale rakhe jaate hain: 180 wala aakhri kept charge se 180 seconds baad hai.\n\n**Task:** har kept charge ke liye `charge_id`, `card_id`, `merchant`, `amount`, `charged_at` aur `dropped` (uske naam gine gaye repeats, 0 ya zyada) lautao. `charge_id` se sort karo.",
+      "hints": [
+        "Charge repeat hai ya nahi, ye is par tika hai ki pehle kaunsa charge kept hua. Kya akela `LAG` ye jaan sakta hai?",
+        "Har group ko `charged_at, charge_id` se number do, phir recursive CTE se us par chalo jo aakhri kept charge ka time saath le jaaye.",
+        "Har step par, naya time saath wale time se zyada se zyada 120 seconds baad ho to wahi id aur time rakho; warna badal do. Phir saath wale id se group karo."
+      ],
+      "approaches": [
+        {
+          "name": "Walk every charge",
+          "summary": "Recursive CTE har group mein row dar row chalta hai aur aakhri kept charge saath rakhta hai."
+        },
+        {
+          "name": "Jump to the next kept charge",
+          "summary": "Sirf kept charges par recurse karo: ek se seedha 120 seconds se zyada baad wale pehle charge par kudo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Aakhri KEPT row ke N seconds ke andar dedupe. LAG kyun nahi?",
+        "back": "LAG pichli row se compare karta hai, chahe wo kept ho ya nahi. Rule pehle ke faislon par tika hai, isliye recursive CTE se chalo jo kept time saath le jaaye."
+      }
+    }
+  }
+}

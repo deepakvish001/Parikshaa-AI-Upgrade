@@ -1,0 +1,241 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-delivery-rider-order-stacking",
+  "version": 1,
+  "title": "How full was the delivery bag?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "overlapping-intervals",
+      "running-total",
+      "lead-lag"
+    ],
+    "extra": [
+      "sweep-line",
+      "null-handling",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 205
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery company lets a rider carry several orders at once (\"stacking\"). Before changing the incentive plan it wants to know, for each rider, how their working time splits between carrying nothing, one order, or more.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rider_id` | TEXT, primary key | |\n| `zone` | TEXT, not null | |\n\n`shifts`: `shift_id` (INTEGER, primary key), `rider_id` (TEXT, not null), `starts_at` and `ends_at` (TEXT, not null, `YYYY-MM-DD HH:MM`, end after start). Shifts of one rider never overlap, but one may begin exactly when another ends.\n\n`orders`: `order_id` (INTEGER, primary key), `rider_id` (TEXT, not null), `picked_at` (TEXT, not null), `dropped_at` (TEXT, same format, not before `picked_at`; **NULL if the rider never marked the drop**). Every `picked_at` falls inside one of that rider's shifts, at or after its start and before its end.\n\nAn order is carried from `picked_at` up to, but not including, `dropped_at`. If `dropped_at` is NULL, take it as carried until the end of the shift in which it was picked up. A delivery may run past the end of a shift: **only minutes inside the rider's shifts count**, including a later shift if the order is still being carried then.\n\n**Task:** for **every** rider return `rider_id`, `idle_minutes` (on shift, carrying nothing), `single_minutes` (carrying exactly one order), `stacked_minutes` (carrying two or more) and `peak_orders` (the most orders carried together for at least one minute of shift time). An order dropped in the same minute another is picked up is not carried together with it. A rider with no shift gets 0 everywhere. Sort by `stacked_minutes` from highest to lowest, then `rider_id` ascending.",
+  "schema_sql": "CREATE TABLE riders (\n  rider_id TEXT PRIMARY KEY,\n  zone TEXT NOT NULL\n);\nCREATE TABLE shifts (\n  shift_id INTEGER PRIMARY KEY,\n  rider_id TEXT NOT NULL REFERENCES riders(rider_id),\n  starts_at TEXT NOT NULL,\n  ends_at TEXT NOT NULL\n);\nCREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  rider_id TEXT NOT NULL REFERENCES riders(rider_id),\n  picked_at TEXT NOT NULL,\n  dropped_at TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO riders VALUES ('R1', 'North'), ('R2', 'North');\nINSERT INTO shifts VALUES (1, 'R1', '2026-11-09 10:00', '2026-11-09 12:00'), (2, 'R2', '2026-11-09 10:00', '2026-11-09 11:00');\nINSERT INTO orders VALUES (1, 'R1', '2026-11-09 10:10', '2026-11-09 10:40'), (2, 'R1', '2026-11-09 10:30', '2026-11-09 11:00');",
+      "expected": "R1\t70\t40\t10\t2\nR2\t60\t0\t0\t0\n",
+      "explanation": "R1 carries nothing from 10:00 to 10:10 and from 11:00 to 12:00 (70 minutes), one order from 10:10 to 10:30 and from 10:40 to 11:00 (40), and two from 10:30 to 10:40 (10). R2 worked an hour with no order: 60 idle minutes."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO riders VALUES ('R5', 'North');\nINSERT INTO shifts VALUES (3, 'R5', '2026-11-09 18:00', '2026-11-09 19:00');\nINSERT INTO orders VALUES (3, 'R5', '2026-11-09 18:00', '2026-11-09 19:00'), (4, 'R5', '2026-11-09 18:15', '2026-11-09 18:45');",
+      "expected": "R5\t0\t30\t30\t2\n",
+      "explanation": "The second order rides entirely with the first: 30 stacked minutes and 30 single minutes, no idle time."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "never-dropped",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North'), ('B', 'North');\nINSERT INTO shifts VALUES (1, 'A', '2026-11-09 10:00', '2026-11-09 12:00'), (2, 'B', '2026-11-09 10:00', '2026-11-09 11:00'), (3, 'B', '2026-11-09 13:00', '2026-11-09 14:00');\nINSERT INTO orders VALUES (1, 'A', '2026-11-09 10:30', NULL), (2, 'A', '2026-11-09 11:00', '2026-11-09 11:20'), (3, 'B', '2026-11-09 10:50', NULL), (4, 'B', '2026-11-09 13:10', '2026-11-09 13:20');"
+    },
+    {
+      "id": "equal-stack",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO riders VALUES ('Z', 'North'), ('M', 'North'), ('B', 'North'), ('A', 'North');\nINSERT INTO shifts VALUES (1, 'Z', '2026-11-09 10:00', '2026-11-09 11:00'), (2, 'M', '2026-11-09 10:00', '2026-11-09 11:00'), (3, 'B', '2026-11-09 10:00', '2026-11-09 11:00'), (4, 'A', '2026-11-09 10:00', '2026-11-09 11:00');\nINSERT INTO orders VALUES (1, 'Z', '2026-11-09 10:00', '2026-11-09 10:30'), (2, 'Z', '2026-11-09 10:00', '2026-11-09 10:30'), (3, 'M', '2026-11-09 10:30', '2026-11-09 11:00'), (4, 'M', '2026-11-09 10:30', '2026-11-09 11:00'), (5, 'B', '2026-11-09 10:10', '2026-11-09 10:20'), (6, 'A', '2026-11-09 10:00', '2026-11-09 10:40'), (7, 'A', '2026-11-09 10:20', '2026-11-09 10:40');"
+    },
+    {
+      "id": "batch-of-same-times",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North');\nINSERT INTO shifts VALUES (1, 'A', '2026-11-09 12:00', '2026-11-09 13:00');\nINSERT INTO orders VALUES (1, 'A', '2026-11-09 12:05', '2026-11-09 12:35'), (2, 'A', '2026-11-09 12:05', '2026-11-09 12:35'), (3, 'A', '2026-11-09 12:05', '2026-11-09 12:35'), (4, 'A', '2026-11-09 12:40', '2026-11-09 12:50'), (5, 'A', '2026-11-09 12:40', '2026-11-09 12:50');"
+    },
+    {
+      "id": "no-orders-no-shifts",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North'), ('B', 'North'), ('C', 'North');\nINSERT INTO shifts VALUES (1, 'B', '2026-11-09 09:00', '2026-11-09 09:30');"
+    },
+    {
+      "id": "handovers",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North'), ('B', 'North');\nINSERT INTO shifts VALUES (1, 'A', '2026-11-09 10:00', '2026-11-09 11:00'), (2, 'B', '2026-11-09 10:00', '2026-11-09 11:00');\nINSERT INTO orders VALUES (1, 'A', '2026-11-09 10:00', '2026-11-09 10:20'), (2, 'A', '2026-11-09 10:20', '2026-11-09 10:40'), (3, 'A', '2026-11-09 10:40', '2026-11-09 11:00'), (4, 'B', '2026-11-09 10:10', '2026-11-09 10:10'), (5, 'B', '2026-11-09 10:10', '2026-11-09 10:30');"
+    },
+    {
+      "id": "split-shifts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North'), ('B', 'North');\nINSERT INTO shifts VALUES (1, 'A', '2026-11-09 09:00', '2026-11-09 11:00'), (2, 'A', '2026-11-09 15:00', '2026-11-09 17:00'), (3, 'B', '2026-11-09 09:00', '2026-11-09 10:00'), (4, 'B', '2026-11-09 10:00', '2026-11-09 11:00');\nINSERT INTO orders VALUES (1, 'A', '2026-11-09 10:45', '2026-11-09 11:30'), (2, 'A', '2026-11-09 10:50', '2026-11-09 15:20'), (3, 'A', '2026-11-09 16:00', '2026-11-09 16:10'), (4, 'B', '2026-11-09 09:50', '2026-11-09 10:15');"
+    },
+    {
+      "id": "night-shift",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North'), ('B', 'North');\nINSERT INTO shifts VALUES (1, 'A', '2026-12-31 22:00', '2027-01-01 02:00'), (2, 'B', '2028-02-28 23:00', '2028-03-01 01:00');\nINSERT INTO orders VALUES (1, 'A', '2026-12-31 23:50', '2027-01-01 00:20'), (2, 'A', '2027-01-01 00:00', '2027-01-01 02:30'), (3, 'B', '2028-02-28 23:30', '2028-02-29 00:30'), (4, 'B', '2028-02-29 23:59', NULL);"
+    },
+    {
+      "id": "three-deep",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North'), ('B', 'North');\nINSERT INTO shifts VALUES (1, 'A', '2026-11-09 10:00', '2026-11-09 12:00'), (2, 'B', '2026-11-09 10:00', '2026-11-09 12:00');\nINSERT INTO orders VALUES (1, 'A', '2026-11-09 10:00', '2026-11-09 11:00'), (2, 'A', '2026-11-09 10:10', '2026-11-09 10:50'), (3, 'A', '2026-11-09 10:20', '2026-11-09 10:40'), (4, 'A', '2026-11-09 10:25', '2026-11-09 10:35'), (5, 'B', '2026-11-09 10:00', '2026-11-09 10:05');"
+    },
+    {
+      "id": "idle-rider-with-overrun",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES ('A', 'North'), ('B', 'North');\nINSERT INTO shifts VALUES (1, 'A', '2026-11-09 10:00', '2026-11-09 10:30'), (2, 'B', '2026-11-09 10:00', '2026-11-09 10:30');\nINSERT INTO orders VALUES (1, 'A', '2026-11-09 10:29', '2026-11-09 11:15');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 40 12"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "73 8 30"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cut-points.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-instant-peak.sql"
+      },
+      "why": "Applies pickups before drops at the same minute and keeps zero-length slices, so a back-to-back handover inflates peak_orders."
+    },
+    {
+      "src": {
+        "$file": "wrong-off-duty-counted.sql"
+      },
+      "why": "Forgets to keep only on-duty slices, so breaks between shifts are counted as idle time."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-orders-dropped.sql"
+      },
+      "why": "Leaves out orders without a drop time instead of carrying them to the end of the shift."
+    },
+    {
+      "src": {
+        "$file": "wrong-stacked-is-two.sql"
+      },
+      "why": "Counts only exactly two orders as stacked, losing the minutes with three or more."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Drops riders who never had a shift instead of showing zeros."
+    }
+  ],
+  "starter": "-- rider_id, idle_minutes, single_minutes, stacked_minutes, peak_orders.\nSELECT rider_id, 0 AS idle_minutes, 0 AS single_minutes, 0 AS stacked_minutes, 0 AS peak_orders\nFROM riders\nORDER BY rider_id;",
+  "hints": [
+    "A rider's state (on shift or not, how many orders) is constant between two neighbouring moments of change. Which moments are those?",
+    "Make +1 and -1 events for duty and for the bag, take running sums of both per rider, and use `LEAD` to get each slice's length. First fill a NULL `dropped_at` with the pickup shift's `ends_at`.",
+    "Keep slices with duty above zero and length above zero, total them with `CASE` by order count, and `LEFT JOIN` from `riders`."
+  ],
+  "approaches": [
+    {
+      "name": "One sweep over duty and bag events",
+      "summary": "Running sums of two change columns give the state of every slice; LEAD gives its length."
+    },
+    {
+      "name": "Cut points and counting",
+      "summary": "Collect each rider's distinct change times, then count the orders covering every on-shift slice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Minutes spent at 0, 1, 2+ overlapping items inside working windows?",
+    "back": "One event stream with two delta columns (duty, load), running SUMs, LEAD for slice length; keep duty>0 and length>0, then conditional sums."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Delivery bag kitna bhara tha?",
+      "stem": "Ek food delivery company rider ko ek saath kai orders le jaane deti hai (\"stacking\"). Incentive plan badalne se pehle use har rider ke liye jaanna hai ki uska kaam ka time khaali, ek order, ya usse zyada ke beech kaise bant-ta hai.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rider_id` | TEXT, primary key | |\n| `zone` | TEXT, not null | |\n\n`shifts`: `shift_id` (INTEGER, primary key), `rider_id` (TEXT, not null), `starts_at` aur `ends_at` (TEXT, not null, `YYYY-MM-DD HH:MM`, end start ke baad). Ek rider ki shifts kabhi overlap nahi karti, par ek theek usi waqt shuru ho sakti hai jab doosri khatam ho.\n\n`orders`: `order_id` (INTEGER, primary key), `rider_id` (TEXT, not null), `picked_at` (TEXT, not null), `dropped_at` (TEXT, wahi format, `picked_at` se pehle nahi; **rider ne drop mark hi nahi kiya to NULL**). Har `picked_at` us rider ki kisi shift ke andar hota hai, start par ya uske baad aur end se pehle.\n\nOrder `picked_at` se `dropped_at` tak saath rehta hai, par drop wala pal shamil nahi. `dropped_at` NULL ho to maaniye ki order us shift ke end tak saath raha jisme uthaya gaya tha. Delivery shift ke end ke baad bhi chal sakti hai: **sirf rider ki shifts ke andar wale minutes ginte hain**, aur tab tak order saath ho to baad wali shift ke bhi.\n\n**Task:** **har** rider ke liye `rider_id`, `idle_minutes` (shift par, kuch nahi utha rakha), `single_minutes` (theek ek order), `stacked_minutes` (do ya zyada) aur `peak_orders` (shift time ke kam se kam ek minute ke liye ek saath sabse zyada orders) lautaiye. Jis minute ek order drop hua aur usi minute doosra uthaya gaya, woh saath nahi maane jaate. Jis rider ki koi shift nahi uske sab 0. `stacked_minutes` zyada se kam, phir `rider_id` badhte order mein sort kijiye.",
+      "hints": [
+        "Badlav ke do padosi palon ke beech rider ki haalat (shift par ya nahi, kitne orders) ek jaisi rehti hai. Woh pal kaunse hain?",
+        "Duty aur bag ke liye +1 aur -1 events banaiye, har rider par dono ka running sum lijiye, aur `LEAD` se har slice ki lambai. Pehle NULL `dropped_at` ko pickup wali shift ke `ends_at` se bhariye.",
+        "Duty zero se upar aur lambai zero se upar wali slices rakhiye, `CASE` se order count ke hisaab se jodiye, aur `riders` se `LEFT JOIN` kijiye."
+      ],
+      "approaches": [
+        {
+          "name": "One sweep over duty and bag events",
+          "summary": "Do change columns ke running sums har slice ki haalat dete hain; LEAD uski lambai deta hai."
+        },
+        {
+          "name": "Cut points and counting",
+          "summary": "Har rider ke alag badlav wale times jama karo, phir har on-shift slice ko cover karte orders gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kaam ke time ke andar 0, 1, 2+ overlapping cheezon mein bite minutes?",
+        "back": "Do delta columns (duty, load) wali ek event stream, running SUM, slice ki lambai ke liye LEAD; duty>0 aur lambai>0 rakho, phir conditional sums."
+      }
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-wallet-heavy-months-vs-own-average",
+  "version": 1,
+  "title": "Wallet app: months above your own average",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "cte",
+      "aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "reuse-a-step",
+      "group-vs-overall"
+    ],
+    "extra": [
+      "per-user-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payments app wants to nudge users about their heavy months. A month is heavy when the user spent more than in their own average month.\n\n**Table** `payments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `paid_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `amount` | INTEGER, not null | Rupees |\n| `status` | TEXT, not null | `'success'`, `'failed'` or `'refunded'` |\n| `note` | TEXT | Free text, may be NULL, not needed here |\n\nOnly rows with `status` = `'success'` are spending.\n\n- A user's **monthly spend** is the sum of their successful amounts in one calendar month. The same month of two years is two different months.\n- A user's **average month** is the average of their monthly spends. Only months with at least one successful payment are counted; a month without one is not a 0.\n\n**Task:** list every (user, month) whose spend is **strictly greater** than that user's average month. Return `user_id`, `month` (as `'YYYY-MM'`), `spend` and `avg_monthly` (the user's average month, rounded to 2 decimals). Compare with the unrounded average. Sort by `user_id`, then `month`. If nothing qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE payments (\n  payment_id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  paid_at TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  status TEXT NOT NULL,\n  note TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO payments VALUES (1,7,'2026-01-05 10:00:00',200,'success',NULL), (2,7,'2026-02-07 09:30:00',500,'success',NULL), (3,7,'2026-03-02 18:00:00',200,'success',NULL), (4,7,'2026-03-09 11:00:00',900,'failed',NULL), (5,7,'2026-05-20 20:15:00',700,'success',NULL);",
+      "expected": "7\t2026-02\t500\t400.0\n7\t2026-05\t700\t400.0\n",
+      "explanation": "User 7 has 4 months with a successful payment: 200, 500, 200 and 700. The average is 400, so February and May are above it. The failed payment is ignored and April is not counted as 0."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2026-06-01 08:00:00',100,'success',NULL), (2,1,'2026-07-01 08:00:00',500,'success',NULL), (3,2,'2026-06-15 21:00:00',350,'success',NULL), (4,2,'2026-07-15 21:00:00',250,'success',NULL);",
+      "expected": "1\t2026-07\t500\t300.0\n2\t2026-06\t350\t300.0\n",
+      "explanation": "Each user has an average of their own, 300 for both here. July is above it for user 1 and June for user 2."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "notes-and-failures",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2026-01-10 12:00:00',100,'success',NULL), (2,1,'2026-02-10 12:00:00',300,'success',NULL), (3,2,'2026-01-10 12:00:00',800,'failed',NULL), (4,2,'2026-02-10 12:00:00',900,'refunded',NULL), (5,3,'2026-01-10 12:00:00',50,'success',NULL), (6,3,'2026-02-10 12:00:00',5000,'failed',NULL), (7,3,'2026-03-10 12:00:00',60,'success',NULL);"
+    },
+    {
+      "id": "flat-spender",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2026-01-10 12:00:00',400,'success',NULL), (2,1,'2026-02-10 12:00:00',400,'success',NULL), (3,1,'2026-03-10 12:00:00',400,'success',NULL), (4,2,'2026-01-10 12:00:00',100,'success',NULL), (5,2,'2026-02-10 12:00:00',200,'success',NULL), (6,2,'2026-03-10 12:00:00',300,'success',NULL);"
+    },
+    {
+      "id": "repeat-taps",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2026-01-10 12:00:00',100,'success',NULL), (2,1,'2026-01-10 12:00:00',100,'success',NULL), (3,1,'2026-01-10 12:00:00',100,'success',NULL), (4,1,'2026-02-10 12:00:00',250,'success',NULL), (5,1,'2026-03-10 12:00:00',200,'success',NULL);"
+    },
+    {
+      "id": "one-month-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2026-04-01 12:00:00',999,'success',NULL), (2,1,'2026-04-02 12:00:00',1,'success',NULL), (3,2,'2026-04-03 12:00:00',500,'success',NULL);"
+    },
+    {
+      "id": "across-years",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2025-01-10 12:00:00',900,'success',NULL), (2,1,'2025-02-10 12:00:00',100,'success',NULL), (3,1,'2026-01-10 12:00:00',100,'success',NULL), (4,1,'2026-02-10 12:00:00',700,'success',NULL);"
+    },
+    {
+      "id": "midnight-edges",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2026-01-31 23:59:59',300,'success',NULL), (2,1,'2026-02-01 00:00:00',100,'success',NULL), (3,1,'2028-02-29 23:59:59',350,'success',NULL), (4,1,'2028-03-01 00:00:00',10,'success',NULL), (5,2,'2025-12-31 23:59:59',40,'success',NULL), (6,2,'2026-01-01 00:00:00',41,'success',NULL);"
+    },
+    {
+      "id": "two-very-different",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payments VALUES (1,1,'2026-01-10 12:00:00',10,'success',NULL), (2,1,'2026-02-10 12:00:00',30,'success',NULL), (3,2,'2026-01-10 12:00:00',9000,'success',NULL), (4,2,'2026-02-10 12:00:00',7000,'success',NULL), (5,3,'2026-03-10 12:00:00',0,'success',NULL), (6,3,'2026-04-10 12:00:00',0,'success',NULL);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-window-average.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-average-of-payments.sql"
+      },
+      "why": "Averages single payments instead of monthly totals."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-number-only.sql"
+      },
+      "why": "Groups by month number without the year, merging the same month of two years."
+    },
+    {
+      "src": {
+        "$file": "wrong-overall-average.sql"
+      },
+      "why": "Compares every month with one average over all users instead of the user's own."
+    }
+  ],
+  "starter": "-- user_id, month ('YYYY-MM'), spend, avg_monthly. Sorted by user_id, month.\nSELECT user_id\nFROM payments\nORDER BY user_id;",
+  "hints": [
+    "First turn payments into one row per user per month. Everything else is asked about those rows, not about single payments.",
+    "Name that step, for example `monthly`. Read it once to get each user's average, and read it again to get the months to compare.",
+    "Join `monthly` to the average step on `user_id` and keep `spend` greater than the average. Keep the year in the month key."
+  ],
+  "approaches": [
+    {
+      "name": "One step, used twice",
+      "summary": "Monthly spend per user in a CTE, averaged per user in a second step and joined back to the same monthly rows."
+    },
+    {
+      "name": "Window average",
+      "summary": "Keep the monthly CTE and put each user's average next to every month with AVG over a partition."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wallet app: apne average se bhaari months",
+      "stem": "Ek payments app users ko unke bhaari months ke baare me batana chahta hai. Month bhaari tab hai jab user ne apne average month se zyada kharch kiya ho.\n\n**Table** `payments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `paid_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `amount` | INTEGER, not null | Rupaye |\n| `status` | TEXT, not null | `'success'`, `'failed'` ya `'refunded'` |\n| `note` | TEXT | Free text, NULL ho sakta hai, yahan zaroorat nahi |\n\nSirf `status` = `'success'` wali rows kharch hain.\n\n- User ka **monthly spend** ek calendar month ke uske successful amounts ka sum hai. Do alag saal ka same month do alag months hain.\n- User ka **average month** uske monthly spends ka average hai. Sirf wahi months gine jaate hain jisme kam se kam ek successful payment ho; bina payment wala month 0 nahi hai.\n\n**Task:** har wo (user, month) list karo jiska spend us user ke average month se **strictly zyada** hai. `user_id`, `month` (`'YYYY-MM'` ke roop me), `spend` aur `avg_monthly` (user ka average month, 2 decimals tak round) return karo. Comparison bina round kiye average se karo. `user_id`, phir `month` se sort karo. Koi qualify na kare to koi row return mat karo.",
+      "hints": [
+        "Pehle payments ko har user ke har month ki ek row me badlo. Baaki sab sawaal unhi rows ke baare me hai, akele payments ke baare me nahi.",
+        "Us step ko naam do, jaise `monthly`. Ek baar usse har user ka average nikalo, aur dobara padho compare hone wale months ke liye.",
+        "`monthly` ko average wale step se `user_id` par join karo aur wahi rakho jahan `spend` average se bada ho. Month key me year zaroor rakho."
+      ],
+      "approaches": [
+        {
+          "name": "One step, used twice",
+          "summary": "CTE me har user ka monthly spend, doosre step me per user average, aur wapas unhi monthly rows se join."
+        },
+        {
+          "name": "Window average",
+          "summary": "Monthly CTE wahi rakho aur partition wale AVG se har month ke bagal me user ka average lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

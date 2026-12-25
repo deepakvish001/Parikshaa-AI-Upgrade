@@ -1,0 +1,223 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-delivery-merge-accounts-shared-identifiers",
+  "version": 1,
+  "title": "One customer, many food delivery accounts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "graphs"
+    ],
+    "patterns": [
+      "connected-components",
+      "transitive-closure"
+    ],
+    "extra": [
+      "self-join",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app gives a first-order coupon to every new customer. Some people open account after account to claim it again. The fraud team wants to merge accounts into **identities**.\n\n**Table** `accounts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `account_id` | INTEGER, primary key | Not in signup order |\n| `name` | TEXT, not null | Names can repeat |\n| `created_on` | TEXT, not null | ISO date |\n\n**Table** `account_identifiers` (no key; the same row can appear many times)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `account_id` | INTEGER, not null | Refers to `accounts` |\n| `kind` | TEXT, not null | `'phone'`, `'device'` or `'card'` |\n| `value` | TEXT | **NULL** when the app could not read it |\n\nTwo accounts are **directly linked** when they have a row with the same `kind` and the same non-NULL `value`. An equal `value` under two different kinds links nothing, and NULL links nothing. An **identity** is a group of accounts joined by direct links, through any number of steps: if A is linked to B and B to C, then A, B and C are one identity.\n\n**Task:** for **every** account (also one with no identifiers) return `account_id`, `identity_id` (the smallest `account_id` in its identity) and `accounts_in_identity` (how many accounts the identity has). Sort by `identity_id`, then `account_id`, both ascending.",
+  "schema_sql": "CREATE TABLE accounts (\n  account_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  created_on TEXT NOT NULL\n);\nCREATE TABLE account_identifiers (\n  account_id INTEGER NOT NULL REFERENCES accounts(account_id),\n  kind TEXT NOT NULL,\n  value TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'Aarohi', '2026-01-05'), (2, 'Kabir', '2026-02-11'), (3, 'Aarohi K', '2026-03-02'), (4, 'Meher', '2026-03-09'), (5, 'Nikhil', '2026-04-20'), (6, 'Kabir S', '2026-05-01');INSERT INTO account_identifiers VALUES (1, 'phone', '98-111'), (3, 'phone', '98-111'), (5, 'phone', '98-111'), (2, 'card', 'c-42'), (6, 'card', 'c-42'), (4, 'phone', '98-444');",
+      "expected": "1\t1\t3\n3\t1\t3\n5\t1\t3\n2\t2\t2\n6\t2\t2\n4\t4\t1\n",
+      "explanation": "Accounts 1, 3 and 5 share one phone, 2 and 6 share a card, and 4 shares nothing."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO accounts VALUES (4, 'User 4', '2026-03-01'), (7, 'User 7', '2026-03-01'), (9, 'User 9', '2026-03-01'), (11, 'User 11', '2026-03-01');INSERT INTO account_identifiers VALUES (9, 'device', 'dev-Z'), (4, 'device', 'dev-Z'), (9, 'card', 'c-7'), (7, 'card', 'c-7'), (11, 'phone', 'dev-Z');",
+      "expected": "4\t4\t3\n7\t4\t3\n9\t4\t3\n11\t11\t1\n",
+      "explanation": "4 and 7 share nothing, but each is linked to 9, so all three are one identity. Account 11 has `dev-Z` as a phone, not a device, so it stays alone."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-values",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'User 1', '2026-03-01'), (2, 'User 2', '2026-03-01'), (3, 'User 3', '2026-03-01'), (4, 'User 4', '2026-03-01');INSERT INTO account_identifiers VALUES (1, 'card', NULL), (2, 'card', NULL), (3, 'phone', 'p9'), (4, 'phone', 'p9'), (3, 'device', NULL), (1, 'device', NULL);"
+    },
+    {
+      "id": "same-value-other-kind",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'User 1', '2026-03-01'), (2, 'User 2', '2026-03-01'), (3, 'User 3', '2026-03-01'), (4, 'User 4', '2026-03-01');INSERT INTO account_identifiers VALUES (1, 'phone', '555'), (2, 'card', '555'), (3, 'device', '555'), (4, 'device', '555');"
+    },
+    {
+      "id": "down-then-up-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'User 1', '2026-03-01'), (2, 'User 2', '2026-03-01'), (3, 'User 3', '2026-03-01'), (4, 'User 4', '2026-03-01'), (5, 'User 5', '2026-03-01'), (6, 'User 6', '2026-03-01');INSERT INTO account_identifiers VALUES (6, 'phone', 'a'), (1, 'phone', 'a'), (6, 'device', 'b'), (3, 'device', 'b'), (3, 'card', 'c'), (5, 'card', 'c'), (5, 'phone', 'd'), (2, 'phone', 'd'), (2, 'device', 'e'), (4, 'device', 'e');"
+    },
+    {
+      "id": "a-ring",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO accounts VALUES (10, 'User 10', '2026-03-01'), (20, 'User 20', '2026-03-01'), (30, 'User 30', '2026-03-01'), (40, 'User 40', '2026-03-01');INSERT INTO account_identifiers VALUES (10, 'phone', 'r1'), (20, 'phone', 'r1'), (20, 'card', 'r2'), (30, 'card', 'r2'), (30, 'device', 'r3'), (40, 'device', 'r3'), (40, 'phone', 'r4'), (10, 'phone', 'r4');"
+    },
+    {
+      "id": "repeated-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO accounts VALUES (1, 'User 1', '2026-03-01'), (2, 'User 2', '2026-03-01'), (3, 'User 3', '2026-03-01');INSERT INTO account_identifiers VALUES (1, 'phone', 'x'), (1, 'phone', 'x'), (2, 'phone', 'x'), (2, 'phone', 'x'), (2, 'card', 'y'), (3, 'card', 'y'), (1, 'card', 'y'), (3, 'card', 'y');"
+    },
+    {
+      "id": "no-identifiers",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO accounts VALUES (8, 'User 8', '2026-03-01'), (3, 'User 3', '2026-03-01'), (5, 'User 5', '2026-03-01');"
+    },
+    {
+      "id": "one-big-identity",
+      "hidden": true,
+      "purpose": "edge",
+      "gen": {
+        "src": "import sys\nn = int(sys.stdin.readline())\nacc = [f\"({k}, 'U{k}', '2026-06-01')\" for k in range(1, n + 1)]\norder = [(k * 37) % n + 1 for k in range(n)]\nrows = []\nfor i in range(n - 1):\n    rows += [f\"({order[i]}, 'device', 'd{i}')\", f\"({order[i + 1]}, 'device', 'd{i}')\"]\nprint('INSERT INTO accounts VALUES ' + ','.join(acc) + ';')\nprint('INSERT INTO account_identifiers VALUES ' + ','.join(rows) + ';')\n",
+        "args": "90"
+      }
+    },
+    {
+      "id": "many-clusters",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 600"
+      }
+    },
+    {
+      "id": "many-clusters-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "42 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-walk-own.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-hop.sql"
+      },
+      "why": "Looks only at direct links, so a chain A-B-C is not merged into one identity."
+    },
+    {
+      "src": {
+        "$file": "wrong-ignores-kind.sql"
+      },
+      "why": "Matches on value alone, so a phone number equal to a card token merges two strangers."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-matches-null.sql"
+      },
+      "why": "Uses IS, so two unreadable (NULL) values of the same kind link their accounts."
+    },
+    {
+      "src": {
+        "$file": "wrong-only-larger-ids.sql"
+      },
+      "why": "Walks links only towards larger ids, so a chain that goes down and then up is broken into pieces."
+    }
+  ],
+  "starter": "-- account_id, identity_id, accounts_in_identity for every account.\n-- Sorted by identity_id, then account_id.\nSELECT account_id, account_id AS identity_id, 1 AS accounts_in_identity\nFROM accounts\nORDER BY account_id;",
+  "hints": [
+    "Turn the identifiers into a list of account pairs: join `account_identifiers` to itself on `kind` and `value`. Then the question is about a graph.",
+    "One join gives only direct links. You need a recursive CTE that keeps following links, and it must stop on rings: think about `UNION` versus `UNION ALL`.",
+    "`WITH RECURSIVE reach(start_id, account_id)`: anchor every account with itself, step along links with `UNION`. For each `account_id`, `MIN(start_id)` is the identity and `COUNT(*)` is its size."
+  ],
+  "approaches": [
+    {
+      "name": "Closure from every account",
+      "summary": "Start a walk at each account, keep unique (start, account) pairs with UNION, then group by the account reached."
+    },
+    {
+      "name": "Own minimum, then count",
+      "summary": "Take the smallest account each walk reaches, and count accounts per identity with a window."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Merge records that share any identifier, through chains. How?",
+    "back": "Build links with a self-join on (kind, value), then WITH RECURSIVE reach(start, node) using UNION so rings stop. MIN(start) per node is the component id, COUNT(*) its size."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek customer, kai food delivery accounts",
+      "stem": "Ek food delivery app har naye customer ko pehle order ka coupon deta hai. Kuch log coupon dobara lene ke liye naya account banate rehte hain. Fraud team accounts ko **identity** mein jodna chahti hai.\n\n**Table** `accounts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `account_id` | INTEGER, primary key | Signup ke order mein nahi |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `created_on` | TEXT, not null | ISO date |\n\n**Table** `account_identifiers` (koi key nahi; ek hi row kai baar aa sakti hai)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `account_id` | INTEGER, not null | `accounts` se juda |\n| `kind` | TEXT, not null | `'phone'`, `'device'` ya `'card'` |\n| `value` | TEXT | Jab app padh nahi paya to **NULL** |\n\nDo accounts **seedhe jude** hain jab dono ke paas same `kind` aur same non-NULL `value` wali row ho. Do alag kinds mein barabar `value` kuch nahi jodti, aur NULL bhi kuch nahi jodta. **Identity** un accounts ka group hai jo seedhe links se jude hon, chahe kitne bhi kadam lagen: A agar B se juda hai aur B C se, to A, B aur C ek identity hain.\n\n**Kaam:** **har** account ke liye (jiske paas koi identifier nahi uske liye bhi) `account_id`, `identity_id` (uski identity ka sabse chhota `account_id`) aur `accounts_in_identity` (identity mein kitne accounts hain) lautao. `identity_id`, phir `account_id` se sort karo, dono ascending.",
+      "hints": [
+        "Identifiers ko account pairs ki list banao: `account_identifiers` ko khud se `kind` aur `value` par join karo. Phir sawaal ek graph ka ban jata hai.",
+        "Ek join sirf seedhe links deta hai. Aisa recursive CTE chahiye jo links follow karta rahe, aur ring par ruk bhi jaye: `UNION` aur `UNION ALL` ka farq socho.",
+        "`WITH RECURSIVE reach(start_id, account_id)`: anchor mein har account khud ke saath, step mein `UNION` ke saath links par chalo. Har `account_id` ke liye `MIN(start_id)` identity hai aur `COUNT(*)` uska size."
+      ],
+      "approaches": [
+        {
+          "name": "Closure from every account",
+          "summary": "Har account se walk shuru karo, UNION se unique (start, account) pairs rakho, phir pahunche gaye account par group karo."
+        },
+        {
+          "name": "Own minimum, then count",
+          "summary": "Har walk ka sabse chhota account lo, aur window se identity ke accounts gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Koi bhi identifier share karne wale records ko, chain ke through bhi, kaise jodein?",
+        "back": "(kind, value) par self-join se links banao, phir WITH RECURSIVE reach(start, node) UNION ke saath, taaki ring ruk jaye. Har node ka MIN(start) component id hai, COUNT(*) size."
+      }
+    }
+  }
+}

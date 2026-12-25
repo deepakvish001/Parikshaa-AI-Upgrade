@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-telecom-impossible-call-records",
+  "version": 1,
+  "title": "Telecom: hunt the impossible call records",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "data-quality",
+      "window-functions"
+    ],
+    "patterns": [
+      "running-max",
+      "anti-join"
+    ],
+    "extra": [
+      "union-all",
+      "duplicates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Before billing, a telecom operator must list the call records that **cannot be true**, each with the reason.\n\n**Tables**\n\n`towers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `tower_id` | TEXT, primary key | A tower that exists |\n| `city` | TEXT, not null | |\n\n`calls`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `call_id` | INTEGER, primary key | |\n| `sim` | TEXT, not null | |\n| `tower_id` | TEXT | Tower that carried the call, may be NULL |\n| `started_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `ended_at` | TEXT, not null | Same format; a call may last 0 seconds |\n\nThe four problems:\n\n- `duplicate`: another record with a **smaller** `call_id` has the same `sim`, `tower_id`, `started_at` and `ended_at` (two NULL towers count as the same). The smallest of the copies is not a duplicate.\n- `negative-duration`: `ended_at` is before `started_at`.\n- `unknown-tower`: `tower_id` is NULL or not in `towers`.\n- `overlap`: the SIM was still busy when this call started. Look only at records that are neither `duplicate` nor `negative-duration`. Such a call overlaps if an **earlier** one of the same `sim` ends **after** this call starts; earlier means a smaller `started_at`, or the same `started_at` and a smaller `call_id`. Starting at the exact second another ends is fine. Only the later call is reported.\n\n**Task:** return `call_id`, `sim`, `problem`, one row for every problem of every record (a record can have several). Sort by `call_id`, then `problem`.",
+  "schema_sql": "CREATE TABLE towers (\n  tower_id TEXT PRIMARY KEY,\n  city TEXT NOT NULL\n);\nCREATE TABLE calls (\n  call_id INTEGER PRIMARY KEY,\n  sim TEXT NOT NULL,\n  tower_id TEXT,\n  started_at TEXT NOT NULL,\n  ended_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:10:00'), (2, 'S1', 'T2', '2026-11-05 10:05:00', '2026-11-05 10:12:00'), (3, 'S2', 'T9', '2026-11-05 11:00:00', '2026-11-05 11:04:00'), (4, 'S2', 'T1', '2026-11-05 12:00:00', '2026-11-05 11:59:00'), (5, 'S3', 'T1', '2026-11-05 14:00:00', '2026-11-05 14:00:00'), (6, 'S3', 'T1', '2026-11-05 14:00:00', '2026-11-05 14:00:00');",
+      "explanation": "Call 2 starts while call 1 is running. Tower T9 does not exist. Call 4 ends before it starts. Call 6 repeats call 5."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S8', 'T1', '2026-11-05 09:00:00', '2026-11-05 09:05:00'), (2, 'S8', 'T1', '2026-11-05 09:07:00', '2026-11-05 09:09:00'), (3, 'S9', 'T2', '2026-11-05 09:00:00', '2026-11-05 09:30:00');",
+      "explanation": "Nothing is wrong, so the result is empty."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-tower",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S1', NULL, '2026-11-05 09:00:00', '2026-11-05 09:05:00'), (2, 'S1', NULL, '2026-11-05 09:00:00', '2026-11-05 09:05:00'), (3, 'S2', 'T1', '2026-11-05 09:00:00', '2026-11-05 09:05:00'), (4, 'S2', 'T7', '2026-11-05 10:00:00', '2026-11-05 09:00:00'), (5, 'S3', NULL, '2026-11-05 12:00:00', '2026-11-05 12:00:00');"
+    },
+    {
+      "id": "same-start",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (5, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (3, 'S1', 'T2', '2026-11-05 10:00:00', '2026-11-05 10:09:00'), (9, 'S2', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:00:00'), (10, 'S2', 'T2', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (12, 'S3', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (13, 'S3', 'T2', '2026-11-05 10:00:00', '2026-11-05 10:00:00');"
+    },
+    {
+      "id": "triple-send",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (7, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (2, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (4, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (8, 'S1', 'T2', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (9, 'S2', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (11, 'S3', 'T9', '2026-11-05 11:00:00', '2026-11-05 10:00:00'), (12, 'S3', 'T9', '2026-11-05 11:00:00', '2026-11-05 10:00:00');"
+    },
+    {
+      "id": "clean-day",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (2, 'S2', 'T2', '2026-11-05 10:01:00', '2026-11-05 10:06:00');"
+    },
+    {
+      "id": "back-to-back",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:05:00'), (2, 'S1', 'T2', '2026-11-05 10:05:00', '2026-11-05 10:08:00'), (3, 'S1', 'T1', '2026-11-05 10:08:00', '2026-11-05 10:08:00'), (4, 'S1', 'T1', '2026-11-05 10:08:00', '2026-11-05 10:20:00'), (5, 'S1', 'T1', '2026-11-05 10:19:00', '2026-11-05 10:21:00');"
+    },
+    {
+      "id": "long-call",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S1', 'T1', '2026-11-05 09:00:00', '2026-11-05 11:00:00'), (2, 'S1', 'T1', '2026-11-05 09:10:00', '2026-11-05 09:15:00'), (3, 'S1', 'T2', '2026-11-05 09:30:00', '2026-11-05 09:40:00'), (4, 'S1', 'T2', '2026-11-05 10:50:00', '2026-11-05 11:30:00'), (5, 'S1', 'T1', '2026-11-05 11:10:00', '2026-11-05 11:15:00'), (6, 'S1', 'T1', '2026-11-05 11:30:00', '2026-11-05 11:31:00');"
+    },
+    {
+      "id": "midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S1', 'T1', '2026-12-31 23:50:00', '2027-01-01 00:10:00'), (2, 'S1', 'T1', '2027-01-01 00:05:00', '2027-01-01 00:06:00'), (3, 'S2', 'T1', '2028-02-29 23:59:59', '2028-03-01 00:00:00'), (4, 'S2', 'T2', '2028-03-01 00:00:00', '2028-03-01 00:01:00');"
+    },
+    {
+      "id": "bad-clock",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Nagpur');\nINSERT INTO calls VALUES (1, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:30:00'), (2, 'S1', 'T2', '2026-11-05 10:10:00', '2026-11-05 10:09:00'), (3, 'S1', 'T1', '2026-11-05 10:40:00', '2026-11-05 10:00:00'), (4, 'S1', 'T1', '2026-11-05 10:35:00', '2026-11-05 10:36:00'), (5, 'S1', 'T1', '2026-11-05 10:29:00', '2026-11-05 10:31:00');"
+    },
+    {
+      "id": "no-towers",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO calls VALUES (1, 'S1', 'T1', '2026-11-05 10:00:00', '2026-11-05 10:30:00'), (2, 'S1', NULL, '2026-11-05 10:10:00', '2026-11-05 10:20:00');"
+    },
+    {
+      "id": "day-load",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 60 25"
+      }
+    },
+    {
+      "id": "week-load",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 150 40"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-previous-call-only.sql"
+      },
+      "why": "Looks only at the call just before, so a long call that covers several later ones is missed."
+    },
+    {
+      "src": {
+        "$file": "wrong-touching-overlaps.sql"
+      },
+      "why": "`>=` flags a call that starts exactly when the earlier one ends."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-in-null.sql"
+      },
+      "why": "`NOT IN` is unknown for a NULL tower_id, so those records are not reported."
+    },
+    {
+      "src": {
+        "$file": "wrong-copies-overlap.sql"
+      },
+      "why": "Leaves duplicate copies in the timeline, so each copy is also reported as an overlap."
+    }
+  ],
+  "starter": "-- call_id, sim, problem\nSELECT call_id, sim, 'negative-duration' AS problem\nFROM calls\nORDER BY call_id, problem;",
+  "hints": [
+    "Write one query per problem and stack them with `UNION ALL`. Three of them look at one record at a time or at identical records.",
+    "For `duplicate`, number identical records with `ROW_NUMBER() OVER (PARTITION BY ...)`; NULL towers fall in the same partition.",
+    "For `overlap`, compare `started_at` with the **largest** `ended_at` of all earlier good records of the SIM, not just the previous one."
+  ],
+  "approaches": [
+    {
+      "name": "Self join for overlaps",
+      "summary": "EXISTS an earlier call of the same SIM that ends after this one starts. Direct, but compares pairs of calls."
+    },
+    {
+      "name": "Running max of end times",
+      "summary": "Carry the latest end seen so far per SIM with a window MAX; one comparison per record."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you find intervals that start while an earlier one is still open?",
+    "back": "MAX(end) OVER (PARTITION BY key ORDER BY start, id ROWS up to 1 PRECEDING) > start. LAG(end) misses long intervals that cover many later ones."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Telecom: namumkin call records dhundho",
+      "stem": "Billing se pehle telecom operator ko woh call records chahiye jo **sach ho hi nahi sakte**, har ek wajah ke saath.\n\n**Tables**\n\n`towers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `tower_id` | TEXT, primary key | Maujood tower |\n| `city` | TEXT, not null | |\n\n`calls`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `call_id` | INTEGER, primary key | |\n| `sim` | TEXT, not null | |\n| `tower_id` | TEXT | Jis tower ne call chalayi, NULL ho sakta hai |\n| `started_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `ended_at` | TEXT, not null | Same format; call 0 second ki ho sakti hai |\n\nChaar problems:\n\n- `duplicate`: **chhote** `call_id` wale kisi record ka `sim`, `tower_id`, `started_at` aur `ended_at` same hai (do NULL towers same maane jaate hain). Copies mein sabse chhota duplicate nahi hai.\n- `negative-duration`: `ended_at`, `started_at` se pehle hai.\n- `unknown-tower`: `tower_id` NULL hai ya `towers` mein nahi.\n- `overlap`: call shuru hui tab SIM abhi busy tha. Sirf woh records dekho jo na `duplicate` hain na `negative-duration`. Aisi call overlap hai agar usi `sim` ki koi **pehle wali** call is call ke shuru hone ke **baad** khatam hoti hai; pehle wali matlab chhota `started_at`, ya same `started_at` aur chhota `call_id`. Doosri ke khatam hone ke theek usi second par shuru hona theek hai. Sirf baad wali call report hoti hai.\n\n**Task:** `call_id`, `sim`, `problem` do, har record ki har problem ki ek row (ek record ki kai ho sakti hain). `call_id`, phir `problem` se sort karo.",
+      "hints": [
+        "Har problem ki ek query likho aur `UNION ALL` se jodo. Teen ek waqt mein ek record ya bilkul same records dekhti hain.",
+        "`duplicate` ke liye same records ko `ROW_NUMBER() OVER (PARTITION BY ...)` se number do; NULL towers ek hi partition mein aate hain.",
+        "`overlap` ke liye `started_at` ko SIM ke saare pehle achhe records ke **sabse bade** `ended_at` se compare karo, sirf pichhle se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Self join for overlaps",
+          "summary": "Usi SIM ki koi pehle wali call EXISTS karti ho jo is start ke baad khatam ho. Seedha, par calls ke jode compare karta hai."
+        },
+        {
+          "name": "Running max of end times",
+          "summary": "Window MAX se har SIM ka ab tak ka sabse der wala end saath rakho; har record par ek comparison."
+        }
+      ],
+      "revision_card": {
+        "front": "Pehle wala abhi khula ho aur naya shuru ho jaye, aise intervals kaise pakdoge?",
+        "back": "MAX(end) OVER (PARTITION BY key ORDER BY start, id ROWS 1 PRECEDING tak) > start. LAG(end) lambe intervals ko chook jaata hai jo kai baad walon ko dhakte hain."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

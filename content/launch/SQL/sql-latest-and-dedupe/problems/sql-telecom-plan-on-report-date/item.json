@@ -1,0 +1,204 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-telecom-plan-on-report-date",
+  "version": 1,
+  "title": "Which plan was each SIM on that day?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates",
+      "filtering"
+    ],
+    "patterns": [
+      "latest-row-per-group",
+      "as-of-date"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 301
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A telecom company keeps every plan instruction of a subscriber as a new row; old rows are never changed. The billing team wants to know who was on which plan on the report date.\n\n**Tables**\n\n`report` (always at most one row)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `report_date` | TEXT, not null | ISO date of the report |\n\n`subscribers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `sub_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n\n`plan_records`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `record_id` | INTEGER, primary key | Order of data entry |\n| `sub_id` | INTEGER, not null | |\n| `effective_date` | TEXT, not null | ISO date from which the row applies. Back-dated and future-dated entries happen |\n| `action` | TEXT, not null | `'set'` or `'cancel'` |\n| `plan` | TEXT | Plan name on a `'set'` row, NULL on a `'cancel'` row |\n\nThe **row in force** of a subscriber is the one with the latest `effective_date` that is **on or before** `report_date`. If several rows share that date, the one with the largest `record_id` wins.\n\n**Task:** return `sub_id`, `name`, `plan` and `effective_date` (of the row in force) for every subscriber whose row in force is a `'set'`. A subscriber whose row in force is a `'cancel'`, or who has no row yet on the report date, is not listed (an older plan does not come back). If `report` is empty, return no rows. Sort by `sub_id`.",
+  "schema_sql": "CREATE TABLE report (\n  report_date TEXT NOT NULL\n);\nCREATE TABLE subscribers (\n  sub_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE plan_records (\n  record_id INTEGER PRIMARY KEY,\n  sub_id INTEGER NOT NULL REFERENCES subscribers(sub_id),\n  effective_date TEXT NOT NULL,\n  action TEXT NOT NULL,\n  plan TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO report VALUES ('2026-11-15');\nINSERT INTO subscribers VALUES (1, 'Asha'), (2, 'Bilal'), (3, 'Charu'), (4, 'Dev');\nINSERT INTO plan_records VALUES (1, 1, '2026-09-01', 'set', 'Basic 199'), (2, 2, '2026-09-10', 'set', 'Plus 299'), (3, 1, '2026-11-15', 'set', 'Max 499'), (4, 2, '2026-10-01', 'cancel', NULL), (5, 2, '2026-10-20', 'set', 'Basic 199'), (6, 3, '2026-12-01', 'set', 'Plus 299'), (7, 4, '2026-08-05', 'set', 'Plus 299'), (8, 4, '2026-11-30', 'set', 'Max 499');",
+      "explanation": "Asha's change dated exactly on the report date already applies. Bilal cancelled and then took a plan again. Charu's only row is in the future, so she is not listed. Dev's upgrade is also in the future, so he is still on Plus 299.",
+      "expected": "1\tAsha\tMax 499\t2026-11-15\n2\tBilal\tBasic 199\t2026-10-20\n4\tDev\tPlus 299\t2026-08-05\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "cancel-rows",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO report VALUES ('2026-11-15');\nINSERT INTO subscribers VALUES (1, 'Esha'), (2, 'Farid'), (3, 'Gita');\nINSERT INTO plan_records VALUES (1, 1, '2026-10-01', 'set', 'Max 499'), (2, 1, '2026-11-02', 'cancel', NULL), (3, 2, '2026-10-05', 'set', 'Plus 299'), (4, 3, '2026-11-10', 'cancel', NULL);"
+    },
+    {
+      "id": "same-date",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO report VALUES ('2026-11-15');\nINSERT INTO subscribers VALUES (1, 'Hari'), (2, 'Ira'), (3, 'Jai');\nINSERT INTO plan_records VALUES (9, 1, '2026-11-01', 'set', 'Max 499'), (4, 1, '2026-11-01', 'set', 'Basic 199'), (5, 2, '2026-11-01', 'set', 'Plus 299'), (6, 2, '2026-11-01', 'cancel', NULL), (7, 3, '2026-11-01', 'cancel', NULL), (8, 3, '2026-11-01', 'set', 'Basic 199');"
+    },
+    {
+      "id": "repeated-entry",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO report VALUES ('2026-11-15');\nINSERT INTO subscribers VALUES (1, 'Kiran'), (2, 'Kiran');\nINSERT INTO plan_records VALUES (1, 1, '2026-10-10', 'set', 'Plus 299'), (2, 1, '2026-10-10', 'set', 'Plus 299'), (3, 2, '2026-10-10', 'set', 'Plus 299'), (4, 2, '2026-10-10', 'set', 'Plus 299');"
+    },
+    {
+      "id": "no-records",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO report VALUES ('2026-11-15');\nINSERT INTO subscribers VALUES (1, 'Lata'), (2, 'Mohan');\nINSERT INTO plan_records VALUES (1, 2, '2026-01-01', 'set', 'Basic 199');"
+    },
+    {
+      "id": "back-dated",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report VALUES ('2026-11-15');\nINSERT INTO subscribers VALUES (1, 'Neha'), (2, 'Omar');\nINSERT INTO plan_records VALUES (1, 1, '2026-11-01', 'set', 'Max 499'), (2, 1, '2026-08-01', 'set', 'Basic 199'), (3, 2, '2026-10-01', 'cancel', NULL), (4, 2, '2026-09-01', 'set', 'Plus 299');"
+    },
+    {
+      "id": "leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO report VALUES ('2028-02-29');\nINSERT INTO subscribers VALUES (1, 'Pia'), (2, 'Ravi'), (3, 'Sana');\nINSERT INTO plan_records VALUES (1, 1, '2028-02-29', 'set', 'Max 499'), (2, 1, '2028-02-01', 'set', 'Basic 199'), (3, 2, '2028-02-28', 'set', 'Plus 299'), (4, 2, '2028-03-01', 'cancel', NULL), (5, 3, '2028-03-01', 'set', 'Basic 199');"
+    },
+    {
+      "id": "no-report",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO subscribers VALUES (1, 'Tara');\nINSERT INTO plan_records VALUES (1, 1, '2026-01-01', 'set', 'Basic 199');"
+    },
+    {
+      "id": "circle",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 300 1500"
+      }
+    },
+    {
+      "id": "region",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "77 800 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-no-newer-row.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-cancel-filtered-first.sql"
+      },
+      "why": "Removes cancel rows before picking the latest one, so a cancelled subscriber gets the old plan back."
+    },
+    {
+      "src": {
+        "$file": "wrong-max-date-no-tie-break.sql"
+      },
+      "why": "Joins back on MAX(effective_date) alone, so two rows of the same date both survive."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-entered-row.sql"
+      },
+      "why": "Treats the last entered row (largest record_id) as the latest, so a back-dated entry beats a newer effective date."
+    }
+  ],
+  "starter": "-- sub_id, name, plan, effective_date on the report date.\nSELECT sub_id, name, NULL AS plan, NULL AS effective_date\nFROM subscribers\nORDER BY sub_id;",
+  "hints": [
+    "First keep only the rows with `effective_date` on or before `report_date`. Which of those rows decides a subscriber's state?",
+    "Number each subscriber's rows with `ROW_NUMBER()`, ordered by `effective_date DESC, record_id DESC`.",
+    "Test `action = 'set'` only after keeping row number 1, never before."
+  ],
+  "approaches": [
+    {
+      "name": "Rank, then test",
+      "summary": "Keep rows up to the report date, number them newest first per subscriber, keep number 1 and only then require a set row."
+    },
+    {
+      "name": "Pick the row id per subscriber",
+      "summary": "A correlated subquery orders by date and id and returns the one record_id in force; join to it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Latest row per key as of a date, where the latest row can be a cancellation. What is the order of steps?",
+    "back": "Filter to date <= as-of, rank per key by date DESC then id DESC, keep rank 1, and only then filter out cancellations."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Us din har SIM kis plan par tha?",
+      "stem": "Ek telecom company subscriber ki har plan instruction ko nayi row mein rakhti hai; purani rows kabhi badalti nahi. Billing team ko jaanna hai ki report wale din kaun kis plan par tha.\n\n**Tables**\n\n`report` (hamesha zyada se zyada ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `report_date` | TEXT, not null | Report ki ISO date |\n\n`subscribers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `sub_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n\n`plan_records`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `record_id` | INTEGER, primary key | Data entry ka order |\n| `sub_id` | INTEGER, not null | |\n| `effective_date` | TEXT, not null | ISO date jis din se row lagu hai. Back-dated aur future-dated entries hoti hain |\n| `action` | TEXT, not null | `'set'` ya `'cancel'` |\n| `plan` | TEXT | `'set'` row par plan ka naam, `'cancel'` row par NULL |\n\nSubscriber ki **lagu row** wo hai jiski `effective_date` sabse baad ki ho aur `report_date` **par ya usse pehle** ho. Agar us date ki kai rows hain to sabse bada `record_id` jeetta hai.\n\n**Task:** har us subscriber ke liye `sub_id`, `name`, `plan` aur `effective_date` (lagu row ki) lautao jiski lagu row `'set'` hai. Jiski lagu row `'cancel'` hai, ya report date tak koi row hi nahi, wo list mein nahi aata (purana plan wapas nahi aata). `report` khaali ho to koi row nahi. `sub_id` se sort karo.",
+      "hints": [
+        "Pehle sirf wo rows rakho jinki `effective_date` `report_date` par ya pehle ho. Un mein se kaunsi row subscriber ki haalat tay karti hai?",
+        "Har subscriber ki rows ko `ROW_NUMBER()` se number do, order `effective_date DESC, record_id DESC`.",
+        "`action = 'set'` ko row number 1 chunne ke baad hi check karo, pehle kabhi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Rank, then test",
+          "summary": "Report date tak ki rows rakho, har subscriber mein nayi se purani number do, number 1 rakho aur tab set row maango."
+        },
+        {
+          "name": "Pick the row id per subscriber",
+          "summary": "Ek correlated subquery date aur id se order karke lagu record_id deti hai; usse join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kisi date par har key ki latest row, jab latest row cancellation bhi ho sakti hai. Steps ka order kya hai?",
+        "back": "date <= as-of filter karo, har key mein date DESC phir id DESC se rank do, rank 1 rakho, aur uske baad hi cancellation hatao."
+      }
+    }
+  }
+}

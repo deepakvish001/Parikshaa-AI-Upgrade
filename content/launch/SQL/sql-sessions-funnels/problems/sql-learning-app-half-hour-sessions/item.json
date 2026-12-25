@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-half-hour-sessions",
+  "version": 1,
+  "title": "Learning app: cut taps into 30-minute sessions",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "sessionization",
+      "gaps-and-islands"
+    ],
+    "extra": [
+      "lag",
+      "running-sum",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app logs every tap a student makes, but its database has no idea of a visit. You must cut each user's events into **sessions**.\n\n**Table** `app_events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | Not in time order |\n| `user_id` | TEXT, not null | |\n| `happened_at` | TEXT | `YYYY-MM-DD HH:MM:SS`; **NULL if the device clock was lost** |\n\nRules:\n\n- Ignore events whose `happened_at` is NULL. A user with no other event is not listed.\n- Take each user's events in time order. An event starts a new session if it is the user's first, or if it comes **more than 30 minutes** (1800 seconds) after that user's previous event. A gap of exactly 30 minutes stays in the same session.\n- A session's length is the time from its first event to its last, in seconds. A session with one event has length 0.\n- Sessions may run past midnight.\n\n**Task:** return `user_id`, `sessions` (how many) and `longest_seconds` (the length of the longest one), sorted by `user_id` ascending.",
+  "schema_sql": "CREATE TABLE app_events (\n  event_id INTEGER PRIMARY KEY,\n  user_id TEXT NOT NULL,\n  happened_at TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'asha','2027-05-03 09:00:00'), (2,'asha','2027-05-03 09:10:00'), (3,'asha','2027-05-03 09:25:00'), (4,'asha','2027-05-03 14:00:00'), (5,'asha','2027-05-03 14:05:00'), (6,'dev','2027-05-04 10:00:00');",
+      "explanation": "asha has two visits: 09:00 to 09:25 (1500 seconds) and 14:00 to 14:05 (300 seconds), so 2 sessions, longest 1500. dev has one event: 1 session of 0 seconds."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'meera','2027-05-05 18:01:00'), (2,'meera','2027-05-05 18:12:30'), (3,'meera','2027-05-05 18:20:00');",
+      "explanation": "All of meera's gaps are under 30 minutes: one session from 18:01:00 to 18:20:00, which is 1140 seconds."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "lost-clocks",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'a',NULL), (2,'a','2027-05-06 10:00:00'), (3,'a','2027-05-06 10:10:00'), (4,'a',NULL), (5,'ghost',NULL), (6,'ghost',NULL);"
+    },
+    {
+      "id": "exactly-thirty",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'a','2027-05-06 10:00:00'), (2,'a','2027-05-06 10:30:00'), (3,'a','2027-05-06 11:00:00'), (4,'b','2027-05-07 10:00:00'), (5,'b','2027-05-07 10:30:01');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'a','2027-05-08 10:00:00'), (2,'a','2027-05-08 10:00:00'), (3,'a','2027-05-08 10:00:00'), (4,'a','2027-05-08 11:00:00'), (5,'a','2027-05-08 11:00:00'), (6,'a','2027-05-08 11:12:00');"
+    },
+    {
+      "id": "one-event-each",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'a','2027-05-09 10:00:00'), (2,'b','2027-05-09 20:00:00');"
+    },
+    {
+      "id": "two-users-interleaved",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'a','2027-05-10 10:00:00'), (2,'a','2027-05-10 12:00:00'), (3,'b','2027-05-10 09:50:00'), (4,'b','2027-05-10 11:45:00'), (5,'b','2027-05-10 12:10:00');"
+    },
+    {
+      "id": "over-midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'a','2027-12-31 23:50:00'), (2,'a','2028-01-01 00:05:00'), (3,'a','2028-01-01 00:20:00'), (4,'b','2028-02-29 23:59:00'), (5,'b','2028-03-01 00:01:00');"
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO app_events VALUES (1,'a','2027-05-12 08:25:00'), (2,'a','2027-05-12 08:50:00'), (3,'a','2027-05-12 09:15:00'), (4,'a','2027-05-12 09:40:00'), (5,'a','2027-05-12 10:05:00'), (6,'a','2027-05-12 12:29:00'), (7,'a','2027-05-12 12:31:00'), (8,'a','2027-05-11 09:00:00');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 20 60"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 60 40"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-session-starts.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-splits-at-thirty.sql"
+      },
+      "why": "Uses < 1800, so a gap of exactly 30 minutes wrongly starts a new session."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-partition.sql"
+      },
+      "why": "LAG without PARTITION BY compares with another user's event."
+    },
+    {
+      "src": {
+        "$file": "wrong-clock-buckets.sql"
+      },
+      "why": "Groups by fixed half hours of the clock instead of gaps between events."
+    },
+    {
+      "src": {
+        "$file": "wrong-splits-at-midnight.sql"
+      },
+      "why": "Partitions by date too, so a session that runs past midnight is cut in two."
+    },
+    {
+      "src": {
+        "$file": "wrong-keeps-lost-clocks.sql"
+      },
+      "why": "Does not drop NULL times, so each one is counted as a session."
+    }
+  ],
+  "starter": "-- user_id, sessions, longest_seconds\n-- By user_id.\nSELECT user_id, 0 AS sessions, 0 AS longest_seconds\nFROM app_events\nGROUP BY user_id\nORDER BY user_id;",
+  "hints": [
+    "For each event, find the same user's previous event time. `LAG` does this.",
+    "Flag an event with 1 when there is no previous time or the gap is over 1800 seconds. `strftime('%s', happened_at)` gives whole seconds.",
+    "A running `SUM` of the flags numbers the sessions. Group by user and number for each length, then group by user."
+  ],
+  "approaches": [
+    {
+      "name": "Flag and running sum",
+      "summary": "LAG flags the first event of each session and a running SUM numbers them."
+    },
+    {
+      "name": "Find the session starts",
+      "summary": "An event with no earlier event in the past 30 minutes is a start; every event belongs to the latest start before it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Learning app: taps ko 30 minute ke sessions me kaato",
+      "stem": "Ek learning app student ka har tap log karta hai, lekin database ko visit ka koi pata nahi. Tumhe har user ke events ko **sessions** me kaatna hai.\n\n**Table** `app_events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | Time order me nahi |\n| `user_id` | TEXT, not null | |\n| `happened_at` | TEXT | `YYYY-MM-DD HH:MM:SS`; **device ki ghadi kho gayi to NULL** |\n\nRules:\n\n- Jin events ka `happened_at` NULL hai unhe ignore karo. Jis user ka aur koi event nahi, woh list me nahi aata.\n- Har user ke events time order me lo. Event naya session shuru karta hai agar woh user ka pehla hai, ya uske pichhle event ke **30 minutes se zyada** (1800 seconds) baad aata hai. Theek 30 minute ka gap usi session me rehta hai.\n- Session ki length uske pehle event se aakhri event tak ka time hai, seconds me. Ek event wale session ki length 0 hai.\n- Session midnight ke paar ja sakta hai.\n\n**Task:** `user_id`, `sessions` (kitne) aur `longest_seconds` (sabse lambe ki length) return karo, `user_id` se ascending sorted.",
+      "hints": [
+        "Har event ke liye usi user ka pichhla event time nikalo. Ye kaam `LAG` karta hai.",
+        "Pichhla time na ho ya gap 1800 seconds se zyada ho to event par 1 lagao. `strftime('%s', happened_at)` poore seconds deta hai.",
+        "Flags ka running `SUM` sessions ko number deta hai. Har length ke liye user aur number se group karo, phir user se."
+      ],
+      "approaches": [
+        {
+          "name": "Flag and running sum",
+          "summary": "LAG har session ke pehle event ko flag karta hai aur running SUM unhe number deta hai."
+        },
+        {
+          "name": "Find the session starts",
+          "summary": "Jis event se pehle 30 minutes me koi event nahi, woh start hai; har event apne se pehle ke sabse naye start ka hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

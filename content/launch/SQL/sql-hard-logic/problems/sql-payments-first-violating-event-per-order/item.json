@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-first-violating-event-per-order",
+  "version": 1,
+  "title": "The first payment event that broke the rules",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "data-quality"
+    ],
+    "patterns": [
+      "running-total",
+      "first-violation-per-group"
+    ],
+    "extra": [
+      "null-handling",
+      "ordering-ties"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 109
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payment gateway's money does not match its books. You must find, for each order, the **first** event that broke a rule.\n\n**Table** `payment_events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | Unique, but **not** always in time order |\n| `order_id` | INTEGER, not null | The order |\n| `event_type` | TEXT, not null | `'auth'`, `'capture'` (money taken) or `'refund'` (money given back) |\n| `amount_paise` | INTEGER | Amount in paise, never negative; **NULL** only on a refund, meaning \"refund the full captured amount\" |\n| `status` | TEXT, not null | `'success'` or `'failed'` |\n| `event_time` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\nOnly `capture` and `refund` events with status `'success'` move money; ignore all others. Events of one order happen in the order of `event_time`, and at the same `event_time` in the order of `event_id`. A moving event breaks a rule when:\n\n- `double_capture`: it is a capture and the order already had a capture before it;\n- `refund_before_capture`: it is a refund and the order had no capture before it;\n- `over_refund`: it is a refund that comes after the capture, and all refunds of the order up to and including it add up to **more** than the captured amount. Refunding exactly the captured amount is allowed. A NULL refund adds the full captured amount to this sum.\n\n**Task:** for every order with at least one broken rule, return `order_id`, `event_id` and `violation` (one of the three names) of its **first** breaking event. Sort by `order_id` ascending.",
+  "schema_sql": "CREATE TABLE payment_events (\n  event_id INTEGER PRIMARY KEY,\n  order_id INTEGER NOT NULL,\n  event_type TEXT NOT NULL,\n  amount_paise INTEGER,\n  status TEXT NOT NULL,\n  event_time TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO payment_events VALUES (1, 501, 'capture', 50000, 'success', '2026-04-01 10:00:00'), (2, 501, 'refund', 20000, 'success', '2026-04-02 09:00:00'), (3, 502, 'capture', 30000, 'success', '2026-04-01 11:00:00'), (4, 502, 'refund', 45000, 'success', '2026-04-03 12:00:00'), (5, 503, 'capture', 9900, 'success', '2026-04-01 12:00:00'), (6, 503, 'capture', 9900, 'success', '2026-04-01 12:00:05');",
+      "expected": "502\t4\tover_refund\n503\t6\tdouble_capture\n",
+      "explanation": "Order 501 refunds part of its capture, which is fine. Order 502 refunds 45000 of 30000. Order 503 is captured twice; the second capture breaks the rule."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO payment_events VALUES (10, 601, 'refund', 10000, 'success', '2026-04-05 09:00:00'), (11, 601, 'capture', 10000, 'success', '2026-04-05 09:30:00'), (12, 602, 'capture', 40000, 'success', '2026-04-05 10:00:00'), (13, 602, 'refund', 30000, 'success', '2026-04-06 10:00:00'), (14, 602, 'refund', 20000, 'success', '2026-04-07 10:00:00'), (15, 602, 'refund', 5000, 'success', '2026-04-08 10:00:00'), (16, 603, 'capture', 70000, 'failed', '2026-04-05 11:00:00'), (17, 603, 'capture', 70000, 'success', '2026-04-05 11:01:00'), (18, 603, 'refund', NULL, 'success', '2026-04-09 11:00:00'), (19, 604, 'auth', 80000, 'success', '2026-04-05 12:00:00');",
+      "expected": "601\t10\trefund_before_capture\n602\t14\tover_refund\n",
+      "explanation": "Order 601 was refunded before any capture. Order 602 goes over at event 14 (30000 + 20000 of 40000); event 15 is later and not reported. Order 603's failed capture does not count, and its NULL refund gives back exactly 70000. Order 604 only has an auth."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "full-refund-nulls",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO payment_events VALUES (1, 1, 'capture', 500, 'success', '2026-04-01 10:00:00'), (2, 1, 'refund', NULL, 'success', '2026-04-02 10:00:00'), (3, 1, 'refund', 1, 'success', '2026-04-03 10:00:00'), (4, 2, 'capture', 500, 'success', '2026-04-01 10:00:00'), (5, 2, 'refund', 1, 'success', '2026-04-02 10:00:00'), (6, 2, 'refund', NULL, 'success', '2026-04-03 10:00:00'), (7, 3, 'refund', NULL, 'success', '2026-04-01 10:00:00'), (8, 4, 'capture', 800, 'success', '2026-04-01 10:00:00'), (9, 4, 'refund', NULL, 'success', '2026-04-02 10:00:00'), (10, 4, 'refund', NULL, 'success', '2026-04-03 10:00:00');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO payment_events VALUES (1, 1, 'refund', 100, 'success', '2026-04-01 10:00:00'), (2, 1, 'capture', 100, 'success', '2026-04-01 10:00:00'), (3, 2, 'capture', 100, 'success', '2026-04-01 10:00:00'), (4, 2, 'refund', 100, 'success', '2026-04-01 10:00:00'), (5, 3, 'capture', 100, 'success', '2026-04-01 10:00:00'), (6, 3, 'capture', 100, 'success', '2026-04-01 10:00:00'), (7, 4, 'capture', 100, 'success', '2026-04-01 10:00:00'), (9, 4, 'refund', 150, 'success', '2026-04-01 10:00:00'), (8, 4, 'refund', 60, 'success', '2026-04-01 10:00:00');"
+    },
+    {
+      "id": "retried-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO payment_events VALUES (1, 1, 'capture', 900, 'success', '2026-04-01 10:00:00'), (2, 1, 'refund', 900, 'success', '2026-04-02 10:00:00'), (3, 1, 'refund', 900, 'success', '2026-04-02 10:00:00'), (4, 2, 'capture', 900, 'success', '2026-04-01 10:00:00'), (5, 2, 'capture', 900, 'success', '2026-04-01 10:00:00'), (6, 2, 'refund', 900, 'success', '2026-04-02 10:00:00'), (7, 2, 'refund', 900, 'success', '2026-04-02 10:00:00');"
+    },
+    {
+      "id": "failed-events",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payment_events VALUES (1, 1, 'capture', 900, 'failed', '2026-04-01 10:00:00'), (2, 1, 'refund', 900, 'success', '2026-04-02 10:00:00'), (3, 1, 'capture', 900, 'success', '2026-04-03 10:00:00'), (4, 2, 'capture', 900, 'success', '2026-04-01 10:00:00'), (5, 2, 'capture', 900, 'failed', '2026-04-02 10:00:00'), (6, 2, 'refund', 900, 'failed', '2026-04-03 10:00:00'), (7, 2, 'refund', 900, 'success', '2026-04-04 10:00:00'), (8, 3, 'capture', 900, 'failed', '2026-04-01 10:00:00');"
+    },
+    {
+      "id": "exact-and-one-paisa",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payment_events VALUES (1, 1, 'capture', 1000, 'success', '2026-04-28 23:59:59'), (2, 1, 'refund', 400, 'success', '2026-04-29 00:00:00'), (3, 1, 'refund', 600, 'success', '2026-04-30 00:00:00'), (4, 2, 'capture', 1000, 'success', '2026-04-28 23:59:59'), (5, 2, 'refund', 400, 'success', '2026-04-29 00:00:00'), (6, 2, 'refund', 601, 'success', '2026-04-30 00:00:00'), (7, 3, 'capture', 0, 'success', '2026-04-01 00:00:00'), (8, 3, 'refund', 0, 'success', '2026-04-02 00:00:00'), (9, 4, 'refund', 0, 'success', '2026-04-02 00:00:00');"
+    },
+    {
+      "id": "ids-out-of-time-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO payment_events VALUES (50, 1, 'capture', 700, 'success', '2026-04-01 10:00:00'), (10, 1, 'refund', 700, 'success', '2026-04-02 10:00:00'), (40, 2, 'refund', 700, 'success', '2026-04-01 09:00:00'), (30, 2, 'capture', 700, 'success', '2026-04-01 10:00:00'), (20, 2, 'capture', 700, 'success', '2026-04-01 11:00:00'), (5, 3, 'refund', 500, 'success', '2026-04-09 10:00:00'), (60, 3, 'capture', 700, 'success', '2026-04-01 10:00:00'), (61, 3, 'refund', 500, 'success', '2026-04-05 10:00:00');"
+    },
+    {
+      "id": "all-clean",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO payment_events VALUES (1, 1, 'capture', 700, 'success', '2026-04-01 10:00:00'), (2, 1, 'refund', 300, 'success', '2026-04-02 10:00:00'), (3, 2, 'auth', 700, 'success', '2026-04-01 10:00:00'), (4, 2, 'capture', 700, 'success', '2026-04-02 10:00:00');"
+    },
+    {
+      "id": "busy-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 800"
+      }
+    },
+    {
+      "id": "busier-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "77 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-first-capture-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-order-totals.sql"
+      },
+      "why": "Compares totals per order, so it misses the order of events and cannot name the first one that broke the rule."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-failed.sql"
+      },
+      "why": "Counts failed events, so a failed capture looks like money taken."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-refund-as-zero.sql"
+      },
+      "why": "Treats a NULL (full) refund as zero."
+    },
+    {
+      "src": {
+        "$file": "wrong-time-only-frame.sql"
+      },
+      "why": "Orders only by event_time with the default frame, so events of the same second see each other."
+    }
+  ],
+  "starter": "-- order_id, event_id, violation: the first breaking event of each bad order.\n-- Sorted by order_id.\nSELECT order_id, MIN(event_id) AS event_id, 'over_refund' AS violation\nFROM payment_events\nGROUP BY order_id\nORDER BY order_id;",
+  "hints": [
+    "Totals per order are not enough: the rules depend on what had happened **before** each event. Keep only successful captures and refunds, then look at each order as a timeline.",
+    "Window functions can carry, at every event: how many captures happened so far, the captured amount and the refunded total so far. Use a `ROWS` frame ordered by `event_time, event_id`.",
+    "Label each event with a `CASE` (NULL when fine), keep the labelled rows, and take `ROW_NUMBER()` = 1 per order by `event_time, event_id`. A NULL refund adds `COALESCE(amount_paise, captured)`."
+  ],
+  "approaches": [
+    {
+      "name": "Running state per order",
+      "summary": "Windows carry capture count, captured amount and refunded total; label each event and keep the first labelled one."
+    },
+    {
+      "name": "Join to the first capture",
+      "summary": "Compare each event with the order's first capture and sum earlier refunds in a subquery."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "First event per order that breaks a money rule?",
+    "back": "Filter to events that really happened, order by time then id, carry running state with ROWS windows, label violations with CASE, keep the first labelled row per order."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehla payment event jisne rule toda",
+      "stem": "Ek payment gateway ka paisa uski books se match nahi karta. Har order ke liye woh **pehla** event dhoondo jisne koi rule toda.\n\n**Table** `payment_events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | Unique, par hamesha time ke order mein **nahi** |\n| `order_id` | INTEGER, not null | Order |\n| `event_type` | TEXT, not null | `'auth'`, `'capture'` (paisa liya) ya `'refund'` (paisa wapas kiya) |\n| `amount_paise` | INTEGER | Paise mein amount, kabhi negative nahi; **NULL** sirf refund par, matlab \"poora captured amount wapas karo\" |\n| `status` | TEXT, not null | `'success'` ya `'failed'` |\n| `event_time` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n\nSirf status `'success'` wale `capture` aur `refund` events paisa hilate hain; baaki sab chhodo. Ek order ke events `event_time` ke order mein hote hain, aur same `event_time` par `event_id` ke order mein. Paisa hilane wala event rule todta hai jab:\n\n- `double_capture`: woh capture hai aur order mein usse pehle hi ek capture ho chuka tha;\n- `refund_before_capture`: woh refund hai aur usse pehle order mein koi capture nahi tha;\n- `over_refund`: woh capture ke baad aane wala refund hai, aur usse milakar ab tak ke saare refunds captured amount se **zyada** ho jate hain. Theek captured amount wapas karna allowed hai. NULL refund is jod mein poora captured amount jodta hai.\n\n**Kaam:** jis bhi order mein kam se kam ek rule toota hai, uske **pehle** todne wale event ka `order_id`, `event_id` aur `violation` (teen naamon mein se ek) lautao. `order_id` se ascending sort karo.",
+      "hints": [
+        "Har order ke totals kaafi nahi: rules is par tike hain ki har event se **pehle** kya hua tha. Sirf successful captures aur refunds rakho, phir har order ko timeline ki tarah dekho.",
+        "Window functions har event par yeh saath le ja sakte hain: ab tak kitne captures, captured amount aur ab tak ka refund total. `event_time, event_id` se ordered `ROWS` frame lo.",
+        "Har event ko `CASE` se label do (theek ho to NULL), label wali rows rakho, aur har order mein `event_time, event_id` se `ROW_NUMBER()` = 1 lo. NULL refund `COALESCE(amount_paise, captured)` jodta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Running state per order",
+          "summary": "Windows capture ginti, captured amount aur refund total saath le chalte hain; har event ko label do aur pehla label wala rakho."
+        },
+        {
+          "name": "Join to the first capture",
+          "summary": "Har event ko order ke pehle capture se compare karo aur pichhle refunds subquery mein jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Har order ka pehla event jo paise ka rule todta hai?",
+        "back": "Sirf sach mein hue events rakho, time phir id se order karo, ROWS windows se running state lo, CASE se violation label karo, har order ki pehli label wali row rakho."
+      }
+    }
+  }
+}

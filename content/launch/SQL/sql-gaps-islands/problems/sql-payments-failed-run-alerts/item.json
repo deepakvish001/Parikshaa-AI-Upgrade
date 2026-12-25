@@ -1,0 +1,229 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-failed-run-alerts",
+  "version": 1,
+  "title": "Merchants whose payments keep failing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands",
+      "running-total"
+    ],
+    "extra": [
+      "ties",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payments company calls a merchant's support line when its payments keep failing. You have to list every such bad patch.\n\n**Tables**\n\n`merchants`: `merchant_id` (INTEGER, primary key), `name` (TEXT, not null; names can repeat).\n\n`transactions`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | Unique, but **not** given out in time order |\n| `merchant_id` | INTEGER, not null | |\n| `created_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `amount` | INTEGER, not null | Paise; may be 0 or negative |\n| `status` | TEXT | `'success'`, `'failed'`, or **NULL while the bank has not answered** |\n\nEach merchant's payments are ordered by `created_at`, and payments of the same second by `txn_id`. A **failure run** is a longest possible stretch of failed payments in this order with no success in between. A success ends the run. A pending (NULL) payment is ignored completely: it neither counts nor ends a run.\n\n**Task:** for every failure run of **3 or more** failed payments return `merchant_id`, `name`, `first_txn_id`, `last_txn_id`, `failed_count` and `failed_amount` (sum of `amount` of the failed payments in the run). Sort by `merchant_id`, then by the run's position in that merchant's order (earliest run first).",
+  "schema_sql": "CREATE TABLE merchants (\n  merchant_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE transactions (\n  txn_id INTEGER PRIMARY KEY,\n  merchant_id INTEGER NOT NULL REFERENCES merchants(merchant_id),\n  created_at TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  status TEXT CHECK (status IN ('success', 'failed'))\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (101, 1, '2026-12-01 09:00:00', 200, 'success'), (102, 1, '2026-12-01 09:05:00', 150, 'failed'), (103, 1, '2026-12-01 09:07:00', 150, 'failed'), (104, 1, '2026-12-01 09:09:00', 300, 'failed'), (105, 1, '2026-12-01 09:12:00', 150, 'failed'), (106, 1, '2026-12-01 09:20:00', 90, 'success'), (114, 1, '2026-12-01 09:25:00', 90, NULL), (107, 2, '2026-12-01 09:01:00', 500, 'failed'), (108, 2, '2026-12-01 09:02:00', 500, 'failed'), (109, 2, '2026-12-01 09:30:00', 500, 'success'), (110, 2, '2026-12-01 09:40:00', 500, 'failed'), (111, 3, '2026-12-02 18:00:00', 999, 'failed'), (112, 3, '2026-12-02 18:00:00', 999, 'failed'), (113, 3, '2026-12-02 18:00:00', 999, 'failed'), (115, 3, '2026-12-02 18:00:00', 999, 'failed');",
+      "explanation": "Chai Adda has four failures in a row (102 to 105); the pending 114 comes later and counts for nothing. Book Nook never has 3 in a row, because the success 109 splits its failures. Gym Bro has four failures in the same second, ordered by `txn_id`."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-pending",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (1, 1, '2026-12-03 10:00:00', 100, 'failed'), (2, 1, '2026-12-03 10:01:00', 101, NULL), (3, 1, '2026-12-03 10:02:00', 102, NULL), (4, 1, '2026-12-03 10:03:00', 103, 'failed'), (5, 1, '2026-12-03 10:04:00', 104, NULL), (6, 1, '2026-12-03 10:05:00', 105, 'failed'), (10, 2, '2026-12-03 10:00:00', 100, NULL), (11, 2, '2026-12-03 10:01:00', 101, NULL), (12, 2, '2026-12-03 10:02:00', 102, NULL), (13, 2, '2026-12-03 10:03:00', 103, NULL), (20, 3, '2026-12-03 10:00:00', 100, 'failed'), (21, 3, '2026-12-03 10:01:00', 101, 'failed'), (22, 3, '2026-12-03 10:02:00', 102, NULL), (23, 3, '2026-12-03 10:03:00', 103, 'success');"
+    },
+    {
+      "id": "ties-same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (5, 1, '2026-12-04 12:00:00', 10, 'failed'), (3, 1, '2026-12-04 12:00:00', 20, 'success'), (7, 1, '2026-12-04 12:00:00', 30, 'failed'), (9, 1, '2026-12-04 12:00:00', 40, 'failed'), (2, 2, '2026-12-04 12:00:00', 1, 'failed'), (4, 2, '2026-12-04 12:00:00', 2, 'failed'), (6, 2, '2026-12-04 12:00:00', 3, 'failed'), (8, 2, '2026-12-04 12:00:00', 4, 'success');"
+    },
+    {
+      "id": "ids-out-of-time",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (50, 1, '2026-12-05 08:00:00', 10, 'failed'), (10, 1, '2026-12-05 09:00:00', 20, 'failed'), (30, 1, '2026-12-05 10:00:00', 30, 'failed'), (20, 1, '2026-12-05 11:00:00', 40, 'success'), (60, 1, '2026-12-05 07:00:00', 5, 'success');"
+    },
+    {
+      "id": "exactly-three",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (1, 1, '2026-12-06 10:00:00', 100, 'success'), (2, 1, '2026-12-06 10:01:00', 101, 'failed'), (3, 1, '2026-12-06 10:02:00', 102, 'failed'), (4, 1, '2026-12-06 10:03:00', 103, 'failed'), (5, 1, '2026-12-06 10:04:00', 104, 'success'), (10, 2, '2026-12-06 10:00:00', 100, 'success'), (11, 2, '2026-12-06 10:01:00', 101, 'failed'), (12, 2, '2026-12-06 10:02:00', 102, 'failed'), (13, 2, '2026-12-06 10:03:00', 103, 'success'), (20, 3, '2026-12-06 10:00:00', 100, 'failed'), (21, 3, '2026-12-06 10:01:00', 101, 'failed'), (22, 3, '2026-12-06 10:02:00', 102, 'failed'), (23, 3, '2026-12-06 10:03:00', 103, 'failed');"
+    },
+    {
+      "id": "two-runs",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (1, 1, '2026-12-07 10:00:00', 100, 'failed'), (2, 1, '2026-12-07 10:01:00', 101, 'failed'), (3, 1, '2026-12-07 10:02:00', 102, 'failed'), (4, 1, '2026-12-07 10:03:00', 103, 'success'), (5, 1, '2026-12-07 10:04:00', 104, 'failed'), (6, 1, '2026-12-07 10:05:00', 105, 'failed'), (7, 1, '2026-12-07 10:06:00', 106, 'failed');"
+    },
+    {
+      "id": "interleaved",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (1, 1, '2026-12-08 10:00:00', 100, 'failed'), (2, 1, '2026-12-08 10:01:00', 101, 'failed'), (3, 1, '2026-12-08 10:02:00', 102, 'failed'), (4, 1, '2026-12-08 10:03:00', 103, 'failed'), (10, 2, '2026-12-08 10:00:00', 100, 'success'), (11, 2, '2026-12-08 10:01:00', 101, 'success'), (12, 2, '2026-12-08 10:02:00', 102, 'success'), (13, 2, '2026-12-08 10:03:00', 103, 'success');"
+    },
+    {
+      "id": "month-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (1, 1, '2026-11-30 23:59:58', 0, 'failed'), (2, 1, '2026-11-30 23:59:59', 0, 'failed'), (3, 1, '2026-12-01 00:00:00', 0, 'failed'), (4, 2, '2026-12-31 23:00:00', 7, 'failed'), (5, 2, '2027-01-01 00:00:00', 8, 'failed'), (6, 2, '2027-01-02 00:00:00', 9, 'failed'), (7, 2, '2027-01-02 00:00:01', 9, 'success');"
+    },
+    {
+      "id": "all-success",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (1, 1, '2026-12-09 10:00:00', 100, 'success'), (2, 1, '2026-12-09 10:01:00', 101, 'success'), (3, 1, '2026-12-09 10:02:00', 102, 'success'), (4, 1, '2026-12-09 10:03:00', 103, 'failed'), (5, 1, '2026-12-09 10:04:00', 104, 'failed');"
+    },
+    {
+      "id": "no-transactions",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');"
+    },
+    {
+      "id": "refunds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO merchants VALUES (1, 'Chai Adda'), (2, 'Book Nook'), (3, 'Gym Bro');\nINSERT INTO transactions VALUES (1, 3, '2026-12-10 10:00:00', -500, 'failed'), (2, 3, '2026-12-10 10:01:00', 500, 'failed'), (3, 3, '2026-12-10 10:02:00', 0, 'failed');"
+    },
+    {
+      "id": "bulk-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 40 120"
+      }
+    },
+    {
+      "id": "bulk-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 150 80"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-row-number-difference.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-orders-by-id.sql"
+      },
+      "why": "Orders payments by txn_id, but ids are not given out in time order."
+    },
+    {
+      "src": {
+        "$file": "wrong-pending-ends-run.sql"
+      },
+      "why": "Lets a pending (NULL) payment end a run; the stem says it is ignored."
+    },
+    {
+      "src": {
+        "$file": "wrong-more-than-three.sql"
+      },
+      "why": "Uses > 3, so a run of exactly 3 is missed."
+    },
+    {
+      "src": {
+        "$file": "wrong-global-success-count.sql"
+      },
+      "why": "Counts successes without PARTITION BY, so another merchant's success cuts a run."
+    }
+  ],
+  "starter": "-- merchant_id, name, first_txn_id, last_txn_id, failed_count, failed_amount\nSELECT merchant_id, name\nFROM merchants\nORDER BY merchant_id;",
+  "hints": [
+    "Order each merchant's answered payments by `created_at`, `txn_id`. What stays the same for all failures between two successes?",
+    "A running count of successes per merchant gives every run its own label. Remove NULL statuses before numbering.",
+    "Group failed rows by `merchant_id` and that label, keep `HAVING COUNT(*) >= 3`, and fetch the first and last `txn_id` through a row position, not `MIN(txn_id)`."
+  ],
+  "approaches": [
+    {
+      "name": "Running success count",
+      "summary": "Count successes so far in each merchant; failures with the same count form one run."
+    },
+    {
+      "name": "Difference of row numbers",
+      "summary": "Position among all answered payments minus position among payments of the same status is constant inside a run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Runs of failures where a success breaks the run: how do you label each run?",
+    "back": "Running count of successes per merchant, ordered by (time, id); group failures by that count."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jinke payments baar baar fail hote hain",
+      "stem": "Ek payments company merchant ki support line ko call karti hai jab uske payments baar baar fail hote hain. Aapko aisa har kharab daur list karna hai.\n\n**Tables**\n\n`merchants`: `merchant_id` (INTEGER, primary key), `name` (TEXT, not null; naam repeat ho sakte hain).\n\n`transactions`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | Unique, lekin time ke order mein **nahi** milta |\n| `merchant_id` | INTEGER, not null | |\n| `created_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'` |\n| `amount` | INTEGER, not null | Paise; 0 ya negative bhi ho sakta hai |\n| `status` | TEXT | `'success'`, `'failed'`, ya **NULL jab tak bank ne jawab nahi diya** |\n\nHar merchant ke payments `created_at` ke order mein hain, aur ek hi second wale `txn_id` ke order mein. **Failure run** is order mein failed payments ka sabse lamba tukda hai jiske beech koi success nahi. Success run ko khatam karta hai. Pending (NULL) payment bilkul ignore hota hai: na ginti mein aata hai, na run todta hai.\n\n**Task:** **3 ya zyada** failed payments wale har failure run ke liye `merchant_id`, `name`, `first_txn_id`, `last_txn_id`, `failed_count` aur `failed_amount` (run ke failed payments ke `amount` ka jod) do. Sort: `merchant_id`, phir us merchant ke order mein run ki jagah (pehla run pehle).",
+      "hints": [
+        "Har merchant ke jawab aaye payments ko `created_at`, `txn_id` se order karo. Do success ke beech ke saare failures mein kya same rehta hai?",
+        "Har merchant mein success ka running count har run ko apna label deta hai. Numbering se pehle NULL status hata do.",
+        "Failed rows ko `merchant_id` aur us label par group karo, `HAVING COUNT(*) >= 3` rakho, aur pehla aur aakhri `txn_id` row position se lao, `MIN(txn_id)` se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Running success count",
+          "summary": "Har merchant mein ab tak ke success gino; same ginti wale failures ek run hain."
+        },
+        {
+          "name": "Difference of row numbers",
+          "summary": "Sab jawab aaye payments mein position minus same status wale payments mein position, run ke andar constant rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Failure ke runs jahan success run todta hai: har run ko label kaise doge?",
+        "back": "Har merchant mein (time, id) order se success ka running count; us count par failures group karo."
+      }
+    }
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-telecom-tower-drop-rate-bad-runs",
+  "version": 1,
+  "title": "Telecom: towers that stayed above the drop-rate limit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-and-islands"
+    ],
+    "extra": [
+      "julianday",
+      "weighted-rate",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A telecom operator watches the share of calls that drop on each tower. A technician is sent only when a tower stays above its limit for **at least 3 consecutive calendar days**.\n\n**Tables**\n\n`towers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `tower_id` | TEXT, primary key | |\n| `drop_limit_pct` | INTEGER, not null | Allowed drop rate in percent (1 or more) |\n\n`readings` (primary key `(tower_id, sector, day)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `tower_id` | TEXT, not null | Refers to `towers` |\n| `sector` | INTEGER, not null | A tower has one or more antenna sectors |\n| `day` | TEXT, not null | ISO date |\n| `calls` | INTEGER, not null | Calls handled (can be 0) |\n| `dropped` | INTEGER | Calls dropped; **NULL if the counter failed** |\n\nRules:\n\n- A row with NULL `dropped` is ignored completely, including its `calls`.\n- A tower's drop rate for a day is all its dropped calls divided by all its calls over the remaining sectors.\n- The day is **bad** when that rate is **strictly above** the tower's limit. A day with no calls is not bad.\n- A run is made of bad days on consecutive dates. A day that is not bad, or that has no usable reading, ends the run.\n\n**Task:** for every run of 3 days or more, return `tower_id`, `run_start`, `run_end`, `run_days`, `dropped_calls` and `total_calls` (both summed over the run). Sort by `tower_id`, then `run_start`, both ascending.",
+  "schema_sql": "CREATE TABLE towers (\n  tower_id TEXT PRIMARY KEY,\n  drop_limit_pct INTEGER NOT NULL\n);\nCREATE TABLE readings (\n  tower_id TEXT NOT NULL REFERENCES towers(tower_id),\n  sector INTEGER NOT NULL,\n  day TEXT NOT NULL,\n  calls INTEGER NOT NULL,\n  dropped INTEGER,\n  PRIMARY KEY (tower_id, sector, day)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES ('KOL-1',2),('PUN-7',3);\nINSERT INTO readings VALUES ('KOL-1',1,'2027-11-01',100,5),('KOL-1',1,'2027-11-02',100,5),('KOL-1',1,'2027-11-03',100,5),('KOL-1',1,'2027-11-04',100,1),('KOL-1',1,'2027-11-05',100,5),('KOL-1',1,'2027-11-06',100,5),('PUN-7',1,'2027-11-01',200,12),('PUN-7',1,'2027-11-02',200,14),('PUN-7',1,'2027-11-03',100,8),('PUN-7',1,'2027-11-04',100,9);",
+      "expected": "KOL-1\t2027-11-01\t2027-11-03\t3\t15\t300\nPUN-7\t2027-11-01\t2027-11-04\t4\t43\t600\n",
+      "explanation": "KOL-1 is bad on 1 to 3 November (a run of 3), fine on the 4th, then bad for only 2 days. PUN-7 is above 3 percent on all 4 days."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES ('DEL-3',4);\nINSERT INTO readings VALUES ('DEL-3',1,'2027-11-10',100,6),('DEL-3',1,'2027-11-11',100,7),('DEL-3',1,'2027-11-12',100,2),('DEL-3',1,'2027-11-13',100,9),('DEL-3',1,'2027-11-14',100,9),('DEL-3',2,'2027-11-10',100,6),('DEL-3',2,'2027-11-11',100,7),('DEL-3',2,'2027-11-12',100,2),('DEL-3',2,'2027-11-13',100,9),('DEL-3',2,'2027-11-14',100,9);",
+      "expected": "",
+      "explanation": "Two sectors are pooled per day. The good day on 12 November splits the bad days into runs of 2, so nothing is reported."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "failed-counters",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO towers VALUES ('A',2),('B',2);\nINSERT INTO readings VALUES ('A',1,'2027-03-01',100,3),('A',1,'2027-03-02',100,3),('A',1,'2027-03-03',100,3),('A',1,'2027-03-04',100,3),('A',2,'2027-03-02',900,NULL),('A',2,'2027-03-03',50,NULL),('B',1,'2027-03-01',100,5),('B',1,'2027-03-02',100,5),('B',1,'2027-03-03',100,NULL),('B',1,'2027-03-04',100,5),('B',1,'2027-03-05',100,5);"
+    },
+    {
+      "id": "same-dates-two-towers",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO towers VALUES ('N2',2),('N1',2);\nINSERT INTO readings VALUES ('N2',1,'2027-04-05',100,5),('N2',1,'2027-04-06',100,5),('N2',1,'2027-04-07',100,5),('N1',1,'2027-04-05',100,5),('N1',1,'2027-04-06',100,5),('N1',1,'2027-04-07',100,5),('N1',1,'2027-04-09',100,5),('N1',1,'2027-04-10',100,5),('N1',1,'2027-04-11',100,5);"
+    },
+    {
+      "id": "identical-sectors",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO towers VALUES ('C',2);\nINSERT INTO readings VALUES ('C',1,'2027-05-01',100,3),('C',1,'2027-05-02',100,3),('C',1,'2027-05-03',100,3),('C',1,'2027-05-04',100,3),('C',2,'2027-05-01',100,3),('C',2,'2027-05-02',100,3),('C',2,'2027-05-03',100,3),('C',2,'2027-05-04',100,3),('C',3,'2027-05-01',100,3),('C',3,'2027-05-02',100,3),('C',3,'2027-05-03',100,3),('C',3,'2027-05-04',100,3);"
+    },
+    {
+      "id": "runs-of-two",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO towers VALUES ('D',2),('E',2);\nINSERT INTO readings VALUES ('D',1,'2027-06-01',100,5),('D',1,'2027-06-02',100,5),('D',1,'2027-06-03',100,1),('D',1,'2027-06-04',100,5),('D',1,'2027-06-05',100,5),('E',1,'2027-06-01',100,5),('E',1,'2027-06-03',100,5),('E',1,'2027-06-05',100,5);"
+    },
+    {
+      "id": "busy-sector-outweighs",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('F',2);\nINSERT INTO readings VALUES ('F',1,'2027-07-01',10,1),('F',1,'2027-07-02',10,1),('F',1,'2027-07-03',10,1),('F',2,'2027-07-01',1000,10),('F',2,'2027-07-02',1000,10),('F',2,'2027-07-03',1000,10),('F',1,'2027-07-08',1000,40),('F',1,'2027-07-09',1000,40),('F',1,'2027-07-10',1000,40),('F',2,'2027-07-08',10,0),('F',2,'2027-07-09',10,0),('F',2,'2027-07-10',10,0);"
+    },
+    {
+      "id": "exactly-on-limit",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('G',4),('H',2);\nINSERT INTO readings VALUES ('G',1,'2027-07-01',100,4),('G',1,'2027-07-02',50,2),('G',1,'2027-07-03',25,1),('G',1,'2027-07-04',200,8),('H',1,'2027-07-01',1000,21),('H',1,'2027-07-02',400,9),('H',1,'2027-07-03',1000,25),('H',1,'2027-07-04',200,5);"
+    },
+    {
+      "id": "no-calls-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('I',1);\nINSERT INTO readings VALUES ('I',1,'2027-08-01',100,5),('I',1,'2027-08-02',100,5),('I',1,'2027-08-03',0,0),('I',1,'2027-08-04',100,5),('I',1,'2027-08-05',100,5),('I',1,'2027-08-06',100,5),('I',1,'2027-08-07',0,0);"
+    },
+    {
+      "id": "month-year-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('J',2);\nINSERT INTO readings VALUES ('J',1,'2027-12-30',100,5),('J',1,'2027-12-31',100,5),('J',1,'2028-01-01',100,5),('J',1,'2028-02-27',100,5),('J',1,'2028-02-28',100,5),('J',1,'2028-02-29',100,5),('J',1,'2028-03-01',100,5);"
+    },
+    {
+      "id": "silent-tower",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('K',2),('L',2),('M',2);\nINSERT INTO readings VALUES ('L',1,'2027-09-01',100,5),('L',1,'2027-09-02',100,5),('L',1,'2027-09-03',100,5),('M',1,'2027-09-01',100,NULL),('M',1,'2027-09-02',100,NULL),('M',1,'2027-09-03',100,NULL);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 40 90"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "53 8 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-lag-flags.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-average-of-sector-rates.sql"
+      },
+      "why": "Averages the sector percentages instead of dividing total drops by total calls."
+    },
+    {
+      "src": {
+        "$file": "wrong-integer-division.sql"
+      },
+      "why": "100 * dropped / calls truncates, so a rate a little above the limit looks equal to it."
+    },
+    {
+      "src": {
+        "$file": "wrong-rows-not-dates.sql"
+      },
+      "why": "Numbers the days that exist instead of using dates, so a missing day does not break a run."
+    },
+    {
+      "src": {
+        "$file": "wrong-keeps-calls-of-failed-counter.sql"
+      },
+      "why": "Adds the calls of rows whose drop counter failed, which lowers the rate and changes the totals."
+    },
+    {
+      "src": {
+        "$file": "wrong-at-limit-counts.sql"
+      },
+      "why": "Uses >=, so a day exactly on the limit is treated as bad."
+    }
+  ],
+  "starter": "-- tower_id, run_start, run_end, run_days, dropped_calls, total_calls\nSELECT tower_id, day AS run_start, day AS run_end, 1 AS run_days,\n       dropped AS dropped_calls, calls AS total_calls\nFROM readings\nORDER BY tower_id, run_start;",
+  "hints": [
+    "First make one row per tower per day from the usable sector rows. Is the day rate the average of sector rates, or total over total?",
+    "Keep a day when `100 * dropped > drop_limit_pct * calls`; no division is needed.",
+    "On the bad days only, `julianday(day) - ROW_NUMBER()` per tower names each run; then `HAVING COUNT(*) >= 3`."
+  ],
+  "approaches": [
+    {
+      "name": "Date minus row number",
+      "summary": "Build tower days, keep the bad ones and group them by julianday(day) minus their row number."
+    },
+    {
+      "name": "LAG flags",
+      "summary": "Mark a bad day that does not directly follow the previous bad day, then number the runs with a running sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 240
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Telecom: jo towers lagatar drop-rate limit se upar rahe",
+      "stem": "Ek telecom operator har tower par drop hone wali calls ka hissa dekhta hai. Technician tabhi bheja jaata hai jab tower **kam se kam 3 lagatar calendar days** apni limit se upar rahe.\n\n**Tables**\n\n`towers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `tower_id` | TEXT, primary key | |\n| `drop_limit_pct` | INTEGER, not null | Allowed drop rate percent me (1 ya zyada) |\n\n`readings` (primary key `(tower_id, sector, day)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `tower_id` | TEXT, not null | `towers` ko refer karta hai |\n| `sector` | INTEGER, not null | Tower me ek ya zyada antenna sectors hote hain |\n| `day` | TEXT, not null | ISO date |\n| `calls` | INTEGER, not null | Kitni calls handle hui (0 bhi ho sakti hai) |\n| `dropped` | INTEGER | Kitni calls drop hui; **counter fail hua to NULL** |\n\nRules:\n\n- NULL `dropped` wali row poori tarah ignore hoti hai, uske `calls` bhi.\n- Tower ka ek din ka drop rate bache hue sectors ki saari dropped calls bataa saari calls hai.\n- Din **bad** tab hai jab ye rate tower ki limit se **strictly upar** ho. Bina calls wala din bad nahi hai.\n- Run lagatar dates ke bad days se banta hai. Jo din bad nahi, ya jiski koi kaam ki reading nahi, wo run tod deta hai.\n\n**Task:** 3 din ya usse lambe har run ke liye `tower_id`, `run_start`, `run_end`, `run_days`, `dropped_calls` aur `total_calls` (dono poore run ka sum) return karo. `tower_id` phir `run_start` ke ascending order me sort karo.",
+      "hints": [
+        "Pehle kaam ki sector rows se har tower ke har din ki ek row banao. Din ka rate sector rates ka average hai, ya total bataa total?",
+        "Din tab rakho jab `100 * dropped > drop_limit_pct * calls` ho; division ki zarurat hi nahi.",
+        "Sirf bad days par, har tower me `julianday(day) - ROW_NUMBER()` har run ko naam deta hai; phir `HAVING COUNT(*) >= 3`."
+      ],
+      "approaches": [
+        {
+          "name": "Date minus row number",
+          "summary": "Tower days banao, bad wale rakho aur unhe julianday(day) me se row number ghatakar group karo."
+        },
+        {
+          "name": "LAG flags",
+          "summary": "Jo bad day pichhle bad day ke theek baad nahi aata use mark karo, phir running sum se runs ko number do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

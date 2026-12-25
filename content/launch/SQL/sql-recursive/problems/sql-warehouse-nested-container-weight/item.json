@@ -1,0 +1,237 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-nested-container-weight",
+  "version": 1,
+  "title": "Loading dock: weight of nested containers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "hierarchies"
+    ],
+    "patterns": [
+      "tree-closure",
+      "pre-aggregation"
+    ],
+    "extra": [
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 109
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A warehouse ships goods in nested containers: a pallet holds cartons, a carton holds smaller boxes, and loose items can sit in any of them. Before loading a truck, the dock needs the weight of every **outer** container with everything inside it.\n\n**Table** `containers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `container_id` | INTEGER, primary key | Ids follow no order |\n| `label` | TEXT, not null | Labels can repeat |\n| `parent_id` | INTEGER | The container it sits directly inside; **NULL for an outer container** |\n| `tare_g` | INTEGER, not null | Weight of the empty container, in grams |\n\n**Table** `contents`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `container_id` | INTEGER, not null | The container the items lie directly in |\n| `sku` | TEXT, not null | The same `sku` can appear on several lines |\n| `qty` | INTEGER, not null | Number of units, 0 or more |\n| `unit_weight_g` | INTEGER | Grams per unit; **NULL if not weighed yet** |\n\nA container may have any number of lines and child containers, including none. Some records are broken: a few containers point to each other in a loop. Such containers are not inside any outer container and must be ignored.\n\n**Task:** for every outer container return `container_id`, `label`, `boxes_inside` (containers inside it at any depth, not counting itself), `total_weight_g` and `unweighed_lines`.\n\n- `total_weight_g` is the `tare_g` of the outer container and of every container inside it, plus `qty` * `unit_weight_g` for every line in any of them. A line with no `unit_weight_g` adds 0.\n- `unweighed_lines` is the number of such lines (0 if there are none).\n\nSort by `total_weight_g` descending, then `container_id` ascending.",
+  "schema_sql": "CREATE TABLE containers (\n  container_id INTEGER PRIMARY KEY,\n  label TEXT NOT NULL,\n  parent_id INTEGER REFERENCES containers(container_id),\n  tare_g INTEGER NOT NULL\n);\nCREATE TABLE contents (\n  line_id INTEGER PRIMARY KEY,\n  container_id INTEGER NOT NULL REFERENCES containers(container_id),\n  sku TEXT NOT NULL,\n  qty INTEGER NOT NULL,\n  unit_weight_g INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'Pallet A', NULL, 8000), (2, 'Carton', 1, 500), (3, 'Small box', 2, 100), (4, 'Pallet B', NULL, 9000), (5, 'Crate', 4, 1500); INSERT INTO contents VALUES (1, 1, 'ROPE', 2, 300), (2, 2, 'SOAP', 10, 120), (3, 3, 'PEN', 50, 12), (4, 4, 'WRAP', 1, 400), (5, 5, 'OIL', 4, 900);",
+      "expected": "4\tPallet B\t1\t14500\t0\n1\tPallet A\t2\t11000\t0\n",
+      "explanation": "Pallet A: tares 8000 + 500 + 100 and goods 600 + 1200 + 600 make 11000. Pallet B: 9000 + 1500 + 400 + 3600 = 14500, so it comes first."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO containers VALUES (30, 'Drum', NULL, 700), (10, 'Tote', NULL, 300), (20, 'Tray', 30, 200); INSERT INTO contents VALUES (1, 30, 'NUT', 100, 4), (2, 20, 'BOLT', 20, 15), (3, 10, 'TAPE', 6, 50);",
+      "expected": "30\tDrum\t1\t1600\t0\n10\tTote\t0\t600\t0\n",
+      "explanation": "Tray sits inside Drum: 700 + 200 + 400 + 300 = 1600. Tote holds only its own tape."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "empty-outer",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'Bare', NULL, 500), (2, 'Full', NULL, 100); INSERT INTO contents VALUES (1, 2, 'A', 1, 50);"
+    },
+    {
+      "id": "empty-inner",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'P', NULL, 1000), (2, 'Empty', 1, 250), (3, 'Filled', 1, 100); INSERT INTO contents VALUES (1, 1, 'A', 1, 10), (2, 3, 'B', 2, 10);"
+    },
+    {
+      "id": "many-lines",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'P', NULL, 1000), (2, 'C', 1, 200); INSERT INTO contents VALUES (1, 1, 'A', 1, 100), (2, 1, 'A', 1, 100), (3, 2, 'B', 1, 50), (4, 2, 'B', 1, 50), (5, 2, 'C', 1, 50);"
+    },
+    {
+      "id": "not-weighed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'P', NULL, 1000), (2, 'C', 1, 200), (3, 'Q', NULL, 900); INSERT INTO contents VALUES (1, 1, 'A', 5, NULL), (2, 2, 'B', 3, 10), (3, 2, 'D', 1, NULL), (4, 3, 'E', 9, NULL);"
+    },
+    {
+      "id": "equal-totals",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO containers VALUES (9, 'Same', NULL, 500), (3, 'Same', NULL, 500), (6, 'Same', NULL, 400); INSERT INTO contents VALUES (1, 9, 'A', 0, 70), (2, 3, 'B', 0, 70), (3, 6, 'C', 1, 100);"
+    },
+    {
+      "id": "one-box",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO containers VALUES (8, 'Solo', NULL, 350);"
+    },
+    {
+      "id": "deep-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'L1', NULL, 100), (2, 'L2', 1, 100), (3, 'L3', 2, 100), (4, 'L4', 3, 100), (5, 'L5', 4, 100), (6, 'L6', 5, 100), (7, 'L7', 6, 100), (8, 'L8', 7, 100), (9, 'L9', 8, 100), (10, 'L10', 9, 100), (11, 'L11', 10, 100), (12, 'L12', 11, 100), (13, 'L13', 12, 100), (14, 'L14', 13, 100), (15, 'L15', 14, 100), (16, 'L16', 15, 100), (17, 'L17', 16, 100), (18, 'L18', 17, 100), (19, 'L19', 18, 100), (20, 'L20', 19, 100), (21, 'L21', 20, 100), (22, 'L22', 21, 100), (23, 'L23', 22, 100), (24, 'L24', 23, 100), (25, 'L25', 24, 100), (26, 'L26', 25, 100), (27, 'L27', 26, 100), (28, 'L28', 27, 100), (29, 'L29', 28, 100), (30, 'L30', 29, 100); INSERT INTO contents VALUES (1, 30, 'Deep', 3, 7), (2, 15, 'Mid', 1, 1);"
+    },
+    {
+      "id": "broken-loop",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'P', NULL, 100), (2, 'C', 1, 10), (3, 'X', 4, 999), (4, 'Y', 3, 999), (5, 'Z', 3, 999), (6, 'Self', 6, 999); INSERT INTO contents VALUES (1, 3, 'A', 5, 500), (2, 2, 'B', 1, 5), (3, 6, 'S', 1, 1);"
+    },
+    {
+      "id": "only-loops",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'X', 2, 100), (2, 'Y', 1, 100); INSERT INTO contents VALUES (1, 1, 'A', 1, 5);"
+    },
+    {
+      "id": "zero-qty",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO containers VALUES (1, 'P', NULL, 0), (2, 'C', 1, 0); INSERT INTO contents VALUES (1, 2, 'A', 0, 500), (2, 2, 'B', 0, NULL);"
+    },
+    {
+      "id": "dock-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 700"
+      }
+    },
+    {
+      "id": "dock-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "83 1200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-union-pieces.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-join-multiplies.sql"
+      },
+      "why": "Joins lines before summing, so the tare is added once per line."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Drops containers with no lines, together with their tare."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-sum.sql"
+      },
+      "why": "Adds two sums without COALESCE, so a tree with no lines gets a NULL total."
+    },
+    {
+      "src": {
+        "$file": "wrong-two-levels.sql"
+      },
+      "why": "Looks only two levels down, so deeper boxes are missed."
+    }
+  ],
+  "starter": "-- container_id, label, boxes_inside, total_weight_g, unweighed_lines for outer containers.\nSELECT container_id, label, 0 AS boxes_inside, tare_g AS total_weight_g, 0 AS unweighed_lines\nFROM containers\nWHERE parent_id IS NULL\nORDER BY total_weight_g DESC, container_id;",
+  "hints": [
+    "For the first sample, which boxes belong to Pallet A, and how did you find the small box?",
+    "Recursive CTE of `(root_id, container_id)`: start at rows with `parent_id` NULL paired with themselves, then add children.",
+    "Group `contents` by `container_id` first, `LEFT JOIN` that to the pairs, and `COALESCE` the missing weights to 0."
+  ],
+  "approaches": [
+    {
+      "name": "Pre-aggregate, then walk",
+      "summary": "One row of goods per container, a root-to-descendant closure, then sum per root."
+    },
+    {
+      "name": "Stack the pieces",
+      "summary": "UNION ALL of tare rows and line rows per root, then a single SUM."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "Nested containers with items at any level. Total weight per outer container?",
+    "back": "Recursive CTE carrying root_id, pre-aggregate items per container, LEFT JOIN, COALESCE, group by root. Never join the many side before summing the parent weight."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Loading dock: nested containers ka wazan",
+      "stem": "Ek warehouse saaman nested containers mein bhejta hai: pallet mein cartons, carton mein chhote boxes, aur khule items kisi mein bhi ho sakte hain. Truck load karne se pehle dock ko har **outer** container ka wazan chahiye, andar ki har cheez ke saath.\n\n**Table** `containers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `container_id` | INTEGER, primary key | Ids kisi kram mein nahi |\n| `label` | TEXT, not null | Labels repeat ho sakte hain |\n| `parent_id` | INTEGER | Jis container ke seedha andar hai; **outer container ke liye NULL** |\n| `tare_g` | INTEGER, not null | Khali container ka wazan, gram mein |\n\n**Table** `contents`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `container_id` | INTEGER, not null | Jis container mein items seedha pade hain |\n| `sku` | TEXT, not null | Same `sku` kai lines par aa sakta hai |\n| `qty` | INTEGER, not null | Units ki ginti, 0 ya zyada |\n| `unit_weight_g` | INTEGER | Har unit ke gram; **NULL agar abhi tola nahi** |\n\nContainer mein kitni bhi lines aur andar containers ho sakte hain, ek bhi nahi bhi. Kuch records kharab hain: kuch containers ek doosre ko loop mein point karte hain. Aise containers kisi outer container ke andar nahi hain aur unhe ignore karna hai.\n\n**Task:** har outer container ke liye `container_id`, `label`, `boxes_inside` (kisi bhi gehraai par andar ke containers, khud ko chhod kar), `total_weight_g` aur `unweighed_lines` do.\n\n- `total_weight_g` = outer container aur uske andar ke har container ka `tare_g`, plus un sabki har line ka `qty` * `unit_weight_g`. Bina `unit_weight_g` wali line 0 jodti hai.\n- `unweighed_lines` aisi lines ki ginti hai (koi na ho to 0).\n\n`total_weight_g` ghatte kram mein sort karo, phir `container_id` badhte kram mein.",
+      "hints": [
+        "Pehle sample mein Pallet A ke kaunse boxes hain, aur small box tum tak kaise pahuncha?",
+        "`(root_id, container_id)` ka recursive CTE banao: `parent_id` NULL wali rows ko khud ke saath rakho, phir bachche jodo.",
+        "`contents` ko pehle `container_id` se group karo, jodiyon se `LEFT JOIN` karo, aur gayab wazan ko `COALESCE` se 0 banao."
+      ],
+      "approaches": [
+        {
+          "name": "Pre-aggregate, then walk",
+          "summary": "Har container ke saaman ki ek row, root se andar tak ki jodiyan, phir har root ka jod."
+        },
+        {
+          "name": "Stack the pieces",
+          "summary": "Har root ke tare rows aur line rows ka UNION ALL, phir ek SUM."
+        }
+      ],
+      "revision_card": {
+        "front": "Nested containers, har level par items. Har outer container ka kul wazan?",
+        "back": "root_id lekar recursive CTE, items pehle har container par aggregate, LEFT JOIN, COALESCE, root par group. Parent ka wazan many side join karne se pehle mat jodo."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

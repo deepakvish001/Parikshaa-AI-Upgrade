@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-onboarding-funnel-dropoff",
+  "version": 1,
+  "title": "Learning app: where onboarding loses people",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "joins",
+      "aggregation"
+    ],
+    "patterns": [
+      "ordered-funnel",
+      "sessionisation"
+    ],
+    "extra": [
+      "drop-off",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 109
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app has a four-step onboarding: `signup`, then `pick_goal`, then `first_lesson`, then `first_quiz`. It wants to see where learners give up.\n\n**Table** `onboarding_events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `learner_id` | INTEGER, not null | |\n| `happened_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, one time zone |\n| `step` | TEXT, not null | One of the four steps, or any other action such as `'browse'` |\n\n- Order a learner's events by `happened_at`, then `event_id`. A new **session** starts at the first event and whenever the gap from the previous event is **more than 30 minutes**. All events count for this.\n- Inside one session a learner reaches step 1 with a `signup`, and reaches step `k` with that step's event **after** they reached step `k − 1` in the same session.\n- Repeated steps, earlier steps, steps out of order and other actions neither add nor remove progress.\n- After a session gap the funnel **starts again** from nothing.\n- A learner's **deepest step** is the best they reached in any one of their sessions.\n\n**Task:** return exactly four rows, one per step, with `step_no` (1 to 4), `step`, `reached` (learners whose deepest step is at least this one), `dropped` (learners whose deepest step is exactly this one) and `drop_pct` (`dropped` as a percentage of `reached`, rounded to 1 decimal). For step 4, `dropped` and `drop_pct` are NULL. `drop_pct` is also NULL when `reached` is 0. Sort by `step_no`. The four rows appear even if the table is empty.",
+  "schema_sql": "CREATE TABLE onboarding_events (\n  event_id INTEGER PRIMARY KEY,\n  learner_id INTEGER NOT NULL,\n  happened_at TEXT NOT NULL,\n  step TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-04-01 09:00:00', 'signup'), (2, 1, '2026-04-01 09:05:00', 'pick_goal'), (3, 1, '2026-04-01 09:10:00', 'first_lesson'), (4, 1, '2026-04-01 09:15:00', 'first_quiz'), (5, 2, '2026-04-01 10:00:00', 'signup'), (6, 2, '2026-04-01 10:05:00', 'browse'), (7, 2, '2026-04-01 10:10:00', 'pick_goal'), (8, 3, '2026-04-02 11:00:00', 'signup'), (9, 3, '2026-04-02 11:05:00', 'signup'), (10, 4, '2026-04-02 12:00:00', 'browse');",
+      "expected": "1\tsignup\t3\t1\t33.3\n2\tpick_goal\t2\t1\t50.0\n3\tfirst_lesson\t1\t0\t0.0\n4\tfirst_quiz\t1\tNULL\tNULL\n",
+      "explanation": "Learner 1 finishes, learner 2 stops at pick_goal (browse does not matter), learner 3 stops at signup and learner 4 never starts."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 5, '2026-04-05 09:00:00', 'signup'), (2, 5, '2026-04-05 09:05:00', 'pick_goal'), (3, 5, '2026-04-05 09:10:00', 'first_lesson'), (4, 6, '2026-04-05 09:00:00', 'signup'), (5, 6, '2026-04-05 09:05:00', 'pick_goal'), (6, 6, '2026-04-05 09:10:00', 'first_lesson'), (7, 6, '2026-04-05 09:15:00', 'first_quiz'), (8, 6, '2026-04-05 09:20:00', 'signup');",
+      "expected": "1\tsignup\t2\t0\t0.0\n2\tpick_goal\t2\t0\t0.0\n3\tfirst_lesson\t2\t1\t50.0\n4\tfirst_quiz\t1\tNULL\tNULL\n",
+      "explanation": "Both reach first_lesson. Learner 6 goes on to the quiz, and the later signup changes nothing."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-signup",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-05-01 09:00:00', 'pick_goal'), (2, 1, '2026-05-01 09:05:00', 'first_lesson'), (3, 1, '2026-05-01 09:10:00', 'first_quiz'), (4, 2, '2026-05-01 09:00:00', 'browse'), (5, 2, '2026-05-01 09:05:00', 'browse');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-05-02 09:00:00', 'signup'), (2, 1, '2026-05-02 09:00:00', 'pick_goal'), (3, 2, '2026-05-02 09:00:00', 'pick_goal'), (4, 2, '2026-05-02 09:00:00', 'signup'), (5, 3, '2026-05-02 09:00:00', 'signup'), (6, 3, '2026-05-02 09:00:00', 'pick_goal'), (7, 3, '2026-05-02 09:00:00', 'first_lesson');"
+    },
+    {
+      "id": "repeats-before",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-05-03 09:00:00', 'pick_goal'), (2, 1, '2026-05-03 09:05:00', 'signup'), (3, 1, '2026-05-03 09:10:00', 'signup'), (4, 1, '2026-05-03 09:15:00', 'pick_goal'), (5, 1, '2026-05-03 09:20:00', 'pick_goal'), (6, 1, '2026-05-03 09:25:00', 'first_lesson'), (7, 1, '2026-05-03 09:30:00', 'signup'), (8, 1, '2026-05-03 09:35:00', 'first_quiz'), (9, 2, '2026-05-03 09:00:00', 'first_lesson'), (10, 2, '2026-05-03 09:05:00', 'signup'), (11, 2, '2026-05-03 09:10:00', 'pick_goal'), (12, 2, '2026-05-03 09:15:00', 'signup'), (13, 2, '2026-05-03 09:20:00', 'first_lesson');"
+    },
+    {
+      "id": "one-learner",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-05-04 09:00:00', 'signup');"
+    },
+    {
+      "id": "restart-after-gap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-05-05 09:00:00', 'signup'), (2, 1, '2026-05-05 09:10:00', 'pick_goal'), (3, 1, '2026-05-05 11:00:00', 'first_lesson'), (4, 1, '2026-05-05 11:05:00', 'first_quiz'), (5, 2, '2026-05-05 09:00:00', 'signup'), (6, 2, '2026-05-05 11:00:00', 'signup'), (7, 2, '2026-05-05 11:05:00', 'pick_goal'), (8, 3, '2026-05-05 09:00:00', 'signup'), (9, 3, '2026-05-05 09:05:00', 'pick_goal'), (10, 3, '2026-05-05 09:10:00', 'first_lesson'), (11, 3, '2026-05-06 09:00:00', 'signup');"
+    },
+    {
+      "id": "half-hour-exact",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-06-30 23:30:00', 'signup'), (2, 1, '2026-07-01 00:00:00', 'pick_goal'), (3, 1, '2026-07-01 00:30:00', 'first_lesson'), (4, 1, '2026-07-01 01:00:01', 'first_quiz'), (5, 2, '2026-06-30 23:00:00', 'signup'), (6, 2, '2026-06-30 23:30:00', 'browse'), (7, 2, '2026-07-01 00:00:00', 'pick_goal');"
+    },
+    {
+      "id": "two-attempts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO onboarding_events VALUES (1, 1, '2026-07-02 09:00:00', 'signup'), (2, 1, '2026-07-02 12:00:00', 'pick_goal'), (3, 1, '2026-07-02 12:05:00', 'first_lesson'), (4, 2, '2026-07-02 09:00:00', 'signup'), (5, 2, '2026-07-02 09:05:00', 'pick_goal'), (6, 2, '2026-07-02 12:00:00', 'signup'), (7, 2, '2026-07-02 12:05:00', 'pick_goal'), (8, 2, '2026-07-02 12:10:00', 'first_lesson'), (9, 2, '2026-07-02 12:15:00', 'first_quiz'), (10, 3, '2026-07-02 09:00:00', 'first_quiz'), (11, 3, '2026-07-02 09:05:00', 'first_lesson'), (12, 3, '2026-07-02 09:10:00', 'pick_goal'), (13, 3, '2026-07-02 09:15:00', 'signup');"
+    },
+    {
+      "id": "big-crowd",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 500 5000"
+      }
+    },
+    {
+      "id": "heavy-users",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "42 60 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-window-positions.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-order-ignored.sql"
+      },
+      "why": "Counts a step when it exists anywhere in the session, ignoring the order."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-session-restart.sql"
+      },
+      "why": "Treats all of a learner's events as one session, so progress carries over a long gap."
+    },
+    {
+      "src": {
+        "$file": "wrong-first-occurrence-only.sql"
+      },
+      "why": "Compares only the first time of each step, so an early out-of-order event hides a later valid one."
+    },
+    {
+      "src": {
+        "$file": "wrong-missing-empty-steps.sql"
+      },
+      "why": "Inner-joins the step list, so steps nobody reached vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-gap-exactly-30.sql"
+      },
+      "why": "Starts a new session at a gap of exactly 30 minutes."
+    }
+  ],
+  "starter": "-- step_no, step, reached, dropped, drop_pct: four rows, sorted by step_no.\nSELECT 1 AS step_no, step, COUNT(*) AS reached, NULL AS dropped, NULL AS drop_pct\nFROM onboarding_events\nGROUP BY step;",
+  "hints": [
+    "Order matters inside a session: step k counts only after step k − 1.",
+    "Number each learner's events, mark sessions, then find the first signup per session, then the first pick_goal with a larger number, and so on.",
+    "Take MAX step per learner, then LEFT JOIN a fixed list of four steps to it on depth >= step_no and count."
+  ],
+  "approaches": [
+    {
+      "name": "Chained first matches",
+      "summary": "One step at a time, take the first event after the previous step in the same session."
+    },
+    {
+      "name": "Window positions",
+      "summary": "Carry each step position across the session with MIN as a window function."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Ordered funnel with repeats and session restarts: how?",
+    "back": "Sessionise, then chain: first step k event after the step k-1 event in the same session. MAX depth per user; LEFT JOIN a fixed step list."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Learning app: onboarding mein log kahan chhodte hain",
+      "stem": "Ek learning app ka onboarding chaar steps ka hai: `signup`, phir `pick_goal`, phir `first_lesson`, phir `first_quiz`. App dekhna chahta hai ki learners kahan chhod dete hain.\n\n**Table** `onboarding_events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `learner_id` | INTEGER, not null | |\n| `happened_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, ek hi time zone |\n| `step` | TEXT, not null | Chaar steps mein se ek, ya koi aur action jaise `'browse'` |\n\n- Learner ke events ko `happened_at`, phir `event_id` se order karo. Naya **session** pehle event par shuru hota hai aur jab bhi pichhle event se gap **30 minute se zyada** ho. Iske liye saare events ginte hain.\n- Ek session ke andar learner `signup` se step 1 par pahunchta hai, aur step `k` par us step ke aise event se jo usi session mein step `k − 1` tak pahunchne ke **baad** aaye.\n- Repeat hue steps, pehle wale steps, galat order wale steps aur doosre actions progress na jodte hain na ghataate hain.\n- Session gap ke baad funnel **shuru se** chalta hai.\n- Learner ka **deepest step** woh sabse aage ka step hai jo usne kisi ek session mein paaya.\n\n**Task:** theek chaar rows return karo, har step ki ek: `step_no` (1 se 4), `step`, `reached` (jinka deepest step kam se kam yeh hai), `dropped` (jinka deepest step theek yahi hai) aur `drop_pct` (`dropped`, `reached` ka kitna percent, 1 decimal tak rounded). Step 4 ke liye `dropped` aur `drop_pct` NULL hain. `reached` 0 ho tab bhi `drop_pct` NULL hai. `step_no` se sort karo. Table khaali ho tab bhi chaaron rows aati hain.",
+      "hints": [
+        "Session ke andar order matter karta hai: step k tabhi ginta hai jab step k − 1 ho chuka ho.",
+        "Har learner ke events number karo, sessions mark karo, phir har session ka pehla signup, phir usse bade number wala pehla pick_goal, aur aage bhi aise hi.",
+        "Har learner ka MAX step lo, phir chaar steps ki fixed list ko depth >= step_no par LEFT JOIN karke gino."
+      ],
+      "approaches": [
+        {
+          "name": "Chained first matches",
+          "summary": "Ek ek step, usi session mein pichhle step ke baad ka pehla event lo."
+        },
+        {
+          "name": "Window positions",
+          "summary": "Har step ki position MIN window function se poore session mein le jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Repeats aur session restart wala ordered funnel: kaise?",
+        "back": "Sessions banao, phir chain karo: usi session mein step k-1 ke baad ka pehla step k. Har user ka MAX depth; fixed step list LEFT JOIN."
+      }
+    }
+  }
+}
