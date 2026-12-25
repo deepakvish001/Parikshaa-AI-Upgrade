@@ -3,7 +3,6 @@ import sys
 
 def count_inside(record, crop):
     # record and crop are lists of strings of "0" and "1". Return the number of clean patches.
-    crop = ["".join("1" if a == b == "1" else "0" for a, b in zip(x, y)) for x, y in zip(record, crop)]
     rows, cols = len(crop), len(crop[0])
     seen = [[0] * cols for _ in range(rows)]
     total = 0
@@ -16,7 +15,7 @@ def count_inside(record, crop):
             clean = 1
             while todo:
                 r, c = todo.pop()  # viz: take
-                if record[r][c] == "0":
+                if record[r][c] == "0" and (r, c) != (i, j):
                     clean = 0
                 for nr, nc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):
                     if 0 <= nr < rows and 0 <= nc < cols and crop[nr][nc] == "1" and not seen[nr][nc]:
