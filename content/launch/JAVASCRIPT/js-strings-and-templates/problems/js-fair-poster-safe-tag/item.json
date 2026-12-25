@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-fair-poster-safe-tag",
+  "version": 1,
+  "title": "A safe poster for the fair",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "strings",
+      "template-literals"
+    ],
+    "patterns": [
+      "tagged-templates",
+      "html-escaping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a template tag that escapes the values put into HTML.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Values and strings in depth",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `kind|v1|v2|...`, split at `|`. Kind 1 has `a`; kind 2 has `a`, `b`, `price` (an integer, passed as a number); kind 3 has zero or more items (the line `3` means an empty array); kind 4 has `a`, `b`; kind 5 has nothing. A text may be empty.",
+  "output_format": "For every query print the string returned by `safe`, one per line.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- a line has at most 200 characters, no spaces at its ends and never two spaces together\n- texts are printable ASCII without `|`\n- `-10^6 ≤ price ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A query can produce an empty line: kind 4 with two empty texts."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-ampersand-last.js"
+      },
+      "expect": "WA",
+      "why": "Escaping the ampersand after the others escapes the ampersands of the new entities too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-zero-is-dropped.js"
+      },
+      "expect": "WA",
+      "why": "Using || for a missing value also throws away the number 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-array-to-string.js"
+      },
+      "expect": "WA",
+      "why": "An array turned into a string is joined with a bare comma."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1|Ravi & Sons <3\n5\n",
+          "expected": "<h1>Ravi &amp; Sons &lt;3</h1>\n<b>open & free</b>\n",
+          "explanation": "The value is escaped; the tags of the template are not. In kind 5 the `&` is part of the template, so it stays."
+        },
+        {
+          "input": "2\n2|\"Hot\" chai|Asha's|0\n3|jalebi|a<b\n",
+          "expected": "<p title=\"&quot;Hot&quot; chai\">Asha&#39;s - Rs 0</p>\n<ul><li>jalebi, a&lt;b</li></ul>\n",
+          "explanation": "Both quote characters are escaped, the price 0 is kept, and the items of the array are escaped one by one and joined with `, `."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "kind 5 alone"
+        },
+        {
+          "input": "1\n3\n",
+          "note": "empty array"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2|a|b|1000000\n2|a|b|-1000000\n",
+          "note": "very large and very small price"
+        },
+        {
+          "input": "1\n1|<<<<<<<<<<>>>>>>>>>>&&&&&&&&&&\"\"\"\"\"\"\"\"\"\"''''''''''<<<<<<<<<<>>>>>>>>>>&&&&&&&&&&\"\"\"\"\"\"\"\"\"\"''''''''''<<<<<<<<<<>>>>>>>>>>\n",
+          "note": "a long text of special characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1|&amp; &lt;\n3|&gt;|&amp;amp;\n",
+          "note": "text that is already an entity"
+        },
+        {
+          "input": "1\n2|||0\n",
+          "note": "price zero"
+        },
+        {
+          "input": "4\n1|\n4||\n4||x\n4|x|\n",
+          "note": "empty texts"
+        },
+        {
+          "input": "3\n3|one\n3|a|b|c|d|e\n3|a||b\n",
+          "note": "one item and many items"
+        },
+        {
+          "input": "2\n4|${a}|$&\n1|{x}\n",
+          "note": "values that look like slots or dollar signs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4|a|\n4||a\n4|a|\n",
+          "note": "the same short answer many times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix"
+        ],
+        [
+          2,
+          "mix"
+        ],
+        [
+          3,
+          "special"
+        ],
+        [
+          4,
+          "special"
+        ],
+        [
+          5,
+          "entity"
+        ],
+        [
+          6,
+          "entity"
+        ],
+        [
+          7,
+          "zero"
+        ],
+        [
+          8,
+          "zero"
+        ],
+        [
+          9,
+          "empty"
+        ],
+        [
+          10,
+          "empty"
+        ],
+        [
+          11,
+          "plain"
+        ],
+        [
+          12,
+          "mix"
+        ],
+        [
+          13,
+          "special"
+        ],
+        [
+          14,
+          "entity"
+        ],
+        [
+          15,
+          "mix"
+        ],
+        [
+          16,
+          "empty"
+        ],
+        [
+          17,
+          "zero"
+        ],
+        [
+          18,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "big"
+        ],
+        [
+          22,
+          "big"
+        ],
+        [
+          23,
+          "big"
+        ],
+        [
+          24,
+          "big"
+        ],
+        [
+          25,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "entity"
+        ],
+        [
+          32,
+          "zero"
+        ],
+        [
+          33,
+          "special"
+        ],
+        [
+          34,
+          "empty"
+        ],
+        [
+          35,
+          "big"
+        ],
+        [
+          36,
+          "entity"
+        ],
+        [
+          37,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A tag function receives the array of literal parts first and then the values as further arguments.",
+    "There is always one more literal part than values: start with `strings[0]`, then add value and next part in turn.",
+    "Escape with one `replace` and a function over `/[&<>\"']/g`; for an array use `map` and then `join(\", \")`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(total length)",
+      "summary": "Loop over every character of every value and append its escaped form by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(total length)",
+      "summary": "One pass replaces each special character by a table lookup, so an inserted entity is never escaped again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a tag function receive?",
+    "back": "The array of literal parts, then the values; there is always one more part than values."
+  },
+  "related": [
+    "js-clapper-board-take-counter",
+    "js-festival-banner-name-slots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ka safe poster",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek `kind|v1|v2|...` hai, `|` par bati hui. Kind 1 mein `a`; kind 2 mein `a`, `b`, `price` (integer, number ki tarah diya jaata hai); kind 3 mein zero ya zyada items (line `3` matlab khaali array); kind 4 mein `a`, `b`; kind 5 mein kuch nahi. Koi text khaali ho sakta hai.",
+      "output_format": "Har query ke liye `safe` ki lautayi string print karo, har ek alag line mein.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- line mein zyada se zyada 200 characters, ends par space nahi aur do spaces kabhi saath nahi\n- texts printable ASCII hain, `|` ke bina\n- `-10^6 ≤ price ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Query khaali line bhi de sakti hai: kind 4 jisme dono texts khaali hain."
+      },
+      "hints": [
+        "Tag function ko pehle literal hisson ka array milta hai, phir values aage ke arguments mein.",
+        "Literal hisse values se hamesha ek zyada hote hain: `strings[0]` se shuru karo, phir baari baari value aur agla hissa jodo.",
+        "`/[&<>\"']/g` par function wale ek `replace` se escape karo; array ke liye `map` aur phir `join(\", \")`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har value ke har character par loop chalao aur uska escaped roop haath se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pass har khaas character ko table se badalta hai, isliye daali gayi entity dobara escape nahi hoti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Value escape hoti hai; template ke tags nahi. Kind 5 mein `&` template ka hissa hai, isliye waisa hi rehta hai."
+            },
+            {
+              "explanation": "Dono tarah ke quotes escape hote hain, price 0 rehta hai, aur array ke items ek ek karke escape hokar `, ` se judte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tag function ko kya milta hai?",
+        "back": "Literal hisson ka array, phir values; hisse values se hamesha ek zyada hote hain."
+      }
+    }
+  }
+}
