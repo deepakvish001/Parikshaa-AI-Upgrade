@@ -33,8 +33,8 @@ def ints(count=None, lo=None, hi=None):
 
 
 m, q = ints(2, 1)
-need(m <= 10 and q <= 50000, "m or q is too large")
-ints(m, 1, 50000)
+need(m <= 10 and q <= 80000, "m or q is too large")
+ints(m, 1, 80000)
 forks = 0
 for _ in range(q):
     p = line().split()

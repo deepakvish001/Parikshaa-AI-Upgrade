@@ -7,14 +7,14 @@ rng = random.Random(A[0])
 m, q, kind = A[1], A[2], A[3]
 print(m, q)
 if kind in ("wide", "one"):
-    ks = [25000] * m
+    ks = [80000] * m
 elif kind == "tiny":
     ks = [rng.randint(1, 2) for _ in range(m)]
 else:
     ks = [rng.randint(1, min(q, 8)) for _ in range(m)]
 print(*ks)
 forks = 0
-level = 10 ** 9
+level = 10 ** 5
 for t in range(q):
     r = rng.randint(1, 100)
     if kind in ("wide", "one"):

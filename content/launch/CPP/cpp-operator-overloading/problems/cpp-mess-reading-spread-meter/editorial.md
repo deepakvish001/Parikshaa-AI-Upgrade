@@ -32,7 +32,7 @@ Take `k = 3` and readings `5`, `1`, `4`, `2`. After `5` the spread is `0`. After
 
 ### Brute force
 
-Keep the last `k` readings in a deque and search it for both ends on every call. With `k = 25000` and `50000` calls that is about `10^9` steps.
+Keep the last `k` readings in a deque and search it for both ends on every call. With `k = 80000` and `80000` calls that is about `3 * 10^9` steps.
 
 ### Optimal
 

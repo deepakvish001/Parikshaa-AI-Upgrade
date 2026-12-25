@@ -32,7 +32,7 @@ Input   Output
 
 ### Brute force
 
-Aakhri `k` readings deque mein rakho aur har call par dono sire dhoondho. `k = 25000` aur `50000` calls par ye lagbhag `10^9` steps hain.
+Aakhri `k` readings deque mein rakho aur har call par dono sire dhoondho. `k = 80000` aur `80000` calls par ye lagbhag `3 * 10^9` steps hain.
 
 ### Optimal
 
