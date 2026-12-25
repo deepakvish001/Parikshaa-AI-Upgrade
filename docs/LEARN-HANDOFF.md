@@ -204,7 +204,14 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 
 ## 5. Abhi chal raha / agla kadam
 
-- **25 Dec 07:45 UTC (session 15): ABHI YAHAN, SABSE NAYA. Study plans + company mocks + Interview classics (tracker 158, 159).** Sab `claude/cp-join` (PR 176) par judta hai.
+- **25 Dec 08:05 UTC (session 15): ABHI YAHAN, SABSE NAYA. Hafte ki limit 07:36 par 93% thi, kabhi bhi kat sakta hai; reset 29 Dec 01:00 UTC.** 30 sessions ek saath chal rahe. Naya session yahin se uthaye:
+  1. **PR 176** (`claude/cp-join`, `3f9cfc2ba`): CI hara → merge (faisla 9) → deploy (S0–S8 import 51722711053 khatam hone tak khud rukta hai) → imports, kram: `S9 S10 S11`; `S12 S13 SQL`; `C CPP JAVA PYTHON JAVASCRIPT MATHS`; `NUMPY PANDAS CONCURRENCY SHELL CLASSICS COMPANIES`; `S3 S4 S5 S6 S7 S8`; `APTITUDE CORECS CODEQUIZ`; aakhir me `PLANS`.
+  2. **Jodna** (sab branches GitHub par): `claude/mock-20` (Wipro 6), `claude/classic-5` … `-8` (37 sawaal), `claude/mcq-1` … `-20` (1,320; `node scripts/content-mcq.mjs status`), `claude/quiz-1` … `-5` (300), `claude/pattern-1` … `-29` (224; har branch taiyar hai, sessions 1–3 bane par limit se ruke; baaki banane hain, do-do chapter ek session me). Har jod ke baad: `content-validate.mjs --no-run`, `content-visuals-cli.js --folder`, `content-launch-dupes.mjs`.
+  3. **Mocks ki doosri nazar** (113 padhe): 38 kamiyan, 2 blocker theek; 20 important baaki, zyada-tar "C++ me dheema hal bhi pass" (n bada karo, C++ ka TLE wrong solution jodo). List: is session ka workflow `wf_e5f5ca87-0a1`; naya session chahe to review dobara chala le.
+  4. **Interview 75/150 me classics jodna** (`study-plans.json`), phir `study-plans.mjs` aur `learn-launch-course.mjs`.
+  5. **Patterns course**: 50 patterns ki list `docs/content/curriculum/interview-patterns.json` me; 224 aane ke baad `plan-interview-patterns` track + course.
+  6. Aptitude page par `lang-c` jaise section ke saaf naam; Core CS page hub na ho tab bhi topics dikhaye.
+- **25 Dec 07:45 UTC (session 15): isse pehle. Study plans + company mocks + Interview classics (tracker 158, 159).** Sab `claude/cp-join` (PR 176) par judta hai.
   - Subject tracks 580/580 poore. Study plans: 39 lists, 1,772 jagah, 0 naye sawaal; page `LearnStudyPlans.tsx` ban gaya; padho [content/STUDY-PLANS.md](content/STUDY-PLANS.md).
   - Company mocks: 20 sessions, branches `claude/mock-1` … `mock-20` (152 reserved sawaal). Judne ke baad `node scripts/company-mocks.mjs` (manifest likhta hai, kami batata hai). Doosri nazar wali review chal rahi.
   - Interview classics: 8 sessions, `claude/classic-1` … `classic-8` (74 sawaal, folder `CLASSICS`, brief SESSION-BRIEF-LANGUAGES ka aakhri hissa). Aane ke baad `study-plans.json` me Interview 75/150 me inhe jagah do, phir `node scripts/study-plans.mjs` aur `node scripts/learn-launch-course.mjs`.
