@@ -1,0 +1,545 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-post-office-token-module",
+  "version": 1,
+  "title": "The post office token machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "closures",
+      "functions"
+    ],
+    "patterns": [
+      "module-pattern",
+      "private-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic module pattern with one state shared by all counters and one private to each.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` (counters), `cap` and `q`. Then `q` lines follow: `b c w` books a parcel of weight `w` at counter `c`, `s c` sends from counter `c`, `l c` asks the load of counter `c`, and `x c v` makes the program write the value `v` into properties of counter `c` and of `PostOffice`.",
+  "output_format": "One line for every `b`, `s` and `l` operation with the returned value. The last line is `PostOffice.issued()`.",
+  "constraints": "- `1 ≤ k ≤ 50`\n- `1 ≤ cap ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ c ≤ k`, `1 ≤ w ≤ 1000`, `0 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line with `issued()` is always printed, even when nothing else is."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shared-queue.js"
+      },
+      "expect": "WA",
+      "why": "The queue is made once in the module, so all counters share it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-token-wasted.js"
+      },
+      "expect": "WA",
+      "why": "A refused parcel still uses up a token number."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-token-per-counter.js"
+      },
+      "expect": "WA",
+      "why": "Each counter has its own token machine, so numbers repeat."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-public-queue.js"
+      },
+      "expect": "WA",
+      "why": "The queue is a property of the counter, so the outside program can empty it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 7\nb 1 5\nb 2 7\nb 1 4\nb 1 9\nl 1\ns 1\ns 2\n",
+          "expected": "101\n102\n103\n-1\n9\n101\n102\n3\n",
+          "explanation": "Tokens `101`, `102`, `103` come from one machine. Counter 1 then holds two parcels, so the parcel of weight 9 is refused and uses no token."
+        },
+        {
+          "input": "1 1 5\nb 1 8\nx 1 0\nl 1\ns 1\ns 1\n",
+          "expected": "101\n8\n101\n-1\n1\n",
+          "explanation": "Writing properties from outside changes nothing: the parcel of weight 8 is still waiting and is sent with token `101`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\ns 1\n",
+          "note": "one send from an empty counter"
+        },
+        {
+          "input": "1 1 1\nx 1 0\n",
+          "note": "only a write from outside"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "50 1 3\nb 50 1000\nb 50 1\nl 50\n",
+          "note": "the largest weight and the last counter"
+        },
+        {
+          "input": "1 2 6\nb 1 1\nb 1 2\nb 1 3\ns 1\nb 1 4\nl 1\n",
+          "note": "cap reached, freed, reached again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3 7\nb 1 5\nx 1 999\nb 1 6\nx 1 0\nl 1\ns 1\nl 1\n",
+          "note": "writes between every step"
+        },
+        {
+          "input": "2 5 5\nb 1 3\ns 2\nl 2\nl 1\ns 1\n",
+          "note": "two counters do not share"
+        },
+        {
+          "input": "2 1 7\nb 1 1\nb 1 1\nb 1 1\nb 1 1\nb 2 2\ns 1\nb 1 7\n",
+          "note": "many refusals use no token"
+        },
+        {
+          "input": "1 2 8\nb 1 4\ns 1\ns 1\nl 1\nb 1 6\nb 1 7\ns 1\nl 1\n",
+          "note": "drained and filled again"
+        },
+        {
+          "input": "3 3 4\nl 1\nl 2\ns 3\nl 3\n",
+          "note": "only questions"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 3\ns 1\ns 2\ns 1\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          1,
+          10,
+          "full"
+        ],
+        [
+          3,
+          2,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          2,
+          15,
+          "tamper"
+        ],
+        [
+          5,
+          3,
+          3,
+          18,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          2,
+          10,
+          "empty"
+        ],
+        [
+          7,
+          4,
+          1,
+          20,
+          "full"
+        ],
+        [
+          8,
+          2,
+          3,
+          20,
+          "tamper"
+        ],
+        [
+          9,
+          3,
+          2,
+          25,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          1,
+          15,
+          "book"
+        ],
+        [
+          11,
+          5,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          1,
+          4,
+          20,
+          "tamper"
+        ],
+        [
+          13,
+          4,
+          4,
+          30,
+          "full"
+        ],
+        [
+          14,
+          2,
+          2,
+          25,
+          "empty"
+        ],
+        [
+          15,
+          3,
+          1,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          5,
+          30,
+          "book"
+        ],
+        [
+          17,
+          6,
+          2,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          3,
+          40,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          1000,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          1000,
+          20000,
+          "full"
+        ],
+        [
+          23,
+          50,
+          10,
+          20000,
+          "tamper"
+        ],
+        [
+          24,
+          5,
+          100,
+          20000,
+          "empty"
+        ],
+        [
+          25,
+          2,
+          1,
+          20000,
+          "book"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          20000,
+          "book"
+        ],
+        [
+          32,
+          2,
+          1000,
+          20000,
+          "full"
+        ],
+        [
+          33,
+          3,
+          5,
+          20000,
+          "mix"
+        ],
+        [
+          34,
+          50,
+          1,
+          20000,
+          "book"
+        ],
+        [
+          35,
+          1,
+          1,
+          5000,
+          "tamper"
+        ],
+        [
+          36,
+          10,
+          50,
+          20000,
+          "full"
+        ],
+        [
+          37,
+          4,
+          1000,
+          20000,
+          "tamper"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A variable inside a function cannot be reached from outside, but functions made there can still use it.",
+    "Run a function once, right away, and let it return an object; keep the token number inside it.",
+    "Keep the queue inside `openCounter`, the token number one level higher, and never use `this`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * cap)",
+      "space": "O(k * cap)",
+      "summary": "Keep every booking in one list and search it for the oldest parcel of the asked counter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * cap)",
+      "space": "O(k * cap)",
+      "summary": "One private token number in the module and one private queue for each counter, reached only through the returned functions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does the module pattern keep data private?",
+    "back": "A function runs once, keeps variables inside, and returns only the functions that may touch them."
+  },
+  "related": [
+    "js-station-announcements-planned-ahead",
+    "js-library-lookup-that-forgets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office ki token machine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` (counters), `cap` aur `q` hain. Phir `q` lines: `b c w` counter `c` par `w` weight ka parcel book karta hai, `s c` counter `c` se bhejta hai, `l c` counter `c` ka load poochta hai, aur `x c v` mein program counter `c` aur `PostOffice` ki properties mein value `v` likhta hai.",
+      "output_format": "Har `b`, `s` aur `l` operation ke liye ek line mein returned value. Aakhri line mein `PostOffice.issued()`.",
+      "constraints": "- `1 ≤ k ≤ 50`\n- `1 ≤ cap ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ c ≤ k`, `1 ≤ w ≤ 1000`, `0 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "`issued()` wali line hamesha print hoti hai, chahe aur kuch na ho."
+      },
+      "hints": [
+        "Function ke andar ka variable bahar se nahi chhua ja sakta, par wahan bane functions use kar sakte hain.",
+        "Ek function ko turant ek baar chalao aur usse object return karwao; token number uske andar rakho.",
+        "Queue `openCounter` ke andar rakho, token number ek level upar, aur `this` kabhi mat use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari bookings ek list mein rakho aur maange gaye counter ka sabse purana parcel dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Module mein ek private token number aur har counter ki private queue, jo sirf returned functions se milti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tokens `101`, `102`, `103` ek hi machine se aate hain. Counter 1 par ab do parcels hain, isliye weight 9 wala parcel mana hota hai aur koi token nahi lagta."
+            },
+            {
+              "explanation": "Bahar se properties likhne se kuch nahi badalta: weight 8 wala parcel ab bhi wait kar raha hai aur token `101` ke saath jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Module pattern data ko private kaise rakhta hai?",
+        "back": "Ek function ek baar chalta hai, variables andar rakhta hai, aur sirf wahi functions return karta hai jo unhe chhoo sakte hain."
+      }
+    }
+  }
+}

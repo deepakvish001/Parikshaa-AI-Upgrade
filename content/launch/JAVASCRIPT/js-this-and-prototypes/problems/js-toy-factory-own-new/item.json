@@ -1,0 +1,490 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-toy-factory-own-new",
+  "version": 1,
+  "title": "The hand-built toy machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "prototypes",
+      "this-keyword"
+    ],
+    "patterns": [
+      "own-new",
+      "constructor-functions",
+      "object-create"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic exercise of doing what new does, with a driver that watches for the real new.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is an order: a maker (`toy`, `shelf`, `num`, `str`, `nil`, `fn`, `box` or `bare`), a tag, a count `k`, then `k` part prices.",
+  "output_format": "One line for each order, in the form described above.",
+  "constraints": "- `1 ≤ q ≤ 5000`\n- `0 ≤ k ≤ 5`\n- `-1000 ≤ price ≤ 1000`\n- tags are 1 to 6 lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-always-the-fresh-object.js"
+      },
+      "expect": "WA",
+      "why": "It ignores what the maker returns."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-any-truthy-return.js"
+      },
+      "expect": "WA",
+      "why": "A returned number or string is truthy, so it wrongly replaces the object."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-typeof-object-only.js"
+      },
+      "expect": "WA",
+      "why": "typeof null is \"object\" and a function is not \"object\"."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-prototype-fallback.js"
+      },
+      "expect": "WA",
+      "why": "A null prototype gives an object with no prototype at all, not one from Object.prototype."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\ntoy top 2 30 20\ntoy car 1 75\ntoy top 0\n",
+          "expected": "object maker top 50 hand 1 #top\nobject maker car 75 hand 2 #car\nobject maker top 0 hand 3 #top\n",
+          "explanation": "A toy maker returns nothing, so each order gives a new object with the maker's prototype and so with its label."
+        },
+        {
+          "input": "5\nshelf yoyo 1 10\nshelf yoyo 1 5\nnil drum 1 7\nfn kite 0\nbox ball 2 1 2\n",
+          "expected": "object maker yoyo 10 hand 1 #yoyo\nobject maker yoyo 15 hand 1 #yoyo\nobject maker drum 7 hand 3 -\nfunction function kite 0 hand 4 -\nobject plain ball 6 hand 5 -\n",
+          "explanation": "The shelf returns the old yoyo, `null` is ignored, and the returned function and box win over the fresh object."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntoy a 0\n",
+          "note": "one order with no parts"
+        },
+        {
+          "input": "1\nbare a 1 5\n",
+          "note": "one order with one part"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ntoy abcdef 5 1000 1000 1000 1000 1000\nnum abcdef 5 -1000 -1000 -1000 -1000 -1000\n",
+          "note": "largest prices and tag"
+        },
+        {
+          "input": "1\nbox z 5 -1000 -1000 -1000 -1000 -1000\n",
+          "note": "doubled box at the low end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nnum a 1 3\nstr a 1 3\nnil a 1 3\nnum a 0\n",
+          "note": "returned primitives are ignored"
+        },
+        {
+          "input": "4\nshelf a 1 1\nshelf a 1 -1\nshelf a 0\nshelf b 1 2\n",
+          "note": "the same shelf tag many times"
+        },
+        {
+          "input": "3\nbare x 2 4 4\nbare x 0\ntoy x 0\n",
+          "note": "prototype that is not an object"
+        },
+        {
+          "input": "4\nfn a 1 2\nfn a 1 2\nbox a 1 2\nbox a 1 2\n",
+          "note": "returned function and object"
+        },
+        {
+          "input": "3\ntoy a 1 1\nshelf a 1 2\ntoy a 1 3\n",
+          "note": "same tag in toy and shelf"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntoy a 2 7 -7\nnum a 2 7 -7\nshelf a 2 -7 7\n",
+          "note": "totals that cancel to zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "returns"
+        ],
+        [
+          4,
+          8,
+          "returns"
+        ],
+        [
+          5,
+          6,
+          "shelf"
+        ],
+        [
+          6,
+          9,
+          "shelf"
+        ],
+        [
+          7,
+          5,
+          "plain"
+        ],
+        [
+          8,
+          7,
+          "plain"
+        ],
+        [
+          9,
+          6,
+          "zero"
+        ],
+        [
+          10,
+          8,
+          "zero"
+        ],
+        [
+          11,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          "returns"
+        ],
+        [
+          14,
+          15,
+          "shelf"
+        ],
+        [
+          15,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          7,
+          "returns"
+        ],
+        [
+          18,
+          11,
+          "shelf"
+        ],
+        [
+          19,
+          9,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          5000,
+          "returns"
+        ],
+        [
+          23,
+          5000,
+          "shelf"
+        ],
+        [
+          24,
+          4999,
+          "plain"
+        ],
+        [
+          25,
+          5000,
+          "zero"
+        ],
+        [
+          26,
+          4000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "shelf"
+        ],
+        [
+          32,
+          5000,
+          "returns"
+        ],
+        [
+          33,
+          5000,
+          "zero"
+        ],
+        [
+          34,
+          5000,
+          "plain"
+        ],
+        [
+          35,
+          3000,
+          "shelf"
+        ],
+        [
+          36,
+          3000,
+          "returns"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`Object.create(p)` makes an empty object whose prototype is `p`.",
+    "Call `F` with `F.apply(obj, args)` and keep what it returns.",
+    "Return that value only when it is a function, or an object that is not `null`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total parts)",
+      "space": "O(q)",
+      "summary": "Build a plain object, call the maker on it and always hand back that object; it is wrong for makers that return their own object."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total parts)",
+      "space": "O(q)",
+      "summary": "Create the object from the right prototype, apply the maker to it, and let an object or function returned by the maker win."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the steps of `new F(...args)`?",
+    "back": "Make an object from `F.prototype`, run `F` with it as `this`, return `F`'s own object or function if it gave one, else the new object."
+  },
+  "related": [
+    "js-orchestra-family-check",
+    "js-courier-bound-delivery"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Haath se bani toy machine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek order hai: maker (`toy`, `shelf`, `num`, `str`, `nil`, `fn`, `box` ya `bare`), ek tag, count `k`, phir `k` part prices.",
+      "output_format": "Har order ke liye ek line, upar bataye form mein.",
+      "constraints": "- `1 ≤ q ≤ 5000`\n- `0 ≤ k ≤ 5`\n- `-1000 ≤ price ≤ 1000`\n- tags are 1 to 6 lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai."
+      },
+      "hints": [
+        "`Object.create(p)` ek khaali object banata hai jiska prototype `p` hota hai.",
+        "`F.apply(obj, args)` se `F` ko call karo aur return value rakho.",
+        "Wo value tabhi do jab wo function ho, ya aisa object jo `null` na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Plain object banao, maker ko us par call karo aur hamesha wahi object do; apna object return karne wale makers par ye galat hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sahi prototype se object banao, maker ko us par apply karo, aur maker ka lautaya object ya function ho to use jeetne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Toy maker kuch return nahi karta, isliye har order naya object deta hai jiska prototype maker ka hai, to label bhi milta hai."
+            },
+            {
+              "explanation": "Shelf purana yoyo return karta hai, `null` ignore hota hai, aur lautaya hua function aur box naye object ki jagah le lete hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`new F(...args)` ke steps kya hain?",
+        "back": "`F.prototype` se object banao, use `this` banakar `F` chalao, `F` ne object ya function diya to wahi, warna naya object."
+      }
+    }
+  }
+}
