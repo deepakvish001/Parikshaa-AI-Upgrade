@@ -47,6 +47,9 @@ EOF
 cat >"$fake/docker" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$WORK/docker.log"
+# What an earlier run left (FAKE_LEFT names the container's program), beside another one-off command of the API's image.
+[[ "$*" != "ps --quiet --no-trunc "* ]] || { [[ -z "${FAKE_LEFT:-}" ]] || printf '%s\n' leftbehind0000 othercommand00; exit 0; }
+[[ "$1" != inspect ]] || { [[ "${@: -1}" == leftbehind0000 ]] && echo "node packages/api/dist/$FAKE_LEFT --org x since now" || echo "node packages/api/dist/learner-email-cli.js since now"; exit 0; }
 [[ " $* " != *" ps "* ]] || { [[ -n "${FAKE_API_DOWN:-}" ]] || echo 3f2a1b9c0d4e; exit 0; }
 [[ " $* " != *" exec "* ]] || { cd "$FAKE_API" && exec "${@: -3}"; }
 [[ " $* " != *" run "* ]] || exit "${FAKE_RUN_EXIT:-0}"
@@ -111,6 +114,16 @@ import PUBLISH=false GATES=full ENV_FILE="$work/one.env"
 run_line="$(grep " run " "$work/docker.log" || true)"
 check "without publish, full gates" '[[ "$run_line" == *"--gates full /content/S0 /content/S1" && "$run_line" != *--publish* ]]'
 check "with the database on the machine, only docker-compose.yml" '! grep -q external-db.yml "$work/docker.log"'
+
+check "with nothing left by an earlier run, nothing is removed" '! grep -q "^rm " "$work/docker.log"'
+
+# --- what a cut-off run left working on the machine --------------------------------
+for left in content-import-cli.js content-reproject-cli.js content-visuals-cli.js; do
+  import FAKE_LEFT="$left" ENV_FILE="$work/one.env"
+  check "a container an earlier run left ($left) is removed before this one runs, and no other" \
+    '[[ "$(grep "^rm " "$work/docker.log")" == "rm --force leftbehind0000" ]] &&
+     [[ "$(grep -n "^rm " "$work/docker.log" | cut -d: -f1)" -lt "$(grep -n " run " "$work/docker.log" | cut -d: -f1)" ]]'
+done
 
 # --- concurrency: the workflow's input, to the CLI's IMPORT_CONCURRENCY ----------
 import CONCURRENCY=settings
