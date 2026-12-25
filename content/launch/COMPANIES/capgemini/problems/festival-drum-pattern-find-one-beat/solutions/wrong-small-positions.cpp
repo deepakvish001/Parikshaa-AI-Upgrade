@@ -4,7 +4,7 @@ using namespace std;
 int beat(int k, int m) {
     if (k == 1) return 1;
     long long half = 1LL << (k - 2);
-    if (m <= half) return beat(k - 1, m);  // viz: left
+    if (m <= half) return beat(k - 1, half + 1 - m);  // viz: left
     if (m == half + 1) return k;  // viz: middle
     return beat(k - 1, m - half);  // viz: right
 }

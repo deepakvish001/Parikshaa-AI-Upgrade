@@ -10,7 +10,7 @@ def main():
         for level in range(2, k + 1):
             if level not in cache:
                 previous = cache[level - 1]
-                cache[level] = previous + [level] + previous[1:]
+                cache[level] = previous[::-1] + [level] + previous[1:]
         print(cache[k][m - 1])
 
 

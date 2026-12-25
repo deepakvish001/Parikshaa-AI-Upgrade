@@ -1,19 +1,22 @@
 import sys
 
 
-def min_cart_limit(w, k):
-    # w holds the weights in line order, k is the most trips allowed.
-    low, high = max(w), sum(w)
+def min_cart_limit(w, k, h):
+    # w holds the weights in line order, k is the most trips allowed,
+    # h is the heaviest box the helper can carry.
+    low = max(w)
+    high = sum(w)
     while low < high:
         mid = (low + high) // 2
         trips, total, top = 1, 0, 0
         for x in w:
             total += x
-            if x > top:
+            if top < x <= h:
                 top = x
             if total - top > mid:
                 trips += 1
-                total = top = x
+                total = x
+                top = x if x <= h else 0
         if trips <= k:
             high = mid  # viz: fits
         else:
@@ -23,8 +26,8 @@ def min_cart_limit(w, k):
 
 def main():
     data = list(map(int, sys.stdin.read().split()))
-    n, k = data[0], data[1]
-    print(min_cart_limit(data[2:], k))
+    n, k, h = data[0], data[1], data[2]
+    print(min_cart_limit(data[3:], k, h))
 
 
 main()

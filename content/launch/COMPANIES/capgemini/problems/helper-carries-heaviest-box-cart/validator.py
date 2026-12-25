@@ -32,7 +32,8 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, k = ints(2, 1, 10**5)
+n, k, h = ints(3, 1, 10**7)
+need(n <= 10**5, "n is too large")
 need(k <= n, "k must be at most n")
 ints(n, 1, 10**7)
 

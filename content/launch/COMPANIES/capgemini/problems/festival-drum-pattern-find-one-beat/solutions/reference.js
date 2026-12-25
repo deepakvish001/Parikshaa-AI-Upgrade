@@ -4,7 +4,7 @@ const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
 function beat(k, m) {
   if (k === 1) return 1;
   const half = 1n << BigInt(k - 2);
-  if (m <= half) return beat(k - 1, m);
+  if (m <= half) return beat(k - 1, half + 1n - m);
   if (m === half + 1n) return k;
   return beat(k - 1, m - half);
 }

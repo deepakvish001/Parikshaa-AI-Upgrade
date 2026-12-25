@@ -6,7 +6,7 @@ def beat(k, m):
         return 1
     half = 1 << (k - 2)
     if m <= half:
-        return beat(k - 1, m)  # viz: left
+        return beat(k - 1, half + 1 - m)  # viz: left
     if m == half + 1:
         return k  # viz: middle
     return beat(k - 1, 2 * half + 1 - m)  # viz: right

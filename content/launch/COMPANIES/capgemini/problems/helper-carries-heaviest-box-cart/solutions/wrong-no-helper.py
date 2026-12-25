@@ -24,7 +24,7 @@ def min_cart_limit(w, k):
 def main():
     data = list(map(int, sys.stdin.read().split()))
     n, k = data[0], data[1]
-    print(min_cart_limit(data[2:], k))
+    print(min_cart_limit(data[3:], k))
 
 
 main()
