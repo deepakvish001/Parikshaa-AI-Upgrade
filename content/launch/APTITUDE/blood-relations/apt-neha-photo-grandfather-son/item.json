@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-neha-photo-grandfather-son",
+  "version": 1,
+  "title": "Neha and the man in the photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "pointing-photo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Neha, a woman, points to a photo of a man and says, \"He is the son of my paternal grandfather's only son.\" There are no half-siblings in the family. How is the man related to Neha?",
+  "options": [
+    "Her brother",
+    "Her father",
+    "Her cousin",
+    "Her uncle"
+  ],
+  "correct": 0,
+  "explanation": "### Understand\nNeha describes the man through her grandfather. We have to walk down that line one link at a time.\n\n### Plan\nSolve the inner phrase first: find who the grandfather's only son is, then find that person's son.\n\n### Solve\n1. Neha's paternal grandfather is the father of her father.\n2. He has only one son, so that son is **Neha's father**.\n3. The man is a son of Neha's father. With no half-siblings, he is **her brother**.\n\n### Check\n\"Her cousin\" needs a second son of the grandfather, but \"only son\" rules that out. \"Her father\" is the only son himself, not that son's son. \"Her uncle\" would make the man a son of the grandfather, which again is Neha's father.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "stopped at the grandfather's only son and did not take one more step to his son"
+    },
+    {
+      "option": 2,
+      "mistake": "assumed the grandfather had another son whose child is in the photo, though he has only one"
+    },
+    {
+      "option": 3,
+      "mistake": "read the man as a son of the grandfather himself"
+    }
+  ],
+  "time_target_sec": 40,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\nout = set()\nfor s, p in worlds({\"G\": 0, \"F\": 1, \"U\": 1, \"N\": 2, \"X\": 2}, {\"G\": \"M\", \"N\": \"F\", \"X\": \"M\"}):\n    f = p[\"N\"][0]\n    if not f or p[f][0] != \"G\": continue\n    sons = [n for n in s if p[n][0] == \"G\" and s[n] == \"M\"]\n    if len(sons) != 1 or p[\"X\"][0] != sons[0]: continue\n    out.add(rel(s, p, (), \"X\", \"N\"))\nassert out == {\"brother\"}, out\nprint(json.dumps({\"answer\": \"Her brother\"}))\n",
+  "revision_card": {
+    "front": "\"The son of my grandfather's only son\": who is the only son?",
+    "back": "With a paternal grandfather, he is the speaker's own father."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Neha aur photo wala aadmi",
+      "stem": "Neha ek aurat hai. Woh ek aadmi ki photo dikhakar kehti hai, \"Yeh mere dada ke iklaute bete ka beta hai.\" Family me koi half-sibling nahi hai. Aadmi Neha ka kaun hai?",
+      "options": [
+        "Her brother",
+        "Her father",
+        "Her cousin",
+        "Her uncle"
+      ],
+      "explanation": "### Samjho\nNeha aadmi ko apne dada ke zariye bata rahi hai. Humein us line par ek-ek kadi neeche aana hai.\n\n### Plan\nPehle andar wala hissa suljhao: dada ka iklauta beta kaun hai, phir uska beta.\n\n### Hal\n1. Neha ke dada uske pita ke pita hain.\n2. Unka sirf ek beta hai, isliye woh beta **Neha ke pita** hain.\n3. Aadmi Neha ke pita ka beta hai. Half-sibling nahi hai, to woh **uska bhai** hai.\n\n### Jaancho\n\"Her cousin\" ke liye dada ka doosra beta chahiye, par \"only son\" use mana karta hai. \"Her father\" khud woh iklauta beta hai, uska beta nahi. \"Her uncle\" tab hota jab aadmi dada ka beta hota, aur woh to Neha ke pita hain.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "dada ke iklaute bete par hi ruk gaya, uske bete tak nahi gaya"
+        },
+        {
+          "option": 2,
+          "mistake": "maan liya ki dada ka ek aur beta hai, jabki sirf ek hai"
+        },
+        {
+          "option": 3,
+          "mistake": "aadmi ko seedha dada ka beta samajh liya"
+        }
+      ],
+      "revision_card": {
+        "front": "\"Mere dada ke iklaute bete ka beta\": iklauta beta kaun hai?",
+        "back": "Dada ke case me woh bolne wale ke apne pita hain."
+      }
+    }
+  }
+}

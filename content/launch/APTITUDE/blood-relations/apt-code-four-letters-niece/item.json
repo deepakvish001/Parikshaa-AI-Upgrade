@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-code-four-letters-niece",
+  "version": 1,
+  "title": "Decoding D % E $ F # G",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "coded-relations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In a code, `P % Q` means P is the daughter of Q, `P $ Q` means P is the wife of Q, and `P # Q` means P is the brother of Q. Each married person has married only once, their children are born to the couple, and there are no half-siblings. In `D % E $ F # G`, what is D to G?",
+  "options": [
+    "Niece",
+    "Daughter",
+    "Sister",
+    "Cousin"
+  ],
+  "correct": 0,
+  "explanation": "### Understand\nThe chain goes from D to her mother, then to the mother's husband, then to his sibling.\n\n### Plan\nDecode one sign at a time and use the marriage to find D's father.\n\n### Solve\n1. `D % E`: D is the daughter of E.\n2. `E $ F`: E is the wife of F, so **F is D's father**.\n3. `F # G`: F is the brother of G.\n4. D is the daughter of G's brother: G's **niece**.\n\n### Check\nThe answer does not need G's gender, because D is a woman. \"Daughter\" would need G to be F. \"Sister\" and \"Cousin\" keep D at G's level, but D is one generation lower.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "read D's father F as G himself"
+    },
+    {
+      "option": 2,
+      "mistake": "kept D in the same generation as F and G"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the marriage link puts D in a side branch of equal level"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\ndef chain(expr, ops):\n    t = expr.split()\n    names, signs = t[0::2], t[1::2]\n    step = {\"father\": 1, \"mother\": 1, \"brother\": 0, \"sister\": 0, \"wife\": 0, \"daughter\": -1}\n    gen, known, couples, links = {names[0]: 0}, {}, [], []\n    for a, o, b in zip(names, signs, names[1:]):\n        r = ops[o]\n        gen[b] = gen[a] + step[r]\n        known[a] = \"M\" if r in (\"father\", \"brother\") else \"F\"\n        if r == \"wife\": couples.append((a, b))\n        links.append((a, r, b))\n    for a, r, b in links:\n        if r in (\"brother\", \"sister\"): gen[\"parent%d\" % gen[a]] = gen[a] - 1\n    for s, p in worlds(gen, known, couples):\n        ok = True\n        for a, r, b in links:\n            if r in (\"father\", \"mother\"): ok = ok and a in parents(p, b)\n            elif r in (\"brother\", \"sister\"): ok = ok and sib(p, a, b)\n            elif r == \"daughter\": ok = ok and b in parents(p, a)\n        if ok: yield s, p, couples\nout = {rel(s, p, c, \"D\", \"G\") for s, p, c in chain(\"D % E $ F # G\", {\"%\": \"daughter\", \"$\": \"wife\", \"#\": \"brother\"})}\nassert out == {\"niece\"}, out\nprint(json.dumps({\"answer\": \"Niece\"}))\n",
+  "revision_card": {
+    "front": "A mother's husband, when there is only one marriage, is the child's what?",
+    "back": "Father."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "D % E $ F # G ko decode karna",
+      "stem": "Ek code me `P % Q` matlab P, Q ki beti hai, `P $ Q` matlab P, Q ki patni hai, aur `P # Q` matlab P, Q ka bhai hai. Har shaadi-shuda insaan ne ek hi baar shaadi ki hai, bachche usi couple ke hain, aur koi half-sibling nahi hai. `D % E $ F # G` me D, G ki kaun hai?",
+      "options": [
+        "Niece",
+        "Daughter",
+        "Sister",
+        "Cousin"
+      ],
+      "explanation": "### Samjho\nChain D se uski maa tak, phir maa ke pati tak, phir unke sibling tak jaati hai.\n\n### Plan\nEk-ek sign decode karo aur shaadi se D ke pita nikalo.\n\n### Hal\n1. `D % E`: D, E ki beti hai.\n2. `E $ F`: E, F ki patni hai, isliye **F, D ke pita hain**.\n3. `F # G`: F, G ka bhai hai.\n4. D, G ke bhai ki beti hai: G ki **niece (bhatiji)**.\n\n### Jaancho\nG ka gender jaanna zaroori nahi, kyunki D aurat hai. \"Daughter\" tab hota jab G hi F hota. \"Sister\" aur \"Cousin\" D ko G ke level par rakhte hain, jabki D ek peedhi neeche hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "D ke pita F ko hi G samajh liya"
+        },
+        {
+          "option": 2,
+          "mistake": "D ko F aur G ki peedhi me rakh diya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki shaadi wali kadi D ko barabar level ki side branch me le jaati hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi shaadi ho to maa ke pati bachche ke kya hain?",
+        "back": "Pita."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-arjun-photo-only-daughter",
+  "version": 1,
+  "title": "Arjun and the woman in the photo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "pointing-photo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Arjun, a married man, points to a photo of a woman and says, \"Her mother's only daughter is the mother of my son.\" Arjun has married only once, and his son was born to him and his wife. How is the woman related to Arjun?",
+  "options": [
+    "His wife",
+    "His wife's sister",
+    "His daughter",
+    "His mother-in-law"
+  ],
+  "correct": 0,
+  "explanation": "### Understand\nThe clue starts from the woman, goes to her mother and comes back to a daughter. \"Only\" is the key word.\n\n### Plan\nFind who the only daughter of the woman's mother can be, then see who is the mother of Arjun's son.\n\n### Solve\n1. The woman is a daughter of her mother.\n2. Her mother has only one daughter, so the only daughter is **the woman herself**.\n3. So she is the mother of Arjun's son, and that is **Arjun's wife**.\n\n### Check\n\"His wife's sister\" would give her mother two daughters. \"His daughter\" cannot be the mother of his son here. \"His mother-in-law\" is the woman's mother, not the woman.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "took the only daughter to be someone other than the woman in the photo"
+    },
+    {
+      "option": 2,
+      "mistake": "moved down a generation from \"son\""
+    },
+    {
+      "option": 3,
+      "mistake": "stopped at \"her mother\" and gave that relation to the woman"
+    }
+  ],
+  "time_target_sec": 70,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\nout = set()\n# his one wife may be the woman in the photo or anyone else\nfor wife in [\"W\", \"H\"]:\n    wed = [(\"Arjun\", wife)]\n    for s, p in worlds({\"Z\": 0, \"W\": 1, \"Arjun\": 1, \"H\": 1, \"B\": 2}, {\"Z\": \"F\", \"W\": \"F\", \"Arjun\": \"M\", \"B\": \"M\"}, wed):\n        if p[\"W\"][1] != \"Z\" or p[\"Arjun\"][1] == \"Z\": continue\n        girls = [n for n in s if p[n][1] == \"Z\" and s[n] == \"F\"]\n        if len(girls) != 1 or p[\"B\"] != (\"Arjun\", girls[0]) or girls[0] != wife: continue\n        out.add(rel(s, p, wed, \"W\", \"Arjun\"))\nassert out == {\"wife\"}, out\nprint(json.dumps({\"answer\": \"His wife\"}))\n",
+  "revision_card": {
+    "front": "A woman says or is told \"her mother's only daughter\": who is that?",
+    "back": "The woman herself."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Arjun aur photo wali aurat",
+      "stem": "Arjun ek shaadi-shuda aadmi hai. Woh ek aurat ki photo dikhakar kehta hai, \"Iski maa ki iklauti beti mere bete ki maa hai.\" Arjun ne ek hi baar shaadi ki hai, aur uska beta usi ki aur uski patni ki santaan hai. Aurat Arjun ki kaun hai?",
+      "options": [
+        "His wife",
+        "His wife's sister",
+        "His daughter",
+        "His mother-in-law"
+      ],
+      "explanation": "### Samjho\nClue aurat se shuru hota hai, uski maa tak jaata hai aur phir ek beti par lautta hai. \"Iklauti\" sabse zaroori shabd hai.\n\n### Plan\nPata karo aurat ki maa ki iklauti beti kaun ho sakti hai, phir dekho Arjun ke bete ki maa kaun hai.\n\n### Hal\n1. Aurat apni maa ki beti hai.\n2. Maa ki sirf ek beti hai, isliye iklauti beti **aurat khud** hai.\n3. To wahi Arjun ke bete ki maa hai, yaani **Arjun ki patni**.\n\n### Jaancho\n\"His wife's sister\" maanne par maa ki do betiyan ho jaatin. \"His daughter\" yahan uske bete ki maa nahi ho sakti. \"His mother-in-law\" aurat ki maa hai, aurat nahi.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "iklauti beti ko photo wali aurat se alag maan liya"
+        },
+        {
+          "option": 2,
+          "mistake": "\"son\" sunkar ek peedhi neeche chala gaya"
+        },
+        {
+          "option": 3,
+          "mistake": "\"iski maa\" par ruk gaya aur woh rishta aurat ko de diya"
+        }
+      ],
+      "revision_card": {
+        "front": "\"Is aurat ki maa ki iklauti beti\": yeh kaun hai?",
+        "back": "Woh aurat khud."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-code-pick-paternal-grandmother",
+  "version": 1,
+  "title": "Which code makes R a grandmother",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "coded-relations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In a code:\n\n- `P * Q` means P is the mother of Q\n- `P - Q` means P is the father of Q\n- `P / Q` means P is the sister of Q\n\nThere are no half-siblings. Which expression shows that R is the paternal grandmother of V?",
+  "options": [
+    "`R * T * V`",
+    "`R * T - V`",
+    "`R - T - V`",
+    "`R / T - V`"
+  ],
+  "correct": 1,
+  "explanation": "### Understand\nWe need two facts at once: R is a woman two levels above V, and the link passes through V's father.\n\n### Plan\nThe first sign must make R a mother. The second sign must make the middle person a father.\n\n### Solve\n1. R must be a parent, not a sibling, and a woman: the first sign is `*`.\n2. The middle person must be V's father: the second sign is `-`.\n3. So the expression is **`R * T - V`**: R is the mother of T, and T is the father of V.\n\n### Check\n`R * T * V` makes T the mother of V, so R is a maternal grandmother. `R - T - V` makes R a man. `R / T - V` makes R the sister of V's father, which is a paternal aunt.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "picked the maternal grandmother, where the middle person is V's mother"
+    },
+    {
+      "option": 2,
+      "mistake": "picked a grandfather, since the first sign makes R a man"
+    },
+    {
+      "option": 3,
+      "mistake": "picked a paternal aunt, where R is in the father's generation"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\ndef chain(expr, ops):\n    t = expr.split()\n    names, signs = t[0::2], t[1::2]\n    step = {\"father\": 1, \"mother\": 1, \"brother\": 0, \"sister\": 0, \"wife\": 0, \"daughter\": -1}\n    gen, known, couples, links = {names[0]: 0}, {}, [], []\n    for a, o, b in zip(names, signs, names[1:]):\n        r = ops[o]\n        gen[b] = gen[a] + step[r]\n        known[a] = \"M\" if r in (\"father\", \"brother\") else \"F\"\n        if r == \"wife\": couples.append((a, b))\n        links.append((a, r, b))\n    for a, r, b in links:\n        if r in (\"brother\", \"sister\"): gen[\"parent%d\" % gen[a]] = gen[a] - 1\n    for s, p in worlds(gen, known, couples):\n        ok = True\n        for a, r, b in links:\n            if r in (\"father\", \"mother\"): ok = ok and a in parents(p, b)\n            elif r in (\"brother\", \"sister\"): ok = ok and sib(p, a, b)\n            elif r == \"daughter\": ok = ok and b in parents(p, a)\n        if ok: yield s, p, couples\nops = {\"*\": \"mother\", \"-\": \"father\", \"/\": \"sister\"}\ngood = []\nfor e in [\"R * T - V\", \"R * T * V\", \"R - T - V\", \"R / T - V\"]:\n    got = {rel(s, p, c, \"R\", \"V\") for s, p, c in chain(e, ops)}\n    if got == {\"paternal grandmother\"}: good.append(e)\nassert good == [\"R * T - V\"], good\nprint(json.dumps({\"answer\": \"`\" + good[0] + \"`\"}))\n",
+  "revision_card": {
+    "front": "How to build a paternal grandmother in a code?",
+    "back": "A mother sign first, then a father sign."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis code se R dadi banti hai",
+      "stem": "Ek code me:\n\n- `P * Q` matlab P, Q ki maa hai\n- `P - Q` matlab P, Q ka pita hai\n- `P / Q` matlab P, Q ki behen hai\n\nKoi half-sibling nahi hai. Kis expression se pata chalta hai ki R, V ki dadi (paternal grandmother) hai?",
+      "options": [
+        "`R * T * V`",
+        "`R * T - V`",
+        "`R - T - V`",
+        "`R / T - V`"
+      ],
+      "explanation": "### Samjho\nDo baatein ek saath chahiye: R ek aurat hai jo V se do level upar hai, aur rishta V ke pita se hokar jaata hai.\n\n### Plan\nPehla sign R ko maa banaye. Doosra sign beech wale ko pita banaye.\n\n### Hal\n1. R ko parent hona hai, bhai-behen nahi, aur aurat: pehla sign `*` hoga.\n2. Beech wala V ka pita ho: doosra sign `-` hoga.\n3. Isliye expression hai **`R * T - V`**: R, T ki maa hai aur T, V ka pita.\n\n### Jaancho\n`R * T * V` me T, V ki maa hai, to R nani hai. `R - T - V` R ko aadmi banata hai. `R / T - V` me R, V ke pita ki behen hai, yaani bua.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "nani chun li, jahan beech wala V ki maa hai"
+        },
+        {
+          "option": 2,
+          "mistake": "dada chun liya, kyunki pehla sign R ko aadmi banata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "bua chun li, jahan R pita ki peedhi me hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Code me dadi kaise banti hai?",
+        "back": "Pehle maa wala sign, phir pita wala sign."
+      }
+    }
+  }
+}
