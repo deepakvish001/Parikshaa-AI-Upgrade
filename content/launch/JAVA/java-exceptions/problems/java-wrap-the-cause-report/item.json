@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-wrap-the-cause-report",
+  "version": 1,
+  "title": "Where did the letter get stuck",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "custom-exceptions",
+      "exception-chaining",
+      "cause"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic wrapping of an exception with its cause.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, one letter each: `k` and then `k` pairs of an office name and its code. Names are small letters. A code is a number from `-99` to `99` or a word of small letters.",
+  "output_format": "For every letter one line: `sent`, or the text that `report` returns.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- each name and each word code has `1` to `8` small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one letter.",
+    "ties": "The first office with a bad code stops the letter; later offices are not looked at."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-level-cause.java"
+      },
+      "expect": "WA",
+      "why": "The report takes the direct cause of the top exception as the real reason."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-rewrap.java"
+      },
+      "expect": "WA",
+      "why": "A DeliveryException from a later office is passed on as it is, so the earlier offices are missing from the path."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-number-errors-only.java"
+      },
+      "expect": "WA",
+      "why": "Only bad numbers are caught as NumberFormatException, and a zero code is reported as one too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 agra 5 pune 0 kota 7\n2 delhi 4 surat 2\n1 patna lost\n",
+          "expected": "agra > pune : ArithmeticException\nsent\npatna : NumberFormatException\n",
+          "explanation": "The first letter fails at pune, which divides by zero, so kota is never reached. The second passes. The third has a word as code."
+        },
+        {
+          "input": "1\n3 kota 1 ooty 2 agra na\n",
+          "expected": "kota > ooty > agra : NumberFormatException\n",
+          "explanation": "All three offices wrap, and the real reason is at the bottom of the chain."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 agra 1\n",
+          "note": "one office, fine"
+        },
+        {
+          "input": "1\n1 agra 0\n",
+          "note": "one office, zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 a 1 b 2 c 3 d 4 e 5 f 6 g 7 h 0\n",
+          "note": "eight offices, the last fails"
+        },
+        {
+          "input": "1\n8 a 99 b -99 c 99 d -99 e 99 f -99 g 99 h -99\n",
+          "note": "largest codes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 a 5 b x c 0 d 1\n",
+          "note": "two bad offices, the first counts"
+        },
+        {
+          "input": "1\n3 a -5 b -1 c 3\n",
+          "note": "negative code is fine"
+        },
+        {
+          "input": "1\n3 pune 1 pune 2 pune zz\n",
+          "note": "same office name twice"
+        },
+        {
+          "input": "1\n3 a 1 b 0 c q\n",
+          "note": "zero after a word"
+        },
+        {
+          "input": "1\n5 a na b 1 c 1 d 1 e 1\n",
+          "note": "the first office fails"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 a 7\n2 b 1 c 2\n3 d 3 e 4 f 5\n",
+          "note": "every letter is sent"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "zero"
+        ],
+        [
+          4,
+          3,
+          "word"
+        ],
+        [
+          5,
+          4,
+          "first"
+        ],
+        [
+          6,
+          4,
+          "deep"
+        ],
+        [
+          7,
+          5,
+          "clean"
+        ],
+        [
+          8,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          6,
+          "same"
+        ],
+        [
+          10,
+          6,
+          "zero"
+        ],
+        [
+          11,
+          7,
+          "word"
+        ],
+        [
+          12,
+          7,
+          "deep"
+        ],
+        [
+          13,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          "first"
+        ],
+        [
+          15,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          "same"
+        ],
+        [
+          17,
+          12,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1999,
+          "mix"
+        ],
+        [
+          23,
+          2000,
+          "zero"
+        ],
+        [
+          24,
+          2000,
+          "word"
+        ],
+        [
+          25,
+          1500,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "deep"
+        ],
+        [
+          32,
+          2000,
+          "long"
+        ],
+        [
+          33,
+          2000,
+          "clean"
+        ],
+        [
+          34,
+          2000,
+          "first"
+        ],
+        [
+          35,
+          1000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An exception can carry another exception inside it. Which constructor of `Exception` takes it?",
+    "Put the whole work of office `i`, including the call for `i + 1`, inside one `try`, and wrap what you catch.",
+    "In `report`, loop with `e = e.getCause()` while `e` is a `DeliveryException`; what remains is the real reason."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total offices)",
+      "space": "O(k)",
+      "summary": "Find the first bad office in a loop and write its path and reason directly."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total offices)",
+      "space": "O(k)",
+      "summary": "Each level catches, wraps with its office name and rethrows; report walks the cause chain."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You wrap an exception in your own. How is the real reason not lost?",
+    "back": "Pass it as the cause to the constructor, and follow getCause() down to read it."
+  },
+  "related": [
+    "java-own-exception-short-balance",
+    "java-suppressed-errors-at-closing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chitthi kahan atki",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines, har ek ek chitthi: `k` aur phir `k` pairs, office ka naam aur uska code. Naam small letters mein hain. Code `-99` se `99` tak ka number ya small letters ka word hai.",
+      "output_format": "Har chitthi ke liye ek line: `sent`, ya wo text jo `report` return karta hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- each name and each word code has `1` to `8` small letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek chitthi hoti hai.",
+        "ties": "Kharab code wala pehla office chitthi rok deta hai; baad ke offices nahi dekhe jaate."
+      },
+      "hints": [
+        "Ek exception apne andar doosri exception rakh sakti hai. `Exception` ka kaunsa constructor use leta hai?",
+        "Office `i` ka poora kaam, `i + 1` wali call samet, ek `try` mein rakho aur jo pakdo use wrap karo.",
+        "`report` mein jab tak `e` ek `DeliveryException` hai, `e = e.getCause()` karte raho; jo bache wahi asli wajah hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop mein pehla kharab office dhoondo aur uska raasta aur wajah seedhe likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har level catch karta hai, apne office ke naam se wrap karke dobara throw karta hai; report cause chain par chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli chitthi pune par fail hoti hai jo zero se divide karta hai, isliye kota tak pahunchti hi nahi. Doosri nikal jaati hai. Teesri ka code ek word hai."
+            },
+            {
+              "explanation": "Teeno offices wrap karte hain, aur asli wajah chain ke sabse neeche hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Exception ko apni exception mein wrap karte ho. Asli wajah kaise na khoye?",
+        "back": "Use constructor mein cause ke roop mein do, aur getCause() se neeche utar kar padho."
+      }
+    }
+  }
+}

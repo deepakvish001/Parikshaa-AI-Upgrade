@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-retry-pipeline-with-cleanup",
+  "version": 1,
+  "title": "Retakes on the film set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "try-with-resources",
+      "suppressed-exceptions",
+      "retry",
+      "custom-exceptions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of retrying a step and undoing finished steps when one gives up.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of scenes. Each scene is one line: `s`, `limit` and then `s` scripts.",
+  "output_format": "For every scene two lines. First the log, without the space at the end. Then either `DONE takes=t`, or `FAILED step=i tries=a reason=r extra=m`, where `r` is the message of the cause and `m` is the number of exceptions suppressed in it.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ s ≤ 10`\n- `1 ≤ limit ≤ 5`\n- each script has `1` to `6` letters from `o g j b x`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one scene and one take."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-retries-broken.java"
+      },
+      "expect": "WA",
+      "why": "A broken camera is retried like a temporary error."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-undo-oldest-first.java"
+      },
+      "expect": "WA",
+      "why": "The finished steps are undone in the order they were done."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-close-replaces-work-error.java"
+      },
+      "expect": "WA",
+      "why": "The camera is closed by hand in finally, so a jam hides the glitch and nothing is suppressed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-take-too-many.java"
+      },
+      "expect": "WA",
+      "why": "The limit is counted as retries after the first take."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 o go\n3 2 o o x\n",
+          "expected": "o1 c1 o2 c2 o2 c2\nDONE takes=3\no1 c1 o2 c2 o3 c3 u2 u1\nFAILED step=3 tries=1 reason=broken extra=0\n",
+          "explanation": "In the first scene step 2 glitches once and passes on take 2. In the second the camera breaks in step 3, so steps 2 and 1 are undone."
+        },
+        {
+          "input": "2\n2 2 o bb\n1 3 jb\n",
+          "expected": "o1 c1 o2 c2 o2 c2 u1\nFAILED step=2 tries=2 reason=glitch extra=1\no1 c1 o1 c1 o1 c1\nDONE takes=3\n",
+          "explanation": "A `b` take throws a glitch with a jam suppressed inside it. In the second scene a jam and then a `b` are followed by a clean take 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 o\n",
+          "note": "one clean take"
+        },
+        {
+          "input": "1\n1 1 x\n",
+          "note": "one broken take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5 gggg\n",
+          "note": "five takes used, the fifth passes"
+        },
+        {
+          "input": "1\n10 5 o o o o o o o o o o\n",
+          "note": "ten steps, all clean"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 g\n1 1 j\n1 1 b\n",
+          "note": "limit one, each temporary letter"
+        },
+        {
+          "input": "2\n1 5 gjx\n2 5 o bx\n",
+          "note": "broken after temporary takes"
+        },
+        {
+          "input": "2\n1 2 gggggg\n2 3 o jjjjjo\n",
+          "note": "the script is longer than the limit"
+        },
+        {
+          "input": "1\n10 2 o o o o o o o o o x\n",
+          "note": "failure at the last step undoes nine"
+        },
+        {
+          "input": "2\n3 3 x o o\n3 2 gg o o\n",
+          "note": "failure at the first step undoes nothing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 x\n1 1 x\n1 1 x\n",
+          "note": "every scene fails the same way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          "one"
+        ],
+        [
+          8,
+          5,
+          "one"
+        ],
+        [
+          9,
+          3,
+          "both"
+        ],
+        [
+          10,
+          4,
+          "both"
+        ],
+        [
+          11,
+          3,
+          "jam"
+        ],
+        [
+          12,
+          4,
+          "jam"
+        ],
+        [
+          13,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          "temp"
+        ],
+        [
+          15,
+          6,
+          "temp"
+        ],
+        [
+          16,
+          4,
+          "clean"
+        ],
+        [
+          17,
+          4,
+          "late"
+        ],
+        [
+          18,
+          2,
+          "long"
+        ],
+        [
+          19,
+          8,
+          "mix"
+        ],
+        [
+          20,
+          8,
+          "temp"
+        ],
+        [
+          21,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          "mix"
+        ],
+        [
+          23,
+          7,
+          "jam"
+        ],
+        [
+          24,
+          7,
+          "both"
+        ],
+        [
+          25,
+          9,
+          "mix"
+        ],
+        [
+          26,
+          9,
+          "temp"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200,
+          "mix"
+        ],
+        [
+          42,
+          200,
+          "temp"
+        ],
+        [
+          43,
+          200,
+          "clean"
+        ],
+        [
+          44,
+          150,
+          "long"
+        ],
+        [
+          45,
+          200,
+          "jam"
+        ],
+        [
+          46,
+          200,
+          "both"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          200,
+          "max"
+        ],
+        [
+          52,
+          200,
+          "late"
+        ],
+        [
+          53,
+          200,
+          "both"
+        ],
+        [
+          54,
+          200,
+          "one"
+        ],
+        [
+          55,
+          200,
+          "jam"
+        ],
+        [
+          56,
+          200,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two loops: one over the steps, one over the takes of a step.",
+    "try-with-resources closes before your `catch` runs; a closing error joins a work error as suppressed.",
+    "Catch `Glitch | Jam` inside the take loop and keep it as `last`. Catch `Broken` and give up at once. Remember how many steps finished, and undo them backwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s * limit)",
+      "space": "O(s)",
+      "summary": "Close each camera by hand in every branch and attach the closing error yourself; many branches, easy to miss one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * s * limit)",
+      "space": "O(s)",
+      "summary": "try-with-resources closes every take, a multi-catch retries the temporary errors, and a backward loop undoes the finished steps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When both the body and close() of try-with-resources throw, what reaches catch?",
+    "back": "The body's exception, with the closing one suppressed inside it; the resource is already closed when catch runs."
+  },
+  "related": [
+    "java-suppressed-errors-at-closing",
+    "java-wrap-the-cause-report",
+    "java-all-or-nothing-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film set par retakes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`, scenes ki ginti. Har scene ek line hai: `s`, `limit` aur phir `s` scripts.",
+      "output_format": "Har scene ke liye do lines. Pehle log, aakhri space ke bina. Phir ya to `DONE takes=t`, ya `FAILED step=i tries=a reason=r extra=m`, jahan `r` cause ka message hai aur `m` uske andar suppressed exceptions ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ s ≤ 10`\n- `1 ≤ limit ≤ 5`\n- har script mein `o g j b x` ke `1` se `6` letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek scene aur ek take hamesha hoti hai."
+      },
+      "hints": [
+        "Do loops: ek steps par, ek step ki takes par.",
+        "try-with-resources tumhare `catch` se pehle band karta hai; band karne ki error kaam ki error ke saath suppressed ban kar judti hai.",
+        "Take loop ke andar `Glitch | Jam` catch karo aur `last` mein rakho. `Broken` par turant haar maano. Kitne steps poore hue yaad rakho aur ulte order mein undo karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har branch mein camera haath se band karo aur band karne ki error khud jodo; branches bahut hain, ek chhootna aasaan hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "try-with-resources har take band karta hai, multi-catch temporary errors par retry karta hai, aur ulta loop poore steps undo karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle scene mein step 2 ek baar glitch hota hai aur take 2 par pass hota hai. Doosre mein step 3 mein camera tootta hai, isliye step 2 aur 1 undo hote hain."
+            },
+            {
+              "explanation": "`b` take glitch throw karti hai jiske andar jam suppressed hai. Doosre scene mein jam aur phir `b` ke baad take 3 saaf hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "try-with-resources mein body aur close() dono throw karein to catch ko kya milta hai?",
+        "back": "Body ki exception, jiske andar close wali suppressed hai; catch chalne tak resource band ho chuka hota hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,448 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-bad-entries-skip-not-stop",
+  "version": 1,
+  "title": "Mess fee slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "strings"
+    ],
+    "patterns": [
+      "input-validation",
+      "try-catch",
+      "all-or-nothing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of validating records and skipping bad ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `R`. Then `n` slips follow, one on each line, without spaces.",
+  "output_format": "First the messages of the bad slips, in order. Then `accepted A` (the number of good slips), then `total T`, then `rooms` followed by the `R` sums of the rooms.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ R ≤ 100`\n- every slip has 1 to 60 printable characters and no spaces",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every slip is bad, print `accepted 0`, `total 0` and a zero for every room."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-adds-as-it-reads.java"
+      },
+      "expect": "WA",
+      "why": "Each good item is added at once, so a slip that fails later has already changed the rooms."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-drops-empty-items.java"
+      },
+      "expect": "WA",
+      "why": "Splitting without a limit drops the empty items at the end, so a trailing comma goes unnoticed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-bad.java"
+      },
+      "expect": "WA",
+      "why": "The try surrounds the whole loop, so the first bad slip ends the work."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n1:500,2:300\n3:100,4:50\n3:250\n",
+          "expected": "line 2: room\naccepted 2\ntotal 1050\nrooms 500 300 250\n",
+          "explanation": "Slip 2 names room 4, which does not exist, so its 100 for room 3 is not added either."
+        },
+        {
+          "input": "4 2\n1:abc\n1:100,\n2\n2:5000\n",
+          "expected": "line 1: amount\nline 2: format\nline 3: format\naccepted 1\ntotal 5000\nrooms 0 5000\n",
+          "explanation": "`abc` is not an amount, the trailing comma leaves an empty item, and `2` has no colon. Only the last slip is good."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1:1\n",
+          "note": "smallest good slip"
+        },
+        {
+          "input": "1 1\n,\n",
+          "note": "only a comma"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100\n100:5000\n101:5000\n100:5001\n",
+          "note": "limits of room and amount"
+        },
+        {
+          "input": "4 5\n0:10\n-1:10\n1:0\n1:-5000\n",
+          "note": "zero and negative"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n9:9999\nx:y\n",
+          "note": "both wrong gives the room"
+        },
+        {
+          "input": "4 4\n1:2:3\n1::2\n:\n12\n",
+          "note": "colons in the wrong number"
+        },
+        {
+          "input": "3 2\n,1:5\n1:5,,2:5\n1:5,2:5,,\n",
+          "note": "empty items at the front, middle and end"
+        },
+        {
+          "input": "3 9\n+3:+40\n007:0010\n3:4.0\n",
+          "note": "signs and leading zeros"
+        },
+        {
+          "input": "2 5\n1:10,9:10,1:0\n1:10,1:0,9:10\n",
+          "note": "the first bad item decides"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\na\nb:1\n1:b\n",
+          "note": "every slip bad"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          "dirty"
+        ],
+        [
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          2,
+          "clean"
+        ],
+        [
+          5,
+          5,
+          4,
+          "tail"
+        ],
+        [
+          6,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          1,
+          "dirty"
+        ],
+        [
+          8,
+          8,
+          5,
+          "tail"
+        ],
+        [
+          9,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          3,
+          "dirty"
+        ],
+        [
+          11,
+          7,
+          4,
+          "tail"
+        ],
+        [
+          12,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          9,
+          3,
+          "clean"
+        ],
+        [
+          14,
+          10,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          10,
+          "dirty"
+        ],
+        [
+          23,
+          2000,
+          100,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          100,
+          "tail"
+        ],
+        [
+          32,
+          2000,
+          1,
+          "clean"
+        ],
+        [
+          33,
+          1500,
+          3,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where must the `try` sit so that one bad slip does not end the loop over the slips?",
+    "Check all items of a slip first, and change `paid` only when none of them failed. `split(\",\", -1)` keeps empty items.",
+    "Let a helper throw `IllegalArgumentException` with the reason as its message, and catch it inside the loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(n)",
+      "summary": "Test every item with a yes or no function, remember the first failing reason, and add only after a second pass."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(n)",
+      "summary": "Parse a whole slip into a list inside `try`, then add; the catch records the reason and the loop goes on."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you skip a bad record without stopping, and without keeping half of it?",
+    "back": "Put `try` inside the loop over records, validate the whole record first, and change the data only after nothing failed."
+  },
+  "related": [
+    "java-first-caught-error-marks",
+    "java-catch-blocks-narrow-to-wide",
+    "java-all-or-nothing-booking"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess fees ki parchiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `R` hain. Phir `n` slips hain, har line par ek, bina space ke.",
+      "output_format": "Pehle kharab slips ke messages, order mein. Phir `accepted A` (sahi slips ki ginti), phir `total T`, phir `rooms` aur uske baad `R` rooms ke sums.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ R ≤ 100`\n- every slip has 1 to 60 printable characters and no spaces",
+      "statement_rules": {
+        "output_when_empty": "Jab har slip kharab ho, to `accepted 0`, `total 0` aur har room ke liye zero print karo."
+      },
+      "hints": [
+        "`try` kahan rakhein ki ek kharab slip poora loop na rok de?",
+        "Pehle slip ke saare items check karo, aur `paid` tabhi badlo jab koi fail na ho. `split(\",\", -1)` khaali items bhi rakhta hai.",
+        "Ek helper ko reason ke message ke saath `IllegalArgumentException` throw karne do, aur use loop ke andar catch karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har item ko haan ya na wale function se jaancho, pehla fail reason yaad rakho, aur doosre pass mein hi jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`try` ke andar poori slip ko list mein parse karo, phir jodo; catch reason likhta hai aur loop chalta rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slip 2 mein room 4 hai jo hai hi nahi, isliye room 3 ke 100 bhi nahi judte."
+            },
+            {
+              "explanation": "`abc` amount nahi hai, aakhri comma ek khaali item chhodta hai, aur `2` mein colon nahi. Sirf aakhri slip sahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kharab record ko bina ruke aur bina aadha rakhe kaise skip karte hain?",
+        "back": "`try` ko records wale loop ke andar rakho, pehle poora record validate karo, aur data tabhi badlo jab kuch fail na ho."
+      }
+    }
+  }
+}
