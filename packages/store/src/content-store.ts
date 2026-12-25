@@ -1,4 +1,5 @@
 import { codeLimitsProblems, type CodeLimits, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { LearnStageTestsStore } from "./learn-stage-tests-store.js";
 import { z } from "zod";
 import { moveTimeout, storedFloor } from "./inline-tests.js";
 import { problemTextOverlay, type PracticeScope, type ProblemTextOverlay } from "./practice-store.js";
@@ -544,10 +545,13 @@ const TAKEABLE = `((status = 'pending' AND (not_before IS NULL OR not_before <= 
 export class ContentStore {
   readonly #sql: SqlExecutor;
   readonly #newId: () => string;
+  /** The timed tests a manifest declares (migration 0116), on the same database: publishing writes them. */
+  readonly stageTests: LearnStageTestsStore;
 
   constructor(sql: SqlExecutor, options: { readonly newId?: () => string } = {}) {
     this.#sql = sql;
     this.#newId = options.newId ?? (() => crypto.randomUUID());
+    this.stageTests = new LearnStageTestsStore(sql, options);
   }
 
   // --- uploads --------------------------------------------------------------------------------

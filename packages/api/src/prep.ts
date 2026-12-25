@@ -43,7 +43,7 @@ import { publishedTracks, type PublishedTracks, type StampedCache } from "./publ
 import { editorialPrograms } from "./editorial-code.js";
 import { progressOf } from "./learn-catalog.js";
 import type { LearnerStep } from "./learn-lane-base.js";
-import { EDITORIAL_AFTER_FAILURES, PracticeError, istDay, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
+import { EDITORIAL_AFTER_FAILURES, PracticeError, istDay, refuseReserved, slugOf, streaks, type People, type ReadingOptions } from "./practice.js";
 import { addDays, countStudyDays, daysBetween, generatePlan, reschedule, review, studyDays, type PlanItem } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
 
@@ -1569,6 +1569,7 @@ export class PrepService {
     const scope = practiceStaff(orgId);
     const named = input.modules.flatMap((m) => m.items.flatMap((i) => (i.problemId === undefined ? [] : [i.problemId])));
     const [problems, lessons] = await Promise.all([this.#practice.problemBriefsByIds(scope, named), this.#store.lessonBriefs(scope)]);
+    refuseReserved(problems);
     const problemIds = new Set(problems.map((p) => p.id));
     const lessonIds = new Set(lessons.map((l) => l.id));
     const modules = input.modules.map((m) => {
@@ -1678,6 +1679,7 @@ export class PrepService {
     for (const id of ids) {
       const p = byId.get(id);
       if (p === undefined) throw new PracticeError("not_found", "No such problem");
+      refuseReserved([p]);
       if (p.kind !== "mcq" && p.kind !== "numeric") throw new PracticeError("invalid", `${p.title} cannot be checked at once: a quiz asks multiple choice and number questions`);
     }
     await this.#store.setLessonQuiz(orgId, lessonId, ids);

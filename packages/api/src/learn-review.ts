@@ -17,7 +17,7 @@ export const REVIEW_SCREENS = [
 ] as const satisfies readonly LearnScreenId[];
 export const REVIEW_FEATURES = [
   "streakPanel", "rewards", "whatsNew", "leaderboard", "discussion", "planWizard", "taskBar", "publicProfile", "smartLists", "reportProblem", "outageCard", "loginHistory",
-  "contestRating", "contestVirtual", "contestOneList", "contestShell", "moduleQuizzes", "courseOrder", "planPage", "landing",
+  "contestRating", "contestVirtual", "contestOneList", "contestShell", "moduleQuizzes", "courseOrder", "planPage", "stageTests", "landing",
 ] as const satisfies readonly LearnFeatureId[];
 
 /** What stays as it is, and why: learn-review.test.ts fails for a feature that is in neither list. */

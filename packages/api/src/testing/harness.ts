@@ -671,7 +671,7 @@ export async function wire(
         prep: new PrepStore(sql),
         plus: prepPlus,
         lessonOpen: async (site, learner, slug) => !(await prepService.lesson(site, slug, learner)).locked,
-        runningPaper: (site, learner) => learnLanes.aptitude.runningPaper(site, learner),
+        runningPaper: (site, learner) => learnLanes.runningPaper(site, learner),
         ...(options.now === undefined ? {} : { now: options.now }),
         soon: options.tutorSoon ?? false,
       }),

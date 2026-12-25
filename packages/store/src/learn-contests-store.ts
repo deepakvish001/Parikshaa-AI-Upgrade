@@ -342,7 +342,7 @@ export class LearnContestsStore {
   async release(orgId: OrgId, kind: ContestKind, contestId: string, ids: readonly string[], by: string, at: Date): Promise<number> {
     return this.#staff(orgId, async (tx) => {
       const before = await tx.query(`SELECT 1 FROM learn_contest_after WHERE org_id = $1 AND kind = $2 AND contest_id = $3 AND released_at IS NOT NULL`, [orgId, kind, contestId]);
-      const shown = await tx.query(`UPDATE practice_problems SET published = true, updated_at = $3 WHERE org_id = $1 AND id = ANY($2::text[]) AND NOT published RETURNING id`, [orgId, [...ids], at]);
+      const shown = await tx.query(`UPDATE practice_problems SET published = true, updated_at = $3 WHERE org_id = $1 AND id = ANY($2::text[]) AND NOT published AND NOT reserved RETURNING id`, [orgId, [...ids], at]);
       await tx.query(
         `INSERT INTO learn_contest_after (org_id, kind, contest_id, released_at, released_by) VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (org_id, kind, contest_id) DO UPDATE SET released_at = coalesce(learn_contest_after.released_at, excluded.released_at),

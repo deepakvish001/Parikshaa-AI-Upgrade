@@ -43,8 +43,8 @@ describe("Learn's settings (0097)", () => {
 
   it("keeps every feature but those of FEATURES_ON off until staff turn it on: one it does not name is as it starts, one Learn no longer has is dropped", () => {
     expect(Object.keys(DEFAULT_LEARN_CONFIG.features)).toEqual([...LEARN_FEATURE_IDS]);
-    expect(LEARN_FEATURE_IDS.filter((id) => DEFAULT_LEARN_CONFIG.features[id])).toEqual(["courseOrder", "planPage"]);
-    expect([...FEATURES_ON]).toEqual(["courseOrder", "planPage"]);
+    expect(LEARN_FEATURE_IDS.filter((id) => DEFAULT_LEARN_CONFIG.features[id])).toEqual(["courseOrder", "planPage", "stageTests"]);
+    expect([...FEATURES_ON]).toEqual(["courseOrder", "planPage", "stageTests"]);
     expect(normalizeLearnConfig({ features: { courseOrder: false } }).features).toMatchObject({ courseOrder: false, planPage: true });
     const read = normalizeLearnConfig({ features: { discussion: true, gone: true } });
     expect(read.features).toEqual({ ...DEFAULT_LEARN_CONFIG.features, discussion: true });

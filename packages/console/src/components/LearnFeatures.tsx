@@ -55,6 +55,8 @@ const FEATURES: Readonly<Record<LearnFeatureId, FeatureWords>> = {
   // ---- The plan page and Practice in the course's order ----
   courseOrder: { name: "Practice in course order", what: "Practice lists the main course's problems from 1 to the last, under their stages and modules, with the rest in a second list. Off, one list as before." },
   planPage: { name: "Plan page", what: "The first page of the planner: learners write what they are preparing for and check what was understood. Off, the planner opens on its older page. It needs Plan wizard on." },
+  // ---- The timed tests at the end of a stage ----
+  stageTests: { name: "Stage tests", what: "A timed test at the end of each stage of the main course, on problems kept out of Practice: a first try, then a retake with other problems. Off, no page shows them and an attempt under way stops." },
   // ---- Lane H ----
   landing: { name: "Landing page", what: "The page written in the console opens at the site's address in place of the present one.", first: "Changes the first page everyone sees." },
   termsPage: { name: "Terms page", what: "The published Terms open to anyone, with a link at the foot of the outside pages and Learn's own.", first: "Have a lawyer read them before you publish." },
@@ -71,7 +73,7 @@ export const LearnFeatures = memo(function LearnFeatures({ features, onSet }: { 
         <strong>Features</strong>
         <span className="pill">{LEARN_FEATURE_IDS.filter((id) => features[id]).length} on</span>
       </div>
-      <p className="notice">Parts of Learn that sit inside its screens. A new part starts off, and learners see nothing of it until you turn it on. Practice in course order and Plan page start on.</p>
+      <p className="notice">Parts of Learn that sit inside its screens. A new part starts off, and learners see nothing of it until you turn it on. Practice in course order, Plan page and Stage tests start on.</p>
       {LEARN_FEATURE_IDS.map((id) => {
         const { name, what, first } = FEATURES[id];
         return (

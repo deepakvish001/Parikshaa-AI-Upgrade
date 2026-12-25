@@ -70,6 +70,7 @@ export * from "./learner-reset-store.js";
 export * from "./learn-export-store.js";
 export * from "./learn-help-store.js";
 export * from "./learn-contests-store.js";
+export * from "./learn-stage-tests-store.js";
 export * from "./learn-aptitude-store.js";
 export * from "./learn-ide-store.js";
 export * from "./learn-public-store.js";
