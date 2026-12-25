@@ -6,6 +6,8 @@
 #   rand:  random digits (almost always NO).
 #   zero:  chains that use the number 0 (0 first, 0 second, or all zeros).
 #   two:   two numbers written side by side (only 2 numbers: the answer is NO unless a longer chain exists).
+#   tie:   strings with at least two different correct cuts (the shortest first number must win);
+#          lo and hi should be small (at most 12), such strings are rare.
 import random
 import sys
 
@@ -35,6 +37,29 @@ def solve(s):
     return False
 
 
+def cuts(s):
+    """How many correct cuts s has."""
+    n, found = len(s), 0
+    for l1 in range(1, n):
+        if l1 > 1 and s[0] == "0":
+            break
+        for l2 in range(1, n - l1):
+            if max(l1, l2) > n - l1 - l2 or (l2 > 1 and s[l1] == "0"):
+                break
+            a, b, pos = int(s[:l1]), int(s[l1:l1 + l2]), l1 + l2
+            while pos < n:
+                c = str(a + b)
+                if not s.startswith(c, pos):
+                    break
+                pos += len(c)
+                a, b = b, a + b
+            found += pos == n
+    return found
+
+
+TIES = []
+
+
 def number(digits):
     if digits == 1:
         return rng.randint(0, 9)
@@ -51,6 +76,19 @@ def chain(a, b, limit):
 
 def make():
     target = rng.randint(lo, hi)
+    if mode == "tie":
+        if not TIES:
+            # every chain that starts with two numbers below 120, kept if another cut fits too
+            for a in range(120):
+                for b in range(120):
+                    s = str(a) + str(b)
+                    x, y = a, b
+                    while len(s) < hi:
+                        x, y = y, x + y
+                        s += str(y)
+                        if lo <= len(s) <= hi and cuts(s) >= 2:
+                            TIES.append(s)
+        return rng.choice(TIES)
     for _ in range(1000):
         if mode == "big":
             d1 = rng.randint(1, 19)

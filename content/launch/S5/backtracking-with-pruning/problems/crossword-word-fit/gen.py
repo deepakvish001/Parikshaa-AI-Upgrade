@@ -1,7 +1,8 @@
 # Args: seed rows cols k [mode] [alpha]. Prints one puzzle: the empty grid and k words.
 # Modes: vocab (default): words from a list of everyday words, placed so that they cross;
 #        letters: made-up words over the first `alpha` letters of A..Z (few letters, many clashes);
-#        samelen: like letters, but every word has the same length `alpha` (many words fit every slot).
+#        samelen: like letters, but every word has the same length `alpha` (many words fit every slot);
+#        short: made-up words of 2 or 3 letters (slots of exactly 2 cells must be found).
 # A grid is built by placing words one by one. A new word must cross a letter already placed
 # (except the first) and must not touch any other word side by side, so the slots of the
 # grid are exactly the placed words. The puzzle is kept only if it has exactly one way to fill it;
@@ -130,7 +131,10 @@ def build():
             length = len(word)
         else:
             word = None
-            length = alpha if mode == "samelen" else rng.randint(2, max(2, min(6, max(R, C))))
+            if mode == "short":
+                length = rng.randint(2, 3)
+            else:
+                length = alpha if mode == "samelen" else rng.randint(2, max(2, min(6, max(R, C))))
             if mode == "samelen":
                 length = alpha
         if length > (C if dc else R):
