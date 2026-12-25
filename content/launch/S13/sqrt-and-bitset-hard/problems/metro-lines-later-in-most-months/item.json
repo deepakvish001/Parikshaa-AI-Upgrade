@@ -1,0 +1,888 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "metro-lines-later-in-most-months",
+  "version": 1,
+  "title": "Lines that were later in enough months",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2330,
+  "tags": {
+    "topics": [
+      "arrays",
+      "bit-manipulation",
+      "sorting"
+    ],
+    "patterns": [
+      "bitset",
+      "bit-sliced-counter",
+      "blocked-prefix-masks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of metro lines compared month by month, with our own numbers and tests; prefix bitsets over sorted values are a classic idea, here joined with counters kept in bit slices.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `t`. Each of the next `n` lines has `m` integers: the delays of one metro line in months `1` to `m`.",
+  "output_format": "Print `n` integers, one a line: how many lines each line beats.",
+  "constraints": "- `1 ≤ n ≤ 28000`\n- `1 ≤ t ≤ m ≤ 7`\n- `n · m ≤ 140000`\n- `0 ≤ delay ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 28000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 7,
+      "note": "at most m"
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one line there is nobody to beat, so print 0.",
+    "ties": "Equal delays in a month count for neither of the two lines."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-short-shift.cpp"
+      },
+      "expect": "WA",
+      "why": "Shifts a plain int 1, so bits from 31 on in each word are wrong once there are more than 31 lines."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-ties-by-order.java"
+      },
+      "expect": "WA",
+      "why": "Gives every line its own place in the sorted order, so among equal delays one line seems to be later than the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-bit-counter.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only two counter bits, which cannot tell five or more months from one or two."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-by-month.py"
+      },
+      "expect": "TLE",
+      "why": "Compares each pair of lines month by month, billions of steps for the largest input."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 2\n5 20 11\n9 30 7\n14 10 40\n",
+          "expected": "2\n1\n0\n",
+          "explanation": "Line 1 has smaller delays than line 2 in months 1 and 2, and than line 3 in months 1 and 3. Line 2 has smaller delays than line 3 in months 1 and 3. No other pair reaches two months."
+        },
+        {
+          "input": "4 2 1\n3 8\n6 2\n4 5\n1 9\n",
+          "expected": "3\n3\n3\n3\n",
+          "explanation": "One better month is enough. Every pair of lines has one month in which the first is better and one in which the second is, so each line beats the three others."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n7\n",
+          "note": "one line"
+        },
+        {
+          "input": "2 1 1\n3\n4\n",
+          "note": "two lines, one month"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 1\n5\n5\n5\n",
+          "note": "equal delays beat nobody"
+        },
+        {
+          "input": "3 7 7\n1 1 1 1 1 1 1\n2 2 2 2 2 2 2\n2 2 2 2 2 2 1\n",
+          "note": "all seven months are needed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7 4\n1 1 1 1 9 9 9\n2 2 2 2 8 8 8\n3 3 3 1 7 7 7\n",
+          "note": "exactly four of seven months"
+        },
+        {
+          "input": "3 6 5\n1 1 1 1 1 9\n2 2 2 2 2 8\n2 2 2 2 1 9\n",
+          "note": "exactly five of six months"
+        },
+        {
+          "input": "4 3 2\n4 4 4\n4 5 5\n4 4 5\n3 4 5\n",
+          "note": "a tie takes away the month that was needed"
+        },
+        {
+          "input": "3 2 2\n0 50000\n50000 0\n0 0\n",
+          "note": "largest and smallest delays"
+        },
+        {
+          "input": "4 6 3\n1 2 3 6 5 4\n6 5 4 1 2 3\n3 3 3 3 3 3\n1 1 1 6 6 6\n",
+          "note": "six months, three needed, some lines beat each other"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3 3\n1 1 1\n2 2 2\n3 3 3\n4 4 4\n5 5 5\n6 6 6\n",
+          "note": "a chain: each line beats all after it"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          1,
+          "random",
+          3
+        ],
+        [
+          2,
+          5,
+          2,
+          2,
+          "random",
+          3
+        ],
+        [
+          3,
+          5,
+          3,
+          2,
+          "random",
+          4
+        ],
+        [
+          4,
+          6,
+          3,
+          3,
+          "random",
+          2
+        ],
+        [
+          5,
+          6,
+          4,
+          2,
+          "random",
+          3
+        ],
+        [
+          6,
+          7,
+          4,
+          3,
+          "random",
+          5
+        ],
+        [
+          7,
+          8,
+          4,
+          4,
+          "random",
+          3
+        ],
+        [
+          8,
+          8,
+          5,
+          3,
+          "random",
+          4
+        ],
+        [
+          9,
+          9,
+          5,
+          5,
+          "random",
+          2
+        ],
+        [
+          10,
+          10,
+          6,
+          4,
+          "random",
+          3
+        ],
+        [
+          11,
+          10,
+          6,
+          6,
+          "random",
+          1
+        ],
+        [
+          12,
+          12,
+          7,
+          1,
+          "random",
+          5
+        ],
+        [
+          13,
+          12,
+          7,
+          5,
+          "random",
+          3
+        ],
+        [
+          14,
+          13,
+          7,
+          6,
+          "random",
+          2
+        ],
+        [
+          15,
+          14,
+          7,
+          7,
+          "random",
+          1
+        ],
+        [
+          16,
+          15,
+          5,
+          4,
+          "order",
+          9
+        ],
+        [
+          17,
+          16,
+          7,
+          5,
+          "order",
+          20
+        ],
+        [
+          18,
+          18,
+          6,
+          5,
+          "same",
+          4
+        ],
+        [
+          19,
+          20,
+          7,
+          6,
+          "same",
+          3
+        ],
+        [
+          20,
+          24,
+          3,
+          2,
+          "order",
+          50
+        ],
+        [
+          21,
+          31,
+          4,
+          2,
+          "random",
+          40
+        ],
+        [
+          22,
+          32,
+          5,
+          3,
+          "random",
+          30
+        ],
+        [
+          23,
+          33,
+          7,
+          5,
+          "random",
+          9
+        ],
+        [
+          24,
+          40,
+          6,
+          4,
+          "random",
+          50000
+        ],
+        [
+          25,
+          50,
+          7,
+          5,
+          "order",
+          100
+        ],
+        [
+          26,
+          63,
+          3,
+          1,
+          "random",
+          10
+        ],
+        [
+          27,
+          64,
+          7,
+          4,
+          "random",
+          30
+        ],
+        [
+          28,
+          65,
+          7,
+          5,
+          "random",
+          50000
+        ],
+        [
+          29,
+          70,
+          2,
+          2,
+          "random",
+          20
+        ],
+        [
+          30,
+          80,
+          5,
+          3,
+          "same",
+          9
+        ],
+        [
+          31,
+          90,
+          7,
+          6,
+          "order",
+          50000
+        ],
+        [
+          32,
+          100,
+          1,
+          1,
+          "random",
+          15
+        ],
+        [
+          33,
+          120,
+          6,
+          5,
+          "random",
+          4
+        ],
+        [
+          34,
+          129,
+          4,
+          4,
+          "random",
+          3
+        ],
+        [
+          35,
+          130,
+          7,
+          7,
+          "random",
+          2
+        ],
+        [
+          36,
+          150,
+          7,
+          5,
+          "steps",
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          28000,
+          5,
+          3,
+          "random",
+          50000
+        ],
+        [
+          42,
+          20000,
+          7,
+          5,
+          "random",
+          50000
+        ],
+        [
+          43,
+          20000,
+          7,
+          4,
+          "random",
+          100
+        ],
+        [
+          44,
+          23333,
+          6,
+          5,
+          "order",
+          50000
+        ],
+        [
+          45,
+          28000,
+          1,
+          1,
+          "random",
+          50000
+        ],
+        [
+          46,
+          4097,
+          7,
+          6,
+          "random",
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          7,
+          7,
+          "steps",
+          50000
+        ],
+        [
+          52,
+          20000,
+          7,
+          5,
+          "order",
+          50000
+        ],
+        [
+          53,
+          28000,
+          5,
+          5,
+          "same",
+          50000
+        ],
+        [
+          54,
+          20000,
+          7,
+          6,
+          "random",
+          1
+        ],
+        [
+          55,
+          28000,
+          5,
+          1,
+          "steps",
+          50000
+        ],
+        [
+          56,
+          1025,
+          7,
+          5,
+          "random",
+          50000
+        ],
+        [
+          57,
+          1024,
+          7,
+          5,
+          "order",
+          50000
+        ],
+        [
+          58,
+          27999,
+          5,
+          4,
+          "random",
+          7
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one line x and one month, write down all lines that were later than x as a row of n bits. How do the rows of two different x in the same month differ?",
+    "Rows for sorted delays only grow or shrink. Storing all of them needs too much memory, so work with a few thousand columns of the row at a time.",
+    "Now each x has m rows, and for each column we need \"at least t ones\". Add the rows as binary counters: one long number for the ones, one for the twos, one for the fours. Start the counter at 8 - t, and an overflow says yes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · m)",
+      "space": "O(n · m)",
+      "summary": "Compare every pair of lines month by month and count the months in which the first one had the smaller delay."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m · n / 64 + n · m · log n)",
+      "space": "O(n · m)",
+      "summary": "Take the lines in chunks. For each month, sweep the delays from large to small and give each line its bit mask of later lines in the chunk. Add the m masks with bit-sliced counters that start at 8 - t, and count the overflows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "metro-lines-later-in-most-mont-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three lines and three months, and two months are needed. Line 1 is earlier than line 2 in months 1 and 2, and earlier than line 3 in months 1 and 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "mask",
+          "ones",
+          "twos",
+          "fours",
+          "yes",
+          "delay",
+          "beaten"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Line {x + 1} takes the next month. The bits of {mask} mark the lines that were later in it; they go into the counters.",
+            "focus": {
+              "layer": "beaten",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: line 1 beats two lines, line 2 beats one, line 3 beats none."
+        },
+        "view": [
+          {
+            "id": "beaten",
+            "layer": "array",
+            "label": "lines beaten so far by each line",
+            "value": "beaten"
+          },
+          {
+            "id": "delay",
+            "layer": "grid",
+            "label": "delays: one row for each line",
+            "value": "delay"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "mask",
+              "ones",
+              "twos",
+              "fours",
+              "yes"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For each x you have m bit rows of length n, and you need the columns with at least t ones. How do you count without looking at single bits?",
+    "back": "Keep counters in slices: ones, twos, fours, each a full bit row. Add a row with carry = ones & row; ones ^= row; and so on up. Start the counter at 8 - t: a carry out of fours means at least t. It costs a few word operations a row."
+  },
+  "related": [
+    "blue-poles-road-rules-paint-order",
+    "toll-gate-fair-cap-per-type",
+    "rooms-busier-than-their-neighbours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo lines kaafi mahino me zyada late rahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `t` hain. Agli `n` lines me se har ek me `m` integers hain: ek metro line ki deri mahine `1` se `m` tak.",
+      "output_format": "`n` integers print karo, har line me ek: har metro line kitni lines ko harati hai.",
+      "constraints": "- `1 ≤ n ≤ 28000`\n- `1 ≤ t ≤ m ≤ 7`\n- `n · m ≤ 140000`\n- `0 ≤ delay ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi line ho to harane ko koi nahi, isliye 0 print karo.",
+        "ties": "Kisi mahine me deri barabar ho to wo mahina dono me se kisi ke liye nahi gina jaata."
+      },
+      "hints": [
+        "Ek line x aur ek mahine ke liye, x se zyada late saari lines ko n bits ki row me likho. Ek hi mahine me do alag x ki rows me kya fark hai?",
+        "Sorted deri ke kram me rows sirf badhti ya ghatti hain. Sabko rakhne me memory bahut lagti hai, isliye row ke kuch hazaar columns ek baar me lo.",
+        "Ab har x ki m rows hain, aur har column me \"kam se kam t ones\" chahiye. Rows ko binary counters ki tarah jodo: ek lamba number ones ka, ek twos ka, ek fours ka. Counter ko 8 - t se shuru karo, aur overflow matlab haan."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Lines ke har pair ko mahine dar mahine milao aur un mahino ko gino jinme pehli ki deri kam thi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines ko chunks me lo. Har mahine me deri ko bade se chhote sweep karo aur har line ko chunk ki zyada late lines ka bit mask do. m masks ko bit-sliced counters se jodo jo 8 - t se shuru hote hain, aur overflows gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 1 ki deri mahine 1 aur 2 me line 2 se kam hai, aur mahine 1 aur 3 me line 3 se. Line 2 ki deri mahine 1 aur 3 me line 3 se kam hai. Kisi aur pair me do mahine nahi bante."
+            },
+            {
+              "explanation": "Ek behtar mahina kaafi hai. Har pair me ek mahine me pehli behtar hai aur ek me doosri, isliye har line baaki teeno ko harati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "metro-lines-later-in-most-mont-run",
+          "alt": "Pehla sample. Teen lines aur teen mahine, aur do mahine chahiye. Line 1 mahine 1 aur 2 me line 2 se kam late hai, aur mahine 1 aur 3 me line 3 se.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Line {x + 1} agla mahina leti hai. {mask} ke bits wo lines batate hain jo us mahine me zyada late thi; ye counters me jodte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: line 1 do lines ko harati hai, line 2 ek ko, line 3 kisi ko nahi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har x ke liye n lambai ki m bit rows hain, aur wo columns chahiye jinme kam se kam t ones hon. Ek ek bit dekhe bina kaise ginoge?",
+        "back": "Counters ko slices me rakho: ones, twos, fours, har ek poori bit row. Row jodo: carry = ones & row; ones ^= row; aur aise upar tak. Counter ko 8 - t se shuru karo: fours se bahar nikla carry matlab kam se kam t. Har row me kuch hi word operations lagte hain."
+      }
+    }
+  }
+}
