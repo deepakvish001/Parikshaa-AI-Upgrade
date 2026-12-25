@@ -15,7 +15,7 @@ With k = 10, remainder 3 pairs with remainder 7. Parcels of the same sender are 
 
 - A pair is two positions, so equal weights still make separate pairs.
 - One parcel may appear in many pairs.
-- The answer can be close to 3 billion, so it needs 64 bits.
+- The answer can be close to 20 billion, so it needs 64 bits.
 
 > **Note:** The weight itself is not needed after you know its remainder after dividing by k.
 
@@ -29,7 +29,7 @@ Take k = 5, weights 1, 4, 6, 9 and senders 1, 2, 2, 1. The remainders are 1, 4, 
 
 ### Brute force
 
-Check every pair for the two conditions. It is correct, but with 80000 parcels it needs about 3 billion checks.
+Check every pair for the two conditions. It is correct, but with 200000 parcels it needs about 20 billion checks.
 
 ### Optimal
 

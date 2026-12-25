@@ -49,6 +49,10 @@ elif kind == "overflow":
     k = 1
     w = arr(n, 1, 10**6)
     s = arr(n, 1, 1000)
+elif kind in ("flood", "flood7"):  # kills: every pair; small numbers keep the file small
+    k = 1 if kind == "flood" else 7
+    w = arr(n, 1, 9)
+    s = arr(n, 1, 9)
 elif kind == "halves":
     k = 2
     w = arr(n, 1, 10**6)

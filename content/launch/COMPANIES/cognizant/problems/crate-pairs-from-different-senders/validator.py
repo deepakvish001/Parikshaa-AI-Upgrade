@@ -35,7 +35,7 @@ def ints(count=None, lo=None, hi=None):
 n, k = line().split()
 need(n.isdigit() and k.isdigit(), "n and k")
 n, k = int(n), int(k)
-need(1 <= n <= 8 * 10**4 and 1 <= k <= 10**6, "limits")
+need(1 <= n <= 2 * 10**5 and 1 <= k <= 10**6, "limits")
 ints(n, 1, 10**6)
 ints(n, 1, 1000)
 

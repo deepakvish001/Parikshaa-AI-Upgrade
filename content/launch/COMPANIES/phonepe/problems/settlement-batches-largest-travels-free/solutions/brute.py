@@ -10,11 +10,9 @@ def main():
     for _ in range(k):
         now = [big] * (n + 1)
         for i in range(1, n + 1):
-            total, top = 0, 0
             for j in range(i - 1, -1, -1):
-                total += a[j]
-                top = max(top, a[j])
-                now[i] = min(now[i], max(best[j], total - top))
+                load = sum(sorted(a[j:i])[:-2])
+                now[i] = min(now[i], max(best[j], load))
         best = now
         answer = min(answer, best[n])
     print(answer)

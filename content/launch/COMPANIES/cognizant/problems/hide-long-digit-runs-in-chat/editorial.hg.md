@@ -32,7 +32,7 @@ Har digit se dono taraf chal kar block dhoondo aur dobara gino. 100000 digits ka
 
 ### Optimal
 
-Ek baar me ek block sambhalo. Digit se shuru karo. Agla character digit ho to ek step, ya separator ho jiske baad digit ho to do step chalo. Raaste me digits gino. Ginti `k` tak pahunche to block par dobara jao aur pehle `ginti - 2` digits badlo. Block ke baad se aage badho, to har character zyada se zyada do baar dekha jaata hai.
+Ek baar me ek block sambhalo. Digit se shuru karo. Agla character digit ho to ek step, ya separator ho jiske baad digit ho to do step chalo. Raaste me digits gino. Ginti `k` tak pahunche to block par dobara jao aur pehle `count - 2` digits badlo. Block ke baad se aage badho, to har character zyada se zyada do baar dekha jaata hai.
 
 ## Code likho
 

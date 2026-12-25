@@ -3,22 +3,29 @@ import java.util.*;
 
 public class Main {
     static long smallestHeaviest(long[] a, int k) {
-        long sum = 0, biggest = 0;
+        long sum = 0, biggest = 0, second = 0;
         for (long size : a) {
             sum += size;
-            biggest = Math.max(biggest, size);
+            if (size > biggest) {
+                second = biggest;
+                biggest = size;
+            } else second = Math.max(second, size);
         }
-        long low = 0, high = sum - biggest;
+        long low = 0, high = sum - biggest - second;
         while (low < high) {
             long mid = (low + high) / 2;
-            long total = 0, top = 0;
+            long total = 0, top = 0, nextTop = 0;
             int batches = 1;
             for (long size : a) {
                 total += size;
-                top = Math.max(top, size);
-                if (total - top > mid) {
+                if (size > top) {
+                    nextTop = top;
+                    top = size;
+                } else nextTop = Math.max(nextTop, size);
+                if (total - top - nextTop > mid) {
                     batches++;
                     total = top = size;
+                    nextTop = 0;
                 }
             }
             if (batches <= k) high = mid;  // viz: guess

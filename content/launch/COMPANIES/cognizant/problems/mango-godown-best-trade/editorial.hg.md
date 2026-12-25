@@ -8,7 +8,7 @@ Input          Output
 5 2 9 4 8 11
 ```
 
-Din 2 par 2 me kharid kar din 6 par 11 me bechne me 4 din ka kiraya lagta hai, to profit 5 hai. Din 4 par 4 me kharid kar din 6 par bechne me 2 din ka kiraya lagta hai, to profit phir 5 hai. Koi allowed trade isse behtar nahi.
+Din 2 par 2 me kharid kar din 6 par 11 me bechne me 4 din ka kiraya lagta hai, to profit 5 hai. Din 4 par 4 me kharid kar din 6 par 11 me bechne me 2 din ka kiraya lagta hai, to profit phir 5 hai. Koi allowed trade isse behtar nahi.
 
 ## Samasya samjho
 
@@ -22,9 +22,9 @@ Din 2 par 2 me kharid kar din 6 par 11 me bechne me 4 din ka kiraya lagta hai, t
 
 ### Example 1: ek purana sasta din aur ek naya
 
-Prices 1, 100, 90, 95, 130 lo, d = 1 aur kiraya 10. Din 1 par 1 me kharid kar din 5 par bechne se 130 - 1 - 40 = 89 milta hai. Din 2 par bechne se bhi 100 - 1 - 10 = 89. Baad me 90 me kharidne se sirf 30 milta hai.
+Prices 10, 40, 30, 90 lo, d = 1 aur kiraya 15. Din 1 par 10 me kharid kar din 4 par bechne se 90 - 10 - 45 = 35 milta hai. Din 3 par 30 me kharid kar din 4 par bechne se 90 - 30 - 15 = 45 milta hai, aur yahi jawab hai.
 
-**Kyun ye example?** Isse dikhta hai ki kharidne ka din chunte waqt kiraya bhi shamil karna padta hai.
+**Kyun ye example?** Mehngi kharid jeet jaati hai, isliye kharidne ka din chunte waqt kiraya bhi shamil karna padta hai.
 
 ### Brute force
 

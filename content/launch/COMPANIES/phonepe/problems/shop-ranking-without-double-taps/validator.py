@@ -34,7 +34,7 @@ def ints(count=None, lo=None, hi=None):
 
 n, k, w = line().split()
 n, k, w = int(n), int(k), int(w)
-need(1 <= n <= 30000 and 1 <= k <= 100000 and 0 <= w <= 10**6, "bad first line")
+need(1 <= n <= 70000 and 1 <= k <= 100000 and 0 <= w <= 10**6, "bad first line")
 prev = 0
 for i in range(n):
     t, p, s, a = ints(4, 0, 10**6)
