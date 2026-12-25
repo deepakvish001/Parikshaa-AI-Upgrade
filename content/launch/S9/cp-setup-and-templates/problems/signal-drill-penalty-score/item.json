@@ -1,0 +1,589 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "signal-drill-penalty-score",
+  "version": 1,
+  "title": "Score the signal drill log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "implementation",
+      "hashing"
+    ],
+    "patterns": [
+      "per-case-reset",
+      "first-success-bookkeeping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of trainees practising signal drills, with our own scoring numbers and tests; scoring with a penalty for failed tries is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest craft",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`, the number of trainees. Each log starts with a line of two integers `n` and `f`, followed by `n` lines: the minute, the drill number and the result. Minutes never decrease inside a log.",
+  "output_format": "For each trainee print one line with two integers: cleared drills and total penalty.",
+  "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, and the sum of `n` over all logs is at most `4·10^4`\n- `0 ≤ f ≤ 10^9`\n- `1 ≤ minute ≤ 10^9`, `1 ≤ drill ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "the sum over all logs"
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A trainee who clears nothing still gets a line: 0 0.",
+    "ties": "Attempts with the same minute happen in the order they are written."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fails-of-uncleared-drills.py"
+      },
+      "expect": "WA",
+      "why": "Adds the penalty for every FAIL at once, also for drills that are never cleared."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-jam-counted-as-fail.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts every result that is not a PASS as a failed try, so a jammed lever costs penalty."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-state-kept-between-trainees.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the map and the set from the previous trainee, so later logs see drills as already cleared."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-penalty-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the penalty in a 32-bit number, which overflows when f and the minutes are large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 10\n3 7 FAIL\n5 7 JAM\n8 7 PASS\n9 4 FAIL\n12 9 PASS\n15 7 FAIL\n",
+          "expected": "2 30\n",
+          "explanation": "Drill 7 costs 8 + 10 = 18, drill 9 costs 12, and drill 4 is never cleared. The last fail comes after the pass, so it is ignored."
+        },
+        {
+          "input": "2\n2 50\n4 1 FAIL\n6 1 JAM\n1 50\n9 1 PASS\n",
+          "expected": "0 0\n1 9\n",
+          "explanation": "The first trainee clears nothing. The second trainee starts fresh, so the earlier fail on drill 1 does not count."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n1 1 PASS\n",
+          "note": "one pass"
+        },
+        {
+          "input": "1\n1 9\n5 3 JAM\n",
+          "note": "one jam"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1000000000\n1000000000 1000000000 FAIL\n1000000000 1000000000 FAIL\n1000000000 1000000000 FAIL\n1000000000 1000000000 PASS\n",
+          "note": "largest values: the penalty needs 64 bits"
+        },
+        {
+          "input": "1\n3 0\n2 5 FAIL\n3 5 PASS\n4 6 PASS\n",
+          "note": "f is zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 7\n1 2 PASS\n2 2 PASS\n3 2 FAIL\n",
+          "note": "two passes on one drill"
+        },
+        {
+          "input": "1\n4 3\n5 1 PASS\n5 1 FAIL\n5 2 FAIL\n5 2 PASS\n",
+          "note": "all in the same minute, order matters"
+        },
+        {
+          "input": "3\n2 4\n1 8 FAIL\n2 8 PASS\n1 4\n3 8 PASS\n2 4\n1 8 PASS\n2 8 FAIL\n",
+          "note": "the same drill numbers in three logs"
+        },
+        {
+          "input": "1\n3 100\n1 6 JAM\n2 6 JAM\n3 6 PASS\n",
+          "note": "only jams before the pass"
+        },
+        {
+          "input": "1\n4 9\n1 1 FAIL\n2 1 FAIL\n3 2 PASS\n4 1 FAIL\n",
+          "note": "fails on a drill that is never cleared"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 5\n1 1 FAIL\n2 5\n1 1 JAM\n2 1 FAIL\n",
+          "note": "nobody clears anything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          "small"
+        ],
+        [
+          2,
+          4,
+          8,
+          "few"
+        ],
+        [
+          3,
+          5,
+          5,
+          "small"
+        ],
+        [
+          4,
+          2,
+          12,
+          "small"
+        ],
+        [
+          5,
+          6,
+          4,
+          "few"
+        ],
+        [
+          6,
+          3,
+          10,
+          "any"
+        ],
+        [
+          7,
+          4,
+          9,
+          "small"
+        ],
+        [
+          8,
+          2,
+          15,
+          "few"
+        ],
+        [
+          9,
+          8,
+          3,
+          "small"
+        ],
+        [
+          10,
+          3,
+          7,
+          "any"
+        ],
+        [
+          11,
+          5,
+          8,
+          "few"
+        ],
+        [
+          12,
+          1,
+          20,
+          "small"
+        ],
+        [
+          13,
+          3,
+          12,
+          "any"
+        ],
+        [
+          14,
+          6,
+          6,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          10000,
+          "big"
+        ],
+        [
+          22,
+          10000,
+          6,
+          "small"
+        ],
+        [
+          23,
+          1,
+          40000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          "over"
+        ],
+        [
+          32,
+          1,
+          40000,
+          "one"
+        ],
+        [
+          33,
+          10000,
+          4,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you have to remember about one drill while you read its attempts?",
+    "Keep the number of fails of each drill, and the set of drills already cleared. Drill numbers are too large for a plain array.",
+    "On the first pass of a drill add minute + f × fails. Start fresh maps for every trainee, and use 64-bit totals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2) per log",
+      "space": "O(n)",
+      "summary": "For every PASS, look back through the whole log to check it is the first one and to count the earlier fails."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) expected per log",
+      "space": "O(n)",
+      "summary": "Read the log once with a map of fail counts and a set of cleared drills, both new for each trainee."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "signal-drill-penalty-score-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Drill 7 is failed once, jams once and then passes. Drill 9 passes at once. Drill 4 is never cleared.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "attempts",
+          "minute",
+          "drill",
+          "result",
+          "total",
+          "cleared"
+        ],
+        "steps": {
+          "read": {
+            "caption": "Minute {minute}: drill {drill} gives {result}. Penalty before this attempt: {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'result'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Cleared drills and penalty: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "drills cleared so far",
+            "value": "list(cleared)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "minute",
+              "drill",
+              "result",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A log of tries: score only the first success of each task, with a penalty for the fails before it. What do you keep?",
+    "back": "A map of fail counts and a set of solved tasks. Skip a task once solved. Create both again for every test case, and use a 64-bit total."
+  },
+  "related": [
+    "many-cases-template",
+    "command-lines-reader"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Signal drill ka score nikalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t` hai, trainees ki ginti. Har log ki pehli line me do integers `n` aur `f` hain, phir `n` lines: minute, drill number aur result. Ek log ke andar minute kabhi ghatte nahi.",
+      "output_format": "Har trainee ke liye ek line me do integers print karo: cleared drills aur kul penalty.",
+      "constraints": "- `1 ≤ t ≤ 10^4`\n- `1 ≤ n`, aur saare logs ke `n` ka total zyada se zyada `4·10^4`\n- `0 ≤ f ≤ 10^9`\n- `1 ≤ minute ≤ 10^9`, `1 ≤ drill ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jis trainee ne kuch clear nahi kiya uski bhi line aati hai: 0 0.",
+        "ties": "Ek hi minute wale attempts usi kram me hote hain jisme likhe hain."
+      },
+      "hints": [
+        "Ek drill ke attempts padhte waqt uske baare me kya yaad rakhna padega?",
+        "Har drill ke fails ki ginti rakho, aur cleared drills ka set. Drill number itne bade hain ki seedha array nahi chalega.",
+        "Kisi drill ke pehle pass par minute + f × fails jodo. Har trainee ke liye naye map banao, aur total 64-bit me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har PASS par poore log me peeche dekho ki wo pehla hai ya nahi, aur pehle ke fails gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Log ek baar padho, fail counts ka map aur cleared drills ka set rakho, dono har trainee ke liye naye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Drill 7 ki penalty 8 + 10 = 18, drill 9 ki 12, aur drill 4 clear nahi hua. Aakhri fail pass ke baad hai, isliye ignore hota hai."
+            },
+            {
+              "explanation": "Pehla trainee kuch clear nahi karta. Doosra trainee naye sire se shuru karta hai, to drill 1 ka pichhla fail nahi ginta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "signal-drill-penalty-score-run",
+          "alt": "Pehla sample. Drill 7 ek baar fail, ek baar jam aur phir pass hota hai. Drill 9 seedha pass hota hai. Drill 4 kabhi clear nahi hota.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "Minute {minute}: drill {drill} par {result}. Is attempt se pehle penalty: {total}."
+              }
+            },
+            "end": {
+              "caption": "Cleared drills aur penalty: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tries ka log: har task ke sirf pehle success ka score, pehle ke fails ki penalty ke saath. Kya rakhoge?",
+        "back": "Fail counts ka map aur solved tasks ka set. Solve hue task ko skip karo. Har test case me dono naye banao, aur total 64-bit rakho."
+      }
+    }
+  }
+}
