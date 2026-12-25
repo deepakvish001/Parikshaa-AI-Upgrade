@@ -8,6 +8,8 @@
 #   alt    - amounts alternate lo, hi, lo, hi, ...
 #   negmid - random in lo..hi, but the middle third is pushed down by 10^9 // 2 (big losses where
 #            each amount is counted in the most stretches), clamped to -10^9
+#   mirror - first half random in lo..hi, second half its mirror image negated (middle 0), then
+#            a[0] lowered by 1: the huge terms cancel and the grand total is exactly -n
 import random
 import sys
 
@@ -24,6 +26,12 @@ elif mode == "negmid":
     a = [rng.randint(lo, hi) for _ in range(n)]
     for i in range(n // 3, 2 * n // 3):
         a[i] = max(-10**9, a[i] - 10**9 // 2)
+elif mode == "mirror":
+    a = [0] * n
+    for i in range(n // 2):
+        a[i] = rng.randint(lo, hi)
+        a[n - 1 - i] = -a[i]
+    a[0] = max(-10**9, a[0] - 1)
 else:
     a = [rng.randint(lo, hi) for _ in range(n)]
 print(n)

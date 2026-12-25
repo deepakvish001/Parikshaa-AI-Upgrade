@@ -12,6 +12,8 @@
 #   latemin  - prices fall slowly, the lowest price is near the end, with a small bump
 #   twohills - falls, then rises a little, then falls: the answer pairs a valley with a later bump
 #   ties     - prices from a tiny set, falling overall, so equal prices decide the answer
+#   blip     - prices never rise, except one cheap buy day and one slightly dearer sell day far
+#              after it, followed by cheaper prices: that inner pair is the answer (n >= 10)
 import random
 import sys
 
@@ -49,6 +51,14 @@ elif mode == "twohills":
     part2 = sorted(rng.randint(0, maxv // 2) for _ in range(third))
     part3 = sorted((rng.randint(0, maxv // 2) for _ in range(n - 2 * third)), reverse=True)
     a = part1 + part2 + part3
+elif mode == "blip" and n >= 10 and maxv >= 10:
+    mid = maxv // 2
+    p = rng.randint(n // 10, n // 5)
+    s = rng.randint((7 * n) // 10, (4 * n) // 5)
+    a = sorted((rng.randint(mid + 2, maxv) for _ in range(s)), reverse=True)
+    a += sorted((rng.randint(0, mid - 1) for _ in range(n - s)), reverse=True)
+    a[p] = mid
+    a[s] = mid + 1
 elif mode == "ties":
     vals = list(range(min(maxv, 5) + 1))
     a = []

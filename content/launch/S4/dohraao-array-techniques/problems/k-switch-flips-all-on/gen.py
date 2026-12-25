@@ -12,6 +12,9 @@
 #   alt      - 0101... from the left
 #   block    - all on except one block of k off lamps somewhere (answer 1)
 #   every    - all on, then every window is pressed (answer n - k + 1)
+#   endfit   - all on except the last k lamps (answer 1: the press ends exactly at lamp n)
+#   oneshort - all on except the last k - 1 lamps (answer -1: the press is 1 lamp too long;
+#              with k = 1 nothing is off)
 import random
 import sys
 
@@ -59,6 +62,10 @@ elif mode == "block":
         lamp[i] = 0
 elif mode == "every":
     lamp = press_set(1.0)
+elif mode == "endfit":
+    lamp = [1] * (n - k) + [0] * k
+elif mode == "oneshort":
+    lamp = [1] * (n - k + 1) + [0] * (k - 1)
 else:
     raise SystemExit("unknown mode " + mode)
 
