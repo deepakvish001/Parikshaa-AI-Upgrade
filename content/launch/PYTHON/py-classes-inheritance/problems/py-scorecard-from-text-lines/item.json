@@ -1,0 +1,429 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-scorecard-from-text-lines",
+  "version": 1,
+  "title": "Score cards made from text",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "classes",
+      "classmethod-staticmethod"
+    ],
+    "patterns": [
+      "classmethod",
+      "staticmethod",
+      "alternate-constructor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own scorer story and tests; the classic idea of alternate constructors on a class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `card KIND text`, `balls KIND name digits` or `check KIND text`, where `KIND` is `score`, `notout` or `junior`. No text holds a space.",
+  "output_format": "For `card` and `balls` print the `line()` of the object, or `no` for `None`. For `check` print `yes` or `no` from `valid` of that class.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- a `text` is 1 to 20 characters out of letters, digits and `:`\n- a `name` in `balls` is 1 to 10 letters\n- `digits` is 1 to 200 characters, each from `0` to `6`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one line, and every line prints one answer."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-builds_the_parent.py"
+      },
+      "expect": "WA",
+      "why": "The object is always a Score, so a child loses its mark."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks_with_the_parent.py"
+      },
+      "expect": "WA",
+      "why": "The card is checked by Score.valid, so the junior limit is skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-balls_skip_the_check.py"
+      },
+      "expect": "WA",
+      "why": "from_balls builds the object directly and never refuses a total above the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs_kept_as_text.py"
+      },
+      "expect": "WA",
+      "why": "The runs stay the text of the card, so leading zeros are printed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\ncard score anu:120\ncard notout om:45\ncard junior ria:51\nballs notout jai 4600\n",
+          "expected": "anu 120\nom 45*\nno\njai 10*\n",
+          "explanation": "A junior may not pass 50, so ria is refused. The four balls add to 10 and the object is a NotOut."
+        },
+        {
+          "input": "3\ncheck score :5\ncheck score a:1000\ncheck junior b:50\n",
+          "expected": "no\nno\nyes\n",
+          "explanation": "The first card has no name, the second is above 999, and 50 is still allowed for a junior."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncard score a:0\n",
+          "note": "the smallest card"
+        },
+        {
+          "input": "1\nballs score a 0\n",
+          "note": "one ball with no run"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncard score a:999\ncard score a:1000\ncard notout a:999\ncheck notout a:1000\n",
+          "note": "the limit of runs"
+        },
+        {
+          "input": "4\ncard junior a:50\ncard junior a:51\ncheck junior a:50\ncheck junior a:51\n",
+          "note": "the junior limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ncard score ab\ncard score a:1:2\ncard score :\ncard notout a:\ncard junior :7\ncard score a1:7\n",
+          "note": "broken cards"
+        },
+        {
+          "input": "3\ncard score a:007\ncard junior b:000050\ncheck score c:0999\n",
+          "note": "leading zeros"
+        },
+        {
+          "input": "2\nballs junior a 666666665\nballs junior a 6666666662\n",
+          "note": "junior made from balls"
+        },
+        {
+          "input": "2\nballs score a 66666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666\nballs notout b 1\n",
+          "note": "a total above 999"
+        },
+        {
+          "input": "4\ncheck score ::\ncheck score 5:a\ncheck score a:5a\ncard score 12:12\n",
+          "note": "colons and digits in odd places"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ncard junior a:99\ncard score a\ncheck notout :1\n",
+          "note": "every answer is no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "junior"
+        ],
+        [
+          3,
+          4,
+          "broken"
+        ],
+        [
+          4,
+          5,
+          "zeros"
+        ],
+        [
+          5,
+          6,
+          "long"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          "junior"
+        ],
+        [
+          8,
+          8,
+          "broken"
+        ],
+        [
+          9,
+          10,
+          "zeros"
+        ],
+        [
+          10,
+          10,
+          "long"
+        ],
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "junior"
+        ],
+        [
+          13,
+          14,
+          "broken"
+        ],
+        [
+          14,
+          15,
+          "long"
+        ],
+        [
+          15,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1999,
+          "junior"
+        ],
+        [
+          23,
+          2000,
+          "broken"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "junior"
+        ],
+        [
+          32,
+          2000,
+          "zeros"
+        ],
+        [
+          33,
+          500,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A method that builds an object should receive the class it was called on.",
+    "In a class method use `cls` both to check the card and to make the object.",
+    "`from_balls` can add up the digits, write a card and pass it to `from_card`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Handle every line as text: split it, check the parts and print, with the mark chosen by the kind."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Class methods check with cls.valid and build with cls, so each child class gets its own rule and its own objects."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you use classmethod and when staticmethod?",
+    "back": "classmethod gets cls, so it can build objects of the class it was called on; staticmethod gets nothing and is a plain helper."
+  },
+  "related": [
+    "py-mess-special-plate-bill",
+    "py-mess-diner-own-order-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Text se bane score card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek `card KIND text`, `balls KIND name digits` ya `check KIND text` hai, jahan `KIND` `score`, `notout` ya `junior` hai. Kisi text mein space nahi hai.",
+      "output_format": "`card` aur `balls` ke liye object ka `line()` print karo, ya `None` par `no`. `check` ke liye us class ke `valid` se `yes` ya `no` print karo.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `text` 1 se 20 characters ka hai: letters, digits aur `:`\n- `balls` mein `name` 1 se 10 letters ka hai\n- `digits` 1 se 200 characters ka hai, har ek `0` se `6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hai, aur har line ek jawab print karti hai."
+      },
+      "hints": [
+        "Object banane wale method ko wo class milni chahiye jis par use bulaya gaya.",
+        "Class method mein card check karne aur object banane, dono ke liye `cls` use karo.",
+        "`from_balls` digits jod kar card likh sakta hai aur `from_card` ko de sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ko text ki tarah sambhalo: split karo, hisse jaancho aur kind ke hisaab se mark ke saath print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Class methods cls.valid se jaanchte hain aur cls se banate hain, isliye har child ko apna rule aur apne objects milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junior 50 se upar nahi ja sakta, isliye ria mana hai. Chaar balls ka jod 10 hai aur object NotOut hai."
+            },
+            {
+              "explanation": "Pehle card mein naam nahi, doosra 999 se upar hai, aur junior ke liye 50 abhi allowed hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "classmethod kab aur staticmethod kab use karte hain?",
+        "back": "classmethod ko cls milta hai, to wo usi class ka object bana sakta hai jis par bulaya gaya; staticmethod ko kuch nahi milta, wo bas helper hai."
+      }
+    }
+  }
+}
