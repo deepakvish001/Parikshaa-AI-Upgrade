@@ -1,0 +1,514 @@
+=== meta
+n: 5
+slug: classic-reading-room-tablet-dot-locks
+title: Dot locks on the reading room tablet
+title_hg: Reading room ke tablet ke dot lock
+level: L2
+rating: 1600
+topics: backtracking, bitmask
+patterns: symmetry-pruning, unlock-patterns, precompute-answers
+fn: countPatterns
+related: classic-shelf-code-word-rank, classic-signboard-letter-squares
+origin: Our own story of a library tablet, with our own numbers and tests; counting dot unlock patterns on a 3 by 3 lock is a classic idea.
+=== statement.en
+The tablet in a library reading room is locked with a pattern on a 3 by 3 grid of dots, numbered like this:
+
+```
+1 2 3
+4 5 6
+7 8 9
+```
+
+A pattern is a sequence of **different** dots joined by straight lines. A line may join any two dots, with one rule: if the line passes exactly over the middle of another dot, that dot **must already be in the pattern**. So `1 → 3` is not allowed at the start, because it passes over `2`, but `2 → 1 → 3` is allowed. A line such as `1 → 6` passes over no dot.
+
+The length of a pattern is its number of dots. Two patterns differ if their sequences differ.
+
+**For each question `m n`, count the patterns whose length is between `m` and `n`, both included.** Write the function `countPatterns(m, n)` (in Python and C: `count_patterns`). It is called once for every question.
+=== statement.hg
+Ek library ke reading room ka tablet 3 by 3 dots ke pattern se lock hota hai. Dots ke number aise hain:
+
+```
+1 2 3
+4 5 6
+7 8 9
+```
+
+Pattern **alag alag** dots ka ek sequence hai, jinhe seedhi lines jodti hain. Line kinhi bhi do dots ko jod sakti hai, bas ek rule hai: agar line kisi teesre dot ke theek beech se guzarti hai, to wo dot **pattern me pehle se hona chahiye**. Isliye shuru me `1 → 3` allowed nahi, kyunki wo `2` ke upar se jaata hai, par `2 → 1 → 3` allowed hai. `1 → 6` jaisi line kisi dot ke upar se nahi jaati.
+
+Pattern ki length uske dots ki ginti hai. Do pattern alag hain agar unke sequence alag hain.
+
+**Har sawaal `m n` ke liye wo patterns gino jinki length `m` se `n` tak hai, dono shaamil.** Function `countPatterns(m, n)` likho (Python aur C me: `count_patterns`). Ye har sawaal ke liye ek baar call hota hai.
+=== input.en
+The first line has one integer `t`, the number of questions. Each of the next `t` lines has two integers `m` and `n`.
+=== input.hg
+Pehli line me ek integer `t` hai, sawaalon ki ginti. Agli `t` lines me se har ek me do integers `m` aur `n` hain.
+=== output.en
+For each question print one integer on its own line: the number of patterns.
+=== output.hg
+Har sawaal ke liye apni line par ek integer print karo: patterns ki ginti.
+=== constraints
+- `1 ≤ t ≤ 10^4`
+- `1 ≤ m ≤ n ≤ 9`
+=== vars
+t int 1 1e4
+m int 1 9
+n int 1 9
+=== rules.en
+output_when_empty: There is no empty case: every question counts at least one pattern, since m is at least 1 and there are patterns of every length up to 9.
+=== rules.hg
+output_when_empty: Khaali case nahi hai: har sawaal me kam se kam ek pattern hota hai, kyunki m kam se kam 1 hai aur 9 tak har length ke pattern hote hain.
+=== hints.en
+- Build patterns dot by dot. To check the next dot, you only need to know which dots are already used.
+- Corners 1, 3, 7, 9 all behave the same, and so do the edge dots 2, 4, 6, 8. How many starts do you really have to search?
+- Search once from dot 1, once from dot 2 and once from dot 5, multiply by 4, 4 and 1, and store the count of every length before answering.
+=== hints.hg
+- Pattern ko ek ek dot karke banao. Agla dot check karne ke liye bas ye jaanna hai ki kaun se dots use ho chuke hain.
+- Chaaro kone 1, 3, 7, 9 ek jaise hain, aur edge wale 2, 4, 6, 8 bhi. Asal me kitne starting dots se search karni padegi?
+- Dot 1, dot 2 aur dot 5 se ek ek baar search karo, 4, 4 aur 1 se multiply karo, aur jawab dene se pehle har length ki ginti store kar lo.
+=== brute
+time: O(9! · 9 + t · 9)
+space: O(1)
+en: Make every ordering of every set of dots and check each of its lines against the rule, then add up the lengths asked.
+hg: Har length ka har ordering banao, uski har line ko rule se check karo, phir maangi gayi lengths ko jodo.
+code:
+def main():
+    data = sys.stdin.read().split()
+    count = [0] * 10
+    for length in range(1, 10):
+        for order in itertools.permutations(range(9), length):
+            seen = set()
+            ok = True
+            previous = None
+            for dot in order:
+                if previous is not None:
+                    r1, c1 = divmod(previous, 3)
+                    r2, c2 = divmod(dot, 3)
+                    if (r1 + r2) % 2 == 0 and (c1 + c2) % 2 == 0 and (r1 + r2) // 2 * 3 + (c1 + c2) // 2 not in seen:
+                        ok = False
+                        break
+                seen.add(dot)
+                previous = dot
+            if ok:
+                count[length] += 1
+    for i in range(int(data[0])):
+        m, n = int(data[1 + 2 * i]), int(data[2 + 2 * i])
+        print(sum(count[m:n + 1]))
+
+
+import itertools
+main()
+=== optimal
+time: O(9! + t · 9)
+space: O(9)
+en: Search once from a corner, an edge and the centre, scale by 4, 4 and 1, and keep the count of each length. Then every question is a short sum. An interviewer may next ask about a bigger grid, where a bitmask table helps.
+hg: Ek kone, ek edge aur centre se ek baar search karo, 4, 4 aur 1 se scale karo, aur har length ki ginti rakho. Phir har sawaal ek chhota sum hai. Interviewer aage bada grid pooch sakta hai, jahan bitmask table kaam aati hai.
+=== py
+ways = [0] * 10
+
+
+def walk(at, used, length, weight):
+    ways[length] += weight
+    for to in range(9):
+        if used >> to & 1:
+            continue
+        r1, c1 = divmod(at, 3)
+        r2, c2 = divmod(to, 3)
+        if (r1 + r2) % 2 == 0 and (c1 + c2) % 2 == 0 and not used >> ((at + to) // 2) & 1:
+            continue
+        walk(to, used | 1 << to, length + 1, weight)
+
+
+def count_patterns(m, n):
+    # Return how many patterns have between m and n dots.
+    #> # TODO: your code here ~ return 0
+    if ways[1] == 0:
+        for start, weight in ((0, 4), (1, 4), (4, 1)):
+            walk(start, 1 << start, 1, weight)  # viz: start
+    total = 0
+    for length in range(m, n + 1):
+        total += ways[length]  # viz: add
+    return total
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    for i in range(int(data[0])):
+        print(count_patterns(int(data[1 + 2 * i]), int(data[2 + 2 * i])))
+    #<
+
+
+main()
+=== cpp
+//>
+int ways[10];
+
+void walk(int at, int used, int length, int weight) {
+    ways[length] += weight;
+    for (int to = 0; to < 9; to++) {
+        if (used >> to & 1) continue;
+        bool over = (at / 3 + to / 3) % 2 == 0 && (at % 3 + to % 3) % 2 == 0;
+        if (over && !(used >> ((at + to) / 2) & 1)) continue;
+        walk(to, used | 1 << to, length + 1, weight);
+    }
+}
+//<
+
+// Return how many patterns have between m and n dots.
+long long countPatterns(int m, int n) {
+    //> // TODO: your code here ~ return 0;
+    if (ways[1] == 0) {
+        walk(0, 1 << 0, 1, 4);
+        walk(1, 1 << 1, 1, 4);  // viz: start
+        walk(4, 1 << 4, 1, 1);
+    }
+    long long total = 0;
+    for (int length = m; length <= n; length++) total += ways[length];  // viz: add
+    return total;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int t;
+    cin >> t;
+    while (t--) {
+        int m, n;
+        cin >> m >> n;
+        cout << countPatterns(m, n) << '\n';
+    }
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //>
+    static int[] ways = new int[10];
+
+    static void walk(int at, int used, int length, int weight) {
+        ways[length] += weight;
+        for (int to = 0; to < 9; to++) {
+            if ((used >> to & 1) != 0) continue;
+            boolean over = (at / 3 + to / 3) % 2 == 0 && (at % 3 + to % 3) % 2 == 0;
+            if (over && (used >> ((at + to) / 2) & 1) == 0) continue;
+            walk(to, used | 1 << to, length + 1, weight);
+        }
+    }
+    //<
+
+    // Return how many patterns have between m and n dots.
+    static long countPatterns(int m, int n) {
+        //> // TODO: your code here ~ return 0;
+        if (ways[1] == 0) {
+            walk(0, 1 << 0, 1, 4);
+            walk(1, 1 << 1, 1, 4);  // viz: start
+            walk(4, 1 << 4, 1, 1);
+        }
+        long total = 0;
+        for (int length = m; length <= n; length++) total += ways[length];  // viz: add
+        return total;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int t = in.nextInt();
+        StringBuilder out = new StringBuilder();
+        while (t-- > 0) {
+            int m = in.nextInt();
+            int n = in.nextInt();
+            out.append(countPatterns(m, n)).append('\n');
+        }
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//>
+static int ways[10];
+
+static void walk(int at, int used, int length, int weight) {
+    ways[length] += weight;
+    for (int to = 0; to < 9; to++) {
+        if (used >> to & 1) continue;
+        int over = (at / 3 + to / 3) % 2 == 0 && (at % 3 + to % 3) % 2 == 0;
+        if (over && !(used >> ((at + to) / 2) & 1)) continue;
+        walk(to, used | 1 << to, length + 1, weight);
+    }
+}
+//<
+
+/* Return how many patterns have between m and n dots. */
+long long count_patterns(int m, int n) {
+    //> /* TODO: your code here */ ~ return 0;
+    if (ways[1] == 0) {
+        walk(0, 1 << 0, 1, 4);
+        walk(1, 1 << 1, 1, 4);
+        walk(4, 1 << 4, 1, 1);
+    }
+    long long total = 0;
+    for (int length = m; length <= n; length++) total += ways[length];
+    return total;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int t;
+    if (scanf("%d", &t) != 1) return 0;
+    while (t--) {
+        int m, n;
+        if (scanf("%d %d", &m, &n) != 2) return 0;
+        printf("%lld\n", count_patterns(m, n));
+    }
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+//>
+const ways = new Array(10).fill(0);
+
+function walk(at, used, length, weight) {
+  ways[length] += weight;
+  for (let to = 0; to < 9; to++) {
+    if ((used >> to) & 1) continue;
+    const over = (Math.floor(at / 3) + Math.floor(to / 3)) % 2 === 0 && ((at % 3) + (to % 3)) % 2 === 0;
+    if (over && !((used >> ((at + to) / 2)) & 1)) continue;
+    walk(to, used | (1 << to), length + 1, weight);
+  }
+}
+//<
+
+// Return how many patterns have between m and n dots.
+function countPatterns(m, n) {
+  //> // TODO: your code here ~ return 0;
+  if (ways[1] === 0) {
+    walk(0, 1 << 0, 1, 4);
+    walk(1, 1 << 1, 1, 4);
+    walk(4, 1 << 4, 1, 1);
+  }
+  let total = 0;
+  for (let length = m; length <= n; length++) total += ways[length];
+  return total;
+  //<
+}
+
+//> // read the input, solve, print
+const out = [];
+for (let i = 0; i < data[0]; i++) out.push(countPatterns(data[1 + 2 * i], data[2 + 2 * i]));
+console.log(out.join("\n"));
+//<
+=== wrong jumps-are-free cpp WA
+why: Ignores the rule about passing over a dot, so it counts lines such as 1 to 3 at any time.
+<<<
+if (over && !(used >> ((at + to) / 2) & 1)) continue;
+---
+(void)over;
+>>>
+=== wrong never-pass-over cpp WA
+why: Forbids every line that passes over a dot, even when that dot is already used.
+<<<
+if (over && !(used >> ((at + to) / 2) & 1)) continue;
+---
+if (over) continue;
+>>>
+=== wrong four-of-each cpp WA
+why: Multiplies the centre start by 4 as well, although there is only one centre.
+<<<
+walk(4, 1 << 4, 1, 1);
+---
+walk(4, 1 << 4, 1, 4);
+>>>
+=== wrong search-every-question py TLE
+why: Searches again for every question, which is billions of steps for 10000 long questions.
+<<<
+    if ways[1] == 0:
+        for start
+---
+    ways[:] = [0] * 10
+    if True:
+        for start
+>>>
+=== gen
+t, kind = A[1], A[2]
+print(t)
+for i in range(t):
+    if kind == "full":
+        m, n = 1, 9
+    elif kind == "same":
+        m = n = rng.randint(1, 9)
+    elif kind == "wide":
+        m, n = rng.randint(1, 2), rng.randint(8, 9)
+    elif kind == "short":
+        m = rng.randint(1, 3)
+        n = rng.randint(m, 3)
+    elif kind == "long":
+        m = rng.randint(6, 9)
+        n = rng.randint(m, 9)
+    else:
+        m = rng.randint(1, 9)
+        n = rng.randint(m, 9)
+    print(m, n)
+=== valid
+t = ints(1, 1, 10**4)[0]
+for i in range(t):
+    m, n = ints(2, 1, 9)
+    need(m <= n, "m must not be greater than n")
+=== dry
+watch: m, n, ways, start, weight, length, total
+vars: total
+array: ways | patterns of each length (index 0 is not used)
+step: start | ways @ 1 | Search from dot {start + 1} is done. It was counted {weight} times, so length 1 now has {ways[1]}. | Dot {start + 1} se search poori hui. Ise {weight} baar gina, to length 1 me ab {ways[1]} hain.
+step: add | ways @ length | Add the {ways[length]} patterns of length {length}. The total is {total}. | Length {length} ke {ways[length]} patterns jodo. Total {total} hai.
+end_en: Printed {join($out)}: one pattern of one dot for each of the 9 dots.
+end_hg: Print hua {join($out)}: 9 dots me se har ek ka ek dot wala pattern.
+alt_en: The first sample. The three searches put 4, then 8, then 9 patterns of one dot into the table. The question asks only for length 1, so the answer is 9.
+alt_hg: Pehla sample. Teen searches table me ek dot wale 4, phir 8, phir 9 patterns daalti hain. Sawaal sirf length 1 ka hai, to jawab 9 hai.
+=== sample
+1
+1 1
+->
+9
+en: A pattern of one dot is just the dot itself, and there are 9 dots.
+hg: Ek dot wala pattern bas wo dot hi hai, aur dots 9 hain.
+=== sample
+2
+2 2
+1 2
+->
+56
+65
+en: There are 9 · 8 = 72 ordered pairs of dots. 16 of them pass over an unused dot, so 56 patterns have length 2. With the 9 single dots this gives 65.
+hg: Dots ke 9 · 8 = 72 ordered pairs hain. Inme se 16 kisi unused dot ke upar se jaate hain, to length 2 ke 56 patterns hain. 9 single dots jodne par 65.
+=== tests minimal
+# one question, the shortest length
+1
+1 1
+---
+# length two only
+1
+2 2
+=== tests boundary
+# every length at once
+1
+1 9
+---
+# the longest length only
+1
+9 9
+=== tests edge
+# every single length in order
+9
+1 1
+2 2
+3 3
+4 4
+5 5
+6 6
+7 7
+8 8
+9 9
+---
+# the longest first, so a table that grows with the question breaks
+3
+9 9
+1 1
+5 5
+---
+# the same question repeated
+4
+3 5
+3 5
+3 5
+3 5
+---
+# length three is where a used middle dot first matters
+2
+3 3
+1 3
+---
+# neighbouring lengths that have the same count
+3
+8 8
+9 9
+8 9
+=== tests output_edge
+# the largest answer, many times
+5
+1 9
+1 9
+2 9
+1 8
+1 9
+=== args random_small
+1 1 random
+2 2 random
+3 3 random
+4 4 random
+5 5 random
+6 6 short
+7 7 short
+8 3 short
+9 4 long
+10 6 long
+11 3 long
+12 5 same
+13 8 same
+14 2 wide
+15 4 wide
+16 10 random
+17 12 random
+18 15 random
+19 2 full
+=== args random_large nobrute
+21 10000 random
+22 10000 same
+23 9999 random
+24 8000 long
+25 9000 short
+=== args anti nobrute
+31 10000 full
+32 9999 full
+33 10000 wide
+34 9998 wide
+35 10000 long
+=== card.en
+front: Count 3 by 3 unlock patterns of each length. What cuts the work, and what is the jump rule?
+back: A line over a middle dot needs that dot already used. Search from one corner, one edge and the centre, weighted 4, 4, 1. Store the counts once.
+=== card.hg
+front: 3 by 3 unlock patterns har length ke gino. Kaam kaise kam hoga, aur jump ka rule kya hai?
+back: Beech ke dot ke upar se line tabhi jab wo dot use ho chuka ho. Ek kone, ek edge aur centre se search karo, weight 4, 4, 1. Ginti ek baar store karo.
+=== editorial.en
+task: Count the unlock patterns with `m` to `n` dots, for many questions.
+sample: A pattern of length 1 is a single dot with no line, so the rule cannot stop it. There are 9 dots, so the answer is 9.
+points: - The order of the dots matters: `1 → 2` and `2 → 1` are two patterns.
+- A dot is used at most once.
+- A line passes over a dot only when both the row numbers and the column numbers of its ends add up to even numbers.
+note: There are only 9 dots, so a full search is small. The trap is doing it again for every question.
+example: a jump that becomes legal
+walk: Start at dot 4. The line to 6 passes over 5, which is unused, so it is refused. Go 4 to 5 instead, then 5 to 1. Now 6 is reachable from 1, because `1 → 6` passes over nothing, and later lines over 5 are fine.
+why: It shows that the same line can be refused early and accepted later, so the check needs the set of used dots.
+brute: Make every ordering of every group of dots and test each line. That is about a million orderings, and doing it for each of 10000 questions is hopeless.
+optimal: Keep the used dots as a 9 bit number. The dot between two ends is `(a + b) / 2` when both sums of coordinates are even, and the move is legal only if that bit is set. Turning or mirroring the grid keeps a pattern legal, so all four corners give equal counts, and so do all four edges. Search from dot 1, 2 and 5 only, weigh them 4, 4 and 1, and store the count of each length. Each question is then a sum of at most 9 numbers.
+mistake: Forbidding every jump. A jump over a dot that is already used is legal and adds many patterns.
+last: When the board is symmetric, search one start of each kind and multiply.
+=== editorial.hg
+task: Kai sawaalon ke liye `m` se `n` dots wale unlock patterns gino.
+sample: Length 1 ka pattern ek akela dot hai jisme koi line nahi, to rule use rok nahi sakta. Dots 9 hain, isliye jawab 9 hai.
+points: - Dots ka order matter karta hai: `1 → 2` aur `2 → 1` do alag patterns hain.
+- Ek dot zyada se zyada ek baar use hota hai.
+- Line kisi dot ke upar se tabhi jaati hai jab dono ends ke row numbers aur column numbers ka sum even ho.
+note: Dots sirf 9 hain, to poori search chhoti hai. Galti tab hoti hai jab use har sawaal ke liye dobara chalao.
+example: ek jump jo baad me legal ho jaata hai
+walk: Dot 4 se shuru karo. 6 wali line 5 ke upar se jaati hai, jo unused hai, to mana. Uski jagah 4 se 5 jao, phir 5 se 1. Ab 1 se 6 ja sakte ho, kyunki `1 → 6` kisi ke upar se nahi jaati, aur aage 5 ke upar wali lines chalengi.
+why: Isse dikhta hai ki wahi line pehle mana aur baad me allowed ho sakti hai, to check ko used dots ka set chahiye.
+brute: Dots ke har group ka har ordering banao aur har line test karo. Ye lagbhag das lakh orderings hain, aur 10000 sawaalon me har baar ye karna namumkin hai.
+optimal: Used dots ko 9 bit number me rakho. Jab coordinates ke dono sum even hon to beech ka dot `(a + b) / 2` hai, aur move tabhi legal hai jab wo bit set ho. Grid ko ghumane ya mirror karne se pattern legal rehta hai, to chaaro kone barabar ginti dete hain, aur chaaro edges bhi. Sirf dot 1, 2 aur 5 se search karo, unhe 4, 4 aur 1 weight do, aur har length ki ginti store karo. Phir har sawaal zyada se zyada 9 numbers ka sum hai.
+mistake: Har jump ko mana kar dena. Used dot ke upar se jump legal hai aur bahut saare patterns jodta hai.
+last: Jab board symmetric ho, har tarah ke ek start se search karo aur multiply karo.
