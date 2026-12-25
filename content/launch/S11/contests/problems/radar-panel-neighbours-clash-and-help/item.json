@@ -1,0 +1,687 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "radar-panel-neighbours-clash-and-help",
+  "version": 1,
+  "title": "Which radar cells to switch on",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "grids",
+      "optimization"
+    ],
+    "patterns": [
+      "min-cut",
+      "max-flow",
+      "checkerboard-flip"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a radar panel at an asteroid defence centre, with our own numbers and tests; choosing a set by a minimum cut is a classic idea, here with a penalty on one kind of neighbour and a bonus on another.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `h`, `w`, `P` and `Q`. Each of the next `h` lines has `w` integers, the values of one row.",
+  "output_format": "Print one integer, the largest score.",
+  "constraints": "- `1 ≤ h, w ≤ 40`\n- `0 ≤ P, Q ≤ 1000`\n- `-1000 ≤ v[r][c] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "P",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "Q",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no choice scores above 0, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-switch-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Starts with everything off and flips one cell at a time while the score grows, which stops at a choice that only two or more flips together can improve."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-negative-cells-stay-off.py"
+      },
+      "expect": "WA",
+      "why": "Never switches on a cell with a negative value, although its corner bonuses can pay for it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keep-the-best-few.py"
+      },
+      "expect": "WA",
+      "why": "Decides the cells row by row and keeps only the best few partial choices, so it can throw away the one that pays off later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-set.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every set of on cells, and a 40 by 40 panel has far too many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 3 4\n5 2\n1 5\n",
+          "expected": "14\n",
+          "explanation": "Switch on the two cells with value 5. They touch at a corner, so the score is 5 + 5 + 4 = 14. Adding the cell with value 2 would lose 3 twice."
+        },
+        {
+          "input": "1 3 3 9\n4 6 4\n",
+          "expected": "8\n",
+          "explanation": "The two end cells give 8 and do not touch. All three give 14 - 6 = 8 as well, and no other choice is better."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0 0\n-1000\n",
+          "note": "one negative cell"
+        },
+        {
+          "input": "1 1 1000 1000\n1000\n",
+          "note": "one positive cell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 1000 1000\n1000 1000\n",
+          "note": "two cells that only disturb each other"
+        },
+        {
+          "input": "4 4 0 1000\n1000 1000 1000 1000\n1000 1000 1000 1000\n1000 1000 1000 1000\n1000 1000 1000 1000\n",
+          "note": "two rows where every cell is worth taking"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 0 10\n-7 -100 -7\n-100 -7 -100\n-7 -100 -7\n",
+          "note": "negative cells pay off only together"
+        },
+        {
+          "input": "2 2 5 100\n-40 -90\n-90 -40\n",
+          "note": "a pair of negative cells with a large corner bonus"
+        },
+        {
+          "input": "2 3 1000 0\n5 6 7\n8 9 1\n",
+          "note": "penalty is larger than every value"
+        },
+        {
+          "input": "1 3 10 0\n8 9 8\n",
+          "note": "the middle cell loses to its two neighbours"
+        },
+        {
+          "input": "3 3 4 5\n0 0 0\n0 0 0\n0 0 0\n",
+          "note": "zero values with bonuses and penalties"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 7 2\n-9 -9 -9\n-9 -9 -9\n-9 -9 -9\n",
+          "note": "nothing is worth switching on"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "any"
+        ],
+        [
+          2,
+          "any"
+        ],
+        [
+          3,
+          "any"
+        ],
+        [
+          4,
+          "any"
+        ],
+        [
+          5,
+          "square"
+        ],
+        [
+          6,
+          "square"
+        ],
+        [
+          7,
+          "square"
+        ],
+        [
+          8,
+          "square"
+        ],
+        [
+          9,
+          "neg"
+        ],
+        [
+          10,
+          "neg"
+        ],
+        [
+          11,
+          "neg"
+        ],
+        [
+          12,
+          "neg"
+        ],
+        [
+          13,
+          "neg"
+        ],
+        [
+          14,
+          "neg"
+        ],
+        [
+          15,
+          "plus"
+        ],
+        [
+          16,
+          "plus"
+        ],
+        [
+          17,
+          "chain"
+        ],
+        [
+          18,
+          "chain"
+        ],
+        [
+          19,
+          "chain"
+        ],
+        [
+          20,
+          "line"
+        ],
+        [
+          21,
+          "line"
+        ],
+        [
+          22,
+          "nobonus"
+        ],
+        [
+          23,
+          "nobonus"
+        ],
+        [
+          24,
+          "nopen"
+        ],
+        [
+          25,
+          "nopen"
+        ],
+        [
+          26,
+          "flat"
+        ],
+        [
+          27,
+          "flat"
+        ],
+        [
+          28,
+          "any"
+        ],
+        [
+          29,
+          "neg"
+        ],
+        [
+          30,
+          "square"
+        ],
+        [
+          31,
+          "neg"
+        ],
+        [
+          32,
+          "chain"
+        ],
+        [
+          33,
+          "any"
+        ],
+        [
+          34,
+          "neg"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "bigany"
+        ],
+        [
+          42,
+          "bigany"
+        ],
+        [
+          43,
+          "bigany"
+        ],
+        [
+          44,
+          "bigany"
+        ],
+        [
+          45,
+          "bigthin"
+        ],
+        [
+          46,
+          "bigthin"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "bigneg"
+        ],
+        [
+          52,
+          "bigneg"
+        ],
+        [
+          53,
+          "bigplus"
+        ],
+        [
+          54,
+          "bigplus"
+        ],
+        [
+          55,
+          "bigfree"
+        ],
+        [
+          56,
+          "bigtop"
+        ],
+        [
+          57,
+          "bigstripe"
+        ],
+        [
+          58,
+          "bigcheck"
+        ],
+        [
+          59,
+          "bigend"
+        ],
+        [
+          60,
+          "bigany"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A penalty for two on cells is the hard kind of pair, and a bonus for two on cells is the easy kind. Look at which cells each kind joins.",
+    "Colour the board like a chess board. Sides join different colours, corners join the same colour. Change what \"chosen\" means for one of the colours.",
+    "For white cells, ask \"is it on\"; for black cells, ask \"is it off\". Now every pair only costs something when the two answers differ in one direction, so one minimum cut solves it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^(h · w) · h · w)",
+      "space": "O(h · w)",
+      "summary": "Try every set of on cells and compute its score."
+    },
+    {
+      "name": "optimal",
+      "time": "polynomial, one maximum flow on h·w nodes and about 5·h·w edges",
+      "space": "O(h · w)",
+      "summary": "Flip the meaning of the choice on one colour of the chess board; then every pair is a cost on a cut edge, and the best score comes from one minimum cut."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "radar-panel-neighbours-clash-a-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The program adds one edge for each of the four side pairs and two corner pairs, then finds the minimum cut.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "r",
+          "c",
+          "here",
+          "there",
+          "black",
+          "P",
+          "Q",
+          "constant"
+        ],
+        "steps": {
+          "side": {
+            "caption": "Cells {here} and {there} share a side: an edge of capacity {P} will join them, from the white one to the black one.",
+            "focus": {
+              "layer": "v",
+              "at": "r, c"
+            }
+          },
+          "corner": {
+            "caption": "Cells {here} and {there} touch at a corner: an edge of capacity {Q} joins them, and the bonus is counted up front.",
+            "focus": {
+              "layer": "v",
+              "at": "r, c"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best is the two cells of one diagonal."
+        },
+        "view": [
+          {
+            "id": "v",
+            "layer": "grid",
+            "label": "the values of the cells",
+            "value": "v"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "c",
+              "constant"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Grid choice: side pairs cost P, corner pairs give Q. How do you get the best total?",
+    "back": "Flip the choice on black cells. Side pairs (different colours) and corner pairs (same colour) then both become costs paid only when the two answers differ one way. Build the network and take total minus min cut."
+  },
+  "related": [
+    "all-ferries-run-except-cancelled",
+    "one-way-boat-lines-fewest-boardings",
+    "cheapest-pass-within-ride-limit",
+    "two-corridor-runs-before-the-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunse radar cells on karein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `h`, `w`, `P` aur `Q` hain. Agli `h` lines me har ek me `w` integers hain, ek row ki values.",
+      "output_format": "Ek integer print karo, sabse bada score.",
+      "constraints": "- `1 ≤ h, w ≤ 40`\n- `0 ≤ P, Q ≤ 1000`\n- `-1000 ≤ v[r][c] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bhi choice 0 se zyada score nahi deti, to 0 print karo."
+      },
+      "hints": [
+        "Do on cells par penalty wala pair mushkil kism ka hai, aur bonus wala pair aasaan kism ka. Dekho har kism kaunse cells ko jodti hai.",
+        "Board ko chess board ki tarah rango. Side alag rang ke cells ko jodti hai, corner ek hi rang ke. Ek rang ke liye \"chuna gaya\" ka matlab badal do.",
+        "Safed cells ke liye poocho \"kya ye on hai\"; kaale cells ke liye \"kya ye off hai\". Ab har pair tabhi kuch leta hai jab dono jawab ek tay disha me alag hon, to ek minimum cut se hal ho jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "On cells ka har set try karo aur uska score nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chess board ke ek rang par choice ka matlab ulta kar do; tab har pair ek cut edge ki cost ban jaata hai aur best score ek minimum cut se milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Value 5 wale dono cells on karo. Wo corner par chhoote hain, to score 5 + 5 + 4 = 14 hai. 2 wala cell jodne par 3 do baar kat-ta hai."
+            },
+            {
+              "explanation": "Dono sire wale cells 8 dete hain aur chhoote nahi. Teeno bhi 14 - 6 = 8 dete hain, aur koi choice isse achhi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "radar-panel-neighbours-clash-a-run",
+          "alt": "Pehla sample. Program chaar side pairs aur do corner pairs ke liye ek-ek edge jodta hai, phir minimum cut nikaalta hai.",
+          "data": {
+            "steps": {
+              "side": {
+                "caption": "Cells {here} aur {there} ki side saanjhi hai: capacity {P} ka edge safed se kaale ki taraf jaata hai."
+              },
+              "corner": {
+                "caption": "Cells {here} aur {there} corner par chhoote hain: capacity {Q} ka edge unhe jodta hai, aur bonus pehle hi gin liya jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse achha ek diagonal ke do cells hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Grid me choice: side pairs P lete hain, corner pairs Q dete hain. Best total kaise?",
+        "back": "Black cells par choice ulta karo. Tab side pairs (alag rang) aur corner pairs (same rang) dono aisi cost ban jaate hain jo tabhi lagti hai jab dono jawab ek disha me alag hon. Network banao aur min cut lo."
+      }
+    }
+  }
+}
