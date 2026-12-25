@@ -1,0 +1,536 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-farm-crate-sealed-view",
+  "version": 1,
+  "title": "The sealed crate window",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "symbols",
+      "proxy"
+    ],
+    "patterns": [
+      "symbol-to-primitive",
+      "symbol-has-instance",
+      "reflect"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of well-known symbols and a read-only proxy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` commands. `NEW name kg` and `VIEW h` (a sealed view of handle `h`) each make the next handle, numbered from `1`. The other commands are `ADD h x`, `KG h`, `NUM h` (`h * 1`), `TEXT h` (template literal), `PLUS h g` (`h + g`), `BIGGER h g` (`h > g`), `KIND h`, `MARK h word` (`h.label = word`) and `LABEL h`.",
+  "output_format": "Every command except `NEW` and `VIEW` prints one line. `ADD` prints what `add` returns. `BIGGER` prints `YES` or `NO`. `KIND` prints the `toString` text, then `YES` or `NO` for `instanceof Crate`, then for `instanceof Heavy`. `MARK` prints `OK`, or `SEALED` after a `TypeError`. `LABEL` prints the label, or `-` if there is none.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ kg ≤ 1000`, `-1000 ≤ x ≤ 1000`\n- names and words are 1 to 8 lowercase letters\n- every handle used already exists, and the first command is `NEW`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "kg",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no command prints, the output is empty."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-view-is-a-copy.js"
+      },
+      "expect": "WA",
+      "why": "The view is a new crate made from the old one, so later changes to the farm's crate are not seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-view-can-add.js"
+      },
+      "expect": "WA",
+      "why": "Every method is bound to the real crate, so add on a view changes the weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-receiver-is-the-proxy.js"
+      },
+      "expect": "RE",
+      "why": "Passes the proxy on as receiver, so the kg getter reads a private field of the proxy and throws."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-plus-adds-weights.js"
+      },
+      "expect": "WA",
+      "why": "Treats the default hint like the number hint, so plus adds the weights."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nNEW okra 40\nVIEW 1\nTEXT 2\nNUM 2\nPLUS 1 2\nKIND 2\nMARK 2 sold\n",
+          "expected": "okra\n40\nokra:40okra:40\n[object Crate] YES NO\nSEALED\n",
+          "explanation": "Handle `2` is a view of the okra crate. It gives the same name and weight, `+` joins the two `name:kg` strings, and writing a label is refused."
+        },
+        {
+          "input": "8\nNEW yam 90\nVIEW 1\nADD 2 50\nADD 1 10\nKG 2\nKIND 2\nMARK 1 fresh\nLABEL 2\n",
+          "expected": "SEALED\n100\n100\n[object Crate] YES YES\nOK\nfresh\n",
+          "explanation": "The view cannot add. The crate itself goes to `100`, and the view shows it: the weight, the label, and now it is heavy."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nNEW okra 0\n",
+          "note": "only a crate, nothing printed"
+        },
+        {
+          "input": "2\nNEW kale 0\nNUM 1\n",
+          "note": "one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nNEW beet 99\nVIEW 1\nKIND 1\nKIND 2\nADD 1 1\nKIND 1\nKIND 2\n",
+          "note": "just below and at heavy"
+        },
+        {
+          "input": "5\nNEW corn 1000\nVIEW 1\nADD 1 -1000\nADD 1 -5\nKG 2\n",
+          "note": "never below zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nNEW okra 100\nVIEW 1\nVIEW 2\nADD 3 1\nADD 1 1\nKG 3\nKIND 3\n",
+          "note": "a view of a view"
+        },
+        {
+          "input": "6\nNEW okra 7\nNEW yam 7\nVIEW 1\nBIGGER 3 2\nBIGGER 2 3\nPLUS 3 2\n",
+          "note": "equal weights are not bigger"
+        },
+        {
+          "input": "6\nNEW peas 5\nVIEW 1\nLABEL 2\nMARK 1 ripe\nLABEL 2\nMARK 2 old\n",
+          "note": "labels before and after"
+        },
+        {
+          "input": "6\nNEW peas 5\nVIEW 1\nNUM 2\nADD 1 20\nNUM 2\nPLUS 2 2\n",
+          "note": "the view follows the crate"
+        },
+        {
+          "input": "4\nNEW yam 3\nVIEW 1\nMARK 2 sold\nLABEL 1\n",
+          "note": "sealed write does not set"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nNEW okra 0\nVIEW 1\nTEXT 2\nNUM 2\nPLUS 2 1\n",
+          "note": "zero weights print as zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "edge"
+        ],
+        [
+          3,
+          12,
+          "small"
+        ],
+        [
+          4,
+          14,
+          "views"
+        ],
+        [
+          5,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          "edge"
+        ],
+        [
+          7,
+          10,
+          "small"
+        ],
+        [
+          8,
+          18,
+          "views"
+        ],
+        [
+          9,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          20,
+          "edge"
+        ],
+        [
+          11,
+          11,
+          "small"
+        ],
+        [
+          12,
+          16,
+          "views"
+        ],
+        [
+          13,
+          13,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          "edge"
+        ],
+        [
+          15,
+          17,
+          "small"
+        ],
+        [
+          16,
+          20,
+          "views"
+        ],
+        [
+          17,
+          25,
+          "mix"
+        ],
+        [
+          18,
+          25,
+          "edge"
+        ],
+        [
+          19,
+          15,
+          "views"
+        ],
+        [
+          20,
+          22,
+          "mix"
+        ],
+        [
+          21,
+          14,
+          "small"
+        ],
+        [
+          22,
+          30,
+          "views"
+        ],
+        [
+          51,
+          16,
+          "mix"
+        ],
+        [
+          52,
+          24,
+          "edge"
+        ],
+        [
+          53,
+          8,
+          "views"
+        ],
+        [
+          54,
+          19,
+          "small"
+        ],
+        [
+          55,
+          27,
+          "views"
+        ],
+        [
+          56,
+          13,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "mix"
+        ],
+        [
+          32,
+          3000,
+          "edge"
+        ],
+        [
+          33,
+          3000,
+          "small"
+        ],
+        [
+          34,
+          3000,
+          "views"
+        ],
+        [
+          35,
+          2999,
+          "mix"
+        ],
+        [
+          36,
+          2500,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          3000,
+          "views"
+        ],
+        [
+          42,
+          3000,
+          "views"
+        ],
+        [
+          43,
+          3000,
+          "edge"
+        ],
+        [
+          44,
+          3000,
+          "small"
+        ],
+        [
+          45,
+          3000,
+          "mix"
+        ],
+        [
+          46,
+          2000,
+          "views"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Three well-known symbols answer the three questions: conversion, the tag, and `instanceof`.",
+    "A view is a `Proxy`; a private field cannot be read when `this` is the proxy.",
+    "In the `get` trap use `Reflect.get(target, key)` with the target as receiver, bind functions to the target, and give your own `add`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Copy the crate for every view and keep all copies in step by hand after each change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A proxy over the same crate forwards reads to the target and refuses add and writes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can a method with a private field fail through a `Proxy`, and how do you fix it?",
+    "back": "`this` is the proxy, which has no such field. Read with the target as receiver and bind methods to the target."
+  },
+  "related": [
+    "js-film-light-three-meters",
+    "js-farm-field-strip-windows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sealed crate ki khidki",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` commands. `NEW name kg` aur `VIEW h` (handle `h` ka sealed view) agla handle banate hain, `1` se numbered. Baaki commands hain `ADD h x`, `KG h`, `NUM h` (`h * 1`), `TEXT h` (template literal), `PLUS h g` (`h + g`), `BIGGER h g` (`h > g`), `KIND h`, `MARK h word` (`h.label = word`) aur `LABEL h`.",
+      "output_format": "`NEW` aur `VIEW` ke alawa har command ek line print karti hai. `ADD` wo print karta hai jo `add` return kare. `BIGGER` `YES` ya `NO` print karta hai. `KIND` `toString` wala text, phir `instanceof Crate` ke liye `YES` ya `NO`, phir `instanceof Heavy` ke liye. `MARK` `OK` print karta hai, ya `TypeError` ke baad `SEALED`. `LABEL` label print karta hai, ya label na ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ kg ≤ 1000`, `-1000 ≤ x ≤ 1000`\n- names aur words mein 1 se 8 lowercase letters hote hain\n- har use hua handle pehle se bana hai, aur pehli command `NEW` hai",
+      "statement_rules": {
+        "output_when_empty": "Agar koi command print na kare to output khali hai."
+      },
+      "hints": [
+        "Teen well-known symbols teen sawaalon ka jawab dete hain: conversion, tag aur `instanceof`.",
+        "View ek `Proxy` hai; jab `this` proxy ho to private field nahi padha ja sakta.",
+        "`get` trap mein target ko receiver dekar `Reflect.get(target, key)` karo, functions ko target se bind karo, aur `add` apna do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har view ke liye crate copy karo aur har badlaav ke baad saari copies haath se barabar rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Usi crate par ek proxy reads target ko bhejta hai aur add aur writes mana karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Handle `2` okra crate ka view hai. Wahi name aur wazan deta hai, `+` dono `name:kg` strings jodta hai, aur label likhna mana hai."
+            },
+            {
+              "explanation": "View add nahi kar sakta. Crate khud `100` par jaata hai, aur view wahi dikhata hai: wazan, label, aur ab wo heavy hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Private field wala method `Proxy` se kyun fail hota hai, aur theek kaise karte hain?",
+        "back": "`this` proxy hota hai, jiske paas wo field nahi. Target ko receiver rakh kar padho aur methods ko target se bind karo."
+      }
+    }
+  }
+}

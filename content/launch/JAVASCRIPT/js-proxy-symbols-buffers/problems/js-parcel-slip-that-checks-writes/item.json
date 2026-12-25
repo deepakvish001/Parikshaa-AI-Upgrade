@@ -1,0 +1,501 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-parcel-slip-that-checks-writes",
+  "version": 1,
+  "title": "The parcel slip that checks every write",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "proxy",
+      "reflect"
+    ],
+    "patterns": [
+      "validating-proxy",
+      "proxy-traps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of a proxy that validates writes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `f` and `q`. Then `f` lines follow: a field name, its `min`, its `max` and its starting value. Then `q` operations follow: `set name value`, `raw name value` (a direct write into the slip), `get name` or `drop name` (a delete through the view). The value of `set` may be a number, a fraction like `2.5` or a word.",
+  "output_format": "`set` and `drop` print `ok` or the name of the error. `get` prints the value read through the view. `raw` prints nothing. The last line shows every field of the slip itself as `name=value`, with spaces between.",
+  "constraints": "- `1 ≤ f ≤ 8`\n- `1 ≤ q ≤ 2000`\n- `-10^6 ≤ min ≤ max ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line with the slip is always printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-uses-in.js"
+      },
+      "expect": "WA",
+      "why": "`in` also finds names that rules inherits, such as constructor, so those writes pass."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-accepts-fractions.js"
+      },
+      "expect": "WA",
+      "why": "Only the type is checked, so a fraction is stored."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-works-on-a-copy.js"
+      },
+      "expect": "WA",
+      "why": "The view wraps a copy, so the slip and the view drift apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-allows-delete.js"
+      },
+      "expect": "WA",
+      "why": "There is no delete trap, so a field can be removed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nweight 1 5000 200\nstamps 0 10 2\nset weight 750\nset stamps 11\nset color 3\nget weight\ndrop stamps\nget stamps\n",
+          "expected": "ok\nRangeError\nReferenceError\n750\nTypeError\n2\nweight=750 stamps=2\n",
+          "explanation": "750 fits the range of `weight`. 11 is above 10, `color` is not a field, and a delete is always refused."
+        },
+        {
+          "input": "1 4\nzone 1 9 4\nset zone 2.5\nraw zone 40\nget zone\nset zone nine\n",
+          "expected": "TypeError\n40\nTypeError\nzone=40\n",
+          "explanation": "A fraction and a word are both refused. The direct write of 40 has no check, and the view shows it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nfee 0 0 0\nget fee\n",
+          "note": "one read"
+        },
+        {
+          "input": "1 1\nfee 0 5 3\ndrop fee\n",
+          "note": "one delete"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nfee -5 5 0\nset fee -5\nset fee 5\nset fee -6\nset fee 6\n",
+          "note": "both ends and one past each"
+        },
+        {
+          "input": "1 4\nfee -1000000 1000000 0\nset fee 1000000\nset fee -1000000\nset fee 1000001\nget fee\n",
+          "note": "the largest limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nfee 0 9 1\nset constructor 3\nset toString 3\nset valueOf x\nget fee\n",
+          "note": "names every object inherits"
+        },
+        {
+          "input": "1 2\nfee 0 9 1\nset color red\nset fee red\n",
+          "note": "unknown name wins over wrong type"
+        },
+        {
+          "input": "1 3\nfee 0 9 1\nset fee 20.5\nset fee 7.0\nget fee\n",
+          "note": "fraction outside the range is a type error"
+        },
+        {
+          "input": "2 4\nfee 0 9 1\nbag 1 3 2\nraw fee -7\nget fee\nraw bag 99\nget bag\n",
+          "note": "direct writes are seen and never checked"
+        },
+        {
+          "input": "2 4\nfee 0 9 1\nbag 1 3 2\ndrop fee\ndrop color\ndrop bag\nget bag\n",
+          "note": "deletes of known and unknown names"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nfee 0 9 1\nraw fee 2\nraw fee 3\nraw fee 4\n",
+          "note": "only direct writes, so one line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          6,
+          "names"
+        ],
+        [
+          4,
+          3,
+          6,
+          "types"
+        ],
+        [
+          5,
+          3,
+          7,
+          "raw"
+        ],
+        [
+          6,
+          2,
+          7,
+          "drop"
+        ],
+        [
+          7,
+          1,
+          8,
+          "tight"
+        ],
+        [
+          8,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          9,
+          "names"
+        ],
+        [
+          10,
+          2,
+          9,
+          "types"
+        ],
+        [
+          11,
+          3,
+          10,
+          "raw"
+        ],
+        [
+          12,
+          4,
+          10,
+          "drop"
+        ],
+        [
+          13,
+          2,
+          10,
+          "tight"
+        ],
+        [
+          14,
+          5,
+          11,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          11,
+          "names"
+        ],
+        [
+          16,
+          4,
+          12,
+          "types"
+        ],
+        [
+          17,
+          2,
+          12,
+          "raw"
+        ],
+        [
+          18,
+          5,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          2000,
+          "wide"
+        ],
+        [
+          23,
+          8,
+          1999,
+          "tight"
+        ],
+        [
+          24,
+          6,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          8,
+          2000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          2000,
+          "names"
+        ],
+        [
+          32,
+          8,
+          2000,
+          "types"
+        ],
+        [
+          33,
+          8,
+          2000,
+          "raw"
+        ],
+        [
+          34,
+          8,
+          2000,
+          "drop"
+        ],
+        [
+          35,
+          8,
+          2000,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The driver uses plain property syntax on your view, even for names you have never seen. What can step in between?",
+    "A `Proxy` with a `set` trap and a `deleteProperty` trap changes only writes and deletes.",
+    "Check that the name is an own key of `rules`, then the type, then the range, and end with `Reflect.set`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(f)",
+      "summary": "A wrapper with a setter for each known field checks those fields, but a new field name slips into it without any check."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "A proxy traps every write and delete, checks it and forwards a good write to the slip."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you check every write to an object, even writes to new names?",
+    "back": "Wrap it in a Proxy with a set trap; throw for a bad write and forward a good one with Reflect.set."
+  },
+  "related": [
+    "js-passbook-that-logs-every-touch",
+    "js-rate-card-with-fallback-price"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har write check karne wali parcel slip",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `f` aur `q` hain. Phir `f` lines hain: field ka naam, uska `min`, `max` aur starting value. Phir `q` operations hain: `set name value`, `raw name value` (slip mein direct write), `get name` ya `drop name` (view se delete). `set` ki value number, `2.5` jaisa fraction ya koi word ho sakti hai.",
+      "output_format": "`set` aur `drop` `ok` ya error ka naam print karte hain. `get` view se padhi value print karta hai. `raw` kuch print nahi karta. Aakhri line mein slip ke saare fields `name=value` form mein, space ke saath.",
+      "constraints": "- `1 ≤ f ≤ 8`\n- `1 ≤ q ≤ 2000`\n- `-10^6 ≤ min ≤ max ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Slip wali aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "Driver aapke view par normal property syntax chalata hai, anjaan naamon par bhi. Beech mein kaun aa sakta hai?",
+        "`set` trap aur `deleteProperty` trap wala `Proxy` sirf write aur delete ko badalta hai.",
+        "Pehle check karo ki naam `rules` ki own key hai, phir type, phir range, aur aakhir mein `Reflect.set`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har known field ke setter wala wrapper un fields ko check karta hai, par naya naam bina check ke ghus jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Proxy har write aur delete ko pakadta hai, check karta hai aur sahi write ko slip tak bhejta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "750 `weight` ki range mein hai. 11, 10 se bada hai, `color` field nahi hai, aur delete hamesha mana hai."
+            },
+            {
+              "explanation": "Fraction aur word dono mana hain. 40 ka direct write bina check ke hota hai, aur view use dikhata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Object par har write, naye naamon wala bhi, kaise check karoge?",
+        "back": "set trap wale Proxy mein wrap karo; galat write par throw karo aur sahi ko Reflect.set se aage bhejo."
+      }
+    }
+  }
+}
