@@ -1,0 +1,706 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "library-fine-notice-once-per-loan",
+  "version": 1,
+  "title": "One notice for every late book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "lazy-propagation"
+    ],
+    "patterns": [
+      "descend-to-leaves",
+      "amortised-removal",
+      "range-min"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of loan days in a university library; the classic idea of visiting each finished element only once is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers, the days left of books `1` to `n`. Each of the next `q` lines is one event, `1 l r d` or `2 i d`.",
+  "output_format": "For every event of type `1`, print its count on a new line.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ days[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ i ≤ n`\n- `1 ≤ d ≤ 10^9`\n- At least one event is of type `1`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "days",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no loan becomes late in an event of type 1, print 0 for it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-sentinel.cpp"
+      },
+      "expect": "WA",
+      "why": "Marks a late book with 2000000000, which later subtractions bring back to 0, so the same loan gets a second notice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-issue-without-push.py"
+      },
+      "expect": "WA",
+      "why": "Writes the new days into the leaf without first pushing the pending subtractions above it, so old days hit the new loan."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-pull-after-part.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets to recompute the minimum of a node after only a part of it was changed, so later events do not see the late books below."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loop-every-book.py"
+      },
+      "expect": "TLE",
+      "why": "Loops over every book of the range in every event, which is about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\n3 7 2 9 2\n1 1 4 2\n1 2 5 2\n2 3 4\n1 1 5 5\n",
+          "expected": "1\n1\n4\n",
+          "explanation": "The first event leaves 1, 5, 0, 7, 2: only book 3 is new and late. The second makes book 5 late. Book 3 then gets 4 days. The last event makes books 1, 2, 3 and 4 late."
+        },
+        {
+          "input": "2 2\n5 5\n1 1 2 4\n1 2 2 4\n",
+          "expected": "0\n1\n",
+          "explanation": "After the first event both loans have 1 day. The second takes 4 more days from book 2 only."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3\n1 1 1 3\n",
+          "note": "one book, becomes late exactly at 0"
+        },
+        {
+          "input": "1 1\n3\n1 1 1 2\n",
+          "note": "one book, stays 1 day away"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1\n1 1 2 1\n1 1 2 1\n1 1 2 5\n",
+          "note": "a late loan is not counted again"
+        },
+        {
+          "input": "1 4\n2\n1 1 1 9\n2 1 1\n1 1 1 1\n1 1 1 1\n",
+          "note": "issued again after being late"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 4\n100 100 100 100 100 100 100 100\n1 1 8 90\n2 3 50\n1 1 8 20\n1 1 8 30\n",
+          "note": "issue again under a pending subtraction of the whole array"
+        },
+        {
+          "input": "6 4\n5 6 7 8 9 10\n1 2 3 4\n1 1 6 2\n1 1 6 3\n1 1 6 9\n",
+          "note": "a partial event followed by a whole one"
+        },
+        {
+          "input": "3 5\n1 1 1000000000\n1 1 3 1000000000\n1 1 3 1000000000\n1 1 3 1000000000\n1 1 3 1000000000\n1 1 3 1000000000\n",
+          "note": "many subtractions of 10^9 on late books"
+        },
+        {
+          "input": "3 3\n2 2 2\n2 2 9\n1 1 3 2\n1 2 2 7\n",
+          "note": "issued again before it was late"
+        },
+        {
+          "input": "5 5\n9 7 5 3 1\n1 5 5 1\n1 3 4 5\n1 1 5 2\n1 1 5 5\n1 1 5 9\n",
+          "note": "late from the right end inwards"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1\n1 2 3 4 5 6 7 8\n1 1 8 1000000000\n",
+          "note": "every loan becomes late at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          8,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          10,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          12,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          15,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          18,
+          "tiny"
+        ],
+        [
+          7,
+          7,
+          20,
+          "tiny"
+        ],
+        [
+          8,
+          8,
+          25,
+          "tiny"
+        ],
+        [
+          9,
+          9,
+          30,
+          "tiny"
+        ],
+        [
+          10,
+          12,
+          30,
+          "same"
+        ],
+        [
+          11,
+          16,
+          30,
+          "same"
+        ],
+        [
+          12,
+          9,
+          25,
+          "far"
+        ],
+        [
+          13,
+          17,
+          30,
+          "huge"
+        ],
+        [
+          14,
+          5,
+          20,
+          "huge"
+        ],
+        [
+          15,
+          8,
+          40,
+          "huge"
+        ],
+        [
+          16,
+          10,
+          30,
+          "whole"
+        ],
+        [
+          17,
+          13,
+          30,
+          "whole"
+        ],
+        [
+          18,
+          20,
+          30,
+          "mid"
+        ],
+        [
+          19,
+          31,
+          40,
+          "mid"
+        ],
+        [
+          20,
+          33,
+          50,
+          "tiny"
+        ],
+        [
+          21,
+          40,
+          60,
+          "huge"
+        ],
+        [
+          22,
+          3,
+          40,
+          "tiny"
+        ],
+        [
+          23,
+          7,
+          50,
+          "same"
+        ],
+        [
+          24,
+          25,
+          50,
+          "tiny"
+        ],
+        [
+          25,
+          14,
+          45,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "mid"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "tiny"
+        ],
+        [
+          33,
+          27000,
+          22000,
+          "huge"
+        ],
+        [
+          34,
+          16384,
+          30000,
+          "same"
+        ],
+        [
+          35,
+          16385,
+          30000,
+          "mid"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "far"
+        ],
+        [
+          42,
+          29999,
+          30000,
+          "far"
+        ],
+        [
+          43,
+          30000,
+          22000,
+          "huge"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "whole"
+        ],
+        [
+          45,
+          16384,
+          30000,
+          "far"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "tiny"
+        ],
+        [
+          47,
+          30000,
+          22000,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A loan becomes late at most once between two issues. How many late moments can there be in the whole input?",
+    "Keep the smallest days left of every block of books. A block whose smallest value is still above 0 has nothing to report.",
+    "Subtract lazily, then walk down only into blocks whose minimum is 0 or less. At such a book, count it and replace its value by something huge."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every event, loop over the books from l to r, subtract, and count those that cross to 0 or less."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log² n)",
+      "space": "O(n)",
+      "summary": "A segment tree keeps the minimum days left with lazy subtraction. After subtracting, go down only where the minimum is 0 or less, and remove each late book from the minimum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "library-fine-notice-once-per-l-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Book 3 becomes late first, then book 5. Book 3 is issued again. The last event makes books 1, 2, 3 and 4 late.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "days",
+          "v",
+          "size",
+          "d"
+        ],
+        "steps": {
+          "late": {
+            "caption": "Book {v - size + 1} has 0 days or less now: one notice, and it leaves the minimum.",
+            "focus": {
+              "layer": "days",
+              "at": "v - size"
+            }
+          },
+          "again": {
+            "caption": "Book {v - size + 1} is issued again with {d} days.",
+            "focus": {
+              "layer": "days",
+              "at": "v - size"
+            }
+          }
+        },
+        "end": {
+          "caption": "The three events of type 1 sent 1, 1 and 4 notices."
+        },
+        "view": [
+          {
+            "id": "days",
+            "layer": "array",
+            "label": "days at the start, book 1 first",
+            "value": "days"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every element can cross a threshold only once until it is reset. How do you report the crossings under range subtraction?",
+    "back": "Keep the range minimum with lazy subtraction. Walk down only where the minimum is at or below the threshold, then remove the element by giving it a huge value. Each crossing costs O(log n)."
+  },
+  "related": [
+    "stock-days-queries",
+    "fair-removal-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har late kitab par ek hi notice",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers hain, kitab `1` se `n` ke bache din. Agli `q` lines me har line ek event hai, `1 l r d` ya `2 i d`.",
+      "output_format": "Har type `1` event ke liye uska count nayi line par print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ days[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ i ≤ n`\n- `1 ≤ d ≤ 10^9`\n- At least one event is of type `1`.",
+      "statement_rules": {
+        "output_when_empty": "Agar type 1 event me koi loan late nahi banta, to uske liye 0 print karo."
+      },
+      "hints": [
+        "Do issue ke beech ek loan zyada se zyada ek baar late hota hai. Poore input me late hone ke kitne pal ho sakte hain?",
+        "Kitabon ke har block ke sabse kam bache din rakho. Jis block ki sabse chhoti value abhi 0 se badi hai, uske paas batane ko kuch nahi.",
+        "Lazy tarike se ghatao, phir sirf un blocks me neeche utro jinka minimum 0 ya kam hai. Us kitab ko gino aur uski value bahut badi kar do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har event me l se r tak har kitab par loop chalao, ghatao, aur jo 0 ya neeche aaye unhe gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree lazy subtraction ke saath minimum bache din rakhta hai. Ghatane ke baad sirf wahan neeche jao jahan minimum 0 ya kam hai, aur har late kitab ko minimum se hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle event ke baad 1, 5, 0, 7, 2 bachte hain: sirf kitab 3 late hui. Doosre me kitab 5 late hoti hai. Phir kitab 3 ko 4 din milte hain. Aakhri event kitab 1, 2, 3 aur 4 ko late karta hai."
+            },
+            {
+              "explanation": "Pehle event ke baad dono loans me 1 din hai. Doosra sirf kitab 2 se 4 din aur ghatata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "library-fine-notice-once-per-l-run",
+          "alt": "Pehla sample. Pehle kitab 3 late hoti hai, phir kitab 5. Kitab 3 dobara issue hoti hai. Aakhri event kitab 1, 2, 3 aur 4 ko late karta hai.",
+          "data": {
+            "steps": {
+              "late": {
+                "caption": "Kitab {v - size + 1} ke ab 0 ya kam din hain: ek notice, aur wo minimum se bahar."
+              },
+              "again": {
+                "caption": "Kitab {v - size + 1} {d} din ke saath dobara issue hui."
+              }
+            },
+            "end": {
+              "caption": "Type 1 ke teen events ne 1, 1 aur 4 notice bheje."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har element reset hone tak threshold ko ek hi baar paar karta hai. Range subtraction me ye paar karna kaise report karoge?",
+        "back": "Range minimum lazy subtraction ke saath rakho. Sirf wahan neeche jao jahan minimum threshold tak aa gaya, aur element ko bahut badi value dekar hata do. Har crossing O(log n) ka."
+      }
+    }
+  }
+}
