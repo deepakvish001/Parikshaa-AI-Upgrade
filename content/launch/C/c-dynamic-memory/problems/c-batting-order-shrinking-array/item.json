@@ -1,0 +1,485 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-batting-order-shrinking-array",
+  "version": 1,
+  "title": "The batting order that breathes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "realloc",
+      "dynamic-array",
+      "capacity-doubling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a growable array, with our own shrink rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines: `1 pos v` (insert), `2 pos` (remove), `3 pos` (show the number at `pos`) or `4 v` (insert at the end).",
+  "output_format": "For `1`, `2` and `4` print `no` if it was refused. Print `n cap` only if the operation changed `cap`, else nothing. For `3` print the number or `no`. At the end print `held H` (blocks held), then, after `order_free`, `held H` again.",
+  "constraints": "- `1 ≤ q ≤ 120000`\n- `0 ≤ pos ≤ 120000`, `1 ≤ v ≤ 999`\n- at most `2000` operations insert or remove anywhere other than the end",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 120000
+    },
+    {
+      "name": "pos",
+      "type": "int",
+      "min": 0,
+      "max": 120000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty list, `3` and `2` print `no`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-keeps-empty-block.c"
+      },
+      "expect": "WA",
+      "why": "When the list becomes empty the block is kept, so memory is still held."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-halves-at-half.c"
+      },
+      "expect": "WA",
+      "why": "Halves as soon as half is free, not at a quarter."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-no-append-position.c"
+      },
+      "expect": "WA",
+      "why": "Refuses to insert at position n, except into an empty list."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-copies-on-every-insert.c"
+      },
+      "expect": "TLE",
+      "why": "Builds a fresh copy of the whole block on every insert."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n4 7\n4 9\n1 1 5\n4 2\n3 1\n2 0\n3 5\n",
+          "expected": "1 2\n3 4\n5\nno\nheld 1\nheld 0\n",
+          "explanation": "The third number finds the block of 2 full, so the capacity becomes 4. After one removal 3 numbers stay, so `cap` does not change and nothing is printed for it."
+        },
+        {
+          "input": "3\n4 1\n2 0\n2 0\n",
+          "expected": "1 2\n0 0\nno\nheld 0\nheld 0\n",
+          "explanation": "The only number leaves, so the block is freed at once and nothing is held."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0\n",
+          "note": "nothing to show"
+        },
+        {
+          "input": "1\n4 999\n",
+          "note": "one push"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 5\n1 0 5\n1 2 6\n",
+          "note": "insert beyond the end"
+        },
+        {
+          "input": "10\n4 1\n4 2\n4 3\n4 4\n4 5\n2 4\n2 3\n2 2\n2 1\n2 0\n",
+          "note": "grow twice then drain"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 0 1\n1 0 2\n1 0 3\n3 0\n3 2\n",
+          "note": "always at the front"
+        },
+        {
+          "input": "6\n4 1\n2 0\n4 2\n3 0\n2 0\n2 0\n",
+          "note": "empty, refill"
+        },
+        {
+          "input": "5\n4 1\n4 2\n4 3\n2 1\n3 1\n",
+          "note": "remove from the middle"
+        },
+        {
+          "input": "4\n4 1\n2 1\n3 1\n1 2 3\n",
+          "note": "wrong positions"
+        },
+        {
+          "input": "12\n4 1\n4 2\n4 3\n4 4\n4 5\n4 6\n4 7\n4 8\n4 9\n2 0\n2 0\n2 0\n",
+          "note": "quarter exactly"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 0\n3 0\n1 1 1\n2 3\n",
+          "note": "all refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          15,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          "wave"
+        ],
+        [
+          9,
+          24,
+          "wave"
+        ],
+        [
+          10,
+          36,
+          "wave"
+        ],
+        [
+          11,
+          10,
+          "drain"
+        ],
+        [
+          12,
+          20,
+          "drain"
+        ],
+        [
+          13,
+          34,
+          "drain"
+        ],
+        [
+          14,
+          66,
+          "drain"
+        ],
+        [
+          15,
+          14,
+          "flip"
+        ],
+        [
+          16,
+          30,
+          "flip"
+        ],
+        [
+          17,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          "mix"
+        ],
+        [
+          19,
+          50,
+          "wave"
+        ],
+        [
+          20,
+          9,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1900,
+          "mix"
+        ],
+        [
+          32,
+          120000,
+          "wave"
+        ],
+        [
+          33,
+          120000,
+          "drain"
+        ],
+        [
+          34,
+          110000,
+          "flip"
+        ],
+        [
+          35,
+          1800,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          120000,
+          "push"
+        ],
+        [
+          42,
+          120000,
+          "push"
+        ],
+        [
+          43,
+          115000,
+          "push"
+        ],
+        [
+          44,
+          120000,
+          "push"
+        ],
+        [
+          45,
+          120000,
+          "drain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep `n` (numbers stored) and `cap` (room in the block) apart.",
+    "Grow before writing, shrink after removing; `xrealloc` of a `NULL` pointer acts like `xmalloc`.",
+    "When `n` drops to 0, use `xfree`, set the pointer to `NULL` and `cap` to 0; use `memmove` to shift."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Make a new block of exactly the right size on every change and copy all numbers into it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) for changes at the end",
+      "space": "O(n)",
+      "summary": "Keep spare room, double when full and halve at a quarter, so copying is rare."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you grow and shrink your own array in C without losing memory?",
+    "back": "Keep size and capacity; realloc to double when full, halve at a quarter, and free the block when nothing is left."
+  },
+  "related": [
+    "c-library-shelf-owned-titles",
+    "c-farm-jagged-harvest-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saans leta batting order",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` lines: `1 pos v` (insert), `2 pos` (remove), `3 pos` (`pos` wala number dikhao) ya `4 v` (end mein insert).",
+      "output_format": "`1`, `2` aur `4` mana hua to `no` print karo. `n cap` sirf tab print karo jab operation ne `cap` badli ho, warna kuch nahi. `3` ke liye number ya `no`. Ant mein `held H` (pakde blocks), phir `order_free` ke baad dobara `held H`.",
+      "constraints": "- `1 ≤ q ≤ 120000`\n- `0 ≤ pos ≤ 120000`, `1 ≤ v ≤ 999`\n- end ke alawa kahin aur insert ya remove wale operations zyada se zyada `2000`",
+      "statement_rules": {
+        "output_when_empty": "List khali ho to `3` aur `2` par `no` print hota hai."
+      },
+      "hints": [
+        "`n` (rakhe numbers) aur `cap` (block ki jagah) ko alag rakho.",
+        "Likhne se pehle badhao, hataane ke baad ghatao; `NULL` pointer par `xrealloc` `xmalloc` jaisa chalta hai.",
+        "`n` 0 ho jaaye to `xfree` karo, pointer `NULL` aur `cap` 0 karo; khisakane ke liye `memmove`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlav par theek size ka naya block banao aur saare numbers usme copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Khali jagah rakho, bharne par do guna karo aur chauthai par aadha, to copy kabhi kabhi hi hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesra number 2 ka block bhara paata hai, to capacity 4 hoti hai. Ek hataane ke baad 3 numbers bachte hain, to `cap` nahi badalti aur uske liye kuch print nahi hota."
+            },
+            {
+              "explanation": "Akela number nikal gaya, to block turant free hua aur kuch pakda nahi raha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein apni array ko bina memory khoye bada aur chhota kaise karte ho?",
+        "back": "Size aur capacity rakho; bharne par realloc se do guna, chauthai par aadha, aur kuch na bache to block free karo."
+      }
+    }
+  }
+}
