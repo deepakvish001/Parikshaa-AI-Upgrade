@@ -33,7 +33,7 @@ Add token 3 with priority 1 and token 4 with priority 6. Boost token 3 by 7, so 
 
 ### Brute force
 
-Keep a list and scan it for every command. With 50000 commands and tens of thousands of waiting tokens this is billions of steps.
+Keep a list and scan it for every command. With 100000 commands and tens of thousands of waiting tokens this is billions of steps.
 
 ### Optimal
 

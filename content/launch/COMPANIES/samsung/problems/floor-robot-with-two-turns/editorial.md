@@ -29,7 +29,7 @@ Take one free cell with walls around it and `t = 5`. The robot turns right to so
 
 ### Brute force
 
-Play every second and count. It is correct, but `t` goes up to 10^18 seconds, and even 10^9 seconds would already be too slow.
+The first idea is to play every second, but `t` goes up to 10^18, so it never ends. A slower correct way is jump doubling: for every state note where it is after 1 second and how many turns it made. Join two such jumps to get 2 seconds, then 4, 8 and so on, and apply the jumps that match the bits of `t`. This takes O(R · C · log t) time.
 
 ### Optimal
 

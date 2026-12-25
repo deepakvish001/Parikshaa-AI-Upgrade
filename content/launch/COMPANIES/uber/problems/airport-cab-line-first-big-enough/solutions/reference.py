@@ -12,35 +12,43 @@ def dispatch(seats, events):
     place = [-1] * (n + len(events) + 1)
     who = [0] * size
 
-    def put(p, value):
+    def remove(p):
         i = size + p
-        mx[i] = value
-        cnt[i] = 1 if value else 0
-        i //= 2
-        while i:
-            mx[i] = max(mx[2 * i], mx[2 * i + 1])
-            cnt[i] = cnt[2 * i] + cnt[2 * i + 1]
-            i //= 2
+        mx[i] = cnt[i] = 0
+        while i > 1:
+            a, b = mx[i], mx[i ^ 1]
+            i >>= 1
+            mx[i] = a if a > b else b
+            cnt[i] -= 1
 
-    used = 0
-    number = 0
-    for value in seats:
-        number += 1
-        place[number] = used
-        who[used] = number
-        put(used, value)
-        used += 1
+    def add(p, value):
+        i = size + p
+        while i:
+            cnt[i] += 1
+            if mx[i] < value:
+                mx[i] = value
+            i >>= 1
+
+    # The first n places are filled together, level by level.
+    mx[size:size + n] = seats
+    cnt[size:size + n] = [1] * n
+    for i in range(size - 1, 0, -1):
+        mx[i] = max(mx[2 * i], mx[2 * i + 1])
+        cnt[i] = cnt[2 * i] + cnt[2 * i + 1]
+    place[1:n + 1] = range(n)
+    who[:n] = range(1, n + 1)
+    used = number = n
     out = []
     for kind, x in events:
         if kind == "J":
             number += 1
             place[number] = used
             who[used] = number
-            put(used, x)
+            add(used, x)
             used += 1  # viz: join
         elif kind == "L":
             if x <= number and place[x] >= 0:
-                put(place[x], 0)  # viz: leave
+                remove(place[x])  # viz: leave
                 place[x] = -1
         elif mx[1] < x:
             out.append("-1")  # viz: none
@@ -54,10 +62,10 @@ def dispatch(seats, events):
             p = i - size
             cab, value = who[p], mx[i]
             out.append(f"{cab} {ahead}")
-            put(p, 0)
+            remove(p)
             place[cab] = used
             who[used] = cab
-            put(used, value)
+            add(used, value)
             used += 1  # viz: take
     return out
 

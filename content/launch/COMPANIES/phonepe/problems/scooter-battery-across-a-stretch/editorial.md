@@ -32,7 +32,7 @@ Take cap 6, pieces 4 and -5, start 3. After the first piece the level is 6, not 
 
 ### Brute force
 
-Walk over every piece of a ride. With 25000 rides of 25000 pieces that is more than 600 million steps.
+Walk over every piece of a ride. With 25000 rides over 100000 pieces that is up to 2.5 billion steps.
 
 ### Optimal
 

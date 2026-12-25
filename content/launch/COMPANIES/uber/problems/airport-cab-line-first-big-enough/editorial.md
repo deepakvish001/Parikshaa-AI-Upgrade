@@ -34,7 +34,7 @@ Take cabs with seats 2, 8, 3. A group of 3 takes cab 2 with 1 cab ahead, and the
 
 ### Brute force
 
-Keep a list, scan from the front and move the cab to the end. With 50000 cabs and 50000 groups it can need billions of steps.
+Keep a list, scan from the front and move the cab to the end. With 150000 cabs and 70000 groups it can need billions of steps.
 
 ### Optimal
 

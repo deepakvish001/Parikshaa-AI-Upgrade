@@ -32,7 +32,8 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, s, k, c, m, f = ints(6, 0, 10**9)
+n, s, k, c, m, f = ints(6, 0, 5 * 10**9)
+need(max(k, c, f) <= 10**9, "k, c or f out of range")
 need(n >= 1 and k >= 1 and c >= 1, "n, k and c must be at least 1")
 need(1 <= s <= 10**6, "s out of range")
 

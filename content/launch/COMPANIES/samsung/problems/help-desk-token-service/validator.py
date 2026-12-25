@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-q = ints(1, 1, 50000)[0]
+q = ints(1, 1, 100000)[0]
 for i in range(q):
     w = line().split()
     need(bool(w), "empty command")

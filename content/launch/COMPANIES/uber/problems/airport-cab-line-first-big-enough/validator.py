@@ -32,13 +32,14 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, q = ints(2, 1, 5 * 10**4)
+n, q = ints(2, 1, 15 * 10**4)
+need(q <= 7 * 10**4, "q is too large")
 ints(n, 1, 10**6)
 for _ in range(q):
     parts = line().split()
     need(len(parts) == 2 and parts[0] in ("J", "L", "R"), "an event is a letter J, L or R and one integer")
     need(parts[1].isdigit(), "the value must be a whole number")
     v = int(parts[1])
-    need(1 <= v <= (10**5 if parts[0] == "L" else 10**6), "value out of range")
+    need(1 <= v <= (3 * 10**5 if parts[0] == "L" else 10**6), "value out of range")
 
 need(AT == len(DATA), "extra lines at the end")

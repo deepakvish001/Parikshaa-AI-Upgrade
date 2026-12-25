@@ -29,8 +29,8 @@ for i in range(q):
     if kind == "large":
         token = big + token % 10**6 + 1
     if kind == "full":
-        if i < q * 6 // 10:
-            print("ADD", i + 1, rng.randint(1, 1000), rng.randint(1, 10**9))
+        if i < q * 5 // 8:
+            print("ADD", i + 1, rng.randint(1, 9), rng.randint(1, 9))
         else:
             print("SERVE")
         continue

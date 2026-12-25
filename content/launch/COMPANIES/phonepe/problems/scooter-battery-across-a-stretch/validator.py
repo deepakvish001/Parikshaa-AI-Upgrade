@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, q, cap = ints(3, 1, 10**9)
-need(n <= 25000 and q <= 25000, "n and q must be at most 25000")
+need(n <= 100000 and q <= 25000, "n must be at most 100000 and q at most 25000")
 ints(n, -10**9, 10**9)
 asked = False
 for _ in range(q):
