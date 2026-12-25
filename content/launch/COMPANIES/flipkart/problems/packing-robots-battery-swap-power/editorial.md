@@ -34,7 +34,7 @@ Move the clock minute by minute and recount. The answer can be about 2·10^15 mi
 
 ### Optimal
 
-More time never packs fewer parcels, so binary search on the time. For T, a block of k parcels plus one change takes k·a + r minutes; add the whole blocks and at most k parcels of the last part. Take the s largest counts. The first robot alone gives a safe upper bound.
+More time never packs fewer parcels, so binary search on the time. For T, a block of k parcels plus one change takes k·a + r minutes; add the whole blocks and at most k parcels of the last part. No robot needs to count more than m, so cut each count at m; without this the sum of many huge counts overflows 64 bits. Take the s largest counts. The first robot alone gives a safe upper bound.
 
 ## Writing The Solution
 

@@ -2,16 +2,18 @@ Ek town me **one-way** ring road hai jispar `S` stops hain, `1` se `S` tak. Auto
 
 **Ek booking application likho**, class `AutoStand(S, W, stops)` teen methods ke saath. Commands ka time kabhi kam nahi hota.
 
-`BOOK t from to` (method `book`): minute `t` par `from` par khada rider `to` jaana chahta hai. Auto ride le sakta hai agar wo **free** ho aur `from` tak zyada se zyada `W` minute me pahunch sake. Inme se wo chuno jiska
-1. `from` tak ka drive sabse chhota ho,
-2. phir ab tak ki kamai sabse kam ho,
+`BOOK t from to` (method `book`): minute `t` par `from` par khada rider `to` jaana chahta hai. **Busy auto bhi book ho sakta hai**: wo pehle se booked saare riders ko utaarne ke baad hi naye rider ki taraf chalta hai.
+
+Har auto ke liye wo stop aur minute lo jahan wo **free** hai: uska aakhri drop, ya ride na ho to start stop aur minute `0`. Uska pickup minute hai `t` aur free minute me se baad wala, plus us stop se `from` tak ka drive. Auto ride le sakta hai agar pickup minute zyada se zyada `t + W` ho. Inme se wo chuno jiska
+1. pickup minute sabse pehle ho,
+2. phir free minute pehle ho (zyada der se khaali hai, ya jaldi khatam karta hai),
 3. phir number sabse chhota ho.
 
-Chuna hua auto `t` se tab tak busy hai jab tak rider ko `to` par na utaar de, minute `t + drive + ride` par. Us minute se wo phir free hai aur `to` par khada hai. Fare `30` hai 3 links tak ki ride ka, aur har agle link ka `7`. Rider tak ka drive free hai. Fare turant auto ki kamai me judta hai. Accept hui rides ke number `1, 2, 3, ...` hain.
+Chuna hua auto rider ko minute `pickup + ride` par utaarta hai, jahan `ride` `from` se `to` tak ke links ki ginti hai. Wahi uska naya free minute hai, aur `to` naya free stop. Fare `10` per link hai. Lekin agar ride `S` se wapas `1` wala link use karti hai (yaani `from > to`), to har link `15` ka hai. Rider tak ka drive free hai. Fare turant auto ki kamai me judta hai. Accept hui rides ke number `1, 2, 3, ...` hain. Kamai **32 bits se badi** ho sakti hai.
 
-Jawab: `BOOKED ride auto fare pickup`, jahan `pickup` wo minute hai jab auto rider tak pahunchta hai. Errors, isi order me check hote hain: `BAD STOP` (`from` ya `to` `1..S` me nahi), `SAME STOP` (`from` aur `to` same), `NO AUTO` (koi auto ride nahi le sakta).
+Jawab: `BOOKED ride auto fare pickup`. Errors, isi order me check hote hain: `BAD STOP` (`from` ya `to` `1..S` me nahi), `SAME STOP` (`from` aur `to` same), `NO AUTO` (koi auto ride nahi le sakta).
 
-`WHERE t a` (method `where`): agar minute `t` par auto `a` free hai to `FREE stop`, warna `BUSY stop minute`, yaani uski ride ka drop stop aur drop minute.
+`WHERE t a` (method `where`): agar auto `a` ka free minute zyada se zyada `t` hai to `FREE stop`, warna `BUSY stop minute`, yaani uska aakhri drop stop aur drop minute.
 
 `EARN a` (method `earn`): `rides money`, auto `a` ki accept ki hui rides aur unka total fare.
 

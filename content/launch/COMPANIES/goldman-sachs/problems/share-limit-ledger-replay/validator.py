@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, q, L = ints(3, 1, 10**9)
-need(n <= 30000 and q <= 20000, "too large")
+need(n <= 100000 and q <= 20000, "too large")
 ints(n, -10**9, 10**9)
 for _ in range(q):
     p = line().split()

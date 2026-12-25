@@ -19,20 +19,20 @@ class AutoStand:
         stop, free, money = self.stop, self.free, self.money
         best = None
         for i in range(len(stop)):
-            drive = min((start - stop[i]) % s, (stop[i] - start) % s)  # viz: look
-            if free[i] <= t and drive <= self.w and (best is None or (drive, money[i]) < best[:2]):
-                best = (drive, money[i], i)
+            pickup = max(t, free[i]) + min((start - stop[i]) % s, (stop[i] - start) % s)  # viz: look
+            if pickup - t <= self.w and (best is None or (pickup, free[i]) < best[:2]):
+                best = (pickup, free[i], i)
         if best is None:
             return "NO AUTO"
-        drive, _, i = best
+        pickup, _, i = best
         ride = (end - start) % s
-        fare = 30 + 7 * max(0, ride - 3)
+        fare = ride * (15 if start > end else 10)
         self.count += 1
         self.rides[i] += 1
         money[i] += fare
-        free[i] = t + drive + ride
+        free[i] = pickup + ride
         stop[i] = end
-        return f"BOOKED {self.count} {i + 1} {fare} {t + drive}"
+        return f"BOOKED {self.count} {i + 1} {fare} {pickup}"
 
     def where(self, t, a):
         if not 1 <= a <= len(self.stop):

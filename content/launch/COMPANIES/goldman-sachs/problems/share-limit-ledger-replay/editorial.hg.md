@@ -32,7 +32,7 @@ L = 5 aur orders 4, 4, -3 lo. 0 se holding 4, phir 5 (cut), phir 2. 5 se 5, 5, 2
 
 ### Brute force
 
-Har replay me `l` se `r` tak chalo. 20000 requests me har ek 30000 steps tak, yaani lagbhag 600 million.
+Har replay me `l` se `r` tak chalo. 20000 requests me har ek 100000 steps tak, yaani lagbhag 2 billion. Har step ko pichhle step ka result chahiye, isliye compiled code bhi bahut slow hai.
 
 ### Optimal
 

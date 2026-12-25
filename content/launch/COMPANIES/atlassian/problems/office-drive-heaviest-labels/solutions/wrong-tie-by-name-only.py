@@ -1,21 +1,18 @@
 import sys
 
 
-def heaviest_labels(n, k, ids, sizes, labels):
-    # labels[i] is a list of the labels of record i. Return (total, [(label, size), ...]).
-    latest = {}
-    for i in range(n):
-        latest[ids[i]] = i  # viz: save
+def heaviest_labels(n, k, sizes, labels):
+    # labels[i] is a path like "a/b/c". Return (total, [(label, size), ...]).
     total = 0
     size_of = {}
     files = {}
-    for i in latest.values():
-        if sizes[i] == 0:
-            continue
+    for i in range(n):
         total += sizes[i]
-        for tag in labels[i]:
-            size_of[tag] = size_of.get(tag, 0) + sizes[i]  # viz: add
-            files[tag] = files.get(tag, 0) + 1
+        path = ""
+        for part in labels[i].split("/"):
+            path = path + "/" + part if path else part
+            size_of[path] = size_of.get(path, 0) + sizes[i]
+            files[path] = files.get(path, 0) + 1
     order = sorted(size_of, key=lambda t: (-size_of[t], t))
     return total, [(t, size_of[t]) for t in order[:k]]
 
@@ -23,10 +20,9 @@ def heaviest_labels(n, k, ids, sizes, labels):
 def main():
     data = sys.stdin.read().split()
     n, k = int(data[0]), int(data[1])
-    ids = [int(x) for x in data[2::3]]
-    sizes = [int(x) for x in data[3::3]]
-    labels = [[] if x == "-" else x.split(",") for x in data[4::3]]
-    total, top = heaviest_labels(n, k, ids, sizes, labels)
+    sizes = [int(x) for x in data[2::2]]
+    labels = data[3::2]
+    total, top = heaviest_labels(n, k, sizes, labels)
     print(total)
     for tag, size in top:
         print(tag, size)

@@ -21,25 +21,22 @@ def line():
     return text
 
 
-def ints(count=None, lo=None, hi=None):
-    out = []
-    for x in line().split(" "):
-        need(x.lstrip("-").isdigit() and str(int(x)) == x, f"{x!r} is not a plain integer")
-        out.append(int(x))
-    need(count is None or len(out) == count, f"expected {count} numbers, found {len(out)}")
-    need(lo is None or min(out) >= lo, f"a number is below {lo}")
-    need(hi is None or max(out) <= hi, f"a number is above {hi}")
-    return out
+def number(text, lo, hi):
+    need(text.isdigit() and str(int(text)) == text, f"{text!r} is not a plain integer")
+    need(lo <= int(text) <= hi, f"{text} is out of range")
+    return int(text)
 
 
-n, k = ints(2, 1, 20000)
+head = line().split(" ")
+need(len(head) == 2, "expected n and k")
+n = number(head[0], 1, 30000)
+number(head[1], 1, 1000)
 for _ in range(n):
-    part = line().split()
-    need(len(part) == 3, "a record has id, size and tags")
-    need(1 <= int(part[0]) <= 10**9 and 0 <= int(part[1]) <= 10**9, "id or size out of range")
-    tags = [] if part[2] == "-" else part[2].split(",")
-    need(len(tags) <= 3 and len(set(tags)) == len(tags), "at most 3 different labels")
-    need(all(t.isalpha() and t.islower() and len(t) <= 6 for t in tags), "bad label")
-    need(int(part[1]) > 0 or not tags, "a deleted file has no labels")
+    part = line().split(" ")
+    need(len(part) == 2, "a file has a size and a label")
+    number(part[0], 0, 10**9)
+    names = part[1].split("/")
+    need(1 <= len(names) <= 3, "a label has 1 to 3 parts")
+    need(all(1 <= len(x) <= 6 and x.isascii() and x.isalpha() and x.islower() for x in names), "bad label")
 
 need(AT == len(DATA), "extra lines at the end")

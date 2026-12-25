@@ -5,48 +5,59 @@ A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().spli
 rng = random.Random(A[0])
 
 n, kind = A[1], A[2]
-def word(i):
+big = 10**9
+
+
+def word(i, width):
     s = ""
-    i += 1
-    while i:
-        i -= 1
+    for _ in range(width):
         s = chr(97 + i % 26) + s
         i //= 26
     return s
-big = 10**9
-pool = [word(i) for i in range(4)]
-idpool = list(range(1, max(2, n // 2) + 1))
-if kind == "distinct" or kind == "manylabels" or kind == "rich":
-    idpool = None
-if kind == "manylabels":
-    pool = [word(i) for i in range(3 * n)]
-k = rng.randint(1, 4)
-if kind in ("manylabels", "distinct"):
-    k = n
-print(n, k)
+
+
+k = rng.randint(1, 8)
+if kind in ("distinct", "shared", "rich", "flat"):
+    k = 1000
+if kind == "allk":
+    k = 3 * n
+names = ["a", "b", "ab", "c"]
+if kind == "samename":
+    names = ["a", "b"]
+elif kind == "textprefix":
+    names = ["a", "aa", "aaa", "ab"]
+many = [word(i, 4) for i in rng.sample(range(26**4), 400)]
+order = list(range(n))
+rng.shuffle(order)
+print(n, min(k, 1000))
 for i in range(n):
-    key = 10**9 - i if idpool is None else rng.choice(idpool)
-    size = rng.randint(1, 4)
-    c = rng.randint(0, 3)
+    size = rng.randint(0, 9)
+    depth = rng.randint(1, 3)
+    parts = [rng.choice(names) for _ in range(depth)]
     if kind == "ties":
         size = rng.choice([1, 2])
-    elif kind == "rich":
+    elif kind == "equal":
+        size = 7
+    elif kind == "zero":
+        size = rng.choice([0, 0, 0, 1])
+    elif kind == "flat":
+        size = rng.randint(1, big)
+        parts = [word(order[i] % max(1, n // 2), 6)]
+    elif kind == "deep":
+        parts = [rng.choice(names) for _ in range(3)]
+    elif kind == "chain":
         size = big
-        c = rng.randint(1, 3)
+        parts = ["docs", "tax", "old"]
+    elif kind == "rich":
+        size = big - rng.randint(0, 3)
+        parts = [rng.choice(many) for _ in range(3)]
+    elif kind == "wide":
+        size = rng.randint(1, big)
+        parts = [rng.choice(many[:20]), rng.choice(many), rng.choice(many)][:depth]
     elif kind == "distinct":
         size = big - rng.randint(0, 3)
-    elif kind == "manylabels":
-        size = big
-        c = 3
-    elif kind == "replace":
-        size = rng.randint(1, big)
-        key = rng.randint(1, 5)
-    elif rng.random() < 0.2:
-        size = 0
-    if size == 0:
-        c = 0
-    if kind == "manylabels":
-        tags = [pool[3 * i], pool[3 * i + 1], pool[3 * i + 2]]
-    else:
-        tags = rng.sample(pool, c)
-    print(key, size, ",".join(tags) if tags else "-")
+        parts = [word(order[i], 4)] * 3
+    elif kind == "shared":
+        size = big - rng.randint(0, 3)
+        parts = ["root", word(order[i], 5), word(order[i], 4)]
+    print(size, "/".join(parts))

@@ -9,7 +9,7 @@ q = A[2]
 if kind in ("tiny", "ties", "errors"):
     s = rng.randint(2, 8)
     k = rng.randint(1, 4)
-    w = rng.randint(0, s) if kind != "ties" else s
+    w = rng.randint(0, 2 * s) if kind != "ties" else 2 * s
     step = 3
 elif kind == "crowd":
     s, k, w, step = 20, 100, 10, 1
@@ -19,6 +19,23 @@ else:
     s, k, w, step = 1000, 100, 1000, 100
 if kind == "big":
     s, k, w, step = 10**6, 100, 10**6, 100000
+if kind == "rich":
+    # back-to-back rides of almost a full lap over the last link: the money passes 32 bits
+    k = A[3]
+    print(10**6, k, 10**6, q)
+    print(*[10**6] * k)
+    t, made = 0, 0
+    for i in range(q):
+        if i == q - 1:
+            print("BOOK", t, 10**6, 999999)
+        elif i % 100 == 99 or i >= q - 1 - k:
+            print("EARN", i % k + 1)
+        else:
+            a = 10**6 if made % 2 == 0 else 999999
+            print("BOOK", t, a, a - 1)
+            made += 1
+            t += 10**6 + 1
+    sys.exit()
 print(s, k, w, q)
 if kind == "ties":
     print(*[1] * k)

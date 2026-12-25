@@ -15,7 +15,7 @@ Booking hamesha inme se ek state me hoti hai: `HELD`, `PAID`, `WAITING`, `EXPIRE
 **Nayi booking ko net kaise milta hai** (jo pehla niyam lage):
 
 1. Koi net khaali hai to booking held: `HELD`.
-2. Warna, agar kisi `HELD` booking ki priority `pr` se **kam** hai, to unme se ek bump hoti hai: wo `BUMPED` ban jaati hai aur uska net nayi booking hold karti hai. Sabse kam priority lo; unme wo hold jo **sabse aakhir me** shuru hua. Jawab `HELD BUMPED x`, jahan `x` bumped booking hai. `PAID` booking kabhi bump nahi hoti.
+2. Warna, agar kisi `HELD` booking ki priority `pr` se **kam** hai, to unme se ek bump hoti hai: wo `BUMPED` ban jaati hai aur uska net nayi booking hold karti hai. Sabse kam priority lo; unme wo hold jo **sabse aakhir me** shuru hua; agar hold ek hi minute me shuru hue, to wo jo events ke order me baad me `HELD` bana. Jawab `HELD BUMPED x`, jahan `x` bumped booking hai. `PAID` booking kabhi bump nahi hoti.
 3. Warna booking waitlist me jaati hai: `WAITING`.
 
 **Net dobara kaise bharta hai.** Jab koi net khaali hota hai (hold expire ho, ya `HELD` ya `PAID` booking cancel ho), wo turant sabse unchi priority wali waiting booking ko milta hai; barabari me jo pehle book hui. Wo booking **usi pal** se `HELD` hoti hai. Bumped ya expired booking kabhi wapas nahi aati.

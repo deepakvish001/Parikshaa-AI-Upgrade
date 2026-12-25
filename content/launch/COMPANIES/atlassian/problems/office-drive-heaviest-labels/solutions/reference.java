@@ -4,18 +4,15 @@ import java.util.*;
 public class Main {
     static List<String> top = new ArrayList<>();
 
-    // tags[i] is "-" or labels joined by commas. Add the lines "label size" to top and return the total.
-    static long heaviestLabels(int n, int k, long[] ids, long[] sizes, String[] tags) {
-        HashMap<Long, Integer> latest = new HashMap<>();
-        for (int i = 0; i < n; i++) latest.put(ids[i], i);  // viz: save
+    // labels[i] is a path like "a/b/c". Add the lines "label size" to top and return the total.
+    static long heaviestLabels(int n, int k, long[] sizes, String[] labels) {
         long total = 0;
         HashMap<String, long[]> group = new HashMap<>();
-        for (int i : latest.values()) {
-            if (sizes[i] == 0) continue;
+        for (int i = 0; i < n; i++) {
             total += sizes[i];
-            if (tags[i].equals("-")) continue;
-            for (String tag : tags[i].split(",")) {
-                long[] g = group.computeIfAbsent(tag, t -> new long[2]);
+            for (int end = 0; end <= labels[i].length(); end++) {
+                if (end < labels[i].length() && labels[i].charAt(end) != '/') continue;
+                long[] g = group.computeIfAbsent(labels[i].substring(0, end), t -> new long[2]);
                 g[0] += sizes[i];  // viz: add
                 g[1]++;
             }
@@ -36,16 +33,14 @@ public class Main {
         In in = new In();
         int n = in.nextInt();
         int k = in.nextInt();
-        long[] ids = new long[n];
         long[] sizes = new long[n];
-        String[] tags = new String[n];
+        String[] labels = new String[n];
         for (int i = 0; i < n; i++) {
-            ids[i] = in.nextLong();
             sizes[i] = in.nextLong();
-            tags[i] = in.next();
+            labels[i] = in.next();
         }
         StringBuilder out = new StringBuilder();
-        out.append(heaviestLabels(n, k, ids, sizes, tags)).append('\n');
+        out.append(heaviestLabels(n, k, sizes, labels)).append('\n');
         for (String row : top) out.append(row).append('\n');
         System.out.print(out);
     }

@@ -34,11 +34,11 @@ Waiting ids 4, 6, 9 are normal and 7 is a senior. The order is 7, 4, 6, 9. If 6 
 
 ### Brute force
 
-Keep the waiting list as an array and search it for each question. With tens of thousands waiting this is quadratic.
+Keep two arrays of waiting ids, seniors and others, each in id order. A place is found by searching the array, and a cancel erases from it. This costs O(q^2) in the worst case, but at these limits the simple steps are fast enough in compiled languages, so it is a fair answer. A walk that checks every id one by one in an interpreted language is too slow.
 
 ### Optimal
 
-Ids grow with time, so inside a group the order is the id order. Keep one Fenwick tree for seniors and one for others, with 1 at every waiting id. A senior's place is the senior count up to the id; others add all seniors. The k-th person is found by walking down the right tree. Seats: a counter for never used seats and a min-heap for freed ones, so `N` can be huge.
+For a line that grows much longer, counting must be logarithmic. Ids grow with time, so inside a group the order is the id order. Keep one Fenwick tree for seniors and one for others, with 1 at every waiting id. A senior's place is the senior count up to the id; others add all seniors. The k-th person is found by walking down the right tree. Seats: a counter for never used seats and a min-heap for freed ones, so `N` can be huge.
 
 ## Writing The Solution
 

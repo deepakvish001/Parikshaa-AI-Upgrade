@@ -19,23 +19,24 @@ public:
     string book(long long t, int start, int end) {
         if (start < 1 || start > s || end < 1 || end > s) return "BAD STOP";
         if (start == end) return "SAME STOP";
-        int best = -1, bestDrive = 0;
+        int best = -1;
+        long long bestPickup = 0;
         for (int i = 0; i < (int)stop.size(); i++) {
-            int drive = (start - stop[i] + s) % s;  // viz: look
-            if (freeAt[i] <= t && drive <= w && (best < 0 || drive < bestDrive || (drive == bestDrive && money[i] < money[best]))) {
+            long long pickup = max(t, freeAt[i]) + (start - stop[i] + s) % s;  // viz: look
+            if (pickup - t <= w && (best < 0 || pickup < bestPickup || (pickup == bestPickup && freeAt[i] < freeAt[best]))) {
                 best = i;
-                bestDrive = drive;
+                bestPickup = pickup;
             }
         }
         if (best < 0) return "NO AUTO";
         int ride = (end - start + s) % s;
-        long long fare = 30 + 7LL * max(0, ride - 3);
+        long long fare = (long long)ride * (start > end ? 15 : 10);
         count++;
         rides[best]++;
         money[best] += fare;
-        freeAt[best] = t + bestDrive + ride;
+        freeAt[best] = bestPickup + ride;
         stop[best] = end;
-        return "BOOKED " + to_string(count) + " " + to_string(best + 1) + " " + to_string(fare) + " " + to_string(t + bestDrive);
+        return "BOOKED " + to_string(count) + " " + to_string(best + 1) + " " + to_string(fare) + " " + to_string(bestPickup);
     }
 
     string where(long long t, int a) {

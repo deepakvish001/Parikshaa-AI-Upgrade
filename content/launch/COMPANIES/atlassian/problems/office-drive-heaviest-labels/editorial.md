@@ -1,41 +1,41 @@
 ## Problem
 
-**Report the total size of the live files and the `k` heaviest labels.**
+**Report the total size and the `k` heaviest labels, where a file counts under every prefix of its label.**
 
 ```text
-Input          Output
-4 2            60
-7 50 hr        pay 50
-8 30 pay,tax   tax 30
-7 20 pay
-9 10 -
+Input                   Output
+4 4                     110
+50 photos/trip/goa      photos 70
+30 docs/tax             photos/trip 50
+20 photos/home          photos/trip/goa 50
+10 docs                 docs 40
 ```
 
-File 7 was saved twice, so its old 50 under `hr` is gone. The live files add to 60, `pay` holds 50 and `tax` holds 30.
+`photos` holds 50 + 20 = 70. `photos/trip` and `photos/trip/goa` hold 50 each with one file, so the shorter name comes first. `docs` holds 30 + 10 = 40. The total counts each file once: 110.
 
 ## Understand The Problem
 
-- A later record of an `id` replaces the whole earlier record.
-- Size `0` removes the file.
-- The total counts each file once, but a label counts every file that has it.
+- A label `a/b/c` stands for three labels: `a`, `a/b` and `a/b/c`.
+- The same part name in two places, like `x/b` and `y/b`, gives two different labels.
+- The total is not the sum of the label sizes.
 
-> **Note:** The work has two stages: find the live files, then group them by label.
+> **Note:** The key of a group is the whole prefix, not the last part.
 
 ## Coming Up With The Solution
 
-### Example 1: a file that moves from one label to another
+### Example 1: the same name under two folders
 
-Save file 2 with size 8 under `a`, then file 3 with size 5 under `b`, then file 2 with size 4 under `b`. File 2 is now 4 under `b`. The total is 9 and `b` holds 9. `a` is empty and is not printed.
+Files of size 8 in `work/old` and 5 in `home/old`. The labels are `work` 8, `work/old` 8, `home` 5 and `home/old` 5. There is no label `old` with 13. The total is 13.
 
-**Why this example?** It shows that the old label must lose the file, which a program that adds while reading does not do.
+**Why this example?** It shows that a part alone cannot be the key.
 
 ### Brute force
 
-For every record, search the later records for the same id. That is about 2 × 10^8 comparisons for 20000 records, too slow in Python.
+List the distinct prefixes, and for each one scan all files. With up to 90000 prefixes and 30000 files that is more than 10^9 checks, far too slow.
 
 ### Optimal
 
-Keep a map from `id` to the index of its latest record. Then go over the map once: skip size 0, add to the total, and add the size and one file to each label. Sort the labels by size from large to small, then by file count, then by name, and print the first `k`.
+Go over the files once. Cut the label at every `/` and at its end, and add the size and one file to each prefix in a hash map. That is at most 3 updates for a file. A list searched from the start for each prefix is not enough: with many labels it needs billions of comparisons. At the end sort the labels by size from large to small, then by file count, then by name, and print the first `k`.
 
 ## Writing The Solution
 
@@ -47,8 +47,8 @@ Read the input, call `heaviestLabels`, and print what it returns.
 
 [[visual:office-drive-heaviest-labels-run]]
 
-The time complexity is O(n + L log L), L is the number of different labels and the extra space is O(n).
+The time complexity is O(n + L log L), where L is the number of different prefixes, and the extra space is O(L).
 
-Common mistake: adding sizes while reading the log, and then forgetting to take the old size away from the old labels.
+Common mistake: grouping by the full label only, or by each part name alone.
 
-**Settle what is alive first, then add it up.**
+**A nested label is just a few keys: one for every prefix.**

@@ -4,16 +4,20 @@ import sys
 def main():
     data = iter(sys.stdin.read().split())
     s, k, w, q = (int(next(data)) for _ in range(4))
-    at = [int(next(data)) for _ in range(k)]
-    left = [0] * k
-    money = [0] * k
-    rides = [0] * k
-    clock, count = 0, 0
+    home = [int(next(data)) for _ in range(k)]
+    # every accepted ride of every auto: (drop minute, drop stop, fare)
+    rides = [[] for _ in range(k)]
+    count, clock = 0, 0
+    left = [0] * k  # minutes each auto is still busy
+
+    def last(i):
+        return rides[i][-1][:2] if rides[i] else (0, home[i])
+
     for _ in range(q):
         command = next(data)
         if command == "EARN":
             a = int(next(data))
-            print(f"{rides[a-1]} {money[a-1]}" if 1 <= a <= k else "NO SUCH AUTO")
+            print(f"{len(rides[a-1])} {sum(r[2] for r in rides[a-1])}" if 1 <= a <= k else "NO SUCH AUTO")
             continue
         t = int(next(data))
         while clock < t:
@@ -25,10 +29,9 @@ def main():
             a = int(next(data))
             if not 1 <= a <= k:
                 print("NO SUCH AUTO")
-            elif left[a - 1]:
-                print("BUSY", at[a - 1], t + left[a - 1])
-            else:
-                print("FREE", at[a - 1])
+                continue
+            minute, stop = last(a - 1)
+            print(f"BUSY {stop} {t + left[a - 1]}" if left[a - 1] else f"FREE {stop}")
             continue
         start, end = int(next(data)), int(next(data))
         if not (1 <= start <= s and 1 <= end <= s):
@@ -37,23 +40,32 @@ def main():
         if start == end:
             print("SAME STOP")
             continue
-        able = []
+        arrive = []
         for i in range(k):
-            drive = start - at[i] if start >= at[i] else s - at[i] + start
-            if left[i] == 0 and drive <= w:
-                able.append((drive, money[i], i))
-        if not able:
+            free, stop = last(i)
+            drive = start - stop if start >= stop else s - stop + start
+            arrive.append((t + left[i] + drive, free, i))
+        # try the pickup minutes one by one, as far as the rider will wait
+        soonest = min(arrive)[0]
+        chosen = None
+        for minute in range(t, t + w + 1):
+            if minute == soonest:
+                chosen = sorted(x for x in arrive if x[0] == minute)[0]
+                break
+        if chosen is None:
             print("NO AUTO")
             continue
-        drive, _, i = min(able)
-        ride = end - start if end > start else s - start + end
-        fare = 30 if ride <= 3 else 30 + 7 * (ride - 3)
+        pickup, _, i = chosen
+        links, bridge, at = 0, False, start
+        while at != end:
+            bridge = bridge or at == s
+            at = 1 if at == s else at + 1
+            links += 1
+        fare = links * (15 if bridge else 10)
+        rides[i].append((pickup + links, end, fare))
+        left[i] = pickup + links - t
         count += 1
-        rides[i] += 1
-        money[i] += fare
-        left[i] = drive + ride
-        at[i] = end
-        print("BOOKED", count, i + 1, fare, t + drive)
+        print("BOOKED", count, i + 1, fare, pickup)
 
 
 main()

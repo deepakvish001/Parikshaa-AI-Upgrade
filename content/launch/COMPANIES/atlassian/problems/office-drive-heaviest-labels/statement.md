@@ -1,9 +1,9 @@
-An office keeps its files on a shared drive. The drive writes a log, one record for each save, in time order. A record has a file `id`, its new `size`, and its labels.
+An office keeps its files on a shared drive. Each file has a `size` and exactly one label. A label is nested like a folder path: 1 to 3 parts joined by `/`, for example `photos/trip/goa`.
 
-- A later record with the same `id` **replaces** the earlier one: the old size and the old labels are gone.
-- A record with `size` equal to `0` means the file is **deleted**. It has no labels. The same `id` may be saved again later.
-- A file may have 0 to 3 different labels. Its full size counts under **each** of its labels.
+- The full size of a file counts under **every prefix** of its label. A prefix is made of whole parts from the start.
+- A file labelled `photos/trip/goa` counts under `photos`, under `photos/trip` and under `photos/trip/goa`.
+- `photo` is not a prefix of `photos`, and `trip` alone is not a prefix of `photos/trip`.
 
-**Report the total size of the files now on the drive, each file once, and then the `k` labels that hold the most size.** A label with a larger size comes first. With equal size, the label with **fewer** files comes first. If both are equal, the label that is first in alphabetical order comes first. A label with no file now is not listed.
+**Report the total size of all files, each file once, and then the `k` labels that hold the most size.** Every prefix is a label of this list. A label with a larger size comes first. With equal size, the label with **fewer** files comes first. If both are equal, the label that is first in alphabetical order comes first: `/` comes before every letter, so `a` is before `a/b`, and `a/b` is before `ab`.
 
-Write the function `heaviestLabels(n, k, ids, sizes, labels)` (in Python and C: `heaviest_labels`).
+Write the function `heaviestLabels(n, k, sizes, labels)` (in Python and C: `heaviest_labels`).

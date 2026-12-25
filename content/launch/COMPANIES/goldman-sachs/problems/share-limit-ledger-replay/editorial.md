@@ -32,7 +32,7 @@ Take L = 5 and the orders 4, 4, -3. From 0 the holding is 4, then 5 (cut), then 
 
 ### Brute force
 
-For every replay walk from `l` to `r`. That is up to 30000 steps for each of 20000 requests, about 600 million.
+For every replay walk from `l` to `r`. That is up to 100000 steps for each of 20000 requests, about 2 billion. Each step needs the result of the one before it, so even compiled code is too slow.
 
 ### Optimal
 
