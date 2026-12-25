@@ -1,0 +1,376 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-kirana-weekly-price-moves",
+  "version": 1,
+  "title": "Shop wise sales moves",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "pandas",
+      "window-functions"
+    ],
+    "patterns": [
+      "group-diff",
+      "group-pct-change",
+      "group-cumsum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea is comparing each row with the previous row of its own group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 302
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, followed by `n` lines `shop amount`.",
+  "output_format": "For every case print `n` lines: `change pct total`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `20000`\n- `shop` is 1 to 8 lowercase letters\n- `1 ≤ amount ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "shop",
+      "type": "string"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one report, so there is always output."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-shop.py"
+      },
+      "expect": "WA",
+      "why": "diff and shift are taken on the whole column, so a row is compared with another shop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-of-everyone.py"
+      },
+      "expect": "WA",
+      "why": "The running total adds the sales of all shops."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-percent-of-new.py"
+      },
+      "expect": "WA",
+      "why": "The change is divided by the new amount instead of the previous one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-is-group-sum.py"
+      },
+      "expect": "WA",
+      "why": "Every row gets the shop's final total instead of the total up to that row."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\nchai 100\natta 50\nchai 150\natta 20\n",
+          "expected": "NaN NaN 100\nNaN NaN 50\n50 50.0000 250\n-30 -60.0000 70\n",
+          "explanation": "The third row is compared with 100, the earlier report of `chai`, not with the 50 above it."
+        },
+        {
+          "input": "1\n3\ngud 8\ngud 8\ngud 9\n",
+          "expected": "NaN NaN 8\n0 0.0000 16\n1 12.5000 25\n",
+          "explanation": "No change prints as 0. From 8 to 9 is 12.5 percent."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\ndal 5\n",
+          "note": "one report"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\natta 1\natta 100000\natta 1\natta 100000\n",
+          "note": "the biggest jump up and down"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na 4\nb 5\nc 6\n",
+          "note": "every shop reports once"
+        },
+        {
+          "input": "1\n5\na 10\na 20\na 5\nb 7\nb 14\n",
+          "note": "two shops in blocks"
+        },
+        {
+          "input": "1\n4\ntel 3\ntel 1\ntel 7\ntel 6\n",
+          "note": "percent that does not end"
+        },
+        {
+          "input": "2\n2\ndal 10\ndal 20\n2\ndal 30\ndal 15\n",
+          "note": "two cases that reuse a shop name"
+        },
+        {
+          "input": "1\n6\np 9\nq 1\nr 2\nq 3\nr 4\np 18\n",
+          "note": "a shop that returns after many others"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          8,
+          "tiny"
+        ],
+        [
+          3,
+          4,
+          7,
+          "alt"
+        ],
+        [
+          4,
+          5,
+          6,
+          "one"
+        ],
+        [
+          5,
+          4,
+          6,
+          "unique"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          1000,
+          "big"
+        ],
+        [
+          12,
+          25,
+          600,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "many"
+        ],
+        [
+          22,
+          2,
+          10000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The row above may belong to another shop. Which row do you really want?",
+    "Work on the amounts grouped by shop; the result keeps the original row order.",
+    "`df.groupby(\"shop\")[\"amount\"]` has `diff`, `shift` and `cumsum`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Walk the reports once and remember, for every shop, its last amount and its running total in a dictionary."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Group the amounts by shop, then diff, shift and cumsum work inside each shop and keep the row order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you compare each row with the previous row of the same group?",
+    "back": "Group first, then diff, shift or pct_change; the result is aligned with the original rows."
+  },
+  "related": [
+    "pd-milk-shed-running-record",
+    "pd-hen-house-laying-streaks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har shop ki sales ka badlaav",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` se shuru hota hai, phir `n` lines `shop amount`.",
+      "output_format": "Har case ke liye `n` lines print karo: `change pct total`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, aur saare cases ke `n` ka sum zyada se zyada `20000` hai\n- `shop` mein 1 se 8 lowercase letters hain\n- `1 ≤ amount ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek report hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "Upar wali row kisi aur shop ki ho sakti hai. Asal mein kaunsi row chahiye?",
+        "Amounts ko shop ke hisaab se group karo; result original row order mein hi rehta hai.",
+        "`df.groupby(\"shop\")[\"amount\"]` par `diff`, `shift` aur `cumsum` milte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Reports par ek baar chalo aur har shop ka pichhla amount aur running total dictionary mein yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Amounts ko shop se group karo, phir diff, shift aur cumsum har shop ke andar chalte hain aur row order bana rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesri row `chai` ki pichhli report 100 se compare hoti hai, upar wale 50 se nahi."
+            },
+            {
+              "explanation": "Koi badlaav na ho to 0 print hota hai. 8 se 9 matlab 12.5 percent."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ko usi group ki pichhli row se kaise compare karte hain?",
+        "back": "Pehle group karo, phir diff, shift ya pct_change; result original rows ke saath aligned rehta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-tiffin-app-visit-sessions",
+  "version": 1,
+  "title": "Visits to the tiffin app",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "pandas",
+      "window-functions"
+    ],
+    "patterns": [
+      "sessionization",
+      "group-cumsum",
+      "multi-step-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of splitting events into sessions, with an extra cut after a payment.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n` and `gap`, followed by `n` lines `user minute action`.",
+  "output_format": "For every case print one line per user: `user visits paid longest`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `20000`\n- `user` is 1 to 8 lowercase letters\n- `0 ≤ minute ≤ 1000000`\n- `0 ≤ gap ≤ 1000000`\n- `action` is `view`, `cart` or `pay`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "user",
+      "type": "string"
+    },
+    {
+      "name": "minute",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "action",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one event, so at least one user is printed.",
+    "ties": "Events of one user in the same minute keep the order of their rows."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-reaching-cuts.py"
+      },
+      "expect": "WA",
+      "why": "A gap of exactly gap minutes starts a new visit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-payment-does-not-cut.py"
+      },
+      "expect": "WA",
+      "why": "Only long gaps cut visits, so events after a payment stay in the paid visit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-action-breaks-ties.py"
+      },
+      "expect": "WA",
+      "why": "Sorting by action name too reorders events of the same minute."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-single-step.py"
+      },
+      "expect": "WA",
+      "why": "Takes the largest step between two events instead of the length of a whole visit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 10\nasha 30 view\nasha 0 view\nasha 10 cart\nasha 12 pay\nasha 13 view\n",
+          "expected": "asha 3 1 12\n",
+          "explanation": "Minutes 0, 10, 12 are one visit of length 12: the step of 10 is not more than the gap. Minute 13 follows a pay, so it starts a visit. Minute 30 is 17 later, so it starts another."
+        },
+        {
+          "input": "1\n4 5\ndev 7 pay\ndev 7 view\nbala 1 view\nbala 9 cart\n",
+          "expected": "bala 2 0 0\ndev 2 1 0\n",
+          "explanation": "For `dev` the pay row comes first, so the view of the same minute opens a new visit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\nesha 0 pay\n",
+          "note": "one event"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1000000\nfarid 1000000 cart\nfarid 0 view\nfarid 1000000 pay\n",
+          "note": "largest minutes and gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 0\na 4 view\na 4 cart\na 4 view\na 5 view\na 6 pay\n",
+          "note": "gap zero, same minute stays together"
+        },
+        {
+          "input": "1\n3 5\na 2 view\na 2 pay\na 3 cart\n",
+          "note": "view before pay in the same minute"
+        },
+        {
+          "input": "1\n4 7\nb 0 view\nb 7 view\nb 15 view\nb 22 cart\n",
+          "note": "exactly gap and one more"
+        },
+        {
+          "input": "1\n4 100\nc 1 pay\nc 2 pay\nc 3 pay\nc 4 view\n",
+          "note": "payments one after another"
+        },
+        {
+          "input": "1\n6 3\ndev 1 view\nasha 2 view\ndev 3 cart\nasha 9 pay\ndev 6 pay\nasha 10 view\n",
+          "note": "users mixed at close minutes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          9,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          10,
+          "zero"
+        ],
+        [
+          3,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          9,
+          "nopay"
+        ],
+        [
+          5,
+          5,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          900,
+          "big"
+        ],
+        [
+          12,
+          25,
+          600,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          18000,
+          "one"
+        ],
+        [
+          22,
+          2,
+          9000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Put each user's events in time order without disturbing rows of the same minute.",
+    "Mark every event that starts a visit; there are three reasons to start one.",
+    "`cumsum` of the marks numbers the visits. Aggregate per visit first, then per user."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Walk each user's events in time order and keep the current visit, closing it on a long gap or after a payment."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Stable sort by user and minute, flag the three kinds of visit start, cumsum the flags, then group twice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you cut events into sessions in pandas?",
+    "back": "Stable sort, flag each event that starts a session, cumsum the flags, then group by that number."
+  },
+  "related": [
+    "pd-hen-house-laying-streaks",
+    "pd-snack-app-order-funnel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tiffin app ki visits",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `gap` se shuru hota hai, phir `n` lines `user minute action`.",
+      "output_format": "Har case mein har user ki ek line print karo: `user visits paid longest`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, aur saare cases ke `n` ka sum zyada se zyada `20000` hai\n- `user` mein 1 se 8 lowercase letters hain\n- `0 ≤ minute ≤ 1000000`\n- `0 ≤ gap ≤ 1000000`\n- `action` in teeno mein se ek hai: `view`, `cart`, `pay`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek event hai, isliye kam se kam ek user print hota hai.",
+        "ties": "Ek user ke same minute wale events apni rows ka order rakhte hain."
+      },
+      "hints": [
+        "Har user ke events time order mein lagao, par same minute wali rows ka order mat bigaado.",
+        "Har us event ko mark karo jo visit shuru karta hai; shuru karne ke teen karan hain.",
+        "Marks ka `cumsum` visits ko number deta hai. Pehle har visit ka hisaab, phir har user ka."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har user ke events time order mein chalo aur current visit rakho, lambe gap par ya payment ke baad use band karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "User aur minute se stable sort, visit shuru hone ke teeno cases flag karo, flags ka cumsum, phir do baar group."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 0, 10, 12 ek visit hain, length 12: 10 ka step gap se zyada nahi. Minute 13 pay ke baad hai to nayi visit. Minute 30, 17 baad hai to ek aur."
+            },
+            {
+              "explanation": "`dev` ki pay wali row pehle hai, isliye usi minute ka view nayi visit kholta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "pandas mein events ko sessions mein kaise kaatte hain?",
+        "back": "Stable sort karo, session shuru karne wale har event ko flag karo, flags ka cumsum lo, phir us number se group karo."
+      }
+    }
+  }
+}
