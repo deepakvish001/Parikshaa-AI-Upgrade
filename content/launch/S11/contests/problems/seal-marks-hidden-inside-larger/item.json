@@ -1,0 +1,716 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "seal-marks-hidden-inside-larger",
+  "version": 1,
+  "title": "Circles that survive the inspector",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "strings",
+      "sorting"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "interval-containment",
+      "suffix-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a jewellers' guild inspector who circles seal words on a gold chain, with our own tests; matching many words at once is a classic idea, the rule about hidden circles is ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has `n`. Each of the next `n` lines has one seal word. All words are different.",
+  "output_format": "Print `n` integers on one line: the number of circles left for each word, in the order of input.",
+  "constraints": "- `1 ≤ |s| ≤ 2·10^5`\n- `1 ≤ n ≤ 2·10^5`\n- the total length of all words is at most `2·10^5`\n- `s` and the words have only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 200000,
+      "note": "total length at most 2*10^5"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A word with no circle left, or with no circle at all, gets 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-link-longest.py"
+      },
+      "expect": "WA",
+      "why": "It keeps the longest word at every link and forgets that a circle ending later can still cover it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-start-kept.py"
+      },
+      "expect": "WA",
+      "why": "It keeps a circle that starts at the same link as a longer one that ends later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-next-link.py"
+      },
+      "expect": "WA",
+      "why": "It compares a circle only with the one ending at the very next link."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-output-link.py"
+      },
+      "expect": "WA",
+      "why": "It takes only the word that ends exactly at the trie node and ignores words that are suffixes of the node."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-circle-drawn.py"
+      },
+      "expect": "TLE",
+      "why": "It really draws every circle by following the fail links at every link, which is quadratic for nested words."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "kanana\n3\nkan\nana\nna\n",
+          "expected": "1 2 0\n",
+          "explanation": "`kan` covers links 1 to 3 and `ana` covers 2 to 4 and 4 to 6. Both circles of `na` lie inside an `ana` circle."
+        },
+        {
+          "input": "abcab\n4\nb\nabc\nca\nz\n",
+          "expected": "1 1 1 0\n",
+          "explanation": "The `b` at link 2 is inside `abc`, the last `b` is not inside any circle, and `z` never appears."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n1\na\n",
+          "note": "one link and one matching word"
+        },
+        {
+          "input": "a\n1\naa\n",
+          "note": "one link, word too long"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "goldring\n1\ngoldring\n",
+          "note": "the word is the whole chain"
+        },
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n3\na\nm\nz\n",
+          "note": "all letters, one letter words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcd\n2\nab\nabcd\n",
+          "note": "equal start, the longer one ends later"
+        },
+        {
+          "input": "abcd\n2\ncd\nabcd\n",
+          "note": "equal end"
+        },
+        {
+          "input": "aaaaaa\n1\naaa\n",
+          "note": "overlapping but not inside"
+        },
+        {
+          "input": "xabcy\n2\nb\nabc\n",
+          "note": "a circle covered by one that ends later"
+        },
+        {
+          "input": "zabz\n2\nabc\nb\n",
+          "note": "suffix of a longer prefix that is not a word"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaa\n3\nb\nba\nab\n",
+          "note": "nothing is found at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "two",
+          10,
+          12
+        ],
+        [
+          2,
+          "two",
+          12,
+          20
+        ],
+        [
+          3,
+          "two",
+          8,
+          8
+        ],
+        [
+          4,
+          "one",
+          9,
+          10
+        ],
+        [
+          5,
+          "three",
+          12,
+          18
+        ],
+        [
+          6,
+          "three",
+          9,
+          30
+        ],
+        [
+          7,
+          "all",
+          8,
+          12
+        ],
+        [
+          8,
+          "cut",
+          12,
+          15
+        ],
+        [
+          9,
+          "cut",
+          10,
+          25
+        ],
+        [
+          10,
+          "nest",
+          9,
+          10
+        ],
+        [
+          11,
+          "nestb",
+          12,
+          14
+        ],
+        [
+          12,
+          "long",
+          12,
+          16
+        ],
+        [
+          13,
+          "two",
+          12,
+          40
+        ],
+        [
+          14,
+          "one",
+          12,
+          30
+        ],
+        [
+          15,
+          "three",
+          12,
+          40
+        ],
+        [
+          16,
+          "cut",
+          12,
+          40
+        ],
+        [
+          17,
+          "two",
+          3,
+          6
+        ],
+        [
+          18,
+          "two",
+          6,
+          14
+        ],
+        [
+          19,
+          "nestb",
+          9,
+          9
+        ],
+        [
+          20,
+          "long",
+          10,
+          12
+        ],
+        [
+          21,
+          "three",
+          6,
+          12
+        ],
+        [
+          22,
+          "cut",
+          7,
+          20
+        ],
+        [
+          23,
+          "two",
+          11,
+          25
+        ],
+        [
+          24,
+          "three",
+          11,
+          25
+        ],
+        [
+          25,
+          "two",
+          10,
+          30
+        ],
+        [
+          26,
+          "cut",
+          9,
+          18
+        ],
+        [
+          27,
+          "one",
+          5,
+          6
+        ],
+        [
+          28,
+          "nest",
+          12,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          "two",
+          200000,
+          200000
+        ],
+        [
+          30,
+          "all",
+          200000,
+          200000
+        ],
+        [
+          31,
+          "cut",
+          200000,
+          200000
+        ],
+        [
+          32,
+          "three",
+          150000,
+          200000
+        ],
+        [
+          33,
+          "two",
+          200000,
+          3000
+        ],
+        [
+          34,
+          "cut",
+          100000,
+          200000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          35,
+          "nest",
+          200000,
+          200000
+        ],
+        [
+          36,
+          "nestb",
+          200000,
+          200000
+        ],
+        [
+          37,
+          "long",
+          200000,
+          200000
+        ],
+        [
+          38,
+          "one",
+          200000,
+          200000
+        ],
+        [
+          39,
+          "nest",
+          120000,
+          200000
+        ],
+        [
+          40,
+          "nest",
+          200000,
+          80000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at all circles that end at the same link. Which of them can possibly survive?",
+    "Only the longest word ending at a link can survive. A trie with fail links gives that word for every link in one pass.",
+    "Walk the links from right to left and remember the leftmost start seen. A circle survives only if it starts strictly before that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · |s| + c²), c circles",
+      "space": "O(c)",
+      "summary": "Draw every circle by comparing each word at each position, then test every circle against every other one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(|s| + total word length)",
+      "space": "O(total word length · 26 + |s|)",
+      "summary": "Aho-Corasick gives the longest word ending at every link. From right to left, such a circle survives only if it starts before every later circle."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "seal-marks-hidden-inside-large-run",
+      "kind": "dry-run",
+      "alt": "The links are visited from right to left and a circle is counted only when it reaches further left than all before it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "words",
+          "found",
+          "size",
+          "left",
+          "result"
+        ],
+        "steps": {
+          "look": {
+            "caption": "Link {i}: longest word ending here is number {k}, leftmost start so far {left}",
+            "focus": {
+              "layer": "list(s)",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the circles left for each word."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "chain",
+            "value": "list(s)"
+          },
+          {
+            "id": "result",
+            "layer": "array",
+            "label": "circles left",
+            "value": "result"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "k",
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many words, one text: which matches are not inside another match?",
+    "back": "Longest word per end (trie with fail links), then right to left keeping the smallest start."
+  },
+  "related": [
+    "bus-crews-driver-two-conductors",
+    "village-name-one-smudged-letter",
+    "office-title-longest-rank-ladder",
+    "family-branches-own-coins-cover-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Inspector ke baad bache hue gole",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai. Doosri line me `n`. Agli `n` lines me ek-ek seal word hai. Saare words alag hain.",
+      "output_format": "Ek line me `n` integers print karo: har word ke bache hue gole, input ke kram me.",
+      "constraints": "- `1 ≤ |s| ≤ 2·10^5`\n- `1 ≤ n ≤ 2·10^5`\n- saare words ki total length zyada se zyada `2·10^5` hai\n- `s` aur words me sirf chhote English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Jis word ka koi gola nahi bacha, ya bana hi nahi, use 0 do."
+      },
+      "hints": [
+        "Ek hi kadi par khatam hone wale saare golon ko dekho. Unme se kaun bach sakta hai?",
+        "Kisi kadi par khatam hone wala sirf sabse lamba word bach sakta hai. Fail links wali trie ek pass me har kadi ke liye wo word de deti hai.",
+        "Kadiyon par right se left chalo aur ab tak ka sabse left start yaad rakho. Gola tabhi bachta hai jab wo us se strictly pehle shuru ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har word ko har position par mila kar saare gole banao, phir har gole ko baaki sab se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aho-Corasick har kadi par khatam hone wala sabse lamba word deta hai. Right se left chalo: gola tabhi bachta hai jab wo har baad wale gole se pehle shuru ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`kan` kadi 1 se 3 tak hai aur `ana` 2 se 4 aur 4 se 6 tak. `na` ke dono gole kisi `ana` gole ke andar hain."
+            },
+            {
+              "explanation": "Kadi 2 wala `b` `abc` ke andar hai, aakhri `b` kisi gole ke andar nahi, aur `z` kabhi aata hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "seal-marks-hidden-inside-large-run",
+          "alt": "Kadiyan right se left dekhi jaati hain aur gola tabhi gina jaata hai jab wo pehle walon se zyada left tak jaaye.",
+          "data": {
+            "steps": {
+              "look": {
+                "caption": "Kadi {i}: yahan khatam hone wala sabse lamba word number {k}, ab tak ka left start {left}"
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har word ke bache hue gole."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai words, ek text: kaun se match kisi doosre match ke andar nahi?",
+        "back": "Har end par sabse lamba word (fail links wali trie), phir right se left sabse chhota start rakho."
+      }
+    }
+  }
+}
