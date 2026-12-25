@@ -7,7 +7,7 @@ Input   Output
 5       0 1 1 2 1 2
 ```
 
-0 se 5 tak ke numbers binary me 0, 1, 10, 11, 100 aur 101 hain. 1 ginne par 0, 1, 1, 2, 1, 2 milta hai.
+0 se 5 tak ke numbers binary me 0, 1, 10, 11, 100 aur 101 hain. Ones ginne par 0, 1, 1, 2, 1, 2 milta hai.
 
 ## Samasya samjho
 
