@@ -1,0 +1,806 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-drop-from-staffed-route",
+  "version": 1,
+  "title": "The pole farthest from the staffed route",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "trees",
+      "graphs"
+    ],
+    "patterns": [
+      "binary-lifting",
+      "hanging-branches",
+      "rerooting",
+      "lowest-common-ancestor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of linemen posted along one route of a village power network, with our own numbers and tests; binary lifting over the branches that hang from a tree path is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. If `n > 1`, the second line has the integers `parent[2] ... parent[n]` and the third line has `length[2] ... length[n]`. Then `q` lines follow, each with two poles `a` and `b`.",
+  "output_format": "Print `q` lines: the longest walk for each plan, in order.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ parent[i] < i`\n- `1 ≤ length[i] ≤ 10^9`\n- `1 ≤ a, b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "smaller than i"
+    },
+    {
+      "name": "length",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every pole is on the route, the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-two-branches.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps only the two longest branches, so at the meeting pole it finds nothing when both of them belong to the route."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-what-is-above.cpp"
+      },
+      "expect": "WA",
+      "why": "Never counts the poles that hang above the top pole of the route."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skips-only-one-side.cpp"
+      },
+      "expect": "WA",
+      "why": "At the meeting pole it skips the branch used by the deeper end but not the one used by the other end."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-integers.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints the distance through a 32-bit integer, but a walk can reach about 3 · 10^13 metres."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spreads-for-every-plan.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over the whole network again for every plan, which is about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 2\n1 1 2 2 3 4\n4 3 2 20 5 1\n7 6\n6 1\n",
+          "expected": "20\n24\n",
+          "explanation": "The first route is 7-4-2-1-3-6; only pole 5 is off it, 20 m from pole 2. The second route is 6-3-1; pole 5 is 4 + 20 = 24 m from pole 1."
+        },
+        {
+          "input": "5 2\n1 2 3 4\n2 3 4 5\n3 3\n2 1\n",
+          "expected": "9\n12\n",
+          "explanation": "The poles form one line. From pole 3 alone the far end is 4 + 5 = 9 m away. From the route 2-1 the far end is 3 + 4 + 5 = 12 m away."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one pole"
+        },
+        {
+          "input": "2 3\n1\n7\n1 2\n1 1\n2 2\n",
+          "note": "two poles, the route covers both and then only one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2\n5 8\n1 1\n3 3\n2 2\n",
+          "note": "three poles in a line"
+        },
+        {
+          "input": "4 2\n1 2 3\n1000000000 1000000000 1000000000\n1 1\n4 4\n",
+          "note": "the longest lines, the walk passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n1 1 1 2 3\n9 8 2 9 9\n5 6\n",
+          "note": "the two longest branches of the meeting pole are both on the route"
+        },
+        {
+          "input": "7 3\n1 1 1 2 3 4\n5 5 5 4 4 4\n5 6\n6 7\n7 5\n",
+          "note": "three long branches at the meeting pole"
+        },
+        {
+          "input": "6 2\n1 2 3 3 3\n50 1 1 1 1\n4 5\n6 6\n",
+          "note": "the far pole hangs above the top of the route"
+        },
+        {
+          "input": "5 2\n1 1 2 3\n4 6 7 9\n1 5\n5 1\n",
+          "note": "only one end uses a long branch of the meeting pole"
+        },
+        {
+          "input": "4 1\n1 1 3\n2 3 4\n2 4\n",
+          "note": "every pole is on the route"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1\n1 2 3 4 5 6 7 8 9\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n1 1\n",
+          "note": "the longest walk in a line of ten poles with the longest lines"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "random",
+          "small",
+          "random"
+        ],
+        [
+          2,
+          6,
+          8,
+          "random",
+          "one",
+          "random"
+        ],
+        [
+          3,
+          8,
+          10,
+          "star",
+          "small",
+          "random"
+        ],
+        [
+          4,
+          9,
+          10,
+          "path",
+          "small",
+          "random"
+        ],
+        [
+          5,
+          10,
+          12,
+          "binary",
+          "small",
+          "leaves"
+        ],
+        [
+          6,
+          12,
+          12,
+          "random",
+          "small",
+          "leaves"
+        ],
+        [
+          7,
+          14,
+          14,
+          "deep",
+          "small",
+          "random"
+        ],
+        [
+          8,
+          7,
+          10,
+          "star",
+          "one",
+          "leaves"
+        ],
+        [
+          9,
+          15,
+          15,
+          "broom",
+          "small",
+          "random"
+        ],
+        [
+          10,
+          12,
+          15,
+          "comb",
+          "small",
+          "leaves"
+        ],
+        [
+          11,
+          10,
+          12,
+          "three",
+          "small",
+          "low"
+        ],
+        [
+          12,
+          16,
+          15,
+          "three",
+          "one",
+          "low"
+        ],
+        [
+          13,
+          18,
+          15,
+          "bush",
+          "small",
+          "low"
+        ],
+        [
+          14,
+          20,
+          20,
+          "bush",
+          "one",
+          "leaves"
+        ],
+        [
+          15,
+          9,
+          10,
+          "random",
+          "small",
+          "same"
+        ],
+        [
+          16,
+          25,
+          20,
+          "random",
+          "big",
+          "random"
+        ],
+        [
+          17,
+          30,
+          25,
+          "comb",
+          "big",
+          "random"
+        ],
+        [
+          18,
+          13,
+          20,
+          "three",
+          "small",
+          "random"
+        ],
+        [
+          19,
+          22,
+          20,
+          "bush",
+          "small",
+          "random"
+        ],
+        [
+          20,
+          40,
+          30,
+          "deep",
+          "small",
+          "leaves"
+        ],
+        [
+          21,
+          8,
+          15,
+          "binary",
+          "one",
+          "low"
+        ],
+        [
+          22,
+          30,
+          30,
+          "random",
+          "small",
+          "low"
+        ],
+        [
+          23,
+          7,
+          15,
+          "three",
+          "small",
+          "random"
+        ],
+        [
+          24,
+          11,
+          20,
+          "star",
+          "small",
+          "leaves"
+        ],
+        [
+          25,
+          17,
+          25,
+          "broom",
+          "big",
+          "low"
+        ],
+        [
+          26,
+          24,
+          25,
+          "path",
+          "small",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "random",
+          "big",
+          "random"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "binary",
+          "big",
+          "leaves"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "deep",
+          "big",
+          "random"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          "comb",
+          "big",
+          "random"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          "bush",
+          "big",
+          "leaves"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "broom",
+          "big",
+          "leaves"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "path",
+          "one",
+          "long"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "path",
+          "big",
+          "same"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "comb",
+          "one",
+          "long"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "star",
+          "big",
+          "leaves"
+        ],
+        [
+          45,
+          29999,
+          30000,
+          "broom",
+          "one",
+          "long"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "path",
+          "big",
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Remove the lines of the route. The network falls into pieces, one hanging from each route pole. The answer is the deepest of these pieces.",
+    "For every pole know the few longest branches below it, and the longest walk that leaves through its parent. At the top pole of the route two branches belong to the route itself.",
+    "Store, for each pole, the best branch of its parent that does not go through this pole. Take the maximum of it over long jumps. Keep the three longest branches per pole for the meeting point."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every plan mark the route poles, spread outwards from all of them at once and keep the largest distance reached."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Find the three longest branches below every pole and the longest walk above it. Binary lifting then takes the maximum of the side branches along both halves of the route, and the meeting pole is checked on its own."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-drop-from-staffed-rout-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Branches are collected from the last pole upwards. Pole 2 gets 20 m through pole 5, and pole 1 gets 24 m through pole 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "p",
+          "reach",
+          "first",
+          "second",
+          "third"
+        ],
+        "steps": {
+          "branch": {
+            "caption": "Pole {v} offers pole {p} a branch of {reach} m; the best there so far is {first[p]} m.",
+            "focus": {
+              "layer": "first",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the longest walk for each of the two plans."
+        },
+        "view": [
+          {
+            "id": "first",
+            "layer": "array",
+            "label": "longest branch below each pole (index 0 is not used)",
+            "value": "first"
+          },
+          {
+            "id": "second",
+            "layer": "array",
+            "label": "second longest branch below each pole",
+            "value": "second"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p",
+              "reach"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Farthest node of a tree from a given path a-b, many queries. What do you precompute?",
+    "back": "Top 3 branch lengths below each node and the longest walk above it. Lift max(best branch of the parent that skips this node). Treat the LCA alone: skip both path children. O((n+q) log n)."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "whistle-relay-from-many-towers",
+    "spare-cable-after-line-cut"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Staffed route se sabse door wala pole",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Agar `n > 1` hai, to doosri line me integers `parent[2] ... parent[n]` aur teesri line me `length[2] ... length[n]` hain. Uske baad `q` lines hain, har ek me do poles `a` aur `b`.",
+      "output_format": "`q` lines print karo: har plan ki sabse lambi walk, usi order me.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ parent[i] < i`\n- `1 ≤ length[i] ≤ 10^9`\n- `1 ≤ a, b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar har pole route par hi hai, to jawab 0 hai."
+      },
+      "hints": [
+        "Route ki lines hata do. Network tukdon me toot jaata hai, har route pole se ek tukda latakta hai. Jawab in tukdon me sabse gehra hai.",
+        "Har pole ke liye uske neeche ki kuch sabse lambi branches aur parent ke raaste jaane wali sabse lambi walk pata rakho. Route ke top pole par do branches khud route ki hain.",
+        "Har pole ke liye parent ki wo best branch rakho jo is pole se nahi jaati. Lambi jumps par uska maximum lo. Meeting point ke liye har pole ki teen sabse lambi branches rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ke liye route ke poles mark karo, sab se ek saath bahar ki taraf phailo aur sabse badi doori rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pole ke neeche ki teen sabse lambi branches aur uske upar ki sabse lambi walk nikaalo. Phir binary lifting route ke dono hisson par side branches ka maximum leta hai, aur meeting pole alag se check hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla route 7-4-2-1-3-6 hai; sirf pole 5 bahar hai, pole 2 se 20 m. Doosra route 6-3-1 hai; pole 5, pole 1 se 4 + 20 = 24 m door hai."
+            },
+            {
+              "explanation": "Poles ek hi line me hain. Akele pole 3 se door wala end 4 + 5 = 9 m hai. Route 2-1 se door wala end 3 + 4 + 5 = 12 m hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-drop-from-staffed-rout-run",
+          "alt": "Pehla sample. Branches aakhri pole se upar ki taraf jama hoti hain. Pole 2 ko pole 5 se 20 m milta hai, aur pole 1 ko pole 2 se 24 m.",
+          "data": {
+            "steps": {
+              "branch": {
+                "caption": "Pole {v}, pole {p} ko {reach} m ki branch deta hai; wahan ab tak best {first[p]} m hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: dono plans ki sabse lambi walk."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me diye hue path a-b se sabse door node, bahut queries. Pehle se kya nikaaloge?",
+        "back": "Har node ke neeche ki top 3 branches aur upar ki sabse lambi walk. Parent ki wo best branch jo is node ko chhodti hai, uska max lift karo. LCA alag: dono path children chhodo. O((n+q) log n)."
+      }
+    }
+  }
+}
