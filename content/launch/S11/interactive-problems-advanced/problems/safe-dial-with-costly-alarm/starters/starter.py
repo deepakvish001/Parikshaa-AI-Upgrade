@@ -1,0 +1,30 @@
+import sys
+
+
+STATE = [0, 0, 0, 0, 0]
+
+
+def ask(y):
+    x, a, b = STATE[0], STATE[1], STATE[2]
+    answer = x <= y
+    STATE[3] += a if answer else b
+    if STATE[3] > STATE[4]:
+        print("Too many questions")
+        sys.exit(0)
+    return answer
+
+
+def find_code(n, a, b, budget):
+    # TODO: your code here
+    return 1
+
+
+def main():
+    data = sys.stdin.read().split()
+    for i in range(int(data[0])):
+        n, a, b, budget, x = (int(v) for v in data[1 + 5 * i:6 + 5 * i])
+        STATE[:] = [x, a, b, 0, budget]
+        print(find_code(n, a, b, budget))
+
+
+main()
