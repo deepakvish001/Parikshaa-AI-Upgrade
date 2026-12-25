@@ -28,7 +28,7 @@ Take stones 5, -1, 4. Jumping 1 reaches stone 1 for 5 seconds. From there a jump
 
 ### Brute force
 
-Try every sequence of jumps. The number of sequences grows about two times with every extra stone, so 100000 stones are hopeless.
+Try every sequence of jumps. The number of sequences grows about 1.4 times with every extra stone, so 100000 stones are hopeless.
 
 ### Optimal
 

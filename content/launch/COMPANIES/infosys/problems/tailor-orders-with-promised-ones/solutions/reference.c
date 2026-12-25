@@ -3,7 +3,7 @@
 #include <string.h>
 
 typedef struct { int d, dead, m; } Order;
-int heapv[60005], heapn = 0;
+int heapv[90005], heapn = 0;
 
 int byDead(const void* a, const void* b) {
     int x = ((const Order*)a)->dead, y = ((const Order*)b)->dead;
@@ -47,7 +47,7 @@ int plan_orders(int n, Order* a, long long* total) {
     return accepted;
 }
 
-Order orders[60005];
+Order orders[90005];
 
 int main(void) {
     int n;
