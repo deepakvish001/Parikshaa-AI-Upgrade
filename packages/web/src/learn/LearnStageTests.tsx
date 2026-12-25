@@ -450,7 +450,8 @@ function AttemptPage({ id }: { readonly id: string }) {
   const attempt = query.data;
   useTitle(attempt?.title);
   useOver(attempt, (over) => {
-    notify({ tone: "info", text: overWords(over) });
+    // Ended by the learner, the result speaks for itself.
+    if (over.result?.endedBy === "clock") notify({ tone: "info", text: overWords(over) });
     window.scrollTo(0, 0);
     top.current?.focus({ preventScroll: true });
   });
@@ -543,7 +544,7 @@ function FinishDialog({ attempt, solved, onClose }: { readonly attempt: Attempt;
   });
   const open = attempt.problems.length - solved;
   return (
-    <Dialog label="Finish the test?" onClose={onClose} dismissable={!finish.isPending}>
+    <Dialog label="Finish the test?" className="lst-dialog" onClose={onClose} dismissable={!finish.isPending}>
       <h2 className="ln-h3">Finish the test?</h2>
       <p>
         {open === 0 ? "You have solved every problem." : `${plural(open, "problem")} ${open === 1 ? "is" : "are"} not solved yet.`} <LeftOnClock at={attempt} />
@@ -732,7 +733,8 @@ function Bar({ attempt, slug }: { readonly attempt: Attempt; readonly slug: stri
       {over ? <span className="lst-clock">Test over</span> : <Clock at={attempt} />}
       {over ? null : <Said at={attempt} />}
       <span className="lst-bar-at">
-        Problem {at + 1} of {attempt.problems.length}
+        <span className="lst-wide">Problem </span>
+        {at + 1} of {attempt.problems.length}
       </span>
       <span className="lst-bar-steps">
         {step(at - 1, "Previous problem", <Left aria-hidden="true" />)}

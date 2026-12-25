@@ -62,8 +62,18 @@ const at = (id: string): string => `/stage-tests/attempts/${encodeURIComponent(i
 /** The site has stage tests switched off. */
 export const isOff = (error: unknown): boolean => error instanceof ApiError && error.status === 404 && error.code === "off";
 
-/** Every test by stage; signed in, with my standing in each. */
-export const useStageTests = (): UseQueryResult<TestList> => useReading(["stage-tests"], (client, reading) => new StageTestsApi(client).list(reading), { session: false });
+/** Every test by stage; signed in, with my standing in each. Read again as the time of the one under way is up. */
+export function useStageTests(): UseQueryResult<TestList> {
+  const { site } = useLearn();
+  const queryClient = useQueryClient();
+  const query = useReading(["stage-tests"], (client, reading) => new StageTestsApi(client).list(reading), { session: false });
+  const running = query.data?.running ?? null;
+  const up = useUp(running === null ? null : Date.parse(running.endsAt) - running.ahead);
+  useEffect(() => {
+    if (up) void queryClient.invalidateQueries({ queryKey: learnKey(site, "stage-tests") });
+  }, [up, queryClient, site]);
+  return query;
+}
 
 const POLL_MS = 2_000;
 
