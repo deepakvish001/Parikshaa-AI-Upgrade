@@ -1,0 +1,37 @@
+import sys
+
+
+def best_gains(v, w, costs):
+    # w[i] cards have quality v[i]. For each cost return the best expected gain as (num, den) in lowest terms.
+    rows = sorted(zip(v, w), reverse=True)
+    count = [0]
+    total = [0]
+    need = []
+    for quality, cards in rows:
+        need.append(total[-1] - quality * count[-1])
+        count.append(count[-1] + cards)
+        total.append(total[-1] + quality * cards)
+    everything = count[-1]
+    answers = []
+    for c in costs:
+        budget = c * everything
+        line = total[-1] - budget
+        high = 1
+        while high < len(rows) and rows[high][0] * everything >= line:
+            high += 1
+        num, den = total[high] - budget, count[high]
+        g = math.gcd(abs(num), den)
+        answers.append((num // g, den // g))  # viz: cost
+    return answers
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    m = data[0]
+    rows = data[2:2 + 2 * m]
+    for num, den in best_gains(rows[0::2], rows[1::2], data[2 + 2 * m:]):
+        print(num, den)
+
+
+import math
+main()

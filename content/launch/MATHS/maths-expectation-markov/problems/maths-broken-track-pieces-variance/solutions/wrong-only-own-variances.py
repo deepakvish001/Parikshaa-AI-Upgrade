@@ -1,0 +1,35 @@
+import sys
+
+
+def piece_variance(n, p, parent):
+    # p[i] is a percent, parent[i] the parent of station i (i = 2..n). Return the variance mod 998244353.
+    mod = 998244353
+    inv = pow(100, -1, mod)
+    q = [x * inv % mod for x in p]
+    total = 0
+    for i in range(1, n + 1):
+        total += q[i] * (1 - q[i])
+    near = [0] * (n + 1)
+    square = [0] * (n + 1)
+    for v in range(2, n + 1):
+        u = parent[v]
+        both = q[u] * q[v] % mod
+        total += both * (1 - both)
+        near[u] += q[v]
+        near[v] += q[u]
+        square[u] += q[v] * q[v]
+        square[v] += q[u] * q[u]
+    for i in range(1, n + 1):
+        total += 0
+    return total % mod
+
+
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    p = [0] + [int(x) for x in data[1:n + 1]]
+    parent = [0, 0] + [int(x) for x in data[n + 1:]]
+    print(piece_variance(n, p, parent))
+
+
+main()

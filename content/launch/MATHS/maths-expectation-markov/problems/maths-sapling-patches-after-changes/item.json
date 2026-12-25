@@ -1,0 +1,638 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-sapling-patches-after-changes",
+  "version": 1,
+  "title": "Green patches in the sapling row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "probability",
+      "expectation"
+    ],
+    "patterns": [
+      "linearity-of-expectation",
+      "indicator-variables",
+      "incremental-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own farm story, numbers and tests; counting the expected number of blocks of successes with one indicator per block start is a classic idea, here with changing chances.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Probability",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `p[1], ..., p[n]`. Each of the next `q` lines has two integers `i` and `x`.",
+  "output_format": "Print `q + 1` integers on one line, separated by spaces: 10000 times the expected number of patches at the start and after each change.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ q ≤ 5·10^4`\n- `0 ≤ p[i], x ≤ 100`\n- `1 ≤ i ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With q = 0 print only the value for the starting row."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-right-neighbour.py"
+      },
+      "expect": "WA",
+      "why": "Updates only the term of the changed pit, although the term of the next pit uses p[i] too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-only-rises.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the rise from p[i-1] to p[i] as the chance of a new patch, which is not the chance that i sprouts and i-1 does not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recount-the-row.py"
+      },
+      "expect": "TLE",
+      "why": "Adds all n terms again after every change, about 2.5 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n90 50 40\n2 0\n1 30\n",
+          "expected": "11500 13000 7000\n",
+          "explanation": "At the start the terms are 90 × 100, 50 × 10 and 40 × 50, which add to 11500. After pit 2 gets 0 percent the value is 13000, and after pit 1 gets 30 percent it is 7000."
+        },
+        {
+          "input": "1 1\n0\n1 100\n",
+          "expected": "0 10000\n",
+          "explanation": "With chance 0 there is never a patch. With chance 100 there is always exactly one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n100\n",
+          "note": "one pit, no change"
+        },
+        {
+          "input": "1 1\n70\n1 0\n",
+          "note": "one pit, one change to zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n100 100\n1 0\n2 0\n",
+          "note": "two sure pits"
+        },
+        {
+          "input": "3 1\n10 20 30\n3 100\n",
+          "note": "change of the last pit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n100 0 100 0 100\n2 100\n4 100\n",
+          "note": "alternate sure and empty"
+        },
+        {
+          "input": "4 3\n25 25 25 25\n2 25\n2 25\n3 25\n",
+          "note": "change to the same value"
+        },
+        {
+          "input": "4 4\n0 0 0 0\n1 100\n2 100\n3 100\n4 100\n",
+          "note": "whole row becomes sure"
+        },
+        {
+          "input": "3 3\n50 50 50\n1 0\n1 100\n1 1\n",
+          "note": "only the first pit changes"
+        },
+        {
+          "input": "6 1\n1 1 1 1 1 1\n6 99\n",
+          "note": "one percent everywhere"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 0\n100 0 100 0 100 0 100\n",
+          "note": "the most patches in 7 pits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          4,
+          "full"
+        ],
+        [
+          4,
+          4,
+          4,
+          "zero"
+        ],
+        [
+          5,
+          5,
+          5,
+          "ends"
+        ],
+        [
+          6,
+          6,
+          5,
+          "half"
+        ],
+        [
+          7,
+          7,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          6,
+          "onepit"
+        ],
+        [
+          9,
+          6,
+          6,
+          "last"
+        ],
+        [
+          10,
+          5,
+          8,
+          "alt"
+        ],
+        [
+          11,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          6,
+          "ends"
+        ],
+        [
+          13,
+          2,
+          4,
+          "half"
+        ],
+        [
+          14,
+          7,
+          5,
+          "last"
+        ],
+        [
+          15,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          6,
+          "alt"
+        ],
+        [
+          17,
+          5,
+          0,
+          "mix"
+        ],
+        [
+          18,
+          1,
+          5,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          50000,
+          "mix"
+        ],
+        [
+          22,
+          50000,
+          50000,
+          "ends"
+        ],
+        [
+          23,
+          49999,
+          50000,
+          "half"
+        ],
+        [
+          24,
+          30000,
+          40000,
+          "mix"
+        ],
+        [
+          25,
+          50000,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          50000,
+          "onepit"
+        ],
+        [
+          32,
+          50000,
+          50000,
+          "last"
+        ],
+        [
+          33,
+          50000,
+          50000,
+          "alt"
+        ],
+        [
+          34,
+          50000,
+          50000,
+          "full"
+        ],
+        [
+          35,
+          50000,
+          50000,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A patch has exactly one leftmost pit. Count leftmost pits instead of patches.",
+    "Pit i starts a patch when it sprouts and pit i − 1 does not. Add this chance over all pits.",
+    "One change to p[i] touches only two of these terms: the one of pit i and the one of pit i + 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · 2^n · n)",
+      "space": "O(n)",
+      "summary": "After each change, list all 2^n outcomes, count the patches in each and weight them by their chances."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n + q)",
+      "summary": "By linearity the value is the sum of p[i] × (100 − p[i−1]) with p[0] = 0. A change at i alters only terms i and i + 1, so subtract them, change p[i] and add them back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-sapling-patches-after-ch-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The three terms add to 11500. The change to pit 2 makes the total 13000, and the change to pit 1 makes it 7000.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "total",
+          "i",
+          "x"
+        ],
+        "steps": {
+          "build": {
+            "caption": "Pit {i} starts a patch with weight {a[i]} × {100 - a[i - 1]}, so the total is {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "change": {
+            "caption": "Pit {i} becomes {x} percent. Only two terms are recomputed and the total is {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the value at the start and after each change."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "percent of each pit, with a 0 on both sides",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each place succeeds independently. Expected number of blocks of successes?",
+    "back": "Count block starts: sum of p(i) · (1 − p(i−1)) with p(0) = 0. A change at i touches only terms i and i + 1."
+  },
+  "related": [
+    "maths-shuffled-letters-shelf-trips",
+    "maths-old-pump-expected-pulls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paudhon ki line me hare tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `p[1], ..., p[n]` hain. Agli `q` lines me se har ek me do integers `i` aur `x` hain.",
+      "output_format": "Ek line par space se alag `q + 1` integers print karo: shuru me aur har change ke baad patches ki expected ginti ka 10000 guna.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ q ≤ 5·10^4`\n- `0 ≤ p[i], x ≤ 100`\n- `1 ≤ i ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "q = 0 ho to sirf shuru wali line ki value print karo."
+      },
+      "hints": [
+        "Har patch me theek ek sabse baayaan gaddha hota hai. Patches ki jagah aise gaddhe gino.",
+        "Gaddha i se patch tab shuru hota hai jab wo uge aur gaddha i − 1 na uge. Ye chance saare gaddhon par jodo.",
+        "p[i] badalne se inme se sirf do terms badalte hain: gaddhe i wala aur gaddhe i + 1 wala."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har change ke baad saare 2^n outcomes banao, har ek ke patches gino aur unke chances se weight karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Linearity se value p[i] × (100 − p[i−1]) ka sum hai, jahan p[0] = 0. i par change sirf terms i aur i + 1 ko badalta hai, to unhe ghatao, p[i] badlo aur wapas jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me terms 90 × 100, 50 × 10 aur 40 × 50 hain, jinka sum 11500 hai. Gaddha 2 ke 0 percent hone par value 13000, aur gaddha 1 ke 30 percent hone par 7000 hai."
+            },
+            {
+              "explanation": "Chance 0 ho to kabhi patch nahi banta. Chance 100 ho to hamesha theek ek banta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-sapling-patches-after-ch-run",
+          "alt": "Pehla sample. Teen terms ka sum 11500 hai. Gaddha 2 ke change se total 13000 hota hai, aur gaddha 1 ke change se 7000.",
+          "data": {
+            "steps": {
+              "build": {
+                "caption": "Gaddha {i} se patch shuru hone ka weight {a[i]} × {100 - a[i - 1]} hai, to total {total} hua."
+              },
+              "change": {
+                "caption": "Gaddha {i} {x} percent ho gaya. Sirf do terms dobara bante hain aur total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: shuru ki value aur har change ke baad ki value."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har jagah independently success hoti hai. Success ke blocks ki expected ginti?",
+        "back": "Block ke start gino: p(i) · (1 − p(i−1)) ka sum, p(0) = 0. i par change sirf terms i aur i + 1 ko badalta hai."
+      }
+    }
+  }
+}
