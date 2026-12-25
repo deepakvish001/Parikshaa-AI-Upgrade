@@ -1,0 +1,488 @@
+=== meta
+n: 3
+slug: classic-uneven-shelves-slant-reading
+title: Reading uneven shelves on a slant
+title_hg: Chhoti badi shelves ko tirchha padhna
+level: L2
+rating: 1550
+topics: arrays, matrix
+patterns: diagonal-bucketing, jagged-array
+fn: diagonalOrder
+related: classic-slanting-stripes-loom-check, classic-widening-turns-ground-search
+origin: Our own story of a school librarian reading book numbers off shelves of different lengths, with our own numbers and tests; listing a jagged array diagonal by diagonal is a classic idea.
+=== statement.en
+A school library has `n` shelves, one below another. All shelves begin at the same left wall, but they hold different numbers of books. Every book has a number.
+
+The book in shelf `i` at position `j` (both counted from 0, shelf 0 on top) lies on **slant** `i + j`.
+
+The librarian reads slant 0 first, then slant 1, and so on. **Inside one slant she goes from the bottom shelf to the top shelf**, that is, from bottom-left to top-right. Places where a shelf has no book are skipped.
+
+**List the book numbers in the order she reads them**, in time that grows in line with the number of books.
+
+Write the function `diagonalOrder(n, rows)` (in Python and C: `diagonal_order`) that returns the numbers in that order.
+=== statement.hg
+Ek school library me `n` shelves hain, ek ke neeche ek. Saari shelves ek hi left deewar se shuru hoti hain, par unme kitabon ki ginti alag alag hai. Har kitaab ka ek number hai.
+
+Shelf `i` me position `j` wali kitaab (dono 0 se gine jaate hain, shelf 0 sabse upar) **slant** `i + j` par hoti hai.
+
+Librarian pehle slant 0 padhti hai, phir slant 1, aur aise hi aage. **Ek slant ke andar wo neeche wali shelf se upar wali shelf ki taraf jaati hai**, yaani bottom-left se top-right. Jahan shelf me kitaab nahi hai, wo jagah chhod di jaati hai.
+
+**Kitabon ke number usi kram me likho jisme wo padhti hai**, aur time kitabon ki ginti ke saath seedha badhna chahiye.
+
+Function `diagonalOrder(n, rows)` likho (Python aur C me: `diagonal_order`) jo numbers ko usi kram me lautaye.
+=== input.en
+The first line has one integer `n`. Each of the next `n` lines describes one shelf from the top: first its number of books `k`, then `k` book numbers from left to right.
+=== input.hg
+Pehli line me ek integer `n` hai. Agli `n` lines me upar se ek ek shelf hai: pehle uski kitabon ki ginti `k`, phir left se right `k` book numbers.
+=== output.en
+Print all book numbers on one line, separated by spaces, in reading order.
+=== output.hg
+Saare book numbers ek line me, space se alag, padhne ke kram me print karo.
+=== constraints
+- `1 ≤ n ≤ 10^5`
+- `1 ≤ k`
+- `sum of k ≤ 10^5`
+- `0 ≤ book number ≤ 10^5`
+=== vars
+n int 1 1e5
+k int 1 1e5 # the sum over all shelves is at most 1e5
+book int 0 1e5
+=== rules.en
+output_when_empty: There is always at least one book, so the line is never empty.
+=== rules.hg
+output_when_empty: Kam se kam ek kitaab hamesha hoti hai, to line kabhi khaali nahi hoti.
+=== hints.en
+- All books of one slant have the same value of shelf plus position.
+- Instead of searching for the books of each slant, visit every book once and drop it into the box of its slant.
+- Visit the shelves from the bottom one to the top one. Then every box already has its books in the right order.
+=== hints.hg
+- Ek slant ki saari kitabon me shelf plus position same hota hai.
+- Har slant ki kitaabein dhoondhne ke bajaye har kitaab par ek baar jao aur use uske slant ke dabbe me daal do.
+- Shelves ko neeche se upar ki taraf dekho. Tab har dabbe me kitaabein pehle se sahi kram me hongi.
+=== brute
+time: O(t log t), t is the number of books
+space: O(t)
+en: Note the slant and shelf of every book, then sort by slant, and for equal slants by the lower shelf first.
+hg: Har kitaab ka slant aur shelf likho, phir slant se sort karo, aur same slant me neeche wali shelf pehle.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n, p = int(data[0]), 1
+    books = []
+    for i in range(n):
+        k = int(data[p])
+        p += 1
+        for j in range(k):
+            books.append((i + j, -i, data[p]))
+            p += 1
+    books.sort()
+    print(" ".join(b[2] for b in books))
+
+
+main()
+=== optimal
+time: O(t), t is the number of books
+space: O(t)
+en: Keep one list for each slant. Go from the bottom shelf up and add each book to the list of its slant, then join the lists. An interviewer may go on: what if shelves arrive one by one from the top? Then add each book to its list and read every list backwards at the end.
+hg: Har slant ki ek list rakho. Neeche wali shelf se upar jao, har kitaab ko uske slant ki list me daalo, phir lists jod do. Interviewer aage pooch sakta hai: agar shelves upar se ek ek karke aayein to? Tab har kitaab list me daalo aur aakhir me har list ulti padho.
+=== py
+def diagonal_order(n, rows):
+    # rows[i] is the list of numbers on shelf i. Return them in reading order.
+    #> # TODO: your code here ~ return []
+    slants = {}
+    for i in range(n - 1, -1, -1):
+        for j, book in enumerate(rows[i]):
+            slants.setdefault(i + j, []).append(book)  # viz: drop
+    order = []
+    for d in range(len(slants)):
+        order.extend(slants[d])
+    return order
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    n, p = int(data[0]), 1
+    rows = []
+    for _ in range(n):
+        k = int(data[p])
+        rows.append([int(x) for x in data[p + 1:p + 1 + k]])
+        p += 1 + k
+    print(*diagonal_order(n, rows))
+    #<
+
+
+main()
+=== cpp
+// rows[i] is the list of numbers on shelf i. Return them in reading order.
+vector<int> diagonalOrder(int n, const vector<vector<int>>& rows) {
+    //> // TODO: your code here ~ return {};
+    vector<vector<int>> slants;
+    for (int i = n - 1; i >= 0; i--) {
+        for (int j = 0; j < (int)rows[i].size(); j++) {
+            if (i + j >= (int)slants.size()) slants.resize(i + j + 1);
+            slants[i + j].push_back(rows[i][j]);  // viz: drop
+        }
+    }
+    vector<int> order;
+    for (const auto& list : slants) order.insert(order.end(), list.begin(), list.end());
+    return order;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    vector<vector<int>> rows(n);
+    for (auto& row : rows) {
+        int k;
+        cin >> k;
+        row.resize(k);
+        for (int& x : row) cin >> x;
+    }
+    vector<int> order = diagonalOrder(n, rows);
+    for (size_t i = 0; i < order.size(); i++) cout << (i ? " " : "") << order[i];
+    cout << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // rows[i] is the list of numbers on shelf i. Return them in reading order.
+    static int[] diagonalOrder(int n, int[][] rows) {
+        //> // TODO: your code here ~ return new int[0];
+        List<List<Integer>> slants = new ArrayList<>();
+        int total = 0;
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = 0; j < rows[i].length; j++) {
+                while (slants.size() <= i + j) slants.add(new ArrayList<>());
+                slants.get(i + j).add(rows[i][j]);  // viz: drop
+                total++;
+            }
+        }
+        int[] order = new int[total];
+        int at = 0;
+        for (List<Integer> list : slants)
+            for (int book : list) order[at++] = book;
+        return order;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int[][] rows = new int[n][];
+        for (int i = 0; i < n; i++) {
+            rows[i] = new int[in.nextInt()];
+            for (int j = 0; j < rows[i].length; j++) rows[i][j] = in.nextInt();
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int book : diagonalOrder(n, rows)) sb.append(book).append(' ');
+        System.out.println(sb.toString().trim());
+        //<
+    }
+}
+=== c
+/* Shelf i has len[i] numbers in rows[i]. Write all numbers into out[] in reading order. */
+void diagonal_order(int n, const int* len, int* const* rows, int* out) {
+    //> /* TODO: your code here */
+    int total = 0, slants = 0;
+    for (int i = 0; i < n; i++) {
+        total += len[i];
+        if (i + len[i] > slants) slants = i + len[i];
+    }
+    /* start[d] is the place in out[] where slant d begins */
+    int* start = (int*)calloc((size_t)slants + 1, sizeof(int));
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < len[i]; j++) start[i + j + 1]++;
+    for (int d = 1; d <= slants; d++) start[d] += start[d - 1];
+    for (int i = n - 1; i >= 0; i--)
+        for (int j = 0; j < len[i]; j++) out[start[i + j]++] = rows[i][j];
+    free(start);
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    int* len = (int*)malloc(sizeof(int) * n);
+    int** rows = (int**)malloc(sizeof(int*) * n);
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        if (scanf("%d", &len[i]) != 1) return 0;
+        rows[i] = (int*)malloc(sizeof(int) * len[i]);
+        for (int j = 0; j < len[i]; j++) scanf("%d", &rows[i][j]);
+        total += len[i];
+    }
+    int* out = (int*)malloc(sizeof(int) * total);
+    diagonal_order(n, len, rows, out);
+    for (int i = 0; i < total; i++) printf(i ? " %d" : "%d", out[i]);
+    printf("\n");
+    for (int i = 0; i < n; i++) free(rows[i]);
+    free(rows);
+    free(len);
+    free(out);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// rows[i] is the list of numbers on shelf i. Return them in reading order.
+function diagonalOrder(n, rows) {
+  //> // TODO: your code here ~ return [];
+  const slants = [];
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = 0; j < rows[i].length; j++) {
+      while (slants.length <= i + j) slants.push([]);
+      slants[i + j].push(rows[i][j]);
+    }
+  }
+  const order = [];
+  for (const list of slants) for (const book of list) order.push(book);
+  return order;
+  //<
+}
+
+//> // read the input, solve, print
+const n = data[0];
+const rows = [];
+let p = 1;
+for (let i = 0; i < n; i++) {
+  rows.push(data.slice(p + 1, p + 1 + data[p]));
+  p += 1 + data[p];
+}
+console.log(diagonalOrder(n, rows).join(" "));
+//<
+=== wrong width-of-the-top-shelf py WA
+why: Treats the top shelf as the width of a full table, so books further right on lower shelves are lost.
+<<<
+        for j, book in enumerate(rows[i]):
+---
+        for j, book in enumerate(rows[i][:len(rows[0])]):
+>>>
+=== wrong slants-counted-from-last-shelf cpp WA
+why: Takes the number of slants from the length of the bottom shelf, so a longer shelf above it loses its last books.
+<<<
+    for (const auto& list : slants) order.insert(order.end(), list.begin(), list.end());
+---
+    int last = n + (int)rows[n - 1].size() - 1;
+    for (int d = 0; d < last; d++) order.insert(order.end(), slants[d].begin(), slants[d].end());
+>>>
+=== wrong as-wide-as-tall py WA
+why: Assumes no shelf is longer than the number of shelves, as in a square table.
+<<<
+        for j, book in enumerate(rows[i]):
+---
+        for j, book in enumerate(rows[i][:n]):
+>>>
+=== wrong every-shelf-for-every-slant py TLE
+why: Looks at every shelf again for every slant, which is billions of checks when there are many shelves and one of them is long.
+def main():
+    data = sys.stdin.read().split()
+    n, p = int(data[0]), 1
+    rows = []
+    for _ in range(n):
+        k = int(data[p])
+        rows.append(data[p + 1:p + 1 + k])
+        p += 1 + k
+    last = max(i + len(row) for i, row in enumerate(rows))
+    order = []
+    for d in range(last):
+        for i in range(n - 1, -1, -1):
+            j = d - i
+            if 0 <= j < len(rows[i]):
+                order.append(rows[i][j])
+    print(*order)
+
+
+main()
+=== gen
+n, total, kind = A[1], A[2], A[3]
+size = [1] * n
+extra = total - n
+if kind in ("top", "bottom", "middle"):
+    size[{"top": 0, "bottom": n - 1, "middle": n // 2}[kind]] += extra
+elif kind == "even":
+    for i in range(extra):
+        size[i % n] += 1
+elif kind != "ones":
+    cuts = sorted(rng.randint(0, extra) for _ in range(n - 1))
+    size = [1 + b - a for a, b in zip([0] + cuts, cuts + [extra])]
+    if kind == "up":
+        size.sort()
+    elif kind == "down":
+        size.sort(reverse=True)
+print(n)
+for k in size:
+    print(k, *[rng.randint(0, 100000) for _ in range(k)])
+=== valid
+n = ints(1, 1, 10**5)[0]
+total = 0
+for _ in range(n):
+    parts = line().split()
+    need(len(parts) >= 2, "a shelf needs its count and at least one book")
+    need(all(x.isdigit() for x in parts), "only whole numbers")
+    k = int(parts[0])
+    need(k == len(parts) - 1, "the count must match the books")
+    need(all(int(x) <= 10**5 for x in parts[1:]), "book number too large")
+    total += k
+    need(total <= 10**5, "too many books")
+=== dry
+watch: i, j, book, slants
+vars: i, j, book
+map: slants | books of each slant
+step: drop | slants @ i + j | Shelf {i}, position {j}: book {book} goes to slant {i + j}. | Shelf {i}, position {j}: kitaab {book} slant {i + j} me jaati hai.
+end_en: Printed {join($out)}: the slants one after another.
+end_hg: Print hua {join($out)}: ek ke baad ek slant.
+alt_en: The first sample. Shelves are visited from the bottom up, and each of the eight books is added to the list of its slant.
+alt_hg: Pehla sample. Shelves neeche se upar dekhi jaati hain, aur aathon kitaabein apne slant ki list me judti hain.
+=== sample
+3
+3 1 2 3
+2 4 5
+3 6 7 8
+->
+1 4 2 6 5 3 7 8
+en: The slants are 1, then 4 2, then 6 5 3, then 7, then 8. Each is read from the lower shelf upward.
+hg: Slants hain 1, phir 4 2, phir 6 5 3, phir 7, phir 8. Har ek neeche wali shelf se upar padha jaata hai.
+=== sample
+2
+2 9 8
+1 7
+->
+9 7 8
+en: Slant 0 holds only 9. Slant 1 holds 7 from the lower shelf and 8 from the top one.
+hg: Slant 0 par sirf 9 hai. Slant 1 par neeche wali shelf ka 7 aur upar wali ka 8 hai.
+=== tests minimal
+# one book
+1
+1 5
+---
+# two shelves of one book
+2
+1 4
+1 0
+=== tests boundary
+# one long shelf
+1
+6 3 1 4 1 5 9
+---
+# many shelves of one book
+6
+1 2
+1 7
+1 1
+1 8
+1 2
+1 8
+=== tests edge
+# the middle shelf is far longer than the others
+3
+1 1
+7 2 3 4 5 6 7 8
+1 9
+---
+# the bottom shelf is the longest
+3
+1 1
+1 2
+6 3 4 5 6 7 8
+---
+# the top shelf is the longest
+4
+7 1 2 3 4 5 6 7
+1 8
+1 9
+1 10
+---
+# shelves grow longer going down
+4
+1 1
+2 2 3
+3 4 5 6
+4 7 8 9 10
+---
+# shelves get shorter, repeated numbers
+4
+4 5 5 5 5
+3 5 5 5
+2 5 5
+1 5
+=== tests output_edge
+# a full square
+3
+3 1 2 3
+3 4 5 6
+3 7 8 9
+=== args random_small
+1 3 8 any
+2 4 10 any
+3 5 14 any
+4 2 9 top
+5 4 12 top
+6 4 12 bottom
+7 5 15 middle
+8 6 6 ones
+9 3 9 even
+10 4 16 even
+11 5 20 up
+12 5 20 down
+13 3 15 any
+14 8 20 any
+15 2 2 ones
+16 7 30 any
+17 1 9 any
+18 9 27 up
+=== args random_large nobrute
+21 300 100000 any
+22 1000 100000 even
+23 10000 100000 any
+24 316 99856 even
+25 50000 100000 down
+=== args anti nobrute
+31 50000 100000 top
+32 50000 100000 bottom
+33 50000 100000 middle
+34 100000 100000 ones
+35 2 100000 top
+=== card.en
+front: Print a jagged array diagonal by diagonal (i + j), bottom to top inside each, in linear time.
+back: Loop over the rows from last to first and push each value into bucket i + j. Then join the buckets 0, 1, 2, ... Every value is touched twice. Never scan all rows for every diagonal.
+=== card.hg
+front: Jagged array ko diagonal (i + j) wise, har diagonal me neeche se upar, linear time me kaise print karoge?
+back: Rows ko aakhri se pehli tak chalo aur har value bucket i + j me daalo. Phir buckets 0, 1, 2, ... jod do. Har value do baar chhuyi jaati hai. Har diagonal ke liye saari rows kabhi mat dekho.
+=== editorial.en
+task: List the book numbers slant by slant, and from the lower shelf upward inside a slant.
+sample: Book 4 (shelf 1, position 0) and book 2 (shelf 0, position 1) both lie on slant 1, and 4 comes first as it is lower. The other slants follow the same rule.
+points: - The slant of a book is its shelf number plus its position, both from 0.
+- Shelves may have any length, so a slant can have gaps inside it.
+- The numbers themselves may repeat and play no part in the order.
+note: A square table is only a special case. Never take the width from one shelf.
+example: a long middle shelf
+walk: Take shelves with 1, 3 and 1 books: 5, then 6 7 8, then 9. From the bottom: 9 goes to slant 2. Then 6, 7, 8 go to slants 1, 2, 3. Then 5 goes to slant 0. Reading the lists gives 5, 6, 9 7, 8.
+why: The longest shelf is neither the first nor the last, which breaks guesses about the number of slants.
+brute: For each slant, look at every shelf and take the book if it exists. With 50000 shelves and one of length 50000 this needs billions of checks. Sorting the books by slant is much better, but it still costs an extra log factor.
+optimal: Do not search for books, send each book to its place. Keep a list for every slant. Visit the shelves from bottom to top, so inside each list the lower book is added first. Finally join the lists from slant 0. Each book is handled a fixed number of times.
+mistake: assuming the first or the last shelf tells how many slants there are.
+last: When items must be grouped by a small whole number, drop each into its bucket.
+=== editorial.hg
+task: Book numbers ko slant ke kram me likho, aur ek slant ke andar neeche wali shelf se upar.
+sample: Kitaab 4 (shelf 1, position 0) aur kitaab 2 (shelf 0, position 1) dono slant 1 par hain, aur 4 neeche hai to pehle aati hai. Baaki slants bhi isi niyam se chalte hain.
+points: - Kitaab ka slant uska shelf number plus position hai, dono 0 se.
+- Shelves kisi bhi length ki ho sakti hain, to ek slant ke beech me khaali jagah ho sakti hai.
+- Numbers dohra sakte hain aur unse kram par koi asar nahi padta.
+note: Square table bas ek khaas case hai. Width kisi ek shelf se kabhi mat lo.
+example: beech wali lambi shelf
+walk: 1, 3 aur 1 kitabon wali shelves lo: 5, phir 6 7 8, phir 9. Neeche se: 9 slant 2 me jaata hai. Phir 6, 7, 8 slants 1, 2, 3 me. Phir 5 slant 0 me. Lists padhne par milta hai 5, 6, 9 7, 8.
+why: Sabse lambi shelf na pehli hai na aakhri, isse slants ki ginti ke andaaze toot jaate hain.
+brute: Har slant ke liye har shelf dekho aur kitaab ho to le lo. 50000 shelves aur 50000 length wali ek shelf par arbon checks lagte hain. Kitabon ko slant se sort karna kaafi behtar hai, par usme ek extra log factor lagta hai.
+optimal: Kitaabein dhoondho mat, har kitaab ko uski jagah bhejo. Har slant ki ek list rakho. Shelves neeche se upar dekho, to har list me neeche wali kitaab pehle judti hai. Aakhir me slant 0 se lists jod do. Har kitaab par ginti ke tay kaam hi hote hain.
+mistake: ye maan lena ki pehli ya aakhri shelf se slants ki ginti pata chal jaati hai.
+last: Jab cheezon ko kisi chhote whole number se group karna ho, to har cheez ko uske bucket me daal do.

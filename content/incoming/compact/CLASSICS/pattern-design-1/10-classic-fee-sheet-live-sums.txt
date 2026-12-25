@@ -1,0 +1,963 @@
+=== meta
+n: 10
+slug: classic-fee-sheet-live-sums
+title: The fee sheet that adds itself
+title_hg: Apne aap judne wali fee sheet
+level: L3
+rating: 1700
+topics: design, graphs, matrices
+patterns: spreadsheet-design, dependency-graph, memoized-dfs
+fn: Sheet
+related: classic-mess-order-raw-item-totals, classic-sweet-shelf-crush-and-fall
+origin: Our own story of a school office keeping fees in a small sheet, with our own commands and tests; a spreadsheet with sum formulas is a classic design idea.
+=== statement.en
+The school office keeps fee totals in a small sheet of its own. It has columns `A` to `Z` and rows `1` to `26`, so a cell name looks like `C7`. At the start every cell holds `0`. There are three commands:
+
+- `set X v`: cell `X` now holds the number `v`. Any formula it had is gone.
+- `sum X k r1 ... rk`: cell `X` now holds a **formula**: the sum of the `k` references. A reference is one cell such as `B2`, or a rectangle such as `A1:C3` (top-left corner, then bottom-right corner). A cell that is covered twice is added twice. This also replaces what `X` held before.
+- `get X`: report the value of `X`.
+
+A formula stays alive: when a cell it uses changes, directly or through other formulas, its value changes too. No formula ever depends on itself.
+
+**Answer every `get` command.**
+
+Write a class `Sheet` with `set_value(cell, v)`, `set_sum(cell, refs)` and `get(cell)` (in C++, Java and JavaScript: `setValue`, `setSum`, `get`; in C: the functions `set_value`, `set_sum`, `get`).
+=== statement.hg
+School office fees ka total apni ek chhoti sheet me rakhta hai. Usme columns `A` se `Z` aur rows `1` se `26` hain, to cell ka naam `C7` jaisa hota hai. Shuru me har cell me `0` hai. Teen commands hain:
+
+- `set X v`: cell `X` me ab number `v` hai. Uska purana formula hat jaata hai.
+- `sum X k r1 ... rk`: cell `X` me ab ek **formula** hai: `k` references ka jod. Reference ek cell hota hai jaise `B2`, ya ek rectangle jaise `A1:C3` (upar-baayan corner, phir neeche-daayan corner). Jo cell do baar cover ho wo do baar judta hai. Ye bhi `X` ki purani cheez ko replace karta hai.
+- `get X`: `X` ki value batao.
+
+Formula zinda rehta hai: jab uska use kiya hua koi cell badalta hai, seedha ya doosre formulas ke through, to uski value bhi badalti hai. Koi formula kabhi khud par depend nahi karta.
+
+**Har `get` command ka jawab do.**
+
+Ek class `Sheet` likho jisme `set_value(cell, v)`, `set_sum(cell, refs)` aur `get(cell)` hon (C++, Java aur JavaScript me: `setValue`, `setSum`, `get`; C me: functions `set_value`, `set_sum`, `get`).
+=== input.en
+The first line has one integer `q`, the number of commands. Then `q` lines, each one command as written above.
+=== input.hg
+Pehli line me ek integer `q` hai, commands ki ginti. Phir `q` lines, har ek upar likhe roop me ek command.
+=== output.en
+For every `get`, print the value on its own line, in order.
+=== output.hg
+Har `get` ke liye value apni alag line par, kram se print karo.
+=== constraints
+- `1 ≤ q ≤ 500`, with at least one `get`
+- `1 ≤ k ≤ 5`
+- `-10^6 ≤ v ≤ 10^6`
+- At every moment the value of every cell is between `-10^12` and `10^12`.
+- No command makes a cell depend on itself.
+=== constraints.hg
+- `1 ≤ q ≤ 500`, kam se kam ek `get`
+- `1 ≤ k ≤ 5`
+- `-10^6 ≤ v ≤ 10^6`
+- Har pal har cell ki value `-10^12` aur `10^12` ke beech rehti hai.
+- Koi command kisi cell ko khud par depend nahi karati.
+=== vars
+q int 1 500
+k int 1 5
+v int -1e6 1e6
+=== rules.en
+output_when_empty: There is always at least one get; an untouched cell has the value 0.
+=== rules.hg
+output_when_empty: Kam se kam ek get hamesha hota hai; jis cell ko chhua nahi gaya uski value 0 hai.
+=== hints.en
+- Do not store the result of a formula as a plain number: a later change would leave it stale.
+- Store for every formula cell which cells it adds and how many times. The value can be worked out only when someone asks.
+- While answering one `get`, remember every formula cell you have already worked out, and forget all of it before the next command.
+=== hints.hg
+- Formula ka result saade number ki tarah mat rakho: baad ka badlav use purana chhod dega.
+- Har formula cell ke liye rakho ki wo kin cells ko kitni baar jodta hai. Value tabhi nikaalo jab koi pooche.
+- Ek `get` ka jawab dete waqt har nikaala hua formula cell yaad rakho, aur agle command se pehle sab bhool jao.
+=== brute
+time: O(q · n · E), n = 676 cells and E references
+space: O(E)
+en: After every change, recompute all cells again and again until no value moves.
+hg: Har badlav ke baad saare cells baar-baar dobara jodo jab tak koi value na badle.
+code:
+def cells_of(ref):
+    ends = ref.split(":")
+    first, last = ends[0], ends[-1]
+    for row in range(int(first[1:]), int(last[1:]) + 1):
+        for col in range(ord(first[0]), ord(last[0]) + 1):
+            yield chr(col) + str(row)
+
+
+def main():
+    lines = sys.stdin.read().split("\n")
+    value, formula = {}, {}
+    for line in lines[1:int(lines[0]) + 1]:
+        words = line.split()
+        name = words[1]
+        if words[0] == "get":
+            print(value.get(name, 0))
+            continue
+        if words[0] == "set":
+            formula.pop(name, None)
+            value[name] = int(words[2])
+        else:
+            formula[name] = [cell for ref in words[3:] for cell in cells_of(ref)]
+        moved = True
+        while moved:
+            moved = False
+            for target, parts in formula.items():
+                total = sum(value.get(part, 0) for part in parts)
+                if value.get(target, 0) != total:
+                    value[target] = total
+                    moved = True
+
+
+main()
+=== optimal
+time: O(k · n) for a formula, O(E) for a get
+space: O(E), E is the number of stored references
+en: Store each formula as cells with counts. A get walks its dependencies and remembers each result during that read. An interviewer may then ask to keep values ready by pushing each change to the dependents in topological order, or to reject cycles.
+hg: Har formula ko cells aur unki ginti ki tarah rakho. get dependencies par chalta hai aur us read ke dauraan har result yaad rakhta hai. Interviewer aage har badlav ko topological order me dependents tak bhej kar values taiyaar rakhne, ya cycle rokne ko kah sakta hai.
+=== py
+class Sheet:
+    def __init__(self):
+        #> # TODO: your data here ~ pass
+        self.number = [0] * 676
+        self.parts = [()] * 676
+        #<
+
+    def set_value(self, cell, v):
+        #> # TODO: your code here ~ pass
+        i = self.spot(cell)
+        self.number[i] = v
+        self.parts[i] = ()
+        #<
+
+    def set_sum(self, cell, refs):
+        #> # TODO: your code here ~ pass
+        count = {}
+        for ref in refs:
+            ends = ref.split(":")
+            first, last = self.spot(ends[0]), self.spot(ends[-1])
+            for row in range(first // 26, last // 26 + 1):
+                for col in range(first % 26, last % 26 + 1):
+                    j = row * 26 + col
+                    count[j] = count.get(j, 0) + 1
+        self.parts[self.spot(cell)] = list(count.items())  # viz: formula
+        #<
+
+    def get(self, cell):
+        #> # TODO: your code here ~ return 0
+        memo = {}
+
+        def value(i):
+            if not self.parts[i]:
+                return self.number[i]
+            if i not in memo:
+                total = 0
+                for j, times in self.parts[i]:
+                    total += times * value(j)
+                memo[i] = total  # viz: eval
+            return memo[i]
+
+        answer = value(self.spot(cell))
+        return answer  # viz: read
+        #<
+
+    #>
+    def spot(self, name):
+        return (int(name[1:]) - 1) * 26 + ord(name[0]) - ord("A")
+    #<
+
+
+def main():
+    #> # read the commands, call the sheet, print every get ~ pass
+    lines = sys.stdin.read().split("\n")
+    sheet = Sheet()
+    for line in lines[1:int(lines[0]) + 1]:
+        words = line.split()
+        if words[0] == "set":
+            sheet.set_value(words[1], int(words[2]))
+        elif words[0] == "sum":
+            sheet.set_sum(words[1], words[3:])
+        else:
+            print(sheet.get(words[1]))
+    #<
+
+
+main()
+=== cpp
+//>
+static int spot(const string& name) {
+    return (stoi(name.substr(1)) - 1) * 26 + name[0] - 'A';
+}
+//<
+
+struct Sheet {
+    //> // TODO: your data here
+    vector<long long> number = vector<long long>(676, 0);
+    vector<vector<pair<int, int>>> parts = vector<vector<pair<int, int>>>(676);
+    vector<long long> memo = vector<long long>(676, 0);
+    vector<char> done = vector<char>(676, 0);
+
+    long long value(int i) {
+        if (parts[i].empty()) return number[i];
+        if (!done[i]) {
+            long long total = 0;
+            for (auto [j, times] : parts[i]) total += times * value(j);
+            memo[i] = total;
+            done[i] = 1;  // viz: eval
+        }
+        return memo[i];
+    }
+    //<
+
+    void setValue(const string& cell, long long v) {
+        //> // TODO: your code here
+        int i = spot(cell);
+        number[i] = v;
+        parts[i].clear();
+        //<
+    }
+
+    void setSum(const string& cell, const vector<string>& refs) {
+        //> // TODO: your code here
+        vector<int> count(676, 0);
+        for (const string& ref : refs) {
+            size_t colon = ref.find(':');
+            int first = spot(ref.substr(0, colon));
+            int last = colon == string::npos ? first : spot(ref.substr(colon + 1));
+            for (int row = first / 26; row <= last / 26; row++)
+                for (int col = first % 26; col <= last % 26; col++) count[row * 26 + col]++;
+        }
+        vector<pair<int, int>>& list = parts[spot(cell)];
+        list.clear();
+        for (int j = 0; j < 676; j++) {
+            if (count[j]) list.push_back({j, count[j]});
+        }  // viz: formula
+        //<
+    }
+
+    long long get(const string& cell) {
+        //> // TODO: your code here ~ return 0;
+        fill(done.begin(), done.end(), 0);
+        long long answer = value(spot(cell));
+        return answer;  // viz: read
+        //<
+    }
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the commands, call the sheet, print every get
+    int q;
+    cin >> q;
+    Sheet sheet;
+    while (q--) {
+        string command, cell;
+        cin >> command >> cell;
+        if (command == "set") {
+            long long v;
+            cin >> v;
+            sheet.setValue(cell, v);
+        } else if (command == "sum") {
+            int k;
+            cin >> k;
+            vector<string> refs(k);
+            for (auto& ref : refs) cin >> ref;
+            sheet.setSum(cell, refs);
+        } else {
+            cout << sheet.get(cell) << '\n';
+        }
+    }
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static class Sheet {
+        //> // TODO: your data here
+        long[] number = new long[676];
+        int[][][] parts = new int[676][][];
+        long[] memo = new long[676];
+        boolean[] done = new boolean[676];
+
+        long value(int i) {
+            if (parts[i] == null) return number[i];
+            if (!done[i]) {
+                long total = 0;
+                for (int[] part : parts[i]) total += part[1] * value(part[0]);
+                memo[i] = total;
+                done[i] = true;  // viz: eval
+            }
+            return memo[i];
+        }
+
+        static int spot(String name) {
+            return (Integer.parseInt(name.substring(1)) - 1) * 26 + name.charAt(0) - 'A';
+        }
+        //<
+
+        void setValue(String cell, long v) {
+            //> // TODO: your code here
+            int i = spot(cell);
+            number[i] = v;
+            parts[i] = null;
+            //<
+        }
+
+        void setSum(String cell, String[] refs) {
+            //> // TODO: your code here
+            int[] count = new int[676];
+            for (String ref : refs) {
+                String[] ends = ref.split(":");
+                int first = spot(ends[0]), last = spot(ends[ends.length - 1]);
+                for (int row = first / 26; row <= last / 26; row++)
+                    for (int col = first % 26; col <= last % 26; col++) count[row * 26 + col]++;
+            }
+            List<int[]> list = new ArrayList<>();
+            for (int j = 0; j < 676; j++) {
+                if (count[j] > 0) list.add(new int[] {j, count[j]});
+            }
+            parts[spot(cell)] = list.toArray(new int[0][]);  // viz: formula
+            //<
+        }
+
+        long get(String cell) {
+            //> // TODO: your code here ~ return 0;
+            Arrays.fill(done, false);
+            long answer = value(spot(cell));
+            return answer;  // viz: read
+            //<
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the commands, call the sheet, print every get
+        int q = in.nextInt();
+        Sheet sheet = new Sheet();
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            String command = in.next(), cell = in.next();
+            if (command.equals("set")) {
+                sheet.setValue(cell, in.nextLong());
+            } else if (command.equals("sum")) {
+                String[] refs = new String[in.nextInt()];
+                for (int t = 0; t < refs.length; t++) refs[t] = in.next();
+                sheet.setSum(cell, refs);
+            } else {
+                out.append(sheet.get(cell)).append('\n');
+            }
+        }
+        System.out.print(out);
+        //<
+    }
+}
+=== c
+//> /* TODO: your data and helpers here */
+static long long number[676], memo[676];
+static int times_of[676][676];
+static int is_formula[676], done[676];
+
+static int spot(const char* name) {
+    return (atoi(name + 1) - 1) * 26 + name[0] - 'A';
+}
+
+static long long value(int i) {
+    if (!is_formula[i]) return number[i];
+    if (!done[i]) {
+        long long total = 0;
+        for (int j = 0; j < 676; j++) {
+            if (times_of[i][j]) total += times_of[i][j] * value(j);
+        }
+        memo[i] = total;
+        done[i] = 1;
+    }
+    return memo[i];
+}
+//<
+
+void set_value(const char* cell, long long v) {
+    //> /* TODO: your code here */
+    int i = spot(cell);
+    number[i] = v;
+    is_formula[i] = 0;
+    //<
+}
+
+void set_sum(const char* cell, int k, char refs[][16]) {
+    //> /* TODO: your code here */
+    int i = spot(cell);
+    memset(times_of[i], 0, sizeof times_of[i]);
+    for (int t = 0; t < k; t++) {
+        const char* colon = strchr(refs[t], ':');
+        int first = spot(refs[t]);
+        int last = colon ? spot(colon + 1) : first;
+        for (int row = first / 26; row <= last / 26; row++)
+            for (int col = first % 26; col <= last % 26; col++) times_of[i][row * 26 + col]++;
+    }
+    is_formula[i] = 1;
+    //<
+}
+
+long long get(const char* cell) {
+    //> /* TODO: your code here */ ~ return 0;
+    memset(done, 0, sizeof done);
+    return value(spot(cell));
+    //<
+}
+
+int main(void) {
+    //> /* read the commands, call the functions, print every get */
+    int q;
+    if (scanf("%d", &q) != 1) return 0;
+    while (q--) {
+        char command[8], cell[16];
+        if (scanf("%7s %15s", command, cell) != 2) return 0;
+        if (command[1] == 'e' && command[0] == 's') {
+            long long v;
+            if (scanf("%lld", &v) != 1) return 0;
+            set_value(cell, v);
+        } else if (command[0] == 's') {
+            int k;
+            char refs[5][16];
+            if (scanf("%d", &k) != 1) return 0;
+            for (int t = 0; t < k; t++) {
+                if (scanf("%15s", refs[t]) != 1) return 0;
+            }
+            set_sum(cell, k, refs);
+        } else {
+            printf("%lld\n", get(cell));
+        }
+    }
+    //<
+    return 0;
+}
+=== js
+const lines = require("fs").readFileSync(0, "utf8").split("\n");
+
+class Sheet {
+  constructor() {
+    //> // TODO: your data here
+    this.number = new Array(676).fill(0);
+    this.parts = new Array(676).fill(null);
+    //<
+  }
+
+  setValue(cell, v) {
+    //> // TODO: your code here
+    const i = this.spot(cell);
+    this.number[i] = v;
+    this.parts[i] = null;
+    //<
+  }
+
+  setSum(cell, refs) {
+    //> // TODO: your code here
+    const count = new Map();
+    for (const ref of refs) {
+      const ends = ref.split(":");
+      const first = this.spot(ends[0]);
+      const last = this.spot(ends[ends.length - 1]);
+      for (let row = Math.floor(first / 26); row <= Math.floor(last / 26); row++) {
+        for (let col = first % 26; col <= last % 26; col++) {
+          const j = row * 26 + col;
+          count.set(j, (count.get(j) || 0) + 1);
+        }
+      }
+    }
+    this.parts[this.spot(cell)] = [...count];
+    //<
+  }
+
+  get(cell) {
+    //> // TODO: your code here ~ return 0;
+    const memo = new Map();
+    const value = (i) => {
+      if (this.parts[i] === null) return this.number[i];
+      if (!memo.has(i)) {
+        let total = 0;
+        for (const [j, times] of this.parts[i]) total += times * value(j);
+        memo.set(i, total);
+      }
+      return memo.get(i);
+    };
+    return value(this.spot(cell));
+    //<
+  }
+
+  //>
+  spot(name) {
+    return (Number(name.slice(1)) - 1) * 26 + name.charCodeAt(0) - 65;
+  }
+  //<
+}
+
+//> // read the commands, call the sheet, print every get
+const sheet = new Sheet();
+const out = [];
+for (let t = 1; t <= Number(lines[0]); t++) {
+  const words = lines[t].trim().split(/\s+/);
+  if (words[0] === "set") sheet.setValue(words[1], Number(words[2]));
+  else if (words[0] === "sum") sheet.setSum(words[1], words.slice(3));
+  else out.push(sheet.get(words[1]));
+}
+console.log(out.join("\n"));
+//<
+=== wrong adds-once-and-freezes py WA
+why: Stores the sum as a plain number when the formula is written, so later changes never reach it.
+<<<
+        self.parts[self.spot(cell)] = list(count.items())  # viz: formula
+---
+        total = sum([times * self.get("%s%d" % (chr(65 + j % 26), j // 26 + 1)) for j, times in count.items()])
+        self.set_value(cell, total)
+>>>
+=== wrong repeats-counted-once py WA
+why: Keeps only the set of cells, so a cell covered twice is added once.
+<<<
+                    count[j] = count.get(j, 0) + 1
+---
+                    count[j] = 1
+>>>
+=== wrong number-keeps-formula cpp WA
+why: Writing a number does not remove the old formula, so the cell keeps showing the sum.
+<<<
+parts[i].clear();
+---
+
+>>>
+=== wrong remembers-old-values py WA
+why: Keeps the remembered results from one get to the next, also after cells have changed.
+<<<
+        memo = {}
+
+        def value(i):
+---
+        memo = self.__dict__.setdefault("memo", {})
+
+        def value(i):
+>>>
+=== wrong small-totals cpp WA
+why: Adds up in a 32-bit int, but a cell can reach 10^12.
+<<<
+            long long total = 0;
+---
+            int total = 0;
+>>>
+=== wrong works-out-again-every-time py TLE
+why: Never reuses a result inside one get, so a chain where each cell adds the two before it takes exponential time.
+<<<
+            if i not in memo:
+---
+            if True:
+>>>
+=== gen
+import sys
+sys.setrecursionlimit(10000)
+kind, n = A[1], A[2]
+number = [0] * 676
+parts = {}
+out = []
+def name(i):
+    return chr(65 + i % 26) + str(i // 26 + 1)
+def fine():
+    memo = {}
+    def value(i):
+        if i not in parts:
+            return number[i]
+        if i in memo:
+            if memo[i] is None:
+                raise ValueError
+            return memo[i]
+        memo[i] = None
+        total = 0
+        for j, t in parts[i].items():
+            total += t * value(j)
+        if abs(total) > 10**12:
+            raise ValueError
+        memo[i] = total
+        return total
+    try:
+        for i in parts:
+            value(i)
+    except ValueError:
+        return False
+    return True
+def put(i, v):
+    old = parts.pop(i, None)
+    before, number[i] = number[i], v
+    if not fine():
+        number[i] = before
+        if old is not None:
+            parts[i] = old
+        return
+    out.append(f"set {name(i)} {v}")
+def add(i, refs):
+    count = {}
+    for first, last in refs:
+        for row in range(first // 26, last // 26 + 1):
+            for col in range(first % 26, last % 26 + 1):
+                count[row * 26 + col] = count.get(row * 26 + col, 0) + 1
+    old = parts.get(i)
+    parts[i] = count
+    if not fine():
+        del parts[i]
+        if old is not None:
+            parts[i] = old
+        return
+    words = [name(a) if a == b else name(a) + ":" + name(b) for a, b in refs]
+    out.append(f"sum {name(i)} {len(words)} {' '.join(words)}")
+def get(i):
+    out.append(f"get {name(i)}")
+if kind in ("mix", "cells", "ranges", "rewrite", "zeros"):
+    high, wide = rng.randint(1, 3), rng.randint(2, 4)
+    spots = [r * 26 + c for r in range(high) for c in range(wide)]
+    def rect():
+        a, b = rng.choice(spots), rng.choice(spots)
+        if kind == "cells" or rng.random() < 0.5:
+            return (a, a)
+        top, bottom = sorted((a // 26, b // 26))
+        left, right = sorted((a % 26, b % 26))
+        return (top * 26 + left, bottom * 26 + right)
+    weights = (5, 2, 4) if kind == "rewrite" else (3, 4, 4)
+    while len(out) < n - 1:
+        what = rng.choices(("set", "sum", "get"), weights)[0]
+        if what == "set":
+            put(rng.choice(spots), rng.choice((0, 0, 1)) if kind == "zeros" else rng.randint(-9, 9))
+        elif what == "sum":
+            add(rng.choice(spots), [rect() for _ in range(rng.randint(1, 3))])
+        else:
+            get(rng.choice(spots))
+    get(rng.choice(spots))
+elif kind == "large":
+    order = rng.sample(range(676), 676)
+    used = order[:120]
+    for i in used[:60]:
+        put(i, rng.randint(-10**6, 10**6))
+    while len(out) < n - 1:
+        what = rng.random()
+        if what < 0.35:
+            a, b = rng.choice(used), rng.choice(used)
+            refs = [(a, a), (b, b)]
+            if rng.random() < 0.2:
+                top = rng.randrange(20)
+                left = rng.randrange(20)
+                refs.append((top * 26 + left, (top + 5) * 26 + left + 5))
+            add(rng.choice(used), refs)
+        elif what < 0.55:
+            put(rng.choice(used), rng.randint(-10**6, 10**6))
+        else:
+            get(rng.choice(used))
+    get(used[-1])
+elif kind in ("fib", "zerofib"):
+    length = 55 if kind == "fib" else 300
+    start = 1 if kind == "fib" else 0
+    put(0, start)
+    put(1, start)
+    for i in range(2, length):
+        add(i, [(i - 1, i - 1), (i - 2, i - 2)])
+    while len(out) < n - 1:
+        get(length - 1 - rng.randrange(3))
+    get(length - 1)
+elif kind == "double":
+    put(0, 1)
+    for i in range(1, 39):
+        add(i, [(i - 1, i - 1), (i - 1, i - 1)])
+    get(38)
+    for v in (0, 1, -1):
+        put(0, v)
+        get(38)
+        get(20)
+elif kind == "line":
+    put(0, 7)
+    for i in range(1, n - 60):
+        add(i, [(i - 1, i - 1)])
+    last = n - 61
+    v = 7
+    while len(out) < n - 1:
+        get(last)
+        v += 1
+        put(0, v)
+    get(last)
+elif kind == "dense":
+    for i in rng.sample(range(0, 260), 40):
+        put(i, rng.randint(1, 9))
+    chain = list(range(520, 520 + 120))
+    add(chain[0], [(0, 519)])
+    for before, i in zip(chain, chain[1:]):
+        add(i, [(0, 519), (before, before)])
+    while len(out) < n - 1:
+        put(rng.randrange(260), rng.randint(-9, 9))
+        get(chain[-1])
+    get(chain[-1])
+else:
+    put(0, 10**6)
+    add(1, [(0, 0), (0, 0)])
+    add(2, [(0, 1)])
+    get(2)
+    put(1, 5)
+    get(2)
+    put(0, -10**6)
+    get(1)
+    get(2)
+    add(1, [(0, 0)])
+    get(2)
+    for i in range(3, 60):
+        add(i, [(0, i - 1)]) if i < 20 else add(i, [(i - 1, i - 1), (0, 0)])
+    while len(out) < n - 1:
+        put(rng.randrange(3), rng.randint(-99, 99))
+        get(rng.randrange(60))
+    get(59)
+del out[n:]
+if not any(line.startswith("get") for line in out):
+    get(0)
+print(len(out))
+print("\n".join(out))
+=== valid
+import re, sys
+sys.setrecursionlimit(10000)
+q = ints(1, 1, 500)[0]
+number = [0] * 676
+parts = {}
+asked = 0
+def spot(text):
+    hit = re.fullmatch("([A-Z])([1-9][0-9]?)", text)
+    need(hit is not None and int(hit[2]) <= 26, "bad cell name")
+    return (int(hit[2]) - 1) * 26 + ord(hit[1]) - 65
+def check():
+    memo = {}
+    def value(i):
+        if i not in parts:
+            return number[i]
+        if i in memo:
+            need(memo[i] is not None, "a formula depends on itself")
+            return memo[i]
+        memo[i] = None
+        total = 0
+        for j, t in parts[i].items():
+            total += t * value(j)
+        need(abs(total) <= 10**12, "a value is too large")
+        memo[i] = total
+        return total
+    for i in parts:
+        value(i)
+for _ in range(q):
+    words = line().split()
+    need(len(words) >= 2 and words[0] in ("set", "sum", "get"), "bad command")
+    i = spot(words[1])
+    if words[0] == "get":
+        need(len(words) == 2, "get takes a cell")
+        asked += 1
+        continue
+    if words[0] == "set":
+        need(len(words) == 3 and re.fullmatch("-?[0-9]{1,7}", words[2]) is not None, "bad set")
+        need(abs(int(words[2])) <= 10**6, "number too large")
+        parts.pop(i, None)
+        number[i] = int(words[2])
+    else:
+        need(len(words) >= 4 and words[2] in "12345" and len(words) == 3 + int(words[2]), "bad sum")
+        count = {}
+        for ref in words[3:]:
+            ends = ref.split(":")
+            need(len(ends) <= 2, "bad reference")
+            a, b = spot(ends[0]), spot(ends[-1])
+            need(a // 26 <= b // 26 and a % 26 <= b % 26, "corners in the wrong order")
+            for row in range(a // 26, b // 26 + 1):
+                for col in range(a % 26, b % 26 + 1):
+                    count[row * 26 + col] = count.get(row * 26 + col, 0) + 1
+        parts[i] = count
+    check()
+need(asked >= 1, "no get")
+=== dry
+watch: cell, count, i, total, memo, answer
+vars: cell, i, total, answer
+map: memo | formula cells worked out in this read (cell number : value)
+step: formula | vars @ 'cell' | Cell {cell} now stores a formula over {len(count)} cells, not a number. | Cell {cell} me ab number nahi, {len(count)} cells ka formula rakha hai.
+step: eval | vars @ 'total' | The formula in cell number {i} adds its parts to {total}, and this is remembered for the read. | Cell number {i} ka formula apne hisse jod kar {total} banata hai, aur ye is read ke liye yaad rehta hai.
+step: read | vars @ 'answer' | Reading {cell} gives {answer}. | {cell} padhne par {answer} milta hai.
+end_en: The last read gave 26, because the rectangle holds 10, 3 and 13.
+end_hg: Aakhri read 26 deta hai, kyunki rectangle me 10, 3 aur 13 hain.
+alt_en: The first sample. A formula adds two cells. After one of them changes, the next read gives the new sum. A second formula adds a rectangle that holds the first formula.
+alt_hg: Pehla sample. Ek formula do cells jodta hai. Unme se ek badalne ke baad agla read naya jod deta hai. Doosra formula ek rectangle jodta hai jisme pehla formula hai.
+=== sample
+8
+set A1 2
+set B1 3
+sum C1 2 A1 B1
+get C1
+set A1 10
+get C1
+sum D1 1 A1:C1
+get D1
+->
+5
+13
+26
+en: `C1` is first `2 + 3`. After `A1` becomes 10 it is `10 + 3`. `D1` adds `A1`, `B1` and `C1`: `10 + 3 + 13`.
+hg: `C1` pehle `2 + 3` hai. `A1` ke 10 hone ke baad `10 + 3`. `D1` `A1`, `B1` aur `C1` ko jodta hai: `10 + 3 + 13`.
+=== sample
+6
+set A1 4
+sum B2 2 A1 A1:A2
+get B2
+set B2 1
+set A1 9
+get B2
+->
+8
+1
+en: `A1` is covered twice, so `B2` is `4 + 4 + 0`. Writing a number into `B2` removes the formula, so the later change of `A1` does nothing to it.
+hg: `A1` do baar cover hota hai, to `B2` `4 + 4 + 0` hai. `B2` me number likhne se formula hat jaata hai, to `A1` ka baad ka badlav us par asar nahi karta.
+=== tests minimal
+# read an untouched cell
+1
+get A1
+---
+# read the far corner after one write
+2
+set Z26 -1000000
+get Z26
+=== tests boundary
+# a formula over the whole sheet
+4
+set A1 1000000
+set Z26 1000000
+sum A2 1 B1:Z26
+get A2
+---
+# five references to the same cell
+3
+set A1 -1000000
+sum B1 5 A1 A1 A1 A1 A1
+get B1
+=== tests edge
+# formula written before its parts
+5
+sum C1 2 A1 B1
+get C1
+set A1 7
+set B1 -7
+get C1
+---
+# a formula replaced by another formula
+7
+set A1 1
+set B1 2
+sum C1 1 A1
+sum D1 1 C1
+sum C1 1 B1
+get D1
+get C1
+---
+# direction of a dependency turns around
+8
+set A1 5
+sum B1 1 A1
+get B1
+set A1 0
+sum A1 1 C1
+set B1 3
+set C1 4
+get A1
+---
+# a diamond of formulas
+7
+set A1 3
+sum B1 1 A1
+sum B2 1 A1
+sum C1 2 B1 B2
+get C1
+set A1 10
+get C1
+---
+# overlapping rectangles
+5
+set B2 5
+sum D4 2 A1:B2 B2:C3
+get D4
+set A1 1
+get D4
+=== tests output_edge
+# totals beyond 32 bits
+7
+set A1 1000000
+sum B1 5 A1 A1 A1 A1 A1
+sum C1 5 B1 B1 B1 B1 B1
+sum D1 5 C1 C1 C1 C1 C1
+sum E1 5 D1 D1 D1 D1 D1
+sum F1 5 E1 E1 E1 E1 E1
+get F1
+=== args random_small
+1 mix 10
+2 mix 20
+3 mix 30
+4 mix 40
+5 mix 50
+6 mix 60
+7 cells 15
+8 cells 25
+9 cells 35
+10 cells 45
+11 ranges 15
+12 ranges 25
+13 ranges 35
+14 ranges 45
+15 rewrite 20
+16 rewrite 30
+17 rewrite 40
+18 rewrite 60
+19 zeros 20
+20 zeros 40
+21 mix 80
+22 cells 80
+23 ranges 60
+24 rewrite 80
+25 ranges 100
+26 rewrite 120
+=== args random_large nobrute
+41 large 500
+42 large 500
+43 large 500
+44 large 500
+45 large 400
+46 large 500
+=== args anti nobrute
+51 fib 200
+52 zerofib 400
+53 double 100
+54 line 500
+55 dense 360
+56 shadow 300
+57 fib 500
+=== card.en
+front: A sheet has numbers and sum formulas. How do you keep reads correct after changes?
+back: Store a formula as cells with counts, not as its result. On a read, walk the dependencies with a memo that lives only for that read.
+=== card.hg
+front: Sheet me numbers aur sum formulas hain. Badlav ke baad reads sahi kaise rakhoge?
+back: Formula ko result nahi, cells aur unki ginti ki tarah rakho. Read par dependencies par chalo, memo sirf usi read tak rahe.
+=== editorial.en
+task: Keep a small sheet where formulas follow the cells they add.
+sample: The formula in `C1` gives 5, then 13 after `A1` changes. `D1` covers three cells, one of them a formula.
+points: - `set` stores a number and removes a formula.
+- `sum` stores a rule; a cell covered twice counts twice.
+- `get` must reflect every change made so far.
+note: The sheet has only 676 cells, and formulas never form a loop.
+example: a ladder of formulas
+walk: Let `A1` be 1 and `A2` be 1. Let `A3` add `A1` and `A2`, and `A4` add `A3` and `A2`. Reading `A4` needs `A3`, which needs `A2` again, so `A2` is asked twice.
+why: In a long ladder the repeated asks double again and again.
+brute: After every change, add up all formulas repeatedly until no value moves. A long chain needs one pass per link, so one change can cost hundreds of passes.
+optimal: Turn each formula into a list of (cell, count) pairs by opening its rectangles; that is at most 676 pairs. `set` clears the list and writes the number. `get` runs a depth-first walk: a cell without a list returns its number, and a formula returns the sum of `count × value`. Keep a memo for this one read, so every formula cell is worked out once. The next read starts fresh, so nothing can go stale.
+mistake: saving the sum as a number, or keeping the memo after a change.
+last: Store the rule, not the answer, and never work out the same cell twice in one read.
+=== editorial.hg
+task: Ek chhoti sheet rakho jisme formulas apne jode hue cells ke saath badlein.
+sample: `C1` ka formula 5 deta hai, phir `A1` badalne ke baad 13. `D1` teen cells cover karta hai, jinme ek formula hai.
+points: - `set` number rakhta hai aur formula hata deta hai.
+- `sum` ek rule rakhta hai; do baar cover hua cell do baar judta hai.
+- `get` me ab tak ka har badlav dikhna chahiye.
+note: Sheet me sirf 676 cells hain, aur formulas kabhi loop nahi banate.
+example: formulas ki ek seedhi
+walk: Maano `A1` me 1 aur `A2` me 1 hai. `A3`, `A1` aur `A2` ko jodta hai, aur `A4`, `A3` aur `A2` ko. `A4` padhne ko `A3` chahiye, jise phir `A2` chahiye, to `A2` do baar poocha jaata hai.
+why: Lambi seedhi me ye dobara poochna baar-baar double hota jaata hai.
+brute: Har badlav ke baad saare formulas tab tak dobara jodo jab tak koi value na badle. Lambi chain me har kadi ke liye ek pass lagta hai, to ek badlav par sainkdon passes ho sakte hain.
+optimal: Har formula ke rectangles khol kar use (cell, count) pairs ki list banao; ye zyada se zyada 676 pairs hain. `set` list saaf karke number likhta hai. `get` depth-first chalta hai: bina list wala cell apna number deta hai, aur formula `count × value` ka jod. Isi ek read ke liye memo rakho, taaki har formula cell ek hi baar nikle. Agla read naye sire se hota hai, to kuch purana nahi reh sakta.
+mistake: jod ko number bana kar save karna, ya badlav ke baad bhi memo rakhna.
+last: Rule rakho, jawab nahi, aur ek read me ek cell do baar mat nikaalo.

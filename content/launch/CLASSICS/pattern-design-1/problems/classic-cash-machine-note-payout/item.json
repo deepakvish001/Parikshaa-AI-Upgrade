@@ -1,0 +1,650 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-cash-machine-note-payout",
+  "version": 1,
+  "title": "The cash machine at the bus stand",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "design",
+      "greedy"
+    ],
+    "patterns": [
+      "greedy-payout",
+      "simulation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cash machine at a town bus stand, with our own note values, numbers and tests; a cash machine that pays from the largest note down is a classic design idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Tables and small systems",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `m` and `q`: the number of note values and the number of requests. The second line has the `m` values, from the smallest to the largest. Each of the next `q` lines is either `in c1 c2 ... cm`, which adds `ci` notes of the `i`-th value, or `out amount`.",
+  "output_format": "For every `out` line, print `m` integers on one line: the number of notes given of each value, in the order of the values. If the machine refuses, print only `-1`.",
+  "constraints": "- `1 ≤ m ≤ 6`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ value ≤ 10^5`, all different\n- `0 ≤ ci ≤ 10^9`\n- `1 ≤ amount ≤ 10^14`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "ci",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "amount",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one `out` line, so there is always something to print.",
+    "no_answer": "When the rule cannot pay the whole amount, print -1, even if some other mix of notes could."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-while-counting.py"
+      },
+      "expect": "WA",
+      "why": "Removes notes from the stock while it is still counting, so a refused request loses notes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gives-up-when-short.py"
+      },
+      "expect": "WA",
+      "why": "Refuses as soon as the machine has too few notes of one value, instead of paying the rest with smaller notes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-stock.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of notes in a 32-bit int, which overflows after several large deposits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-note-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Hands out the notes one by one, which is billions of steps for a large amount."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n10 50 200\nin 5 2 1\nout 260\nout 80\nout 30\nout 10\n",
+          "expected": "1 1 1\n3 1 0\n-1\n1 0 0\n",
+          "explanation": "260 is one note of each value. 80 is one 50 and three 10s. Then only one 10 is left, so 30 is refused and that note stays for the last request."
+        },
+        {
+          "input": "2 3\n20 50\nin 3 1\nout 60\nout 70\n",
+          "expected": "-1\n1 1\n",
+          "explanation": "For 60 the machine takes the 50 first and cannot make the 10 that is left. It refuses, although three notes of 20 exist. 70 is 50 plus 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n10\nout 10\n",
+          "note": "nothing in the machine"
+        },
+        {
+          "input": "1 2\n7\nin 1\nout 7\n",
+          "note": "one note, one request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n1 2\nin 1000000000 1000000000\nin 1000000000 1000000000\nin 1000000000 1000000000\nout 9000000000\nout 1\n",
+          "note": "the largest counts and amount with the smallest notes"
+        },
+        {
+          "input": "6 3\n99995 99996 99997 99998 99999 100000\nin 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\nout 100000000000000\nout 100000\n",
+          "note": "six values, the largest ones, and an amount near the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n20 50\nin 4 1\nout 30\nout 130\nout 1\n",
+          "note": "a refusal must not change the stock"
+        },
+        {
+          "input": "2 3\n10 100\nin 30 2\nout 450\nout 1\n",
+          "note": "too few large notes, so smaller ones fill up"
+        },
+        {
+          "input": "3 4\n1 5 9\nin 2 2 2\nout 30\nout 30\nout 1\n",
+          "note": "the whole stock goes out, then the machine is empty"
+        },
+        {
+          "input": "2 3\n50 100\nin 5 5\nout 49\nout 50\n",
+          "note": "amount smaller than every note"
+        },
+        {
+          "input": "2 4\n3 4\nin 2 2\nin 0 0\nout 6\nout 7\n",
+          "note": "a zero deposit changes nothing"
+        },
+        {
+          "input": "2 4\n10 20\nin 1 0\nout 30\nin 0 1\nout 30\n",
+          "note": "a deposit between two equal requests"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n10 20 50\nin 1 1 1\nout 5\nout 25\nout 90\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "tight"
+        ],
+        [
+          2,
+          10,
+          "tight"
+        ],
+        [
+          3,
+          6,
+          "one"
+        ],
+        [
+          4,
+          9,
+          "one"
+        ],
+        [
+          5,
+          10,
+          "ones"
+        ],
+        [
+          6,
+          16,
+          "ones"
+        ],
+        [
+          7,
+          12,
+          "greedy"
+        ],
+        [
+          8,
+          20,
+          "greedy"
+        ],
+        [
+          9,
+          8,
+          "random"
+        ],
+        [
+          10,
+          12,
+          "random"
+        ],
+        [
+          11,
+          16,
+          "random"
+        ],
+        [
+          12,
+          20,
+          "random"
+        ],
+        [
+          13,
+          25,
+          "tight"
+        ],
+        [
+          14,
+          30,
+          "ones"
+        ],
+        [
+          15,
+          30,
+          "greedy"
+        ],
+        [
+          16,
+          40,
+          "random"
+        ],
+        [
+          17,
+          14,
+          "tight"
+        ],
+        [
+          18,
+          50,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10000,
+          "random"
+        ],
+        [
+          22,
+          10000,
+          "tight"
+        ],
+        [
+          23,
+          10000,
+          "wide"
+        ],
+        [
+          24,
+          10000,
+          "ones"
+        ],
+        [
+          25,
+          10000,
+          "bignotes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          "huge"
+        ],
+        [
+          32,
+          9999,
+          "huge"
+        ],
+        [
+          33,
+          10000,
+          "huge"
+        ],
+        [
+          34,
+          200,
+          "huge"
+        ],
+        [
+          35,
+          10000,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is the only thing the machine must remember between two requests?",
+    "For one value you can find the number of notes with one division and one comparison, instead of taking notes one by one.",
+    "Work out the whole payment first without touching the stock, and change the stock only if nothing is left to pay."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total notes) per request",
+      "space": "O(m)",
+      "summary": "Copy the stock and hand out the notes one at a time, largest value first."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per request",
+      "space": "O(m)",
+      "summary": "For each value from the largest, take the smaller of the notes held and the notes that fit. Change the stock only if the rest becomes 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-cash-machine-note-payo-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The machine gets 5, 2 and 1 notes of 10, 50 and 200. It pays 260 and 80, refuses 30 because only one note of 10 is left, and then pays 10.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "values",
+          "stock",
+          "i",
+          "c",
+          "paid",
+          "amount",
+          "rest"
+        ],
+        "steps": {
+          "put": {
+            "caption": "Deposit: now {stock[i]} notes of value {values[i]}.",
+            "focus": {
+              "layer": "stock",
+              "at": "i"
+            }
+          },
+          "pay": {
+            "caption": "{amount} is paid exactly, so those notes leave the stock.",
+            "focus": {
+              "layer": "stock",
+              "at": "len(values)-1"
+            }
+          },
+          "refuse": {
+            "caption": "{rest} is still left, so the machine refuses and keeps its stock.",
+            "focus": {
+              "layer": "stock",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one line for every request to take money out."
+        },
+        "view": [
+          {
+            "id": "stock",
+            "layer": "array",
+            "label": "notes held of each value",
+            "value": "stock"
+          },
+          {
+            "id": "values",
+            "layer": "array",
+            "label": "note values",
+            "value": "values"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "amount",
+              "rest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A cash machine pays from the largest note down. How do you handle one request?",
+    "back": "For each value from large to small take min(stock, rest / value). Keep it in a separate list. Only if rest ends at 0, subtract the list from the stock. O(m) per request, 64-bit counts."
+  },
+  "related": [
+    "classic-product-of-recent-numbers",
+    "classic-travel-card-average-times",
+    "classic-switch-row-flip-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus stand wali cash machine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `m` aur `q` hain: note values ki ginti aur requests ki ginti. Doosri line me `m` values hain, chhoti se badi. Agli `q` lines me se har ek ya to `in c1 c2 ... cm` hai, jo `i`-vi value ke `ci` notes jodti hai, ya `out amount`.",
+      "output_format": "Har `out` line ke liye ek line me `m` integers print karo: har value ke kitne notes diye, values ke kram me. Machine mana kare to sirf `-1` print karo.",
+      "constraints": "- `1 ≤ m ≤ 6`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ value ≤ 10^5`, sab alag\n- `0 ≤ ci ≤ 10^9`\n- `1 ≤ amount ≤ 10^14`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `out` line hoti hai, to print karne ko hamesha kuch hota hai.",
+        "no_answer": "Jab niyam se poora amount na bane, to -1 print karo, chahe notes ka koi doosra mix use bana sakta ho."
+      },
+      "hints": [
+        "Do requests ke beech machine ko sirf kya yaad rakhna zaroori hai?",
+        "Ek value ke liye notes ki ginti ek division aur ek comparison se mil jaati hai, ek-ek note lene ki zaroorat nahi.",
+        "Pehle poora payment stock ko chhue bina nikaalo, aur stock tabhi badlo jab kuch dena baaki na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stock ki copy banao aur sabse badi value se shuru karke ek-ek note do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse badi value se har value ke liye, paas ke notes aur fit hone wale notes me se chhota lo. Stock tabhi badlo jab baaki 0 ho jaaye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "260 har value ka ek note hai. 80 ek 50 aur teen 10 hai. Phir sirf ek 10 bacha hai, to 30 mana hota hai aur wo note aakhri request ke liye bacha rehta hai."
+            },
+            {
+              "explanation": "60 ke liye machine pehle 50 leti hai aur bacha hua 10 nahi bana paati. Wo mana karti hai, halaanki 20 ke teen notes hain. 70 me 50 aur 20 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-cash-machine-note-payo-run",
+          "alt": "Pehla sample. Machine ko 10, 50 aur 200 ke 5, 2 aur 1 notes milte hain. Wo 260 aur 80 deti hai, 30 par mana karti hai kyunki 10 ka ek hi note bacha hai, aur phir 10 deti hai.",
+          "data": {
+            "steps": {
+              "put": {
+                "caption": "Deposit: ab {values[i]} value ke {stock[i]} notes."
+              },
+              "pay": {
+                "caption": "{amount} poora ban gaya, to wo notes stock se nikal gaye."
+              },
+              "refuse": {
+                "caption": "{rest} abhi baaki hai, to machine mana karti hai aur stock waisa hi rehta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: paise nikaalne ki har request ki ek line."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Cash machine sabse bade note se deti hai. Ek request kaise sambhaaloge?",
+        "back": "Har value ke liye badi se chhoti, min(stock, rest / value) lo. Alag list me rakho. rest 0 ho tabhi list ko stock se ghatao. Har request O(m), counts 64-bit."
+      }
+    }
+  }
+}
