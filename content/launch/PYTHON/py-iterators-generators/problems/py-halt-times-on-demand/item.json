@@ -1,0 +1,451 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-halt-times-on-demand",
+  "version": 1,
+  "title": "Times only when asked",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "generators"
+    ],
+    "patterns": [
+      "yield",
+      "lazy-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a running total produced by a generator, one value at a time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Iterators and generators",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `start`, `n` and `q`. The second line holds the `n` gaps (it is empty when `n` is 0). `q` is how many times a caller asks for the next time.",
+  "output_format": "For every ask, the `radio` lines that happen during it, then one line with the time, or `over` if there are no more.",
+  "constraints": "- `0 ≤ start ≤ 1439`\n- `0 ≤ n ≤ 3000`\n- `1 ≤ q ≤ 3005`\n- `0 ≤ gap ≤ 500`",
+  "constraints_structured": [
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1439
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3005
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ask, and the first one answers `start`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-all-first.py"
+      },
+      "expect": "WA",
+      "why": "Copying the gaps into a list hears every radio message before the first time is given."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-one-early.py"
+      },
+      "expect": "WA",
+      "why": "It reads the following gap before giving the current time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-start.py"
+      },
+      "expect": "WA",
+      "why": "The start time itself is never given, only the times after each gap."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "300 3 3\n20 15 40\n",
+          "expected": "300\nradio 20\n320\nradio 15\n335\n",
+          "explanation": "The first time needs no message. The third gap is never read, because the fourth time is never asked for."
+        },
+        {
+          "input": "60 1 4\n30\n",
+          "expected": "60\nradio 30\n90\nover\nover\n",
+          "explanation": "After the only gap the generator ends, and every later ask answers `over`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 1\n",
+          "note": "no gaps, one ask"
+        },
+        {
+          "input": "5 0 3\n",
+          "note": "no gaps, asked again"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1439 3 1\n500 500 500\n",
+          "note": "one ask with gaps waiting"
+        },
+        {
+          "input": "0 3 4\n0 0 0\n",
+          "note": "exactly all times asked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 2 4\n5 5\n",
+          "note": "one ask more than there are times"
+        },
+        {
+          "input": "0 1 2\n0\n",
+          "note": "zero start and zero time is still a value"
+        },
+        {
+          "input": "100 3 4\n0 0 0\n",
+          "note": "zero gaps repeat the time"
+        },
+        {
+          "input": "100 4 3\n1 2 3 4\n",
+          "note": "stops in the middle"
+        },
+        {
+          "input": "7 1 6\n1\n",
+          "note": "many asks after the end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "42 5 1\n1 2 3 4 5\n",
+          "note": "only the start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          2,
+          "zeros"
+        ],
+        [
+          3,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          6,
+          "zeros"
+        ],
+        [
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          5,
+          6,
+          "big"
+        ],
+        [
+          7,
+          6,
+          9,
+          "zero"
+        ],
+        [
+          8,
+          7,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          9,
+          "zeros"
+        ],
+        [
+          10,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          5,
+          "zero"
+        ],
+        [
+          13,
+          10,
+          7,
+          "big"
+        ],
+        [
+          14,
+          6,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          3001,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          3005,
+          "big"
+        ],
+        [
+          23,
+          3000,
+          1500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          1,
+          "big"
+        ],
+        [
+          32,
+          3000,
+          2,
+          "mix"
+        ],
+        [
+          33,
+          2999,
+          3005,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A function with `yield` stops at each `yield` and goes on only when asked again.",
+    "Yield `start` before you touch `gaps`.",
+    "Then loop over `gaps`, add each one, and yield the new time inside the loop."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Print the start, then for each later ask print the radio line, add the gap and print the total by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Yield `start`, then loop over `gaps` and yield after adding each one; the generator pauses between asks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does the code inside a generator function run?",
+    "back": "Only when a value is asked for; it runs up to the next `yield` and pauses there with its variables kept."
+  },
+  "related": [
+    "py-local-train-there-and-back",
+    "py-porter-trolley-two-bags"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Time tabhi jab poocho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `start`, `n` aur `q` hain. Doosri line mein `n` gaps hain (`n` 0 ho to line khali hai). `q` matlab caller kitni baar agla time poochta hai.",
+      "output_format": "Har sawaal ke liye, uske dauraan aayi `radio` lines, phir ek line mein time, ya aur koi time na ho to `over`.",
+      "constraints": "- `0 ≤ start ≤ 1439`\n- `0 ≤ n ≤ 3000`\n- `1 ≤ q ≤ 3005`\n- `0 ≤ gap ≤ 500`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai, aur pehle ka jawab `start` hai."
+      },
+      "hints": [
+        "`yield` wala function har `yield` par rukta hai aur dobara poochne par hi aage chalta hai.",
+        "`gaps` ko chhoone se pehle `start` yield karo.",
+        "Phir `gaps` par loop chalao, har gap jodo, aur naya time loop ke andar yield karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Start print karo, phir har agle sawaal par radio line print karo, gap jodo aur total print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`start` yield karo, phir `gaps` par loop chala kar har gap jodne ke baad yield karo; sawaalon ke beech generator ruka rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle time ke liye koi message nahi chahiye. Teesra gap kabhi nahi padha jaata, kyunki chautha time maanga hi nahi gaya."
+            },
+            {
+              "explanation": "Ek hi gap ke baad generator khatam, aur har agle sawaal ka jawab `over` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generator function ke andar ka code kab chalta hai?",
+        "back": "Sirf jab value maangi jaaye; agle `yield` tak chalta hai aur apne variables ke saath wahin ruk jaata hai."
+      }
+    }
+  }
+}

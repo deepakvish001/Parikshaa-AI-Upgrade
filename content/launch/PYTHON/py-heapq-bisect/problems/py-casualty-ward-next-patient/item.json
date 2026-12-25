@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-casualty-ward-next-patient",
+  "version": 1,
+  "title": "Who sees the doctor next",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "heap"
+    ],
+    "patterns": [
+      "heappush",
+      "heappop",
+      "tuple-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of a priority queue with first-come tie breaking.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow: `add W name severity` or `call W`, where `W` is `A` or `B`.",
+  "output_format": "For every `call`, one line: the name (or `-`) and the number of patients still waiting in that ward.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ severity ≤ 100`\n- `name` has 1 to 8 lowercase letters; names may repeat\n- There is at least one `call`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "severity",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A `call` on an empty ward prints `-` and `0`.",
+    "ties": "Equal severity is served in the order of adding."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-name.py"
+      },
+      "expect": "WA",
+      "why": "The tuple holds no arrival number, so equal severities come out in name order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-latest-first-on-tie.py"
+      },
+      "expect": "WA",
+      "why": "The arrival number is negated too, so the newest of equal patients goes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-least-serious-first.py"
+      },
+      "expect": "WA",
+      "why": "heapq is a min-heap and the severity was not negated."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd A ravi 3\nadd A meena 7\nadd A arun 3\ncall A\ncall A\n",
+          "expected": "meena 2\nravi 1\n",
+          "explanation": "Meena has the highest severity. Ravi and Arun are equal, and Ravi came first."
+        },
+        {
+          "input": "3\ncall B\nadd B tara 1\ncall B\n",
+          "expected": "- 0\ntara 0\n",
+          "explanation": "Ward B is empty at first, so the first call prints a dash."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncall A\n",
+          "note": "only an empty call"
+        },
+        {
+          "input": "2\nadd A om 50\ncall A\n",
+          "note": "one patient"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd A om 1\nadd A dev 100\ncall A\ncall A\n",
+          "note": "smallest and largest severity"
+        },
+        {
+          "input": "3\nadd A abcdefgh 100\ncall B\ncall A\n",
+          "note": "the longest name, wards do not mix"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd A zoya 5\nadd A asha 5\ncall A\ncall A\n",
+          "note": "equal severity, later name is smaller"
+        },
+        {
+          "input": "5\nadd A om 2\nadd A om 9\ncall A\ncall A\ncall A\n",
+          "note": "same name twice"
+        },
+        {
+          "input": "6\nadd A dev 4\nadd A bala 4\ncall A\nadd A asha 4\ncall A\ncall A\n",
+          "note": "arrivals between calls"
+        },
+        {
+          "input": "6\nadd A om 3\nadd B dev 9\nadd A esha 8\ncall A\ncall B\ncall B\n",
+          "note": "both wards by turns"
+        },
+        {
+          "input": "5\nadd B om 2\nadd B dev 2\nadd B esha 99\ncall B\ncall B\n",
+          "note": "a serious patient jumps the line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncall A\ncall B\ncall A\ncall B\n",
+          "note": "every call is on an empty ward"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "flat"
+        ],
+        [
+          2,
+          10,
+          "two"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          "one"
+        ],
+        [
+          5,
+          14,
+          "calls"
+        ],
+        [
+          6,
+          15,
+          "adds"
+        ],
+        [
+          7,
+          16,
+          "flat"
+        ],
+        [
+          8,
+          18,
+          "two"
+        ],
+        [
+          9,
+          20,
+          "rising"
+        ],
+        [
+          10,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          25,
+          "one"
+        ],
+        [
+          12,
+          25,
+          "adds"
+        ],
+        [
+          13,
+          30,
+          "two"
+        ],
+        [
+          14,
+          30,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "calls"
+        ],
+        [
+          23,
+          19999,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4000,
+          "flat"
+        ],
+        [
+          32,
+          4000,
+          "rising"
+        ],
+        [
+          33,
+          20000,
+          "adds"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A list that you sort again after every arrival does too much work. Which structure always gives the smallest item first?",
+    "`heapq` gives the smallest, so store the severity with a minus sign.",
+    "Push the tuple `(-severity, arrival_number, name)`; the arrival number settles every tie."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep a list in arrival order and search it for the first patient with the largest severity."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A heap of tuples with the negated severity, then the arrival number, then the name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make a heap give the largest first, and keep equal items in arrival order?",
+    "back": "Push a tuple `(-priority, arrival_number, item)`; `heappop` returns the smallest tuple, compared left to right."
+  },
+  "related": [
+    "py-letter-boxes-collection-order",
+    "py-post-counters-who-serves-next"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doctor ke paas agla kaun",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain: `add W name severity` ya `call W`, jahan `W` `A` ya `B` hai.",
+      "output_format": "Har `call` ke liye ek line: naam (ya `-`) aur us ward mein abhi wait kar rahe patients ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ severity ≤ 100`\n- `name` mein 1 se 8 lowercase letters hain; naam repeat ho sakte hain\n- Kam se kam ek `call` hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Khali ward par `call` `-` aur `0` print karti hai.",
+        "ties": "Barabar severity add hone ke order mein serve hoti hai."
+      },
+      "hints": [
+        "Har arrival ke baad list dobara sort karna zyada kaam hai. Kaunsa structure hamesha sabse chhota item pehle deta hai?",
+        "`heapq` sabse chhota deta hai, isliye severity ko minus sign ke saath rakho.",
+        "Tuple `(-severity, arrival_number, name)` push karo; arrival number har tie suljha deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Arrival order wali list rakho aur sabse badi severity wale pehle patient ko dhundho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tuples ka heap: pehle minus severity, phir arrival number, phir naam."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meena ki severity sabse badi hai. Ravi aur Arun barabar hain, aur Ravi pehle aaya tha."
+            },
+            {
+              "explanation": "Ward B shuru mein khali hai, isliye pehli call dash print karti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Heap se sabse bada pehle kaise nikalein, aur barabar items ko arrival order mein kaise rakhein?",
+        "back": "Tuple `(-priority, arrival_number, item)` push karo; `heappop` sabse chhota tuple deta hai, jo left se right compare hota hai."
+      }
+    }
+  }
+}
