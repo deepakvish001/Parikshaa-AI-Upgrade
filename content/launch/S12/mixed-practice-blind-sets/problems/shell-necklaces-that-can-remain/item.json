@@ -1,0 +1,665 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shell-necklaces-that-can-remain",
+  "version": 1,
+  "title": "The Shell Seller's Necklaces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "strings",
+      "dynamic-programming",
+      "counting"
+    ],
+    "patterns": [
+      "stack-state-in-a-trie",
+      "state-hashing",
+      "distinct-subsequence-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a shell seller on an island, with our own tests; it combines the classic ideas of cancelling equal neighbours with a stack and counting distinct subsequences.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest craft II",
+      "position": 227
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s`.",
+  "output_format": "Print one integer: the number of different necklaces modulo `10^9 + 7`.",
+  "constraints": "- `1 ≤ |s| ≤ 2·10^5`\n- `s` has only the letters `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The answer is at least 1, since the full necklace can always be left."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-places-not-strings.py"
+      },
+      "expect": "WA",
+      "why": "Adds every possible next place instead of only the earliest one, so equal necklaces are counted many times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-letter-parity-instead-of-stack.py"
+      },
+      "expect": "WA",
+      "why": "Treats a block as removable when every letter occurs an even number of times, but in abab no two equal letters ever meet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tail-always-removable.py"
+      },
+      "expect": "WA",
+      "why": "Counts a choice of kept letters even when the letters after the last one cannot all be removed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-forward-for-each-place.py"
+      },
+      "expect": "TLE",
+      "why": "From every place, scans to the right for the next place of each letter, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "aabaa\n",
+          "expected": "4\n",
+          "explanation": "The necklaces are aabaa (no step), baa (first pair removed), aab (last pair removed) and b (both removed)."
+        },
+        {
+          "input": "abba\n",
+          "expected": "3\n",
+          "explanation": "Removing bb gives aa, and then removing aa gives the empty necklace. With abba itself that makes 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one shell"
+        },
+        {
+          "input": "ab\n",
+          "note": "two different shells"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aa\n",
+          "note": "one equal pair"
+        },
+        {
+          "input": "aaa\n",
+          "note": "three equal shells"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abab\n",
+          "note": "every letter even but nothing meets"
+        },
+        {
+          "input": "abccba\n",
+          "note": "removal only after an inner one"
+        },
+        {
+          "input": "aaaaaa\n",
+          "note": "the same result from two places"
+        },
+        {
+          "input": "aaba\n",
+          "note": "a kept letter followed by a tail that stays"
+        },
+        {
+          "input": "abbaabbac\n",
+          "note": "many equal results across blocks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n",
+          "note": "nothing can ever be removed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "two"
+        ],
+        [
+          2,
+          8,
+          "two"
+        ],
+        [
+          3,
+          10,
+          "two"
+        ],
+        [
+          4,
+          12,
+          "two"
+        ],
+        [
+          5,
+          7,
+          "three"
+        ],
+        [
+          6,
+          9,
+          "three"
+        ],
+        [
+          7,
+          11,
+          "three"
+        ],
+        [
+          8,
+          12,
+          "three"
+        ],
+        [
+          9,
+          8,
+          "nested"
+        ],
+        [
+          10,
+          10,
+          "nested"
+        ],
+        [
+          11,
+          12,
+          "nested"
+        ],
+        [
+          12,
+          12,
+          "nestedwide"
+        ],
+        [
+          13,
+          10,
+          "mirror"
+        ],
+        [
+          14,
+          12,
+          "mirror"
+        ],
+        [
+          15,
+          9,
+          "mirror"
+        ],
+        [
+          16,
+          10,
+          "pairs"
+        ],
+        [
+          17,
+          12,
+          "pairs"
+        ],
+        [
+          18,
+          7,
+          "one"
+        ],
+        [
+          19,
+          12,
+          "one"
+        ],
+        [
+          20,
+          12,
+          "abab"
+        ],
+        [
+          21,
+          11,
+          "deep"
+        ],
+        [
+          22,
+          12,
+          "deep"
+        ],
+        [
+          23,
+          12,
+          "mixed"
+        ],
+        [
+          24,
+          11,
+          "mixed"
+        ],
+        [
+          25,
+          12,
+          "all"
+        ],
+        [
+          26,
+          10,
+          "distinct"
+        ],
+        [
+          27,
+          12,
+          "two"
+        ],
+        [
+          28,
+          12,
+          "nested"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200000,
+          "two"
+        ],
+        [
+          42,
+          200000,
+          "three"
+        ],
+        [
+          43,
+          200000,
+          "all"
+        ],
+        [
+          44,
+          200000,
+          "nested"
+        ],
+        [
+          45,
+          199999,
+          "mixed"
+        ],
+        [
+          46,
+          200000,
+          "mirror"
+        ],
+        [
+          47,
+          200000,
+          "pairs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          200000,
+          "one"
+        ],
+        [
+          52,
+          200000,
+          "distinct"
+        ],
+        [
+          53,
+          200000,
+          "abab"
+        ],
+        [
+          54,
+          200000,
+          "deep"
+        ],
+        [
+          55,
+          200000,
+          "nestedwide"
+        ],
+        [
+          56,
+          200000,
+          "nested"
+        ],
+        [
+          57,
+          199999,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is left is some of the letters of `s`, in order. When can the letters between two kept ones all be removed?",
+    "Run a stack over `s`: push a letter, or pop if it equals the top. A block can be removed fully exactly when the stack is the same before and after it.",
+    "To count each string once, always take the next kept letter at its earliest place. Go from the right and keep one stored value per stack state and letter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(exponential)",
+      "space": "O(exponential)",
+      "summary": "Start from the whole string, remove every possible neighbouring pair again and again, and collect the strings in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Name each stack state by a trie node. Going from the right, keep for every state and next letter the count of endings from its earliest place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shell-necklaces-that-can-remai-run",
+      "kind": "dry-run",
+      "alt": "The first sample, from the right end to the start. The last value, at position 0, is 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "node",
+          "ways",
+          "state",
+          "total"
+        ],
+        "steps": {
+          "here": {
+            "caption": "At position {i} the stack state is {node}. There are {ways} endings from here.",
+            "focus": {
+              "layer": "total",
+              "at": "node"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: aabaa, baa, aab and b."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "count of endings for each stack state",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "node",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "You may delete equal neighbours again and again. How do you count the different strings that can remain?",
+    "back": "A gap is removable iff the reduced stack is equal before and after it. Name stack states by trie nodes; take the earliest valid next letter; DP from the right: O(n)."
+  },
+  "related": [
+    "fest-teams-from-rumours",
+    "students-switching-project-groups"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seep wale ke haar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s`.",
+      "output_format": "Ek integer print karo: alag-alag haar ki ginti modulo `10^9 + 7`.",
+      "constraints": "- `1 ≤ |s| ≤ 2·10^5`\n- `s` me sirf `a` se `z` tak ke letters hain",
+      "statement_rules": {
+        "output_when_empty": "Jawab kam se kam 1 hai, kyunki poora haar hamesha bach sakta hai."
+      },
+      "hints": [
+        "Jo bachta hai wo `s` ke kuch letters hain, usi kram me. Do rakhe letters ke beech ke saare letters kab nikal sakte hain?",
+        "`s` par ek stack chalao: letter push karo, ya top ke barabar ho to pop. Koi block poora tabhi nikalta hai jab uske pehle aur baad ka stack same ho.",
+        "Har string ek hi baar ginne ke liye agla rakha letter hamesha sabse pehli jagah se lo. Right se chalo aur har (stack state, letter) ke liye ek value rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori string se shuru karo, har possible padosi jodi baar-baar hatao, aur strings ek set me ikattha karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har stack state ko trie node ka naam do. Right se chalte hue har state aur agle letter ke liye sabse pehli jagah wali endings ki ginti rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Haar hain aabaa (koi step nahi), baa (pehli jodi hatayi), aab (aakhri jodi hatayi) aur b (dono hatayi)."
+            },
+            {
+              "explanation": "bb hatane par aa milta hai, phir aa hatane par khaali haar. abba ko milakar 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shell-necklaces-that-can-remai-run",
+          "alt": "Pehla sample, right sire se shuruaat tak. Position 0 ki aakhri value 4 hai.",
+          "data": {
+            "steps": {
+              "here": {
+                "caption": "Position {i} par stack state {node} hai. Yahan se {ways} endings hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aabaa, baa, aab aur b."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Barabar padosi baar-baar delete kar sakte ho. Bachne wali alag strings kaise ginoge?",
+        "back": "Gap tabhi hatta hai jab uske pehle aur baad ka stack same ho. Stack state ko trie node banao; agla letter sabse pehli valid jagah se lo; right se DP: O(n)."
+      }
+    }
+  }
+}
