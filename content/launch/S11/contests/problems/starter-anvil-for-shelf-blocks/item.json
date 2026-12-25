@@ -1,0 +1,737 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "starter-anvil-for-shelf-blocks",
+  "version": 1,
+  "title": "The lightest starter anvil",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "greedy"
+    ],
+    "patterns": [
+      "persistent-segment-tree",
+      "value-doubling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a blacksmith who grows an anvil block by block, with our own tests; jumping by sums of small values in a range is a classic idea, asked here the other way round.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `w[1], ..., w[n]`. Each of the next `q` lines has two integers `l` and `r`.",
+  "output_format": "Print `q` lines, one answer per plan.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ w[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "at least l"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every plan has at least one block, so every answer is at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-raises-only-twice.py"
+      },
+      "expect": "WA",
+      "why": "Raises the starter for the first block and once more when stuck, and believes that is always enough."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-heaviest-block.py"
+      },
+      "expect": "WA",
+      "why": "Thinks only the heaviest block can be the problem, and asks for it minus the sum of all the others."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running sums in 32 bits, which overflow when a range holds many heavy blocks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-every-plan.py"
+      },
+      "expect": "TLE",
+      "why": "Sorts the blocks of each plan again, which is about 15 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1\n3 1 8 2\n1 4\n",
+          "expected": "2\n",
+          "explanation": "Start with 2 kg. Weld the blocks 1, 2, 3 and 8 in that order: the anvil is 2, 3, 5 and 8 kg just before each. With 1 kg the anvil stops at 7 kg and the block of 8 cannot be shaped."
+        },
+        {
+          "input": "5 3\n4 4 4 20 1\n1 3\n4 5\n2 2\n",
+          "expected": "4\n19\n4\n",
+          "explanation": "The first plan needs 4 kg for its first block. The second needs 19 kg: after the block of 1 the anvil is 20 kg. The third is one block of 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1\n",
+          "note": "one block"
+        },
+        {
+          "input": "1 1\n1000000000\n1 1\n",
+          "note": "one heavy block"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1000000000\n1 1\n2 2\n1 2\n",
+          "note": "two blocks, all three plans"
+        },
+        {
+          "input": "4 2\n1000000000 1000000000 1000000000 1000000000\n1 4\n2 3\n",
+          "note": "equal heaviest blocks over the whole shelf"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 5 20\n1 3\n",
+          "note": "the starter must be raised three times"
+        },
+        {
+          "input": "5 1\n1 1 2 4 8\n1 5\n",
+          "note": "every block is exactly what the anvil can take"
+        },
+        {
+          "input": "5 1\n1 1 2 4 9\n1 5\n",
+          "note": "one kg short at the last block"
+        },
+        {
+          "input": "6 2\n10 11 12 13 14 15\n1 6\n3 6\n",
+          "note": "the heaviest block is not the problem"
+        },
+        {
+          "input": "5 1\n1 2 50 60 200\n1 5\n",
+          "note": "a middle block is the problem, the heaviest is fine"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1000000000 1000000000 1000000000\n2 2\n",
+          "note": "the answer is the largest possible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          10,
+          "random"
+        ],
+        [
+          2,
+          5,
+          6,
+          20,
+          "random"
+        ],
+        [
+          3,
+          6,
+          8,
+          30,
+          "random"
+        ],
+        [
+          4,
+          7,
+          8,
+          100,
+          "random"
+        ],
+        [
+          5,
+          8,
+          10,
+          50,
+          "random"
+        ],
+        [
+          6,
+          8,
+          10,
+          1000,
+          "random"
+        ],
+        [
+          7,
+          10,
+          10,
+          1000,
+          "random"
+        ],
+        [
+          8,
+          12,
+          10,
+          30,
+          "random"
+        ],
+        [
+          9,
+          6,
+          6,
+          7,
+          "equal"
+        ],
+        [
+          10,
+          9,
+          9,
+          121,
+          "ladder"
+        ],
+        [
+          11,
+          10,
+          10,
+          364,
+          "ladder"
+        ],
+        [
+          12,
+          8,
+          8,
+          1000,
+          "tight"
+        ],
+        [
+          13,
+          10,
+          10,
+          100000,
+          "tight"
+        ],
+        [
+          14,
+          12,
+          10,
+          1000000000,
+          "tight"
+        ],
+        [
+          15,
+          10,
+          8,
+          100,
+          "two"
+        ],
+        [
+          16,
+          10,
+          8,
+          1000000000,
+          "two"
+        ],
+        [
+          17,
+          12,
+          10,
+          1000,
+          "ones"
+        ],
+        [
+          18,
+          10,
+          10,
+          1000000000,
+          "high"
+        ],
+        [
+          19,
+          15,
+          12,
+          200,
+          "random"
+        ],
+        [
+          20,
+          6,
+          10,
+          3,
+          "random"
+        ],
+        [
+          21,
+          9,
+          10,
+          500,
+          "random"
+        ],
+        [
+          22,
+          12,
+          12,
+          1000000000,
+          "random"
+        ],
+        [
+          23,
+          11,
+          10,
+          100,
+          "tight"
+        ],
+        [
+          24,
+          12,
+          12,
+          40,
+          "random"
+        ],
+        [
+          25,
+          7,
+          10,
+          364,
+          "ladder"
+        ],
+        [
+          26,
+          14,
+          12,
+          1000000000,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          20000,
+          1000000000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          20000,
+          1000,
+          "random"
+        ],
+        [
+          33,
+          50000,
+          20000,
+          100000,
+          "random"
+        ],
+        [
+          34,
+          49999,
+          19999,
+          1000000000,
+          "tight"
+        ],
+        [
+          35,
+          50000,
+          20000,
+          1000000,
+          "ones"
+        ],
+        [
+          36,
+          50000,
+          20000,
+          30,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          20000,
+          1000000000,
+          "tight"
+        ],
+        [
+          42,
+          50000,
+          20000,
+          1000000000,
+          "ladder"
+        ],
+        [
+          43,
+          50000,
+          20000,
+          1000000000,
+          "high"
+        ],
+        [
+          44,
+          50000,
+          20000,
+          1000000000,
+          "equal"
+        ],
+        [
+          45,
+          50000,
+          20000,
+          1000000000,
+          "ones"
+        ],
+        [
+          46,
+          50000,
+          20000,
+          1000000000,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Once a block is light enough, welding it can only help. So from a given anvil, what is the whole set of blocks you can reach?",
+    "With strength `s`, the anvil can grow to the start plus the sum of all blocks of weight at most `s`. Repeat until it stops. If blocks remain, raise the start by exactly what is missing for the next one.",
+    "Keep one version of a value tree per shelf prefix. The difference of two versions gives the sum and count of small blocks in `l..r`, and the strength doubles every few steps."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n log n)",
+      "space": "O(n)",
+      "summary": "For every plan, sort its blocks and keep the largest shortfall of a block against the sum of the lighter ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q · log V) · log n), V is the largest weight",
+      "space": "O(n log n)",
+      "summary": "A persistent segment tree over weights gives the sum of light blocks in a range. Grow the anvil with those sums, and raise the start only when it is stuck; the strength doubles often, so few steps are needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "starter-anvil-for-shelf-blocks-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The starter is raised to 1 kg and then to 2 kg, and the strength grows until all 14 kg of blocks are on.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "got",
+          "c",
+          "power",
+          "start"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "With strength {power} the plan can add blocks of total {got} kg, on top of a starter of {start} kg.",
+            "focus": {
+              "layer": "vars",
+              "at": "'power'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: a starter of 2 kg reaches every block."
+        },
+        "view": [
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "block weights",
+            "value": "w"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "start",
+              "power"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "From a starting strength s you may take any value at most s and add it. What is the least s that takes all values of a range?",
+    "back": "Grow with s = start + (sum of values ≤ s) from a persistent segment tree. When stuck, raise start by (next value − s). The strength doubles often, so only about log V rounds happen."
+  },
+  "related": [
+    "kth-call-in-tree",
+    "boss-chain-depths",
+    "bead-necklace-count",
+    "stock-days-queries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse halki shuruati nihai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `w[1], ..., w[n]` hain. Agli `q` lines me har ek me do integers `l` aur `r` hain.",
+      "output_format": "`q` lines print karo, har plan ka ek jawab.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ q ≤ 20000`\n- `1 ≤ w[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har plan me kam se kam ek block hai, to har jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Jab block kaafi halka ho to use jodna sirf fayda deta hai. To di hui nihai se tum kin saare blocks tak pahunch sakte ho?",
+        "Taakat `s` par nihai start aur `s` tak wazan wale saare blocks ke jod tak badh sakti hai. Rukne tak dohrao. Block bache hon to start ko theek utna badhao jitna agle ke liye kam hai.",
+        "Har shelf prefix ke liye value tree ka ek version rakho. Do versions ka antar `l..r` ke chhote blocks ka jod aur ginti deta hai, aur taakat har kuch steps me dugni hoti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ke blocks sort karo aur kisi block ki, usse halke blocks ke jod ke muqable, sabse badi kami rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Wazan par persistent segment tree range ke halke blocks ka jod deta hai. Un jodon se nihai badhao, aur start tabhi badhao jab wo atke; taakat baar-baar dugni hoti hai, to steps kam lagte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 kg se shuru karo. Block 1, 2, 3 aur 8 isi kram me jodo: har ek se pehle nihai 2, 3, 5 aur 8 kg hai. 1 kg se shuru karo to nihai 7 kg par ruk jaati hai aur 8 wala block nahi ghadta."
+            },
+            {
+              "explanation": "Pehle plan ko pehle block ke liye 4 kg chahiye. Doosre ko 19 kg: 1 wala block judne par nihai 20 kg ho jaati hai. Teesra sirf 4 kg ka ek block hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "starter-anvil-for-shelf-blocks-run",
+          "alt": "Pehla sample. Shuruati nihai pehle 1 kg aur phir 2 kg hoti hai, aur taakat tab tak badhti hai jab tak 14 kg ke saare block na jud jaayein.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "Taakat {power} par plan {got} kg ke blocks jod sakta hai, {start} kg ki shuruati nihai ke upar."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 2 kg ki shuruati nihai se saare block jud jaate hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Taakat s se tum s tak ki koi bhi value le kar jod sakte ho. Range ki saari values lene wala sabse chhota s kya hai?",
+        "back": "Persistent segment tree se s = start + (s tak ki values ka jod) badhao. Atko to start ko (agli value − s) se badhao. Taakat baar-baar dugni hoti hai, to lagbhag log V rounds hi lagte hain."
+      }
+    }
+  }
+}
