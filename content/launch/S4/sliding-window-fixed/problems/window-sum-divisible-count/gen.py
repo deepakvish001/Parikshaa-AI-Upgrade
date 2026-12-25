@@ -3,7 +3,9 @@
 # over the 900 KB input cap. So the tests with n near 2 * 10^5 use short values (vmode small / pos / neg / mid),
 # and the tests with values near 10^9 (big / bigpos / bigneg) stop at 5 * 10^4 days.
 # r: a number 0..m-1, or -1 = the remainder of a random window (so the count is not just 0),
-#    or -2 = a remainder that no window has (when there is one; the count is 0).
+#    or -2 = a remainder that no window has (when there is one; the count is 0),
+#    or -3 = the remainder of the last window (catches a loop that stops 1 window early),
+#    or -4 = the remainder of the first window (catches counting only after a day has left).
 # vmode (the daily results):
 #   small  - random in -9..9
 #   pos    - random in 0..9 (every total is >= 0)
@@ -54,6 +56,10 @@ if r < 0:
         sums.append(s % m)
     if r == -1:
         r = rng.choice(sums)
+    elif r == -3:
+        r = sums[-1]
+    elif r == -4:
+        r = sums[0]
     else:
         have = set(sums)
         free = [x for x in range(min(m, 50)) if x not in have]

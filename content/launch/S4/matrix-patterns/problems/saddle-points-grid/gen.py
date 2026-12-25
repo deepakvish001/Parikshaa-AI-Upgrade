@@ -8,6 +8,8 @@
 #            other rent of its lane, the rest is random
 #   rplant - the reverse is planted: a stall that is the highest of its lane and the lowest of its
 #            column (catches swapping the 2 rules; the answer is usually NONE)
+#   near   - like plant, but the last other lane has a dearer stall in that column: the lowest stall of
+#            the lane is not fair after all (catches a column check that is skipped or stops early)
 #   rows   - lane i holds the rents (i - 1) * m + 1 .. i * m in a random order: every lane is dearer than
 #            the lane above, so the fair stall is the cheapest stall of the last lane
 # vmode: perm - the rents are 1..n*m; big - n*m different rents from 1..10^9
@@ -41,7 +43,7 @@ elif gmode == "rows":
         row = vals[i * m:(i + 1) * m]
         rng.shuffle(row)
         g[i] = row
-elif gmode in ("plant", "rplant"):
+elif gmode in ("plant", "rplant", "near"):
     vals.sort()
     if pos == "first":
         r, c = 0, 0
@@ -49,7 +51,7 @@ elif gmode in ("plant", "rplant"):
         r, c = n - 1, m - 1
     else:
         r, c = rng.randrange(n), rng.randrange(m)
-    if gmode == "plant":
+    if gmode != "rplant":
         # column c needs n - 1 smaller rents, lane r needs m - 1 bigger rents
         k = rng.randint(n - 1, N - m)
         col_part, row_part = n - 1, m - 1
@@ -78,6 +80,11 @@ elif gmode in ("plant", "rplant"):
                 g[i][j] = next(it_row)
             else:
                 g[i][j] = next(it_rest)
+    if gmode == "near":
+        other = n - 1 if r != n - 1 else n - 2
+        bigger = [(i, j) for i in range(n) for j in range(m) if i != r and j != c and g[i][j] > v]
+        i, j = rng.choice(bigger)
+        g[i][j], g[other][c] = g[other][c], g[i][j]
 else:
     raise SystemExit("unknown gmode " + gmode)
 

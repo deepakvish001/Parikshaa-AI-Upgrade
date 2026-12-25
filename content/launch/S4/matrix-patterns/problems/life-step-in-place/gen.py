@@ -9,6 +9,7 @@
 #   border - only the houses on the edge of the village are lit (wrapping around shows at once)
 #   stripe - every 3rd column lit
 #   blocks - random 3 x 3 patches lit on a dark village
+#   plus   - plus shapes of 5 lamps: every middle lamp has exactly 4 lit neighbours (catches the 2-or-3 rule)
 import random
 import sys
 
@@ -35,6 +36,12 @@ elif mode == "blocks":
         for i in range(a, min(n, a + 3)):
             for j in range(b, min(m, b + 3)):
                 g[i][j] = rng.randint(0, 1) | (1 if (i + j) % 2 == 0 else 0)
+elif mode == "plus":
+    g = [[0] * m for _ in range(n)]
+    for a in range(1, n - 1, 5):
+        for b in range(1, m - 1, 5):
+            for di, dj in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+                g[a + di][b + dj] = 1
 else:
     raise SystemExit("unknown mode " + mode)
 

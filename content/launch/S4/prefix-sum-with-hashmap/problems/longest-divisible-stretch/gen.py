@@ -13,6 +13,8 @@
 #   big   - random in -10^9..10^9
 #   multk - random multiple of k in -3k..3k (the whole list counts)
 #   near  - random in -2k..2k, so prefixes cross 0 often
+#   long  - values near 10^9, k < 10^8, and one long stretch (about 90% of n) made divisible by k:
+#           the prefix totals pass 2^31 at once (catches a 32-bit prefix sum or 32-bit values added)
 import random
 import sys
 
@@ -40,6 +42,11 @@ elif vmode == "multk":
     a = [k * rng.randint(-3, 3) for _ in range(n)]
 elif vmode == "near":
     a = [rng.randint(-2 * k, 2 * k) for _ in range(n)]
+elif vmode == "long":
+    a = [rng.randint(9 * 10**8, B) for _ in range(n)]
+    l, r = n // 20, n - 1 - n // 20
+    a[r] = 9 * 10**8
+    a[r] -= sum(a[l:r + 1]) % k
 else:
     raise SystemExit("unknown vmode " + vmode)
 

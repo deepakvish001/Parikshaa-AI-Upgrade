@@ -12,6 +12,10 @@
 #   peak    - uniform in 1..m, plus 1 stretch of about 2k tiles where colour 1 is very common;
 #             the best window sits there, and once colour 1 leaves, the largest count must go down
 #   skew    - colour 1 with chance 1/3, else uniform in 2..m
+#   decoy   - colour 1 on every 3rd tile of the whole row (the most common overall), and 1 stretch of k
+#             tiles where colour 2 fills 9 of every 10 (catches fixing the colour from the whole row)
+#   tail    - random colours 2..m, and the last k tiles are all colour 1: only the last strip needs 0
+#             (catches a loop that misses the last strip)
 import random
 import sys
 
@@ -45,6 +49,13 @@ elif mode == "peak":
             a[i] = 1
 elif mode == "skew":
     a = [1 if rng.random() < 1 / 3 else rng.randint(2, max(2, m)) for _ in range(n)]
+elif mode == "decoy":
+    a = [1 if i % 3 == 0 else rng.randint(3, max(3, m)) for i in range(n)]
+    st = rng.randint(0, n - k)
+    for i in range(st, st + k):
+        a[i] = 2 if (i - st) % 10 != 9 else 1
+elif mode == "tail":
+    a = [rng.randint(2, max(2, m)) for _ in range(n - k)] + [1] * k
 else:
     raise SystemExit("unknown mode " + mode)
 

@@ -10,6 +10,8 @@
 #   sparse - calm prices with a few crash nights placed at random
 #   half   - calm prices, but some nights fall to exactly half (even price, then price / 2)
 #   tail   - calm prices with 1 crash near the start only (the last long streak decides)
+#   gap    - crashes placed so that exactly k - 1 or k calm nights lie between 2 of them, and many
+#            nights fall to just above half (off-by-one window, rounded half, state not reset)
 import random
 import sys
 
@@ -42,6 +44,13 @@ for _ in range(t):
                 a[j], a[j + 1] = v, v // 2
             else:
                 a[j + 1] = max(1, a[j] // rng.randint(2, 4))
+    elif mode == "gap":
+        a = calm_prices(n)
+        j = rng.randint(0, 1)
+        while j <= n - 2:
+            a[j] = maxv
+            a[j + 1] = maxv // 2 if rng.random() < 0.7 else maxv // 2 + 1
+            j += max(2, kk + rng.randint(0, 1))
     else:
         a = [rng.randint(1, maxv) for _ in range(n)]
     lines.append(f"{n} {kk}")

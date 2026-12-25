@@ -22,6 +22,8 @@
 #   pool d       - d different random numbers in 1..10^12, each entry is one of them
 #   same v       - every entry is v
 #   runs         - runs of equal numbers (lengths 1..2w), from 1..20: counts drop to 0 often
+#   ends         - every entry is 7 except the first and the last: only the first and the last block
+#                  hold 2 different cards (catches skipping either of them)
 #   anti d       - d different multiples of 85229 (c * 85229, c <= 110000) in a random order, repeated in that
 #                  same cycle; with d > w every window holds w different cards, so every slide erases 1 key
 #                  and inserts 1 key.
@@ -54,6 +56,9 @@ elif mode == "runs":
     while len(a) < n:
         a += [rng.randint(1, 20)] * rng.randint(1, 2 * w)
     a = a[:n]
+elif mode == "ends":
+    a = [7] * n
+    a[0], a[-1] = 1, 2
 elif mode == "anti":
     cyc = [c * PRIME for c in rng.sample(range(1, 110001), p1)]
     a = [cyc[i % p1] for i in range(n)]

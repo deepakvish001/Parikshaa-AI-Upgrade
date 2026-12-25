@@ -10,6 +10,8 @@
 #           such as 1, 12 and 11, 2 (catches a key glued from numbers like "112")
 #   wrap  - words that use letters near both ends of the alphabet, shifted so that z wraps to a
 #           (catches a negative remainder in C++ or Java)
+#   perm  - the same offsets from the first letter in different orders (catches a key built from
+#           sorted offsets, a set of offsets or their sum)
 #   long  - every word has length exactly maxlen, random letters (all words are compared in a slow scan)
 import random
 import sys
@@ -81,6 +83,12 @@ elif mode == "wrap":
         L = rng.randint(2, maxlen)
         bases.append("".join(rng.choice("abcxyz") for _ in range(L)))
     words = [shift(rng.choice(bases), rng.randrange(26)) for _ in range(n)]
+elif mode == "perm":
+    offs = [rng.sample(range(1, 26), maxlen - 1) for _ in range(3)]
+    for _ in range(n):
+        o = list(rng.choice(offs))
+        rng.shuffle(o)
+        words.append(from_offsets(o))
 elif mode == "long":
     words = [rand_word(maxlen, maxlen) for _ in range(n)]
 else:

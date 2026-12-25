@@ -8,6 +8,8 @@
 #   touch   - chains of slots that end exactly where the next one starts (catches closed ends)
 #   cover   - a short slot and a longer one that starts inside it, so the chosen slot that
 #             overlaps begins before l (catches checking only the next chosen start)
+#   tie     - blocks of 3 slots of the same length, the middle one overlapping both others, so
+#             g = 2 per block only when the tie goes to the smaller l (catches ties left in input order)
 #   disjoint - n slots that never overlap, so both counts are n
 import random
 import sys
@@ -63,6 +65,12 @@ elif mode == "cover":
         if len(iv) < n:
             iv.append((base + a - 1, base + a - 1 + a + rng.randint(1, w // 4)))
         b += 1
+elif mode == "tie":
+    k = (n + 2) // 3
+    w = C // k
+    for b in range(k):
+        base, d = b * w, rng.randint(3, w // 3)
+        iv += [(base + j * (d - 1), base + j * (d - 1) + d) for j in range(3)]
 elif mode == "disjoint":
     w = C // n
     for i in range(n):

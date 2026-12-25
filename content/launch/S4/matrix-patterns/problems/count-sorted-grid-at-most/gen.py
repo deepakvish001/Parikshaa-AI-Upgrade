@@ -19,6 +19,7 @@
 #   all   - every budget is 10^9: every cell is affordable
 #   none  - every budget is (smallest price - 1): nothing is affordable (needs smallest price >= 1)
 #   mix   - rand, cells and out mixed
+#   alt   - dear and cheap budgets take turns (catches a pointer or count kept from the last family)
 import random
 import sys
 
@@ -98,7 +99,14 @@ def budget(mode):
     raise SystemExit("unknown qmode " + mode)
 
 
+budgets = []
+for i in range(q):
+    if qmode == "alt":
+        near = rng.randint(0, (hi - lo) // 5)
+        budgets.append(hi - near if i % 2 == 0 else lo + near)
+    else:
+        budgets.append(budget(qmode))
 lines = [f"{n} {m} {q}"]
 lines += [" ".join(map(str, row)) for row in g]
-lines += [str(budget(qmode)) for _ in range(q)]
+lines += [str(x) for x in budgets]
 sys.stdout.write("\n".join(lines) + "\n")

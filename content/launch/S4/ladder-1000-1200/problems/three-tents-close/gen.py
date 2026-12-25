@@ -7,6 +7,7 @@
 #   distinct  - n different marks from 0..maxx, sorted (needs maxx >= n)
 #   step      - the marks are 0, s, 2s, ... with s = d // 2 or 1, so many pairs are exactly d apart
 #   clustered - a few tight groups far apart
+#   exactgap - big groups of equal marks, the next group d or d + 1 km further (off-by-one, ties)
 import random
 import sys
 
@@ -20,6 +21,13 @@ if mode == "distinct":
 elif mode == "step":
     s = max(1, d // 2)
     x = [min(maxx, i * s) for i in range(n)]
+elif mode == "exactgap":
+    size = max(1, n // (maxx // (d + 1) + 1))
+    x, m = [], 0
+    while len(x) < n:
+        x += [min(maxx, m)] * rng.randint(1, size)
+        m += rng.choice([d, d, d + 1])
+    x = x[:n]
 elif mode == "clustered":
     x = []
     while len(x) < n:

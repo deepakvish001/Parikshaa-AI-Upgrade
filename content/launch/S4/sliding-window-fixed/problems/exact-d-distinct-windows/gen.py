@@ -14,6 +14,8 @@
 #            window for good, so a map that never erases keys grows far too big
 #   rare   - common songs 1..m, and with chance 20 / k a rare song from m + 1..999 (or m + 1..2m if
 #            m >= 999): the distinct count of a window moves up and down around m + 20
+#   collide - ids that are different but leave the same remainder mod 100000 or mod 65536 (catches a
+#             count array indexed by id % size)
 import random
 import sys
 
@@ -43,6 +45,9 @@ elif mode == "rare":
     top = 999 if m < 999 else 2 * m
     p = 20 / k
     a = [rng.randint(m + 1, top) if rng.random() < p else rng.randint(1, m) for _ in range(n)]
+elif mode == "collide":
+    pool = [1 + 100000 * i for i in range(m)] + [1 + 65536 * i for i in range(1, m)]
+    a = [rng.choice(pool) for _ in range(n)]
 else:
     raise SystemExit("unknown mode " + mode)
 

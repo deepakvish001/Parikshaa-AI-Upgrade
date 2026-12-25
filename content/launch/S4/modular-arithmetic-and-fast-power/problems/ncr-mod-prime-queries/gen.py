@@ -6,6 +6,8 @@
 #   half  - n in maxn - 1000..maxn, r within 100 of n / 2 (the most work for a per-query product)
 #   ends  - r in {0, 1, n - 1, n} (answers 1 and n)
 #   tiny  - n in 0..20
+#   spike - every n is at most 1000 except the last query, at maxn (catches a table sized by the first query)
+#   grow  - n rises query by query up to maxn (catches a table grown lazily and left half filled)
 #   mixed - each query picks one of rand, half, ends
 import random
 import sys
@@ -36,7 +38,14 @@ def one(m):
 
 
 lines = [str(q)]
-for _ in range(q):
-    n, r = one(mode)
+for i in range(q):
+    if mode == "spike":
+        n = maxn if i == q - 1 else rng.randint(0, min(1000, maxn))
+        r = n // 2 if i == q - 1 else rng.randint(0, n)
+    elif mode == "grow":
+        n = (i + 1) * maxn // q
+        r = rng.randint(0, n)
+    else:
+        n, r = one(mode)
     lines.append(f"{n} {r}")
 sys.stdout.write("\n".join(lines) + "\n")

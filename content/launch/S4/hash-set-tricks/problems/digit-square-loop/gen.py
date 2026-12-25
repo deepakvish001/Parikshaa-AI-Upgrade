@@ -7,6 +7,8 @@
 #   cycle   - starts that are already on their loop (the answer has steps = loop length)
 #   tails   - starts 1 step before a loop, or a few steps before it
 #   small   - starts 0..q - 1 (0 maps to 0; small numbers fall to 0 fast)
+#   chain   - 1 long start and q - 1 numbers from its own path (catches a memory shared between
+#             starts that reuses a step count of another start)
 #   round   - starts with many zeros at the end (like 2100 or 37000000), which often end in short loops
 import random
 import sys
@@ -73,6 +75,12 @@ elif mode in ("cycle", "tails"):
                 while memo[z][0] > back:
                     z = nxt(z)
                 starts.append(z)
+elif mode == "chain":
+    x = max((rng.randrange(M) for _ in range(pool)), key=lambda v: sum(info(v)))
+    path = [x]
+    for _ in range(sum(info(x)) - 1):
+        path.append(nxt(path[-1]))
+    starts = [x] + [rng.choice(path) for _ in range(q - 1)]
 elif mode == "small":
     starts = list(range(min(q, M)))
     q = len(starts)
