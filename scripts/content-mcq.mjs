@@ -1,0 +1,287 @@
+#!/usr/bin/env node
+/**
+ * Choice questions in a compact text form, one file a topic, made into mcq@1 items (docs/content/SESSION-BRIEF-MCQ.md; topics:
+ * docs/content/curriculum/mcq-tracks.json).
+ *
+ *   node scripts/content-mcq.mjs card <topic>...              what a topic must cover
+ *   node scripts/content-mcq.mjs build <file or folder>...    content/incoming/mcq/<topic>.txt, <topic>-2.txt, ... into content/launch
+ *   node scripts/content-mcq.mjs blind <file or folder>...    the questions without their keys, for a second person to answer (stdout, JSON)
+ *   node scripts/content-mcq.mjs marks <file> <answers.json>  {"<slug>": "<the option's text>"} against the keys
+ *   node scripts/content-mcq.mjs manifest <APTITUDE|CORECS>   the folder's manifest.json
+ *   node scripts/content-mcq.mjs status                       how many questions each topic has
+ *
+ * The writer always gives the right option first; the build puts it in a place that comes from the slug, so that the four
+ * places are used evenly and no writer's habit shows.
+ */
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const CURRICULUM = JSON.parse(readFileSync(join(ROOT, "docs", "content", "curriculum", "mcq-tracks.json"), "utf8"));
+const EN = { understand: "Understand", plan: "Plan", solve: "Solve", check: "Check" };
+const HG = { understand: "Samjho", plan: "Plan", solve: "Hal", check: "Jaancho" };
+const STEPS = Object.keys(EN);
+const PARTS = new Set(["stem", "stem_hg", "options", "options_hg", "why", "why_hg", "solver", "card", "card_hg", "shortcut", "shortcut_hg", "passage", "passage_hg", ...STEPS, ...STEPS.map((s) => `${s}_hg`)]);
+
+class McqError extends Error {}
+const bad = (message) => {
+  throw new McqError(message);
+};
+
+/** A topic by its slug: its section, track and place. */
+export function topic(slug) {
+  for (const track of CURRICULUM.tracks)
+    for (const section of track.sections)
+      for (const t of section.topics) if (t.slug === slug) return { ...t, section: t.section ?? section.id, prefix: section.prefix, folder: track.folder, track };
+  return bad(`no topic ${slug} in mcq-tracks.json`);
+}
+
+const sources = (path) =>
+  statSync(path).isDirectory()
+    ? readdirSync(path)
+        .filter((f) => f.endsWith(".txt"))
+        .sort()
+        .map((f) => join(path, f))
+    : [path];
+const topicOf = (file) => topic(basename(file, ".txt").replace(/-\d+$/, ""));
+
+/** The questions of a file: `=== q`, its `key: value` lines, then `--- part` blocks. */
+export function parse(text) {
+  return text
+    .replace(/\r\n/g, "\n")
+    .split(/^=== q\s*$/m)
+    .slice(1)
+    .map((body, i) => {
+      const [head, ...blocks] = body.split(/^--- /m);
+      const q = { at: i + 1, keys: {}, parts: {} };
+      for (const row of head.split("\n").filter((r) => r.trim() !== "")) {
+        const m = /^([a-z_]+): ?(.*)$/.exec(row) ?? bad(`question ${i + 1}: "${row.slice(0, 60)}" is not "key: value"`);
+        q.keys[m[1]] = m[2].trim();
+      }
+      for (const b of blocks) {
+        const end = b.indexOf("\n");
+        const name = (end < 0 ? b : b.slice(0, end)).trim();
+        if (!PARTS.has(name)) bad(`question ${i + 1}: "--- ${name}" is not a part`);
+        if (name in q.parts) bad(`question ${i + 1}: "--- ${name}" twice`);
+        q.parts[name] = end < 0 ? "" : b.slice(end + 1).trim();
+      }
+      return q;
+    });
+}
+
+const spread = (slug, n) => createHash("sha256").update(slug).digest()[0] % n;
+const front = (text, where) => {
+  const m = /^([\s\S]+?)\s*::\s*([\s\S]+)$/.exec(text) ?? bad(`${where}: "front :: back"`);
+  return { front: m[1].trim(), back: m[2].trim() };
+};
+
+/** One question as its item. */
+export function item(q, t) {
+  const k = q.keys;
+  const p = q.parts;
+  const at = `question ${q.at} (${k.slug ?? "no slug"})`;
+  const say = (m) => bad(`${at}: ${m}`);
+  for (const key of ["slug", "title", "title_hg", "level", "time", "patterns"]) if (!k[key]) say(`no "${key}:"`);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(k.slug) || !k.slug.startsWith(t.prefix) || k.slug.length > 80) say(`the slug starts with ${t.prefix}, small letters and hyphens, at most 80`);
+  if (!["easy", "medium", "hard"].includes(k.level)) say("level is easy, medium or hard");
+  if (!p.stem) say("no stem");
+  const verbal = t.section === "aptitude-verbal";
+  const aptitude = t.section.startsWith("aptitude-");
+  if (!verbal && !p.stem_hg) say("no stem_hg");
+  // Options: the right one first ("* text"), then the wrong ones ("- text :: the mistake :: the mistake in Hinglish").
+  const rows = (p.options ?? "").split("\n").filter((r) => r.trim() !== "");
+  if (rows.length < 4 || rows.length > 5) say(`${rows.length} options; 4 or 5, a line each`);
+  if (!rows[0].startsWith("* ") || rows.slice(1).some((r) => !r.startsWith("- "))) say('options: the first line is the right one, "* text"; the others "- text :: mistake :: mistake in Hinglish"');
+  const given = rows.map((r, i) => {
+    const [text, mistake, hg] = r.slice(2).split(" :: ").map((x) => x.trim());
+    if (i > 0 && (!mistake || !hg)) say(`option "${text}": say the mistake that leads to it, in English and in Hinglish`);
+    return { text, mistake, hg, right: i === 0 };
+  });
+  if (new Set(given.map((o) => o.text.toLowerCase())).size !== given.length) say("two options are the same");
+  if (given.some((o) => /\b(all|none|both|any) of (the )?(above|these)|^option [a-e]\b/i.test(o.text))) say('no "all of these", "none of these", "both A and B": options move');
+  const textsHg = p.options_hg === undefined ? null : p.options_hg.split("\n").filter((r) => r.trim() !== "").map((r) => r.replace(/^[*-] /, "").trim());
+  if (textsHg !== null && textsHg.length !== given.length) say("options_hg: a line for each option, in the same order");
+  const lengths = given.map((o) => o.text.length);
+  if (lengths[0] > 40 && lengths[0] > 1.6 * Math.max(...lengths.slice(1))) say("the right option is much longer than the others: it gives itself away");
+  const correct = spread(k.slug, given.length);
+  const order = given.slice(1);
+  order.splice(correct, 0, given[0]);
+  const hgOf = (o) => (textsHg === null ? o.text : textsHg[given.indexOf(o)]);
+  const lettered = /\b(option|choice) ?\(?[A-E1-5]\)?\b/i;
+  const explain = (words, suffix) => {
+    if (!aptitude) return p[`why${suffix}`] ?? say(`no "--- why${suffix}"`);
+    return STEPS.map((s) => `### ${words[s]}\n${p[`${s}${suffix}`] ?? say(`no "--- ${s}${suffix}"`)}`).join("\n\n");
+  };
+  const explanation = explain(EN, "");
+  const explanationHg = explain(HG, "_hg");
+  if (lettered.test(explanation) || lettered.test(explanationHg)) say("the explanation names an option by a letter or number: options move, quote its text");
+  const computed = ["aptitude-quant"].includes(t.section);
+  if (computed && !p.solver) say("no solver: every quant question has one");
+  if (p.solver) {
+    const r = spawnSync("python3", ["-I", "-c", p.solver], { input: "{}", encoding: "utf8", timeout: 10_000 });
+    let answer;
+    try {
+      answer = JSON.parse(r.stdout.trim().split("\n").pop()).answer;
+    } catch {
+      say(`the solver prints no answer: ${(r.stderr || r.stdout).trim().split("\n").pop()}`);
+    }
+    if (String(answer).trim() !== given[0].text) say(`the solver says "${answer}", the right option is "${given[0].text}"`);
+  }
+  if (!p.card || !p.card_hg) say('no "--- card" or "--- card_hg" ("front :: back")');
+  if ((p.passage === undefined) !== (k.passage === undefined)) say('a passage has "passage: <id>" and "--- passage" (its first line the title)');
+  const passage = (text) => {
+    const [title, ...rest] = text.split("\n");
+    return { id: k.passage, title: title.trim(), text: rest.join("\n").trim() };
+  };
+  const wrong = (key) => order.flatMap((o, i) => (o.right ? [] : [{ option: i, mistake: o[key] }]));
+  const kept = [...(p.stem_hg ? [] : ["stem"]), ...(p.passage && !p.passage_hg ? ["passage.title", "passage.text"] : [])];
+  return {
+    schema: "parikshaa.content/mcq@1",
+    slug: k.slug,
+    version: 1,
+    title: k.title,
+    tier: "public",
+    text_language: "en",
+    difficulty: k.level,
+    section: t.section,
+    topic: t.slug,
+    tags: { topics: [t.slug], patterns: k.patterns.split(",").map((x) => x.trim()) },
+    authoring: { author: "Parikshaa content team", generated_with: "ai+human", originality: "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.", review: { state: "self-checked" } },
+    kind: "mcq",
+    ...(p.passage ? { passage: passage(p.passage) } : {}),
+    stem: p.stem,
+    options: order.map((o) => o.text),
+    correct,
+    explanation,
+    distractors: wrong("mistake"),
+    ...(p.shortcut ? { shortcut: p.shortcut } : {}),
+    time_target_sec: Number(k.time),
+    ...(p.solver ? { solver: `${p.solver}\n` } : {}),
+    revision_card: front(p.card, `${at}: card`),
+    translations: {
+      "hi-Latn": {
+        title: k.title_hg,
+        ...(kept.length > 0 ? { keep_base: kept } : {}),
+        ...(p.stem_hg ? { stem: p.stem_hg } : { stem: p.stem }),
+        ...(p.passage ? { passage: passage(p.passage_hg ?? p.passage) } : {}),
+        options: order.map(hgOf),
+        explanation: explanationHg,
+        distractors: wrong("hg"),
+        ...(p.shortcut ? { shortcut: p.shortcut_hg ?? say('no "--- shortcut_hg"') } : {}),
+        revision_card: front(p.card_hg, `${at}: card_hg`),
+      },
+    },
+  };
+}
+
+export function manifest(folder) {
+  const track = CURRICULUM.tracks.find((t) => t.folder === folder) ?? bad(`no folder ${folder} in mcq-tracks.json`);
+  return {
+    schema: "parikshaa.content/bundle@1",
+    manifest: {
+      bundle_id: track.slug,
+      version: 1,
+      title: track.title,
+      author: { name: "Parikshaa content team", team: "Learn" },
+      created_on: "2026-12-25",
+      generated_with: "Written by an AI coding assistant in a compact form (docs/content/SESSION-BRIEF-MCQ.md), answered again without the key, and checked with scripts/content-validate.mjs; for the owner's review.",
+      licence: { owner: "Parikshaa", terms: "All rights reserved. Written for Parikshaa; not for reuse outside it." },
+      originality: {
+        statement: "Every question is our own: numbers, stories, passages, options and explanations were written for Parikshaa. Classic ideas are used, never another site's, book's or company's text.",
+        checks: ["scripts/content-validate.mjs (schema, languages, solver, duplicate check)", "answered by a second reader without the key"],
+      },
+      text_language: "en",
+      languages: ["en", "hi-Latn"],
+      tracks: [],
+    },
+  };
+}
+
+function main([command, ...rest]) {
+  if (command === "card") {
+    for (const slug of rest) {
+      const t = topic(slug);
+      console.log(`${t.slug} (${t.section}): ${t.title} / ${t.title_hg}\n  ${t.questions} questions, slugs start with ${t.prefix}; levels about 30% easy, 45% medium, 25% hard, in that order\n  cover: ${t.cover}`);
+    }
+    return 0;
+  }
+  if (command === "manifest") {
+    const file = join(ROOT, "content", "launch", rest[0], "manifest.json");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(manifest(rest[0]), null, 2)}\n`);
+    console.log(`wrote ${file}`);
+    return 0;
+  }
+  if (command === "status") {
+    let have = 0;
+    let want = 0;
+    for (const track of CURRICULUM.tracks)
+      for (const s of track.sections)
+        for (const t of s.topics) {
+          const dir = join(ROOT, "content", "launch", track.folder, t.slug);
+          const n = existsSync(dir) ? readdirSync(dir).filter((d) => existsSync(join(dir, d, "item.json"))).length : 0;
+          have += n;
+          want += t.questions;
+          if (n !== t.questions) console.log(`${s.id} ${t.slug} ${n}/${t.questions}`);
+        }
+    console.log(`${have} of ${want}`);
+    return 0;
+  }
+  if (command === "blind") {
+    const out = rest.flatMap((x) => sources(resolve(x))).flatMap((file) => {
+      const t = topicOf(file);
+      return parse(readFileSync(file, "utf8")).map((q) => {
+        const i = item(q, t);
+        return { slug: i.slug, ...(i.passage ? { passage: i.passage.text } : {}), stem: i.stem, options: i.options };
+      });
+    });
+    console.log(JSON.stringify(out, null, 1));
+    return 0;
+  }
+  if (command === "marks") {
+    const said = JSON.parse(readFileSync(rest[1], "utf8"));
+    let wrong = 0;
+    for (const file of sources(resolve(rest[0])))
+      for (const q of parse(readFileSync(file, "utf8"))) {
+        const i = item(q, topicOf(file));
+        if (said[i.slug] === i.options[i.correct]) continue;
+        wrong++;
+        console.log(`${i.slug}: key "${i.options[i.correct]}", the second reader "${said[i.slug] ?? "nothing"}"`);
+      }
+    console.log(`${wrong} to settle`);
+    return 0;
+  }
+  if (command !== "build") bad("usage: content-mcq.mjs card <topic>... | build <file>... | blind <file>... | marks <file> <answers.json> | manifest <folder> | status");
+  let failed = 0;
+  let made = 0;
+  for (const file of rest.flatMap((x) => sources(resolve(x)))) {
+    const t = topicOf(file);
+    for (const q of parse(readFileSync(file, "utf8")))
+      try {
+        const it = item(q, t);
+        const dir = join(ROOT, "content", "launch", t.folder, t.slug, it.slug);
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, "item.json"), `${JSON.stringify(it, null, 2)}\n`);
+        made++;
+      } catch (e) {
+        if (!(e instanceof McqError)) throw e;
+        failed++;
+        console.error(`${basename(file)}: ${e.message}`);
+      }
+  }
+  console.log(`${made} built${failed === 0 ? "" : `, ${failed} not`}`);
+  return failed === 0 ? 0 : 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (e) {
+    if (!(e instanceof McqError)) throw e;
+    console.error(e.message);
+    process.exitCode = 1;
+  }
+}
