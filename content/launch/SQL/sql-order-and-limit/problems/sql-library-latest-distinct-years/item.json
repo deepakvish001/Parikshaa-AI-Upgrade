@@ -1,0 +1,172 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-latest-distinct-years",
+  "version": 1,
+  "title": "Library: the three newest publication years",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "distinct-order-limit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 110
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The librarian is making a display board of the newest publication years on the shelves. She wants the **3 latest different years**.\n\n**Table** `books`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `book_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | |\n| `published_year` | INTEGER, not null | Year the book was published |\n\n**Task:** return one column, `published_year`, with at most 3 rows: the latest years that have a book, each year once, newest first. Years with no book are skipped. With fewer than 3 different years, return all of them.",
+  "schema_sql": "CREATE TABLE books (\n  book_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  published_year INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO books VALUES (1, 'River Maps', 2019), (2, 'Night Train', 2019), (3, 'Salt and Ink', 2022), (4, 'The Blue Gate', 2023), (5, 'Small Gardens', 2024);",
+      "expected": "2024\n2023\n2022\n",
+      "explanation": "The years are 2019, 2022, 2023 and 2024. The three newest are 2024, 2023 and 2022."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "repeated-newest",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO books VALUES (1, 'A', 2025), (2, 'B', 2025), (3, 'C', 2025), (4, 'D', 2024), (5, 'E', 2023), (6, 'F', 2022);"
+    },
+    {
+      "id": "gaps",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'A', 2008), (2, 'B', 2015), (3, 'C', 2021), (4, 'D', 2025);"
+    },
+    {
+      "id": "old-books-added-late",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'A', 2024), (2, 'B', 2023), (3, 'C', 2022), (4, 'D', 1965), (5, 'E', 1950), (6, 'F', 1999);"
+    },
+    {
+      "id": "one-year",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO books VALUES (1, 'A', 2020), (2, 'B', 2020), (3, 'C', 2020), (4, 'D', 2020);"
+    },
+    {
+      "id": "all-tied-pairs",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO books VALUES (1, 'A', 2001), (2, 'B', 2003), (3, 'C', 2001), (4, 'D', 2003), (5, 'E', 2002), (6, 'F', 2002), (7, 'G', 2000), (8, 'H', 2000);"
+    },
+    {
+      "id": "many-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 500 1960 2025"
+      }
+    },
+    {
+      "id": "many-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 900 1900 2026"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-group-by.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-distinct.sql"
+      },
+      "why": "Without DISTINCT a year with several books takes several places."
+    },
+    {
+      "src": {
+        "$file": "wrong-last-three-calendar-years.sql"
+      },
+      "why": "The three latest years on the shelf need not be consecutive."
+    },
+    {
+      "src": {
+        "$file": "wrong-order-by-id.sql"
+      },
+      "why": "A higher id means added later, not published later."
+    }
+  ],
+  "starter": "-- The 3 latest different years, newest first.\nSELECT published_year\nFROM books;",
+  "hints": [
+    "One year can be on many books, but it must appear only once.",
+    "`SELECT DISTINCT` removes repeated rows before `LIMIT` counts them.",
+    "`SELECT DISTINCT published_year`, order it `DESC`, then `LIMIT 3`."
+  ],
+  "approaches": [
+    {
+      "name": "DISTINCT, ORDER BY, LIMIT",
+      "summary": "Keep each year once, sort newest first and keep three."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library: teen sabse naye publication years",
+      "stem": "Librarian shelf par rakhi kitabon ke sabse naye publication years ka display board bana rahi hai. Use **3 sabse naye alag years** chahiye.\n\n**Table** `books`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `book_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | |\n| `published_year` | INTEGER, not null | Kitab kis saal chhapi |\n\n**Kaam:** ek column `published_year` lautao, zyada se zyada 3 rows: wo sabse naye years jinki koi kitab hai, har year ek baar, naya pehle. Jis year ki koi kitab nahi, wo chhod do. 3 se kam alag years hon to sab lautao.",
+      "hints": [
+        "Ek year kai kitabon par ho sakta hai, par list me ek hi baar aana chahiye.",
+        "`SELECT DISTINCT` repeat rows ko `LIMIT` ki ginti se pehle hata deta hai.",
+        "`SELECT DISTINCT published_year`, use `DESC` order karo, phir `LIMIT 3`."
+      ],
+      "approaches": [
+        {
+          "name": "DISTINCT, ORDER BY, LIMIT",
+          "summary": "Har year ek baar rakho, naya pehle sort karo aur teen rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-title-search",
+  "version": 1,
+  "title": "Library search: data books on the computer science shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "like-wildcards"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A college librarian is making a display of data books from the computer science shelves.\n\n**Table** `books`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `book_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | Book title |\n| `shelf_code` | TEXT, not null | For example `'CS-04'` or `'EC-11'` |\n\n**Task:** return `book_id`, `title` and `shelf_code` of every book where both are true:\n\n- the title has the letters `data` **anywhere** in it (any letter case, also inside a longer word such as Database);\n- the shelf code is `CS-` followed by **exactly two** characters.\n\nSort by `book_id`, ascending.",
+  "schema_sql": "CREATE TABLE books (\n  book_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  shelf_code TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Data Structures', 'CS-01'), (2, 'Cooking for One', 'CS-05'), (3, 'Data and Society', 'CS-12'), (4, 'Data Tables', 'EC-07');",
+      "expected": "1\tData Structures\tCS-01\n3\tData and Society\tCS-12\n",
+      "explanation": "Books 1 and 3 match both rules. Book 2 has no 'data' in its title, and book 4 is on an EC shelf."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "repeat-titles",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Big Data', 'CS-10'), (2, 'Big Data', 'CS-10'), (3, 'Big Data', 'CS-100'), (4, 'Big Data', 'IT-10');"
+    },
+    {
+      "id": "no-match",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Operating Systems', 'CS-02'), (2, 'Date and Time', 'CS-03'), (3, 'Dat a Guide', 'CS-04'), (4, 'Data Mining', 'ME-05');"
+    },
+    {
+      "id": "middle-and-case",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (9, 'Intro to DATABASES', 'CS-20'), (3, 'metadata basics', 'CS-21'), (5, 'The Art of Data', 'CS-22'), (1, 'data', 'CS-23'), (7, 'Networks', 'CS-24');"
+    },
+    {
+      "id": "code-length",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Data One', 'CS-1'), (2, 'Data Two', 'CS-123'), (3, 'Data Three', 'CS-'), (4, 'Data Four', 'CS-12'), (5, 'Data Five', 'XCS-12'), (6, 'Data Six', 'CS12');"
+    },
+    {
+      "id": "odd-codes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Data %', 'CS-AB'), (2, 'Data_Science', 'cs-30'), (3, 'Big data', 'CS--1'), (4, 'Updated Notes', 'CS-31'), (5, 'Updata', 'CS_32');"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 600"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "91 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-length.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-starts-with.sql"
+      },
+      "why": "'data%' only finds titles that start with data."
+    },
+    {
+      "src": {
+        "$file": "wrong-any-length.sql"
+      },
+      "why": "% allows any number of characters, so CS-104 and CS-7 are let in."
+    },
+    {
+      "src": {
+        "$file": "wrong-space-after.sql"
+      },
+      "why": "A space in the pattern is a real character: Database and Big Data are lost."
+    }
+  ],
+  "starter": "-- book_id, title, shelf_code of the matching books, sorted by book_id.\nSELECT book_id, title, shelf_code\nFROM books;",
+  "hints": [
+    "`=` needs the whole text to be the same. Which operator matches a pattern?",
+    "In a `LIKE` pattern, `%` stands for any number of characters and `_` for exactly one. Which one do you need on each side of the word?",
+    "Join two `LIKE` tests with `AND`: `%data%` for the title and `CS-__` (two underscores) for the shelf code."
+  ],
+  "approaches": [
+    {
+      "name": "Two LIKE patterns",
+      "summary": "% around the word, and two underscores for the two characters after CS-."
+    },
+    {
+      "name": "LIKE plus length",
+      "summary": "Match the prefix with CS-% and check that the whole code is 5 characters long."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library search: computer science shelf ki data wali kitaabein",
+      "stem": "Ek college ke librarian computer science shelves ki data wali kitaabon ka display bana rahe hain.\n\n**Table** `books`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `book_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | Kitaab ka naam |\n| `shelf_code` | TEXT, not null | Jaise `'CS-04'` ya `'EC-11'` |\n\n**Kaam:** har us kitaab ka `book_id`, `title` aur `shelf_code` do jiske liye dono baatein sach hon:\n\n- title mein `data` akshar **kahin bhi** hon (chhote ya bade akshar, aur Database jaise lambe shabd ke andar bhi);\n- shelf code `CS-` ke baad **theek do** characters ka ho.\n\n`book_id` ke hisaab se chhote se bade kram mein sort karo.",
+      "hints": [
+        "`=` ke liye poora text same hona chahiye. Pattern match kaun sa operator karta hai?",
+        "`LIKE` pattern mein `%` kitne bhi characters ke liye hai aur `_` theek ek ke liye. Shabd ke dono taraf tumhe kaun sa chahiye?",
+        "Do `LIKE` test ko `AND` se jodo: title ke liye `%data%` aur shelf code ke liye `CS-__` (do underscore)."
+      ],
+      "approaches": [
+        {
+          "name": "Two LIKE patterns",
+          "summary": "Shabd ke dono taraf %, aur CS- ke baad ke do characters ke liye do underscore."
+        },
+        {
+          "name": "LIKE plus length",
+          "summary": "Prefix ko CS-% se match karo aur check karo ki poora code 5 characters ka hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

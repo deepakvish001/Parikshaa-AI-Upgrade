@@ -1,0 +1,178 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-section-strength",
+  "version": 1,
+  "title": "School office: how many students in each section?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "group-by-columns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The school office wants the strength of every section before printing the attendance registers.\n\n**Table**\n\n`students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `admission_no` | INTEGER, primary key | |\n| `student_name` | TEXT, not null | Names can repeat |\n| `class` | INTEGER, not null | 1 to 12 |\n| `section` | TEXT | `'A'`, `'B'`, ...; **NULL if not given yet** |\n\n**Task:** return one row for each pair of class and section that has students: `class`, `section`, `strength` (number of students). Students with no section form their own row per class, with `section` NULL. Sort by `class`, then `section`, both ascending (NULL comes first). With no students, return no rows.",
+  "schema_sql": "CREATE TABLE students (\n  admission_no INTEGER PRIMARY KEY,\n  student_name TEXT NOT NULL,\n  class INTEGER NOT NULL,\n  section TEXT\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO students VALUES (1,'Aarav',9,'A'), (2,'Diya',10,'C'), (3,'Kabir',9,'B'), (4,'Meher',9,'A'), (5,'Nivaan',10,'C'), (6,'Sara',10,'D');",
+      "expected": "9\tA\t2\n9\tB\t1\n10\tC\t2\n10\tD\t1\n",
+      "explanation": "Class 9 has two students in A and one in B. Class 10 has two in C and one in D. Each pair of class and section is one row."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "same-letters",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1,'Ira',9,'A'), (2,'Veer',10,'A'), (3,'Anvi',11,'A'), (4,'Ved',10,'B'), (5,'Tia',9,'B'), (6,'Yug',10,'A');"
+    },
+    {
+      "id": "no-section-yet",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO students VALUES (1,'Om',11,NULL), (2,'Pia',11,'A'), (3,'Reyan',11,NULL), (4,'Sia',12,NULL), (5,'Uday',9,'B');"
+    },
+    {
+      "id": "equal-strength",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO students VALUES (1,'Zoya',12,'B'), (2,'Arjun',6,'C'), (3,'Bani',12,'A'), (4,'Charvi',6,'A'), (5,'Dev',10,'B'), (6,'Ela',7,'B');"
+    },
+    {
+      "id": "namesakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO students VALUES (1,'Riya',8,'A'), (2,'Riya',8,'A'), (3,'Riya',8,'A'), (4,'Riya',8,'B'), (5,'Aman',8,'B');"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO students VALUES (50,'Kiara',6,'A');"
+    },
+    {
+      "id": "one-group-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1,'Hriday',12,NULL), (2,'Inaya',12,NULL), (3,'Jiya',12,NULL);"
+    },
+    {
+      "id": "big-school",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 600"
+      }
+    },
+    {
+      "id": "big-school-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count-id.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-section-only.sql"
+      },
+      "why": "Grouping by section alone puts 9 A and 10 A into one group."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-section.sql"
+      },
+      "why": "COUNT(section) skips NULLs, so students without a section are counted as 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-names.sql"
+      },
+      "why": "Two students with the same name in one section are counted once."
+    }
+  ],
+  "starter": "-- One row per class and section: class, section, strength.\n-- Sorted by class, then section.\nSELECT class, section, 0 AS strength\nFROM students;",
+  "hints": [
+    "Section `'A'` of class 9 and section `'A'` of class 10 are different rooms. What makes one group?",
+    "You can list two columns in `GROUP BY`. Think about what to count so that a NULL section still counts.",
+    "`GROUP BY class, section`, then `COUNT(*)`, then `ORDER BY class, section`."
+  ],
+  "approaches": [
+    {
+      "name": "GROUP BY two columns",
+      "summary": "Group by class and section together and count the rows of each group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School office: har section me kitne students hain?",
+      "stem": "Attendance register chhapne se pehle school office ko har section ki strength chahiye.\n\n**Table**\n\n`students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `admission_no` | INTEGER, primary key | |\n| `student_name` | TEXT, not null | Naam repeat ho sakte hain |\n| `class` | INTEGER, not null | 1 se 12 |\n| `section` | TEXT | `'A'`, `'B'`, ...; **abhi nahi mila to NULL** |\n\n**Task:** class aur section ke har us pair ki ek row do jisme students hain: `class`, `section`, `strength` (students ki ginti). Bina section wale students ki har class me apni alag row hogi, jisme `section` NULL hoga. `class` aur phir `section` se ascending sort karo (NULL pehle aata hai). Koi student nahi to koi row nahi.",
+      "hints": [
+        "Class 9 ka section `'A'` aur class 10 ka section `'A'` alag kamre hain. Ek group kis se banta hai?",
+        "`GROUP BY` me do columns likh sakte ho. Socho kya gino ki NULL section wala student bhi gina jaye.",
+        "`GROUP BY class, section`, phir `COUNT(*)`, phir `ORDER BY class, section`."
+      ],
+      "approaches": [
+        {
+          "name": "GROUP BY two columns",
+          "summary": "Class aur section dono par group karo aur har group ki rows gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

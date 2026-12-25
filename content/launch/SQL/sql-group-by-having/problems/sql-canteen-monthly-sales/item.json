@@ -1,0 +1,178 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-monthly-sales",
+  "version": 1,
+  "title": "Canteen: sales for every month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "group-by-expression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The canteen manager keeps one row for every order and wants to see how business went, month by month.\n\n**Table**\n\n`orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `ordered_on` | TEXT, not null | ISO date, like `'2026-07-03'` |\n| `amount` | INTEGER | Bill in rupees; **NULL if not entered yet**; negative for a refund |\n\n**Task:** return one row for every month that has orders: `month` (text `'YYYY-MM'`), `orders_count` (all orders of that month) and `sales` (sum of the entered amounts, 0 if none is entered). The same month of two years is two rows. Sort by `month` ascending. With no orders, return no rows.",
+  "schema_sql": "CREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  ordered_on TEXT NOT NULL,\n  amount INTEGER\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (1,'2026-07-03',60), (2,'2026-08-11',45), (3,'2026-07-31',30), (4,'2026-08-01',100), (5,'2026-07-15',25);",
+      "expected": "2026-07\t3\t115\n2026-08\t2\t145\n",
+      "explanation": "July has three orders (60, 30 and 25) and August has two (45 and 100). The 31st of July and the 1st of August fall in different months."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "two-years",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1,'2026-01-10',50), (2,'2027-01-12',70), (3,'2026-12-31',20), (4,'2027-12-01',90);"
+    },
+    {
+      "id": "some-unbilled",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO orders VALUES (1,'2026-09-05',80), (2,'2026-09-06',NULL), (3,'2026-10-02',NULL), (4,'2026-10-09',NULL), (5,'2026-11-09',40);"
+    },
+    {
+      "id": "equal-months",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO orders VALUES (1,'2026-05-02',50), (2,'2026-04-02',50), (3,'2026-03-02',50), (4,'2025-05-02',50);"
+    },
+    {
+      "id": "same-bills",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO orders VALUES (1,'2026-06-06',35), (2,'2026-06-06',35), (3,'2026-06-06',35);"
+    },
+    {
+      "id": "single-order",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO orders VALUES (9,'2026-02-14',15);"
+    },
+    {
+      "id": "leap-and-refunds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1,'2028-02-29',0), (2,'2028-03-01',-40), (3,'2028-02-28',0), (4,'2028-03-31',40);"
+    },
+    {
+      "id": "big-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 700"
+      }
+    },
+    {
+      "id": "big-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "71 1800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-strftime.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-month-number.sql"
+      },
+      "why": "Grouping by the month number alone adds January of two different years together."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-amount.sql"
+      },
+      "why": "COUNT(amount) leaves out orders whose bill was not entered."
+    },
+    {
+      "src": {
+        "$file": "wrong-sum-null.sql"
+      },
+      "why": "SUM of only NULLs is NULL, not 0."
+    }
+  ],
+  "starter": "-- One row per month: month ('YYYY-MM'), orders_count, sales.\n-- Sorted by month.\nSELECT ordered_on AS month, 1 AS orders_count, amount AS sales\nFROM orders;",
+  "hints": [
+    "The table has dates, not months. Which part of `'2026-07-03'` names the month and year?",
+    "`substr(ordered_on, 1, 7)` gives `'2026-07'`, and you can write that expression in `GROUP BY`.",
+    "Group by that expression; use `COUNT(*)` for orders and `COALESCE(SUM(amount), 0)` for sales."
+  ],
+  "approaches": [
+    {
+      "name": "GROUP BY an expression",
+      "summary": "Cut the year and month out of the date, group by it, then count and add."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 215
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen: har mahine ki sales",
+      "stem": "Canteen manager har order ki ek row rakhta hai aur mahine ke hisaab se dekhna chahta hai ki dhandha kaisa raha.\n\n**Table**\n\n`orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `ordered_on` | TEXT, not null | ISO date, jaise `'2026-07-03'` |\n| `amount` | INTEGER | Bill rupees me; **abhi nahi bhara to NULL**; refund me negative |\n\n**Task:** jis mahine me orders hain uski ek row do: `month` (text `'YYYY-MM'`), `orders_count` (us mahine ke saare orders) aur `sales` (bhare hue amounts ka jod, kuch bhara na ho to 0). Do saal ka same mahina do alag rows hai. `month` se ascending sort karo. Koi order nahi to koi row nahi.",
+      "hints": [
+        "Table me date hai, mahina nahi. `'2026-07-03'` ka kaunsa hissa mahina aur saal batata hai?",
+        "`substr(ordered_on, 1, 7)` se `'2026-07'` milta hai, aur ye expression `GROUP BY` me likh sakte ho.",
+        "Us expression par group karo; orders ke liye `COUNT(*)` aur sales ke liye `COALESCE(SUM(amount), 0)`."
+      ],
+      "approaches": [
+        {
+          "name": "GROUP BY an expression",
+          "summary": "Date se saal aur mahina kaato, us par group karo, phir gino aur jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

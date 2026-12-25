@@ -1,0 +1,171 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-class-then-name",
+  "version": 1,
+  "title": "Attendance sheet: by class, then by name",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "multi-column-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A school office prints one attendance sheet for all students.\n\n**Table** `students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `student_id` | INTEGER, primary key | Admission number |\n| `class_no` | INTEGER, not null | Class, such as 6 or 10 |\n| `name` | TEXT, not null | Student's first name |\n\n**Task:** return `class_no` and `name` for every student. Smaller classes come first. Inside one class, names go from A to Z. Two students with the same class and name give two equal rows. With no students, return no rows.",
+  "schema_sql": "CREATE TABLE students (\n  student_id INTEGER PRIMARY KEY,\n  class_no INTEGER NOT NULL,\n  name TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO students VALUES (1, 6, 'Asha'), (2, 7, 'Kabir'), (3, 6, 'Dev'), (4, 7, 'Ravi');",
+      "explanation": "Class 6 comes before class 7. Inside class 6, Asha is before Dev. Inside class 7, Kabir is before Ravi."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO students VALUES (1, 8, 'Neha'), (2, 7, 'Neha'), (3, 8, 'Arun'), (4, 7, 'Zoya'), (5, 6, 'Neha');"
+    },
+    {
+      "id": "twins",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO students VALUES (1, 9, 'Aman'), (2, 9, 'Aman'), (3, 8, 'Aman'), (4, 9, 'Aisha');"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO students VALUES (5, 12, 'Tara');"
+    },
+    {
+      "id": "one-class",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 5, 'Vivek'), (2, 5, 'Meena'), (3, 5, 'Farah'), (4, 5, 'Bala');"
+    },
+    {
+      "id": "two-digit-classes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 10, 'Anil'), (2, 9, 'Yash'), (3, 2, 'Omar'), (4, 11, 'Bina'), (5, 1, 'Zara');"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 300"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 1200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-positions.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-name-first.sql"
+      },
+      "why": "The sort columns are in the wrong order: names are sorted first, so classes get mixed."
+    },
+    {
+      "src": {
+        "$file": "wrong-class-only.sql"
+      },
+      "why": "Only the class is sorted. Names inside a class stay in any order."
+    },
+    {
+      "src": {
+        "$file": "wrong-by-admission.sql"
+      },
+      "why": "Inside a class the rows follow the admission number, not the name."
+    }
+  ],
+  "starter": "-- Show class_no and name, class by class.\nSELECT class_no, name\nFROM students;",
+  "hints": [
+    "`ORDER BY` goes after `FROM`. It can take more than one column.",
+    "The first column in `ORDER BY` decides most. The second one is used only when the first is equal.",
+    "Sort by `class_no` first, then by `name`."
+  ],
+  "approaches": [
+    {
+      "name": "Sort by two columns",
+      "summary": "List both columns in `ORDER BY`, the more important one first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Attendance sheet: pehle class, phir naam",
+      "stem": "Ek school office saare students ki ek attendance sheet print karta hai.\n\n**Table** `students`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `student_id` | INTEGER, primary key | Admission number |\n| `class_no` | INTEGER, not null | Class, jaise 6 ya 10 |\n| `name` | TEXT, not null | Student ka pehla naam |\n\n**Kaam:** har student ke liye `class_no` aur `name` return karo. Chhoti class pehle aaye. Ek class ke andar naam A se Z chalein. Same class aur same naam wale do students se do barabar rows aati hain. Students na hon to koi row mat do.",
+      "hints": [
+        "`ORDER BY` `FROM` ke baad aata hai. Usme ek se zyada column de sakte ho.",
+        "`ORDER BY` ka pehla column sabse zyada decide karta hai. Doosra tabhi kaam aata hai jab pehla barabar ho.",
+        "Pehle `class_no` se sort karo, phir `name` se."
+      ],
+      "approaches": [
+        {
+          "name": "Sort by two columns",
+          "summary": "`ORDER BY` mein dono column likho, zyada important wala pehle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

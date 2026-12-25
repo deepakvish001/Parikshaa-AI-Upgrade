@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-meal-slot-pivot",
+  "version": 1,
+  "title": "Canteen day sheet: money per meal slot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "conditional-aggregation",
+      "grouping"
+    ],
+    "patterns": [
+      "pivot-case"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 205
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The canteen manager wants a day sheet: how much money each meal slot brought in, and the total of the day.\n\n**Table** `orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `sale_date` | TEXT, not null | ISO date such as `'2026-11-17'` |\n| `slot` | TEXT, not null | `'breakfast'`, `'lunch'`, `'snacks'` or `'dinner'` |\n| `amount` | INTEGER | Rupees; **NULL when the bill is not entered yet** |\n| `status` | TEXT, not null | `'paid'` or `'cancelled'` |\n\nOnly `'paid'` orders bring money. A NULL amount adds nothing.\n\n**Task:** return one row for **every date in the table**, with `sale_date`, `breakfast`, `lunch`, `snacks` and `day_total`.\n\n- A slot with no money shows **0**, never NULL.\n- `day_total` is all the paid money of that day, **including dinner**, which has no column of its own.\n- A date whose orders are all cancelled still appears, with zeros.\n\nSort by `sale_date` ascending. With no orders, return nothing.",
+  "schema_sql": "CREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  sale_date TEXT NOT NULL,\n  slot TEXT NOT NULL,\n  amount INTEGER,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-11-17', 'lunch', 80, 'paid'), (2, '2026-11-16', 'breakfast', 30, 'paid'), (3, '2026-11-16', 'lunch', 60, 'paid'), (4, '2026-11-16', 'snacks', 20, 'paid'), (5, '2026-11-17', 'breakfast', 25, 'paid'), (6, '2026-11-17', 'snacks', 15, 'paid'), (7, '2026-11-17', 'lunch', 500, 'cancelled'), (8, '2026-11-16', 'lunch', 40, 'paid');",
+      "expected": "2026-11-16\t30\t100\t20\t150\n2026-11-17\t25\t80\t15\t120\n",
+      "explanation": "Rows come in date order. On 17 November the 500 rupee lunch was cancelled, so lunch is only 80."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-amount",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-03-02', 'breakfast', NULL, 'paid'), (2, '2026-03-02', 'lunch', 90, 'paid'), (3, '2026-03-03', 'snacks', NULL, 'paid'), (4, '2026-03-03', 'dinner', NULL, 'paid');"
+    },
+    {
+      "id": "same-money",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-04-05', 'breakfast', 50, 'paid'), (2, '2026-04-05', 'lunch', 50, 'paid'), (3, '2026-04-05', 'snacks', 50, 'paid'), (4, '2026-04-04', 'breakfast', 50, 'paid'), (5, '2026-04-04', 'lunch', 50, 'paid'), (6, '2026-04-04', 'snacks', 50, 'paid');"
+    },
+    {
+      "id": "repeat-orders",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-05-10', 'lunch', 70, 'paid'), (2, '2026-05-10', 'lunch', 70, 'paid'), (3, '2026-05-10', 'lunch', 70, 'paid'), (4, '2026-05-10', 'breakfast', 70, 'paid'), (5, '2026-05-10', 'snacks', 70, 'paid');"
+    },
+    {
+      "id": "one-order",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-06-01', 'snacks', 12, 'paid');"
+    },
+    {
+      "id": "all-cancelled",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2026-07-31', 'lunch', 100, 'paid'), (2, '2026-08-01', 'breakfast', 40, 'cancelled'), (3, '2026-08-01', 'dinner', 90, 'cancelled');"
+    },
+    {
+      "id": "dinner-days",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO orders VALUES (1, '2028-02-29', 'dinner', 150, 'paid'), (2, '2028-02-29', 'lunch', 60, 'paid'), (3, '2028-03-01', 'dinner', 75, 'paid'), (4, '2027-12-31', 'breakfast', 0, 'paid');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 45 600"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 120 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-iif.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-filter-in-where.sql"
+      },
+      "why": "WHERE removes cancelled rows before grouping, so a date with only cancelled orders disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-coalesce.sql"
+      },
+      "why": "A slot with no paid amount gives NULL, not 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-total-of-columns.sql"
+      },
+      "why": "The total counts only the three column slots and loses dinner money."
+    }
+  ],
+  "starter": "-- One row per date: sale_date, breakfast, lunch, snacks, day_total.\n-- Sorted by sale_date.\nSELECT sale_date, 0 AS breakfast, 0 AS lunch, 0 AS snacks, 0 AS day_total\nFROM orders;",
+  "hints": [
+    "Each date becomes one row. Which column do you group by, and how can one column add only the lunch money?",
+    "Put a `CASE` inside `SUM`. Test the status there too, not in `WHERE`, so that a cancelled-only date stays.",
+    "Wrap each sum in `COALESCE(..., 0)`, and let `day_total` test only `status`, not the slot."
+  ],
+  "approaches": [
+    {
+      "name": "SUM over CASE",
+      "summary": "Group by date; each column sums a CASE on status and slot, and COALESCE turns an empty sum into 0."
+    },
+    {
+      "name": "SUM over IIF",
+      "summary": "Every branch of IIF yields a number, so the sums are never NULL."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen day sheet: har meal slot ka paisa",
+      "stem": "Canteen manager ko din ki sheet chahiye: har meal slot se kitna paisa aaya, aur din ka total.\n\n**Table** `orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `sale_date` | TEXT, not null | ISO date jaise `'2026-11-17'` |\n| `slot` | TEXT, not null | `'breakfast'`, `'lunch'`, `'snacks'` ya `'dinner'` |\n| `amount` | INTEGER | Rupaye; **bill abhi enter nahi hua to NULL** |\n| `status` | TEXT, not null | `'paid'` ya `'cancelled'` |\n\nSirf `'paid'` orders ka paisa aata hai. NULL amount kuch nahi jodta.\n\n**Kaam:** **table ki har date** ki ek row lautao, columns `sale_date`, `breakfast`, `lunch`, `snacks` aur `day_total`.\n\n- Jis slot mein paisa nahi, wahan **0** dikhe, NULL kabhi nahi.\n- `day_total` us din ka poora paid paisa hai, **dinner samet**, jiska apna column nahi hai.\n- Jis date ke saare orders cancel hue, wo bhi zeros ke saath dikhe.\n\n`sale_date` ke hisaab se ascending sort karo. Orders nahi to kuch mat lautao.",
+      "hints": [
+        "Har date ek row banegi. Kis column par group karoge, aur ek column sirf lunch ka paisa kaise jodega?",
+        "`SUM` ke andar `CASE` lagao. Status bhi wahin check karo, `WHERE` mein nahi, taaki sirf cancelled wali date bhi rahe.",
+        "Har sum ko `COALESCE(..., 0)` mein lapeto, aur `day_total` mein sirf `status` check karo, slot nahi."
+      ],
+      "approaches": [
+        {
+          "name": "SUM over CASE",
+          "summary": "Date par group karo; har column status aur slot wale CASE ka sum hai, aur COALESCE khali sum ko 0 banata hai."
+        },
+        {
+          "name": "SUM over IIF",
+          "summary": "IIF ki har branch ek number deti hai, to sum kabhi NULL nahi hota."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

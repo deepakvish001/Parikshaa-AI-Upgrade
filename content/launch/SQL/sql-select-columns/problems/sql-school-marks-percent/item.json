@@ -1,0 +1,187 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-marks-percent",
+  "version": 1,
+  "title": "School marks as a percentage",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "select",
+      "expressions"
+    ],
+    "patterns": [
+      "integer-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A school keeps the marks of a class test.\n\n`marks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `student` | TEXT, not null | Student name |\n| `scored` | INTEGER, not null | Marks scored |\n| `max_marks` | INTEGER, not null | Full marks of that test, more than 0 |\n\n**Task:** for every row, show `student` and `percent`: the marks as a percentage, as a whole number, always rounded down. Just drop everything after the decimal point, never round to the nearest number: 33 out of 40 is 82.5, so show `82`, and 17 out of 30 is 56.67, so show `56`. Any order.",
+  "schema_sql": "CREATE TABLE marks (\n  student TEXT NOT NULL,\n  scored INTEGER NOT NULL,\n  max_marks INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO marks VALUES ('Asha', 50, 50), ('Ravi', 0, 25), ('Meena', 13, 30);",
+      "expected": "Asha\t100\nRavi\t0\nMeena\t43\n",
+      "explanation": "Asha has full marks, so 100. Ravi has none, so 0. Meena has 13 out of 30, which is 43.33 percent; the part after the point is dropped, so 43."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "half",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO marks VALUES ('Kiran', 20, 40), ('Sonu', 1, 2), ('Lata', 39, 40);"
+    },
+    {
+      "id": "fraction",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO marks VALUES ('Dev', 33, 40), ('Gita', 2, 3), ('Hari', 79, 80), ('Ila', 199, 200);"
+    },
+    {
+      "id": "over-hundred-max",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO marks VALUES ('Jai', 150, 150), ('Kamal', 75, 150), ('Lina', 1, 150), ('Manu', 299, 300);"
+    },
+    {
+      "id": "same-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO marks VALUES ('Nia', 17, 30), ('Nia', 17, 30), ('Om', 17, 30);"
+    },
+    {
+      "id": "one-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO marks VALUES ('Pia', 7, 9);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 120"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 200"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cast.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-divide-first.sql"
+      },
+      "why": "Dividing two integers first drops the fraction, so every mark below full becomes 0."
+    },
+    {
+      "src": {
+        "$file": "wrong-hundred-first.sql"
+      },
+      "why": "100 / max_marks is cut to a whole number before the multiplication, which is wrong when the full marks do not divide 100."
+    },
+    {
+      "src": {
+        "$file": "wrong-rounded.sql"
+      },
+      "why": "ROUND moves 82.5 up to 83, but the task drops the part after the point."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "DISTINCT removes a repeated row, but every row of the table must be shown."
+    }
+  ],
+  "starter": "-- Show student and percent.\nSELECT student, scored AS percent\nFROM marks;",
+  "hints": [
+    "A percentage is the marks divided by the full marks, times 100.",
+    "In SQLite a whole number divided by a whole number gives a whole number. What is 33 / 40?",
+    "Multiply by 100 first and divide after: `scored * 100 / max_marks`."
+  ],
+  "approaches": [
+    {
+      "name": "Multiply, then divide",
+      "summary": "Work out `scored * 100` first, so the whole-number division drops only the final fraction."
+    },
+    {
+      "name": "Decimal, then CAST",
+      "summary": "Divide with `100.0` to keep the fraction and `CAST` the result to INTEGER, which drops it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School ke marks percentage mein",
+      "stem": "Ek school class test ke marks rakhta hai.\n\n`marks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `student` | TEXT, not null | Student ka naam |\n| `scored` | INTEGER, not null | Mile hue marks |\n| `max_marks` | INTEGER, not null | Us test ke full marks, 0 se zyada |\n\n**Task:** har row ke liye `student` aur `percent` dikhao: marks percentage mein, poora number, hamesha neeche ki taraf round kiya hua. Decimal point ke baad sab kuch hata do, sabse paas wale number par round mat karo: 40 mein se 33 matlab 82.5, to `82` dikhao, aur 30 mein se 17 matlab 56.67, to `56` dikhao. Order koi bhi chalega.",
+      "hints": [
+        "Percentage matlab marks ko full marks se divide karke 100 se multiply karna.",
+        "SQLite mein poora number divide poora number ka answer bhi poora number hota hai. 33 / 40 kya hoga?",
+        "Pehle 100 se multiply karo, baad mein divide: `scored * 100 / max_marks`."
+      ],
+      "approaches": [
+        {
+          "name": "Multiply, then divide",
+          "summary": "Pehle `scored * 100` nikalo, taaki poore number wala division sirf aakhri fraction hataye."
+        },
+        {
+          "name": "Decimal, then CAST",
+          "summary": "`100.0` ke saath divide karke fraction rakho, phir `CAST` se INTEGER banao, jo use hata deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

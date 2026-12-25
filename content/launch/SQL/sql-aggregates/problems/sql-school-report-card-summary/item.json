@@ -1,0 +1,178 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-report-card-summary",
+  "version": 1,
+  "title": "School maths test: the whole class in one line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "aggregates",
+      "null-handling"
+    ],
+    "patterns": [
+      "many-aggregates-one-row"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A class teacher wants one summary line of the maths test for the notice board. `marks` is out of 100. A student who was absent has NULL in `marks`; a student who wrote the test and got nothing has 0.\n\n**Table** `maths_test`\n\n| Column | Type |\n|---|---|\n| `roll_no` | INTEGER, primary key |\n| `student` | TEXT, not null |\n| `marks` | INTEGER, may be NULL |\n\n**Task:** return one row with these columns, in this order:\n\n- `students`: all students in the table,\n- `appeared`: students who wrote the test,\n- `highest` and `lowest`: the best and worst marks,\n- `average`: the average marks of those who appeared, rounded to 1 decimal place,\n- `different_marks`: how many different mark values were scored.\n\nIf nobody appeared, `highest`, `lowest` and `average` are NULL, and `different_marks` is 0.",
+  "schema_sql": "CREATE TABLE maths_test (\n  roll_no INTEGER PRIMARY KEY,\n  student TEXT NOT NULL,\n  marks INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO maths_test VALUES (1, 'Anu', 72), (2, 'Bharat', 85), (3, 'Chitra', 65), (4, 'Dev', 90);",
+      "explanation": "All four wrote the test. The best is 90, the worst 65, the average (72 + 85 + 65 + 90) / 4 = 78.0, and the four marks are all different."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "two-absent",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO maths_test VALUES (1, 'Esha', 40), (2, 'Farhan', NULL), (3, 'Gita', 75), (4, 'Harsh', NULL), (5, 'Ila', 0);"
+    },
+    {
+      "id": "all-absent",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO maths_test VALUES (1, 'Jai', NULL), (2, 'Kiran', NULL);"
+    },
+    {
+      "id": "joint-top",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO maths_test VALUES (1, 'Lata', 95), (2, 'Manu', 95), (3, 'Nidhi', 50);"
+    },
+    {
+      "id": "same-everyone",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO maths_test VALUES (1, 'Om', 66), (2, 'Om', 66), (3, 'Pia', 66), (4, 'Qadir', 66);"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO maths_test VALUES (7, 'Ravi', 33);"
+    },
+    {
+      "id": "zero-and-full",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO maths_test VALUES (1, 'Sia', 0), (2, 'Tanu', 100), (3, 'Uday', 100), (4, 'Veer', NULL);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 500"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 800"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-sum-count.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-appeared-star.sql"
+      },
+      "why": "COUNT(*) counts absent students as having appeared."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-distinct.sql"
+      },
+      "why": "Without DISTINCT, two students with the same marks are counted as two different values."
+    },
+    {
+      "src": {
+        "$file": "wrong-integer-average.sql"
+      },
+      "why": "Integer SUM divided by integer COUNT loses the decimals before ROUND."
+    }
+  ],
+  "starter": "-- One row: students, appeared, highest, lowest, average, different_marks.\nSELECT 0 AS students, 0 AS appeared, 0 AS highest, 0 AS lowest, 0 AS average, 0 AS different_marks;",
+  "hints": [
+    "All six values describe the whole table, so one SELECT with six aggregate expressions is enough.",
+    "`COUNT(*)` counts rows. `COUNT(marks)` counts rows where `marks` has a value. Which one is for which column?",
+    "Use `MAX`, `MIN`, `ROUND(AVG(marks), 1)` and, for the last column, `COUNT(DISTINCT marks)`."
+  ],
+  "approaches": [
+    {
+      "name": "Aggregates side by side",
+      "summary": "Put one aggregate expression per column in a single SELECT with no grouping."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School ka maths test: poori class ek line me",
+      "stem": "Class teacher ko notice board ke liye maths test ki ek summary line chahiye. `marks` 100 me se hain. Jo student absent tha uske `marks` me NULL hai; jisne test likha aur kuch nahi mila uske 0 hain.\n\n**Table** `maths_test`\n\n| Column | Type |\n|---|---|\n| `roll_no` | INTEGER, primary key |\n| `student` | TEXT, not null |\n| `marks` | INTEGER, may be NULL |\n\n**Task:** ek row return karo jisme ye columns isi order me hon:\n\n- `students`: table ke saare students,\n- `appeared`: jin students ne test likha,\n- `highest` aur `lowest`: sabse achhe aur sabse kam marks,\n- `average`: jo appear hue unke marks ka average, 1 decimal place tak round,\n- `different_marks`: kitni alag-alag mark values aayin.\n\nAgar koi appear nahi hua, to `highest`, `lowest` aur `average` NULL hain, aur `different_marks` 0 hai.",
+      "hints": [
+        "Chhe ki chhe values poori table ke baare me hain, to chhe aggregate expressions wala ek SELECT kaafi hai.",
+        "`COUNT(*)` rows ginta hai. `COUNT(marks)` wo rows ginta hai jahan `marks` me value hai. Kaunsa kis column ke liye hai?",
+        "`MAX`, `MIN`, `ROUND(AVG(marks), 1)` use karo aur aakhri column ke liye `COUNT(DISTINCT marks)`."
+      ],
+      "approaches": [
+        {
+          "name": "Aggregates side by side",
+          "summary": "Bina grouping ke ek hi SELECT me har column ke liye ek aggregate expression rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

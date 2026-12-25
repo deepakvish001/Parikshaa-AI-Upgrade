@@ -1,0 +1,172 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-offer-brackets",
+  "version": 1,
+  "title": "Canteen: what goes on the 4 pm offer?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "where-and-or-brackets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The college canteen runs a 4 pm offer. An item is on the offer only when **all** of these are true:\n\n1. it is a snack **or** a drink,\n2. its price is 30 rupees or less,\n3. it is in stock today.\n\n**Table** `menu`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | |\n| `category` | TEXT, not null | `'snack'`, `'drink'`, `'meal'`, `'sweet'`, ... |\n| `price` | INTEGER, not null | Rupees, 0 or more |\n| `in_stock` | INTEGER, not null | 1 = yes, 0 = no |\n\n**Task:** return `item` and `price` of every item on the offer, in any order. A free item (price 0) counts. Two rows of the menu with the same item and price give two rows.",
+  "schema_sql": "CREATE TABLE menu (\n  item_id INTEGER PRIMARY KEY,\n  item TEXT NOT NULL,\n  category TEXT NOT NULL,\n  price INTEGER NOT NULL,\n  in_stock INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Samosa', 'snack', 15, 1), (2, 'Lassi', 'drink', 25, 1), (3, 'Cold coffee', 'drink', 45, 1), (4, 'Thali', 'meal', 80, 1), (5, 'Upma', 'meal', 25, 1);",
+      "expected": "Samosa\t15\nLassi\t25\n",
+      "explanation": "Samosa and Lassi pass all three rules. Cold coffee costs too much. Thali and Upma are meals."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "costly-and-finished-snacks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Paneer roll', 'snack', 55, 1), (2, 'Kachori', 'snack', 20, 0), (3, 'Vada', 'snack', 18, 1), (4, 'Nimbu pani', 'drink', 15, 0), (5, 'Shake', 'drink', 60, 0);"
+    },
+    {
+      "id": "around-thirty",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Poha', 'snack', 30, 1), (2, 'Chai', 'drink', 29, 1), (3, 'Juice', 'drink', 31, 1), (4, 'Water', 'drink', 0, 1);"
+    },
+    {
+      "id": "other-categories",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Jalebi', 'sweet', 20, 1), (2, 'Ladoo', 'sweet', 10, 1), (3, 'Spoon', 'other', 0, 1), (4, 'Buttermilk', 'drink', 20, 1);"
+    },
+    {
+      "id": "same-item-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Chai', 'drink', 10, 1), (2, 'Chai', 'drink', 10, 1), (3, 'Samosa', 'snack', 15, 1), (4, 'Samosa', 'snack', 15, 0);"
+    },
+    {
+      "id": "nothing-on-offer",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Biryani', 'meal', 90, 1), (2, 'Burger', 'snack', 45, 1), (3, 'Soda', 'drink', 20, 0);"
+    },
+    {
+      "id": "many-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 250"
+      }
+    },
+    {
+      "id": "many-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 700"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-in.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-brackets.sql"
+      },
+      "why": "AND binds before OR, so every snack is listed, even a costly or finished one."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-meal.sql"
+      },
+      "why": "Sweets and any other category come in too."
+    },
+    {
+      "src": {
+        "$file": "wrong-under-thirty.sql"
+      },
+      "why": "An item at exactly 30 is on the offer."
+    }
+  ],
+  "starter": "-- item and price of everything on the 4 pm offer.\nSELECT item, price\nFROM menu;",
+  "hints": [
+    "Write the three rules as three conditions. Which of them are joined by \"and\", and where is the \"or\"?",
+    "SQL reads `AND` before `OR`. What does `a OR b AND c` mean then?",
+    "Put the two categories inside brackets (or use `IN`), then add the price and stock conditions with `AND`."
+  ],
+  "approaches": [
+    {
+      "name": "Brackets around OR",
+      "summary": "Group the category choice in brackets, then AND it with the price and stock rules."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen: 4 baje ke offer me kya jayega?",
+      "stem": "College canteen me 4 baje ka offer chalta hai. Item offer me tabhi aata hai jab ye **saari** baatein sach hon:\n\n1. wo snack **ya** drink ho,\n2. uska daam 30 rupaye ya usse kam ho,\n3. wo aaj stock me ho.\n\n**Table** `menu`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `item` | TEXT, not null | |\n| `category` | TEXT, not null | `'snack'`, `'drink'`, `'meal'`, `'sweet'`, ... |\n| `price` | INTEGER, not null | Rupaye, 0 ya zyada |\n| `in_stock` | INTEGER, not null | 1 = haan, 0 = nahi |\n\n**Kaam:** offer wale har item ka `item` aur `price` lautao, kisi bhi order me. Free item (price 0) bhi ginta hai. Menu ki do rows me same item aur price ho to do rows aayengi.",
+      "hints": [
+        "Teeno rules ko teen conditions ki tarah likho. Kaun si \"aur\" se judti hain, aur \"ya\" kahan hai?",
+        "SQL `AND` ko `OR` se pehle padhta hai. Tab `a OR b AND c` ka matlab kya hua?",
+        "Dono categories ko brackets me rakho (ya `IN` use karo), phir price aur stock ki conditions `AND` se jodo."
+      ],
+      "approaches": [
+        {
+          "name": "Brackets around OR",
+          "summary": "Category ke chunav ko brackets me rakho, phir price aur stock rules ke saath AND karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

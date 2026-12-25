@@ -1,0 +1,180 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-distinct-authors",
+  "version": 1,
+  "title": "Village library: who are our authors?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "select",
+      "distinct"
+    ],
+    "patterns": [
+      "distinct"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The village library is painting a board with the names of the authors it keeps.\n\n**Table**\n\n`books`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `book_id` | INTEGER, primary key | One per copy on the shelf |\n| `title` | TEXT, not null |  |\n| `author` | TEXT, not null | Written the same way every time |\n| `shelf` | TEXT, not null | Shelf code |\n\n**Task:** return each `author` in `books` **exactly once**, in one column `author`. An author may have many books, many copies and more than one shelf. Any order.",
+  "schema_sql": "CREATE TABLE books (\n  book_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author TEXT NOT NULL,\n  shelf TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Godaan', 'Premchand', 'H1'), (2, 'Nirmala', 'Premchand', 'H1'), (3, 'Malgudi Days', 'R. K. Narayan', 'E1'), (4, 'Gitanjali', 'Tagore', 'P1');",
+      "explanation": "Premchand has two books but appears once. The other two authors appear once each."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "two-shelves",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Godaan', 'Premchand', 'H1'), (2, 'Gaban', 'Premchand', 'H2'), (3, 'Kafan', 'Premchand', 'H3'), (4, 'Gitanjali', 'Tagore', 'P1');"
+    },
+    {
+      "id": "shared-shelf",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Godaan', 'Premchand', 'A1'), (2, 'Gitanjali', 'Tagore', 'A1'), (3, 'The Guide', 'R. K. Narayan', 'A1'), (4, 'Raag Darbari', 'Shrilal Shukla', 'A1');"
+    },
+    {
+      "id": "many-copies",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Godaan', 'Premchand', 'H1'), (2, 'Godaan', 'Premchand', 'H1'), (3, 'Godaan', 'Premchand', 'H1'), (4, 'Godaan', 'Premchand', 'H1');"
+    },
+    {
+      "id": "one-book",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO books VALUES (5, 'Madhushala', 'Harivansh Rai Bachchan', 'P2');"
+    },
+    {
+      "id": "same-title",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Poems', 'Mahadevi Verma', 'P1'), (2, 'Poems', 'Nirala', 'P1'), (3, 'Poems', 'Sumitranandan Pant', 'P2'), (4, 'Stories', 'Nirala', 'H1');"
+    },
+    {
+      "id": "big-library",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "4 300 25"
+      }
+    },
+    {
+      "id": "huge-library",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 1500 80"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-group-by.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-per-shelf.sql"
+      },
+      "why": "An author whose books are on two shelves is listed twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-per-shelf.sql"
+      },
+      "why": "One row per shelf, so authors sharing a shelf are lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-limit.sql"
+      },
+      "why": "A LIMIT left in the query cuts the board at 5 authors."
+    }
+  ],
+  "starter": "-- One column: author. Each name once.\nSELECT author, title\nFROM books;",
+  "hints": [
+    "The board needs names, not books. Which single column matters?",
+    "Selecting `author` alone gives one row for every copy. SQL has a word, right after `SELECT`, that removes repeated rows.",
+    "Write `SELECT DISTINCT author FROM books`."
+  ],
+  "approaches": [
+    {
+      "name": "DISTINCT",
+      "summary": "Select only the author column and let DISTINCT drop the repeated names."
+    },
+    {
+      "name": "Group by author",
+      "summary": "Make one group for every author and show each group's name once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Gaon ki library: hamare authors kaun hain?",
+      "stem": "Gaon ki library ek board paint kar rahi hai jis par uske authors ke naam honge.\n\n**Table**\n\n`books`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `book_id` | INTEGER, primary key | Shelf par har copy ka alag |\n| `title` | TEXT, not null |  |\n| `author` | TEXT, not null | Har baar ek hi tarah likha |\n| `shelf` | TEXT, not null | Shelf ka code |\n\n**Task:** `books` ka har `author` **theek ek baar** do, ek hi column `author` me. Ek author ki kai books, kai copies aur ek se zyada shelf ho sakti hain. Order koi bhi chalega.",
+      "hints": [
+        "Board par naam chahiye, books nahi. Kaunsa ek column kaam ka hai?",
+        "Sirf `author` select karoge to har copy ki ek row aayegi. SQL me ek word hai, `SELECT` ke theek baad, jo dohraayi hui rows hata deta hai.",
+        "`SELECT DISTINCT author FROM books` likho."
+      ],
+      "approaches": [
+        {
+          "name": "DISTINCT",
+          "summary": "Sirf author column select karo aur DISTINCT se dohraaye naam hata do."
+        },
+        {
+          "name": "Group by author",
+          "summary": "Har author ka ek group banao aur har group ka naam ek baar dikhao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

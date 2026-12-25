@@ -1,0 +1,178 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-fastest-first",
+  "version": 1,
+  "title": "Sports day: fastest runner first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "order-by"
+    ],
+    "patterns": [
+      "sort-ascending"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Sports day: the 100 m races are over.\n\n`runs`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `lane` | INTEGER, not null | Lane number |\n| `runner` | TEXT, not null | Name |\n| `time_cs` | INTEGER, not null, unique | Time in hundredths of a second |\n\n**Task:** show `runner` and `time_cs` for every run, fastest first (smallest time on top). No two runs have the same time.",
+  "schema_sql": "CREATE TABLE runs (\n  lane INTEGER NOT NULL,\n  runner TEXT NOT NULL,\n  time_cs INTEGER NOT NULL UNIQUE\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO runs VALUES (3, 'Chetan', 1420), (1, 'Anu', 1285), (2, 'Bhavna', 1310);",
+      "expected": "Anu\t1285\nBhavna\t1310\nChetan\t1420\n",
+      "explanation": "Anu has the smallest time, so she is first. Chetan took the longest, so he is last."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "names-reversed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO runs VALUES (1, 'Zoya', 1201), (2, 'Mohan', 1250), (3, 'Amit', 1299);"
+    },
+    {
+      "id": "lanes-mixed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO runs VALUES (1, 'Divya', 1500), (2, 'Eshan', 1100), (3, 'Farah', 1350), (4, 'Gopal', 1105), (5, 'Hina', 1499);"
+    },
+    {
+      "id": "digit-lengths",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO runs VALUES (1, 'Irfan', 10020), (2, 'Jaya', 985), (3, 'Kunal', 2100), (4, 'Lila', 1001);"
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO runs VALUES (1, 'Ravi', 1400), (2, 'Ravi', 1210), (1, 'Sita', 1305), (2, 'Ravi', 1502);"
+    },
+    {
+      "id": "same-lane-name",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO runs VALUES (2, 'Ravi', 1307), (2, 'Ravi', 1306), (2, 'Anu', 1309), (2, 'Anu', 1301), (2, 'Ravi', 1302);"
+    },
+    {
+      "id": "one-run",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO runs VALUES (4, 'Tanu', 1333);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 60"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 250"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-negated.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-by-name.sql"
+      },
+      "why": "Sorting by name gives alphabetical order, not the race order."
+    },
+    {
+      "src": {
+        "$file": "wrong-by-lane.sql"
+      },
+      "why": "The lane number says where a runner stood, not how fast the run was."
+    },
+    {
+      "src": {
+        "$file": "wrong-top-three.sql"
+      },
+      "why": "LIMIT 3 keeps only the first three runs, but the task asks for every run."
+    }
+  ],
+  "starter": "-- Show runner and time_cs, fastest first.\nSELECT runner, time_cs\nFROM runs;",
+  "hints": [
+    "The rows need to be in a particular order. Which clause sorts rows?",
+    "The fastest run has the smallest number in `time_cs`.",
+    "Add `ORDER BY time_cs` after `FROM runs`. Ascending is the default."
+  ],
+  "approaches": [
+    {
+      "name": "ORDER BY the time",
+      "summary": "Sort by `time_cs` in ascending order, which is the default."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: sabse tez runner pehle",
+      "stem": "Sports day: 100 m ki races khatam ho gayi hain.\n\n`runs`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `lane` | INTEGER, not null | Lane number |\n| `runner` | TEXT, not null | Naam |\n| `time_cs` | INTEGER, not null, unique | Time, second ke sauvein hisson mein |\n\n**Task:** har run ka `runner` aur `time_cs` dikhao, sabse tez pehle (sabse chhota time upar). Kinhi do runs ka time same nahi hai.",
+      "hints": [
+        "Rows ek khaas order mein chahiye. Kaunsa clause rows sort karta hai?",
+        "Sabse tez run ka `time_cs` sabse chhota number hota hai.",
+        "`FROM runs` ke baad `ORDER BY time_cs` lagao. Ascending default hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "ORDER BY the time",
+          "summary": "`time_cs` se ascending order mein sort karo, jo default hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

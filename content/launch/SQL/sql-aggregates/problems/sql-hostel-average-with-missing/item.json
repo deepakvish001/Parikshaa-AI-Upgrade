@@ -1,0 +1,186 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-average-with-missing",
+  "version": 1,
+  "title": "Hostel electricity: the average, when some meters were not read",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "aggregates",
+      "null-handling"
+    ],
+    "patterns": [
+      "avg-ignores-null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The hostel office reads the electricity meter of each room once a month. If the watchman found a room locked, `units` is NULL. An empty room that used nothing has `units` = 0, and that is a real reading.\n\n**Table** `readings` (one row per room for this month)\n\n| Column | Type |\n|---|---|\n| `reading_id` | INTEGER, primary key |\n| `room_no` | INTEGER, not null |\n| `units` | INTEGER, may be NULL |\n\n**Task:** return one row with three columns:\n\n- `rooms`: how many rows are in the table,\n- `not_read`: how many of them have no reading,\n- `avg_units`: the average `units` of the rooms that **were** read, rounded to 2 decimal places. A reading of 0 counts. If no room was read, it is NULL.\n\nAn empty table still gives one row.",
+  "schema_sql": "CREATE TABLE readings (\n  reading_id INTEGER PRIMARY KEY,\n  room_no INTEGER NOT NULL,\n  units INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES (1, 101, 40), (2, 102, 60), (3, 103, 35), (4, 104, 45);",
+      "explanation": "Four rooms, all read. The units add up to 180, so the average is 180 / 4 = 45.0. A room with NULL units would be counted in rooms and not_read, but would stay out of the average."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "some-locked",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO readings VALUES (1, 201, 90), (2, 202, NULL), (3, 203, 30), (4, 204, NULL);"
+    },
+    {
+      "id": "all-locked",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO readings VALUES (1, 301, NULL), (2, 302, NULL), (3, 303, NULL);"
+    },
+    {
+      "id": "same-units",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO readings VALUES (1, 11, 25), (2, 12, 25), (3, 13, 26), (4, 14, 25);"
+    },
+    {
+      "id": "repeated-with-gaps",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO readings VALUES (1, 21, 50), (2, 22, 50), (3, 23, NULL), (4, 24, 50), (5, 25, 51), (6, 26, 51);"
+    },
+    {
+      "id": "single-room",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO readings VALUES (1, 401, 0);"
+    },
+    {
+      "id": "empty-rooms",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO readings VALUES (1, 31, 0), (2, 32, 0), (3, 33, 100), (4, 34, NULL), (5, 35, 1);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 600"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 900"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-sum-count.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-null-as-zero.sql"
+      },
+      "why": "Turns a room that was not read into a room that used 0 units, which pulls the average down."
+    },
+    {
+      "src": {
+        "$file": "wrong-integer-division.sql"
+      },
+      "why": "SUM and COUNT are both integers, so / throws away the decimals before ROUND sees them."
+    },
+    {
+      "src": {
+        "$file": "wrong-skip-zero.sql"
+      },
+      "why": "WHERE removes the zero readings and also the unread rooms, so all three numbers can go wrong."
+    }
+  ],
+  "starter": "-- One row: rooms, not_read, avg_units.\nSELECT 0 AS rooms, 0 AS not_read, 0 AS avg_units;",
+  "hints": [
+    "You need one row for the whole table. Which functions turn many rows into one value?",
+    "What is the difference between `COUNT(*)` and `COUNT(units)` when some `units` are NULL?",
+    "`AVG(units)` already skips NULL and keeps 0. Do not replace NULL with 0, and wrap the average in `ROUND(..., 2)`."
+  ],
+  "approaches": [
+    {
+      "name": "AVG",
+      "summary": "`AVG(units)` averages only the values that exist; `COUNT(*) - COUNT(units)` counts the missing ones."
+    },
+    {
+      "name": "SUM over COUNT",
+      "summary": "Divide `SUM(units)` by `COUNT(units)`, multiplying by 1.0 first so the decimals survive."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ki bijli: average, jab kuch meter padhe hi nahi gaye",
+      "stem": "Hostel office har mahine har room ka bijli meter padhta hai. Agar watchman ko room band mila, to `units` NULL hota hai. Jis khali room ne kuch use nahi kiya uska `units` = 0 hota hai, aur wo ek sachchi reading hai.\n\n**Table** `readings` (is mahine ke liye har room ki ek row)\n\n| Column | Type |\n|---|---|\n| `reading_id` | INTEGER, primary key |\n| `room_no` | INTEGER, not null |\n| `units` | INTEGER, may be NULL |\n\n**Task:** ek row return karo jisme teen columns hon:\n\n- `rooms`: table me kitni rows hain,\n- `not_read`: unme se kitno ki reading nahi hai,\n- `avg_units`: jin rooms ki reading **hui** unke `units` ka average, 2 decimal places tak round. 0 wali reading ginti me aati hai. Kisi room ki reading na hui ho to ye NULL hai.\n\nTable khali ho tab bhi ek row aati hai.",
+      "hints": [
+        "Poori table ke liye ek row chahiye. Kaunse functions bahut saari rows se ek value banate hain?",
+        "Jab kuch `units` NULL hon, to `COUNT(*)` aur `COUNT(units)` me kya farak hai?",
+        "`AVG(units)` pehle hi NULL ko chhod deta hai aur 0 ko rakhta hai. NULL ko 0 mat banao, aur average ko `ROUND(..., 2)` me lapeto."
+      ],
+      "approaches": [
+        {
+          "name": "AVG",
+          "summary": "`AVG(units)` sirf maujood values ka average leta hai; `COUNT(*) - COUNT(units)` gayab values ginta hai."
+        },
+        {
+          "name": "SUM over COUNT",
+          "summary": "`SUM(units)` ko `COUNT(units)` se divide karo, pehle 1.0 se multiply karke taaki decimals bachen."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

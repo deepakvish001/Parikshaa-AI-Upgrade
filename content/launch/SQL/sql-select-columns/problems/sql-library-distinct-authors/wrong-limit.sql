@@ -1,0 +1,3 @@
+SELECT DISTINCT author
+FROM books
+LIMIT 5;

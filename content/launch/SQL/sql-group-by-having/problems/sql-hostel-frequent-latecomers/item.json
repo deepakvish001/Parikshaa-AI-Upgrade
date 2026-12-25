@@ -1,0 +1,172 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-frequent-latecomers",
+  "version": 1,
+  "title": "Hostel gate: who keeps coming late?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "having-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The hostel gate closes at 10 pm. The warden wants to talk to students who are late again and again.\n\n**Table**\n\n`gate_entries` (at most one row per student per date)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | Identifies the student |\n| `student_name` | TEXT, not null | Two students can share a name |\n| `entry_date` | TEXT, not null | ISO date |\n| `entry_time` | TEXT, not null | 24-hour `'HH:MM'`, from `'17:00'` to `'23:59'` |\n\n**Task:** an entry is **late** if `entry_time` is after `'22:00'` (22:00 itself is on time). Return `roll_no`, `student_name` and `late_entries` for students with **3 or more** late entries. Sort by `late_entries` descending, then `roll_no` ascending. If nobody qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE gate_entries (\n  entry_id INTEGER PRIMARY KEY,\n  roll_no INTEGER NOT NULL,\n  student_name TEXT NOT NULL,\n  entry_date TEXT NOT NULL,\n  entry_time TEXT NOT NULL,\n  UNIQUE (roll_no, entry_date)\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gate_entries VALUES (1,14,'Nisha','2026-08-01','22:15'), (2,14,'Nisha','2026-08-02','22:40'), (3,14,'Nisha','2026-08-03','21:30'), (4,14,'Nisha','2026-08-04','23:05'), (5,14,'Nisha','2026-08-05','22:05'), (6,9,'Tanvi','2026-08-01','22:30'), (7,9,'Tanvi','2026-08-02','20:10'), (8,9,'Tanvi','2026-08-03','22:45'), (9,21,'Farah','2026-08-01','19:00'), (10,21,'Farah','2026-08-02','21:59');",
+      "expected": "14\tNisha\t4\n",
+      "explanation": "Nisha (roll 14) came after 10 pm four times, so she is listed. Tanvi was late only twice and Farah never."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "exactly-three",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gate_entries VALUES (1,5,'Latha','2026-08-01','22:01'), (2,5,'Latha','2026-08-02','23:00'), (3,5,'Latha','2026-08-03','22:10'), (4,6,'Manya','2026-08-01','22:01'), (5,6,'Manya','2026-08-02','23:00'), (6,6,'Manya','2026-08-03','18:00');"
+    },
+    {
+      "id": "on-the-dot",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gate_entries VALUES (1,31,'Oviya','2026-08-01','22:00'), (2,31,'Oviya','2026-08-02','22:00'), (3,31,'Oviya','2026-08-03','22:00'), (4,31,'Oviya','2026-08-04','22:00'), (5,32,'Pooja','2026-08-01','22:00'), (6,32,'Pooja','2026-08-02','22:01'), (7,32,'Pooja','2026-08-03','22:02'), (8,32,'Pooja','2026-08-04','22:00'), (9,33,'Ritu','2026-08-01','22:00'), (10,33,'Ritu','2026-08-02','22:01'), (11,33,'Ritu','2026-08-03','22:02'), (12,33,'Ritu','2026-08-04','23:59');"
+    },
+    {
+      "id": "tied-counts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO gate_entries VALUES (1,48,'Sneha','2026-08-01','23:00'), (2,48,'Sneha','2026-08-02','23:00'), (3,48,'Sneha','2026-08-03','23:00'), (4,12,'Uma','2026-08-01','23:10'), (5,12,'Uma','2026-08-02','23:10'), (6,12,'Uma','2026-08-03','23:10'), (7,30,'Vani','2026-08-01','22:30'), (8,30,'Vani','2026-08-02','22:30'), (9,30,'Vani','2026-08-03','22:30'), (10,30,'Vani','2026-08-04','22:30'), (11,7,'Wafa','2026-08-01','22:20'), (12,7,'Wafa','2026-08-02','22:20'), (13,7,'Wafa','2026-08-03','22:20');"
+    },
+    {
+      "id": "namesakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO gate_entries VALUES (1,101,'Priya','2026-08-01','22:30'), (2,101,'Priya','2026-08-02','22:30'), (3,102,'Priya','2026-08-01','22:45'), (4,102,'Priya','2026-08-02','22:45'), (5,103,'Anu','2026-08-01','23:15'), (6,103,'Anu','2026-08-02','23:15'), (7,103,'Anu','2026-08-03','23:15'), (8,104,'Anu','2026-08-01','23:15'), (9,104,'Anu','2026-08-02','23:15'), (10,104,'Anu','2026-08-03','23:15');"
+    },
+    {
+      "id": "nobody-late",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO gate_entries VALUES (1,2,'Gita','2026-08-01','20:00'), (2,2,'Gita','2026-08-02','21:00'), (3,2,'Gita','2026-08-03','21:59'), (4,3,'Hina','2026-08-01','22:30'), (5,3,'Hina','2026-08-02','22:30');"
+    },
+    {
+      "id": "big-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 80"
+      }
+    },
+    {
+      "id": "big-month-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "57 200"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-sum-condition.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-group-by-name.sql"
+      },
+      "why": "Two students with the same name are added together."
+    },
+    {
+      "src": {
+        "$file": "wrong-more-than-three.sql"
+      },
+      "why": "'3 or more' needs >= 3; > 3 loses students with exactly three."
+    },
+    {
+      "src": {
+        "$file": "wrong-ten-counts.sql"
+      },
+      "why": "An entry at exactly 22:00 is on time."
+    }
+  ],
+  "starter": "-- roll_no, student_name, late_entries\n-- Only students with 3 or more late entries.\nSELECT roll_no, student_name, 0 AS late_entries\nFROM gate_entries;",
+  "hints": [
+    "First keep only the late rows. Which clause works on single rows?",
+    "A test on a count, like `COUNT(*) >= 3`, cannot go in `WHERE`. Which clause filters groups?",
+    "`WHERE entry_time > '22:00'`, `GROUP BY roll_no, student_name`, `HAVING COUNT(*) >= 3`."
+  ],
+  "approaches": [
+    {
+      "name": "WHERE then HAVING",
+      "summary": "Keep late rows, group by student, keep groups with at least three rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 215
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel gate: baar baar late kaun aata hai?",
+      "stem": "Hostel ka gate raat 10 baje band hota hai. Warden un students se baat karna chahti hai jo baar baar late aate hain.\n\n**Table**\n\n`gate_entries` (at most one row per student per date)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | Student ki pehchaan |\n| `student_name` | TEXT, not null | Do students ka naam same ho sakta hai |\n| `entry_date` | TEXT, not null | ISO date |\n| `entry_time` | TEXT, not null | 24-hour `'HH:MM'`, `'17:00'` se `'23:59'` tak |\n\n**Task:** entry **late** hai agar `entry_time`, `'22:00'` ke baad ho (theek 22:00 time par hai). Jin students ki **3 ya zyada** late entries hain unka `roll_no`, `student_name` aur `late_entries` do. `late_entries` descending, phir `roll_no` ascending se sort karo. Koi na ho to koi row nahi.",
+      "hints": [
+        "Pehle sirf late rows rakho. Kaunsa clause ek ek row par kaam karta hai?",
+        "Count par test, jaise `COUNT(*) >= 3`, `WHERE` me nahi ja sakta. Groups ko kaunsa clause filter karta hai?",
+        "`WHERE entry_time > '22:00'`, `GROUP BY roll_no, student_name`, `HAVING COUNT(*) >= 3`."
+      ],
+      "approaches": [
+        {
+          "name": "WHERE then HAVING",
+          "summary": "Late rows rakho, student par group karo, kam se kam teen rows wale groups rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
