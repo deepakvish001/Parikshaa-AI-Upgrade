@@ -43,3 +43,9 @@ the hidden data is not what catches them. Ties and boundaries were chosen by the
 
 **S4 to S8, the harder tests**: each new test names the mistake it is for, but not every one has a wrong solution of its own that shows the
 test catches it.
+
+**Language tracks (C, C++, Java, Python)**: the judge compares output, so a learner can pass some problems without the feature they are about
+(a plain loop for a stream, a hand-made map for `Counter`, overloads for a template). The writers name these: C++ `cricket-runs-pack`,
+`bus-board-row-printer`, `post-office-parcel-labels`; C pointers-and-arrays 6 and 7; Java `try-with-resources` in exceptions 7 and 8, queues 1 and 2.
+The ratings are guesses, and the Hinglish had no second reader. `java-threads` programs lean on waits: watch their times on the server.
+**S11 contests 90, 91, 84**: a C++ program one power too slow may still pass.
