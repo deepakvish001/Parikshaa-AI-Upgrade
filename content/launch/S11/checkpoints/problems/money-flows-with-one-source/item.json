@@ -1,0 +1,802 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "money-flows-with-one-source",
+  "version": 1,
+  "title": "One start, one end, no circles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bitmask",
+      "counting"
+    ],
+    "patterns": [
+      "inclusion-exclusion-on-sinks",
+      "subset-dp",
+      "acyclic-orientations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a forensic accountant guessing the direction of payments, with our own numbers and tests; counting acyclic orientations by inclusion and exclusion over sinks is a classic idea, here with one fixed source and one fixed sink.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `m`, `s` and `t`. Each of the next `m` lines has two integers `u` and `v`: one pair of accounts.",
+  "output_format": "Print one integer: the number of ways.",
+  "constraints": "- `2 ≤ n ≤ 15`\n- `0 ≤ m ≤ n(n-1)/2`\n- `1 ≤ s, t ≤ n` and `s ≠ t`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, and no pair is listed twice (in either order)",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 15
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 105
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no choice of directions satisfies the three facts."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-other-sinks-allowed.cpp"
+      },
+      "expect": "WA",
+      "why": "Forces t to be a sink but never removes the cases where some other account also sends nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-isolated-sinks.py"
+      },
+      "expect": "WA",
+      "why": "Peels off any independent set, even an account with no partner left, which would then receive nothing too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the counts in 32-bit integers, and a dense graph has billions of ways."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-direction.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all 2^m choices of directions, which is far too many when there are dozens of pairs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 6 1 4\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n",
+          "expected": "2\n",
+          "explanation": "Every pair with account 1 must leave it, and every pair with account 4 must enter it. The pair 2 and 3 can point either way, so there are 2 ways."
+        },
+        {
+          "input": "4 4 1 4\n1 2\n2 4\n4 3\n3 1\n",
+          "expected": "1\n",
+          "explanation": "The four pairs form a ring. Both halves must run from 1 to 4, so only one choice works."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 1 2\n",
+          "note": "two accounts with no pair"
+        },
+        {
+          "input": "2 1 2 1\n1 2\n",
+          "note": "two accounts, one pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 1 3\n1 3\n",
+          "note": "a middle account that leads nowhere would be a second sink"
+        },
+        {
+          "input": "3 2 1 3\n3 2\n2 1\n",
+          "note": "three accounts in a line from s to t"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 1 4\n2 3\n3 4\n",
+          "note": "s has no partner"
+        },
+        {
+          "input": "4 3 1 3\n1 2\n2 3\n2 4\n",
+          "note": "a dead branch can never work"
+        },
+        {
+          "input": "5 3 1 5\n1 2\n2 5\n3 4\n",
+          "note": "two separate parts"
+        },
+        {
+          "input": "4 5 2 3\n2 1\n2 4\n1 4\n1 3\n4 3\n",
+          "note": "s and t are not neighbours in a square with a diagonal"
+        },
+        {
+          "input": "5 4 1 2\n3 1\n3 2\n3 4\n3 5\n",
+          "note": "a star has a second sink"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 15 1 6\n1 2\n1 3\n1 4\n1 5\n1 6\n2 3\n2 4\n2 5\n2 6\n3 4\n3 5\n3 6\n4 5\n4 6\n5 6\n",
+          "note": "all pairs joined: the most ways for 6 accounts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "random"
+        ],
+        [
+          2,
+          5,
+          7,
+          "connected"
+        ],
+        [
+          3,
+          5,
+          8,
+          "connected"
+        ],
+        [
+          4,
+          6,
+          9,
+          "connected"
+        ],
+        [
+          5,
+          6,
+          11,
+          "connected"
+        ],
+        [
+          6,
+          6,
+          12,
+          "random"
+        ],
+        [
+          7,
+          5,
+          10,
+          "complete"
+        ],
+        [
+          8,
+          5,
+          10,
+          "nost"
+        ],
+        [
+          9,
+          6,
+          9,
+          "bipartite"
+        ],
+        [
+          10,
+          5,
+          6,
+          "middle"
+        ],
+        [
+          11,
+          6,
+          8,
+          "middle"
+        ],
+        [
+          12,
+          6,
+          6,
+          "cycle"
+        ],
+        [
+          13,
+          5,
+          5,
+          "path"
+        ],
+        [
+          14,
+          6,
+          6,
+          "clique_plus"
+        ],
+        [
+          15,
+          6,
+          9,
+          "ladder"
+        ],
+        [
+          16,
+          6,
+          7,
+          "isolated"
+        ],
+        [
+          17,
+          7,
+          10,
+          "connected"
+        ],
+        [
+          18,
+          7,
+          9,
+          "connected"
+        ],
+        [
+          19,
+          7,
+          12,
+          "ladder"
+        ],
+        [
+          20,
+          4,
+          6,
+          "complete"
+        ],
+        [
+          21,
+          7,
+          11,
+          "bipartite"
+        ],
+        [
+          22,
+          7,
+          10,
+          "middle"
+        ],
+        [
+          23,
+          6,
+          10,
+          "nearcomplete"
+        ],
+        [
+          24,
+          6,
+          10,
+          "connected"
+        ],
+        [
+          25,
+          5,
+          7,
+          "connected"
+        ],
+        [
+          26,
+          6,
+          8,
+          "connected"
+        ],
+        [
+          27,
+          3,
+          3,
+          "complete"
+        ],
+        [
+          28,
+          4,
+          4,
+          "cycle"
+        ],
+        [
+          29,
+          7,
+          12,
+          "connected"
+        ],
+        [
+          30,
+          6,
+          13,
+          "connected"
+        ],
+        [
+          31,
+          6,
+          14,
+          "nost"
+        ],
+        [
+          32,
+          7,
+          8,
+          "connected"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          15,
+          30,
+          "connected"
+        ],
+        [
+          42,
+          15,
+          50,
+          "connected"
+        ],
+        [
+          43,
+          14,
+          40,
+          "connected"
+        ],
+        [
+          44,
+          15,
+          70,
+          "random"
+        ],
+        [
+          45,
+          15,
+          22,
+          "connected"
+        ],
+        [
+          46,
+          15,
+          35,
+          "ladder"
+        ],
+        [
+          47,
+          15,
+          90,
+          "random"
+        ],
+        [
+          48,
+          12,
+          30,
+          "connected"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          15,
+          105,
+          "complete"
+        ],
+        [
+          52,
+          15,
+          105,
+          "nearcomplete"
+        ],
+        [
+          53,
+          15,
+          105,
+          "nost"
+        ],
+        [
+          54,
+          15,
+          14,
+          "path"
+        ],
+        [
+          55,
+          15,
+          15,
+          "cycle"
+        ],
+        [
+          56,
+          15,
+          27,
+          "ladder"
+        ],
+        [
+          57,
+          15,
+          56,
+          "bipartite"
+        ],
+        [
+          58,
+          15,
+          26,
+          "middle"
+        ],
+        [
+          59,
+          15,
+          80,
+          "clique_plus"
+        ],
+        [
+          60,
+          15,
+          20,
+          "isolated"
+        ],
+        [
+          61,
+          15,
+          16,
+          "connected"
+        ],
+        [
+          62,
+          15,
+          0,
+          "random"
+        ],
+        [
+          63,
+          14,
+          91,
+          "complete"
+        ],
+        [
+          64,
+          15,
+          56,
+          "ladder"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget account `t` first. In a set of accounts with no circle, some accounts send nothing. Peel them off and you get a smaller set.",
+    "Count for every set of accounts that contains `s` the circle-free directions where only `s` receives nothing, by inclusion and exclusion over the set of accounts that send nothing.",
+    "For `t`, use inclusion and exclusion once more: force `t` and any set of other accounts to send nothing, and alternate the sign with the size of that extra set."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^m · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try both directions for every pair. Check that only s receives nothing, only t sends nothing, and that no circle exists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(3^n)",
+      "space": "O(2^n)",
+      "summary": "For every set with s, count circle-free directions with s as the only source by removing independent sets of sinks with alternating signs. Then fix the sinks t plus extra ones and alternate again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "money-flows-with-one-source-run",
+      "kind": "dry-run",
+      "alt": "Four accounts, every pair joined, from 1 to 4. The sets that contain account 1 are filled from small to large. The answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "group",
+          "total",
+          "ways",
+          "start"
+        ],
+        "steps": {
+          "group": {
+            "caption": "Set {group} (as bits): removing its possible sinks with alternating signs gives {total}.",
+            "focus": {
+              "layer": "ways",
+              "at": "group"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only the pair 2 and 3 is free to point either way."
+        },
+        "view": [
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "ways[set] = directions of that set with only s as a source",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "group",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n ≤ 15. Count circle-free directions of a graph with one given source and one given sink.",
+    "back": "Inclusion-exclusion over independent sets of sinks for every subset with s (3^n). Then force t plus extra sinks and alternate the sign with the number of extra ones."
+  },
+  "related": [
+    "theatre-show-jobs-no-chain-skips",
+    "wedding-cards-two-cousins",
+    "binding-volumes-never-thinner",
+    "exam-days-hall-rent-longest"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek shuruaat, ek ant, koi chakkar nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `m`, `s` aur `t` hain. Agli `m` lines me do integers `u` aur `v` hain: accounts ki ek jodi.",
+      "output_format": "Ek integer print karo: tareekon ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 15`\n- `0 ≤ m ≤ n(n-1)/2`\n- `1 ≤ s, t ≤ n` aur `s ≠ t`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, aur koi jodi do baar nahi (kisi bhi order me)",
+      "statement_rules": {
+        "output_when_empty": "Jab directions ka koi bhi chunaav teeno baatein poori na kare, to 0 print karo."
+      },
+      "hints": [
+        "Pehle account `t` ko bhool jao. Bina chakkar wale accounts ke set me kuch accounts kuch nahi bhejte. Unhe hatao to chhota set milta hai.",
+        "`s` wale har set ke liye wo directions gino jisme koi chakkar nahi aur sirf `s` ko kuch nahi milta, kuch na bhejne wale accounts ke set par inclusion-exclusion se.",
+        "`t` ke liye inclusion-exclusion ek baar aur: `t` aur kuch aur accounts ko zabardasti kuch na bhejne wala banao, aur us extra set ke size se sign badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jodi ki dono directions try karo. Check karo ki sirf s ko kuch na mile, sirf t kuch na bheje, aur koi chakkar na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "s wale har set ke liye, independent sinks ke sets ko badalte sign se hatakar, sirf s source wali bina chakkar directions gino. Phir sinks t aur extra fix karke dobara sign badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Account 1 wali har jodi usse bahar jaani chahiye, aur account 4 wali har jodi uske andar. Jodi 2 aur 3 kisi bhi taraf ho sakti hai, to 2 tareeke hain."
+            },
+            {
+              "explanation": "Chaaron jodiyan ek ring banati hain. Dono hisse 1 se 4 ki taraf chalne chahiye, to ek hi chunaav chalta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "money-flows-with-one-source-run",
+          "alt": "Chaar accounts, har jodi judi, 1 se 4 tak. Account 1 wale sets chhote se bade bharte hain. Jawab 2 hai.",
+          "data": {
+            "steps": {
+              "group": {
+                "caption": "Set {group} (bits me): iske possible sinks badalte sign se hatane par {total} milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf 2 aur 3 wali jodi kisi bhi taraf ja sakti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n ≤ 15. Graph ki bina chakkar directions gino jisme ek diya source aur ek diya sink ho.",
+        "back": "s wale har subset ke liye sinks ke independent sets par inclusion-exclusion (3^n). Phir t aur extra sinks zabardasti fix karo aur extra ki ginti se sign badlo."
+      }
+    }
+  }
+}

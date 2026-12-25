@@ -1,0 +1,649 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pins-on-a-round-lock",
+  "version": 1,
+  "title": "The round lock that jams",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "strings",
+      "greedy"
+    ],
+    "patterns": [
+      "circular-runs",
+      "disjoint-window-lower-bound",
+      "parity-case"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a safe-cracker and a round lock of pins, with our own numbers and tests; breaking long runs by flips is a classic idea, here on a ring with its special cases.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has the string `pins` of length `n`, made of `U` and `D`.",
+  "output_format": "Print one integer: the fewest taps, or `-1`.",
+  "constraints": "- `2 ≤ k ≤ n ≤ 2·10^5`\n- `pins` has only the characters `U` and `D`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 200000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 200000,
+      "note": "at most n"
+    },
+    {
+      "name": "pins",
+      "type": "string",
+      "min": 2,
+      "max": 200000,
+      "note": "characters U and D"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the lock does not jam now, print 0.",
+    "no_answer": "Print -1 when no set of taps stops the jam."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-straight-row.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the circle as a straight row, so a block that runs over the end is counted as two short ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-for-two-as-well.py"
+      },
+      "expect": "WA",
+      "why": "Uses L // k for k = 2 too, where one tap inside a block can make a new pair and taps must be chosen together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-floor-when-all-equal.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses n / k instead of its ceiling on a circle of equal pins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-set.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every set of pins to turn, which is exponential."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9 3\nUUDDDUDUU\n",
+          "expected": "2\n",
+          "explanation": "Going round, the last two U pins join the first two: a block of 4. There is also a block of 3 D pins. Each needs 1 tap."
+        },
+        {
+          "input": "6 2\nUDDDUD\n",
+          "expected": "1\n",
+          "explanation": "With k = 2 the pins must alternate. UDUDUD differs from the lock only at pin 3, while DUDUDU differs at 5 pins. So 1 tap is enough."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nUU\n",
+          "note": "two equal pins"
+        },
+        {
+          "input": "2 2\nUD\n",
+          "note": "two different pins"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\nDDDDD\n",
+          "note": "k equals n, all equal"
+        },
+        {
+          "input": "5 5\nDDUDD\n",
+          "note": "k equals n, one different"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2\nUDUDUDU\n",
+          "note": "odd circle with k = 2"
+        },
+        {
+          "input": "7 3\nUUUUUUU\n",
+          "note": "equal pins where the ceiling matters"
+        },
+        {
+          "input": "8 3\nUUDUDDUU\n",
+          "note": "one block running over the end"
+        },
+        {
+          "input": "8 3\nUUDDUUDD\n",
+          "note": "nothing jams"
+        },
+        {
+          "input": "8 2\nUUUUUUUU\n",
+          "note": "alternating the other way round"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 2\nUUUUUDDDDD\n",
+          "note": "the most taps: half of the circle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          "random"
+        ],
+        [
+          2,
+          9,
+          2,
+          "random"
+        ],
+        [
+          3,
+          10,
+          2,
+          "alternate"
+        ],
+        [
+          4,
+          8,
+          3,
+          "equal"
+        ],
+        [
+          5,
+          10,
+          3,
+          "equal"
+        ],
+        [
+          6,
+          11,
+          4,
+          "one"
+        ],
+        [
+          7,
+          9,
+          3,
+          "one"
+        ],
+        [
+          8,
+          12,
+          3,
+          "blocks"
+        ],
+        [
+          9,
+          12,
+          4,
+          "blocks"
+        ],
+        [
+          10,
+          12,
+          3,
+          "exact"
+        ],
+        [
+          11,
+          13,
+          4,
+          "exact"
+        ],
+        [
+          12,
+          14,
+          3,
+          "long"
+        ],
+        [
+          13,
+          13,
+          5,
+          "long"
+        ],
+        [
+          14,
+          12,
+          2,
+          "blocks"
+        ],
+        [
+          15,
+          7,
+          7,
+          "one"
+        ],
+        [
+          16,
+          14,
+          3,
+          "random"
+        ],
+        [
+          17,
+          10,
+          5,
+          "equal"
+        ],
+        [
+          18,
+          11,
+          3,
+          "long"
+        ],
+        [
+          19,
+          14,
+          4,
+          "random"
+        ],
+        [
+          20,
+          9,
+          2,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          200000,
+          3,
+          "random"
+        ],
+        [
+          102,
+          200000,
+          7,
+          "blocks"
+        ],
+        [
+          103,
+          199999,
+          2,
+          "random"
+        ],
+        [
+          104,
+          200000,
+          2,
+          "blocks"
+        ],
+        [
+          105,
+          200000,
+          5,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          200000,
+          3,
+          "equal"
+        ],
+        [
+          202,
+          200000,
+          2,
+          "equal"
+        ],
+        [
+          203,
+          200000,
+          1000,
+          "one"
+        ],
+        [
+          204,
+          199998,
+          3,
+          "exact"
+        ],
+        [
+          205,
+          200000,
+          100000,
+          "long"
+        ],
+        [
+          206,
+          199999,
+          199999,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut the circle into blocks of equal neighbouring pins. How many taps does one long block need on its own?",
+    "A block of length L holds L // k separate groups of k pins, and each group needs a tap. Check which k lets you tap inside a block without making a new jam.",
+    "Treat k = 2 apart (only the two alternating circles work), and treat apart the circle where all pins are equal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n·k)",
+      "space": "O(n)",
+      "summary": "Try 0 taps, then every single tap, then every pair, and so on, and check the whole circle each time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "For k = 2 compare with both alternating circles. For larger k add L // k over the circular blocks of length L, or take the ceiling of n / k when all pins are equal."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pins-on-a-round-lock-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk starts where a block starts and goes once round the circle. The block of 4 U pins, which runs over the end, needs 1 tap, and the block of 3 D pins needs 1 tap.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "length",
+          "taps",
+          "i",
+          "k"
+        ],
+        "steps": {
+          "block": {
+            "caption": "A block of {length} equal pins ends here, so it needs {length // k} tap(s).",
+            "focus": {
+              "layer": "list(pins)",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum of the taps of all blocks."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the pins clockwise",
+            "value": "list(pins)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "length",
+              "taps"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest flips so that a circle has no k equal neighbours. Which cases are apart?",
+    "back": "k = 2: only the two alternating circles (none for odd n). All equal: ceil(n / k). Otherwise the sum of L // k over circular blocks. O(n)."
+  },
+  "related": [
+    "diverse-gcd-grid",
+    "retiring-room-nearest-wanted-number-queue",
+    "odd-sum-blocks-split",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gol taala jo atak jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me length `n` ki string `pins` hai, jo `U` aur `D` se bani hai.",
+      "output_format": "Ek integer print karo: kam se kam taps, ya `-1`.",
+      "constraints": "- `2 ≤ k ≤ n ≤ 2·10^5`\n- `pins` has only the characters `U` and `D`",
+      "statement_rules": {
+        "output_when_empty": "Agar taala abhi nahi atakta, to 0 print karo.",
+        "no_answer": "Jab kisi bhi taps se atakna band na ho, to -1 print karo."
+      },
+      "hints": [
+        "Circle ko barabar padosi pins ke blocks me kaato. Ek lambe block ko akele kitne taps chahiye?",
+        "Length L ke block me k pins ke L // k alag group hote hain, aur har group ko ek tap chahiye. Dekho kis k par block ke andar tap karne se naya atakna nahi banta.",
+        "k = 2 ko alag socho (sirf do alternating circles chalte hain), aur wo circle bhi alag jisme saare pins same hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle 0 taps, phir har ek tap, phir har jodi, aur aage, aur har baar poora circle check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "k = 2 par dono alternating circles se milao. Bade k par circular blocks ki length L ke liye L // k jodo, aur sab pins same hon to n / k ka ceiling lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Circle me aakhri do U pins pehle do se jud jaate hain: 4 ka block. 3 D pins ka bhi ek block hai. Dono ko 1-1 tap chahiye."
+            },
+            {
+              "explanation": "k = 2 par pins alternate hone chahiye. UDUDUD taale se sirf pin 3 par alag hai, jabki DUDUDU 5 pins par. To 1 tap kaafi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pins-on-a-round-lock-run",
+          "alt": "Pehla sample. Chaal ek block ki shuruaat se shuru hokar circle ka ek chakkar lagati hai. 4 U pins wala block, jo end ke paar jaata hai, 1 tap leta hai, aur 3 D pins wala block bhi 1 tap.",
+          "data": {
+            "steps": {
+              "block": {
+                "caption": "Yahan {length} barabar pins ka block khatam hota hai, to ise {length // k} tap chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare blocks ke taps ka jod."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kam se kam flips taaki circle me k barabar padosi na hon. Kaunse cases alag hain?",
+        "back": "k = 2: sirf do alternating circles (odd n par koi nahi). Sab same: ceil(n / k). Warna circular blocks par L // k ka jod. O(n)."
+      }
+    }
+  }
+}
