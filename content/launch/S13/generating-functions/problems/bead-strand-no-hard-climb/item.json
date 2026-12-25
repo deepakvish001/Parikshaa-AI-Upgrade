@@ -1,0 +1,834 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bead-strand-no-hard-climb",
+  "version": 1,
+  "title": "Bead strands without a long climb",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "math",
+      "combinatorics",
+      "generating-functions",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "inclusion-exclusion",
+      "power-series-inverse",
+      "product-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a strand that breaks where hardness climbs, with our own numbers and tests; counting words without a long rising run by signed clusters is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard counting and number theory",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m`, `k`. The second line has `m` integers `c_1, c_2, ..., c_m`.",
+  "output_format": "Print one integer: the number of strands that do not break, modulo `998244353`.",
+  "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `2 ≤ k ≤ 10^5`\n- `1 ≤ c_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "number of shades of each level"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The input is never empty: n and m are at least 1.",
+    "no_answer": "There is always a strand that does not break, but the answer modulo 998244353 may be 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-climb-at-a-time.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses only the climbs of exactly k beads and forgets that two such climbs can overlap."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-signs-flip-each-block.cpp"
+      },
+      "expect": "WA",
+      "why": "Flips the sign again for every further k beads, as in plain inclusion-exclusion, but the sign depends only on the length modulo k."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-product-in-doubles.js"
+      },
+      "expect": "WA",
+      "why": "Multiplies two residues as doubles, which loses the low digits once the product passes 2^53."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-product-one-by-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "Multiplies the m factors in one by one, which is 5 billion steps when m and n are 100000."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 3\n2 1 1\n",
+          "expected": "62\n",
+          "explanation": "There are 4 sorts of beads, so 64 strands of 3 beads. Only strands with levels 1, 2, 3 in this order break, and there are 2 · 1 · 1 = 2 of them."
+        },
+        {
+          "input": "4 3 3\n1 1 2\n",
+          "expected": "240\n",
+          "explanation": "There are 4 · 4 · 4 · 4 = 256 strands. The climb 1, 2, 3 can stand at places 1 to 3 or at places 2 to 4, each time with 2 · 4 = 8 strands, and never at both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2\n1\n",
+          "note": "one bead of one sort"
+        },
+        {
+          "input": "1 3 2\n5 6 7\n",
+          "note": "one bead, many shades"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n1 1\n",
+          "note": "two beads, no climb allowed at all"
+        },
+        {
+          "input": "6 1 2\n3\n",
+          "note": "one level: nothing ever climbs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5 9\n1 2 1 2 1\n",
+          "note": "k is above n: no strand can break"
+        },
+        {
+          "input": "9 3 4\n2 2 2\n",
+          "note": "k is above m: no strand can break"
+        },
+        {
+          "input": "5 5 3\n1 1 1 1 1\n",
+          "note": "overlapping climbs: five levels, k = 3"
+        },
+        {
+          "input": "8 8 2\n1 1 1 1 1 1 1 1\n",
+          "note": "two full blocks: the third and later signs matter"
+        },
+        {
+          "input": "6 4 2\n998244353 1 998244353 2\n",
+          "note": "shade counts equal to the modulus vanish"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 3 3\n998244351 1 1\n",
+          "note": "the total number of shades is the modulus"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          2,
+          "one"
+        ],
+        [
+          2,
+          4,
+          4,
+          2,
+          "one"
+        ],
+        [
+          3,
+          5,
+          5,
+          2,
+          "one"
+        ],
+        [
+          4,
+          6,
+          6,
+          2,
+          "one"
+        ],
+        [
+          5,
+          7,
+          7,
+          3,
+          "one"
+        ],
+        [
+          6,
+          8,
+          8,
+          3,
+          "one"
+        ],
+        [
+          7,
+          9,
+          9,
+          4,
+          "one"
+        ],
+        [
+          8,
+          10,
+          6,
+          5,
+          "one"
+        ],
+        [
+          9,
+          5,
+          4,
+          3,
+          "few"
+        ],
+        [
+          10,
+          6,
+          5,
+          3,
+          "few"
+        ],
+        [
+          11,
+          7,
+          6,
+          3,
+          "few"
+        ],
+        [
+          12,
+          8,
+          7,
+          4,
+          "few"
+        ],
+        [
+          13,
+          9,
+          5,
+          2,
+          "few"
+        ],
+        [
+          14,
+          10,
+          8,
+          4,
+          "few"
+        ],
+        [
+          15,
+          12,
+          9,
+          2,
+          "few"
+        ],
+        [
+          16,
+          12,
+          12,
+          5,
+          "few"
+        ],
+        [
+          17,
+          14,
+          10,
+          3,
+          "few"
+        ],
+        [
+          18,
+          5,
+          5,
+          3,
+          "prime"
+        ],
+        [
+          19,
+          7,
+          6,
+          2,
+          "prime"
+        ],
+        [
+          20,
+          9,
+          7,
+          3,
+          "prime"
+        ],
+        [
+          21,
+          6,
+          6,
+          2,
+          "any"
+        ],
+        [
+          22,
+          8,
+          8,
+          3,
+          "any"
+        ],
+        [
+          23,
+          10,
+          10,
+          4,
+          "any"
+        ],
+        [
+          24,
+          12,
+          12,
+          6,
+          "any"
+        ],
+        [
+          25,
+          15,
+          15,
+          7,
+          "any"
+        ],
+        [
+          26,
+          20,
+          12,
+          5,
+          "any"
+        ],
+        [
+          27,
+          16,
+          16,
+          2,
+          "top"
+        ],
+        [
+          28,
+          18,
+          14,
+          3,
+          "top"
+        ],
+        [
+          29,
+          25,
+          10,
+          4,
+          "top"
+        ],
+        [
+          30,
+          13,
+          20,
+          6,
+          "peak"
+        ],
+        [
+          31,
+          30,
+          8,
+          2,
+          "peak"
+        ],
+        [
+          32,
+          40,
+          20,
+          9,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          1000,
+          2,
+          "any"
+        ],
+        [
+          42,
+          3000,
+          50000,
+          3,
+          "few"
+        ],
+        [
+          43,
+          65536,
+          1000,
+          5,
+          "any"
+        ],
+        [
+          44,
+          65535,
+          65537,
+          100,
+          "any"
+        ],
+        [
+          45,
+          80000,
+          33,
+          30,
+          "any"
+        ],
+        [
+          46,
+          90000,
+          90000,
+          317,
+          "top"
+        ],
+        [
+          47,
+          70000,
+          70000,
+          4,
+          "peak"
+        ],
+        [
+          48,
+          100000,
+          31,
+          2,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          100000,
+          2,
+          "top"
+        ],
+        [
+          52,
+          100000,
+          100000,
+          3,
+          "any"
+        ],
+        [
+          53,
+          100000,
+          100000,
+          40000,
+          "any"
+        ],
+        [
+          54,
+          99999,
+          100000,
+          49999,
+          "top"
+        ],
+        [
+          55,
+          100000,
+          99999,
+          2,
+          "one"
+        ],
+        [
+          56,
+          100000,
+          100000,
+          3,
+          "few"
+        ],
+        [
+          57,
+          100000,
+          1,
+          2,
+          "any"
+        ],
+        [
+          58,
+          1,
+          100000,
+          2,
+          "top"
+        ],
+        [
+          59,
+          131,
+          100000,
+          7,
+          "any"
+        ],
+        [
+          60,
+          100000,
+          100000,
+          100000,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many strands of length j climb all the way? Call it e_j. It is the coefficient of `x^j` in the product of `(1 + c_i x)`.",
+    "Let S(x) be the series of the strands that do not break. Put one climbing block of length j in front of such a strand. The joined strand can break only at the block or across the join. Use signs so that everything except the empty strand cancels.",
+    "The signs are + for block lengths 0, k, 2k, ... and - for 1, k + 1, 2k + 1, ...; all other lengths are not used. So S is 1 divided by this signed series."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m² · k)",
+      "space": "O(m · k)",
+      "summary": "Add beads one by one. Remember the level of the last bead and how long the climb that ends there is."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log² m + n log n)",
+      "space": "O(n + m)",
+      "summary": "Get the numbers e_j of climbing strands from the product of (1 + c_i x). Keep only lengths 0 and 1 modulo k, with signs + and -, and invert that series."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "bead-strand-no-hard-climb-run",
+      "kind": "dry-run",
+      "alt": "The first sample with shades 2, 1, 1. The climbing numbers are 1, 4, 5, 2 and the signed series is 1, -4, 0, 2. Its inverse is 1, 4, 16, 62, so the answer is 62.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "j",
+          "e",
+          "climb",
+          "signed",
+          "k",
+          "n"
+        ],
+        "steps": {
+          "sign": {
+            "caption": "{e} strands of {j} beads climb all the way. The remainder of {j} by {k} decides the sign: 0 is plus, 1 is minus, others are not used. The entry is {signed[j]}.",
+            "focus": {
+              "layer": "signed",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the coefficient of x^3 in 1 divided by the signed series."
+        },
+        "view": [
+          {
+            "id": "climb",
+            "layer": "array",
+            "label": "climb[j]: strands of j beads that climb all the way",
+            "value": "climb"
+          },
+          {
+            "id": "signed",
+            "layer": "array",
+            "label": "the signed series, where a residue near 998244353 is a negative number",
+            "value": "signed"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "e",
+              "k"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count words with no strictly rising run of k letters?",
+    "back": "Let e_j be the number of words of length j that rise all the way. The answer series is 1 divided by the sum of e_(ki)·x^(ki) - e_(ki+1)·x^(ki+1) over i = 0, 1, 2, ..."
+  },
+  "related": [
+    "painted-block-rings",
+    "crystal-tips-forbidden-holding",
+    "polymer-chain-even-odd-units"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi chadhai ke bina bead strands",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m`, `k` hain. Doosri line me `m` integers `c_1, c_2, ..., c_m` hain.",
+      "output_format": "Ek integer print karo: na tootne wale strands ki ginti, modulo `998244353`.",
+      "constraints": "- `1 ≤ n, m ≤ 10^5`\n- `2 ≤ k ≤ 10^5`\n- `1 ≤ c_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Input kabhi khaali nahi hota: n aur m kam se kam 1 hain.",
+        "no_answer": "Na tootne wala strand hamesha hota hai, par jawab modulo 998244353 me 0 ho sakta hai."
+      },
+      "hints": [
+        "Length j ke kitne strands shuru se ant tak chadhte hain? Ise e_j kaho. Ye `(1 + c_i x)` ke product me `x^j` ka coefficient hai.",
+        "S(x) ko na tootne wale strands ki series maano. Aise strand ke aage length j ka ek chadhta block rakho. Juda hua strand sirf block par ya jod par toot sakta hai. Signs aise lagao ki khaali strand ke siwa sab kat jaaye.",
+        "Block length 0, k, 2k, ... par sign + hai aur 1, k + 1, 2k + 1, ... par -; baaki lengths nahi lagti. To S hai 1 bhaag ye signed series."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Beads ek ek karke jodo. Aakhri bead ka level aur wahan khatam hone wali chadhai ki length yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "(1 + c_i x) ke product se chadhte strands ki ginti e_j nikaalo. Sirf wo lengths rakho jo k se bhaag par 0 ya 1 bachati hain, signs + aur - ke saath, aur us series ka inverse lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Beads 4 tarah ke hain, to 3 beads ke 64 strands hain. Sirf levels 1, 2, 3 is kram wale strands tootte hain, aur wo 2 · 1 · 1 = 2 hain."
+            },
+            {
+              "explanation": "4 · 4 · 4 · 4 = 256 strands hain. Chadhai 1, 2, 3 jagah 1 se 3 par ya jagah 2 se 4 par ho sakti hai, har baar 2 · 4 = 8 strands, aur dono par ek saath kabhi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bead-strand-no-hard-climb-run",
+          "alt": "Pehla sample, shades 2, 1, 1. Chadhte strands ki gintiyan 1, 4, 5, 2 hain aur signed series 1, -4, 0, 2 hai. Iska inverse 1, 4, 16, 62 hai, to jawab 62 hai.",
+          "data": {
+            "steps": {
+              "sign": {
+                "caption": "{j} beads ke {e} strands shuru se ant tak chadhte hain. {j} ka {k} se remainder sign tay karta hai: 0 par plus, 1 par minus, baaki nahi lagte. Entry {signed[j]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 1 bhaag signed series me x^3 ka coefficient."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise words kaise ginoge jinme k letters ka koi strictly badhta run na ho?",
+        "back": "e_j un length j ke words ki ginti hai jo shuru se ant tak badhte hain. Jawab ki series 1 bhaag, i = 0, 1, 2, ... par e_(ki)·x^(ki) - e_(ki+1)·x^(ki+1) ka sum hai."
+      }
+    }
+  }
+}

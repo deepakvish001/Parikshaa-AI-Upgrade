@@ -1,0 +1,884 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "electron-and-one-trap-atom",
+  "version": 1,
+  "title": "The electron and one trap atom",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "math",
+      "probability",
+      "matrices"
+    ],
+    "patterns": [
+      "band-elimination",
+      "diagonal-of-inverse",
+      "strong-markov",
+      "one-change-at-a-time"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an electron in a thin crystal where one atom is replaced by a trap, with our own numbers and tests; solving a band of expectation equations is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard counting and number theory",
+      "position": 212
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `b` and `s`. Line `i` of the next `n` lines has the `2b` weights of atom `i`, in the order `d = -b, ..., -1, 1, ..., b`.",
+  "output_format": "Print `n` integers in one line: the answers for the trap at atom `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ b ≤ 3`\n- `1 ≤ s ≤ n`\n- `0 ≤ w[i][d] ≤ 1000`, and `w[i][-1] ≥ 1`, `w[i][1] ≥ 1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The input is never empty. With n = 1 the only atom is the trap and the start, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-visits-instead-of-chance.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies by the expected number of visits to the trap atom; the trip is cut at the first visit, so the chance of a visit is needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-always-reaches-the-trap.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes E[s] - E[i], as if the electron always came to atom i, but it can leave the crystal before."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-part-of-the-inverse.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the inverse pivot as the diagonal of the inverse, which is right only for the last atom."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-symmetric-window.cpp"
+      },
+      "expect": "WA",
+      "why": "Copies the upper entries of the window to the lower side, but hops to the left and to the right have different weights."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-band-solve-for-each-trap.cpp"
+      },
+      "expect": "TLE",
+      "why": "Solves the band again for every trap, which is n · n · b² steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 1 2\n1 1\n1 1\n1 1\n",
+          "expected": "2 0 2\n",
+          "explanation": "With the trap at atom 1, let x be the answer from atom 2 and y from atom 3. Then x = 1 + y/2 and y = 1 + x/2, so x = 2. The trap at atom 3 is the mirror image. A trap under the electron gives 0."
+        },
+        {
+          "input": "3 2 1\n1 1 1 1\n1 1 1 1\n1 1 1 1\n",
+          "expected": "0 332748119 332748119\n",
+          "explanation": "From atom 1 half of the hops leave the crystal. With the trap at atom 3: x = 1 + y/4 from atom 1 and y = 1 + x/4 from atom 2, so x = 4/3. The trap at atom 2 gives the same."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n3 4\n",
+          "note": "one atom"
+        },
+        {
+          "input": "2 1 2\n1 2\n3 1\n",
+          "note": "two atoms"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 1\n5 1 2 3 0 1\n0 0 1 1 4 0\n",
+          "note": "b is larger than the crystal"
+        },
+        {
+          "input": "1 3 1\n1000 1000 1000 1000 1000 1000\n",
+          "note": "one atom with the widest hops"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 1\n1 1000\n1 1000\n1 1000\n1 1000\n",
+          "note": "strongly pushed to the right"
+        },
+        {
+          "input": "5 2 3\n9 1 1 9\n9 1 1 9\n9 1 1 9\n9 1 1 9\n9 1 1 9\n",
+          "note": "long hops jump over the trap"
+        },
+        {
+          "input": "4 2 2\n0 1 1 0\n0 2 1 0\n0 1 3 0\n0 1 1 0\n",
+          "note": "b is 2 but only steps of 1 happen"
+        },
+        {
+          "input": "4 3 4\n1 2 3 4 5 6\n6 5 4 3 2 1\n0 0 1 1 0 0\n2 0 1 1 0 2\n",
+          "note": "the start is the last atom"
+        },
+        {
+          "input": "5 3 5\n7 0 1 1 0 0\n0 7 1 1 0 0\n7 7 1 1 0 0\n1 0 1 1 0 0\n3 2 1 1 0 0\n",
+          "note": "long hops only to the left"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 3\n1 9\n1 9\n1 1\n9 1\n9 1\n",
+          "note": "a trap in the middle holds a long random trip"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "rand",
+          2,
+          1,
+          "first",
+          3
+        ],
+        [
+          2,
+          "rand",
+          3,
+          1,
+          "middle",
+          5
+        ],
+        [
+          3,
+          "rand",
+          4,
+          1,
+          "any",
+          9
+        ],
+        [
+          4,
+          "rand",
+          6,
+          1,
+          "any",
+          1000
+        ],
+        [
+          5,
+          "rand",
+          10,
+          1,
+          "middle",
+          1000
+        ],
+        [
+          6,
+          "rand",
+          3,
+          2,
+          "any",
+          3
+        ],
+        [
+          7,
+          "rand",
+          4,
+          2,
+          "any",
+          5
+        ],
+        [
+          8,
+          "rand",
+          5,
+          2,
+          "middle",
+          1000
+        ],
+        [
+          9,
+          "rand",
+          7,
+          2,
+          "first",
+          9
+        ],
+        [
+          10,
+          "rand",
+          9,
+          2,
+          "last",
+          1000
+        ],
+        [
+          11,
+          "rand",
+          12,
+          2,
+          "any",
+          1000
+        ],
+        [
+          12,
+          "rand",
+          4,
+          3,
+          "any",
+          2
+        ],
+        [
+          13,
+          "rand",
+          6,
+          3,
+          "middle",
+          9
+        ],
+        [
+          14,
+          "rand",
+          8,
+          3,
+          "any",
+          1000
+        ],
+        [
+          15,
+          "rand",
+          10,
+          3,
+          "last",
+          1000
+        ],
+        [
+          16,
+          "rand",
+          14,
+          3,
+          "any",
+          1000
+        ],
+        [
+          17,
+          "one",
+          5,
+          1,
+          "middle",
+          1
+        ],
+        [
+          18,
+          "one",
+          7,
+          2,
+          "any",
+          1
+        ],
+        [
+          19,
+          "one",
+          9,
+          3,
+          "first",
+          1
+        ],
+        [
+          20,
+          "right",
+          6,
+          1,
+          "first",
+          9
+        ],
+        [
+          21,
+          "right",
+          8,
+          2,
+          "middle",
+          100
+        ],
+        [
+          22,
+          "right",
+          10,
+          3,
+          "any",
+          1000
+        ],
+        [
+          23,
+          "left",
+          7,
+          1,
+          "last",
+          9
+        ],
+        [
+          24,
+          "left",
+          9,
+          3,
+          "any",
+          1000
+        ],
+        [
+          25,
+          "near",
+          6,
+          2,
+          "any",
+          9
+        ],
+        [
+          26,
+          "near",
+          9,
+          3,
+          "middle",
+          1000
+        ],
+        [
+          27,
+          "far",
+          8,
+          2,
+          "any",
+          50
+        ],
+        [
+          28,
+          "far",
+          11,
+          3,
+          "middle",
+          1000
+        ],
+        [
+          29,
+          "trap",
+          8,
+          1,
+          "first",
+          20
+        ],
+        [
+          30,
+          "trap",
+          12,
+          3,
+          "any",
+          1000
+        ],
+        [
+          31,
+          "oneway",
+          9,
+          2,
+          "middle",
+          9
+        ],
+        [
+          32,
+          "oneway",
+          13,
+          3,
+          "any",
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "rand",
+          20000,
+          3,
+          "any",
+          1000
+        ],
+        [
+          42,
+          "rand",
+          20000,
+          2,
+          "middle",
+          1000
+        ],
+        [
+          43,
+          "rand",
+          20000,
+          1,
+          "any",
+          1000
+        ],
+        [
+          44,
+          "one",
+          20000,
+          3,
+          "middle",
+          1
+        ],
+        [
+          45,
+          "near",
+          15000,
+          3,
+          "any",
+          1000
+        ],
+        [
+          46,
+          "oneway",
+          20000,
+          3,
+          "first",
+          1000
+        ],
+        [
+          47,
+          "left",
+          19999,
+          2,
+          "last",
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "rand",
+          20000,
+          3,
+          "middle",
+          1000
+        ],
+        [
+          52,
+          "rand",
+          20000,
+          3,
+          "first",
+          1000
+        ],
+        [
+          53,
+          "rand",
+          20000,
+          3,
+          "last",
+          1000
+        ],
+        [
+          54,
+          "far",
+          20000,
+          3,
+          "middle",
+          1000
+        ],
+        [
+          55,
+          "right",
+          20000,
+          3,
+          "first",
+          1000
+        ],
+        [
+          56,
+          "trap",
+          20000,
+          3,
+          "middle",
+          1000
+        ],
+        [
+          57,
+          "one",
+          20000,
+          1,
+          "middle",
+          1
+        ],
+        [
+          58,
+          "far",
+          20000,
+          2,
+          "any",
+          1000
+        ],
+        [
+          59,
+          "trap",
+          20000,
+          1,
+          "last",
+          1000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First solve the crystal without any trap: E[i] is the expected number of hops from atom i. How much of the trip from s is lost when atom i becomes a trap?",
+    "The lost part starts at the first visit to i. So the answer is E[s] - (chance to visit i from s) · E[i]. This chance is a quotient of two entries of the inverse matrix: G[s][i] / G[i][i].",
+    "One row of the inverse is one more solve. For the diagonal, eliminate once and walk back from the last atom: an entry near the diagonal needs only entries inside a small (b + 1) by (b + 1) window further down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n⁴)",
+      "space": "O(n²)",
+      "summary": "For every trap, write the equations of the changed crystal and solve all of them with Gauss elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · b²)",
+      "space": "O(n · b)",
+      "summary": "Eliminate the band once. From the factors get all E[i], row s of the inverse, and the diagonal of the inverse by a backward pass; then each trap costs one formula."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "electron-and-one-trap-atom-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Without a trap the expected hops are 3, 4, 3. From atom 2 the electron visits atom 1 with chance 2/3, so a trap there gives 4 - 2/3 · 3 = 2. Atom 3 is the same, and a trap at atom 2 gives 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "s",
+          "f",
+          "hops",
+          "pivot",
+          "line",
+          "near",
+          "chance"
+        ],
+        "steps": {
+          "down": {
+            "caption": "The equation of atom {i} is used up in the next equation. The right sides are now {join(hops)} (modulo the prime).",
+            "focus": {
+              "layer": "hops",
+              "at": "i"
+            }
+          },
+          "back": {
+            "caption": "Atom {i}: {hops[i]} hops on average without a trap, and the electron from atom {s} comes here with chance {chance[i]} (modulo the prime).",
+            "focus": {
+              "layer": "chance",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "hops",
+            "layer": "array",
+            "label": "right sides, then expected hops without a trap",
+            "value": "hops"
+          },
+          {
+            "id": "chance",
+            "layer": "array",
+            "label": "chance to visit the atom from the start",
+            "value": "chance"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A band system gives expected times. How do you get the answer for every single place turned into an exit?",
+    "back": "E_s - P(visit i from s) · E_i, and P = G[s][i] / G[i][i] for the inverse G. Eliminate once; one more solve gives row s of G; a backward pass with a (b + 1) × (b + 1) window gives the diagonal. O(n · b²)."
+  },
+  "related": [
+    "mercury-drop-on-cup-ring",
+    "crystal-frames-even-copper",
+    "lost-tube-in-the-air-pipes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Electron aur ek trap atom",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `b` aur `s` hain. Agli `n` lines me se line `i` me atom `i` ke `2b` weights hain, `d = -b, ..., -1, 1, ..., b` ke order me.",
+      "output_format": "Ek line me `n` integers print karo: trap atom `1, 2, ..., n` par hone ke jawab.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ b ≤ 3`\n- `1 ≤ s ≤ n`\n- `0 ≤ w[i][d] ≤ 1000`, aur `w[i][-1] ≥ 1`, `w[i][1] ≥ 1`",
+      "statement_rules": {
+        "output_when_empty": "Input kabhi khaali nahi hota. n = 1 ho to akela atom hi trap aur start hai, to 0 print karo."
+      },
+      "hints": [
+        "Pehle bina trap ka crystal solve karo: E[i] atom i se hops ki expected ginti hai. Atom i trap ban jaaye to s se safar ka kitna hissa kat jaata hai?",
+        "Kata hua hissa i par pehli visit se shuru hota hai. To jawab E[s] - (s se i par pahunchne ka chance) · E[i] hai. Ye chance inverse matrix ki do entries ka quotient hai: G[s][i] / G[i][i].",
+        "Inverse ki ek row matlab ek aur solve. Diagonal ke liye ek baar eliminate karo aur aakhri atom se wapas chalo: diagonal ke paas ki entry ko sirf aage ki ek chhoti (b + 1) guna (b + 1) window ki entries chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har trap ke liye badle hue crystal ki equations likho aur sabko Gauss elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Band ko ek baar eliminate karo. Factors se saare E[i], inverse ki row s, aur backward pass se inverse ka diagonal nikaalo; phir har trap ek formula hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Trap atom 1 par ho to atom 2 se jawab x aur atom 3 se y maano. Tab x = 1 + y/2 aur y = 1 + x/2, to x = 2. Atom 3 par trap iska ulta chitra hai. Electron ke neeche trap ho to 0."
+            },
+            {
+              "explanation": "Atom 1 se aadhe hops crystal ke bahar jaate hain. Trap atom 3 par ho: atom 1 se x = 1 + y/4 aur atom 2 se y = 1 + x/4, to x = 4/3. Atom 2 par trap bhi yahi deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "electron-and-one-trap-atom-run",
+          "alt": "Pehla sample. Bina trap ke expected hops 3, 4, 3 hain. Atom 2 se electron atom 1 par 2/3 chance se jaata hai, to wahan trap 4 - 2/3 · 3 = 2 deta hai. Atom 3 bhi waisa hi hai, aur atom 2 par trap 0 deta hai.",
+          "data": {
+            "steps": {
+              "down": {
+                "caption": "Atom {i} ki equation agli equation me lag gayi. Right sides ab {join(hops)} hain (prime ke modulo)."
+              },
+              "back": {
+                "caption": "Atom {i}: bina trap ke average {hops[i]} hops, aur atom {s} se electron yahan {chance[i]} chance se aata hai (prime ke modulo)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Band system expected times deta hai. Har ek jagah ko akele exit banane ka jawab kaise nikaaloge?",
+        "back": "E_s - P(s se i par visit) · E_i, aur inverse G ke liye P = G[s][i] / G[i][i]. Ek baar eliminate karo; ek aur solve G ki row s deta hai; (b + 1) × (b + 1) window wala backward pass diagonal deta hai. O(n · b²)."
+      }
+    }
+  }
+}

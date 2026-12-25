@@ -1,0 +1,848 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "powder-ratios-within-mass",
+  "version": 1,
+  "title": "Different ratios on a small scale",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2340,
+  "tags": {
+    "topics": [
+      "math",
+      "number-theory"
+    ],
+    "patterns": [
+      "mertens-prefix-sums",
+      "floor-sum",
+      "floor-blocks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a chemist mixing two powders on a scale with a mass limit, with our own numbers and tests; Möbius inversion, prefix sums of the Möbius function and the floor sum are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard counting and number theory",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with three integers `n`, `p` and `q`: the limit of the scale, and the weights of one copper scoop and one zinc scoop.",
+  "output_format": "Print one integer, the number of different ratios. It fits in 64 bits.",
+  "constraints": "- `1 ≤ n ≤ 10^9`\n- `1 ≤ p, q ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If one scoop of each powder is already too heavy (p + q > n), no mix is possible and the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-triangle.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies k · (k − 1) in 32 bits, which overflows once the scale holds many light scoops."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-divisor-dropped.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops before d = n / (p + q), so it loses the last shared divisor when p + q divides n exactly."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-tail-looks-small.cpp"
+      },
+      "expect": "WA",
+      "why": "Sums only the shared divisors inside the sieve, as if the rest were too small to matter."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walks-every-column.cpp"
+      },
+      "expect": "TLE",
+      "why": "Adds the floor for each number of copper scoops one by one, which is about n · ln n steps over all blocks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "13 1 2\n",
+          "expected": "28\n",
+          "explanation": "With 1 zinc scoop there are 11 numbers of copper scoops. With 2, 3, 4, 5 and 6 zinc scoops, the numbers with no common divisor are 5, 5, 3, 3 and 1. The sum is 28."
+        },
+        {
+          "input": "20 3 4\n",
+          "expected": "10\n",
+          "explanation": "With 1 zinc scoop, 1 to 5 copper scoops fit. With 2, only 1 and 3 give a new ratio. With 3, it is 1 and 2, and with 4 only 1. That is 5 + 2 + 2 + 1 = 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n",
+          "note": "the scale holds one gram"
+        },
+        {
+          "input": "2 1 1\n",
+          "note": "exactly one mix fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 4 5\n",
+          "note": "one gram short of the first mix"
+        },
+        {
+          "input": "9 4 5\n",
+          "note": "exactly the first mix"
+        },
+        {
+          "input": "1000000000 1000000000 1000000000\n",
+          "note": "the heaviest scoops"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "30 20 1\n",
+          "note": "only one copper scoop fits, many zinc scoops"
+        },
+        {
+          "input": "30 1 20\n",
+          "note": "only one zinc scoop fits, many copper scoops"
+        },
+        {
+          "input": "10 1 1\n",
+          "note": "equal weights"
+        },
+        {
+          "input": "18 4 5\n",
+          "note": "a shared divisor just fits"
+        },
+        {
+          "input": "17 4 5\n",
+          "note": "a shared divisor just does not fit"
+        },
+        {
+          "input": "1000000000 499999999 500000001\n",
+          "note": "two heavy scoops on a full scale"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "50 1000000000 1\n",
+          "note": "a very heavy copper scoop"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          3,
+          8,
+          2,
+          2
+        ],
+        [
+          2,
+          "random",
+          5,
+          12,
+          3,
+          3
+        ],
+        [
+          3,
+          "random",
+          8,
+          16,
+          4,
+          2
+        ],
+        [
+          4,
+          "random",
+          8,
+          16,
+          2,
+          4
+        ],
+        [
+          5,
+          "random",
+          10,
+          20,
+          5,
+          5
+        ],
+        [
+          6,
+          "random",
+          12,
+          25,
+          1,
+          1
+        ],
+        [
+          7,
+          "random",
+          12,
+          25,
+          1,
+          6
+        ],
+        [
+          8,
+          "random",
+          12,
+          25,
+          6,
+          1
+        ],
+        [
+          9,
+          "random",
+          20,
+          40,
+          3,
+          9
+        ],
+        [
+          10,
+          "random",
+          20,
+          40,
+          9,
+          3
+        ],
+        [
+          11,
+          "multiple",
+          2,
+          6
+        ],
+        [
+          12,
+          "multiple",
+          3,
+          5
+        ],
+        [
+          13,
+          "multiple",
+          5,
+          4
+        ],
+        [
+          14,
+          "multiple",
+          6,
+          3
+        ],
+        [
+          15,
+          "multiple",
+          7,
+          3
+        ],
+        [
+          16,
+          "multiple",
+          10,
+          2
+        ],
+        [
+          17,
+          "multiple",
+          1,
+          9
+        ],
+        [
+          18,
+          "random",
+          30,
+          60,
+          2,
+          2
+        ],
+        [
+          19,
+          "random",
+          30,
+          60,
+          12,
+          12
+        ],
+        [
+          20,
+          "random",
+          40,
+          80,
+          7,
+          1
+        ],
+        [
+          21,
+          "random",
+          40,
+          80,
+          1,
+          7
+        ],
+        [
+          22,
+          "random",
+          60,
+          100,
+          5,
+          5
+        ],
+        [
+          23,
+          "random",
+          60,
+          100,
+          30,
+          30
+        ],
+        [
+          24,
+          "random",
+          80,
+          120,
+          3,
+          4
+        ],
+        [
+          25,
+          "random",
+          100,
+          140,
+          1,
+          1
+        ],
+        [
+          26,
+          "random",
+          100,
+          140,
+          10,
+          2
+        ],
+        [
+          27,
+          "random",
+          120,
+          160,
+          2,
+          10
+        ],
+        [
+          28,
+          "multiple",
+          15,
+          3
+        ],
+        [
+          29,
+          "multiple",
+          30,
+          2
+        ],
+        [
+          30,
+          "random",
+          150,
+          200,
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          1000,
+          5000,
+          20,
+          20
+        ],
+        [
+          32,
+          "random",
+          100000,
+          1000000,
+          100,
+          100
+        ],
+        [
+          33,
+          "random",
+          1000000,
+          10000000,
+          5,
+          5
+        ],
+        [
+          34,
+          "random",
+          10000000,
+          100000000,
+          1000,
+          1000
+        ],
+        [
+          35,
+          "random",
+          100000000,
+          500000000,
+          10,
+          10
+        ],
+        [
+          36,
+          "random",
+          500000000,
+          900000000,
+          100000,
+          3
+        ],
+        [
+          37,
+          "random",
+          500000000,
+          900000000,
+          3,
+          100000
+        ],
+        [
+          38,
+          "random",
+          900000000,
+          999999999,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "largest",
+          1000000000,
+          1,
+          1
+        ],
+        [
+          42,
+          "columns",
+          1000000000,
+          1,
+          2
+        ],
+        [
+          43,
+          "columns",
+          999999937,
+          1,
+          3
+        ],
+        [
+          44,
+          "triangle",
+          100000,
+          1,
+          1
+        ],
+        [
+          45,
+          "triangle",
+          999999999,
+          2,
+          1
+        ],
+        [
+          46,
+          "multiple",
+          1000003,
+          400
+        ],
+        [
+          47,
+          "multiple",
+          30030,
+          15000
+        ],
+        [
+          48,
+          "tail",
+          1000000000,
+          2,
+          3
+        ],
+        [
+          49,
+          "tail",
+          999999999,
+          7,
+          5
+        ],
+        [
+          50,
+          "euclid",
+          1000000000,
+          1597,
+          2584
+        ],
+        [
+          51,
+          "heavy",
+          1000000000,
+          1,
+          999999000
+        ],
+        [
+          52,
+          "heavy",
+          1000000000,
+          31623,
+          31622
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The lightest mix of a ratio uses x and y with no common divisor above 1. So count the pairs with gcd 1 under the line.",
+    "If all pairs with common divisor d are taken out with the Möbius function, dividing by d gives p·x + q·y ≤ n / d. The left side is whole, so only ⌊n / d⌋ matters.",
+    "Two tools finish it: the prefix sums of the Möbius function at the ends of the blocks of ⌊n / d⌋, and a way to add ⌊(m − p·x) / q⌋ over all x in logarithmic time, like the Euclidean algorithm."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² / (p · q))",
+      "space": "O(n² / (p · q))",
+      "summary": "Try every possible mix, reduce its ratio by the common divisor, and count the different results in a set."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^(2/3) + √n · log n)",
+      "space": "O(n^(2/3))",
+      "summary": "Add M-block times F(⌊n / d⌋) over the blocks of d, where M-block is a difference of Möbius prefix sums and F(m) counts all pairs with p·x + q·y ≤ m by a floor sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "powder-ratios-within-mass-run",
+      "kind": "dry-run",
+      "alt": "The first sample, n = 13, p = 1 and q = 2. The divisors 1, 2, 3 and 4 leave 13, 6, 4 and 3 grams. All 36 pairs are counted for divisor 1, then 6 and 2 are taken away. The answer is 28.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "p",
+          "q",
+          "left",
+          "right",
+          "m",
+          "upto",
+          "before",
+          "total",
+          "small"
+        ],
+        "steps": {
+          "block": {
+            "caption": "The divisors {left} to {right} all leave {m} grams. Their Möbius sum is {upto - before}. The total is now {total}.",
+            "focus": {
+              "layer": "small",
+              "at": "left"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of different ratios."
+        },
+        "view": [
+          {
+            "id": "small",
+            "layer": "array",
+            "label": "small[i]: sum of the Möbius function up to i (index 0 is not used)",
+            "value": "small"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "left",
+              "right",
+              "m",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs with gcd 1 and p·x + q·y ≤ n for n up to 10^9. Which two tools do you need?",
+    "back": "Σ μ(d)·F(⌊n/d⌋): prefix sums of μ at the block ends (about n^(2/3)), and a floor sum in O(log n) for F."
+  },
+  "related": [
+    "clean-cut-crystal-logbook",
+    "two-colour-necklace-catalogue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote taraazu par alag ratios",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me teen integers `n`, `p` aur `q`: scale ki limit, aur ek copper scoop aur ek zinc scoop ka weight.",
+      "output_format": "Ek integer print karo, alag ratios ki ginti. Ye 64 bits me aa jaati hai.",
+      "constraints": "- `1 ≤ n ≤ 10^9`\n- `1 ≤ p, q ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar dono powders ka ek-ek scoop hi zyada bhaari hai (p + q > n), to koi mix possible nahi aur jawab 0 hai."
+      },
+      "hints": [
+        "Kisi ratio ke sabse halke mix me x aur y ka 1 se bada koi common divisor nahi hota. To line ke neeche gcd 1 wale pairs gino.",
+        "Common divisor d wale pairs ko Möbius function se nikaalo to d se divide karke p·x + q·y ≤ n / d milta hai. Left side whole number hai, to sirf ⌊n / d⌋ matter karta hai.",
+        "Do tools kaam poora karte hain: ⌊n / d⌋ ke blocks ke ant par Möbius function ke prefix sums, aur saare x par ⌊(m − p·x) / q⌋ ko Euclid ke algorithm ki tarah logarithmic time me jodna."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har possible mix try karo, uska ratio common divisor se chhota karo, aur set me alag results gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "d ke blocks par Möbius prefix sums ka difference guna F(⌊n / d⌋) jodo, jahan F(m) floor sum se p·x + q·y ≤ m wale saare pairs ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 zinc scoop par copper scoops ki 11 ginti ho sakti hain. 2, 3, 4, 5 aur 6 zinc scoops par bina common divisor wali ginti 5, 5, 3, 3 aur 1 hain. Sum 28 hai."
+            },
+            {
+              "explanation": "1 zinc scoop par 1 se 5 copper scoops aate hain. 2 par sirf 1 aur 3 naya ratio dete hain. 3 par 1 aur 2, aur 4 par sirf 1. Yani 5 + 2 + 2 + 1 = 10."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "powder-ratios-within-mass-run",
+          "alt": "Pehla sample, n = 13, p = 1 aur q = 2. Divisors 1, 2, 3 aur 4 par 13, 6, 4 aur 3 gram bachte hain. Divisor 1 par saare 36 pairs gine jaate hain, phir 6 aur 2 ghatte hain. Jawab 28 hai.",
+          "data": {
+            "steps": {
+              "block": {
+                "caption": "Divisors {left} se {right} tak sab {m} gram chhodte hain. Inka Möbius sum {upto - before} hai. Total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: alag ratios ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n = 10^9 tak gcd 1 aur p·x + q·y ≤ n wale pairs gino. Kaun se do tools chahiye?",
+        "back": "Σ μ(d)·F(⌊n/d⌋): block ke ant par μ ke prefix sums (karib n^(2/3)), aur F ke liye O(log n) ka floor sum."
+      }
+    }
+  }
+}

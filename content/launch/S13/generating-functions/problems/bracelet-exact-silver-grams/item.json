@@ -1,0 +1,853 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bracelet-exact-silver-grams",
+  "version": 1,
+  "title": "Bracelets with an exact silver weight",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2370,
+  "tags": {
+    "topics": [
+      "math",
+      "combinatorics",
+      "generating-functions"
+    ],
+    "patterns": [
+      "burnside-lemma",
+      "power-of-polynomial",
+      "coefficient-recurrence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of silver beads on a bracelet, with our own numbers and tests; counting colourings of a ring up to turning and flipping is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard counting and number theory",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m`, `w`. The second line has `m + 1` integers `c_0, c_1, ..., c_m`.",
+  "output_format": "Print one integer: the number of bracelets modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 9 · 10^8`\n- `1 ≤ m ≤ 6`\n- `0 ≤ w ≤ 2 · 10^5`\n- `1 ≤ c_0 ≤ 9 · 10^8`\n- `0 ≤ c_i ≤ 9 · 10^8` for `i ≥ 1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 900000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 900000000,
+      "note": "kinds of beads with i grams; c_0 is at least 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The input is never empty: n is at least 1.",
+    "no_answer": "If no bracelet holds exactly w grams, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-turns-without-flips.cpp"
+      },
+      "expect": "WA",
+      "why": "Averages over the turns only, so a bracelet and its mirror image are counted as two when they differ."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-turn-per-divisor.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts one turn for every divisor d, but there are phi(d) turns that make groups of d equal beads."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-factor-in-32-bits.java"
+      },
+      "expect": "WA",
+      "why": "Computes i · (e + 1) in 32 bits, which overflows when the ring has hundreds of millions of beads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-turn-to-full-weight.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the series in x and runs the recurrence up to w grams for every divisor, instead of up to w / d."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1 2\n1 1\n",
+          "expected": "2\n",
+          "explanation": "Two of the four beads hold 1 gram each. They are next to each other or opposite each other, and nothing else is possible."
+        },
+        {
+          "input": "5 2 2\n1 1 1\n",
+          "expected": "3\n",
+          "explanation": "Either one bead holds both grams, or two beads hold 1 gram each. The two are neighbours or have one bead between them. That makes 1 + 2 = 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n3 5\n",
+          "note": "one bead, no silver"
+        },
+        {
+          "input": "1 2 2\n3 5 7\n",
+          "note": "one bead with silver"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n1 2 3\n",
+          "note": "two beads: the order does not matter"
+        },
+        {
+          "input": "3 2 7\n2 2 2\n",
+          "note": "more grams than the ring can hold"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3 6\n1 1 1 1\n",
+          "note": "a mirror image that turning cannot reach"
+        },
+        {
+          "input": "12 1 0\n2 0\n",
+          "note": "no silver at all: every divisor of n counts"
+        },
+        {
+          "input": "9 1 3\n1 1\n",
+          "note": "turns by a third: two of them"
+        },
+        {
+          "input": "6 2 5\n2 1 1\n",
+          "note": "odd weight on an even ring: a flip needs two single beads"
+        },
+        {
+          "input": "8 6 12\n1 0 0 0 0 0 1\n",
+          "note": "the only heavy beads are full"
+        },
+        {
+          "input": "3 2 3\n1 1 1\n",
+          "note": "three beads and three kinds"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 9\n5 1 1\n",
+          "note": "silver beads exist, but no ring can hold so much"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          1,
+          1,
+          "one"
+        ],
+        [
+          2,
+          3,
+          2,
+          3,
+          "one"
+        ],
+        [
+          3,
+          4,
+          1,
+          2,
+          "one"
+        ],
+        [
+          4,
+          4,
+          2,
+          4,
+          "one"
+        ],
+        [
+          5,
+          5,
+          1,
+          3,
+          "one"
+        ],
+        [
+          6,
+          5,
+          2,
+          5,
+          "one"
+        ],
+        [
+          7,
+          6,
+          1,
+          3,
+          "one"
+        ],
+        [
+          8,
+          6,
+          2,
+          6,
+          "one"
+        ],
+        [
+          9,
+          7,
+          1,
+          4,
+          "one"
+        ],
+        [
+          10,
+          7,
+          2,
+          6,
+          "one"
+        ],
+        [
+          11,
+          8,
+          1,
+          4,
+          "one"
+        ],
+        [
+          12,
+          8,
+          2,
+          8,
+          "one"
+        ],
+        [
+          13,
+          9,
+          1,
+          3,
+          "one"
+        ],
+        [
+          14,
+          9,
+          1,
+          6,
+          "one"
+        ],
+        [
+          15,
+          10,
+          1,
+          5,
+          "one"
+        ],
+        [
+          16,
+          12,
+          1,
+          6,
+          "one"
+        ],
+        [
+          17,
+          12,
+          1,
+          4,
+          "one"
+        ],
+        [
+          18,
+          4,
+          3,
+          6,
+          "one"
+        ],
+        [
+          19,
+          6,
+          3,
+          9,
+          "one"
+        ],
+        [
+          20,
+          4,
+          6,
+          12,
+          "one"
+        ],
+        [
+          21,
+          6,
+          4,
+          8,
+          "ends"
+        ],
+        [
+          22,
+          9,
+          3,
+          9,
+          "ends"
+        ],
+        [
+          23,
+          12,
+          2,
+          12,
+          "ends"
+        ],
+        [
+          24,
+          4,
+          4,
+          6,
+          "few"
+        ],
+        [
+          25,
+          5,
+          4,
+          7,
+          "few"
+        ],
+        [
+          26,
+          6,
+          3,
+          6,
+          "few"
+        ],
+        [
+          27,
+          6,
+          3,
+          5,
+          "few"
+        ],
+        [
+          28,
+          7,
+          2,
+          7,
+          "few"
+        ],
+        [
+          29,
+          8,
+          2,
+          6,
+          "few"
+        ],
+        [
+          30,
+          3,
+          6,
+          9,
+          "few"
+        ],
+        [
+          31,
+          2,
+          6,
+          7,
+          "few"
+        ],
+        [
+          32,
+          2,
+          5,
+          10,
+          "few"
+        ],
+        [
+          33,
+          1,
+          6,
+          4,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          4,
+          1000,
+          "any"
+        ],
+        [
+          42,
+          65536,
+          6,
+          65536,
+          "any"
+        ],
+        [
+          43,
+          99999,
+          5,
+          70000,
+          "any"
+        ],
+        [
+          44,
+          123456789,
+          6,
+          123456,
+          "any"
+        ],
+        [
+          45,
+          720720,
+          3,
+          180180,
+          "top"
+        ],
+        [
+          46,
+          30030,
+          6,
+          90090,
+          "any"
+        ],
+        [
+          47,
+          899999999,
+          6,
+          199999,
+          "any"
+        ],
+        [
+          48,
+          17,
+          6,
+          102,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          897957060,
+          6,
+          196560,
+          "top"
+        ],
+        [
+          52,
+          898128000,
+          6,
+          166320,
+          "any"
+        ],
+        [
+          53,
+          900000000,
+          6,
+          200000,
+          "top"
+        ],
+        [
+          54,
+          899999964,
+          6,
+          199998,
+          "any"
+        ],
+        [
+          55,
+          899809344,
+          6,
+          131072,
+          "top"
+        ],
+        [
+          56,
+          735134400,
+          6,
+          0,
+          "any"
+        ],
+        [
+          57,
+          864864000,
+          2,
+          196560,
+          "one"
+        ],
+        [
+          58,
+          810810000,
+          6,
+          180180,
+          "any"
+        ],
+        [
+          59,
+          900000000,
+          6,
+          200000,
+          "ends"
+        ],
+        [
+          60,
+          899999998,
+          6,
+          1,
+          "top"
+        ],
+        [
+          62,
+          900000000,
+          1,
+          1,
+          "none"
+        ],
+        [
+          61,
+          698377680,
+          1,
+          166320,
+          "top"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A ring of n places has n turns and n flips. The answer is the average, over these 2n moves, of the number of rows that the move does not change.",
+    "A turn that splits the ring into n/d groups of d equal beads keeps the rows counted by `P(x^d)^(n/d)`, where P is the series of one bead. Only d that divides both n and w can give anything. A flip pairs up beads and leaves 0, 1 or 2 single beads.",
+    "The power is huge, but `F = P^e` gives `P · F' = e · P' · F`. Compare coefficients: each new coefficient of F needs only the last m ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(S^n · n²), S is the number of all kinds",
+      "space": "O(n)",
+      "summary": "Try every row of n beads with the right weight and count it only if no turn or flip of it is smaller."
+    },
+    {
+      "name": "optimal",
+      "time": "O(√n + m · σ(w)), σ(w) is the sum of the divisors of w",
+      "space": "O(w)",
+      "summary": "Average over all turns and flips. Each one needs a coefficient of a power of a short polynomial, and a recurrence with m terms finds it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "bracelet-exact-silver-grams-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The whole ring needs the power 4 and gives 6 rows. The half turn needs the power 2 and gives 2. The four flips need the powers 2 and 1 and give 8. The sum 16 over 8 moves is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "g",
+          "f",
+          "e",
+          "n",
+          "w",
+          "top"
+        ],
+        "steps": {
+          "term": {
+            "caption": "The power is {e}. Coefficient {g} comes from the one before it: f[{g}] = {f[g]}.",
+            "focus": {
+              "layer": "f",
+              "at": "g"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 16 rows are kept in total by the 8 moves, and 16 / 8 = 2."
+        },
+        "view": [
+          {
+            "id": "f",
+            "layer": "array",
+            "label": "f[g]: the coefficient of y^g in the power of the bead series",
+            "value": "f"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "n",
+              "w",
+              "e",
+              "g"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you get one coefficient of a short polynomial raised to a huge power e?",
+    "back": "F = P^e gives P · F' = e · P' · F. Then g · c_0 · f_g = sum over i ≥ 1 of (i(e + 1) - g) · c_i · f_(g-i). Each coefficient costs O(m)."
+  },
+  "related": [
+    "painted-block-rings",
+    "strands-and-even-rings",
+    "polymer-chain-even-odd-units"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Theek utni chaandi wale bracelets",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m`, `w` hain. Doosri line me `m + 1` integers `c_0, c_1, ..., c_m` hain.",
+      "output_format": "Ek integer print karo: bracelets ki ginti modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 9 · 10^8`\n- `1 ≤ m ≤ 6`\n- `0 ≤ w ≤ 2 · 10^5`\n- `1 ≤ c_0 ≤ 9 · 10^8`\n- `0 ≤ c_i ≤ 9 · 10^8`, jab `i ≥ 1`",
+      "statement_rules": {
+        "output_when_empty": "Input kabhi khaali nahi hota: n kam se kam 1 hai.",
+        "no_answer": "Agar kisi bracelet me theek w gram nahi ho sakte, to 0 print karo."
+      },
+      "hints": [
+        "n jagah wali ring ke n ghumaav aur n palat hain. Jawab in 2n moves par average hai: har move kitni rows ko nahi badalta.",
+        "Jo ghumaav ring ko d barabar beads wale n/d groups me baant deta hai, wo `P(x^d)^(n/d)` se gini rows ko nahi badalta, jahan P ek bead ki series hai. Sirf wo d kaam ka hai jo n aur w dono ko divide kare. Palat beads ki jodi banata hai aur 0, 1 ya 2 beads akele chhodta hai.",
+        "Power bahut badi hai, par `F = P^e` se `P · F' = e · P' · F` milta hai. Coefficients milao: F ka har naya coefficient sirf pichhle m coefficients maangta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sahi weight wali n beads ki har row try karo aur use tabhi gino jab uska koi ghumaav ya palat usse chhota na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare ghumaav aur palat par average lo. Har ek ko chhote polynomial ki power ka ek coefficient chahiye, jo m terms wali recurrence se milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar me se do beads me 1 gram hai, har ek me. Wo paas-paas hain ya aamne-saamne, aur kuch mumkin nahi."
+            },
+            {
+              "explanation": "Ya to ek bead me dono gram hain, ya do beads me 1 gram, har ek me. Wo dono padosi hain ya unke beech ek bead hai. Kul 1 + 2 = 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bracelet-exact-silver-grams-run",
+          "alt": "Pehla sample. Poori ring ko power 4 chahiye aur 6 rows milti hain. Aadhe ghumaav ko power 2 chahiye aur 2 milti hain. Chaar palat ko powers 2 aur 1 chahiye aur 8 milti hain. Sum 16 bhaag 8 moves, yaani 2.",
+          "data": {
+            "steps": {
+              "term": {
+                "caption": "Power {e} hai. Coefficient {g} apne pichhle coefficient se aata hai: f[{g}] = {f[g]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 8 moves kul 16 rows ko nahi badalte, aur 16 / 8 = 2."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chhote polynomial ki bahut badi power e ka ek coefficient kaise nikaaloge?",
+        "back": "F = P^e se P · F' = e · P' · F milta hai. Phir g · c_0 · f_g = i ≥ 1 par (i(e + 1) - g) · c_i · f_(g-i) ka sum. Har coefficient O(m) me milta hai."
+      }
+    }
+  }
+}
