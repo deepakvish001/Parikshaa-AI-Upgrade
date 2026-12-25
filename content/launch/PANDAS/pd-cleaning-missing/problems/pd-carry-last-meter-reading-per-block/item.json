@@ -1,0 +1,361 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-carry-last-meter-reading-per-block",
+  "version": 1,
+  "title": "The Water Meter Log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "pandas",
+      "missing-values",
+      "group-by"
+    ],
+    "patterns": [
+      "forward-fill",
+      "group-wise-fill"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel water meter story and tests; the classic forward fill done inside each group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `t`, the number of logs. Each log is a line `n`, then `n` lines `block reading`. A block is one capital letter. A forgotten reading is written as `-`.",
+  "output_format": "For each log, one line: `n`, then the `n` readings after filling, separated by spaces. A reading that is still missing is `NaN`.",
+  "constraints": "- `1 <= t <= 100`\n- `0 <= n`, and the sum of `n` is at most `10000`\n- `0 <= reading <= 100000` when written",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100,
+      "note": "logs"
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 10000,
+      "note": "lines of one log"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A log with no lines prints only 0.",
+    "no_answer": "A forgotten reading with no earlier reading of its block is printed as NaN."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fills-across-blocks.py"
+      },
+      "expect": "WA",
+      "why": "A plain forward fill copies the reading of whatever block is on the line above."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-for-no-history.py"
+      },
+      "expect": "WA",
+      "why": "A reading with nothing before it is turned into 0 instead of staying missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorted-by-block.py"
+      },
+      "expect": "WA",
+      "why": "The log is sorted by block first, so the answers come out block by block, not in the order of the log."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\nA 10\nA -\nB 7\nB -\nB 9\n",
+          "expected": "5 10 10 7 7 9\n",
+          "explanation": "The blank of A takes 10. The blank of B takes 7, the reading of B before it."
+        },
+        {
+          "input": "1\n6\nB -\nA 4\nB 20\nA -\nC -\nB -\n",
+          "expected": "6 NaN 4 20 4 NaN 20\n",
+          "explanation": "The first B line and the C line have no earlier reading. The other blanks take the last value of their own block."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nA -\n",
+          "note": "one forgotten reading and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\nZ 100000\nY 0\nZ -\nY -\n",
+          "note": "largest readings and zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\nA 5\nB -\nA -\nB 6\n",
+          "note": "the line above belongs to another block"
+        },
+        {
+          "input": "1\n3\nA -\nB -\nA -\n",
+          "note": "every reading forgotten"
+        },
+        {
+          "input": "1\n5\nC 8\nC -\nC -\nC -\nC -\n",
+          "note": "a long run of blanks after one value"
+        },
+        {
+          "input": "1\n4\nA -\nA -\nA 3\nA -\n",
+          "note": "a later value is never copied upwards"
+        },
+        {
+          "input": "3\n1\nA 9\n1\nA -\n0\n",
+          "note": "logs do not share readings"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          7,
+          "two"
+        ],
+        [
+          3,
+          6,
+          6,
+          "one"
+        ],
+        [
+          4,
+          6,
+          8,
+          "sparse"
+        ],
+        [
+          5,
+          6,
+          9,
+          "turns"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          1,
+          10000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          100,
+          "turns"
+        ],
+        [
+          32,
+          100,
+          100,
+          "sparse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The line just above a blank may belong to another block.",
+    "ffill copies the last present value downwards. Let it work inside one block at a time.",
+    "Group by block, take the reading column, and forward fill. The result keeps the order of the log."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Remember the last written reading of every block while reading the log from the top."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A forward fill inside each group of the same block keeps the rows in place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you forward fill without letting one group's value leak into another?",
+    "back": "df.groupby(\"key\")[\"col\"].ffill(). Rows stay in their order, and a group's first blanks stay missing."
+  },
+  "related": [
+    "pd-fill-blank-mess-bill-entries",
+    "pd-keep-usable-mess-feedback-rows"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paani Ke Meter Ka Log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, logs ki ginti. Har log ek line `n` hai, phir `n` lines `block reading`. Block ek capital letter hai. Bhooli hui reading `-` likhi hai.",
+      "output_format": "Har log ke liye ek line: `n`, phir bharne ke baad ki `n` readings, space se alag. Jo reading ab bhi missing hai wo `NaN` hai.",
+      "constraints": "- `1 <= t <= 100`\n- `0 <= n`, aur `n` ka jod zyada se zyada `10000`\n- Likhi ho to `0 <= reading <= 100000`",
+      "statement_rules": {
+        "output_when_empty": "Bina line wale log ke liye sirf 0 print hota hai.",
+        "no_answer": "Jis bhooli reading se pehle us block ki koi reading nahi, wo NaN print hoti hai."
+      },
+      "hints": [
+        "Blank ke theek upar wali line kisi aur block ki ho sakti hai.",
+        "ffill aakhri maujood value ko neeche copy karta hai. Use ek baar mein ek block ke andar chalne do.",
+        "block se group karo, reading column lo aur forward fill karo. Result log ka order banaye rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Log ko upar se padhte hue har block ki aakhri likhi reading yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Same block ke har group ke andar forward fill rows ko apni jagah rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "A ka blank 10 leta hai. B ka blank 7 leta hai, jo B ki pichhli reading hai."
+            },
+            {
+              "explanation": "Pehli B line aur C line se pehle koi reading nahi. Baaki blanks apne block ki aakhri value lete hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek group ki value doosre mein jaaye bina forward fill kaise karte ho?",
+        "back": "df.groupby(\"key\")[\"col\"].ffill(). Rows apne order mein rehti hain, aur group ke shuru ke blanks missing rehte hain."
+      }
+    }
+  }
+}
