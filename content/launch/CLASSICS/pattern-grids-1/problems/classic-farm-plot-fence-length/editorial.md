@@ -3,14 +3,16 @@
 **Find the total length of the outline of all field squares.**
 
 ```text
-Input   Output
-3 3     12
-1 1 0
-0 1 0
-0 1 1
+Input       Output
+5 5         12
+0 0 0 0 0
+0 0 1 0 0
+0 1 1 1 0
+0 0 1 0 0
+0 0 0 0 0
 ```
 
-The 5 field squares have 20 sides in all. There are 4 pairs that share a side, and each pair hides 2 sides. That leaves 12.
+The 5 field squares form a plus shape with 20 sides in all. There are 4 pairs that share a side, and each pair hides 2 sides. That leaves 12.
 
 ## Understand The Problem
 
@@ -22,11 +24,11 @@ The 5 field squares have 20 sides in all. There are 4 pairs that share a side, a
 
 ## Coming Up With The Solution
 
-### Example 1: a plus shaped field
+### Example 1: a field with a lake inside
 
-Take the rows `0 1 0`, `1 1 1` and `0 1 0`. There are 5 field squares, so 20 sides. The middle square shares a side with all 4 others, so there are 4 shared sides. The fence is 20 - 8 = 12 metres.
+Take the rows `1 1 1`, `1 0 1` and `1 1 1`. There are 8 field squares, so 32 sides. Going round the ring there are 8 shared sides. The fence is 32 - 16 = 16 metres.
 
-**Why this example?** The middle square needs no fence at all while the other four need 3 each. It shows that the position of a square matters.
+**Why this example?** The middle square is a lake inside the field. The outer edge needs 12 metres and the lake needs 4 more.
 
 ### Brute force
 
